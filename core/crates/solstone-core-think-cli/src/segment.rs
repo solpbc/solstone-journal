@@ -4733,6 +4733,28 @@ fn consolidate_span_days(
             ActiveLookup::Absent
         }
 
+        /// Who a correspondent is: whoever holds their address, whatever name they
+        /// wrote under, or else whoever has their name.
+        fn lookup_correspondent(&self, name: &str, address: &str) -> ActiveLookup {
+            let named = self.lookup(name, "Person");
+            let key = solstone_core_entity_matching::normalize_resolution_query(address);
+            match (self.by_name.get(&(Side::Person, key)), named) {
+                (None, named) => named,
+                // Several people hold it: only the name can say which.
+                (Some(None), ActiveLookup::Absent) => ActiveLookup::Ambiguous,
+                (Some(None), named) => named,
+                // One person's name and another's address. A thing of that name
+                // wrote nothing, so there the address says who did.
+                (Some(Some(holder)), ActiveLookup::Unique(target))
+                    if target.entity_id != holder.entity_id
+                        && Side::of(&target.entity_type) == Side::Person =>
+                {
+                    ActiveLookup::Ambiguous
+                }
+                (Some(Some(holder)), _) => ActiveLookup::Unique(holder.clone()),
+            }
+        }
+
         fn lookup_among(
             slots: &ActiveSlots,
             keys: &[String],
@@ -4960,6 +4982,14 @@ fn consolidate_span_days(
                             .is_some_and(|em| owner_or_blocked.cover(em, person))
                         || hides.is_hidden_typed(name, Some("Person"))
                         || detached_or_blocked.cover(name, person)
+                        // Someone taken out doesn't come back under another name.
+                        || email.as_deref().is_some_and(|em| {
+                            detached_or_blocked.cover(em, person)
+                                && matches!(
+                                    active_index.lookup_correspondent(name, em),
+                                    ActiveLookup::Absent
+                                )
+                        })
                         || solstone_core_entity::is_placeholder_name_or_slug(name)
                         || solstone_core_entity::is_non_entity_person_label(name)
                         || signs_as_a_service(name)
@@ -5193,7 +5223,11 @@ fn consolidate_span_days(
             if is_place {
                 cand.day_notes.clear();
             }
-            let lookup = active_index.lookup(&canonical_name, &cand.entity_type);
+            // Only a correspondent has an address, and never more than one.
+            let lookup = match cand.emails.first() {
+                Some(address) => active_index.lookup_correspondent(&canonical_name, address),
+                None => active_index.lookup(&canonical_name, &cand.entity_type),
+            };
             let meets_promotion = match cand.entity_type.as_str() {
                 "Person" => cand.days.len() >= SPAN_PERSON_MIN_DAYS,
                 "Company" | "Project" => {
@@ -5234,7 +5268,12 @@ fn consolidate_span_days(
             let (target, fresh_identity) = match lookup {
                 ActiveLookup::Ambiguous => continue,
                 ActiveLookup::Unique(target) => {
-                    if target.entity_type != cand.entity_type {
+                    // An entity saved with no type is a person.
+                    let is_person =
+                        |kind: &str| solstone_core_entity::entity_type_is_person(Some(kind));
+                    if target.entity_type != cand.entity_type
+                        && !(is_person(&target.entity_type) && is_person(&cand.entity_type))
+                    {
                         continue;
                     }
                     (target, None)
@@ -5339,10 +5378,13 @@ fn consolidate_span_days(
             {
                 continue;
             }
-            claimed_by_entity
+            // Someone attached just now may write from a new address, and keeps the
+            // ones they had: mail from those is theirs too.
+            let held = claimed_by_entity
                 .entry(target.entity_id.clone())
-                .or_default()
-                .extend(cand.emails.iter().cloned());
+                .or_default();
+            held.extend(cand.emails.iter().cloned());
+            held.extend(fresh_identity.iter().flat_map(normalized_emails_of));
 
             let mut incoming = Vec::new();
             for (day, note) in cand
@@ -10576,6 +10618,205 @@ fn consolidation_routes_existing_entity_by_bare_email_on_attach_and_when_already
     assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
     let obs = std::fs::read_to_string(&obs_path).unwrap();
     assert!(obs.contains("Bare email third."), "{obs}");
+}
+
+/// Mail on two days a week apart, from `name` at `address`, in the `work` facet.
+#[cfg(test)]
+fn span_two_mails(journal: &std::path::Path, seg: &str, name: &str, address: &str) {
+    for day in ["20210510", "20210517"] {
+        let act = format!("{seg}_{day}");
+        span_email(journal, day, seg, &act, name, address);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_correspondent_is_whoever_holds_the_address_they_write_from() {
+    // Saved, then linked in `work` with `link`, with what they are and hold.
+    let person = |journal: &std::path::Path, id: &str, name: &str, emails: &[&str], link: Value| {
+        span_write_entity(
+            journal,
+            id,
+            serde_json::json!({"id": id, "name": name, "type": "Person", "emails": emails}),
+        );
+        let mut row = serde_json::json!({"entity_id": id});
+        row.as_object_mut()
+            .unwrap()
+            .extend(link.as_object().unwrap().clone());
+        span_write_link(journal, "work", id, row);
+    };
+    let here = || serde_json::json!({});
+    let gone = || serde_json::json!({"detached": true, "detached_by": "owner"});
+
+    // Writing under another name, they are still one person.
+    let root = span_journal();
+    let journal = root.path();
+    person(journal, "s_chen", "Sam Chen", &["sam@x.example"], here());
+    span_two_mails(journal, "100000_0", "Samuel C. Chen", "sam@x.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+    let notes = span_notes(journal);
+    assert!(notes.contains("Mail 100000_0_20210510."), "{notes}");
+
+    // Someone the owner took out of the facet doesn't come back under another name.
+    let root = span_journal();
+    let journal = root.path();
+    person(journal, "s_chen", "Sam Chen", &["sam@x.example"], gone());
+    span_two_mails(journal, "100000_0", "Samuel C. Chen", "sam@x.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+    assert_eq!(span_people(journal), vec![]);
+
+    // A second record of one person was taken out. The one kept still gets their mail.
+    let root = span_journal();
+    let journal = root.path();
+    person(journal, "s_chen", "Sam Chen", &["sam@x.example"], gone());
+    person(journal, "samuel", "Samuel Chen", &[], here());
+    span_two_mails(journal, "100000_0", "Samuel Chen", "sam@x.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["s_chen", "samuel"]);
+    let notes = span_notes(journal);
+    assert!(notes.contains("Mail 100000_0_20210510."), "{notes}");
+
+    // One person's name at another's address: it can't be told which of them wrote.
+    let root = span_journal();
+    let journal = root.path();
+    person(journal, "s_chen", "Sam Chen", &["sam@x.example"], here());
+    person(journal, "ana", "Ana Ruiz", &[], here());
+    span_two_mails(journal, "100000_0", "Ana Ruiz", "sam@x.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["ana", "s_chen"]);
+    assert_eq!(span_notes(journal), "");
+
+    // Two people share an address, so their names say which one wrote.
+    let root = span_journal();
+    let journal = root.path();
+    person(journal, "s_chen", "Sam Chen", &["home@x.example"], here());
+    person(journal, "ana", "Ana Ruiz", &["home@x.example"], here());
+    span_two_mails(journal, "100000_0", "Ana Ruiz", "home@x.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["ana", "s_chen"]);
+    let ana = journal.join("facets/work/entities/ana/observations.jsonl");
+    assert!(ana.exists());
+    assert!(
+        !journal
+            .join("facets/work/entities/s_chen/observations.jsonl")
+            .exists()
+    );
+
+    // A tool has the name they sign with. The address is still theirs.
+    let root = span_journal();
+    let journal = root.path();
+    person(
+        journal,
+        "a_reed",
+        "Atlas Reed",
+        &["atlas@x.example"],
+        here(),
+    );
+    span_write_entity(
+        journal,
+        "atlas",
+        serde_json::json!({"id": "atlas", "name": "Atlas", "type": "Tool"}),
+    );
+    span_write_link(
+        journal,
+        "work",
+        "atlas",
+        serde_json::json!({"entity_id": "atlas"}),
+    );
+    span_two_mails(journal, "100000_0", "Atlas", "atlas@x.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["a_reed", "atlas"]);
+    let theirs = journal.join("facets/work/entities/a_reed/observations.jsonl");
+    assert!(theirs.exists());
+    assert!(
+        !journal
+            .join("facets/work/entities/atlas/observations.jsonl")
+            .exists()
+    );
+
+    // A company's address says nothing of who writes from it.
+    let root = span_journal();
+    let journal = root.path();
+    span_write_entity(
+        journal,
+        "acme",
+        serde_json::json!({"id": "acme", "name": "Acme", "type": "Company",
+            "emails": ["ana@acme.example"]}),
+    );
+    span_write_link(
+        journal,
+        "work",
+        "acme",
+        serde_json::json!({"entity_id": "acme"}),
+    );
+    span_two_mails(journal, "100000_0", "Ana Ruiz", "ana@acme.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["acme", "ana_ruiz"]);
+}
+
+/// Someone saved elsewhere, attached here by mail from a new address, still owns the
+/// address they were saved with. A stranger of the same name still gets nothing.
+#[cfg(test)]
+#[test]
+fn someone_just_attached_still_gets_mail_from_the_address_they_had() {
+    let root = span_journal();
+    let journal = root.path();
+    span_write_entity(
+        journal,
+        "s_chen",
+        serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person",
+            "emails": ["sam@home.example"]}),
+    );
+    // The new address sorts first, so it is the one that attaches them.
+    span_two_mails(journal, "100000_0", "Sam Chen", "a@work.example");
+    span_two_mails(journal, "110000_0", "Sam Chen", "sam@home.example");
+    span_two_mails(journal, "120000_0", "Sam Chen", "z@stranger.example");
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(
+        span_people(journal),
+        vec![(
+            "Sam Chen".to_owned(),
+            "Person".to_owned(),
+            serde_json::json!(["a@work.example", "sam@home.example"]),
+        )]
+    );
+    assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+    let notes = span_notes(journal);
+    assert!(notes.contains("Mail 100000_0_20210510."), "{notes}");
+    assert!(notes.contains("Mail 110000_0_20210510."), "{notes}");
+    assert!(!notes.contains("Mail 120000_0"), "{notes}");
+}
+
+#[cfg(test)]
+#[test]
+fn a_person_saved_with_no_type_still_gets_their_notes() {
+    for kind in [
+        serde_json::json!({}),
+        serde_json::json!({"type": ""}),
+        serde_json::json!({"type": "person"}),
+    ] {
+        let root = span_journal();
+        let journal = root.path();
+        let mut identity = serde_json::json!({"id": "s_chen", "name": "Sam Chen"});
+        identity
+            .as_object_mut()
+            .unwrap()
+            .extend(kind.as_object().unwrap().clone());
+        span_write_entity(journal, "s_chen", identity);
+        span_write_link(
+            journal,
+            "work",
+            "s_chen",
+            serde_json::json!({"entity_id": "s_chen"}),
+        );
+        span_two_mails(journal, "100000_0", "Sam Chen", "sam@x.example");
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["s_chen"], "{kind}");
+        let notes = span_notes(journal);
+        assert!(notes.contains("Mail 100000_0_20210510."), "{kind}: {notes}");
+    }
 }
 
 #[cfg(test)]

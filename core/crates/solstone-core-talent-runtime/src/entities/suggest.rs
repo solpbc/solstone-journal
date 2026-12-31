@@ -361,6 +361,7 @@ fn assemble_suggest_context_in(
         polite_guards,
     );
 
+    let linkable = super::Linkable::in_facet(journal, facet);
     let mut active =
         BTreeMap::<String, (solstone_core_facets::ScopedFacetEntity, Vec<Value>)>::new();
     for row in detected {
@@ -375,10 +376,14 @@ fn assemble_suggest_context_in(
             ..
         } = matcher.find_detailed_for(name, 90.0, asked)
         {
-            let entity = scoped[candidate_index].clone();
+            // The match is theirs, so the row is nobody else's either.
+            let entity = &scoped[candidate_index];
+            if entity.detached || !linkable.saved(&entity.entity_id, &entity.identity) {
+                continue;
+            }
             active
                 .entry(entity.entity_id.clone())
-                .or_insert_with(|| (entity, Vec::new()))
+                .or_insert_with(|| (entity.clone(), Vec::new()))
                 .1
                 .push(row);
         }
@@ -1085,5 +1090,66 @@ mod tests {
             }
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    /// Who the owner blocked, hid or took out of the facet is never sent, takes no
+    /// place among those sent, and gives what was said of them to nobody else.
+    #[test]
+    fn suggest_never_sends_who_the_owner_hid_or_took_out() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let mut detected = String::new();
+        let mut link = |id: &str, blocked: bool, link: Value| {
+            let name = format!("Zed {id}");
+            let dir = root.join("entities").join(id);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(
+                dir.join("entity.json"),
+                serde_json::json!({"id":id,"name":name,"type":"Person","blocked":blocked,
+                    "description":format!("About {id}")})
+                .to_string(),
+            )
+            .unwrap();
+            solstone_core_facets::save_facet_entity_link(
+                root,
+                "work",
+                id,
+                id,
+                link.as_object().unwrap(),
+            )
+            .unwrap();
+            detected.push_str(
+                &(serde_json::json!({"name":name,"type":"Person","description":format!("Saw {id}"),
+                    "segments":["mic/100000_0"]})
+                .to_string() + "\n"),
+            );
+        };
+        for index in 0..MAX_ACTIVE_ENTITIES {
+            link(&format!("blocked{index}"), true, serde_json::json!({}));
+        }
+        link("left", false, serde_json::json!({"detached": true}));
+        link("named", false, serde_json::json!({}));
+        link("open", false, serde_json::json!({}));
+        let entities = root.join("facets").join("work").join("entities");
+        std::fs::create_dir_all(&entities).unwrap();
+        std::fs::write(entities.join("20260910.jsonl"), detected).unwrap();
+        let hides = root.join("facets/work/hidden-names.json");
+        std::fs::write(
+            &hides,
+            r#"{"names": [{"name": "Zed named", "hidden_at": "2026-01-01T00:00:00Z"}]}"#,
+        )
+        .unwrap();
+
+        let sent = assemble_suggest_context_in("en", root, "work", "20260910").unwrap();
+        assert_eq!(sent.served_ids, BTreeSet::from(["open".to_owned()]));
+        assert!(sent.context.contains("Saw open"));
+        for id in ["blocked", "left", "named"] {
+            assert!(!sent.context.contains(id), "{id}: {}", sent.context);
+        }
+        // Nobody is sent while what the owner hid can't be read.
+        std::fs::write(&hides, "{not json").unwrap();
+        let sent = assemble_suggest_context_in("en", root, "work", "20260910").unwrap();
+        assert!(sent.served_ids.is_empty());
     }
 }

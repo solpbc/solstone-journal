@@ -644,6 +644,78 @@ fn build_inline_detection_output(
     }
 }
 
+/// Tells the owner's own names from other people's. What the model is asked about,
+/// what is answered without it and what is saved all leave out the same names.
+struct Census<'a> {
+    owner: crate::JournalOwner,
+    live: solstone_core_entity::LiveTypes<'a>,
+}
+
+impl<'a> Census<'a> {
+    fn of(journal: &std::path::Path, people: &'a [solstone_core_entity::JournalEntity]) -> Self {
+        Self {
+            owner: crate::JournalOwner::from_entities(journal, people),
+            live: solstone_core_entity::LiveTypes::of(people),
+        }
+    }
+
+    /// A name that only sounds like the owner's may be a saved person's.
+    fn is_owner(&self, name: &str) -> bool {
+        self.owner.actor(name) == crate::NamedActor::Owner
+            || (self.owner.sounds_like(name) && self.live.possible_people(name).is_empty())
+    }
+}
+
+/// What a moment gives to detect.
+struct ToDetect {
+    /// Who and what Sense named, less the owner.
+    candidates: Vec<Map<String, Value>>,
+    /// The answer, when Sense already gave it or there is nobody to ask about.
+    inline_output: Option<String>,
+    /// The saved entities, when they had to be read.
+    identities: Option<solstone_core_entity::ResolvedEntityIdentities>,
+}
+
+/// Fails when a person is named and the saved entities can't be read: the owner
+/// would be taken for someone else.
+fn to_detect(journal: &std::path::Path, sense: &Value) -> Result<ToDetect, String> {
+    let is_person = |row: &Map<String, Value>| {
+        row.get("type")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| kind.eq_ignore_ascii_case("person"))
+    };
+    let mut candidates = candidate_rows(sense);
+    let mut identities = None;
+    if candidates.iter().any(is_person) {
+        let (_, resolved) =
+            solstone_core_entity::every_journal_entity_with_resolved_identities(journal)
+                .map_err(|error| error.to_string())?;
+        let people = resolved
+            .iter()
+            .map(|(id, (_, value))| solstone_core_entity::JournalEntity {
+                id: id.clone(),
+                value: value.clone(),
+            })
+            .collect::<Vec<_>>();
+        let census = Census::of(journal, &people);
+        candidates.retain(|row| {
+            !is_person(row)
+                || !census.is_owner(row.get("name").and_then(Value::as_str).unwrap_or_default())
+        });
+        identities = Some(resolved);
+    }
+    let inline_output = if candidates.is_empty() {
+        Some(serde_json::json!({ "detections": [] }).to_string())
+    } else {
+        build_inline_detection_output(&segment_facets(sense), &candidates)
+    };
+    Ok(ToDetect {
+        candidates,
+        inline_output,
+        identities,
+    })
+}
+
 pub fn unavailable_before_generate(state: &PrePostState) -> Option<&'static str> {
     match state {
         PrePostState::EntityDetection(state) if state.inline_output.is_some() => {
@@ -740,48 +812,13 @@ pub(crate) fn build_cancellable(
     })?;
     let value = read_sense(&path).unwrap_or(Value::Null);
     let facets = segment_facets(&value);
-    let raw_candidates = candidate_rows(&value);
-    let has_person = raw_candidates.iter().any(|row| {
-        row.get("type")
-            .and_then(Value::as_str)
-            .is_some_and(|kind| kind.eq_ignore_ascii_case("person"))
-    });
-    let (resolved_identities, owner) = if has_person {
-        match solstone_core_entity::every_journal_entity_with_resolved_identities(&context.journal)
-        {
-            Ok((_, resolved)) => {
-                let live_entities: Vec<solstone_core_entity::JournalEntity> = resolved
-                    .iter()
-                    .map(|(id, (_, value))| solstone_core_entity::JournalEntity {
-                        id: id.clone(),
-                        value: value.clone(),
-                    })
-                    .collect();
-                let owner = crate::JournalOwner::from_entities(&context.journal, &live_entities);
-                (Some(resolved), Some(owner))
-            }
-            Err(_) => (None, None),
-        }
-    } else {
-        (None, None)
-    };
-    let candidates: Vec<Map<String, Value>> = raw_candidates
-        .into_iter()
-        .filter(|row| {
-            let is_person = row
-                .get("type")
-                .and_then(Value::as_str)
-                .is_some_and(|kind| kind.eq_ignore_ascii_case("person"));
-            if !is_person {
-                return true;
-            }
-            let name = row.get("name").and_then(Value::as_str).unwrap_or_default();
-            !owner.as_ref().is_some_and(|owner| {
-                owner.actor(name) == crate::NamedActor::Owner || owner.sounds_like(name)
-            })
-        })
-        .collect();
-    let inline_output = build_inline_detection_output(&facets, &candidates);
+    let ToDetect {
+        candidates,
+        inline_output,
+        identities,
+    } = to_detect(&context.journal, &value).map_err(|detail| {
+        RuntimeOutcome::StageFailed(stage_error("build", "entities:detection", prepared, detail))
+    })?;
     let is_dry_run = prepared
         .config
         .get(crate::DRY_RUN_KEY)
@@ -838,7 +875,7 @@ pub(crate) fn build_cancellable(
                 .unwrap_or_default(),
             &facets,
             &candidates,
-            resolved_identities.as_ref(),
+            identities.as_ref(),
         )
     };
     Ok(PrePostState::EntityDetection(DetectionState {
@@ -965,9 +1002,11 @@ pub(crate) fn apply_result_cancellable_typed(
         .transpose()
         .map_err(|e| DetectionApplyError::Failed(e.to_string()))?;
     if claims.is_some() {
-        let current = read_sense(&path).and_then(|sense| {
-            build_inline_detection_output(&segment_facets(&sense), &candidate_rows(&sense))
-        });
+        let current = read_sense(&path)
+            .map(|sense| to_detect(journal, &sense))
+            .transpose()
+            .map_err(DetectionApplyError::Failed)?
+            .and_then(|detect| detect.inline_output);
         if !path.join("transaction_rows.jsonl").is_file()
             || !path.join("transaction_summary.md").is_file()
             || current.as_deref() != Some(output)
@@ -1177,14 +1216,9 @@ fn apply_detections(
                     );
                 }
             };
-            let (owner, live) = census.get_or_insert_with(|| {
-                (
-                    crate::JournalOwner::from_entities(journal, people),
-                    solstone_core_entity::LiveTypes::of(people),
-                )
-            });
-            if owner.actor(name) == crate::NamedActor::Owner
-                || (owner.sounds_like(name) && live.possible_people(name).is_empty())
+            if census
+                .get_or_insert_with(|| Census::of(journal, people))
+                .is_owner(name)
             {
                 counts.drop("owner");
                 continue;
@@ -1215,7 +1249,7 @@ fn apply_detections(
                 if report.wrote == 0 {
                     continue;
                 }
-                let Some((_, live)) = &census else {
+                let Some(Census { live, .. }) = &census else {
                     continue;
                 };
                 for row in detections
@@ -1940,6 +1974,137 @@ mod tests {
         }
         fs::remove_file(path.join("transaction_summary.md")).unwrap();
         assert!(apply().is_err());
+    }
+
+    /// The owner is Jordan Rivera.
+    fn save_owner(root: &std::path::Path) {
+        save_person(
+            root,
+            "jordan",
+            serde_json::json!({"name": "Jordan Rivera", "is_principal": true}),
+        );
+    }
+
+    fn save_person(root: &std::path::Path, id: &str, extra: Value) {
+        let mut identity = serde_json::json!({"id": id, "type": "Person"});
+        identity
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        let dir = root.join("entities").join(id);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("entity.json"), identity.to_string()).unwrap();
+    }
+
+    fn built(
+        root: &std::path::Path,
+        stream: Option<&str>,
+        segment: &str,
+    ) -> Result<DetectionState, RuntimeOutcome> {
+        let mut config = Map::from_iter([
+            ("day".to_owned(), Value::String("20260101".to_owned())),
+            ("segment".to_owned(), Value::String(segment.to_owned())),
+        ]);
+        if let Some(stream) = stream {
+            config.insert("stream".to_owned(), Value::String(stream.to_owned()));
+        }
+        let context = ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let mut prepared = PreparedTalent::new("entities:detection".to_owned(), config);
+        build(&mut prepared, &context).map(|state| match state {
+            PrePostState::EntityDetection(state) => state,
+            _ => panic!("detection state"),
+        })
+    }
+
+    /// The owner sent themselves money, so their own name is one of the payees, or the
+    /// only one. The rest of the bucket is still filed, with no model asked.
+    #[test]
+    fn a_transaction_to_the_owner_does_not_hold_the_rest_of_the_bucket() {
+        let owner = serde_json::json!({"type":"Person","name":"Jordan Rivera","role":"mentioned",
+            "level":"medium","facet":"work","context":"Listed as a transaction payee."});
+        let shop = serde_json::json!({"type":"Company","name":"Fox","role":"mentioned",
+            "level":"medium","facet":"work","context":"Listed as a transaction payee."});
+        for (entities, wrote) in [(vec![owner.clone(), shop], 1), (vec![owner], 0)] {
+            let root = tempfile::tempdir().unwrap();
+            let journal = root.path();
+            solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+            save_owner(journal);
+            let path = journal
+                .join("chronicle")
+                .join("20260101")
+                .join("lunchmoney.123")
+                .join("120000_300");
+            fs::create_dir_all(path.join("talents")).unwrap();
+            fs::write(path.join("transaction_rows.jsonl"), "{}").unwrap();
+            fs::write(path.join("transaction_summary.md"), "Fox").unwrap();
+            fs::write(
+                path.join("talents/sense.json"),
+                serde_json::json!({"facets":[{"facet":"work"}],"entities":entities}).to_string(),
+            )
+            .unwrap();
+            let output = built(journal, Some("lunchmoney.123"), "120000_300")
+                .unwrap()
+                .inline_output
+                .expect("no model is asked");
+            apply_result(
+                journal,
+                &output,
+                "20260101",
+                "120000_300",
+                Some("lunchmoney.123"),
+            )
+            .unwrap();
+            let rows =
+                solstone_core_facets::read_detected_entities(journal, "work", "20260101").unwrap();
+            assert_eq!(rows.len(), wrote, "{rows:?}");
+            assert!(rows.iter().all(|row| row["name"] == "Fox"));
+        }
+    }
+
+    /// "Jordan Winterborne" is close to the owner's name. While a saved person could be who
+    /// is meant, the model is asked about them. When nobody could, there is nobody to ask
+    /// about.
+    #[test]
+    fn a_name_that_only_sounds_like_the_owner_is_asked_about_when_it_may_be_someone_saved() {
+        let named = |name: &str| serde_json::json!([{"name": name, "type": "Person", "level": "high", "facet": null}]);
+        for (saved, asked) in [(true, true), (false, false)] {
+            let (root, _) = moment(named("Jordan Winterborne"));
+            let owner = serde_json::json!({"name": "Jordan Winterbourne", "is_principal": true});
+            save_person(root.path(), "jordan", owner);
+            if saved {
+                let name = serde_json::json!({"name": "Jordán Winterborne"});
+                save_person(root.path(), "other", name);
+            }
+            let state = built(root.path(), Some("default"), "090000_300").unwrap();
+            assert_eq!(state.inline_output.is_none(), asked, "{state:?}");
+            assert_eq!(
+                state.packet.contains("### Jordan Winterborne"),
+                asked,
+                "{state:?}"
+            );
+            if !asked {
+                assert_eq!(state.inline_output.as_deref(), Some(r#"{"detections":[]}"#));
+            }
+        }
+    }
+
+    /// When the saved people can't be read, the owner can't be told from anyone else.
+    #[cfg(unix)]
+    #[test]
+    fn nobody_is_asked_about_while_the_saved_people_cant_be_read() {
+        let (root, _) = moment(serde_json::json!([
+            {"name": "Jordan Rivera", "type": "Person", "level": "high", "facet": null}
+        ]));
+        let _ = fs::remove_dir_all(root.path().join("entities"));
+        // A link out of the journal is never followed.
+        let outside = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(outside.path(), root.path().join("entities")).unwrap();
+        assert!(matches!(
+            built(root.path(), Some("default"), "090000_300"),
+            Err(RuntimeOutcome::StageFailed(_))
+        ));
     }
 
     #[test]
