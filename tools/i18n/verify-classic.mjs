@@ -9,6 +9,10 @@ const spec=JSON.parse(fs.readFileSync(expectedFile,'utf8'));
 assert.ok(spec.cases.length>0);
 const entry=spec.entry.replace(/^esm\//,'classic/').replace(/api\.mjs$/,'api.js');
 const context=vm.createContext({Intl});
+if(entry==='classic/journal-window/api.js') {
+ const locales=path.join(directory,path.dirname(entry),'locales');
+ for(const name of fs.readdirSync(locales)) vm.runInContext(fs.readFileSync(path.join(locales,name),'utf8'),context);
+}
 vm.runInContext(fs.readFileSync(path.join(directory,entry),'utf8'),context);
 const api=context.SolstoneI18nBundles[entry.split('/')[1]];
 for(const item of spec.cases) {

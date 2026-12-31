@@ -17,7 +17,9 @@ const runtime = ['store.js', 'views.js']
   .map((name) => fs.readFileSync(path.join(shellStatic, name), 'utf8'))
   .join('\n');
 
+const languages = path.join(__dirname, '../../../../i18n/generated/window/classic/journal-window/locales');
 const catalog = [
+  ...fs.readdirSync(languages).map(name => path.join(languages, name)),
   path.join(__dirname, '../../../../i18n/generated/window/classic/journal-window/api.js'),
   path.join(shellStatic, 'convey_copy.js'),
 ].map((file) => fs.readFileSync(file, 'utf8')).join('\n');

@@ -409,18 +409,23 @@ const PARTS_PUBLISH: &str = r#"(globalThis.__SOLSTONE_I18N_PARTS ?? []).splice(0
 globalThis.SolstoneI18nBundles["journal-window"] = Object.freeze({render, integer, cardinal, add, get messageIds() { return Object.keys(MESSAGES); }});
 "#;
 
-/// Read `i18n/generated/window/classic/journal-window/api.js` back into its
+/// Read the generated runtime and locale resources into their
 /// messages. `expected_locales` are the packaged languages, and the only ones
 /// it may hold.
 #[allow(dead_code)]
 pub fn read_message_catalog(
     source: &str,
+    resources: &std::collections::BTreeMap<String, String>,
     expected_locales: &[&str],
 ) -> Result<MessageCatalog, String> {
     if !source.is_ascii() {
         return Err("the generated catalog must be strictly ASCII".to_owned());
     }
-    let (head, catalogs, rest) = cut_block(source, "\nconst CATALOGS = {\n")?;
+    const RUNTIME_CATALOGS_DECL: &str = "\nconst CATALOGS = ((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))[\"journal-window\"] ??= Object.create(null));\n";
+    let (head, rest) = source
+        .split_once(RUNTIME_CATALOGS_DECL)
+        .filter(|(_, rest)| !rest.contains(RUNTIME_CATALOGS_DECL))
+        .ok_or("invalid CATALOGS declaration")?;
     let (middle, table, tail) = cut_block(rest, "\nconst MESSAGES = {\n")?;
 
     let messages: std::collections::BTreeMap<String, GeneratedMessage> =
@@ -441,9 +446,6 @@ pub fn read_message_catalog(
         }
     }
 
-    let resources: std::collections::BTreeMap<String, String> =
-        serde_json::from_str(&literal_to_json(catalogs)?)
-            .map_err(|error| format!("the generated catalogs don't parse: {error}"))?;
     let expected: std::collections::BTreeSet<&str> = expected_locales.iter().copied().collect();
     let actual: std::collections::BTreeSet<&str> = resources.keys().map(String::as_str).collect();
     if actual != expected {
@@ -452,7 +454,7 @@ pub fn read_message_catalog(
         ));
     }
     let mut text = std::collections::BTreeMap::new();
-    for (locale, resource) in &resources {
+    for (locale, resource) in resources {
         let entries = catalog_entries(locale, resource)?;
         if !entries.keys().eq(keys.iter()) {
             return Err(format!("{locale}: its texts don't match the message table"));

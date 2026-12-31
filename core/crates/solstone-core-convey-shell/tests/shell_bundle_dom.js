@@ -124,7 +124,7 @@ check('each file hands over exactly the names it declares at its top level', () 
   assert(bootTable.length + restTable.length >= 25, 'a shell file is in neither bundle');
 });
 
-check('compiled split catalog assets match monolithic api.js across all packaged locales', () => {
+check('compiled split catalog assets match the complete catalog across all packaged locales', () => {
   assert(catalogDir && packagedLocales.length >= 10, `expected packaged locales, got ${packagedLocales.join(',')}`);
   const asciiOnly = /^[\x00-\x7f]*$/;
   const runtimeSource = fs.readFileSync(path.join(catalogDir, 'journal-catalog.js'), 'utf8');
@@ -134,18 +134,18 @@ check('compiled split catalog assets match monolithic api.js across all packaged
   const enSource = fs.readFileSync(path.join(catalogDir, 'en-US.js'), 'utf8');
   assert(asciiOnly.test(enSource), 'compiled en-US.js must be ASCII');
   const conveyCopySource = fs.readFileSync(path.join(staticDir, 'convey_copy.js'), 'utf8');
-  const monolithicSource = fs.readFileSync(
-    path.resolve(staticDir, '../../../../../i18n/generated/window/classic/journal-window/api.js'),
-    'utf8'
-  );
-  const monolithicScript = new vm.Script(monolithicSource, { filename: 'monolithic/api.js' });
+  const classic = path.resolve(staticDir, '../../../../../i18n/generated/window/classic/journal-window');
+  const completeScript = new vm.Script([
+    ...packagedLocales.map(tag => fs.readFileSync(path.join(classic, 'locales', tag + '.js'), 'utf8')),
+    fs.readFileSync(path.join(classic, 'api.js'), 'utf8'),
+  ].join('\n'));
   const copyScript = new vm.Script(conveyCopySource, { filename: '/static/convey_copy.js' });
   const runtimeScript = new vm.Script(runtimeSource, { filename: '/static/journal-catalog.js' });
   const enScript = new vm.Script(enSource, { filename: '/static/journal-catalog/en-US.js' });
 
   // Reference oracle evaluated once; each locale gets its own convey_copy context over it.
   const oracleHome = vm.createContext({});
-  monolithicScript.runInContext(oracleHome);
+  completeScript.runInContext(oracleHome);
   const oracleBundle = oracleHome.SolstoneI18nBundles['journal-window'];
 
   // Enter and Escape that accept or drop a word from an input method never reach

@@ -357,13 +357,11 @@ fn main() {
     );
 
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("output dir"));
-    let catalog_source =
-        write_split_journal_catalog(&window_classic, &output, &locales, &mut assets);
+    let catalog = load_journal_catalog(&window_classic, &output, &locales, &mut assets);
 
     let shell_page_path = static_root.join("shell.html");
     let shell_tags = shell_bundles(&shell_page_path, &output, &mut assets);
-    let message_parts =
-        write_message_parts(&catalog_source, &shell_tags, &output, &locales, &mut assets);
+    let message_parts = write_message_parts(&catalog, &shell_tags, &output, &locales, &mut assets);
     assets.sort_by(|left, right| left.0.cmp(&right.0));
 
     let speakers = read_object(&speakers_copy);
@@ -441,46 +439,44 @@ fn write_if_changed(path: &Path, bytes: &[u8]) {
     }
 }
 
-/// Split `i18n/generated/window/classic/journal-window/api.js` into a shared
-/// runtime script and one static script per packaged locale under
-/// `OUT_DIR/journal-catalog/`.
-fn write_split_journal_catalog(
+fn load_journal_catalog(
     window_classic: &Path,
     output: &Path,
     locales: &[&str],
     assets: &mut Vec<(String, PathBuf)>,
-) -> String {
-    let api_file = window_classic.join("api.js");
-    let license_file = window_classic.join("LICENSE.fluent");
-    println!("cargo:rerun-if-changed={}", api_file.display());
-    println!("cargo:rerun-if-changed={}", license_file.display());
-    assets.push(("/static/LICENSE.fluent".to_owned(), license_file));
-
-    let source = fs::read_to_string(&api_file).unwrap_or_else(|error| {
-        panic!(
-            "journal catalog source {} is readable: {error}",
-            api_file.display()
-        )
-    });
-    let split = split_journal_catalog(&source, locales)
-        .unwrap_or_else(|error| panic!("cannot split {}: {error}", api_file.display()));
-
+) -> MessageCatalog {
+    println!("cargo:rerun-if-changed={}", window_classic.display());
+    assets.push((
+        "/static/LICENSE.fluent".to_owned(),
+        window_classic.join("LICENSE.fluent"),
+    ));
+    let runtime = fs::read_to_string(window_classic.join("api.js")).expect("window runtime");
+    let mut resources = BTreeMap::new();
     let directory = output.join("journal-catalog");
     fs::create_dir_all(&directory).expect("journal catalog directory");
     let mut expected_files = BTreeSet::new();
 
     let runtime_name = "journal-catalog.js".to_owned();
     let runtime_path = directory.join(&runtime_name);
-    write_if_changed(&runtime_path, split.runtime_js.as_bytes());
+    write_if_changed(&runtime_path, runtime.as_bytes());
     expected_files.insert(runtime_name);
     assets.push((JOURNAL_CATALOG_RUNTIME.to_owned(), runtime_path));
 
-    for (locale, locale_js) in split.locales {
+    for entry in fs::read_dir(window_classic.join("locales")).expect("window catalogs") {
+        let entry = entry.expect("catalog file");
+        let name = entry.file_name();
+        let locale = name
+            .to_str()
+            .and_then(|name| name.strip_suffix(".js"))
+            .expect("catalog script");
+        let locale_js = fs::read_to_string(entry.path()).expect("window locale");
+        let resource = catalog_resource(locale, &locale_js).unwrap_or_else(|e| panic!("{e}"));
+        resources.insert(locale.to_owned(), resource);
         let filename = format!("{locale}.js");
         let path = directory.join(&filename);
         write_if_changed(&path, locale_js.as_bytes());
         expected_files.insert(filename);
-        assets.push((journal_catalog_locale_route(&locale), path));
+        assets.push((journal_catalog_locale_route(locale), path));
     }
 
     if let Ok(entries) = fs::read_dir(&directory) {
@@ -494,20 +490,19 @@ fn write_split_journal_catalog(
             }
         }
     }
-    source
+    read_message_catalog(&runtime, &resources, locales)
+        .unwrap_or_else(|e| panic!("invalid window catalog: {e}"))
 }
 
 /// Write the message engine and every part of the catalog, for every packaged
 /// language, and return the parts that hold messages.
 fn write_message_parts(
-    source: &str,
+    catalog: &MessageCatalog,
     shell_tags: &ShellPageTags,
     output: &Path,
     locales: &[&str],
     assets: &mut Vec<(String, PathBuf)>,
 ) -> BTreeSet<String> {
-    let catalog = read_message_catalog(source, locales)
-        .unwrap_or_else(|error| panic!("cannot cut the window catalog into parts: {error}"));
     let mut files: BTreeMap<String, PathBuf> = assets.iter().cloned().collect();
     files.extend(
         sibling_records()
@@ -572,7 +567,7 @@ fn write_message_parts(
             views.insert(app.name.to_owned(), ids);
         }
     }
-    let mut parts = message_parts(&catalog, core, views).unwrap_or_else(|error| panic!("{error}"));
+    let mut parts = message_parts(catalog, core, views).unwrap_or_else(|error| panic!("{error}"));
     parts.retain(|_, ids| !ids.is_empty());
 
     let directory = output.join("messages");

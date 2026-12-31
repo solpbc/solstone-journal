@@ -449,100 +449,13 @@ fn journal_catalog_assets_are_ascii_compressed_only_and_split_fails_closed() {
         );
     }
 
-    let valid = "/* header */\nconst CATALOGS = {\n\"en-US\": \"k0 = hi\",\n\"fr\": \"k0 = salut\",\n};\n/* tail */\n";
-    let split = bundle::split_journal_catalog(valid, &["en-US", "fr"]).unwrap();
-    assert!(
-        split
-            .runtime_js
-            .contains("globalThis.__SOLSTONE_I18N_CATALOGS")
+    let script = "((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))[\"journal-window\"] ??= Object.create(null))[\"fr\"] = \"k0 = salut\";\n";
+    assert_eq!(
+        bundle::catalog_resource("fr", script).unwrap(),
+        "k0 = salut"
     );
-    assert!(!split.runtime_js.contains("k0 = hi"));
-    assert_eq!(split.locales.len(), 2);
-
-    // Every fail-closed grammar rejection path.
-    for (label, input, expected) in [
-        (
-            "non-ASCII",
-            "/* \u{2019} */\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\n",
-            &["en-US"][..],
-        ),
-        ("missing open", "/* no catalogs */\n", &["en-US"][..]),
-        (
-            "duplicate open",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "missing close",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n",
-            &["en-US"][..],
-        ),
-        (
-            "empty block",
-            "\nconst CATALOGS = {\n\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "blank line inside block",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "comment line inside block",
-            "\nconst CATALOGS = {\n// note\n\"en-US\": \"a\",\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "trailing junk after comma",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\", // junk\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "double trailing comma",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",,\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "malformed JSON key",
-            "\nconst CATALOGS = {\nen-US: \"a\",\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "malformed JSON value",
-            "\nconst CATALOGS = {\n\"en-US\": 123,\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "duplicate locale key",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n\"en-US\": \"b\",\n};\n",
-            &["en-US"][..],
-        ),
-        (
-            "path traversal locale tag",
-            "\nconst CATALOGS = {\n\"../evil\": \"a\",\n};\n",
-            &["../evil"][..],
-        ),
-        (
-            "underscore locale tag",
-            "\nconst CATALOGS = {\n\"en_US\": \"a\",\n};\n",
-            &["en_US"][..],
-        ),
-        (
-            "locale mismatch (missing expected)",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\n",
-            &["en-US", "fr"][..],
-        ),
-        (
-            "locale mismatch (extra unexpected)",
-            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n\"fr\": \"b\",\n};\n",
-            &["en-US"][..],
-        ),
-    ] {
-        assert!(
-            bundle::split_journal_catalog(input, expected).is_err(),
-            "expected split_journal_catalog to reject: {label}"
-        );
-    }
+    assert!(bundle::catalog_resource("en-US", script).is_err());
+    assert!(bundle::catalog_resource("fr", &script.replace("salut", "été")).is_err());
 
     // shell_page_tags must reject catalog scripts placed after boot or rest.
     let catalog_after_boot = "<link rel=\"stylesheet\" href=\"/static/app.css\">\n\

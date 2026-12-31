@@ -32,7 +32,7 @@ process.on('unhandledRejection', (reason) => {
   unhandledRejections.push(String(reason && reason.stack ? reason.stack : reason));
 });
 
-const bundleSource = fs.readFileSync(args.bundle, 'utf8');
+const bundleSource = fs.readFileSync(path.join(path.dirname(args.bundle), 'locales/en-US.js'), 'utf8') + fs.readFileSync(args.bundle, 'utf8');
 const runtimeSource = fs.readFileSync(
   path.join(ROOT, 'core/crates/solstone-core-convey-shell/assets/static/convey_copy.js'),
   'utf8',

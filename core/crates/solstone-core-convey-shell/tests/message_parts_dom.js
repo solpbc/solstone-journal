@@ -70,8 +70,13 @@ function samples(info) {
   return sets;
 }
 
+function completeFiles(runtime, locale) {
+  const tags = [...new Set([ENGLISH, locale])];
+  return [...tags.map(tag => path.join(path.dirname(runtime), 'locales', tag + '.js')), runtime];
+}
+
 function compareLocale({ directory, completePath, locale }) {
-  const complete = run([completePath]).SolstoneI18nBundles['journal-window'];
+  const complete = run(completeFiles(completePath, locale)).SolstoneI18nBundles['journal-window'];
   const parts = partsBundle(directory, locale);
   const ids = [...complete.messageIds].sort();
   assert.deepStrictEqual([...parts.messageIds].sort(), ids, `${locale}: the parts hold the same messages`);
@@ -201,7 +206,7 @@ async function main(directory, completePath, copyRuntime, localeList) {
   for (const locale of locales) {
     await check(`a page in ${locale} loads a view once, in its languages only`, async () => {
       const { i18n, asked, own, tags } = page(locale);
-      const complete = run([completePath]).SolstoneI18nBundles['journal-window'];
+      const complete = run(completeFiles(completePath, locale)).SolstoneI18nBundles['journal-window'];
       assert.strictEqual(i18n.has('home'), true);
       await i18n.ready('home');
       assert.deepStrictEqual(asked, []);
@@ -341,7 +346,7 @@ async function main(directory, completePath, copyRuntime, localeList) {
   await check('a page with the complete catalog waits for nothing', async () => {
     const sandbox = { document: { documentElement: { lang: 'de' } } };
     sandbox.window = sandbox;
-    run([completePath, copyRuntime], sandbox);
+    run([...completeFiles(completePath, 'de'), copyRuntime], sandbox);
     assert.strictEqual(sandbox.JournalI18n.has('settings'), true);
     await sandbox.JournalI18n.ready('settings');
   });
@@ -356,7 +361,7 @@ async function main(directory, completePath, copyRuntime, localeList) {
       const splitNotice = page(locale).i18n.portalEnglishNotice();
       const sandbox = { document: { documentElement: { lang: locale === ENGLISH ? 'en' : locale } } };
       sandbox.window = sandbox;
-      run([completePath, copyRuntime], sandbox);
+      run([...completeFiles(completePath, locale), copyRuntime], sandbox);
       const completeI18n = sandbox.JournalI18n;
       const completeNotice = completeI18n.portalEnglishNotice();
       assert.strictEqual(splitNotice, completeNotice, `${locale}: split parts and complete catalog agree`);
