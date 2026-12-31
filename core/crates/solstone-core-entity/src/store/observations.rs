@@ -1016,7 +1016,7 @@ pub fn apply_observation_change(
         ObservationChange::ApplyOps { ops, source_day } => {
             let zone = solstone_core_journal_config::owner_zone(journal_root);
             let (after_rows, counts, changed) =
-                apply_ops_to_parsed_in_zone(&parsed, &ops, source_day.as_deref(), &zone)?;
+                apply_ops_to_parsed(&parsed, &ops, source_day.as_deref(), &zone)?;
             if changed {
                 let serialized = serialize_observation_rows(&after_rows);
                 write_facet_entity_observations(journal_root, facet_dir, entity_dir, &serialized)?;
@@ -1671,6 +1671,12 @@ fn ensure_facet_relationship_internal(
     } else {
         slug
     };
+    // Its link would sit beside the entity folders, where nothing reads it.
+    if entity_dir.is_empty() {
+        return Err(ObservationWriteError::Resolve(
+            "the entity has no name to file it under".to_owned(),
+        ));
+    }
     let target = LinkDirs::for_facet(journal_root, facet).link_path(&entity_dir)?;
     if !path_lexists(&target).map_err(ObservationStoreError::from)? {
         let payload = json!({
@@ -1787,14 +1793,6 @@ pub fn record_observation_ops_strict(
     })
 }
 
-pub fn apply_ops_to_parsed(
-    parsed: &ParsedObservations,
-    operations: &[Value],
-    source_day: Option<&str>,
-) -> Result<(Vec<ObservationRow>, ObservationOperationCounts, bool), ObservationWriteError> {
-    apply_ops_to_parsed_in_zone(parsed, operations, source_day, &TimeZone::UTC)
-}
-
 /// Recovery must use the same calendar day and owner protections as a fresh operation.
 pub fn same_observation_day(source: Option<&str>, day: &str) -> Option<bool> {
     Some(normalize_day(source?)? == normalize_day(day)?)
@@ -1836,7 +1834,9 @@ fn superseded_by_owner_or_history(
     })
 }
 
-fn apply_ops_to_parsed_in_zone(
+/// `zone` is the owner's: a note that names no day is from the day it was
+/// observed there.
+pub fn apply_ops_to_parsed(
     parsed: &ParsedObservations,
     operations: &[Value],
     source_day: Option<&str>,
@@ -1945,7 +1945,7 @@ fn apply_ops_to_parsed_in_zone(
 
         let candidate = &rows[full_idx];
         if let Some(target_quote) = target_quote_val {
-            if !target_quote.trim().is_empty() && !matches_quote(&candidate.content, target_quote) {
+            if !matches_quote(&candidate.content, target_quote) {
                 counts.refused += 1;
                 counts.skipped += 1;
                 continue;
@@ -2059,7 +2059,11 @@ fn apply_ops_to_parsed_in_zone(
     Ok((rows, counts, changed))
 }
 
+/// A quote without a letter or digit, in any script, names no note.
 fn matches_quote(candidate_content: &str, target_quote: &str) -> bool {
+    if !target_quote.chars().any(char::is_alphanumeric) {
+        return false;
+    }
     let cand_norm = normalize_observation_content(candidate_content);
     let quote_norm = normalize_observation_content(target_quote);
     cand_norm.contains(&quote_norm)
@@ -2247,7 +2251,7 @@ mod tests {
             json!({"op": "replace", "target_id": 99, "target_quote": "Original", "content": "New content"}),
         ];
         let (_rows, counts, changed) =
-            apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+            apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
         assert_eq!(counts.refused, 1);
         assert!(!changed);
 
@@ -2256,7 +2260,7 @@ mod tests {
             json!({"op": "replace", "target_id": 1, "target_quote": "Nonexistent quote", "content": "New content"}),
         ];
         let (_rows, counts, changed) =
-            apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+            apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
         assert_eq!(counts.refused, 1);
         assert!(!changed);
 
@@ -2264,7 +2268,8 @@ mod tests {
         let ops = vec![
             json!({"op": "replace", "target_id": 1, "target_quote": "Original fact one", "content": "Updated fact one"}),
         ];
-        let (rows, counts, changed) = apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+        let (rows, counts, changed) =
+            apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
         assert_eq!(counts.replace, 1);
         assert!(changed);
         assert_eq!(rows[0].id, 1);
@@ -2274,7 +2279,8 @@ mod tests {
 
         // 4. Valid drop -> retired
         let ops = vec![json!({"op": "drop", "target_id": 2, "target_quote": "Original fact two"})];
-        let (rows, counts, changed) = apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+        let (rows, counts, changed) =
+            apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
         assert_eq!(counts.drop, 1);
         assert!(changed);
         assert_eq!(rows[1].id, 2);
@@ -2284,7 +2290,8 @@ mod tests {
         // that is present and equal, so an add naming a day is not a duplicate of
         // an undated row and must go through.
         let ops = vec![json!({"op": "add", "content": "original fact one"})];
-        let (rows, counts, changed) = apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+        let (rows, counts, changed) =
+            apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
         assert_eq!(counts.add, 1);
         assert!(changed);
         assert_eq!(rows.last().unwrap().content, "original fact one");
@@ -2295,7 +2302,8 @@ mod tests {
         let dated =
             parse_observation_file(same_day, ObservationParseSource::CapturedSnapshot).unwrap();
         let ops = vec![json!({"op": "add", "content": "original fact one"})];
-        let (rows, counts, changed) = apply_ops_to_parsed(&dated, &ops, Some("20260910")).unwrap();
+        let (rows, counts, changed) =
+            apply_ops_to_parsed(&dated, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
         assert_eq!(counts.keep, 1);
         assert!(!changed);
         assert_eq!(rows.len(), 1);
@@ -2322,7 +2330,8 @@ mod tests {
                 "op": "replace", "target_id": index + 1, "target_quote": content,
                 "content": format!("{content} on weekends"),
             })];
-            let (rows, counts, _) = apply_ops_to_parsed(&parsed, &ops, Some("20260910")).unwrap();
+            let (rows, counts, _) =
+                apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
             assert_eq!(counts.replace, 1, "{content}");
             let saved = serialize_observation_rows(&rows);
             for (at, (was, now)) in text.lines().zip(saved.lines()).enumerate() {
@@ -2336,6 +2345,53 @@ mod tests {
             );
             assert_eq!(serialize_observation_rows(&read.full_rows), saved);
         }
+    }
+
+    /// The quote shows which note the change is about, so one that names no
+    /// word names no note.
+    #[test]
+    fn a_change_whose_quote_has_no_letter_or_digit_is_refused() {
+        let line = json!({"id": 1, "content": "東京に住む。 Really...", "observed_at": 1000});
+        let parsed = parse_observation_content(&format!("{line}\n")).unwrap();
+        for (quote, applied) in [
+            ("", false),
+            ("  ", false),
+            ("...", false),
+            ("!!!", false),
+            ("。", false),
+            ("東京", true),
+            ("REALLY", true),
+        ] {
+            for op in ["replace", "drop"] {
+                let ops = [json!({
+                    "op": op, "target_id": 1, "target_quote": quote, "content": "京都に住む。",
+                })];
+                let (_, counts, changed) =
+                    apply_ops_to_parsed(&parsed, &ops, Some("20260910"), &TimeZone::UTC).unwrap();
+                assert_eq!(
+                    (changed, counts.refused),
+                    (applied, usize::from(!applied)),
+                    "{op} {quote:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn notes_about_a_name_with_nothing_to_file_them_under_write_nothing() {
+        let root = tempfile::tempdir().unwrap();
+        let entities = root.path().join("facets/work/entities");
+        #[allow(clippy::disallowed_methods)]
+        std::fs::create_dir_all(&entities).unwrap();
+        let add = [json!({"op": "add", "content": "Likes tea"})];
+        let saved = |name: &str| {
+            record_observation_ops_strict(root.path(), "work", name, &add, Some("20260910"))
+        };
+        assert!(saved("!!!").is_err());
+        #[allow(clippy::disallowed_methods)]
+        let written = std::fs::read_dir(&entities).unwrap().count();
+        assert_eq!(written, 0);
+        assert_eq!(saved("Ada").unwrap().add, 1);
     }
 
     #[test]
@@ -2464,7 +2520,8 @@ mod tests {
             let ops = [
                 json!({"op": "replace", "target_id": 1, "target_quote": before, "content": after, "relation": relation}),
             ];
-            let (rows, counts, _) = apply_ops_to_parsed(&note(before), &ops, Some(day)).unwrap();
+            let (rows, counts, _) =
+                apply_ops_to_parsed(&note(before), &ops, Some(day), &TimeZone::UTC).unwrap();
             (rows, counts)
         };
 

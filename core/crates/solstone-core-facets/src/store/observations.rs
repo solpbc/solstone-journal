@@ -61,6 +61,7 @@ pub fn validate_observation_operations(
     snapshot: Option<&str>,
     operations: &[Value],
     source_day: Option<&str>,
+    zone: &jiff::tz::TimeZone,
 ) -> Result<(), ObservationWriteError> {
     let parsed = if let Some(text) = snapshot {
         parse_observation_file(text, ObservationParseSource::CapturedSnapshot)?
@@ -69,7 +70,7 @@ pub fn validate_observation_operations(
             full_rows: Vec::new(),
         }
     };
-    apply_ops_to_parsed(&parsed, operations, source_day).map(|_| ())
+    apply_ops_to_parsed(&parsed, operations, source_day, zone).map(|_| ())
 }
 
 /// A single observation file replacement prepared before any daily side effect.
@@ -121,7 +122,8 @@ pub fn prepare_observation_batch(
             full_rows: Vec::new(),
         }
     };
-    let (after_rows, counts, _) = apply_ops_to_parsed(&snapshot, operations, source_day)?;
+    let zone = solstone_core_journal_config::owner_zone(root);
+    let (after_rows, counts, _) = apply_ops_to_parsed(&snapshot, operations, source_day, &zone)?;
     let content = serialize_observation_rows(&after_rows);
     Ok(PreparedObservationBatch {
         facet: facet.into(),

@@ -1374,24 +1374,34 @@ fn apply_prepared_history_plan(
     journal_root: &Path,
     entity_dir: &str,
     planned: Vec<(String, HistoryEvent, PreparedHistoryOutcome)>,
-) -> Result<(), EntityWriteError> {
+) -> Result<(), PreparedReconcileFailure> {
     #[cfg(test)]
     if FORCE_HISTORY_APPLY_FAILURE.with(Cell::get) {
-        return Err(EntityWriteError::InvalidIdentity {
-            identity_id: entity_dir.to_owned(),
-            detail: "forced history apply failure".into(),
+        return Err(PreparedReconcileFailure {
+            error: EntityWriteError::InvalidIdentity {
+                identity_id: entity_dir.to_owned(),
+                detail: "forced history apply failure".into(),
+            },
+            durable: false,
         });
     }
-    for (staging_id, event, outcome) in planned {
+    for (done, (staging_id, event, outcome)) in planned.into_iter().enumerate() {
+        let publishes = matches!(outcome, PreparedHistoryOutcome::Publish);
         match outcome {
             PreparedHistoryOutcome::Publish => {
-                publish_staged_event(journal_root, entity_dir, &staging_id, event.value())?;
+                publish_staged_event(journal_root, entity_dir, &staging_id, event.value())
             }
             PreparedHistoryOutcome::Discard => {
-                discard_staged_event(journal_root, entity_dir, &staging_id)?;
+                discard_staged_event(journal_root, entity_dir, &staging_id)
             }
             PreparedHistoryOutcome::RepairRequired => unreachable!("repair refused before start"),
         }
+        .map_err(|error| PreparedReconcileFailure {
+            // Its staged copy goes only once it's published.
+            durable: done > 0
+                || (publishes && matches!(error, EntityWriteError::PreparedEventRemoval(_))),
+            error,
+        })?;
     }
     Ok(())
 }
@@ -1412,12 +1422,7 @@ pub fn reconcile_prepared_history_reporting(
             if planned.is_empty() {
                 return Ok(false);
             }
-            apply_prepared_history_plan(journal_root, entity_dir, planned).map_err(|error| {
-                PreparedReconcileFailure {
-                    error,
-                    durable: false,
-                }
-            })?;
+            apply_prepared_history_plan(journal_root, entity_dir, planned)?;
             Ok(true)
         }
         Err(EntityWriteError::ReconciliationRepairRequired { .. }) => {
@@ -1443,27 +1448,27 @@ pub fn reconcile_prepared_history_reporting(
                 };
                 match classify_prepared_history(entity_dir, &event, current.as_ref()) {
                     Ok(PreparedHistoryOutcome::Publish) => {
-                        if let Err(error) = apply_prepared_history_plan(
+                        if let Err(failure) = apply_prepared_history_plan(
                             journal_root,
                             entity_dir,
                             vec![(staging_id, event, PreparedHistoryOutcome::Publish)],
                         ) {
                             return Err(PreparedReconcileFailure {
-                                error,
-                                durable: modified,
+                                error: failure.error,
+                                durable: modified || failure.durable,
                             });
                         }
                         modified = true;
                     }
                     Ok(PreparedHistoryOutcome::Discard) => {
-                        if let Err(error) = apply_prepared_history_plan(
+                        if let Err(failure) = apply_prepared_history_plan(
                             journal_root,
                             entity_dir,
                             vec![(staging_id, event, PreparedHistoryOutcome::Discard)],
                         ) {
                             return Err(PreparedReconcileFailure {
-                                error,
-                                durable: modified,
+                                error: failure.error,
+                                durable: modified || failure.durable,
                             });
                         }
                         modified = true;

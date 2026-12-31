@@ -1095,6 +1095,7 @@ pub(crate) fn retained_plan_matches(
     if combined.len() != batches.len() {
         return None;
     }
+    let zone = solstone_core_journal_config::owner_zone(journal);
     for (index, ((id, operations), action)) in combined.into_iter().zip(batches).enumerate() {
         let Action::Observation { batch } = action else {
             return None;
@@ -1121,7 +1122,7 @@ pub(crate) fn retained_plan_matches(
         )
         .ok()?;
         if index >= committed {
-            retained_batch_matches(batch, &clean, day)?;
+            retained_batch_matches(batch, &clean, day, &zone)?;
         }
         merge_counts(&mut counts, &batch.counts);
     }
@@ -1135,12 +1136,13 @@ fn retained_batch_matches(
     batch: &solstone_core_facets::PreparedObservationBatch,
     clean: &[Value],
     day: &str,
+    zone: &jiff::tz::TimeZone,
 ) -> Option<()> {
     use solstone_core_entity::{
         apply_ops_to_parsed, parse_observation_content, serialize_observation_rows,
     };
     let before = parse_observation_content(batch.before.as_deref().unwrap_or_default()).ok()?;
-    let (mut expected, counts, _) = apply_ops_to_parsed(&before, clean, Some(day)).ok()?;
+    let (mut expected, counts, _) = apply_ops_to_parsed(&before, clean, Some(day), zone).ok()?;
     if counts != batch.counts {
         return None;
     }
@@ -1664,6 +1666,7 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let journal = temp.path();
         let (ada, _) = two_people_in_work(journal);
+        let zone = jiff::tz::TimeZone::UTC;
         for time in [Some(json!(1000)), Some(json!("2026-09-01")), None] {
             let mut note = json!({"id": 1, "content": "Prefers tea"});
             if let Some(time) = &time {
@@ -1700,15 +1703,55 @@ mod tests {
                 let rows = parse_observation_content(&batch.after).unwrap().full_rows;
                 assert_eq!(serialize_observation_rows(&rows), batch.after, "{time:?}");
                 assert!(
-                    retained_batch_matches(batch, &clean, "20260910").is_some(),
+                    retained_batch_matches(batch, &clean, "20260910", &zone).is_some(),
                     "{time:?}: {}",
                     batch.after
                 );
                 let mut other = batch.clone();
                 other.after = other.after.replace("green", "black");
-                assert!(retained_batch_matches(&other, &clean, "20260910").is_none());
+                assert!(retained_batch_matches(&other, &clean, "20260910", &zone).is_none());
             }
         }
+    }
+
+    /// Late on the 10th in Denver is already the 11th in UTC.
+    #[test]
+    fn a_note_with_no_day_belongs_to_the_owners_day_when_a_batch_is_prepared() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let (ada, _) = two_people_in_work(journal);
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"identity":{"timezone":"America/Denver"}}"#,
+        )
+        .unwrap();
+        let at: jiff::Timestamp = "2026-09-11T04:00:00Z".parse().unwrap();
+        let note = json!({
+            "id": 1, "content": "Prefers tea", "observed_at": at.as_millisecond(),
+        });
+        solstone_core_facets::write_facet_entity_observations(
+            journal,
+            "work",
+            &ada,
+            &format!("{note}\n"),
+        )
+        .unwrap();
+        let clean = [json!({
+            "op": "replace", "target_id": 1, "target_quote": "Prefers tea",
+            "content": "Prefers green tea",
+        })];
+        let batch = solstone_core_facets::prepare_observation_batch(
+            journal,
+            "work",
+            &ada,
+            &clean,
+            Some("20260910"),
+        )
+        .unwrap();
+        assert_eq!((batch.counts.replace, batch.counts.add), (1, 0));
+        let zone = solstone_core_journal_config::owner_zone(journal);
+        assert!(retained_batch_matches(&batch, &clean, "20260910", &zone).is_some());
     }
 
     #[test]

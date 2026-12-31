@@ -1734,6 +1734,83 @@ fn reconciliation_reporting_repair_failure_reports_durable_prefix_and_preserves_
     assert_eq!(visible[0].version_id().unwrap(), "vh_publish");
 }
 
+/// Two that can both be published, the second one stopped by what is already
+/// there: the first is saved, so the failure says that something is.
+#[test]
+fn a_history_failure_after_one_was_saved_says_so() {
+    for first_fails in [false, true] {
+        let journal = TempDir::new();
+        let current = json!({"id": "alice", "name": "After"});
+        write_json(journal.path(), "entities/alice/entity.json", &current);
+        for (sequence, folder) in [(1, "vh_a"), (2, "vh_b")] {
+            let mut event = history_event(sequence, folder, "update");
+            event["entity_id"] = json!("alice");
+            event["identity_before"] = json!({"id": "alice", "name": "Before"});
+            event["identity_after"] = current.clone();
+            write_json(
+                journal.path(),
+                &format!("entities/alice/history/prepared/{folder}/event.json"),
+                &event,
+            );
+            if first_fails == (sequence == 1) {
+                event["ts"] = json!("2020-01-01T00:00:00Z");
+                write_json(
+                    journal.path(),
+                    &format!("entities/alice/history/events/{sequence:020}-{folder}.json"),
+                    &event,
+                );
+            }
+        }
+        let failure = reconcile_prepared_history_reporting(journal.path(), "alice").unwrap_err();
+        assert_eq!(failure.durable, !first_fails, "{:?}", failure.error);
+        let first = journal.path().join("entities/alice/history/prepared/vh_a");
+        assert_eq!(first.exists(), first_fails);
+    }
+}
+
+/// Published, but its staged copy can't be removed: that one is saved too.
+#[cfg(unix)]
+#[test]
+fn a_history_failure_after_the_first_was_published_says_so() {
+    use std::os::unix::fs::PermissionsExt;
+    let journal = TempDir::new();
+    let current = json!({"id": "alice", "name": "After"});
+    write_json(journal.path(), "entities/alice/entity.json", &current);
+    let mut event = history_event(1, "vh_a", "update");
+    event["entity_id"] = json!("alice");
+    event["identity_before"] = json!({"id": "alice", "name": "Before"});
+    event["identity_after"] = current;
+    write_json(
+        journal.path(),
+        "entities/alice/history/prepared/vh_a/event.json",
+        &event,
+    );
+    let staged = journal.path().join("entities/alice/history/prepared/vh_a");
+    let failed = || {
+        fs::set_permissions(&staged, fs::Permissions::from_mode(0o555)).unwrap();
+        let failure = reconcile_prepared_history_reporting(journal.path(), "alice").unwrap_err();
+        fs::set_permissions(&staged, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(failure.durable, "{:?}", failure.error);
+        assert_eq!(
+            read_visible_history(journal.path(), "alice").unwrap().len(),
+            1
+        );
+    };
+    failed();
+
+    // The same beside an event that needs repair, where they go one by one.
+    fs::remove_dir_all(journal.path().join("entities/alice/history/events")).unwrap();
+    event["version_id"] = json!("vh_b");
+    event["identity_before"] = json!({"id": "alice", "name": "Else"});
+    event["identity_after"] = json!({"id": "alice", "name": "Unrelated"});
+    write_json(
+        journal.path(),
+        "entities/alice/history/prepared/vh_b/event.json",
+        &event,
+    );
+    failed();
+}
+
 #[test]
 fn identity_writer_trust_lock_timeout_refuses_without_writing() {
     let temporary = TempDir::new();
