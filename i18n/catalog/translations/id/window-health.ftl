@@ -2457,8 +2457,6 @@ journal.window.home.health.awaiting.first.headline = aplikasi solstone di salah 
 
 journal.window.home.health.backlog.day.needs.help = satu hari jurnal perlu bantuan.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = siapkan satu →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -2470,38 +2468,6 @@ journal.window.home.health.empty.registry.headline = belum ada perangkat yang me
 journal.window.home.health.no.eligible.headline = saat ini tidak ada perangkat Anda dengan aplikasi solstone yang disiapkan untuk menambahkan data ke jurnal Anda.
 
 journal.window.home.health.not.yet.active.headline = aplikasi solstone sedang menambahkan data ke jurnal Anda.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] { $count } perangkat belum menambahkan apa pun ke jurnal Anda baru-baru ini: { $devices }.
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } hari.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } jam.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } terakhir menambahkan data ke jurnal Anda baru saja.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } menit.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } bulan.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } detik.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } belum menambahkan apa pun ke jurnal Anda selama { $count } minggu.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }belum menambahkan apa pun ke jurnal Anda baru-baru ini.
 
 journal.window.home.health.ready = semuanya berfungsi baik
 

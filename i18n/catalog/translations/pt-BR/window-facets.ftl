@@ -3172,22 +3172,6 @@ journal.window.shared.status.pane.automatic.retry = tentar novamente
 
 journal.window.shared.status.pane.automatic.updates = atualiza automaticamente
 
-journal.window.shared.status.pane.capture.device.attention = { $device } precisa de atenção
-
-journal.window.shared.status.pane.capture.last.reached.day = o que ele adiciona não chega ao seu diário desde { $since_day }.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-        [one] e mais { $count } precisa de atenção
-        [many] e mais { $count } precisam de atenção
-       *[other] e mais { $count } precisam de atenção
-    }
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-        [one] { $count } envio recusado.
-        [many] { $count } de envios recusados.
-       *[other] { $count } envios recusados.
-    }
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
         [one] conectado há { $count } dia
         [many] conectado há { $count } de dias
@@ -3228,42 +3212,6 @@ journal.window.shared.status.pane.connection.just.now = conectado agora há pouc
 
 journal.window.shared.status.pane.post.failed = não foi possível concluir essa ação. tente novamente.
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-        [one] última recusa há { $count } dia
-        [many] última recusa há { $count } de dias
-       *[other] última recusa há { $count } dias
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-        [one] última recusa há { $count } hora
-        [many] última recusa há { $count } de horas
-       *[other] última recusa há { $count } horas
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-        [one] última recusa há { $count } minuto
-        [many] última recusa há { $count } de minutos
-       *[other] última recusa há { $count } minutos
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-        [one] última recusa há { $count } mês
-        [many] última recusa há { $count } de meses
-       *[other] última recusa há { $count } meses
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-        [one] última recusa há { $count } segundo
-        [many] última recusa há { $count } de segundos
-       *[other] última recusa há { $count } segundos
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-        [one] última recusa há { $count } semana
-        [many] última recusa há { $count } de semanas
-       *[other] última recusa há { $count } semanas
-    }
-
 journal.window.shared.status.pane.security.device.update.generic = o app solstone em { $device_name } está sem uma correção de segurança.
 
 journal.window.shared.status.pane.security.device.update.version = o app solstone em { $device_name } está sem uma correção de segurança (atualize para { $fixed_version }).
@@ -3279,8 +3227,6 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = o app
 journal.window.shared.status.pane.security.unnamed.device.update.version = o app solstone em um dos seus dispositivos está sem uma correção de segurança (atualize para { $fixed_version }).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = um dispositivo não está conseguindo conectar ao seu diário.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = um dispositivo precisa de atenção
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = atualize ou reinicie nesse dispositivo; depois, um envio válido resolve este aviso.
 
@@ -3342,15 +3288,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = não foi possível buscar atualizações de segurança.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = o estado dos dispositivos está indisponível agora.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = os dispositivos estão adicionando ao seu diário
-
 journal.window.shared.status.pane.visible.text.hide.details = ocultar detalhes
 
 journal.window.shared.status.pane.visible.text.just.now = agora há pouco
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = nenhum dispositivo está executando o app solstone ainda. configure um para começar seu diário.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = nenhuma mensagem ainda
 
@@ -3370,12 +3310,6 @@ journal.window.shared.status.pane.visible.text.unknown = desconhecido
 
 journal.window.shared.status.pane.visible.text.view.device.health = ver estado dos dispositivos →
 
-journal.window.shared.status.pane.visible.text.view.device.status = ver estado dos dispositivos →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = um dispositivo não adicionou nada ao seu diário recentemente.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = um dispositivo precisa de atenção
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = instalado a partir de um pacote. as atualizações vêm pelo atualizador do seu sistema.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = instala quando a conexão não é limitada
@@ -3386,23 +3320,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = atualizar seu diário automaticamente?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = o que ele adiciona não está chegando ao seu diário.
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = um dispositivo não adicionou nada recentemente
-
-journal.window.shared.websocket.label.a.device.needs.attention = um dispositivo precisa de atenção
-
 journal.window.shared.websocket.label.attention = atenção
-
-journal.window.shared.websocket.label.can.t.confirm = não é possível confirmar
 
 journal.window.shared.websocket.label.connecting = conectando
 
 journal.window.shared.websocket.label.disconnected = desconectado
-
-journal.window.shared.websocket.label.going.in = entrando
-
-journal.window.shared.websocket.label.no.devices.connected = nenhum dispositivo conectado
 
 journal.window.shared.websocket.label.reconnect.now = Reconectar agora
 

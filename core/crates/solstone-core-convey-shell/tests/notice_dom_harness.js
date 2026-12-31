@@ -150,9 +150,7 @@ function makeAppEvents({ initialConnected = true } = {}) {
 
   return {
     statusLabel: connected ? 'connected' : 'disconnected',
-    statusLabelMessage: '',
     getMetrics() { return { events: 0, reconnects: 0 }; },
-    setCaptureStatus() {},
     listen(tract, fn) {
       if (!tractListeners.has(tract)) tractListeners.set(tract, new Set());
       tractListeners.get(tract).add(fn);

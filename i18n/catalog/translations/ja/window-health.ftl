@@ -2463,8 +2463,6 @@ journal.window.home.health.awaiting.first.headline = いずれかのデバイス
 
 journal.window.home.health.backlog.day.needs.help = ジャーナルの1日分で手助けが必要です。
 
-journal.window.home.health.device.age = { $device }（{ $age }）
-
 journal.window.home.health.device.setup = セットアップ →
 
 journal.window.home.health.device.sources = { $device }（{ $sources }）
@@ -2476,38 +2474,6 @@ journal.window.home.health.empty.registry.headline = まだsolstoneアプリを�
 journal.window.home.health.no.eligible.headline = 今、ジャーナルにデータを追加する設定になっているsolstoneアプリがどのデバイスにもありません。
 
 journal.window.home.health.not.yet.active.headline = solstoneアプリがジャーナルにデータを追加しています。
-
-journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] { $count }台のデバイスから最近、ジャーナルにデータが追加されていません: { $devices }。
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device }から{ $count }日間、ジャーナルにデータが追加されていません。
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device }から{ $count }時間、ジャーナルにデータが追加されていません。
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device }が最後にジャーナルへデータを追加したのはたった今です。
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device }から{ $count }分間、ジャーナルにデータが追加されていません。
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device }から{ $count }か月間、ジャーナルにデータが追加されていません。
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device }から{ $count }秒間、ジャーナルにデータが追加されていません。
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device }から{ $count }週間、ジャーナルにデータが追加されていません。
-}
-
-journal.window.home.health.quiet.one.unknown = { $slot1 }{ $device }から最近、ジャーナルにデータが追加されていません。
 
 journal.window.home.health.ready = すべて正常に動作しています
 

@@ -1801,8 +1801,6 @@ journal.window.home.health.awaiting.first.headline = l’app solstone sur l’un
 
 journal.window.home.health.backlog.day.needs.help = un jour de ton journal a besoin de ton aide.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = configurer un appareil →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -1814,52 +1812,6 @@ journal.window.home.health.empty.registry.headline = l’app solstone ne fonctio
 journal.window.home.health.no.eligible.headline = l’app solstone n’est configurée sur aucun de tes appareils pour ajouter des données à ton journal en ce moment.
 
 journal.window.home.health.not.yet.active.headline = l’app solstone ajoute des données à ton journal.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-    [one] { $count } appareil n’a rien ajouté à ton journal récemment : { $devices }.
-    [many] { $count } d’appareils n’ont rien ajouté à ton journal récemment : { $devices }.
-   *[other] { $count } appareils n’ont rien ajouté à ton journal récemment : { $devices }.
-    }
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $device } n’a rien ajouté à ton journal depuis { $count } jour.
-    [many] { $device } n’a rien ajouté à ton journal depuis { $count } de jours.
-   *[other] { $device } n’a rien ajouté à ton journal depuis { $count } jours.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $device } n’a rien ajouté à ton journal depuis { $count } heure.
-    [many] { $device } n’a rien ajouté à ton journal depuis { $count } d’heures.
-   *[other] { $device } n’a rien ajouté à ton journal depuis { $count } heures.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } a ajouté des données à ton journal pour la dernière fois à l’instant.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $device } n’a rien ajouté à ton journal depuis { $count } minute.
-    [many] { $device } n’a rien ajouté à ton journal depuis { $count } de minutes.
-   *[other] { $device } n’a rien ajouté à ton journal depuis { $count } minutes.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $device } n’a rien ajouté à ton journal depuis { $count } mois.
-    [many] { $device } n’a rien ajouté à ton journal depuis { $count } de mois.
-   *[other] { $device } n’a rien ajouté à ton journal depuis { $count } mois.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $device } n’a rien ajouté à ton journal depuis { $count } seconde.
-    [many] { $device } n’a rien ajouté à ton journal depuis { $count } de secondes.
-   *[other] { $device } n’a rien ajouté à ton journal depuis { $count } secondes.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $device } n’a rien ajouté à ton journal depuis { $count } semaine.
-    [many] { $device } n’a rien ajouté à ton journal depuis { $count } de semaines.
-   *[other] { $device } n’a rien ajouté à ton journal depuis { $count } semaines.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }n’a rien ajouté à ton journal récemment.
 
 journal.window.home.health.ready = tout fonctionne
 
@@ -3980,22 +3932,6 @@ journal.window.shared.status.pane.automatic.retry = réessayer
 
 journal.window.shared.status.pane.automatic.updates = se met à jour automatiquement
 
-journal.window.shared.status.pane.capture.device.attention = { $device } à vérifier
-
-journal.window.shared.status.pane.capture.last.reached.day = ses ajouts n’arrivent plus dans ton journal depuis { $since_day }.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    [one] et { $count } autre appareil à vérifier
-    [many] et { $count } d’autres appareils à vérifier
-   *[other] et { $count } autres appareils à vérifier
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    [one] { $count } envoi refusé.
-    [many] { $count } d’envois refusés.
-   *[other] { $count } envois refusés.
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     [one] connexion établie depuis { $count } jour
     [many] connexion établie depuis { $count } de jours
@@ -4034,42 +3970,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = connexion établie à l’instant
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    [one] dernier refus il y a { $count } jour
-    [many] dernier refus il y a { $count } de jours
-   *[other] dernier refus il y a { $count } jours
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    [one] dernier refus il y a { $count } heure
-    [many] dernier refus il y a { $count } d’heures
-   *[other] dernier refus il y a { $count } heures
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    [one] dernier refus il y a { $count } minute
-    [many] dernier refus il y a { $count } de minutes
-   *[other] dernier refus il y a { $count } minutes
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    [one] dernier refus il y a { $count } mois
-    [many] dernier refus il y a { $count } de mois
-   *[other] dernier refus il y a { $count } mois
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    [one] dernier refus il y a { $count } seconde
-    [many] dernier refus il y a { $count } de secondes
-   *[other] dernier refus il y a { $count } secondes
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    [one] dernier refus il y a { $count } semaine
-    [many] dernier refus il y a { $count } de semaines
-   *[other] dernier refus il y a { $count } semaines
-}
-
 journal.window.shared.status.pane.security.device.update.version = il manque un correctif de sécurité à l’app solstone sur { $device_name } (mets-la à jour vers { $fixed_version }).
 
 journal.window.shared.status.pane.security.journal.update.version = il manque un correctif de sécurité à ton journal (mets-le à jour vers { $fixed_version }).
@@ -4079,8 +3979,6 @@ journal.window.shared.status.pane.security.restart = redémarrer ton journal
 journal.window.shared.status.pane.security.unnamed.device.update.version = il manque un correctif de sécurité à l’app solstone sur l’un de tes appareils (mets-la à jour vers { $fixed_version }).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = un appareil n’arrive pas à joindre ton journal.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = un appareil à vérifier
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = mets à jour ou redémarre l’app sur cet appareil. un envoi valide fera disparaître cet avis.
 
@@ -4142,15 +4040,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = impossible de vérifier les mises à jour de sécurité.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = l’état des appareils est indisponible pour l’instant.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = des appareils alimentent ton journal
-
 journal.window.shared.status.pane.visible.text.hide.details = masquer les détails
 
 journal.window.shared.status.pane.visible.text.just.now = à l’instant
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = l’app solstone ne fonctionne encore sur aucun appareil. configure un appareil pour démarrer ton journal.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = aucun message pour l’instant
 
@@ -4170,12 +4062,6 @@ journal.window.shared.status.pane.visible.text.unknown = inconnu
 
 journal.window.shared.status.pane.visible.text.view.device.health = voir l’état des appareils →
 
-journal.window.shared.status.pane.visible.text.view.device.status = voir l’état des appareils →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = un appareil n’a rien ajouté à ton journal récemment.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = un appareil à vérifier
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = installé depuis un paquet. les mises à jour passent par le système.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = s’installe sur une connexion qui n’est pas limitée
@@ -4186,23 +4072,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = mettre à jour ton journal automatiquement ?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ses ajouts n’arrivent pas dans ton journal.
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = un appareil n’a rien ajouté récemment
-
-journal.window.shared.websocket.label.a.device.needs.attention = un appareil à vérifier
-
 journal.window.shared.websocket.label.attention = attention
-
-journal.window.shared.websocket.label.can.t.confirm = impossible de confirmer
 
 journal.window.shared.websocket.label.connecting = connexion en cours
 
 journal.window.shared.websocket.label.disconnected = déconnecté
-
-journal.window.shared.websocket.label.going.in = réception en cours
-
-journal.window.shared.websocket.label.no.devices.connected = aucun appareil connecté
 
 journal.window.shared.websocket.label.reconnect.now = Se reconnecter maintenant
 
@@ -4336,11 +4210,7 @@ journal.window.shell.skip.to.workspace = aller à l’espace de travail
 
 journal.window.shell.state = état :
 
-journal.window.shell.status = état
-
 journal.window.shell.status.details = détails de l’état du journal
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }appareils n’ont rien ajouté récemment
 
 journal.window.shell.technical.details = détails techniques
 

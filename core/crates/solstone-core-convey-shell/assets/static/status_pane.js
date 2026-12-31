@@ -11,56 +11,13 @@ window.whenShellReady(() => {
   let systemStatusSeq = 0;
   let _lastHistoryLen = -1;
 
-  // G3-204: the status map's silent-device row is a fixed singular label, and
-  // health's banner counts the devices from the rollup. One screen was stating
-  // the same fact twice with two different numbers. Both now read the count
-  // from the one rollup this pane already fetches.
-  const SILENT_DEVICE_MESSAGE = 'journal.window.shared.websocket.label.a.device.hasn.t.added.recently';
   const CONNECTION_STATES = {
     connected: 'journal.window.shared.websocket.message.live.updates.connected',
     connecting: 'journal.window.shared.websocket.label.connecting',
     disconnected: 'journal.window.shared.websocket.label.disconnected',
   };
-  let silentDeviceCount = 0;
   function statusLabelText() {
-    const label = window.appEvents?.statusLabel || window.JournalI18n.render('journal.window.shared.websocket.label.connecting');
-    if (window.appEvents?.statusLabelMessage === SILENT_DEVICE_MESSAGE && silentDeviceCount > 1) {
-      return window.JournalI18n.render('journal.window.shell.status.silent.devices', [['count', String(silentDeviceCount)]]);
-    }
-    return label;
-  }
-
-  // A paired device with no upload in the last 11–119 minutes is briefly quiet
-  // rather than silent; keep the shell indicator and status pane consistent
-  // with health.js so resting mobile devices don't look offline.
-  const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
-
-  function isBrieflyQuietClient(client) {
-    if (!client || (client.status !== 'offline' && client.status !== 'stale')) return false;
-    if (client.failing === true || client.clock_skew) return false;
-    if (client.source_delivery && Object.values(client.source_delivery).some(row => row && row.state === 'needs_attention')) {
-      return false;
-    }
-    const elapsed = typeof client.capture_elapsed_ms === 'number' && Number.isFinite(client.capture_elapsed_ms) && client.capture_elapsed_ms >= 0
-      ? client.capture_elapsed_ms
-      : captureAgeMs(client.last_accepted_ingest_at);
-    return elapsed !== null && elapsed < DEVICE_QUIET_GRACE_MS;
-  }
-
-  function effectiveCaptureStatus(capture) {
-    const raw = capture?.status ?? 'unknown';
-    if (raw !== 'offline' && raw !== 'stale') return raw;
-    const clients = Array.isArray(capture?.clients) ? capture.clients : [];
-    if (!clients.length) return raw;
-    const silent = clients.filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client));
-    if (silent.length > 0) return raw;
-    return clients.some(client => client.status === 'active' || isBrieflyQuietClient(client)) ? 'active' : raw;
-  }
-
-  function countSilentDevices(capture) {
-    return (capture && Array.isArray(capture.clients) ? capture.clients : [])
-      .filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client))
-      .length;
+    return window.appEvents?.statusLabel || window.JournalI18n.render(CONNECTION_STATES.connecting);
   }
 
   let latestServerBadges = null;
@@ -339,7 +296,7 @@ window.whenShellReady(() => {
   }
 
   function updateStatusPane() {
-    window.renderStatusMark?.();
+    window.refreshStatusLabel?.();
     updateDiagnosticConsoleLink();
     if (!window.appEvents) return;
     if (!statusPaneOpen) return;
@@ -352,21 +309,7 @@ window.whenShellReady(() => {
     const wsLastMessageRaw = document.getElementById('ws-last-message-raw');
 
     if (statusSentence) {
-      // Headline answers the same question the mark answers (is your journal
-      // receiving your life right now?). Transport health stays in technical
-      // details below — naming that axis, rather than claiming "all systems
-      // connected" under an offline mark.
-      const markLabel = window.appEvents?.statusLabel;
-      if (markLabel) {
-        statusSentence.textContent = statusLabelText();
-        statusSentence.style.color = '';
-      } else if (metrics.state === 'connecting') {
-        statusSentence.textContent = window.CONVEY_COPY.CONNECTION_CONNECTING;
-        statusSentence.style.color = '';
-      } else {
-        statusSentence.textContent = window.CONVEY_COPY.CONNECTION_RECONNECTING;
-        statusSentence.style.color = '';
-      }
+      statusSentence.textContent = statusLabelText();
     }
 
     if (statusDetail) {
@@ -443,15 +386,10 @@ window.whenShellReady(() => {
       .then(data => {
         if (seq !== systemStatusSeq) return;
         if (data) {
-          const captureStatus = effectiveCaptureStatus(data.capture);
-          lastCaptureStatusForPane = captureStatus;
-          silentDeviceCount = countSilentDevices(data.capture);
-          window.updateStatusLabel?.();
-          window.appEvents?.setCaptureStatus?.(captureStatus);
+          lastCaptureStatusForPane = data.capture?.status ?? 'unknown';
           syncHomeBadge();
           if (statusPaneOpen) {
             placeVersionSection(data.version, data.security);
-            renderCaptureSection(data.capture);
             renderVersionSection(data.version);
             renderSecuritySection(data.security);
             renderAutomaticUpdate(data.version);
@@ -459,189 +397,10 @@ window.whenShellReady(() => {
           settleVersionNotice();
         } else {
           lastCaptureStatusForPane = 'unknown';
-          silentDeviceCount = 0;
-          window.appEvents?.setCaptureStatus?.('unknown');
           syncHomeBadge();
           settleVersionNotice();
         }
       });
-  }
-
-  // X-02: the pane printed its own lowercase 'sep 6'. Dates on a surface go
-  // through the shared formatter, the way the rest of the shell reads them.
-  // A "since …" sentence needs the day itself, absolute and lowercase (F-15).
-  // It lives in JournalFormat now; status_pane.js and health.js each carried
-  // their own copy of the same twelve months and the same year rule.
-  const sinceDay = ms => window.JournalFormat.sinceDay(ms);
-
-  // Plural forms are real: the pane read '1 uploads turned away'.
-  function uploadsTurnedAway(count) {
-    return window.JournalI18n.render('journal.window.shared.status.pane.capture.rejected.upload.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]);
-  }
-
-	  function renderCaptureSection(capture) {
-	    const section = document.getElementById('capture-status-section');
-	    const text = document.getElementById('capture-status-text');
-    if (!section || !text) return;
-
-    section.style.display = '';
-	    const status = effectiveCaptureStatus(capture);
-		    if (status === 'active') {
-		      text.style.color = 'var(--success-ink)';
-		    } else if (status === 'degraded') {
-		      text.textContent = '';
-		      text.style.color = '';
-		      const degraded = (capture.clients || []).filter(o => o.status === 'degraded' && o.ingest_rejection);
-		      const appendLine = (value, cssText) => {
-		        const line = document.createElement('div');
-		        line.textContent = value;
-		        if (cssText) line.style.cssText = cssText;
-		        text.appendChild(line);
-		        return line;
-		      };
-		      const appendDeviceOrHealthLink = (client) => {
-		        const slug = String(client?.cid_short || client?.cid || '').trim().replace(/^sha256:/i, '').slice(0, 16).toLowerCase();
-		        const onHealth = typeof window !== 'undefined'
-		          && typeof window.location?.pathname === 'string'
-		          && (window.location.pathname === '/app/health' || window.location.pathname.startsWith('/app/health/'));
-		        if (slug) {
-		          const link = document.createElement('a');
-		          link.href = '/app/network/devices/' + encodeURIComponent(slug);
-		          link.textContent = window.JournalI18n.render('journal.window.health.glance.devices.inspect');
-		          link.style.cssText = 'display: inline-block; margin-top: 4px; color: var(--danger); font-size: 12px;';
-		          text.appendChild(link);
-		          return;
-		        }
-		        if (onHealth) return;
-		        const link = document.createElement('a');
-		        link.href = '/app/health/#registeredClientsCard';
-		        link.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.view.device.status');
-		        link.style.cssText = 'display: inline-block; margin-top: 4px; color: var(--danger); font-size: 12px;';
-		        text.appendChild(link);
-		      };
-
-		      if (!degraded.length) {
-		        appendLine(window.JournalI18n.render('journal.window.shared.status.pane.status.text.a.device.needs.attention'), 'color: var(--danger); font-weight: 600;');
-		        appendLine(window.JournalI18n.render('journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your'), 'color: var(--danger); font-size: 12px;');
-		        appendDeviceOrHealthLink(null);
-		        return;
-		      }
-
-		      const allClients = Array.isArray(capture.clients) ? capture.clients : [];
-		      const nameCounts = captureClientNameCounts(allClients);
-		      const first = degraded[0];
-		      const rej = first.ingest_rejection;
-		      const name = captureClientDisplayName(first, nameCounts);
-		      const title = name ? window.JournalI18n.render('journal.window.shared.status.pane.capture.device.attention', [['device', String(name)]]) : window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.a.device.needs.attention');
-		      const firstMs = typeof rej.first === 'string' ? Date.parse(rej.first) : NaN;
-		      const latestMs = typeof rej.latest === 'string' ? Date.parse(rej.latest) : NaN;
-		      const hasFirstTs = Number.isFinite(firstMs);
-		      const hasActiveCount = typeof rej.active_count === 'number' && isFinite(rej.active_count);
-		      appendLine(title, 'color: var(--danger); font-weight: 600;');
-
-		      // X-02: health's sentence is the source for this state. The pane
-		      // echoes it, says what the device adds rather than what it senses,
-		      // and counts in a real plural.
-		      let consequence;
-		      if (hasFirstTs && hasActiveCount) {
-			        consequence = window.JournalI18n.render('journal.window.shared.status.pane.capture.last.reached.day', [['since_day', sinceDay(firstMs)]]) + ' ' + uploadsTurnedAway(rej.active_count);
-		      } else if (hasActiveCount) {
-			        consequence = window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching') + ' ' + uploadsTurnedAway(rej.active_count);
-		      } else if (hasFirstTs) {
-			        consequence = window.JournalI18n.render('journal.window.shared.status.pane.capture.last.reached.day', [['since_day', sinceDay(firstMs)]]);
-		      } else {
-			        consequence = window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching');
-		      }
-		      appendLine(consequence, 'color: var(--danger); font-size: 12px;');
-
-		      appendLine(window.JournalI18n.render('journal.window.shared.status.pane.status.text.update.or.restart.it.on.that'), 'color: var(--ink-soft); font-size: 12px;');
-
-		      const parts = [];
-		      if (Number.isFinite(latestMs)) {
-		        parts.push(relativeTime(Date.now() - latestMs, 'journal.window.shared.status.pane.rejected.elapsed'));
-		      }
-		      if (parts.length) {
-		        appendLine(parts.join(' · '), 'color: var(--ink-soft); font-size: 11px;');
-		      }
-
-		      appendDeviceOrHealthLink(first);
-		      if (degraded.length > 1) {
-		        appendLine(window.JournalI18n.render('journal.window.shared.status.pane.capture.more.need.attention', [['quantity', window.JournalI18n.cardinalQuantity(degraded.length - 1)], ['count', String(degraded.length - 1)]]), 'color: var(--ink-soft); font-size: 12px; margin-top: 2px;');
-		      }
-		      return;
-	    } else if (status === 'offline' || status === 'stale') {
-      text.style.color = 'var(--ink-soft)';
-    } else {
-      text.style.color = 'var(--ink-faint)';
-    }
-    if (status === 'no_clients') {
-      text.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone');
-    } else if (status === 'offline' || status === 'stale') {
-      text.textContent = silentDeviceSentence(capture);
-    } else if (status === 'active') {
-      text.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal');
-    } else {
-      text.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now');
-    }
-  }
-
-  function captureClientNameCounts(clients) {
-    const counts = new Map();
-    for (const client of (Array.isArray(clients) ? clients : [])) {
-      const key = String(client?.name || '').trim().toLowerCase();
-      if (key) counts.set(key, (counts.get(key) || 0) + 1);
-    }
-    return counts;
-  }
-
-  function captureClientDisplayName(client, nameCounts) {
-    if (typeof client?.disambiguated_label === 'string' && client.disambiguated_label.trim()) {
-      return client.disambiguated_label.trim();
-    }
-    const primary = String(client?.name || '').trim();
-    if (!primary) return '';
-    if ((nameCounts.get(primary.toLowerCase()) || 0) <= 1) return primary;
-    const cue = String(client.cid_short || client.cid || '').trim().replace(/^sha256:/i, '').slice(0, 6);
-    return cue ? `${primary} (${cue})` : primary;
-  }
-
-  // Name the device and how long it has been quiet. "a device" gave the owner
-  // nothing to act on, and the health glance now carries the same rollup.
-  function silentDeviceSentence(capture) {
-    const allClients = (capture && Array.isArray(capture.clients)) ? capture.clients : [];
-    const nameCounts = captureClientNameCounts(allClients);
-    const named = allClients
-      .filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client))
-      .map(client => ({
-        name: captureClientDisplayName(client, nameCounts),
-        ageMs: captureAgeMs(client.last_accepted_ingest_at)
-      }))
-      .filter(client => client.name)
-      .sort((a, b) => (b.ageMs === null ? -1 : b.ageMs) - (a.ageMs === null ? -1 : a.ageMs));
-    if (named.length === 0) {
-      return window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to');
-    }
-    if (named.length === 1) {
-      const only = named[0];
-      return only.ageMs === null
-        ? window.JournalI18n.render('journal.window.home.health.quiet.one.unknown', [['device', only.name]])
-        : relativeTime(only.ageMs, 'journal.window.home.health.quiet.elapsed', [['device', only.name]]);
-    }
-    const devices = named.map(client => client.ageMs === null ? client.name
-      : window.JournalI18n.render('journal.window.home.health.device.age', [
-        ['device', client.name], ['age', relativeTime(client.ageMs)]
-      ]));
-    return window.JournalI18n.render('journal.window.home.health.quiet.devices', [
-      ['quantity', window.JournalI18n.cardinalQuantity(named.length)],
-      ['count', String(named.length)], ['devices', window.JournalI18n.list(devices)]
-    ]);
-  }
-
-  function captureAgeMs(timestamp) {
-    const parsed = timestamp ? Date.parse(timestamp) : NaN;
-    if (!Number.isFinite(parsed)) return null;
-    const age = Date.now() - parsed;
-    return age < 0 ? null : age;
   }
 
   function renderVersionSection(version) {
@@ -1201,8 +960,7 @@ window.whenShellReady(() => {
   } else {
     window.setTimeout(() => fetchShellBadges(), 0);
   }
-  // The capture rollup, the quiet-device count and the version come from this
-  // read only.
+  // Refresh the Today badge, version and security details.
   every(fetchSystemStatus, 60000);
   restBadges(BADGES_REST_MS);
   if (window.appEvents?.listen) {
@@ -1236,7 +994,7 @@ window.whenShellReady(() => {
     }
   });
   // The pane's clock ticks only while the pane is on the page and in view;
-  // the mark redraws itself on every change in connection or capture.
+  // the live region follows the connection even when the pane is closed.
   if (statusPaneOpen) startPaneTick();
   window.addEventListener('diagnostic-console-updated', updateDiagnosticConsoleLink);
   // Initial update

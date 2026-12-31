@@ -2507,8 +2507,6 @@ journal.window.home.health.awaiting.first.headline = ứng dụng solstone trên
 
 journal.window.home.health.backlog.day.needs.help = một ngày trong nhật ký cần giúp.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = thiết lập thiết bị →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -2520,38 +2518,6 @@ journal.window.home.health.empty.registry.headline = chưa có thiết bị nào
 journal.window.home.health.no.eligible.headline = chưa có thiết bị nào của bạn thiết lập ứng dụng solstone để thêm vào nhật ký.
 
 journal.window.home.health.not.yet.active.headline = ứng dụng solstone đang thêm vào nhật ký của bạn.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] { $count } thiết bị gần đây chưa thêm gì vào nhật ký của bạn: { $devices }.
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } chưa thêm gì vào nhật ký của bạn trong { $count } ngày.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } chưa thêm gì vào nhật ký của bạn trong { $count } giờ.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } vừa thêm vào nhật ký của bạn.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } chưa thêm gì vào nhật ký của bạn trong { $count } phút.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } chưa thêm gì vào nhật ký của bạn trong { $count } tháng.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } chưa thêm gì vào nhật ký của bạn trong { $count } giây.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } chưa thêm gì vào nhật ký của bạn trong { $count } tuần.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }gần đây chưa thêm gì vào nhật ký của bạn.
 
 journal.window.home.health.ready = mọi thứ đang hoạt động
 

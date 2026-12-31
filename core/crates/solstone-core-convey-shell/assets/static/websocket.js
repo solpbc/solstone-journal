@@ -8,18 +8,6 @@
  * Provides window.appEvents API for subscribing to events by tract.
  */
 (function(){
-  // The status marks sit beside this script in its asset tree. Under a hashed
-  // address they resolve hashed too, so a repeat visit takes them from cache;
-  // anywhere else they keep their stable path.
-  const STATUS_MARKS = (() => {
-    try {
-      const src = document.currentScript && document.currentScript.src;
-      if (src && /^\/static\/[0-9a-f]{16}\//.test(new URL(src).pathname)) {
-        return new URL('sol-status/', src).pathname;
-      }
-    } catch (_) {}
-    return '/static/sol-status/';
-  })();
   // How long something the owner pressed is held on a lost link before the
   // dialog says so.
   const DIALOG_DELAY_MS = 400;
@@ -43,15 +31,11 @@
   let unwatched = false;
   let quiet = false;
   let openings = 0;
-  let statusIcon = null;
 
   // Connection metrics
   let connectedAt = null;
   let lastMessageAt = null;
   let connectionState = 'disconnected';
-  let lastCaptureStatus = null;
-  let lastRenderedStem = null;
-  let lastRenderedConnecting = null;
   let disconnectLongOutageTimerId = null;
   let reconnectTickTimerId = null;
   let reconnectAnnounceTimerId = null;
@@ -243,172 +227,29 @@
   // STATUS_MAP is JSON-shaped on purpose because a --lib contract test in this
   // crate extracts and asserts it.
   const STATUS_MAP = [
-    {"ws": "connecting", "capture": "*", "unviewed": "*", "variant": "mark-connecting", "label_message": "journal.window.shared.websocket.label.connecting"},
-    {"ws": "connected", "capture": null, "unviewed": "*", "variant": "mark-connecting", "label_message": "journal.window.shared.websocket.label.connecting"},
-    {"ws": "disconnected", "capture": "*", "unviewed": "*", "variant": "mark-offline", "label_message": "journal.window.shared.websocket.label.disconnected"},
-    {"ws": "*", "capture": "degraded", "unviewed": "*", "variant": "mark-attention", "label_message": "journal.window.shared.websocket.label.a.device.needs.attention"},
-    {"ws": "*", "capture": "*", "unviewed": true, "variant": "mark-attention", "label_message": "journal.window.shared.websocket.label.attention"},
-    {"ws": "*", "capture": "offline", "unviewed": "*", "variant": "mark-paused", "label_message": "journal.window.shared.websocket.label.a.device.hasn.t.added.recently"},
-    {"ws": "*", "capture": "stale", "unviewed": "*", "variant": "mark-paused", "label_message": "journal.window.shared.websocket.label.a.device.hasn.t.added.recently"},
-    {"ws": "*", "capture": "no_clients", "unviewed": "*", "variant": "mark-paused", "label_message": "journal.window.shared.websocket.label.no.devices.connected"},
-    {"ws": "*", "capture": "active", "unviewed": "*", "variant": "mark", "label_message": "journal.window.shared.websocket.label.going.in"},
-    {"ws": "*", "capture": "*", "unviewed": "*", "variant": "mark-offline", "label_message": "journal.window.shared.websocket.label.can.t.confirm"}
+    {"ws": "connecting", "unviewed": "*", "label_message": "journal.window.shared.websocket.label.connecting"},
+    {"ws": "disconnected", "unviewed": "*", "label_message": "journal.window.shared.websocket.label.disconnected"},
+    {"ws": "connected", "unviewed": true, "label_message": "journal.window.shared.websocket.label.attention"},
+    {"ws": "connected", "unviewed": "*", "label_message": "journal.window.shared.websocket.message.live.updates.connected"}
   ];
 
-  function statusFieldMatches(expected, actual) {
-    return expected === '*' || expected === actual;
-  }
-
-  function statusUnviewedMatches(expected, actual) {
-    return expected === '*' || (expected === true && !!actual);
-  }
-
-  function deriveStatusMark(wsState, captureStatus, hasUnviewedNotifs) {
-    for (const row of STATUS_MAP) {
-      if (!statusFieldMatches(row.ws, wsState)) {
-        continue;
-      }
-      if (!statusFieldMatches(row.capture, captureStatus)) {
-        continue;
-      }
-      if (!statusUnviewedMatches(row.unviewed, hasUnviewedNotifs)) {
-        continue;
-      }
-      return {
-        variant: row.variant,
-        connecting: row.variant === 'mark-connecting',
-        labelMessage: row.label_message,
-        label: window.JournalI18n.render(row.label_message)
-      };
-    }
-    throw new Error('STATUS_MAP has no matching row');
-  }
-
-  // The animated mark is for a wait long enough to notice. A stream that
-  // connects first never asks for the file at all.
-  const CONNECTING_ANIMATION_DELAY_MS = 1500;
-  let connectingSince = 0;
-  let connectingAnimationTimer = null;
-
-  function connectingAnimationDue(connecting) {
-    if (!connecting) {
-      connectingSince = 0;
-      window.clearTimeout(connectingAnimationTimer);
-      connectingAnimationTimer = null;
-      return false;
-    }
-    if (!connectingSince) connectingSince = Date.now();
-    const remaining = CONNECTING_ANIMATION_DELAY_MS - (Date.now() - connectingSince);
-    if (remaining <= 0) return true;
-    if (connectingAnimationTimer === null) {
-      connectingAnimationTimer = window.setTimeout(() => {
-        connectingAnimationTimer = null;
-        renderStatusMark();
-      }, remaining);
-    }
-    return false;
-  }
-
-  let lastPublishedStatusKey = '';
-
-  function publishShellStatus(mark, stem) {
-    const detail = {
-      variant: mark.variant,
-      stem,
-      label: mark.label,
-      labelMessage: mark.labelMessage,
-      connecting: mark.connecting,
-      wsState: connectionState,
-      captureStatus: lastCaptureStatus,
-      statusMarksBase: STATUS_MARKS
-    };
-    window.solShellStatus = detail;
-    const nextKey = `${stem}|${mark.labelMessage}|${connectionState}|${String(lastCaptureStatus)}`;
-    if (nextKey !== lastPublishedStatusKey) {
-      lastPublishedStatusKey = nextKey;
-      if (typeof window.dispatchEvent === 'function' && typeof window.CustomEvent === 'function') {
-        try {
-          window.dispatchEvent(new window.CustomEvent('sol:shell-status', { detail }));
-        } catch (_) {}
-      }
-    }
-  }
-
-  function renderStatusMark() {
-    if (!statusIcon) {
-      statusIcon = document.querySelector('#status-instrument .status-icon');
-    }
-
-    const badge = statusIcon ? statusIcon.querySelector('#quiet-notif-badge') : null;
-    const unviewedCount = window.AppServices?.quietNotifs?.unviewedCount?.();
-    const hasUnviewed = typeof unviewedCount === 'number'
-      ? unviewedCount > 0
-      : (!!badge && badge.style.display !== 'none');
-    const mark = deriveStatusMark(connectionState, lastCaptureStatus, hasUnviewed);
+  function refreshStatusLabel() {
+    const unread = window.AppServices?.quietNotifs?.unviewedCount?.() > 0;
+    const row = STATUS_MAP.find(item => item.ws === connectionState
+      && (item.unviewed === '*' || item.unviewed === unread));
     if (window.appEvents) {
-      window.appEvents.statusLabel = mark.label;
-      window.appEvents.statusLabelMessage = mark.labelMessage;
+      window.appEvents.statusLabel = window.JournalI18n.render(row.label_message);
     }
-
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const stem = connectingAnimationDue(mark.connecting) && !reduced
-      ? 'mark-connecting-animated'
-      : mark.variant;
-    publishShellStatus(mark, stem);
-
-    if (!statusIcon) {
-      lastRenderedStem = stem;
-      lastRenderedConnecting = mark.connecting;
-      window.updateStatusLabel?.();
-      return;
-    }
-
-    if (stem === lastRenderedStem && mark.connecting === lastRenderedConnecting) {
-      window.updateStatusLabel?.();
-      return;
-    }
-
-    let img = statusIcon.querySelector('img.status-indicator');
-    if (!img) {
-      img = document.createElement('img');
-      img.className = 'status-indicator';
-      img.alt = '';
-      img.setAttribute('aria-hidden', 'true');
-      img.width = 22;
-      img.height = 22;
-      statusIcon.insertBefore(img, badge || statusIcon.firstChild);
-    }
-    if (!img.onerror) {
-      img.onerror = () => {
-        const stable = '/static/sol-status/' + img.dataset.stem + '.svg';
-        if (img.dataset.stem && new URL(img.src, window.location.href).pathname !== stable) {
-          img.src = stable;
-          return;
-        }
-        img.style.visibility = 'hidden';
-      };
-    }
-
-    img.style.visibility = '';
-    img.dataset.stem = stem;
-    img.src = STATUS_MARKS + stem + '.svg';
-    img.classList.toggle('status-indicator--connecting', mark.connecting);
-    lastRenderedStem = stem;
-    lastRenderedConnecting = mark.connecting;
     window.updateStatusLabel?.();
   }
 
-  function updateStatusIcon(state) {
-    if (!statusIcon) {
-      statusIcon = document.querySelector('#status-instrument .status-icon');
-    }
-
+  function updateConnectionState(state) {
     const previousState = connectionState;
     connectionState = state;
     if (previousState !== state) {
       notifyConnectionState();
     }
-    renderStatusMark();
+    refreshStatusLabel();
   }
 
   // Hidden by the browser, or by the app this page is in.
@@ -704,7 +545,7 @@
 
   // What the owner pressed that the lost link is holding up. The dialog is for
   // these alone. A link that drops while nothing is wanted changes only the
-  // status mark, so nobody reading is interrupted.
+  // status label, so nobody reading is interrupted.
   const wanted = new Set();
   let dialogTimer = null;
 
@@ -850,7 +691,6 @@
   // name, the first build the stream reports stands in for it.
   let serverBuild = document.documentElement?.getAttribute?.('data-build') || null;
   let buildChanged = false;
-  let marksPrefetched = false;
 
   function heardFromStream() {
     lastEventAt = Date.now();
@@ -965,26 +805,6 @@
     });
   }
 
-  // The marks a lost link can show are fetched while the link is still up,
-  // so the page has them when it needs them.
-  function prefetchStatusMarks() {
-    if (marksPrefetched) return;
-    marksPrefetched = true;
-    const start = () => {
-      if (typeof fetch !== 'function') return;
-      for (const stem of ['mark-offline', 'mark-connecting', 'mark-connecting-animated']) {
-        fetch(STATUS_MARKS + stem + '.svg', { credentials: 'same-origin', priority: 'low' })
-          .then((response) => response.arrayBuffer())
-          .catch(() => {});
-      }
-    };
-    if (window.requestIdleCallback) {
-      window.requestIdleCallback(start, { timeout: 2000 });
-    } else {
-      setTimeout(start, 2000);
-    }
-  }
-
   function clearDisconnectState(announceRecovered) {
     if (disconnectLongOutageTimerId) {
       window.clearTimeout(disconnectLongOutageTimerId);
@@ -1012,7 +832,7 @@
     manualProbeConnecting = false;
     transportLost = true;
     if (isBrowserOffline()) askWhileOffline();
-    updateStatusIcon('disconnected');
+    updateConnectionState('disconnected');
     if (!outOfSight() || reconnectModalOpen) {
       armDisconnectTimers();
       enterLongOutagePhase();
@@ -1307,7 +1127,7 @@
         eventSource.close();
       }
       if (wasConnected) {
-        updateStatusIcon('connecting');
+        updateConnectionState('connecting');
       } else {
         streamLost();
       }
@@ -1402,7 +1222,7 @@
     clearDisconnectState(false);
     eventSource?.close();
     eventSource = null;
-    updateStatusIcon('connecting');
+    updateConnectionState('connecting');
   }
 
   function seenOrHidden() {
@@ -1447,7 +1267,7 @@
     supervisorHadCortex = false;
     latestStatusByTract.clear();
     lastEventAt = Date.now();
-    updateStatusIcon('connecting');
+    updateConnectionState('connecting');
     const source = new EventSource('/sse/events');
     eventSource = source;
     streams += 1;
@@ -1464,7 +1284,7 @@
       window.solDashboardLock?.refresh(true);
       lastEventAt = Date.now();
       answered();
-      updateStatusIcon('connecting');
+      updateConnectionState('connecting');
     };
 
     function connected() {
@@ -1472,8 +1292,7 @@
       connectedAt = Date.now();
       probeAttempt = 0;
 
-      updateStatusIcon('connected');
-      prefetchStatusMarks();
+      updateConnectionState('connected');
       clearDisconnectState(true);
 
       console.debug('[SSE] Connected to /sse/events');
@@ -1531,7 +1350,7 @@
         latestStatusByTract.clear();
         connectedAt = null;
         lastMessageAt = null;
-        updateStatusIcon(continuity.state === 'connecting' ? 'connecting' : 'disconnected');
+        updateConnectionState(continuity.state === 'connecting' ? 'connecting' : 'disconnected');
         if (continuity.state === 'unavailable' || continuity.state === 'gapped') {
           // The HTTP stream to the dashboard is live and serving; only the internal
           // event bus is unavailable/gapped, so clear any transport-lost modal.
@@ -1636,11 +1455,10 @@
     probe();
   }
 
-  window.renderStatusMark = renderStatusMark;
+  window.refreshStatusLabel = refreshStatusLabel;
 
   window.appEvents = {
     statusLabel: window.JournalI18n.render('journal.window.shared.websocket.label.connecting'),
-    statusLabelMessage: 'journal.window.shared.websocket.label.connecting',
     probeCount: 0,
 
     buildChanged() {
@@ -1703,11 +1521,6 @@
       const entry = latestStatusByTract.get(tract);
       if (!entry || Date.now() - entry.at > LATEST_STATUS_TTL_MS) return null;
       return entry.msg;
-    },
-
-    setCaptureStatus(status) {
-      lastCaptureStatus = status ?? null;
-      renderStatusMark();
     },
 
     /**

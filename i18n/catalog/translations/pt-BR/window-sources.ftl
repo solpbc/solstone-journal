@@ -188,11 +188,7 @@ journal.window.shell.skip.to.workspace = pular para o espaço de trabalho
 
 journal.window.shell.state = estado:
 
-journal.window.shell.status = estado
-
 journal.window.shell.status.details = detalhes do estado do diário
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }dispositivos não adicionaram nada recentemente
 
 journal.window.shell.technical.details = detalhes técnicos
 

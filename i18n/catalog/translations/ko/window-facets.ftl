@@ -3207,20 +3207,6 @@ journal.window.shared.status.pane.automatic.retry = 다시 시도
 
 journal.window.shared.status.pane.automatic.updates = 자동으로 업데이트됨
 
-journal.window.shared.status.pane.capture.device.attention = { $device }: 확인 필요
-
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day }부터 이 기기에서 추가하는 내용이 내 저널에 들어오지 않았습니다.
-
-journal.window.shared.status.pane.capture.more.need.attention =
-    { $quantity ->
-       *[other] 그 외 { $count }대도 확인 필요
-    }
-
-journal.window.shared.status.pane.capture.rejected.upload.count =
-    { $quantity ->
-       *[other] 업로드 { $count }건이 거부되었습니다.
-    }
-
 journal.window.shared.status.pane.connected.elapsed.day =
     { $quantity ->
        *[other] { $count }일 동안 연결됨
@@ -3255,36 +3241,6 @@ journal.window.shared.status.pane.connection.just.now = 방금 연결됨
 
 journal.window.shared.status.pane.post.failed = 작업을 완료하지 못했습니다. 다시 시도하세요.
 
-journal.window.shared.status.pane.rejected.elapsed.day =
-    { $quantity ->
-       *[other] 마지막 거부: { $count }일 전
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.hour =
-    { $quantity ->
-       *[other] 마지막 거부: { $count }시간 전
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.minute =
-    { $quantity ->
-       *[other] 마지막 거부: { $count }분 전
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.month =
-    { $quantity ->
-       *[other] 마지막 거부: { $count }개월 전
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.second =
-    { $quantity ->
-       *[other] 마지막 거부: { $count }초 전
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.week =
-    { $quantity ->
-       *[other] 마지막 거부: { $count }주 전
-    }
-
 journal.window.shared.status.pane.security.device.update.generic = { $device_name } 기기의 solstone 앱에 보안 수정이 적용되지 않았습니다.
 
 journal.window.shared.status.pane.security.device.update.version = { $device_name } 기기의 solstone 앱에 보안 수정이 적용되지 않았습니다({ $fixed_version } 버전으로 업데이트하세요).
@@ -3300,8 +3256,6 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = 내 �
 journal.window.shared.status.pane.security.unnamed.device.update.version = 내 기기 중 한 대의 solstone 앱에 보안 수정이 적용되지 않았습니다({ $fixed_version } 버전으로 업데이트하세요).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = 기기 한 대가 내 저널에 연결되지 않습니다.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = 확인이 필요한 기기 있음
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = 그 기기에서 업데이트하거나 다시 시작하세요. 그런 다음 유효한 업로드가 들어오면 이 표시가 사라집니다.
 
@@ -3357,15 +3311,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = 보안 업데이트를 확인하지 못했습니다.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = 지금은 기기 상태를 확인할 수 없습니다.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = 기기에서 내 저널에 추가하고 있습니다
-
 journal.window.shared.status.pane.visible.text.hide.details = 세부 정보 숨기기
 
 journal.window.shared.status.pane.visible.text.just.now = 방금
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = 아직 solstone 앱을 실행 중인 기기가 없습니다. 기기를 설정해서 내 저널을 시작하세요.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = 아직 메시지가 없습니다
 
@@ -3387,12 +3335,6 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = 업데이
 
 journal.window.shared.status.pane.visible.text.view.device.health = 기기 상태 보기 →
 
-journal.window.shared.status.pane.visible.text.view.device.status = 기기 상태 보기 →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = 최근에 내 저널에 추가하지 않은 기기가 있습니다.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = 확인이 필요한 기기 있음
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = 패키지로 설치되었습니다. 업데이트는 시스템의 업데이트 프로그램을 통해 제공됩니다.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = 데이터 제한이 없는 연결에서 설치됨
@@ -3403,27 +3345,15 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = 내 저널을 자동으로 업데이트하시겠습니까?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = 이 기기에서 추가하는 내용이 내 저널에 들어오지 않고 있습니다.
-
 journal.window.shared.typed.discard = 입력한 내용 버리기
 
 journal.window.shared.typed.unsaved = 여기에 입력했지만 저장되지 않은 내용입니다: { $text }
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = 최근에 추가하지 않은 기기 있음
-
-journal.window.shared.websocket.label.a.device.needs.attention = 확인이 필요한 기기 있음
-
 journal.window.shared.websocket.label.attention = 확인 필요
-
-journal.window.shared.websocket.label.can.t.confirm = 확인할 수 없음
 
 journal.window.shared.websocket.label.connecting = 연결 중
 
 journal.window.shared.websocket.label.disconnected = 연결 끊김
-
-journal.window.shared.websocket.label.going.in = 들어오는 중
-
-journal.window.shared.websocket.label.no.devices.connected = 연결된 기기 없음
 
 journal.window.shared.websocket.label.reconnect.now = 지금 다시 연결
 

@@ -190,11 +190,7 @@ journal.window.shell.skip.to.workspace = chuyển đến không gian làm việc
 
 journal.window.shell.state = trạng thái:
 
-journal.window.shell.status = trạng thái
-
 journal.window.shell.status.details = chi tiết trạng thái nhật ký
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }thiết bị gần đây chưa thêm dữ liệu
 
 journal.window.shell.technical.details = chi tiết kỹ thuật
 

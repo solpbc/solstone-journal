@@ -1662,8 +1662,6 @@ journal.window.home.health.awaiting.first.headline = แอป solstone บน�
 
 journal.window.home.health.backlog.day.needs.help = ข้อมูลหนึ่งวันใน journal ต้องตรวจสอบ
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = ตั้งค่าอุปกรณ์ →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -1675,38 +1673,6 @@ journal.window.home.health.empty.registry.headline = ยังไม่มีอ
 journal.window.home.health.no.eligible.headline = ตอนนี้ยังไม่ได้ตั้งค่าแอป solstone บนอุปกรณ์ของคุณเครื่องใดให้เพิ่มข้อมูลใน journal ของคุณ
 
 journal.window.home.health.not.yet.active.headline = แอป solstone กำลังเพิ่มข้อมูลใน journal ของคุณ
-
-journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] ช่วงนี้อุปกรณ์ { $count } เครื่องยังไม่ได้เพิ่มข้อมูลใน journal ของคุณ: { $devices }
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } ไม่ได้เพิ่มข้อมูลใน journal ของคุณมา { $count } วันแล้ว
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } ไม่ได้เพิ่มข้อมูลใน journal ของคุณมา { $count } ชั่วโมงแล้ว
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } เพิ่มข้อมูลใน journal ของคุณล่าสุดเมื่อสักครู่
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } ไม่ได้เพิ่มข้อมูลใน journal ของคุณมา { $count } นาทีแล้ว
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } ไม่ได้เพิ่มข้อมูลใน journal ของคุณมา { $count } เดือนแล้ว
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } ไม่ได้เพิ่มข้อมูลใน journal ของคุณมา { $count } วินาทีแล้ว
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } ไม่ได้เพิ่มข้อมูลใน journal ของคุณมา { $count } สัปดาห์แล้ว
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }ไม่ได้เพิ่มข้อมูลใน journal ของคุณช่วงนี้
 
 journal.window.home.health.ready = ทุกอย่างทำงานปกติ
 
@@ -3679,18 +3645,6 @@ journal.window.shared.status.pane.automatic.retry = ลองอีกครั�
 
 journal.window.shared.status.pane.automatic.updates = อัปเดตโดยอัตโนมัติ
 
-journal.window.shared.status.pane.capture.device.attention = { $device } ต้องตรวจสอบ
-
-journal.window.shared.status.pane.capture.last.reached.day = ข้อมูลที่อุปกรณ์นี้เพิ่มยังส่งไม่ถึง journal ของคุณตั้งแต่ { $since_day }
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-   *[other] และอีก { $count } รายการต้องตรวจสอบ
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-   *[other] ปฏิเสธการอัปโหลด { $count } รายการ
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
    *[other] เชื่อมต่อมาแล้ว { $count } วัน
 }
@@ -3717,30 +3671,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = เชื่อมต่อเมื่อสักครู่
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-   *[other] ปฏิเสธล่าสุดเมื่อ { $count } วันก่อน
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-   *[other] ปฏิเสธล่าสุดเมื่อ { $count } ชั่วโมงก่อน
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-   *[other] ปฏิเสธล่าสุดเมื่อ { $count } นาทีก่อน
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-   *[other] ปฏิเสธล่าสุดเมื่อ { $count } เดือนก่อน
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-   *[other] ปฏิเสธล่าสุดเมื่อ { $count } วินาทีก่อน
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-   *[other] ปฏิเสธล่าสุดเมื่อ { $count } สัปดาห์ก่อน
-}
-
 journal.window.shared.status.pane.security.device.update.version = แอป solstone บน { $device_name } ยังไม่มีการแก้ไขด้านความปลอดภัย (อัปเดตเป็น { $fixed_version })
 
 journal.window.shared.status.pane.security.journal.update.version = journal ของคุณยังไม่มีการแก้ไขด้านความปลอดภัย (อัปเดตเป็น { $fixed_version })
@@ -3750,8 +3680,6 @@ journal.window.shared.status.pane.security.restart = เริ่ม journal ข
 journal.window.shared.status.pane.security.unnamed.device.update.version = แอป solstone บนอุปกรณ์เครื่องหนึ่งของคุณยังไม่มีการแก้ไขด้านความปลอดภัย (อัปเดตเป็น { $fixed_version })
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = อุปกรณ์เครื่องหนึ่งเชื่อมต่อกับ journal ของคุณไม่ได้
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = มีอุปกรณ์เครื่องหนึ่งที่ต้องตรวจสอบ
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = อัปเดตหรือเริ่มใหม่บนอุปกรณ์เครื่องนั้น เมื่ออัปโหลดข้อมูลที่ถูกต้องแล้ว ข้อความนี้จะหายไป
 
@@ -3801,15 +3729,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = ตรวจสอบการอัปเดตความปลอดภัยไม่ได้
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = ตอนนี้ไม่มีข้อมูลสถานะอุปกรณ์
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = อุปกรณ์กำลังเพิ่มข้อมูลใน journal ของคุณ
-
 journal.window.shared.status.pane.visible.text.hide.details = ซ่อนรายละเอียด
 
 journal.window.shared.status.pane.visible.text.just.now = เมื่อสักครู่
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = ยังไม่มีอุปกรณ์ที่เปิดแอป solstone ตั้งค่าอุปกรณ์สักเครื่องเพื่อเริ่มใช้ journal ของคุณ
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = ยังไม่มีข้อความ
 
@@ -3829,12 +3751,6 @@ journal.window.shared.status.pane.visible.text.unknown = ไม่ทราบ
 
 journal.window.shared.status.pane.visible.text.view.device.health = ดูสถานะอุปกรณ์ →
 
-journal.window.shared.status.pane.visible.text.view.device.status = ดูสถานะอุปกรณ์ →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ช่วงนี้อุปกรณ์เครื่องหนึ่งไม่ได้เพิ่มข้อมูลใน journal ของคุณ
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = มีอุปกรณ์เครื่องหนึ่งที่ต้องตรวจสอบ
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = ติดตั้งจากแพ็กเกจ การอัปเดตจะมาทางตัวอัปเดตของระบบ
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = ติดตั้งผ่านการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
@@ -3845,23 +3761,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = อัปเดต journal ของคุณโดยอัตโนมัติ?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ข้อมูลที่อุปกรณ์นี้เพิ่มส่งไม่ถึง journal ของคุณ
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ช่วงนี้มีอุปกรณ์เครื่องหนึ่งไม่ได้เพิ่มข้อมูล
-
-journal.window.shared.websocket.label.a.device.needs.attention = มีอุปกรณ์เครื่องหนึ่งที่ต้องตรวจสอบ
-
 journal.window.shared.websocket.label.attention = ต้องตรวจสอบ
-
-journal.window.shared.websocket.label.can.t.confirm = ยืนยันไม่ได้
 
 journal.window.shared.websocket.label.connecting = กำลังเชื่อมต่อ
 
 journal.window.shared.websocket.label.disconnected = ขาดการเชื่อมต่อ
-
-journal.window.shared.websocket.label.going.in = กำลังรับข้อมูลเข้า
-
-journal.window.shared.websocket.label.no.devices.connected = ไม่มีอุปกรณ์เชื่อมต่ออยู่
 
 journal.window.shared.websocket.label.reconnect.now = เชื่อมต่อใหม่ตอนนี้
 
@@ -3993,11 +3897,7 @@ journal.window.shell.skip.to.workspace = ข้ามไปยังพื้น
 
 journal.window.shell.state = สถานะ:
 
-journal.window.shell.status = สถานะ
-
 journal.window.shell.status.details = รายละเอียดสถานะของ journal
-
-journal.window.shell.status.silent.devices = อุปกรณ์{ $slot1 }{ $count } เครื่องไม่ได้เพิ่มข้อมูลช่วงนี้
 
 journal.window.shell.technical.details = รายละเอียดทางเทคนิค
 

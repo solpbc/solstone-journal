@@ -190,11 +190,7 @@ journal.window.shell.skip.to.workspace = वर्कस्पेसकडे �
 
 journal.window.shell.state = स्थिती:
 
-journal.window.shell.status = स्थिती
-
 journal.window.shell.status.details = जर्नलच्या स्थितीचा तपशील
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }डिव्हाइसनी अलीकडे काही जोडलेले नाही
 
 journal.window.shell.technical.details = तांत्रिक तपशील
 

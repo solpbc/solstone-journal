@@ -2507,8 +2507,6 @@ journal.window.home.health.awaiting.first.headline = 내 기기 중 한 대의 s
 
 journal.window.home.health.backlog.day.needs.help = 확인이 필요한 저널 날짜가 있습니다.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = 설정하기 →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -2520,38 +2518,6 @@ journal.window.home.health.empty.registry.headline = 아직 solstone 앱을 실�
 journal.window.home.health.no.eligible.headline = 지금 내 저널에 추가하도록 설정된 solstone 앱이 있는 기기가 없습니다.
 
 journal.window.home.health.not.yet.active.headline = solstone 앱이 내 저널에 추가하고 있습니다.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-    *[other] 기기 { $count }대가 최근에 내 저널에 추가하지 않았습니다: { $devices }.
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    *[other] { $device } 기기가 { $count }일 동안 내 저널에 추가하지 않았습니다.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    *[other] { $device } 기기가 { $count }시간 동안 내 저널에 추가하지 않았습니다.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } 기기가 방금 내 저널에 추가했습니다.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    *[other] { $device } 기기가 { $count }분 동안 내 저널에 추가하지 않았습니다.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    *[other] { $device } 기기가 { $count }개월 동안 내 저널에 추가하지 않았습니다.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    *[other] { $device } 기기가 { $count }초 동안 내 저널에 추가하지 않았습니다.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    *[other] { $device } 기기가 { $count }주 동안 내 저널에 추가하지 않았습니다.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device } 기기가{ $slot1 }최근에 내 저널에 추가하지 않았습니다.
 
 journal.window.home.health.ready = 모두 정상 작동 중
 

@@ -1659,8 +1659,6 @@ journal.window.home.health.awaiting.first.headline = l'app di solstone su uno de
 
 journal.window.home.health.backlog.day.needs.help = un giorno del diario ha bisogno di una mano.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = configurane uno →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -1672,52 +1670,6 @@ journal.window.home.health.empty.registry.headline = nessun dispositivo esegue a
 journal.window.home.health.no.eligible.headline = nessuno dei tuoi dispositivi ha l'app di solstone configurata per aggiungere contenuti al tuo diario in questo momento.
 
 journal.window.home.health.not.yet.active.headline = l'app di solstone sta aggiungendo contenuti al tuo diario.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-    [one] 1 dispositivo non ha aggiunto nulla al tuo diario di recente: { $devices }.
-    [many] { $count } di dispositivi non hanno aggiunto nulla al tuo diario di recente: { $devices }.
-   *[other] { $count } dispositivi non hanno aggiunto nulla al tuo diario di recente: { $devices }.
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } giorno.
-    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di giorni.
-   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } giorni.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } ora.
-    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di ore.
-   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } ore.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } ha aggiunto qualcosa al tuo diario l'ultima volta proprio ora.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } minuto.
-    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di minuti.
-   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } minuti.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } mese.
-    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di mesi.
-   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } mesi.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } secondo.
-    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di secondi.
-   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } secondi.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $device } non ha aggiunto nulla al tuo diario da { $count } settimana.
-    [many] { $device } non ha aggiunto nulla al tuo diario da { $count } di settimane.
-   *[other] { $device } non ha aggiunto nulla al tuo diario da { $count } settimane.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }non ha aggiunto nulla al tuo diario di recente.
 
 journal.window.home.health.ready = tutto funziona
 
@@ -3542,22 +3494,6 @@ journal.window.shared.status.pane.automatic.retry = riprova
 
 journal.window.shared.status.pane.automatic.updates = si aggiorna automaticamente
 
-journal.window.shared.status.pane.capture.device.attention = { $device } richiede attenzione
-
-journal.window.shared.status.pane.capture.last.reached.day = ciò che aggiunge non è arrivato nel tuo diario dal { $since_day }.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    [one] e { $count } altro richiede attenzione
-    [many] e { $count } di altri richiedono attenzione
-   *[other] e { $count } altri richiedono attenzione
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    [one] 1 caricamento respinto.
-    [many] { $count } di caricamenti respinti.
-   *[other] { $count } caricamenti respinti.
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     [one] connesso da { $count } giorno
     [many] connesso da { $count } di giorni
@@ -3596,42 +3532,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = connesso proprio ora
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    [one] ultimo rifiuto { $count } giorno fa
-    [many] ultimo rifiuto { $count } di giorni fa
-   *[other] ultimo rifiuto { $count } giorni fa
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    [one] ultimo rifiuto { $count } ora fa
-    [many] ultimo rifiuto { $count } di ore fa
-   *[other] ultimo rifiuto { $count } ore fa
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    [one] ultimo rifiuto { $count } minuto fa
-    [many] ultimo rifiuto { $count } di minuti fa
-   *[other] ultimo rifiuto { $count } minuti fa
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    [one] ultimo rifiuto { $count } mese fa
-    [many] ultimo rifiuto { $count } di mesi fa
-   *[other] ultimo rifiuto { $count } mesi fa
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    [one] ultimo rifiuto { $count } secondo fa
-    [many] ultimo rifiuto { $count } di secondi fa
-   *[other] ultimo rifiuto { $count } secondi fa
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    [one] ultimo rifiuto { $count } settimana fa
-    [many] ultimo rifiuto { $count } di settimane fa
-   *[other] ultimo rifiuto { $count } settimane fa
-}
-
 journal.window.shared.status.pane.security.device.update.version = all'app di solstone su { $device_name } manca una correzione di sicurezza (aggiorna a { $fixed_version }).
 
 journal.window.shared.status.pane.security.journal.update.version = al tuo diario manca una correzione di sicurezza (aggiorna a { $fixed_version }).
@@ -3641,8 +3541,6 @@ journal.window.shared.status.pane.security.restart = riavvia il tuo diario
 journal.window.shared.status.pane.security.unnamed.device.update.version = all'app di solstone su uno dei tuoi dispositivi manca una correzione di sicurezza (aggiorna a { $fixed_version }).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = un dispositivo non si connette al tuo diario.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = un dispositivo richiede attenzione
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = aggiorna o riavvia l'app sul dispositivo. Un caricamento valido rimuove l'avviso.
 
@@ -3704,15 +3602,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = non è stato possibile cercare aggiornamenti di sicurezza.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = lo stato del dispositivo non è disponibile in questo momento.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = i dispositivi aggiungono contenuti al tuo diario
-
 journal.window.shared.status.pane.visible.text.hide.details = nascondi i dettagli
 
 journal.window.shared.status.pane.visible.text.just.now = proprio ora
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = nessun dispositivo esegue ancora l'app di solstone. configurane uno per avviare il tuo diario.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = ancora nessun messaggio
 
@@ -3732,10 +3624,6 @@ journal.window.shared.status.pane.visible.text.unknown = sconosciuta
 
 journal.window.shared.status.pane.visible.text.view.device.health = vedi lo stato del dispositivo →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = un dispositivo non ha aggiunto nulla al tuo diario di recente.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = un dispositivo richiede attenzione
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = installato da un pacchetto. gli aggiornamenti passano dal gestore del sistema.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = si installa su una connessione che non è a consumo
@@ -3746,23 +3634,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = aggiornare il tuo diario automaticamente?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ciò che aggiunge non arriva nel tuo diario.
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = un dispositivo non ha aggiunto nulla di recente
-
-journal.window.shared.websocket.label.a.device.needs.attention = un dispositivo richiede attenzione
-
 journal.window.shared.websocket.label.attention = attenzione
-
-journal.window.shared.websocket.label.can.t.confirm = impossibile confermare
 
 journal.window.shared.websocket.label.connecting = connessione in corso
 
 journal.window.shared.websocket.label.disconnected = disconnesso
-
-journal.window.shared.websocket.label.going.in = ricezione in corso
-
-journal.window.shared.websocket.label.no.devices.connected = nessun dispositivo connesso
 
 journal.window.shared.websocket.label.reconnect.now = Riconnetti ora
 
@@ -3882,11 +3758,7 @@ journal.window.shell.skip.to.workspace = salta all'area di lavoro
 
 journal.window.shell.state = stato:
 
-journal.window.shell.status = stato
-
 journal.window.shell.status.details = dettagli dello stato del diario
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }dispositivi non hanno aggiunto nulla di recente
 
 journal.window.shell.technical.details = dettagli tecnici
 
@@ -4480,8 +4352,6 @@ journal.window.more.pin.status.action.unpin = { $view ->
 }
 
 journal.window.loading.status = caricamento dello stato…
-
-journal.window.shared.status.pane.visible.text.view.device.status = vedi lo stato del dispositivo →
 
 journal.window.search.banner.absent.waiting = { $waiting_quantity ->
     [one] il tuo diario non ha ancora creato il suo indice di ricerca (1 elemento in attesa).

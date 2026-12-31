@@ -190,11 +190,7 @@ journal.window.shell.skip.to.workspace = lewati ke ruang kerja
 
 journal.window.shell.state = keadaan:
 
-journal.window.shell.status = status
-
 journal.window.shell.status.details = detail status jurnal
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }perangkat belum menambahkan apa pun baru-baru ini
 
 journal.window.shell.technical.details = detail teknis
 

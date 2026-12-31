@@ -2887,8 +2887,6 @@ journal.window.home.health.awaiting.first.headline = o app solstone em um dos se
 
 journal.window.home.health.backlog.day.needs.help = um dia do diário precisa de ajuda.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = configurar um →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -2900,59 +2898,6 @@ journal.window.home.health.empty.registry.headline = nenhum dispositivo está ex
 journal.window.home.health.no.eligible.headline = nenhum dos seus dispositivos tem o app solstone configurado para adicionar ao seu diário agora.
 
 journal.window.home.health.not.yet.active.headline = o app solstone está adicionando ao seu diário.
-
-journal.window.home.health.quiet.devices =
-    { $quantity ->
-        [one] { $count } dispositivo não adicionou nada ao seu diário recentemente: { $devices }.
-        [many] { $count } de dispositivos não adicionaram nada ao seu diário recentemente: { $devices }.
-       *[other] { $count } dispositivos não adicionaram nada ao seu diário recentemente: { $devices }.
-    }
-
-journal.window.home.health.quiet.elapsed.day =
-    { $quantity ->
-        [one] { $device } não adiciona nada ao seu diário há { $count } dia.
-        [many] { $device } não adiciona nada ao seu diário há { $count } de dias.
-       *[other] { $device } não adiciona nada ao seu diário há { $count } dias.
-    }
-
-journal.window.home.health.quiet.elapsed.hour =
-    { $quantity ->
-        [one] { $device } não adiciona nada ao seu diário há { $count } hora.
-        [many] { $device } não adiciona nada ao seu diário há { $count } de horas.
-       *[other] { $device } não adiciona nada ao seu diário há { $count } horas.
-    }
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } adicionou ao seu diário pela última vez agora há pouco.
-
-journal.window.home.health.quiet.elapsed.minute =
-    { $quantity ->
-        [one] { $device } não adiciona nada ao seu diário há { $count } minuto.
-        [many] { $device } não adiciona nada ao seu diário há { $count } de minutos.
-       *[other] { $device } não adiciona nada ao seu diário há { $count } minutos.
-    }
-
-journal.window.home.health.quiet.elapsed.month =
-    { $quantity ->
-        [one] { $device } não adiciona nada ao seu diário há { $count } mês.
-        [many] { $device } não adiciona nada ao seu diário há { $count } de meses.
-       *[other] { $device } não adiciona nada ao seu diário há { $count } meses.
-    }
-
-journal.window.home.health.quiet.elapsed.second =
-    { $quantity ->
-        [one] { $device } não adiciona nada ao seu diário há { $count } segundo.
-        [many] { $device } não adiciona nada ao seu diário há { $count } de segundos.
-       *[other] { $device } não adiciona nada ao seu diário há { $count } segundos.
-    }
-
-journal.window.home.health.quiet.elapsed.week =
-    { $quantity ->
-        [one] { $device } não adiciona nada ao seu diário há { $count } semana.
-        [many] { $device } não adiciona nada ao seu diário há { $count } de semanas.
-       *[other] { $device } não adiciona nada ao seu diário há { $count } semanas.
-    }
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }não adicionou nada ao seu diário recentemente.
 
 journal.window.home.health.ready = tudo está funcionando
 

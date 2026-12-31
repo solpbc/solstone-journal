@@ -190,11 +190,7 @@ journal.window.shell.skip.to.workspace = 작업 공간으로 건너뛰기
 
 journal.window.shell.state = 상태:
 
-journal.window.shell.status = 상태
-
 journal.window.shell.status.details = 저널 상태 세부 정보
-
-journal.window.shell.status.silent.devices = 최근에 추가하지 않은 기기{ $slot1 }{ $count }대
 
 journal.window.shell.technical.details = 기술 세부 정보
 

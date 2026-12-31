@@ -5470,25 +5470,19 @@ window.SolViews.register('health', {
 
     const brain = reading('brain');
     const brainVerdict = { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: brain?.headline || '' } };
-    if (brain && ['blocked', 'unhealthy'].includes(brain.state)) return brainVerdict;
+    const settingUp = brain?.state === 'blocked'
+      && (brain.progressing || brain.reason_code === 'thinking_engine_not_chosen');
+    if (!settingUp && brain && ['blocked', 'unhealthy'].includes(brain.state)) return brainVerdict;
 
     // Device delivery is part of the verdict, not only of the rows below it.
     const deviceVerdict = selectDeviceVerdict();
     const deviceUnassessed = deviceVerdict && ['HEALTH_GLANCE_DEVICES_UNAVAILABLE', 'HEALTH_GLANCE_DEVICES_UNKNOWN'].includes(deviceVerdict.key);
-    if (deviceVerdict && !deviceUnassessed) return deviceVerdict;
+    const quietDevice = deviceVerdict && ['HEALTH_GLANCE_DEVICE_SILENT', 'HEALTH_GLANCE_DEVICE_SILENT_NO_AGE', 'HEALTH_GLANCE_DEVICES_SILENT'].includes(deviceVerdict.key);
+    if (deviceVerdict && !deviceUnassessed && !quietDevice) return deviceVerdict;
 
     const workVerdict = heldWorkVerdict();
     const searchFailing = saved && state.searchIndex?.state === 'failing';
     if (workVerdict?.key === 'HEALTH_GLANCE_WORK_HELD' && !searchFailing) return workVerdict;
-
-    const clients = Array.from(state.clients.values());
-    // A device isn't silent while it's the page that hears nothing.
-    if (!deviceUnassessed && !unheard('observe', state) && clients.length > 0 && clients.every(client => isOld(client.lastSeen, STALE_MS, now))) {
-      return {
-        key: 'HEALTH_GLANCE_CLIENT_SILENT',
-        action: GLANCE_DEVICES_ACTION,
-      };
-    }
 
     if (searchFailing && state.searchIndex.text) {
       return {
@@ -5506,6 +5500,16 @@ window.SolViews.register('health', {
     if (state.backupView.tone === 'attention') return backupVerdict;
     if (workVerdict?.key === 'HEALTH_GLANCE_WORK_RETRY' && !workVerdict.calm) return workVerdict;
     if (integrityVerdict?.key === 'HEALTH_GLANCE_INTEGRITY_INCOMPLETE') return integrityVerdict;
+
+    if (quietDevice) return deviceVerdict;
+    const clients = Array.from(state.clients.values());
+    // A device isn't silent while it's the page that hears nothing.
+    if (!deviceUnassessed && !unheard('observe', state) && clients.length > 0 && clients.every(client => isOld(client.lastSeen, STALE_MS, now))) {
+      return {
+        key: 'HEALTH_GLANCE_CLIENT_SILENT',
+        action: GLANCE_DEVICES_ACTION,
+      };
+    }
 
     // What is known to be wrong is all above. From here on, what isn't known.
     if (deviceVerdict) return deviceVerdict;
@@ -5546,6 +5550,8 @@ window.SolViews.register('health', {
       return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     }
 
+    if (settingUp) return { key: 'HEALTH_GLANCE_BRAIN_SETUP', vars: brainVerdict.vars };
+
     if (activeAgents > 0 || activeImports > 0) {
       const catchingUp = activeAgents + activeImports;
       return {
@@ -5571,7 +5577,7 @@ window.SolViews.register('health', {
     if (!selection) return '';
     const vars = selection.vars || {};
     if (selection.key === 'HEALTH_GLANCE_STORAGE_PRIVACY') return vars.message || '';
-    if (selection.key === 'HEALTH_GLANCE_BACKUP' || selection.key === 'HEALTH_GLANCE_BRAIN_ATTENTION') {
+    if (selection.key === 'HEALTH_GLANCE_BACKUP' || selection.key === 'HEALTH_GLANCE_BRAIN_ATTENTION' || selection.key === 'HEALTH_GLANCE_BRAIN_SETUP') {
       return vars.headline || '';
     }
     const id = HEALTH_GLANCE_MESSAGES[selection.key];
@@ -7302,6 +7308,10 @@ window.SolViews.register('health', {
           renderIngestRejection(row, client.ingest_rejection, null,
             JSON.stringify([client.cid, null]), openKeys);
         }
+        const advice = document.createElement('span');
+        advice.className = 'registered-client-meta';
+        advice.textContent = window.JournalI18n.render('journal.window.shared.status.pane.status.text.update.or.restart.it.on.that');
+        row.appendChild(advice);
       }
 
       const metaText = registeredClientMeta(client);

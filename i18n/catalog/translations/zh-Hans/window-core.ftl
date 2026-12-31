@@ -1737,8 +1737,6 @@ journal.window.home.health.awaiting.first.headline = 你的其中一台设备上
 
 journal.window.home.health.backlog.day.needs.help = journal 中有一天的处理需要帮忙。
 
-journal.window.home.health.device.age = { $device }（{ $age }）
-
 journal.window.home.health.device.setup = 设置一台 →
 
 journal.window.home.health.device.sources = { $device }（{ $sources }）
@@ -1750,45 +1748,6 @@ journal.window.home.health.empty.registry.headline = 还没有设备在运行 so
 journal.window.home.health.no.eligible.headline = 你的设备目前都没有把 solstone 应用设置成可以向你的 journal 添加内容。
 
 journal.window.home.health.not.yet.active.headline = solstone 应用正在向你的 journal 添加内容。
-
-journal.window.home.health.quiet.devices = { $quantity ->
-   *[other] 有 { $count } 台设备最近没有向你的 journal 添加内容：{ $devices }。
-
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } 已经 { $count } 天没有向你的 journal 添加内容。
-
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } 已经 { $count } 小时没有向你的 journal 添加内容。
-
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } 刚刚向你的 journal 添加了内容。
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } 已经 { $count } 分钟没有向你的 journal 添加内容。
-
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } 已经 { $count } 个月没有向你的 journal 添加内容。
-
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } 已经 { $count } 秒没有向你的 journal 添加内容。
-
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } 已经 { $count } 周没有向你的 journal 添加内容。
-
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }最近没有向你的 journal 添加内容。
 
 journal.window.home.health.ready = 一切正常
 
@@ -3823,20 +3782,6 @@ journal.window.shared.status.pane.automatic.retry = 重试
 
 journal.window.shared.status.pane.automatic.updates = 自动更新
 
-journal.window.shared.status.pane.capture.device.attention = { $device } 需要处理
-
-journal.window.shared.status.pane.capture.last.reached.day = 它添加的内容自 { $since_day } 起没有送到你的 journal。
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    *[other] 以及另外 { $count } 台需要处理
-
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    *[other] { $count } 次上传被拒收。
-
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     *[other] 已连接 { $count } 天
 
@@ -3869,36 +3814,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = 刚刚已连接
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    *[other] 上次拒收是在 { $count } 天前
-
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    *[other] 上次拒收是在 { $count } 小时前
-
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    *[other] 上次拒收是在 { $count } 分钟前
-
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    *[other] 上次拒收是在 { $count } 个月前
-
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    *[other] 上次拒收是在 { $count } 秒前
-
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    *[other] 上次拒收是在 { $count } 周前
-
-}
-
 journal.window.shared.status.pane.security.device.update.version = { $device_name } 上的 solstone 应用缺少一项安全修复（更新到 { $fixed_version }）。
 
 journal.window.shared.status.pane.security.journal.update.version = 你的 journal 缺少一项安全修复（更新到 { $fixed_version }）。
@@ -3908,8 +3823,6 @@ journal.window.shared.status.pane.security.restart = 重新启动你的 journal
 journal.window.shared.status.pane.security.unnamed.device.update.version = 你的一台设备上的 solstone 应用缺少一项安全修复（更新到 { $fixed_version }）。
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = 有一台设备连不上你的 journal。
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = 有一台设备需要处理
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = 在那台设备上更新或重新启动它，然后一次有效的上传会清除此项。
 
@@ -3965,15 +3878,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = 无法检查安全更新。
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = 设备状态目前不可用。
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = 设备正在向你的 journal 添加内容
-
 journal.window.shared.status.pane.visible.text.hide.details = 隐藏详细信息
 
 journal.window.shared.status.pane.visible.text.just.now = 刚刚
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = 还没有设备在运行 solstone 应用。设置一台，开始使用你的 journal。
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = 还没有消息
 
@@ -3993,12 +3900,6 @@ journal.window.shared.status.pane.visible.text.unknown = 未知
 
 journal.window.shared.status.pane.visible.text.view.device.health = 查看设备运行状况 →
 
-journal.window.shared.status.pane.visible.text.view.device.status = 查看设备状态 →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = 有一台设备最近没有向你的 journal 添加内容。
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = 有一台设备需要处理
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = 已通过软件包安装。更新通过你的系统的更新程序获取。
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = 在不按流量计费的连接上安装
@@ -4009,23 +3910,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = 自动更新你的 journal？
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = 它添加的内容送不到你的 journal。
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = 有一台设备最近没有添加内容
-
-journal.window.shared.websocket.label.a.device.needs.attention = 有一台设备需要处理
-
 journal.window.shared.websocket.label.attention = 需处理
-
-journal.window.shared.websocket.label.can.t.confirm = 无法确认
 
 journal.window.shared.websocket.label.connecting = 正在连接
 
 journal.window.shared.websocket.label.disconnected = 已断开连接
-
-journal.window.shared.websocket.label.going.in = 正在接收
-
-journal.window.shared.websocket.label.no.devices.connected = 没有已连接的设备
 
 journal.window.shared.websocket.label.reconnect.now = 立即重新连接
 
@@ -4157,11 +4046,7 @@ journal.window.shell.skip.to.workspace = 跳到工作区
 
 journal.window.shell.state = 状态：
 
-journal.window.shell.status = 状态
-
 journal.window.shell.status.details = journal 状态详细信息
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }台设备最近没有添加过
 
 journal.window.shell.technical.details = 技术详细信息
 

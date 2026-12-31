@@ -1662,8 +1662,6 @@ journal.window.home.health.awaiting.first.headline = စက်တစ်လုံ
 
 journal.window.home.health.backlog.day.needs.help = ဂျာနယ်ထဲက ရက်တစ်ရက်ကို စစ်ပေးရန် လိုသည်။
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = စက်တစ်လုံး စီစဉ်သတ်မှတ် →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -1675,38 +1673,6 @@ journal.window.home.health.empty.registry.headline = solstone အက်ပ် �
 journal.window.home.health.no.eligible.headline = လောလောဆယ် ဂျာနယ်ထဲ ထည့်ရန် solstone အက်ပ် စီစဉ်သတ်မှတ်ထားသည့် စက် မရှိပါ။
 
 journal.window.home.health.not.yet.active.headline = solstone အက်ပ်က ဂျာနယ်ထဲ ထည့်နေသည်။
-
-journal.window.home.health.quiet.devices = { $quantity ->
-       *[other] စက် { $count } လုံးမှ ဂျာနယ်ထဲသို့ မကြာသေးမီက မထည့်ခဲ့ပါ: { $devices }။
-    }
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } ရက် ရှိပြီ။
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } နာရီ ရှိပြီ။
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } က ဂျာနယ်ထဲ ခုနက နောက်ဆုံး ထည့်ခဲ့သည်။
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } မိနစ် ရှိပြီ။
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } လ ရှိပြီ။
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } စက္ကန့် ရှိပြီ။
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-   *[other] { $device } က ဂျာနယ်ထဲ မထည့်သည်မှာ { $count } ပတ် ရှိပြီ။
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }က ဂျာနယ်ထဲ မထည့်သည်မှာ ကြာပြီ။
 
 journal.window.home.health.ready = အားလုံး အလုပ်လုပ်နေသည်
 
@@ -3682,18 +3648,6 @@ journal.window.shared.status.pane.automatic.retry = ထပ်စမ်းပါ
 
 journal.window.shared.status.pane.automatic.updates = အလိုအလျောက် အပ်ဒိတ်လုပ်သည်
 
-journal.window.shared.status.pane.capture.device.attention = { $device } ကို စစ်ဆေးရန်လိုသည်
-
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day } ကတည်းက ဤစက်က ထည့်သည့် အချက်အလက်များ ဂျာနယ်ထဲ မရောက်ပါ။
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-   *[other] နောက်ထပ် { $count } ခုကိုလည်း စစ်ဆေးရန်လိုသည်
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-   *[other] ပေးပို့မှု { $count } ခုကို လက်မခံခဲ့ပါ။
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
    *[other] ချိတ်ဆက်ထားသည်မှာ { $count } ရက် ရှိပြီ
 }
@@ -3720,30 +3674,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = ခုနက ချိတ်ဆက်ထားသည်
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } ရက် ရှိပြီ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } နာရီ ရှိပြီ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } မိနစ် ရှိပြီ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } လ ရှိပြီ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } စက္ကန့် ရှိပြီ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-   *[other] နောက်ဆုံး လက်မခံခဲ့သည်မှာ { $count } ပတ် ရှိပြီ
-}
-
 journal.window.shared.status.pane.security.device.update.version = { $device_name } ပေါ်က solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
 
 journal.window.shared.status.pane.security.journal.update.version = ဂျာနယ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
@@ -3753,8 +3683,6 @@ journal.window.shared.status.pane.security.restart = ဂျာနယ် ပြ�
 journal.window.shared.status.pane.security.unnamed.device.update.version = စက်တစ်လုံးပေါ်က solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည် ({ $fixed_version } သို့ အပ်ဒိတ်လုပ်ပါ)။
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = စက်တစ်လုံးမှ အချက်အလက် ဂျာနယ်ထဲ မရောက်ပါ။
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = စက်တစ်လုံးကို စစ်ဆေးရန်လိုသည်
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = ထိုစက်တွင် အပ်ဒိတ်လုပ် သို့မဟုတ် ပြန်စပါ။ မှန်ကန်သည့် ပေးပို့မှု ရောက်လျှင် ဤပြချက် ပျောက်မည်။
 
@@ -3804,15 +3732,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = လုံခြုံရေး အပ်ဒိတ် ရှိမရှိ မစစ်နိုင်ပါ။
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = လောလောဆယ် စက်အခြေအနေ မသိရပါ။
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = စက်များက ဂျာနယ်ထဲ ထည့်နေသည်
-
 journal.window.shared.status.pane.visible.text.hide.details = အသေးစိတ် ဖျောက်
 
 journal.window.shared.status.pane.visible.text.just.now = ခုနက
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = solstone အက်ပ် လည်ပတ်နေသည့် စက် မရှိသေးပါ။ ဂျာနယ် စတင်ရန် စက်တစ်လုံးကို စီစဉ်သတ်မှတ်ပါ။
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = စာတို မရှိသေးပါ
 
@@ -3832,12 +3754,6 @@ journal.window.shared.status.pane.visible.text.unknown = မသိရသေး�
 
 journal.window.shared.status.pane.visible.text.view.device.health = စက်၏ စနစ်ကျန်းမာရေး ကြည့် →
 
-journal.window.shared.status.pane.visible.text.view.device.status = စက်အခြေအနေ ကြည့် →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = စက်တစ်လုံးက ဂျာနယ်ထဲ မထည့်သည်မှာ ကြာပြီ။
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = စက်တစ်လုံးကို စစ်ဆေးရန်လိုသည်
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = ပက်ကေ့ချ်မှ ထည့်သွင်းထားသည်။ စနစ်၏ အပ်ဒိတ်ကိရိယာက အပ်ဒိတ်များ ပေးမည်။
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ချိတ်ဆက်မှုမှ ထည့်သွင်းသည်
@@ -3848,23 +3764,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = ဂျာနယ်ကို အလိုအလျောက် အပ်ဒိတ်လုပ်မည်လား။
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ဤစက်က ထည့်သည့် အချက်အလက်များ ဂျာနယ်ထဲ မရောက်ပါ။
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = စက်တစ်လုံးက မထည့်သည်မှာ ကြာပြီ
-
-journal.window.shared.websocket.label.a.device.needs.attention = စက်တစ်လုံးကို စစ်ဆေးရန်လိုသည်
-
 journal.window.shared.websocket.label.attention = စစ်ဆေးရန်လိုသည်
-
-journal.window.shared.websocket.label.can.t.confirm = အတည်မပြုနိုင်ပါ
 
 journal.window.shared.websocket.label.connecting = ချိတ်ဆက်နေသည်
 
 journal.window.shared.websocket.label.disconnected = ချိတ်ဆက်မှု ပြတ်သွားသည်
-
-journal.window.shared.websocket.label.going.in = ဝင်လာနေသည်
-
-journal.window.shared.websocket.label.no.devices.connected = ချိတ်ဆက်ထားသည့် စက် မရှိပါ
 
 journal.window.shared.websocket.label.reconnect.now = ယခု ပြန်ချိတ်ဆက်
 
@@ -3996,11 +3900,7 @@ journal.window.shell.skip.to.workspace = အလုပ်လုပ်ရာနေ
 
 journal.window.shell.state = အခြေအနေ —
 
-journal.window.shell.status = အခြေအနေ
-
 journal.window.shell.status.details = ဂျာနယ် အခြေအနေ အသေးစိတ်
-
-journal.window.shell.status.silent.devices = စက် { $count }{ $slot1 }လုံးက မထည့်သည်မှာ ကြာပြီ
 
 journal.window.shell.technical.details = နည်းပညာ အသေးစိတ်
 

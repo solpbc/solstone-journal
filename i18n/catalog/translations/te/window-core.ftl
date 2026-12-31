@@ -1769,8 +1769,6 @@ journal.window.home.health.awaiting.first.headline = మీ పరికరా�
 
 journal.window.home.health.backlog.day.needs.help = జర్నల్‌లో ఒక రోజుకి మీ సహాయం కావాలి.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = ఒకదాన్ని సెటప్ చేయండి →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -1782,45 +1780,6 @@ journal.window.home.health.empty.registry.headline = ఇంకా ఏ పరి�
 journal.window.home.health.no.eligible.headline = ప్రస్తుతం మీ పరికరాల్లో ఏదానిలోనూ జర్నల్‌కు చేర్చేలా solstone యాప్ సెటప్ కాలేదు.
 
 journal.window.home.health.not.yet.active.headline = solstone యాప్ మీ జర్నల్‌కు కంటెంట్ చేర్చుతోంది.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-    [one] { $count } పరికరం ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
-    *[other] { $count } పరికరాలు ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } రోజుగా ఏమీ చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } రోజులుగా ఏమీ చేర్చలేదు.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } గంటగా ఏమీ చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } గంటలుగా ఏమీ చేర్చలేదు.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } మీ జర్నల్‌కు చివరిసారి ఇప్పుడే చేర్చింది.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } నిమిషంగా ఏమీ చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } నిమిషాలుగా ఏమీ చేర్చలేదు.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } నెలగా ఏమీ చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } నెలలుగా ఏమీ చేర్చలేదు.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } సెకనుగా ఏమీ చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } సెకన్లుగా ఏమీ చేర్చలేదు.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $device } మీ జర్నల్‌కు { $count } వారంగా ఏమీ చేర్చలేదు.
-    *[other] { $device } మీ జర్నల్‌కు { $count } వారాలుగా ఏమీ చేర్చలేదు.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 } ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు.
 
 journal.window.home.health.ready = అంతా పని చేస్తోంది
 
@@ -3952,20 +3911,6 @@ journal.window.shared.status.pane.automatic.retry = మళ్ళీ ప్రయ
 
 journal.window.shared.status.pane.automatic.updates = స్వయంచాలకంగా అప్‌డేట్ అవుతుంది
 
-journal.window.shared.status.pane.capture.device.attention = { $device } విషయంలో మీ శ్రద్ధ అవసరం
-
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day } నుంచి ఈ పరికరం చేర్చినది మీ జర్నల్‌కు చేరలేదు.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    [one] మరో { $count } పరికరానికి మీ శ్రద్ధ అవసరం
-    *[other] మరో { $count } పరికరాలకు మీ శ్రద్ధ అవసరం
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    [one] 1 అప్‌లోడ్ తిరస్కరించబడింది.
-    *[other] { $count } అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి.
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     [one] { $count } రోజుగా కనెక్ట్ అయి ఉంది
     *[other] { $count } రోజులుగా కనెక్ట్ అయి ఉంది
@@ -3998,36 +3943,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = ఇప్పుడే కనెక్ట్ అయింది
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    [one] చివరిసారి { $count } రోజు క్రితం తిరస్కరించబడింది
-    *[other] చివరిసారి { $count } రోజుల క్రితం తిరస్కరించబడింది
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    [one] చివరిసారి { $count } గంట క్రితం తిరస్కరించబడింది
-    *[other] చివరిసారి { $count } గంటల క్రితం తిరస్కరించబడింది
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    [one] చివరిసారి { $count } నిమిషం క్రితం తిరస్కరించబడింది
-    *[other] చివరిసారి { $count } నిమిషాల క్రితం తిరస్కరించబడింది
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    [one] చివరిసారి { $count } నెల క్రితం తిరస్కరించబడింది
-    *[other] చివరిసారి { $count } నెలల క్రితం తిరస్కరించబడింది
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    [one] చివరిసారి { $count } సెకను క్రితం తిరస్కరించబడింది
-    *[other] చివరిసారి { $count } సెకన్ల క్రితం తిరస్కరించబడింది
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    [one] చివరిసారి { $count } వారం క్రితం తిరస్కరించబడింది
-    *[other] చివరిసారి { $count } వారాల క్రితం తిరస్కరించబడింది
-}
-
 journal.window.shared.status.pane.security.device.update.version = { $device_name } పరికరంలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version } వెర్షన్‌కు అప్‌డేట్ చేయండి).
 
 journal.window.shared.status.pane.security.journal.update.version = మీ జర్నల్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version } వెర్షన్‌కు అప్‌డేట్ చేయండి).
@@ -4037,8 +3952,6 @@ journal.window.shared.status.pane.security.restart = మీ జర్నల్�
 journal.window.shared.status.pane.security.unnamed.device.update.version = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు ({ $fixed_version } వెర్షన్‌కు అప్‌డేట్ చేయండి).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ఒక పరికరం మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = ఆ పరికరంలో యాప్‌ను అప్‌డేట్ లేదా రీస్టార్ట్ చేయండి. సరైన అప్‌లోడ్‌తో ఈ సూచన తొలగుతుంది.
 
@@ -4094,15 +4007,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = భద్రతా అప్‌డేట్‌ల కోసం తనిఖీ చేయలేకపోయింది.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = పరికర స్థితి ఇప్పుడు అందుబాటులో లేదు.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = పరికరాలు మీ జర్నల్‌కు సమాచారం చేర్చుతున్నాయి
-
 journal.window.shared.status.pane.visible.text.hide.details = వివరాలు దాచండి
 
 journal.window.shared.status.pane.visible.text.just.now = ఇప్పుడే
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = ఇంకా ఏ పరికరంలోనూ solstone యాప్ నడవడం లేదు. మీ జర్నల్ మొదలుపెట్టడానికి ఒక పరికరాన్ని సెటప్ చేయండి.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = ఇంకా సందేశాలు లేవు
 
@@ -4122,12 +4029,6 @@ journal.window.shared.status.pane.visible.text.unknown = తెలియదు
 
 journal.window.shared.status.pane.visible.text.view.device.health = పరికర స్థితి చూడండి →
 
-journal.window.shared.status.pane.visible.text.view.device.status = పరికరం స్థితి చూడండి →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ఒక పరికరం కొంతకాలంగా మీ జర్నల్‌కు ఏదీ చేర్చలేదు.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = ఒక ప్యాకేజీ నుండి ఇన్‌స్టాల్ అయింది. అప్‌డేట్‌లు మీ సిస్టమ్ అప్‌డేటర్ ద్వారా వస్తాయి.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = డేటా వినియోగాన్ని లెక్కించని కనెక్షన్‌లో ఇన్‌స్టాల్ అవుతుంది
@@ -4138,23 +4039,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = మీ జర్నల్‌ను స్వయంచాలకంగా అప్‌డేట్ చేయాలా?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ఇది చేర్చేది మీ జర్నల్‌కు చేరడం లేదు.
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ఒక పరికరం ఈ మధ్య ఏదీ చేర్చలేదు
-
-journal.window.shared.websocket.label.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
-
 journal.window.shared.websocket.label.attention = శ్రద్ధ
-
-journal.window.shared.websocket.label.can.t.confirm = నిర్ధారించలేకపోయింది
 
 journal.window.shared.websocket.label.connecting = కనెక్ట్ అవుతోంది
 
 journal.window.shared.websocket.label.disconnected = డిస్‌కనెక్ట్ అయింది
-
-journal.window.shared.websocket.label.going.in = సమాచారం వస్తోంది
-
-journal.window.shared.websocket.label.no.devices.connected = కనెక్ట్ అయిన పరికరాలు లేవు
 
 journal.window.shared.websocket.label.reconnect.now = ఇప్పుడు మళ్ళీ కనెక్ట్ చేయండి
 
@@ -4287,11 +4176,7 @@ journal.window.shell.skip.to.workspace = వర్క్‌స్పేస్‌
 
 journal.window.shell.state = స్థితి:
 
-journal.window.shell.status = స్థితి
-
 journal.window.shell.status.details = జర్నల్ స్థితి వివరాలు
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }పరికరాలు ఈ మధ్య ఏదీ చేర్చలేదు
 
 journal.window.shell.technical.details = సాంకేతిక వివరాలు
 

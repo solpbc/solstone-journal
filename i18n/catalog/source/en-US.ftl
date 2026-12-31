@@ -3372,46 +3372,7 @@ journal.window.home.health.attention.count = { $quantity ->
        *[other] { $count } things need your attention
     }
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.sources = { $device } ({ $sources })
-
-journal.window.home.health.quiet.devices = { $quantity ->
-        [one] { $count } device hasn't added to your journal recently: { $devices }.
-       *[other] { $count } devices haven't added to your journal recently: { $devices }.
-    }
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-        [one] { $device } hasn't added to your journal in { $count } day.
-       *[other] { $device } hasn't added to your journal in { $count } days.
-    }
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-        [one] { $device } hasn't added to your journal in { $count } hour.
-       *[other] { $device } hasn't added to your journal in { $count } hours.
-    }
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } last added to your journal just now.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-        [one] { $device } hasn't added to your journal in { $count } minute.
-       *[other] { $device } hasn't added to your journal in { $count } minutes.
-    }
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-        [one] { $device } hasn't added to your journal in { $count } month.
-       *[other] { $device } hasn't added to your journal in { $count } months.
-    }
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-        [one] { $device } hasn't added to your journal in { $count } second.
-       *[other] { $device } hasn't added to your journal in { $count } seconds.
-    }
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-        [one] { $device } hasn't added to your journal in { $count } week.
-       *[other] { $device } hasn't added to your journal in { $count } weeks.
-    }
 
 journal.window.home.health.upload.devices = { $quantity ->
         [one] your journal couldn't accept uploads from { $devices }.
@@ -7067,20 +7028,6 @@ journal.window.shared.status.pane.age.elapsed.week = { $quantity ->
        *[other] { $count } weeks ago
     }
 
-journal.window.shared.status.pane.capture.device.attention = { $device } needs attention
-
-journal.window.shared.status.pane.capture.last.reached.day = what it adds hasn't reached your journal since { $since_day }.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-        [one] and { $count } more needs attention
-       *[other] and { $count } more need attention
-    }
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-        [one] 1 upload turned away.
-       *[other] { $count } uploads turned away.
-    }
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
         [one] connected for { $count } day
        *[other] connected for { $count } days
@@ -7109,36 +7056,6 @@ journal.window.shared.status.pane.connected.elapsed.second = { $quantity ->
 journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
         [one] connected for { $count } week
        *[other] connected for { $count } weeks
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-        [one] last rejected { $count } day ago
-       *[other] last rejected { $count } days ago
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-        [one] last rejected { $count } hour ago
-       *[other] last rejected { $count } hours ago
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-        [one] last rejected { $count } minute ago
-       *[other] last rejected { $count } minutes ago
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-        [one] last rejected { $count } month ago
-       *[other] last rejected { $count } months ago
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-        [one] last rejected { $count } second ago
-       *[other] last rejected { $count } seconds ago
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-        [one] last rejected { $count } week ago
-       *[other] last rejected { $count } weeks ago
     }
 
 journal.window.shared.status.pane.security.device.update.version = the solstone app on { $device_name } is missing a security fix (update to { $fixed_version }).
@@ -7212,8 +7129,6 @@ journal.window.shell.notifications.recent = recent notifications
 journal.window.shell.skip.to.workspace = skip to workspace
 
 journal.window.shell.state = state:
-
-journal.window.shell.status = status
 
 journal.window.shell.status.details = journal status details
 
@@ -11943,8 +11858,6 @@ journal.window.home.health.no.eligible.headline = none of your devices have the 
 
 journal.window.home.health.not.yet.active.headline = the solstone app is adding to your journal.
 
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }hasn't added to your journal recently.
-
 journal.window.home.health.ready = everything's working
 
 journal.window.home.health.residue.headline = nothing needs your attention right now.
@@ -13637,8 +13550,6 @@ journal.window.shared.status.pane.security.restart = restart your journal
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = a device isn't reaching your journal.
 
-journal.window.shared.status.pane.status.text.a.device.needs.attention = a device needs attention
-
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = update or restart it on that device, then a valid upload clears this.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = browser notifications enabled
@@ -13653,15 +13564,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = couldn't check for security updates.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = device status is unavailable right now.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = devices are adding to your journal
-
 journal.window.shared.status.pane.visible.text.hide.details = hide details
 
 journal.window.shared.status.pane.visible.text.just.now = just now
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = no devices are running the solstone app yet. set one up to start your journal.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = no messages yet
 
@@ -13683,10 +13588,6 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = can't tel
 
 journal.window.shared.status.pane.visible.text.view.device.health = view device health →
 
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = a device hasn't added to your journal recently.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = a device needs attention
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = installed from a package. updates come through your system's updater.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = installs on a connection that isn't metered
@@ -13697,23 +13598,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = update your journal automatically?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = what it adds isn't reaching your journal.
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = a device hasn't added recently
-
-journal.window.shared.websocket.label.a.device.needs.attention = a device needs attention
-
 journal.window.shared.websocket.label.attention = attention
-
-journal.window.shared.websocket.label.can.t.confirm = can't confirm
 
 journal.window.shared.websocket.label.connecting = connecting
 
 journal.window.shared.websocket.label.disconnected = disconnected
-
-journal.window.shared.websocket.label.going.in = going in
-
-journal.window.shared.websocket.label.no.devices.connected = no devices connected
 
 journal.window.shared.websocket.label.reconnect.now = Reconnect now
 
@@ -13805,8 +13694,6 @@ journal.window.shell.redirect.instruction = You should be redirected automatical
 journal.window.shell.redirect.title = Redirecting...
 
 journal.window.shell.settings.read.failed = your settings couldn't be read.
-
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }devices haven't added recently
 
 journal.window.shell.version.unknown = version unknown
 
@@ -24933,8 +24820,6 @@ journal.window.more.pin.status.action.unpin = { $view ->
     }
 
 journal.window.loading.status = loading status…
-
-journal.window.shared.status.pane.visible.text.view.device.status = view device status →
 
 journal.window.health.vitals.status.accessible = status: { $status }
 

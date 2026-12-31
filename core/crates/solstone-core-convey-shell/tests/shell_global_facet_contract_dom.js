@@ -43,9 +43,9 @@ function cookieDocument() {
   return document;
 }
 
-function websocketHarness(options = {}) {
+function websocketHarness() {
   const document = cookieDocument();
-  document.querySelector = () => options.statusIcon || null;
+  document.querySelector = () => null;
   let eventSource = null;
   class FakeEventSource {
     constructor(url) {
@@ -58,8 +58,8 @@ function websocketHarness(options = {}) {
   const window = {
     document,
     location: { href: '/app/entities/', origin: 'http://localhost' },
-    setTimeout: options.setTimeout || setTimeout,
-    clearTimeout: options.clearTimeout || clearTimeout,
+    setTimeout,
+    clearTimeout,
     addEventListener() {},
     // An address the router leaves to the browser.
     solRouter: { navigate: () => false },
@@ -73,7 +73,7 @@ function websocketHarness(options = {}) {
     setTimeout,
     clearTimeout,
     console: { debug() {}, log() {}, warn() {}, error() {} },
-    Date: options.Date || Date,
+    Date,
   });
   vm.runInContext(staticSource('websocket.js'), context, { filename: 'websocket.js' });
   document.dispatch('DOMContentLoaded');
@@ -278,80 +278,8 @@ function testNotificationBoundaries() {
   }
 }
 
-// The pane reads the rejection the home route sends: `first`/`latest` are
-// ISO strings, not the `first_ts`/`latest_ts` numbers of an older shape.
-function testDegradedDeviceDetail() {
-  const first = '2026-09-06T10:00:00Z';
-  const latest = '2026-09-07T10:00:00Z';
-  class FixedDate extends Date {
-    static now() { return Date.parse(latest) + 5 * 60 * 1000; }
-  }
+function testSecurityDetail() {
   const element = () => ({ style: {}, textContent: '', children: [], appendChild(child) { this.children.push(child); return child; } });
-  const section = element();
-  const text = element();
-  const document = {
-    getElementById: (id) => ({ 'capture-status-section': section, 'capture-status-text': text })[id] || null,
-    createElement: () => element(),
-  };
-  const window = { JournalFormat: { sinceDay: (ms) => `day:${ms}` } };
-  const context = journalContext({ window, document, Date: FixedDate, console });
-  vm.runInContext(staticSource('relative-time.js'), context, { filename: 'relative-time.js' });
-  vm.runInContext([
-    'const sinceDay = ms => window.JournalFormat.sinceDay(ms);',
-    'const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;',
-    functionSource(staticSource('status_pane.js'), 'captureAgeMs'),
-    functionSource(staticSource('status_pane.js'), 'isBrieflyQuietClient'),
-    functionSource(staticSource('status_pane.js'), 'effectiveCaptureStatus'),
-    functionSource(staticSource('status_pane.js'), 'captureClientNameCounts'),
-    functionSource(staticSource('status_pane.js'), 'captureClientDisplayName'),
-    functionSource(staticSource('status_pane.js'), 'silentDeviceSentence'),
-    functionSource(staticSource('status_pane.js'), 'uploadsTurnedAway'),
-    functionSource(staticSource('status_pane.js'), 'renderCaptureSection'),
-  ].join('\n'), context);
-  context.renderCaptureSection({
-    status: 'degraded',
-    clients: [{
-      name: 'laptop',
-      status: 'degraded',
-      ingest_rejection: { reason_code: 'bad_segment', first, latest, active_count: 3 },
-    }],
-  });
-  const lines = text.children.map((child) => child.textContent).join('\n');
-  assert.ok(lines.includes(`since day:${Date.parse(first)}`), 'the pane says since when the device has been turned away');
-  assert.ok(lines.includes('3 uploads turned away'), 'and how many uploads were turned away');
-  assert.ok(lines.includes('last rejected 5 minutes ago'), 'and when the latest one was');
-  assert.ok(!lines.includes('reason: bad_segment'), 'does not leak raw wire reason_code');
-
-  // Duplicate paired device names get a short ID suffix in both degraded and quiet copy.
-  text.children = [];
-  const dupClients = [
-    { cid: 'sha256:a1b2c3d4e5f6', name: 'iPhone', status: 'degraded', ingest_rejection: { reason_code: 'bad_segment', first, latest, active_count: 1 } },
-    { cid: 'sha256:f9e8d7c6b5a4', name: 'iPhone', status: 'offline', last_accepted_ingest_at: first },
-  ];
-  context.renderCaptureSection({ status: 'degraded', clients: dupClients });
-  const dupLines = text.children.map((child) => child.textContent).join('\n');
-  assert.ok(dupLines.includes('iPhone (a1b2c3)'), `degraded duplicate device shows short id: ${dupLines}`);
-  const quietLine = context.silentDeviceSentence({ status: 'offline', clients: dupClients });
-  assert.ok(quietLine.includes('iPhone (f9e8d7)'), `quiet duplicate device shows short id: ${quietLine}`);
-
-  // Degraded device with cid links directly to Device Detail; on /app/health without cid omits /app/health/ self-link.
-  const deviceLinks = text.children.filter((c) => c.href && c.href.startsWith('/app/network/devices/'));
-  assert.strictEqual(deviceLinks.length, 1, 'degraded device with cid links directly to Device Detail');
-  assert.strictEqual(deviceLinks[0].href, '/app/network/devices/a1b2c3d4e5f6');
-
-  text.children = [];
-  context.window.location = { pathname: '/app/health/' };
-  context.renderCaptureSection({
-    status: 'degraded',
-    clients: [{
-      name: 'laptop',
-      status: 'degraded',
-      ingest_rejection: { reason_code: 'bad_segment', first, latest, active_count: 1 },
-    }],
-  });
-  const selfHealthLinks = text.children.filter((c) => c.href && c.href.startsWith('/app/health'));
-  assert.strictEqual(selfHealthLinks.length, 0, 'on /app/health without cid omits /app/health/ self-link');
-
   // Security section links device name XSS-safely and appends what it fixes link.
   const secEl = element();
   const secDoc = {
@@ -379,57 +307,23 @@ function testDegradedDeviceDetail() {
   assert.strictEqual(anchors[1].href, 'https://solstone.app/security/linux');
 }
 
-function statusMarkHarness() {
-  const sources = [];
-  const img = {
-    dataset: {},
-    style: {},
-    classList: { toggle() {} },
-    set src(value) { sources.push(String(value)); },
-    get src() { return sources[sources.length - 1] || ''; },
-  };
-  const statusIcon = { querySelector: (selector) => (selector.startsWith('img') ? img : null) };
-  let clock = 1000;
-  const timers = new Map();
-  let nextTimer = 1;
-  class FakeDate extends Date { static now() { return clock; } }
-  const h = websocketHarness({
-    statusIcon,
-    Date: FakeDate,
-    setTimeout: (fn) => { const id = nextTimer; nextTimer += 1; timers.set(id, fn); return id; },
-    clearTimeout: (id) => { timers.delete(id); },
-  });
-  return {
-    h,
-    sources,
-    advance(ms) {
-      clock += ms;
-      for (const [id, fn] of Array.from(timers)) { timers.delete(id); fn(); }
-    },
-  };
-}
-
-function testConnectingMarkWaits() {
-  const animated = (sources) => sources.filter((src) => src.includes('animated'));
-  const slow = statusMarkHarness();
-  slow.h.window.renderStatusMark();
-  assert.deepStrictEqual(animated(slow.sources), [], 'no animated mark at the start of a wait');
-  slow.advance(1500);
-  assert.strictEqual(animated(slow.sources).length, 1, 'a wait long enough to notice animates');
-
-  const fast = statusMarkHarness();
-  fast.h.window.renderStatusMark();
-  fast.h.eventSource.onmessage({ data: JSON.stringify({ tract: 'heartbeat' }) });
-  fast.h.window.appEvents.setCaptureStatus('active');
-  fast.advance(1500);
-  assert.deepStrictEqual(animated(fast.sources), [], 'a stream that settles first never asks for the file');
+function testConnectionLabel() {
+  const {window, eventSource} = websocketHarness();
+  const label = () => window.appEvents.statusLabel;
+  const text = id => window.JournalI18n.render('journal.window.shared.websocket.' + id);
+  assert.strictEqual(label(), text('label.connecting'));
+  eventSource.continuity({data: JSON.stringify({state: 'connected'})});
+  assert.strictEqual(label(), text('message.live.updates.connected'));
+  window.AppServices.quietNotifs = { unviewedCount: () => 1 };
+  window.refreshStatusLabel();
+  assert.strictEqual(label(), text('label.attention'));
 }
 
 testContinuity();
 testNamedNotificationChanged();
 testCallosumNotificationChanged();
-testConnectingMarkWaits();
-testDegradedDeviceDetail();
+testConnectionLabel();
+testSecurityDetail();
 testNotificationBoundaries();
 testNavigateMessages();
 testNotificationCardAction();

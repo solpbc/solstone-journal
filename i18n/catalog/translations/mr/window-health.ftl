@@ -2733,8 +2733,6 @@ journal.window.home.health.awaiting.first.headline = तुमच्या ए�
 
 journal.window.home.health.backlog.day.needs.help = जर्नलमधील एका दिवसाला मदतीची गरज आहे.
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = एक सेट अप करा →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -2746,45 +2744,6 @@ journal.window.home.health.empty.registry.headline = अजून कोणत�
 journal.window.home.health.no.eligible.headline = तुमच्या कोणत्याही डिव्हाइसवर सध्या जर्नलमध्ये जोडण्यासाठी solstone ॲप सेट अप केलेले नाही.
 
 journal.window.home.health.not.yet.active.headline = solstone ॲप तुमच्या जर्नलमध्ये जोडत आहे.
-
-journal.window.home.health.quiet.devices = { $quantity ->
-    [one] { $count } डिव्हाइसने अलीकडे तुमच्या जर्नलमध्ये काही जोडलेले नाही: { $devices }.
-   *[other] { $count } डिव्हाइसनी अलीकडे तुमच्या जर्नलमध्ये काही जोडलेले नाही: { $devices }.
-}
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $device } ने { $count } दिवसापासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-   *[other] { $device } ने { $count } दिवसांपासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $device } ने { $count } तासापासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-   *[other] { $device } ने { $count } तासांपासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } ने आत्ताच तुमच्या जर्नलमध्ये शेवटचे जोडले.
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $device } ने { $count } मिनिटापासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-   *[other] { $device } ने { $count } मिनिटांपासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $device } ने { $count } महिन्यापासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-   *[other] { $device } ने { $count } महिन्यांपासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $device } ने { $count } सेकंदापासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-   *[other] { $device } ने { $count } सेकंदांपासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $device } ने { $count } आठवड्यापासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-   *[other] { $device } ने { $count } आठवड्यांपासून तुमच्या जर्नलमध्ये काही जोडलेले नाही.
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }ने अलीकडे तुमच्या जर्नलमध्ये काही जोडलेले नाही.
 
 journal.window.home.health.ready = सर्वकाही व्यवस्थित सुरू आहे
 

@@ -3108,18 +3108,6 @@ journal.window.shared.status.pane.automatic.retry = coba lagi
 
 journal.window.shared.status.pane.automatic.updates = diperbarui otomatis
 
-journal.window.shared.status.pane.capture.device.attention = { $device } perlu perhatian
-
-journal.window.shared.status.pane.capture.last.reached.day = apa yang ditambahkannya belum sampai ke jurnal Anda sejak { $since_day }.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    *[other] dan { $count } lainnya perlu perhatian
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    *[other] { $count } unggahan ditolak.
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     *[other] terhubung selama { $count } hari
 }
@@ -3148,30 +3136,6 @@ journal.window.shared.status.pane.connection.just.now = baru saja terhubung
 
 journal.window.shared.status.pane.post.failed = tidak dapat menyelesaikan tindakan itu. coba lagi.
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    *[other] terakhir ditolak { $count } hari yang lalu
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    *[other] terakhir ditolak { $count } jam yang lalu
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    *[other] terakhir ditolak { $count } menit yang lalu
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    *[other] terakhir ditolak { $count } bulan yang lalu
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    *[other] terakhir ditolak { $count } detik yang lalu
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    *[other] terakhir ditolak { $count } minggu yang lalu
-}
-
 journal.window.shared.status.pane.security.device.update.generic = aplikasi solstone di { $device_name } belum memiliki perbaikan keamanan.
 
 journal.window.shared.status.pane.security.device.update.version = aplikasi solstone di { $device_name } belum memiliki perbaikan keamanan (perbarui ke { $fixed_version }).
@@ -3187,8 +3151,6 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = aplik
 journal.window.shared.status.pane.security.unnamed.device.update.version = aplikasi solstone di salah satu perangkat Anda belum memiliki perbaikan keamanan (perbarui ke { $fixed_version }).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ada perangkat yang tidak terhubung ke jurnal Anda.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = ada perangkat yang perlu perhatian
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = perbarui atau mulai ulang aplikasinya di perangkat itu, lalu unggahan yang valid akan menghilangkan ini.
 
@@ -3238,15 +3200,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = tidak dapat memeriksa pembaruan keamanan.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = status perangkat tidak tersedia saat ini.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = perangkat sedang menambahkan data ke jurnal Anda
-
 journal.window.shared.status.pane.visible.text.hide.details = sembunyikan detail
 
 journal.window.shared.status.pane.visible.text.just.now = baru saja
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = belum ada perangkat yang menjalankan aplikasi solstone. siapkan satu untuk memulai jurnal Anda.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = belum ada pesan
 
@@ -3268,12 +3224,6 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = tidak dap
 
 journal.window.shared.status.pane.visible.text.view.device.health = lihat kesehatan perangkat →
 
-journal.window.shared.status.pane.visible.text.view.device.status = lihat status perangkat →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ada perangkat yang belum menambahkan data ke jurnal Anda baru-baru ini.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = ada perangkat yang perlu perhatian
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = diinstal dari paket. pembaruan datang melalui pembaru sistem Anda.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = diinstal pada koneksi tidak terukur
@@ -3284,27 +3234,15 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = perbarui jurnal Anda secara otomatis?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = apa yang ditambahkannya tidak sampai ke jurnal Anda.
-
 journal.window.shared.typed.discard = buang yang Anda ketik
 
 journal.window.shared.typed.unsaved = teks ini Anda ketik di sini dan tidak tersimpan: { $text }
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ada perangkat yang belum menambahkan apa pun baru-baru ini
-
-journal.window.shared.websocket.label.a.device.needs.attention = ada perangkat yang perlu perhatian
-
 journal.window.shared.websocket.label.attention = perhatian
-
-journal.window.shared.websocket.label.can.t.confirm = tidak dapat mengonfirmasi
 
 journal.window.shared.websocket.label.connecting = menghubungkan
 
 journal.window.shared.websocket.label.disconnected = terputus
-
-journal.window.shared.websocket.label.going.in = sedang diterima
-
-journal.window.shared.websocket.label.no.devices.connected = tidak ada perangkat terhubung
 
 journal.window.shared.websocket.label.reconnect.now = Hubungkan kembali sekarang
 

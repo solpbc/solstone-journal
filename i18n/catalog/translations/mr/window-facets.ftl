@@ -3246,20 +3246,6 @@ journal.window.shared.status.pane.automatic.retry = पुन्हा प्र
 
 journal.window.shared.status.pane.automatic.updates = आपोआप अपडेट होते
 
-journal.window.shared.status.pane.capture.device.attention = { $device }: लक्ष देण्याची गरज आहे
-
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day } पासून ते जे जोडते ते तुमच्या जर्नलपर्यंत पोहोचलेले नाही.
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-        [one] आणि आणखी { $count } कडे लक्ष देण्याची गरज आहे
-       *[other] आणि आणखी { $count } कडे लक्ष देण्याची गरज आहे
-    }
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-        [one] 1 अपलोड नाकारले गेले.
-       *[other] { $count } अपलोड नाकारली गेली.
-    }
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
         [one] { $count } दिवसापासून कनेक्ट झालेले
        *[other] { $count } दिवसांपासून कनेक्ट झालेले
@@ -3294,36 +3280,6 @@ journal.window.shared.status.pane.connection.just.now = आत्ताच क�
 
 journal.window.shared.status.pane.post.failed = ती क्रिया पूर्ण करता आली नाही. पुन्हा प्रयत्न करा.
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-        [one] शेवटचे नाकारले: { $count } दिवसापूर्वी
-       *[other] शेवटचे नाकारले: { $count } दिवसांपूर्वी
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-        [one] शेवटचे नाकारले: { $count } तासापूर्वी
-       *[other] शेवटचे नाकारले: { $count } तासांपूर्वी
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-        [one] शेवटचे नाकारले: { $count } मिनिटापूर्वी
-       *[other] शेवटचे नाकारले: { $count } मिनिटांपूर्वी
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-        [one] शेवटचे नाकारले: { $count } महिन्यापूर्वी
-       *[other] शेवटचे नाकारले: { $count } महिन्यांपूर्वी
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-        [one] शेवटचे नाकारले: { $count } सेकंदापूर्वी
-       *[other] शेवटचे नाकारले: { $count } सेकंदांपूर्वी
-    }
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-        [one] शेवटचे नाकारले: { $count } आठवड्यापूर्वी
-       *[other] शेवटचे नाकारले: { $count } आठवड्यांपूर्वी
-    }
-
 journal.window.shared.status.pane.security.device.update.generic = { $device_name } वरील solstone ॲपमध्ये एक सुरक्षा दुरुस्ती बाकी आहे.
 
 journal.window.shared.status.pane.security.device.update.version = { $device_name } वरील solstone ॲपमध्ये एक सुरक्षा दुरुस्ती बाकी आहे ({ $fixed_version } वर अपडेट करा).
@@ -3339,8 +3295,6 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = त�
 journal.window.shared.status.pane.security.unnamed.device.update.version = तुमच्या एका डिव्हाइसवरील solstone ॲपमध्ये एक सुरक्षा दुरुस्ती बाकी आहे ({ $fixed_version } वर अपडेट करा).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = एका डिव्हाइसचा तुमच्या जर्नलशी संपर्क होत नाही.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = एका डिव्हाइसकडे लक्ष देण्याची गरज आहे
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = त्या डिव्हाइसवर ते अपडेट किंवा रीस्टार्ट करा, नंतर वैध अपलोड झाल्यावर हे निघून जाते.
 
@@ -3396,15 +3350,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = सुरक्षा अपडेट तपासता आली नाहीत.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = डिव्हाइसची स्थिती सध्या उपलब्ध नाही.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = डिव्हाइस तुमच्या जर्नलमध्ये भर घालत आहेत
-
 journal.window.shared.status.pane.visible.text.hide.details = तपशील लपवा
 
 journal.window.shared.status.pane.visible.text.just.now = आत्ताच
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = अजून कोणत्याही डिव्हाइसवर solstone ॲप सुरू नाही. तुमचे जर्नल सुरू करण्यासाठी एक डिव्हाइस सेट अप करा.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = अजून कोणतेही मेसेज नाहीत
 
@@ -3426,12 +3374,6 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = अपड
 
 journal.window.shared.status.pane.visible.text.view.device.health = डिव्हाइसची स्थिती पहा →
 
-journal.window.shared.status.pane.visible.text.view.device.status = डिव्हाइसची स्थिती पहा →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = एका डिव्हाइसने अलीकडे तुमच्या जर्नलमध्ये काहीही जोडलेले नाही.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = एका डिव्हाइसकडे लक्ष देण्याची गरज आहे
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = पॅकेजमधून इंस्टॉल केले. अपडेट तुमच्या सिस्टमच्या अपडेटरमधून येतात.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = मीटर न केलेल्या कनेक्शनवर इंस्टॉल होते
@@ -3442,27 +3384,15 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = तुमचे जर्नल आपोआप अपडेट करायचे का?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = ते जे जोडते ते तुमच्या जर्नलपर्यंत पोहोचत नाही.
-
 journal.window.shared.typed.discard = तुम्ही टाइप केलेले टाकून द्या
 
 journal.window.shared.typed.unsaved = तुम्ही हे येथे टाइप केले होते आणि ते सेव्ह झालेले नाही: { $text }
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = एका डिव्हाइसने अलीकडे भर घातलेली नाही
-
-journal.window.shared.websocket.label.a.device.needs.attention = एका डिव्हाइसकडे लक्ष देण्याची गरज आहे
-
 journal.window.shared.websocket.label.attention = लक्ष द्या
-
-journal.window.shared.websocket.label.can.t.confirm = खात्री करता येत नाही
 
 journal.window.shared.websocket.label.connecting = कनेक्ट होत आहे
 
 journal.window.shared.websocket.label.disconnected = डिस्कनेक्ट झाले
-
-journal.window.shared.websocket.label.going.in = जर्नलमध्ये जात आहे
-
-journal.window.shared.websocket.label.no.devices.connected = कोणतेही डिव्हाइस कनेक्ट झालेले नाही
 
 journal.window.shared.websocket.label.reconnect.now = आता पुन्हा कनेक्ट करा
 

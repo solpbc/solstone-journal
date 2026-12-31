@@ -3207,20 +3207,6 @@ journal.window.shared.status.pane.automatic.retry = thử lại
 
 journal.window.shared.status.pane.automatic.updates = tự động cập nhật
 
-journal.window.shared.status.pane.capture.device.attention = { $device } cần bạn xem
-
-journal.window.shared.status.pane.capture.last.reached.day = nội dung thiết bị thêm vào chưa tới được nhật ký kể từ { $since_day }.
-
-journal.window.shared.status.pane.capture.more.need.attention =
-    { $quantity ->
-            *[other] và { $count } thiết bị khác cần bạn xem
-        }
-
-journal.window.shared.status.pane.capture.rejected.upload.count =
-    { $quantity ->
-            *[other] { $count } tệp tải lên bị từ chối.
-        }
-
 journal.window.shared.status.pane.connected.elapsed.day =
     { $quantity ->
             *[other] đã kết nối { $count } ngày
@@ -3255,36 +3241,6 @@ journal.window.shared.status.pane.connection.just.now = vừa kết nối
 
 journal.window.shared.status.pane.post.failed = không thực hiện được thao tác đó. thử lại.
 
-journal.window.shared.status.pane.rejected.elapsed.day =
-    { $quantity ->
-            *[other] bị từ chối lần cuối { $count } ngày trước
-        }
-
-journal.window.shared.status.pane.rejected.elapsed.hour =
-    { $quantity ->
-            *[other] bị từ chối lần cuối { $count } giờ trước
-        }
-
-journal.window.shared.status.pane.rejected.elapsed.minute =
-    { $quantity ->
-            *[other] bị từ chối lần cuối { $count } phút trước
-        }
-
-journal.window.shared.status.pane.rejected.elapsed.month =
-    { $quantity ->
-            *[other] bị từ chối lần cuối { $count } tháng trước
-        }
-
-journal.window.shared.status.pane.rejected.elapsed.second =
-    { $quantity ->
-            *[other] bị từ chối lần cuối { $count } giây trước
-        }
-
-journal.window.shared.status.pane.rejected.elapsed.week =
-    { $quantity ->
-            *[other] bị từ chối lần cuối { $count } tuần trước
-        }
-
 journal.window.shared.status.pane.security.device.update.generic = ứng dụng solstone trên { $device_name } đang thiếu bản sửa bảo mật.
 
 journal.window.shared.status.pane.security.device.update.version = ứng dụng solstone trên { $device_name } đang thiếu bản sửa bảo mật (cập nhật lên { $fixed_version }).
@@ -3300,8 +3256,6 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = ứng
 journal.window.shared.status.pane.security.unnamed.device.update.version = ứng dụng solstone trên một thiết bị của bạn đang thiếu bản sửa bảo mật (cập nhật lên { $fixed_version }).
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = có thiết bị không kết nối được tới nhật ký.
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = có thiết bị cần bạn xem
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = cập nhật hoặc khởi động lại trên thiết bị đó; lần tải lên hợp lệ kế tiếp sẽ xóa cảnh báo này.
 
@@ -3357,15 +3311,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = không kiểm tra được bản cập nhật bảo mật.
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = hiện chưa xem được trạng thái thiết bị.
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = các thiết bị đang thêm nội dung vào nhật ký của bạn
-
 journal.window.shared.status.pane.visible.text.hide.details = ẩn chi tiết
 
 journal.window.shared.status.pane.visible.text.just.now = vừa xong
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = chưa thiết bị nào chạy ứng dụng solstone. thiết lập một thiết bị để bắt đầu nhật ký của bạn.
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = chưa có thông báo nào
 
@@ -3387,12 +3335,6 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = không r�
 
 journal.window.shared.status.pane.visible.text.view.device.health = xem tình trạng thiết bị →
 
-journal.window.shared.status.pane.visible.text.view.device.status = xem trạng thái thiết bị →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = có thiết bị gần đây chưa thêm gì vào nhật ký.
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = có thiết bị cần bạn xem
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = đã cài từ gói. bản cập nhật đi qua trình cập nhật của hệ thống.
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = cài trên kết nối không giới hạn dữ liệu
@@ -3403,27 +3345,15 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = tự động cập nhật nhật ký của bạn?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = nội dung thiết bị thêm vào chưa tới được nhật ký.
-
 journal.window.shared.typed.discard = bỏ phần bạn đã nhập
 
 journal.window.shared.typed.unsaved = bạn đã nhập nội dung này ở đây nhưng chưa lưu: { $text }
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = có thiết bị gần đây chưa thêm dữ liệu
-
-journal.window.shared.websocket.label.a.device.needs.attention = có thiết bị cần bạn xem
-
 journal.window.shared.websocket.label.attention = cần bạn xem
-
-journal.window.shared.websocket.label.can.t.confirm = không xác nhận được
 
 journal.window.shared.websocket.label.connecting = đang kết nối
 
 journal.window.shared.websocket.label.disconnected = đã ngắt kết nối
-
-journal.window.shared.websocket.label.going.in = đang đưa vào nhật ký
-
-journal.window.shared.websocket.label.no.devices.connected = không có thiết bị nào đang kết nối
 
 journal.window.shared.websocket.label.reconnect.now = kết nối lại ngay
 

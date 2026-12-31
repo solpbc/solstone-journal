@@ -2471,7 +2471,7 @@ window.AppServices = {
       },
 
       _updateBadge() {
-        window.renderStatusMark?.();
+        window.refreshStatusLabel?.();
         window.updateStatusLabel?.();
         const badge = document.getElementById('quiet-notif-badge');
         if (!badge) return;

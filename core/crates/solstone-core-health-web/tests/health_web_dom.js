@@ -610,6 +610,8 @@ function glanceFor(crashed, staleHeartbeats, searchIndex = null, attention = {})
   readWell(context, attention.brain);
   context.deviceVerdict = attention.device || null;
   context.clients = attention.clients || [];
+  context.backup = attention.backup || { tone: 'neutral' };
+  context.checking = Boolean(attention.checking);
   vm.runInContext(`
     const connectError = false;
     const GLANCE_DEVICES_ACTION = {};
@@ -625,7 +627,7 @@ function glanceFor(crashed, staleHeartbeats, searchIndex = null, attention = {})
       health: { stale_heartbeats: staleHeartbeats },
       searchIndex,
       connected: true, heldWorkCurrent: true, heldWorkSnapshot: null,
-      backupView: { tone: 'neutral' },
+      backupView: backup, searchChecking: checking,
     };
     ${extractGlanceFunction(loadHealthSource())}
     result = selectGlanceSentence(state, 0);
@@ -661,7 +663,25 @@ test('failing search prevents an otherwise healthy headline; catching up does no
   const device = { key: 'HEALTH_GLANCE_DEVICE_FAILING', vars: { device: 'work laptop' } };
   assert.strictEqual(glanceFor([], [], search, { device }).key, device.key);
   const quietClient = glanceFor([], [], search, { clients: [['work laptop', { lastSeen: -10 }]] });
-  assert.strictEqual(quietClient.key, 'HEALTH_GLANCE_CLIENT_SILENT');
+  assert.strictEqual(quietClient.vars.headline, search.text);
+  const clients = [['old', { lastSeen: -10 }]];
+  for (const key of ['HEALTH_GLANCE_DEVICE_SILENT','HEALTH_GLANCE_DEVICE_SILENT_NO_AGE','HEALTH_GLANCE_DEVICES_SILENT']) {
+    const quiet = { key };
+    const backup = { tone: 'attention', text: 'backup stopped' };
+    assert.strictEqual(glanceFor([], [], null, { device: quiet, clients, backup }).key, 'HEALTH_GLANCE_BACKUP');
+    assert.strictEqual(glanceFor([], [], null, { device: quiet, clients }).key, key);
+  }
+  for (const setup of [{ progressing: true }, { reason_code: 'thinking_engine_not_chosen' }]) {
+    const brain = { state: 'blocked', headline: 'setup', ...setup };
+    assert.strictEqual(glanceFor([], [], null, { brain, device }).key, device.key);
+    assert.strictEqual(glanceFor([], [], null, { brain, clients }).key, 'HEALTH_GLANCE_CLIENT_SILENT');
+    assert.strictEqual(glanceFor([], [], null, { brain, checking: true }).key, 'HEALTH_GLANCE_CHECKING');
+    const unknown = { key: 'HEALTH_GLANCE_DEVICES_UNAVAILABLE' };
+    assert.strictEqual(glanceFor([], [], null, { brain, device: unknown }).key, unknown.key);
+    const selected = glanceFor([], [], null, { brain });
+    assert.strictEqual(selected.key, 'HEALTH_GLANCE_BRAIN_SETUP');
+    assert.strictEqual(selected.vars.headline, brain.headline);
+  }
 });
 
 test('folder privacy needs an explicit choice and quiets only after it is saved', async () => {
@@ -997,6 +1017,7 @@ test('paired device quiet under two hours stays calm without triggering a top-of
 
   await env.load([{ ...device('phone'), capture_state: 'offline', capture_elapsed_ms: 3 * 60 * 60 * 1000, state: 'disconnected' }]);
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_DEVICE_SILENT');
+  assert.strictEqual(env.verdict().vars.device, 'phone');
   assert.ok(env.doc.querySelector('.registered-client-label.disconnected'));
 });
 
@@ -8569,6 +8590,30 @@ test('a change made while the page asks whether to send it again is told as done
 
 const CHECK_ROUTE = '/app/health/api/brain/check';
 const brainAs = (state, seen, extra) => ({ ...PAGE_READS[INFO_READ], brain: { state, headline: `thinking is ${state}`, evidence: { observed_at: seen }, action: { label: 'check again', refresh: true }, ...extra } });
+
+test('setup is calm and leaves the headline to delivery problems and quiet devices', async () => {
+  const phone = device('phone', { audio: rejection(), screen: { state: 'current' } });
+  phone.source_delivery.audio.ingest_rejection.first = '2026-09-06T10:00:00Z';
+  const quiet = { ...device('tablet'), capture_state: 'offline', capture_elapsed_ms: 3 * 86400000 };
+  const downloading = brainAs('blocked', 'first', { progressing: true });
+  const unchosen = brainAs('blocked', 'first', { reason_code: 'thinking_engine_not_chosen' });
+  const page = await openWell({ [INFO_READ]: downloading, [DEVICES_READ]: { clients: [phone] } });
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_DEVICE_FAILING', true]);
+  const strip = page.el('#registeredClientsStrip');
+  assert.ok(strip.textContent.includes('audio'));
+  assert.ok(strip.textContent.includes(word(page, 'journal.window.shared.status.pane.status.text.update.or.restart.it.on.that')));
+  assert.ok(strip.querySelector('a').getAttribute('href').includes('/devices/phone'));
+  page.answers[DEVICES_READ] = { clients: [device('phone'), quiet] };
+  await page.back();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_DEVICE_SILENT', false]);
+  assert.ok(page.el('#registeredClientsStrip').textContent.includes('tablet'));
+  const paired = { ...device('new'), capture_state: 'no_capture' };
+  for (const info of [unchosen, downloading]) {
+    const ready = await openWell({ [INFO_READ]: info, [DEVICES_READ]: { clients: [paired] } });
+    assert.deepStrictEqual(headline(ready), ['HEALTH_GLANCE_BRAIN_SETUP', false]);
+    assert.strictEqual(ready.el('#healthGlanceSentence').textContent, info.brain.headline);
+  }
+});
 
 test('a slow reply to a check of thinking never replaces what the page read since', async () => {
   for (const wait of [10000, 70000]) {

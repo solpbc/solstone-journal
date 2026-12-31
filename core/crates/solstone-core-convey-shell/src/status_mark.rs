@@ -36,102 +36,15 @@ fn status_map() -> Vec<Value> {
     }
 }
 
-fn assert_row(row: &Value, ws: &str, capture: Value, unviewed: Value, variant: &str) {
-    assert_eq!(row["ws"], ws, "ws");
-    assert_eq!(row["capture"], capture, "capture");
-    assert_eq!(row["unviewed"], unviewed, "unviewed");
-    assert_eq!(row["variant"], variant, "variant");
-}
-
-fn row_with_capture<'a>(rows: &'a [Value], capture: &str) -> &'a Value {
-    rows.iter()
-        .find(|row| row["capture"] == capture)
-        .unwrap_or_else(|| panic!("STATUS_MAP has no capture={capture} row"))
-}
-
 #[test]
-fn status_mark_table_maps_every_contract_condition_to_its_stem() {
-    let rows = status_map();
-    assert_eq!(rows.len(), 10, "STATUS_MAP must have the ten contract rows");
-    assert_row(
-        &rows[0],
-        "connecting",
-        json!("*"),
-        json!("*"),
-        "mark-connecting",
-    );
-    assert_row(
-        &rows[1],
-        "connected",
-        Value::Null,
-        json!("*"),
-        "mark-connecting",
-    );
-    assert_row(
-        &rows[2],
-        "disconnected",
-        json!("*"),
-        json!("*"),
-        "mark-offline",
-    );
-    assert_row(&rows[5], "*", json!("offline"), json!("*"), "mark-paused");
-    assert_row(
-        &rows[3],
-        "*",
-        json!("degraded"),
-        json!("*"),
-        "mark-attention",
-    );
-    assert_row(&rows[4], "*", json!("*"), json!(true), "mark-attention");
-    assert_row(&rows[6], "*", json!("stale"), json!("*"), "mark-paused");
-    assert_row(
-        &rows[7],
-        "*",
-        json!("no_clients"),
-        json!("*"),
-        "mark-paused",
-    );
-    assert_row(&rows[8], "*", json!("active"), json!("*"), "mark");
-    assert_row(&rows[9], "*", json!("*"), json!("*"), "mark-offline");
-}
-
-#[test]
-fn status_mark_table_rejects_error_stem_and_offline_attention_inversions() {
-    let rows = status_map();
-    let offline = row_with_capture(&rows, "offline");
-    assert_eq!(offline["variant"], "mark-paused");
-    assert_ne!(offline["variant"], "mark-error");
-
-    let degraded = row_with_capture(&rows, "degraded");
-    assert_eq!(degraded["variant"], "mark-attention");
-    assert_ne!(degraded["variant"], "mark-offline");
-
-    let unviewed = rows
-        .iter()
-        .find(|row| row["unviewed"] == true)
-        .expect("STATUS_MAP has no unviewed row");
-    assert_eq!(unviewed["variant"], "mark-attention");
-    assert_ne!(unviewed["variant"], "mark-offline");
-
-    let stale = row_with_capture(&rows, "stale");
-    assert_eq!(stale["variant"], "mark-paused");
-    assert_ne!(stale["variant"], "mark-offline");
-
-    let catch_all = rows
-        .iter()
-        .find(|row| row["ws"] == "*" && row["capture"] == "*" && row["unviewed"] == "*")
-        .expect("STATUS_MAP has no catch-all row");
-    assert_eq!(catch_all["variant"], "mark-offline");
-    assert_ne!(catch_all["variant"], "mark-error");
-
-    let disconnected = rows
-        .iter()
-        .find(|row| row["ws"] == "disconnected")
-        .expect("STATUS_MAP has no disconnected row");
-    assert_ne!(disconnected["variant"], "mark-error");
-
-    assert!(
-        rows.iter().all(|row| row["variant"] != "mark-error"),
-        "STATUS_MAP must not name mark-error"
+fn status_labels_follow_connection_and_unread_notices_only() {
+    assert_eq!(
+        status_map(),
+        vec![
+            json!({"ws": "connecting", "unviewed": "*", "label_message": "journal.window.shared.websocket.label.connecting"}),
+            json!({"ws": "disconnected", "unviewed": "*", "label_message": "journal.window.shared.websocket.label.disconnected"}),
+            json!({"ws": "connected", "unviewed": true, "label_message": "journal.window.shared.websocket.label.attention"}),
+            json!({"ws": "connected", "unviewed": "*", "label_message": "journal.window.shared.websocket.message.live.updates.connected"}),
+        ]
     );
 }

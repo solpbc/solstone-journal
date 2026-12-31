@@ -190,11 +190,7 @@ journal.window.shell.skip.to.workspace = ワークスペースへスキップ
 
 journal.window.shell.state = 状態:
 
-journal.window.shell.status = 状態
-
 journal.window.shell.status.details = ジャーナルの状態の詳細
-
-journal.window.shell.status.silent.devices = { $slot1 }{ $count }台のデバイスから最近データが追加されていません
 
 journal.window.shell.technical.details = 技術的な詳細
 

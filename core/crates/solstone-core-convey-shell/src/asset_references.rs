@@ -18,28 +18,8 @@ use crate::assets::{self, AssetKind, INVENTORY};
 /// Paths built at runtime, with how each one resolves.
 const RUNTIME_ASSETS: &[(&str, &str)] = &[
     (
-        "/static/sol-status/mark-connecting.svg",
-        "status table and boot mark; resolved beside the script's own hashed address",
-    ),
-    (
-        "/static/sol-status/mark-connecting-animated.svg",
-        "status table when motion is allowed; resolved beside the script's own hashed address",
-    ),
-    (
-        "/static/sol-status/mark-offline.svg",
-        "status table; resolved beside the script's own hashed address",
-    ),
-    (
-        "/static/sol-status/mark-attention.svg",
-        "status table; resolved beside the script's own hashed address",
-    ),
-    (
-        "/static/sol-status/mark-paused.svg",
-        "status table; resolved beside the script's own hashed address",
-    ),
-    (
         "/static/sol-status/mark.svg",
-        "status table and sun-arc mark; resolved beside the script's own hashed address",
+        "the sun arc resolves this beside its own script",
     ),
     (
         "/static/vendor/leaflet/images/marker-icon.png",
@@ -55,14 +35,10 @@ const RUNTIME_ASSETS: &[(&str, &str)] = &[
     ),
 ];
 
-/// The stable fallback each status-mark script keeps for when it isn't served
+/// The stable fallback the sun arc keeps for when it isn't served
 /// under a hashed address (a page from before hashing, the setup window).
 const SAME_TREE_ABSOLUTE: &[(&str, &str)] = &[
     ("/static/sunarc.js", "/static/sol-status/"),
-    ("/static/websocket.js", "/static/sol-status/"),
-    // The same paths, inside the shell's script bundles: websocket.js is in
-    // shell.js and sunarc.js is in shell-rest.js.
-    ("/static/shell.js", "/static/sol-status/"),
     ("/static/shell-rest.js", "/static/sol-status/"),
 ];
 
@@ -108,8 +84,28 @@ const KEPT_UNREFERENCED: &[(&str, &str)] = &[
         "the library's notice, which ships beside it",
     ),
     (
+        "/static/sol-status/mark-connecting.svg",
+        "a page still running an older shell can request this status mark",
+    ),
+    (
+        "/static/sol-status/mark-connecting-animated.svg",
+        "a page still running an older shell can request this status mark",
+    ),
+    (
+        "/static/sol-status/mark-offline.svg",
+        "a page still running an older shell can request this status mark",
+    ),
+    (
+        "/static/sol-status/mark-attention.svg",
+        "a page still running an older shell can request this status mark",
+    ),
+    (
+        "/static/sol-status/mark-paused.svg",
+        "a page still running an older shell can request this status mark",
+    ),
+    (
         "/static/sol-status/mark-error.svg",
-        "kept with the status mark family; the status table deliberately doesn't name it",
+        "kept with the other status marks",
     ),
 ];
 
@@ -276,19 +272,6 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
             assets::record(path).unwrap().kind,
             AssetKind::Dynamic,
             "{path}"
-        );
-    }
-    let websocket = assets::record("/static/websocket.js").unwrap();
-    let websocket_bytes = websocket.source_bytes();
-    let source = std::str::from_utf8(&websocket_bytes).unwrap();
-    for capture in Regex::new(r#""variant": "([^"]+)""#)
-        .unwrap()
-        .captures_iter(source)
-    {
-        let path = format!("/static/sol-status/{}.svg", &capture[1]);
-        assert!(
-            RUNTIME_ASSETS.iter().any(|(listed, _)| *listed == path),
-            "unlisted runtime asset {path}"
         );
     }
     let payload = crate::registry::shell_payload_with_agents(true);

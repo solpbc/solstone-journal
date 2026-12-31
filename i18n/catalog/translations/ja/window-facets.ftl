@@ -3124,18 +3124,6 @@ journal.window.shared.status.pane.automatic.retry = 再試行
 
 journal.window.shared.status.pane.automatic.updates = 自動でアップデート
 
-journal.window.shared.status.pane.capture.device.attention = { $device }の確認が必要です
-
-journal.window.shared.status.pane.capture.last.reached.day = { $since_day }以降、このデバイスからのデータがジャーナルに届いていません。
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-   *[other] ほか{ $count }台も確認が必要です
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-   *[other] { $count }件のアップロードが拒否されました。
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
    *[other] { $count }日間接続中
 }
@@ -3164,30 +3152,6 @@ journal.window.shared.status.pane.connection.just.now = たった今接続
 
 journal.window.shared.status.pane.post.failed = 操作を完了できませんでした。もう一度お試しください。
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-   *[other] 最後に拒否された日時: { $count }日前
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-   *[other] 最後に拒否された日時: { $count }時間前
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-   *[other] 最後に拒否された日時: { $count }分前
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-   *[other] 最後に拒否された日時: { $count }か月前
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-   *[other] 最後に拒否された日時: { $count }秒前
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-   *[other] 最後に拒否された日時: { $count }週間前
-}
-
 journal.window.shared.status.pane.security.device.update.generic = { $device_name }のsolstoneアプリにセキュリティ修正が未適用です。
 
 journal.window.shared.status.pane.security.device.update.version = { $device_name }のsolstoneアプリにセキュリティ修正が未適用です（{ $fixed_version }へアップデート）。
@@ -3203,8 +3167,6 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = い�
 journal.window.shared.status.pane.security.unnamed.device.update.version = いずれかのデバイスのsolstoneアプリにセキュリティ修正が未適用です（{ $fixed_version }へアップデート）。
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = デバイスがジャーナルに接続できていません。
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = 確認が必要なデバイスがあります
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = そのデバイスでアップデートまたは再起動してください。正常にアップロードされると解消します。
 
@@ -3254,15 +3216,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = セキュリティアップデートを確認できませんでした。
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = 現在、デバイスの状態を確認できません。
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = デバイスがジャーナルにデータを追加しています
-
 journal.window.shared.status.pane.visible.text.hide.details = 詳細を隠す
 
 journal.window.shared.status.pane.visible.text.just.now = たった今
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = まだsolstoneアプリを実行中のデバイスはありません。1台セットアップして、ジャーナルを始めてください。
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = メッセージはまだありません
 
@@ -3284,12 +3240,6 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = アップ
 
 journal.window.shared.status.pane.visible.text.view.device.health = デバイスの状態を見る →
 
-journal.window.shared.status.pane.visible.text.view.device.status = デバイスの状態を見る →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = 最近ジャーナルにデータを追加していないデバイスがあります。
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = 確認が必要なデバイスがあります
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = パッケージからインストールされています。アップデートはシステムのアップデーターから届きます。
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = 従量制課金接続でないときにインストール
@@ -3300,27 +3250,15 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = ジャーナルを自動でアップデートしますか？
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = このデバイスからのデータがジャーナルに届いていません。
-
 journal.window.shared.typed.discard = 入力した内容を破棄
 
 journal.window.shared.typed.unsaved = ここに入力した内容は保存されていません: { $text }
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = 最近データを追加していないデバイスがあります
-
-journal.window.shared.websocket.label.a.device.needs.attention = 確認が必要なデバイスがあります
-
 journal.window.shared.websocket.label.attention = 要確認
-
-journal.window.shared.websocket.label.can.t.confirm = 確認できません
 
 journal.window.shared.websocket.label.connecting = 接続中
 
 journal.window.shared.websocket.label.disconnected = 切断済み
-
-journal.window.shared.websocket.label.going.in = 受け取り中
-
-journal.window.shared.websocket.label.no.devices.connected = 接続中のデバイスはありません
 
 journal.window.shared.websocket.label.reconnect.now = 今すぐ再接続
 

@@ -1750,8 +1750,6 @@ journal.window.home.health.awaiting.first.headline = आपके एक डि�
 
 journal.window.home.health.backlog.day.needs.help = जर्नल के एक दिन पर ध्यान देने की ज़रूरत है।
 
-journal.window.home.health.device.age = { $device } ({ $age })
-
 journal.window.home.health.device.setup = एक सेट अप करें →
 
 journal.window.home.health.device.sources = { $device } ({ $sources })
@@ -1763,46 +1761,6 @@ journal.window.home.health.empty.registry.headline = किसी भी डि�
 journal.window.home.health.no.eligible.headline = आपके किसी भी डिवाइस पर solstone ऐप अभी आपके जर्नल में कुछ जोड़ने के लिए सेट अप नहीं है।
 
 journal.window.home.health.not.yet.active.headline = solstone ऐप आपके जर्नल में डेटा जोड़ रहा है।
-
-journal.window.home.health.quiet.devices =
-    { $quantity ->
-    [one] { $count } डिवाइस ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
-   *[other] { $count } डिवाइसों ने हाल में आपके जर्नल में कुछ नहीं जोड़ा: { $devices }।
-    }
-
-journal.window.home.health.quiet.elapsed.day = { $quantity ->
-    [one] { $count } दिन से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-   *[other] { $count } दिन से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-}
-
-journal.window.home.health.quiet.elapsed.hour = { $quantity ->
-    [one] { $count } घंटे से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-   *[other] { $count } घंटे से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-}
-
-journal.window.home.health.quiet.elapsed.just.now = { $device } ने आखिरी बार अभी-अभी आपके जर्नल में कुछ जोड़ा।
-
-journal.window.home.health.quiet.elapsed.minute = { $quantity ->
-    [one] { $count } मिनट से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-   *[other] { $count } मिनट से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-}
-
-journal.window.home.health.quiet.elapsed.month = { $quantity ->
-    [one] { $count } महीने से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-   *[other] { $count } महीने से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-}
-
-journal.window.home.health.quiet.elapsed.second = { $quantity ->
-    [one] { $count } सेकंड से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-   *[other] { $count } सेकंड से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-}
-
-journal.window.home.health.quiet.elapsed.week = { $quantity ->
-    [one] { $count } हफ़्ते से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-   *[other] { $count } हफ़्ते से { $device } ने आपके जर्नल में कुछ नहीं जोड़ा।
-}
-
-journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }ने हाल में आपके जर्नल में कुछ नहीं जोड़ा है।
 
 journal.window.home.health.ready = सब कुछ काम कर रहा है
 
@@ -3921,20 +3879,6 @@ journal.window.shared.status.pane.automatic.retry = फिर कोशिश �
 
 journal.window.shared.status.pane.automatic.updates = अपने आप अपडेट होता है
 
-journal.window.shared.status.pane.capture.device.attention = { $device } पर ध्यान देने की ज़रूरत है
-
-journal.window.shared.status.pane.capture.last.reached.day = इससे आने वाली सामग्री { $since_day } से आपके जर्नल तक नहीं पहुँची है।
-
-journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
-    [one] और { $count } पर ध्यान देने की ज़रूरत
-   *[other] और { $count } पर ध्यान देने की ज़रूरत
-}
-
-journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
-    [one] 1 अपलोड स्वीकार नहीं हुआ।
-   *[other] { $count } अपलोड स्वीकार नहीं हुए।
-}
-
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     [one] { $count } दिन से कनेक्शन है
    *[other] { $count } दिन से कनेक्शन है
@@ -3967,36 +3911,6 @@ journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
 
 journal.window.shared.status.pane.connection.just.now = अभी-अभी कनेक्शन बना
 
-journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
-    [one] आखिरी बार { $count } दिन पहले अस्वीकार हुआ
-   *[other] आखिरी बार { $count } दिन पहले अस्वीकार हुआ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
-    [one] आखिरी बार { $count } घंटे पहले अस्वीकार हुआ
-   *[other] आखिरी बार { $count } घंटे पहले अस्वीकार हुआ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
-    [one] आखिरी बार { $count } मिनट पहले अस्वीकार हुआ
-   *[other] आखिरी बार { $count } मिनट पहले अस्वीकार हुआ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
-    [one] आखिरी बार { $count } महीने पहले अस्वीकार हुआ
-   *[other] आखिरी बार { $count } महीने पहले अस्वीकार हुआ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
-    [one] आखिरी बार { $count } सेकंड पहले अस्वीकार हुआ
-   *[other] आखिरी बार { $count } सेकंड पहले अस्वीकार हुआ
-}
-
-journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
-    [one] आखिरी बार { $count } हफ़्ते पहले अस्वीकार हुआ
-   *[other] आखिरी बार { $count } हफ़्ते पहले अस्वीकार हुआ
-}
-
 journal.window.shared.status.pane.security.device.update.version = { $device_name } पर solstone ऐप में सुरक्षा सुधार नहीं है ({ $fixed_version } पर अपडेट करें)।
 
 journal.window.shared.status.pane.security.journal.update.version = आपके जर्नल में सुरक्षा सुधार नहीं है ({ $fixed_version } पर अपडेट करें)।
@@ -4006,8 +3920,6 @@ journal.window.shared.status.pane.security.restart = अपना जर्न�
 journal.window.shared.status.pane.security.unnamed.device.update.version = आपके एक डिवाइस के solstone ऐप में सुरक्षा सुधार नहीं है ({ $fixed_version } पर अपडेट करें)।
 
 journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = एक डिवाइस से आपके जर्नल का कनेक्शन नहीं बन रहा।
-
-journal.window.shared.status.pane.status.text.a.device.needs.attention = एक डिवाइस पर ध्यान देने की ज़रूरत है
 
 journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = उस डिवाइस पर ऐप अपडेट करें या फिर शुरू करें। मान्य अपलोड मिलने पर यह सूचना हट जाएगी।
 
@@ -4063,15 +3975,9 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = सुरक्षा अपडेट की जाँच नहीं हो सकी।
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = डिवाइस की स्थिति अभी उपलब्ध नहीं है।
-
-journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = डिवाइस आपके जर्नल में सामग्री जोड़ रहे हैं
-
 journal.window.shared.status.pane.visible.text.hide.details = विवरण छिपाएँ
 
 journal.window.shared.status.pane.visible.text.just.now = अभी-अभी
-
-journal.window.shared.status.pane.visible.text.no.devices.are.running.the.solstone = किसी भी डिवाइस पर अभी solstone ऐप नहीं चल रहा है। अपना जर्नल शुरू करने के लिए किसी एक पर ऐप सेट अप करें।
 
 journal.window.shared.status.pane.visible.text.no.messages.yet = अभी कोई संदेश नहीं है
 
@@ -4091,12 +3997,6 @@ journal.window.shared.status.pane.visible.text.unknown = मालूम नह�
 
 journal.window.shared.status.pane.visible.text.view.device.health = डिवाइस के सिस्टम की स्थिति देखें →
 
-journal.window.shared.status.pane.visible.text.view.device.status = डिवाइस की स्थिति देखें →
-
-journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = हाल में एक डिवाइस ने आपके जर्नल में कुछ नहीं जोड़ा है।
-
-journal.window.shared.status.pane.window.explanation.a.device.needs.attention = एक डिवाइस पर ध्यान देने की ज़रूरत है
-
 journal.window.shared.status.pane.window.explanation.installed.from.a.package.updates.come = पैकेज से इंस्टॉल हुआ है। अपडेट आपके सिस्टम के अपडेटर से आते हैं।
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = ऐसे कनेक्शन पर इंस्टॉल होता है जहाँ डेटा इस्तेमाल मापा नहीं जाता
@@ -4107,23 +4007,11 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = आपका जर्नल अपने आप अपडेट हो?
 
-journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = इससे आने वाली सामग्री आपके जर्नल तक नहीं पहुँच रही है।
-
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = हाल में एक डिवाइस ने कुछ नहीं जोड़ा
-
-journal.window.shared.websocket.label.a.device.needs.attention = एक डिवाइस पर ध्यान देने की ज़रूरत है
-
 journal.window.shared.websocket.label.attention = ध्यान देने की ज़रूरत
-
-journal.window.shared.websocket.label.can.t.confirm = पुष्टि नहीं हो सकी
 
 journal.window.shared.websocket.label.connecting = कनेक्शन बन रहा है
 
 journal.window.shared.websocket.label.disconnected = कनेक्शन नहीं है
-
-journal.window.shared.websocket.label.going.in = डेटा आ रहा है
-
-journal.window.shared.websocket.label.no.devices.connected = किसी डिवाइस का कनेक्शन नहीं है
 
 journal.window.shared.websocket.label.reconnect.now = अभी फिर कनेक्ट करें
 
@@ -4256,11 +4144,7 @@ journal.window.shell.skip.to.workspace = सीधे काम करने क
 
 journal.window.shell.state = अवस्था:
 
-journal.window.shell.status = स्थिति
-
 journal.window.shell.status.details = जर्नल की स्थिति का विवरण
-
-journal.window.shell.status.silent.devices = हाल में{ $slot1 }{ $count } डिवाइस ने कुछ नहीं जोड़ा
 
 journal.window.shell.technical.details = तकनीकी विवरण
 
