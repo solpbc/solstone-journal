@@ -174,7 +174,7 @@ pub use store::{
 pub use store::{
     COMPOSE_ACTOR, ComposedExperienceUpdate, CutBy, DetectedUpsert, ExperienceActivitiesMutation,
     ExperienceCascadeResult, ExperienceCompositionInputs, ExperienceDays, ExperienceDirectPatch,
-    ExperienceLosses, ExperienceRewrite, ExperienceStoreError, ReturningActivities,
+    ExperienceLosses, ExperienceRewrite, ExperienceStoreError, JoinedActivity, ReturningActivities,
     STREAMLESS_REF_STREAM, SharesMove, Unsaved, activity_shares_lock, apply_composed_experience,
     apply_partly_composed_experience, cascade_experiences_for_removed_segments,
     compute_activities_span, create_owner_experience, day_holds_oversized_auto_experience,

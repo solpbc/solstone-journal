@@ -28,8 +28,9 @@
 //! earlier machine-derived settled rows on the same `(facet, day, stream)`,
 //! owner-held fields and edits are carried forward and those strict-subset
 //! sibling rows are retired atomically with their outputs, pending work, and
-//! provenance. A record written any other way is never changed here, and no
-//! activity that shares a segment with one is written.
+//! provenance. An Experience that holds one of them holds the new row instead, and
+//! then they stay until it is saved. A record written any other way is never
+//! changed here, and no activity that shares a segment with one is written.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -39,8 +40,9 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_facets::{
-    ActivityRecord, activity_field_held, admit_activity_destination, append_edit, is_body_record,
-    is_retired_plan, load_activity_records, observe_declared_facet_inventory, remake_activity_day,
+    ActivityRecord, JoinedActivity, activity_field_held, admit_activity_destination, append_edit,
+    hold_facet_trust_lock, is_body_record, is_retired_plan, load_activity_records,
+    observe_declared_facet_inventory, remake_activity_day,
 };
 use solstone_core_format::content::{
     EDIT_CARRIED_FROM, EDIT_STRETCH, STRETCH_ID, edit_names, edit_removed, is_strava_reading,
@@ -51,6 +53,7 @@ use solstone_core_journal_io::{
     iter_segments,
 };
 use solstone_core_system::activity_state::{ActivityStateMachine, Rederived, rederive};
+use solstone_core_system::owner_ask::{DETECT_CAUSE, ask_experience_compose};
 use solstone_core_system_health::{
     is_location_only, newest_segment_input_ms, read_segment_data_state,
 };
@@ -1287,161 +1290,227 @@ fn publish_or_grow_and_fold(
         Timestamp::from_millisecond(context.now_ms).unwrap_or_else(|_| Timestamp::now()),
     );
 
-    let fold_day = |record: &ActivityRecord| {
-        remake_activity_day(&context.journal, facet, day, |rows| {
-            if let Err(error) = context.checkpoint() {
-                return (None, Err(error));
-            }
-            let Some(activity) = record.get("activity").and_then(Value::as_str) else {
-                return (None, Ok(FoldOutcome::Refused));
-            };
-            let mut target_id = row_id(record).to_owned();
-            if let Some(existing) = rows.iter().find(|row| {
-                !is_retired_plan(row) && !is_body_record(row) && row_id(row) == target_id
-            }) {
-                let held_by_other_stream = existing
-                    .get("stream")
-                    .and_then(Value::as_str)
-                    .is_some_and(|held| held != stream)
-                    || (existing.contains_key("settled_at") && exact_stream(existing) != stream);
-                if held_by_other_stream
-                    && safe_stream(stream)
-                    && let Some(since) = target_id.strip_prefix(&format!("{activity}_"))
-                {
-                    target_id = format!("{activity}_{stream}_{since}");
+    let failed = |error: &dyn std::fmt::Display| format!("{facet}/{initial_id}: {error}");
+    let fold_day =
+        |record: &ActivityRecord| -> Result<Option<Result<FoldOutcome, String>>, String> {
+            // Held until the smaller rows are gone, so nothing sees half of it.
+            let _trust = hold_facet_trust_lock(&context.journal).map_err(|error| failed(&error))?;
+            let mut experiences_wait = false;
+            let folded = remake_activity_day(&context.journal, facet, day, |rows| {
+                if let Err(error) = context.checkpoint() {
+                    return (None, Err(error));
                 }
-            }
-            let blocked_by_unsettled = rows.iter().any(|row| {
-                !is_retired_plan(row)
-                    && !is_body_record(row)
-                    && !row.contains_key("settled_at")
-                    && same_stream(row, stream)
-                    && !segments_of_map(row).is_disjoint(target_segments)
-            });
-            if blocked_by_unsettled {
-                return (None, Ok(FoldOutcome::Refused));
-            }
-            let existing_idx = rows.iter().position(|row| {
-                !is_retired_plan(row) && !is_body_record(row) && row_id(row) == target_id
-            });
-            let absorbed_indices: BTreeSet<usize> = rows
-                .iter()
-                .enumerate()
-                .filter(|(idx, row)| {
-                    Some(*idx) != existing_idx
-                        && is_absorbable_subset(row, &target_id, stream, target_segments)
-                })
-                .map(|(idx, _)| idx)
-                .collect();
-            let absorbed_rows: Vec<&ActivityRecord> =
-                absorbed_indices.iter().map(|idx| &rows[*idx]).collect();
-            let absorbed_ids: Vec<String> = absorbed_rows
-                .iter()
-                .map(|row| row_id(row).to_owned())
-                .collect();
-
-            if let Some(idx) = existing_idx {
-                let held = &rows[idx];
-                let held_segments = segments_of_map(held);
-                if !held.contains_key("settled_at")
-                    || exact_stream(held) != stream
-                    || has_non_null_source(held)
-                    || is_body_record(held)
-                    || is_strava_reading(held)
-                    || !held_segments.is_subset(target_segments)
-                    || (held_segments == *target_segments && absorbed_indices.is_empty())
-                {
+                let Some(activity) = record.get("activity").and_then(Value::as_str) else {
+                    return (None, Ok(FoldOutcome::Refused));
+                };
+                let mut target_id = row_id(record).to_owned();
+                if let Some(existing) = rows.iter().find(|row| {
+                    !is_retired_plan(row) && !is_body_record(row) && row_id(row) == target_id
+                }) {
+                    let held_by_other_stream = existing
+                        .get("stream")
+                        .and_then(Value::as_str)
+                        .is_some_and(|held| held != stream)
+                        || (existing.contains_key("settled_at")
+                            && exact_stream(existing) != stream);
+                    if held_by_other_stream
+                        && safe_stream(stream)
+                        && let Some(since) = target_id.strip_prefix(&format!("{activity}_"))
+                    {
+                        target_id = format!("{activity}_{stream}_{since}");
+                    }
+                }
+                let blocked_by_unsettled = rows.iter().any(|row| {
+                    !is_retired_plan(row)
+                        && !is_body_record(row)
+                        && !row.contains_key("settled_at")
+                        && same_stream(row, stream)
+                        && !segments_of_map(row).is_disjoint(target_segments)
+                });
+                if blocked_by_unsettled {
                     return (None, Ok(FoldOutcome::Refused));
                 }
-                let mut updated = held.clone();
-                if !absorbed_rows.is_empty() {
-                    carry_forward_owner_edits(&mut updated, &absorbed_rows);
-                    solstone_core_facets::carry_forward_activity_media(
-                        &mut updated,
-                        &absorbed_rows,
-                    );
-                }
-                if held_segments != *target_segments {
-                    let mut patch_fields = Vec::new();
-                    for field in ["segments", "level_avg", "active_entities"] {
-                        if let Some(value) = record.get(field) {
-                            updated.insert(field.to_owned(), value.clone());
-                            patch_fields.push(field.to_owned());
-                        }
+                let existing_idx = rows.iter().position(|row| {
+                    !is_retired_plan(row) && !is_body_record(row) && row_id(row) == target_id
+                });
+                let absorbed_indices: BTreeSet<usize> = rows
+                    .iter()
+                    .enumerate()
+                    .filter(|(idx, row)| {
+                        Some(*idx) != existing_idx
+                            && is_absorbable_subset(row, &target_id, stream, target_segments)
+                    })
+                    .map(|(idx, _)| idx)
+                    .collect();
+                let absorbed_rows: Vec<&ActivityRecord> =
+                    absorbed_indices.iter().map(|idx| &rows[*idx]).collect();
+                let absorbed_ids: Vec<String> = absorbed_rows
+                    .iter()
+                    .map(|row| row_id(row).to_owned())
+                    .collect();
+                // Work out what an Experience holds before anything is written.
+                let mut stay_for_experiences = || -> Result<bool, String> {
+                    let joined = JoinedActivity {
+                        facet,
+                        day,
+                        into: &target_id,
+                        absorbed: &absorbed_ids,
+                    };
+                    if !absorbed_ids.is_empty() {
+                        experiences_wait = joined
+                            .any_experience_waits(&context.journal)
+                            .map_err(|error| failed(&error))?;
                     }
-                    if !activity_field_held(&updated, "description")
-                        && let Some(description) = record.get("description")
-                        && updated.get("description") != Some(description)
+                    Ok(experiences_wait)
+                };
+
+                if let Some(idx) = existing_idx {
+                    let held = &rows[idx];
+                    let held_segments = segments_of_map(held);
+                    if !held.contains_key("settled_at")
+                        || exact_stream(held) != stream
+                        || has_non_null_source(held)
+                        || is_body_record(held)
+                        || is_strava_reading(held)
+                        || !held_segments.is_subset(target_segments)
+                        || (held_segments == *target_segments && absorbed_indices.is_empty())
                     {
-                        updated.insert("description".to_owned(), description.clone());
-                        patch_fields.push("description".to_owned());
+                        return (None, Ok(FoldOutcome::Refused));
                     }
-                    if held.contains_key(solstone_core_format::content::VISUAL_INPUT) {
-                        solstone_core_talent_runtime::participation::mark_visual_input(
-                            &context.journal,
-                            day,
+                    let mut updated = held.clone();
+                    if !absorbed_rows.is_empty() {
+                        carry_forward_owner_edits(&mut updated, &absorbed_rows);
+                        solstone_core_facets::carry_forward_activity_media(
                             &mut updated,
+                            &absorbed_rows,
                         );
                     }
-                    updated.insert("destination_id".to_owned(), Value::String(facet_id.clone()));
-                    updated = append_edit(
-                        updated,
-                        "activity",
-                        patch_fields,
-                        "grew with later evidence",
-                        &timestamp,
+                    if held_segments != *target_segments {
+                        let mut patch_fields = Vec::new();
+                        for field in ["segments", "level_avg", "active_entities"] {
+                            if let Some(value) = record.get(field) {
+                                updated.insert(field.to_owned(), value.clone());
+                                patch_fields.push(field.to_owned());
+                            }
+                        }
+                        if !activity_field_held(&updated, "description")
+                            && let Some(description) = record.get("description")
+                            && updated.get("description") != Some(description)
+                        {
+                            updated.insert("description".to_owned(), description.clone());
+                            patch_fields.push("description".to_owned());
+                        }
+                        if held.contains_key(solstone_core_format::content::VISUAL_INPUT) {
+                            solstone_core_talent_runtime::participation::mark_visual_input(
+                                &context.journal,
+                                day,
+                                &mut updated,
+                            );
+                        }
+                        updated
+                            .insert("destination_id".to_owned(), Value::String(facet_id.clone()));
+                        updated = append_edit(
+                            updated,
+                            "activity",
+                            patch_fields,
+                            "grew with later evidence",
+                            &timestamp,
+                        );
+                    }
+                    let stay = match stay_for_experiences() {
+                        Ok(stay) => stay,
+                        Err(error) => return (None, Err(error)),
+                    };
+                    let mut next = Vec::with_capacity(rows.len());
+                    for (i, row) in rows.iter().enumerate() {
+                        if absorbed_indices.contains(&i) && !stay {
+                            continue;
+                        }
+                        if i == idx {
+                            next.push(updated.clone());
+                        } else {
+                            next.push(row.clone());
+                        }
+                    }
+                    (
+                        Some(next),
+                        Ok(FoldOutcome::Grown {
+                            record: updated,
+                            absorbed_ids,
+                        }),
+                    )
+                } else if absorbed_indices.is_empty() {
+                    // Plain append: leave existing day-file lines untouched byte-for-byte.
+                    (None, Ok(FoldOutcome::AppendOnly { target_id }))
+                } else {
+                    let stay = match stay_for_experiences() {
+                        Ok(stay) => stay,
+                        Err(error) => return (None, Err(error)),
+                    };
+                    let mut new_row = record.clone();
+                    solstone_core_talent_runtime::participation::mark_visual_input(
+                        &context.journal,
+                        day,
+                        &mut new_row,
                     );
-                }
-                let mut next = Vec::with_capacity(rows.len() - absorbed_indices.len());
-                for (i, row) in rows.iter().enumerate() {
-                    if absorbed_indices.contains(&i) {
-                        continue;
+                    new_row.insert("id".to_owned(), Value::String(target_id));
+                    new_row.insert("destination_id".to_owned(), Value::String(facet_id.clone()));
+                    carry_forward_owner_edits(&mut new_row, &absorbed_rows);
+                    solstone_core_facets::carry_forward_activity_media(
+                        &mut new_row,
+                        &absorbed_rows,
+                    );
+                    let mut next = Vec::with_capacity(rows.len() + 1);
+                    for (i, row) in rows.iter().enumerate() {
+                        if !absorbed_indices.contains(&i) || stay {
+                            next.push(row.clone());
+                        }
                     }
-                    if i == idx {
-                        next.push(updated.clone());
-                    } else {
-                        next.push(row.clone());
-                    }
+                    next.push(new_row.clone());
+                    (
+                        Some(next),
+                        Ok(FoldOutcome::Written {
+                            record: new_row,
+                            absorbed_ids,
+                        }),
+                    )
                 }
-                (
-                    Some(next),
-                    Ok(FoldOutcome::Grown {
-                        record: updated,
+            })
+            .map_err(|error| failed(&error))?;
+            if experiences_wait
+                && let Some(Ok(
+                    FoldOutcome::Written {
+                        record,
                         absorbed_ids,
-                    }),
-                )
-            } else if absorbed_indices.is_empty() {
-                // Plain append: leave existing day-file lines untouched byte-for-byte.
-                (None, Ok(FoldOutcome::AppendOnly { target_id }))
-            } else {
-                let mut new_row = record.clone();
-                solstone_core_talent_runtime::participation::mark_visual_input(
-                    &context.journal,
-                    day,
-                    &mut new_row,
-                );
-                new_row.insert("id".to_owned(), Value::String(target_id));
-                new_row.insert("destination_id".to_owned(), Value::String(facet_id.clone()));
-                carry_forward_owner_edits(&mut new_row, &absorbed_rows);
-                solstone_core_facets::carry_forward_activity_media(&mut new_row, &absorbed_rows);
-                let mut next = Vec::with_capacity(rows.len() - absorbed_indices.len() + 1);
-                for (i, row) in rows.iter().enumerate() {
-                    if !absorbed_indices.contains(&i) {
-                        next.push(row.clone());
                     }
-                }
-                next.push(new_row.clone());
-                (
-                    Some(next),
-                    Ok(FoldOutcome::Written {
-                        record: new_row,
+                    | FoldOutcome::Grown {
+                        record,
                         absorbed_ids,
-                    }),
+                    },
+                )) = &folded
+            {
+                follow_in_experiences(
+                    context,
+                    &JoinedActivity {
+                        facet,
+                        day,
+                        into: row_id(record),
+                        absorbed: absorbed_ids,
+                    },
+                    &timestamp,
                 )
+                .map_err(|error| failed(&error))?;
+                remake_activity_day(&context.journal, facet, day, |rows| {
+                    let goes = |row: &ActivityRecord| {
+                        is_absorbable_subset(row, row_id(record), stream, target_segments)
+                    };
+                    let next = rows.iter().filter(|row| !goes(row));
+                    (Some(next.cloned().collect()), ())
+                })
+                .map_err(|error| failed(&error))?;
             }
-        })
-        .map_err(|error| format!("{facet}/{initial_id}: {error}"))
-    };
+            Ok(folded)
+        };
 
     let apply_append = |record: &mut ActivityRecord| -> Result<(Published, Vec<String>), String> {
         match append_own_activity(context, facet, day, record)
@@ -1528,6 +1597,25 @@ fn publish_or_grow_and_fold(
         },
         None => apply_append(record),
     }
+}
+
+/// Have the Experiences follow the join, and ask for each to be written again. An
+/// error leaves the smaller rows where they are, so the next check comes back to it.
+fn follow_in_experiences(
+    context: &ThinkContext,
+    joined: &JoinedActivity<'_>,
+    timestamp: &str,
+) -> Result<(), String> {
+    let journal = &context.journal;
+    let rows = joined
+        .follow_in_experiences(journal, timestamp)
+        .map_err(|error| error.to_string())?;
+    for row in rows {
+        let (facet, anchor_day) = (&row.primary_facet, &row.anchor_day);
+        ask_experience_compose(journal, facet, anchor_day, &row.id, Some(DETECT_CAUSE))
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(())
 }
 
 /// Remove per-activity output folders, pending activity-work entries, and

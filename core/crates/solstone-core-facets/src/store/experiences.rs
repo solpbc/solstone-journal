@@ -35,6 +35,7 @@ use super::paths::{FacetContentKind, content_file_path, experiences_dir};
 use super::publication;
 
 mod days;
+mod joined;
 mod merge;
 mod moments;
 mod restore;
@@ -42,6 +43,7 @@ mod shared;
 
 pub use days::ExperienceDays;
 use days::named_days;
+pub use joined::JoinedActivity;
 pub use merge::ReturningActivities;
 pub use moments::moment_taken_out;
 pub use restore::{ExperienceLosses, drop_unwritten_words, restore_experiences_snapshot};
