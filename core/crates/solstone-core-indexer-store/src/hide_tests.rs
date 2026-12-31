@@ -847,7 +847,7 @@ fn an_upgrade_that_leaves_more_than_a_light_scan_carries_queues_a_full_pass() {
     TEST_SCAN_LIMITS.set(None);
     let report = report.unwrap();
     assert!(
-        listed_attempts(journal.path(), Token::ScanFull)
+        listed_attempts(journal.path(), Token::ScanGuarded)
             .unwrap()
             .is_some()
     );
@@ -861,11 +861,9 @@ fn an_upgrade_a_light_scan_can_carry_queues_nothing() {
     let journal = upgrade_journal("upgrade-few");
     hide_under_an_older_index(&journal);
     journal.scan(false);
-    assert!(
-        listed_attempts(journal.path(), Token::ScanFull)
-            .unwrap()
-            .is_none()
-    );
+    for token in [Token::ScanFull, Token::ScanGuarded] {
+        assert!(listed_attempts(journal.path(), token).unwrap().is_none());
+    }
 }
 
 /// A journal holding one of each hide.
@@ -1118,6 +1116,37 @@ mod drained {
                 usize::from(full_pass)
             );
         }
+    }
+
+    #[test]
+    fn an_entity_update_over_many_days_keeps_the_rows_of_missing_ones() {
+        let journal = index_that_hides_by_id("freed-missing", true);
+        for day in 1..=4 {
+            let rel = format!("chronicle/2026050{day}/desktop/120000_300/talents/activity.md");
+            journal.write(&rel, "a kestrel came by");
+        }
+        let days = || journal.search("kestrel").len();
+        for rel in 1..=4 {
+            let rel = format!("2026050{rel}/desktop/120000_300/talents/activity.md");
+            journal.rescan(&rel);
+        }
+        assert_eq!(days(), 4);
+        fs::rename(
+            journal.path().join("chronicle"),
+            journal.path().join("away"),
+        )
+        .unwrap();
+        enqueue_token(journal.path(), Token::EntitySearch).unwrap();
+        TEST_SCAN_LIMITS.set(Some(ScanLimits {
+            turns_min: 0,
+            ..TURNS
+        }));
+        let reports = [drain_now(journal.path()), drain_now(journal.path())];
+        TEST_SCAN_LIMITS.set(None);
+        for report in reports {
+            assert_eq!(report.unwrap().failed, 0);
+        }
+        assert_eq!(days(), 4);
     }
 
     const TURNS: ScanLimits = ScanLimits {

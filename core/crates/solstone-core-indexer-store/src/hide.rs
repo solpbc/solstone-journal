@@ -488,6 +488,27 @@ impl HideCache {
         )
     }
 
+    /// Whether something the owner hid is, or may be, in the activity file at
+    /// `rel`: the activity itself, or any in a day's list of them.
+    pub(crate) fn may_hide_activity(&mut self, journal: &Path, rel: &str) -> bool {
+        let mut parts = rel.split('/').skip(1);
+        let (Some(facet), Some(day)) = (parts.next(), parts.nth(1)) else {
+            return false;
+        };
+        let rows = self.day_rows(journal, facet, day.strip_suffix(".jsonl").unwrap_or(day));
+        if rows.damaged || rows.unreadable.is_some() {
+            return true;
+        }
+        match (day.strip_suffix(".jsonl"), parts.next()) {
+            (None, Some(id)) => rows.hidden.contains(id),
+            (day, _) => {
+                !rows.hidden.is_empty()
+                    || day
+                        .is_some_and(|day| !matches!(self.body_day(journal, day), FileHide::Index))
+            }
+        }
+    }
+
     /// A body file of `day`: nothing of it while the owner hides the day.
     fn body_day(&mut self, journal: &Path, day: &str) -> FileHide {
         let hidden = self

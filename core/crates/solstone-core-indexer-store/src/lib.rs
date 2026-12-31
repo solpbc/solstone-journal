@@ -32,6 +32,8 @@ pub use classification_batch::{
 pub use db::open_index_reader;
 pub use retention::RetentionIndex;
 pub use scan::{SavedPublicationAttempt, SavedPublicationOutcome, attempt_saved_publication};
+#[cfg(feature = "test-hooks")]
+pub use solstone_core_indexer::walk_hook;
 
 pub use screen_text::{
     screen_text_current_digest, screen_text_pinned_bytes_match, screen_text_pinned_page,

@@ -228,6 +228,8 @@ pub(crate) struct SupervisorState {
     pub last_activity_settle_scan: Instant,
     pub last_activity_media_scan: Instant,
     pub last_index_todo_scan: Option<Instant>,
+    /// The index checks running beside the loop, if they are.
+    pub index_checks: Option<std::thread::JoinHandle<()>>,
     /// Last sweep for analysis scratch a killed process left behind; `None` until
     /// the first tick, so a boot sweeps at once.
     pub last_scratch_sweep: Option<Instant>,
@@ -2338,6 +2340,7 @@ pub(crate) async fn boot_and_tick(
         last_activity_settle_scan: Instant::now() - Duration::from_secs(60),
         last_activity_media_scan: Instant::now() - Duration::from_secs(60),
         last_index_todo_scan: None,
+        index_checks: None,
         last_scratch_sweep: None,
         last_disk_space_check: None,
         wedge: WedgeState::default(),
