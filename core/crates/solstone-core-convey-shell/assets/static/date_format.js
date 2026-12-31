@@ -249,14 +249,20 @@
     }
   }
 
+  // Each Bluesky record has a stream of its own, tens of thousands in a long
+  // history. The journal leaves them out of its table (`page_names_it` in
+  // provenance.rs), and the name alone says the source. So does the name they
+  // share, which Memories groups them by and no stream has.
+  function isBlueskyStream(raw) {
+    return raw === 'import.bluesky'
+      || (raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length);
+  }
+
   function dottedFallback(raw, render) {
     if (!raw || raw === '_default') return render('journal.window.shared.date.format.source.unknown');
     if (raw === 'photos') return render('journal.window.sources.source.or.date.unit.label.photos');
-    // Three-part per-item source streams (`import.bluesky.<hash>`, `import.granola.<id>`)
-    // share one source label in provenance.rs.
-    if (raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length) {
-      return IMPORT_SOURCE_LABELS.bluesky;
-    }
+    // Three-part per-item source streams (`import.granola.<id>`) share one source
+    // label in provenance.rs.
     if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
       return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.granola]]);
     }
@@ -323,6 +329,7 @@
   function streamLabelSays(stream) {
     const raw = String(stream || '').trim();
     const none = { what: null, imported: false };
+    if (isBlueskyStream(raw)) return none;
     if (hasStreamLabel(raw)) {
       const says = streamLabelsTable.says[raw];
       return says ? { what: says.what || null, imported: Boolean(says.imported) } : none;
@@ -343,7 +350,8 @@
 
   function hasStreamLabel(stream) {
     const raw = String(stream || '').trim();
-    return Boolean(streamLabelsTable && Object.prototype.hasOwnProperty.call(streamLabelsTable.labels, raw));
+    return isBlueskyStream(raw)
+      || Boolean(streamLabelsTable && Object.prototype.hasOwnProperty.call(streamLabelsTable.labels, raw));
   }
 
   // Whether a live page should re-read the table for this name: it is not in
@@ -357,6 +365,7 @@
     const render = sourceEnglish ? window.JournalI18n.renderEnglish : window.JournalI18n.render;
     const raw = String(stream || '').trim();
     if (!raw || raw === '_default') return render('journal.window.shared.date.format.source.unknown');
+    if (isBlueskyStream(raw)) return IMPORT_SOURCE_LABELS.bluesky;
     if (hasStreamLabel(raw)) return streamLabelsTable.labels[raw];
     if (!streamLabelsTable || fallbackStreams.has(raw)) return dottedFallback(raw, render);
     return render('journal.window.shared.date.format.source.unknown');

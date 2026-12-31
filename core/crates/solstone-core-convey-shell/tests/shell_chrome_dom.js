@@ -2866,6 +2866,29 @@ function labelFormat(extra = {}) {
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
+asyncCase('stream labels: a Bluesky item is named without a row, and never re-reads the table', async () => {
+  const { format, reads, answer } = labelFormat();
+  const item = 'import.bluesky.' + 'a'.repeat(64);
+  assert.strictEqual(format.hasStreamLabel(item), true, 'known before any table loads');
+  assert.strictEqual(format.streamSays(item).what, null);
+  const loading = format.beginStreamLabels();
+  answer({ status: 'complete', labels: { s1: 'your mac' }, says: { s1: { what: 'audio', imported: false } } });
+  assert.strictEqual(await loading, true);
+  assert.strictEqual(format.stream(item), 'Bluesky');
+  assert.strictEqual(format.knownStream(item), 'Bluesky');
+  assert.strictEqual(format.hasStreamLabel(item), true, 'activities and experiences ask this before they show it');
+  const says = format.streamSays(item);
+  assert.strictEqual(says.what, null);
+  assert.strictEqual(says.imported, false);
+  assert.strictEqual(format.needsStreamLabel(item), false);
+  assert.strictEqual(await format.noteLiveStream(item), 'Bluesky');
+  assert.strictEqual(reads.length, 0, 'one more like is not one more read of the table');
+  assert.strictEqual(format.stream('import.bluesky'), 'Bluesky', 'Memories groups the items by the name they share');
+  // Any other name the table lacks still reads unknown, and is read again once.
+  assert.strictEqual(format.stream('import.bluesky.'), format.stream('_default'));
+  assert.strictEqual(format.needsStreamLabel('device_new'), true);
+});
+
 asyncCase('stream labels: a failed table decides only dotted names, never a device word', async () => {
   const { format, logs, fail } = labelFormat();
   const loading = format.beginStreamLabels();

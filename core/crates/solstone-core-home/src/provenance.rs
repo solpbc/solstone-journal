@@ -781,8 +781,15 @@ fn render_row_label(locale: &str, row: &StreamLabelRow, parenthetical: Option<&s
     provenance_label_in(locale, &row.part, parenthetical, folder)
 }
 
-/// The dashboard's label for every stream, in the reader's language. Agents get
-/// English ones from [`agent_stream_labels`].
+/// Streams the page names without a row. Each Bluesky record has a stream of its
+/// own, so a long history is tens of thousands of rows that all say the same.
+/// `isBlueskyStream` in date_format.js reads the source from the name instead.
+fn page_names_it(row: &StreamLabelRow) -> bool {
+    row.part == ProvenancePart::Bluesky
+}
+
+/// The dashboard's label for every stream but those of [`page_names_it`], in the
+/// reader's language. Agents get English ones from [`agent_stream_labels`].
 pub fn rendered_stream_labels(
     locale: &str,
     table: &StreamLabelTable,
@@ -792,7 +799,7 @@ pub fn rendered_stream_labels(
     }
 
     let mut result = BTreeMap::new();
-    for row in &table.rows {
+    for row in table.rows.iter().filter(|row| !page_names_it(row)) {
         let parenthetical = compute_parenthetical(row, &table.rows);
         let mut rendered = render_row_label(locale, row, parenthetical);
         if row.part == ProvenancePart::Agent
@@ -975,6 +982,7 @@ pub fn rendered_stream_says(table: &StreamLabelTable) -> Option<BTreeMap<String,
     let mut result: BTreeMap<String, StreamLabelSays> = table
         .rows
         .iter()
+        .filter(|row| !page_names_it(row))
         .map(|row| {
             let says = match &row.part {
                 ProvenancePart::Import { .. } => StreamLabelSays {
@@ -1131,11 +1139,12 @@ mod tests {
                 },
             ],
         };
-        assert_eq!(
-            rendered_stream_labels(ENGLISH, &table).unwrap()[&a],
-            "Bluesky"
-        );
-        assert!(!rendered_stream_says(&table).unwrap()[&a].imported);
+        // The page names these itself, so a long history sends it no rows.
+        let photos = [solstone_core_segment::PHOTOS_SOURCE];
+        let labels = rendered_stream_labels(ENGLISH, &table).unwrap();
+        assert!(labels.keys().eq(photos), "{labels:?}");
+        let says = rendered_stream_says(&table).unwrap();
+        assert!(says.keys().eq(photos), "{says:?}");
         let agent = agent_stream_labels(&table);
         assert_eq!(agent.get(&a).map(String::as_str), Some("Bluesky"));
         assert_eq!(agent.get(&b).map(String::as_str), Some("Bluesky"));
