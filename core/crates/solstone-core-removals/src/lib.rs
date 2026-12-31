@@ -155,6 +155,8 @@ pub enum Action {
     BackupErasePartly,
     /// Moved a quarantined failed-ingest file to the trash.
     QuarantinedIngestDiscard,
+    /// Deleted a bundle that's kept on the owner's own drives.
+    BundleDelete,
     /// Removed local email content immediately during sync after the connected
     /// mailbox authoritatively reported it deleted or moved to provider Trash.
     MailboxDelete,
@@ -282,6 +284,9 @@ pub enum Unit {
         stamp: String,
         file: String,
     },
+    /// A bundle that's kept on the owner's own drives. Its name is the owner's
+    /// words, so it is not kept.
+    Bundle { id: String },
 }
 
 /// One entry of the deletion record.

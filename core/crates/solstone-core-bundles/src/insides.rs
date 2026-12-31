@@ -957,9 +957,7 @@ mod tests {
         writer.mark(3);
         writer.add(task(2, "slow, too")).unwrap();
         writer.mark(4);
-        while writer.written == 0 {
-            writer.catch_up().unwrap();
-        }
+        assert!(writer.next(true).unwrap());
         assert_eq!(writer.ready().unwrap().unwrap().1, 3);
         writer.finish().unwrap();
         assert_eq!(writer.ready().unwrap().unwrap().1, 4);

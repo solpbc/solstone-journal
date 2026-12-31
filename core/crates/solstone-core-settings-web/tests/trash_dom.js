@@ -1244,5 +1244,25 @@ for (const lang of ['de', 'en']) {
     assert.strictEqual(group([zip, { ...zip, id: '20261104_120000' }]), count('removal.history.group.merged.zip.count', 2));
     assert.strictEqual(group([zip, imported]), count('removal.history.group.mixed.count', 2));
   }
+
+  // A saved bundle. Its row has the name its owner gave it, and the history
+  // only has its kind.
+  cases += 1;
+  {
+    const said = (id, args) => window.JournalI18n.render(`journal.window.settings.${id}`, args);
+    const item = { id: 'b1', kind: 'bundle', label: 'Made-up drive', erase_at: LATER, bytes: 4096, replaces: false };
+    const row = await rowOf(item);
+    assert.ok(!row.textContent.includes('4 KB'), 'that would be the size of its list');
+    assert.deepStrictEqual(Array.from(api.trashConfirmCopy('erase', [item]).paragraphs), [api.TRASH_COPY.bodyOne]);
+    assert.strictEqual(row.all('removal-what')[0].textContent, said('trash.kind.label.bundle'));
+    assert.strictEqual(quals(row)[0], 'Made-up drive');
+    const line = historyLine({ kind: 'bundle', id: '0'.repeat(32) });
+    assert.deepStrictEqual(line, { what: [said('removal.kind.bundle')], quals: [said('removal.copy.namenotkept.its.name.isn.t.kept')] });
+    const units = ['1', '2'].map(n => ({ unit: { kind: 'bundle', id: n.repeat(32) } }));
+    assert.strictEqual(
+      rows.removalGroupWhat({ units }).all('removal-what')[0].textContent,
+      said('removal.history.group.bundle.count', [['quantity', window.JournalI18n.cardinalQuantity(2)], ['count', '2']]),
+    );
+  }
   process.stdout.write(`DOM CASES: ${cases} passed\n`);
 })().catch((error) => { console.error(error); process.exit(1); });

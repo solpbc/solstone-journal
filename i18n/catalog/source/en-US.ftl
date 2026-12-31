@@ -25738,13 +25738,22 @@ journal.window.settings.trash.kind.label.quarantined.ingest = set-aside incoming
 
 journal.window.settings.trash.kind.label.merged.zip = ZIP from a journal merge
 
+journal.window.settings.trash.kind.label.bundle = bundle
+
 journal.window.settings.removal.kind.quarantined.ingest = set-aside incoming file
 
 journal.window.settings.removal.kind.merged.zip = ZIP from a journal merge
 
+journal.window.settings.removal.kind.bundle = bundle
+
 journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
         [one] { $count } ZIP from a journal merge
        *[other] { $count } ZIPs from journal merges
+    }
+
+journal.window.settings.removal.history.group.bundle.count = { $quantity ->
+        [one] { $count } bundle
+       *[other] { $count } bundles
     }
 
 journal.window.settings.removal.history.event.trashed.by.update = moved to the trash by an update

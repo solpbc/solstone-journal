@@ -39,6 +39,7 @@ mod saved;
 mod scratch;
 mod seal;
 mod secret;
+mod take;
 mod tarball;
 mod text;
 mod walk;
@@ -56,9 +57,10 @@ pub use list::{
     Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary, list,
     locks,
 };
-pub use place::{DriveKind, JournalKey, NotBound, Recovery, ShownPlace};
+pub use place::{DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace};
 pub use read::{Content, Lines, Part, Parts, Places};
 pub use recover::{RecoverError, Recovered, recover};
+pub use take::{Sought, Taken};
 pub use workspace::{
     Bundle, Counts, JournalDisk, Left, Named, Page, Pause, Progress, Rest, Room, Saving, Wait,
     WorkError, Workspace,

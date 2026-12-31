@@ -55,8 +55,8 @@ pub(crate) fn error(
 }
 
 #[derive(Clone)]
-struct RefusalCopy {
-    body: Value,
+pub(crate) struct RefusalCopy {
+    pub(crate) body: Value,
     message: &'static str,
 }
 

@@ -368,19 +368,6 @@ impl<'a> Search<'a> {
     }
 }
 
-/// Removes everything that was made for finding things in this bundle. It's for
-/// after its folder is gone. Whoever is making a search file for it right now
-/// looks for that folder at the end.
-pub fn forget(journal: &Path, bundle: &str) -> io::Result<()> {
-    let folder = folder(journal);
-    for name in names(&folder)? {
-        if name.split_once('-').is_some_and(|(id, _)| id == bundle) {
-            remove(&folder.join(name))?;
-        }
-    }
-    Ok(())
-}
-
 /// What went wrong with one batch.
 #[derive(Debug)]
 pub(crate) enum Trouble {

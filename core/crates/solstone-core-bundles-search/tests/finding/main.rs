@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use solstone_core_bundles::{
     Disks, DriveKind, Kind, NotBound, Recovery, Rest, Room, WorkError, Workspace,
 };
-use solstone_core_bundles_search::{By, Hit, Hits, Query, Search, SearchError, Why, forget};
+use solstone_core_bundles_search::{By, Hit, Hits, Query, Search, SearchError, Why};
 use tempfile::TempDir;
 
 mod copies;

@@ -181,11 +181,11 @@ fn nothing_is_left_of_a_removed_bundle() {
     let half = half(&ids[2], "dd");
     fs::write(desk.folder().join(format!("{}-1.unread", ids[2])), "x").unwrap();
     fs::remove_dir_all(desk.journal.path().join("bundles").join(&ids[2])).unwrap();
-    forget(desk.journal.path(), &ids[2]).unwrap();
+    forget(desk.journal.path(), &ids[2]);
     assert!(!half.exists());
     assert!(desk.files().iter().all(|name| name.starts_with(&ids[1])));
     assert_eq!(desk.paths("tram"), all[1..2]);
-    forget(desk.journal.path(), &ids[2]).unwrap();
+    forget(desk.journal.path(), &ids[2]);
 }
 
 /// Many searches at once, while a bundle is added and another one goes.
@@ -236,7 +236,7 @@ fn many_at_once() {
         // The Trash takes a bundle whole.
         let trash = journal.join("trash");
         fs::rename(journal.join("bundles").join(&ids[2]), trash).unwrap();
-        forget(journal, &ids[2]).unwrap();
+        forget(journal, &ids[2]);
         while search().hits.len() > 3 {}
         over.store(true, Ordering::Relaxed);
         for one in searches {
@@ -246,6 +246,16 @@ fn many_at_once() {
     assert_eq!(search().hits.len(), 3);
     assert!(desk.files().iter().all(|name| !name.starts_with(&ids[2])));
     assert!(desk.files().iter().all(|name| name.ends_with("-1.sqlite")));
+}
+
+/// What the Trash does when it takes a bundle.
+fn forget(journal: &Path, id: &str) {
+    for file in fs::read_dir(journal.join("indexer/bundles")).unwrap() {
+        let file = file.unwrap();
+        if file.file_name().to_str().unwrap().starts_with(id) {
+            fs::remove_file(file.path()).unwrap();
+        }
+    }
 }
 
 fn desk_file(journal: &Path, id: &str) -> PathBuf {

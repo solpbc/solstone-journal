@@ -17,6 +17,7 @@ use solstone_core_retention::recording_trash::Recordings;
 use solstone_core_speaker_resolve::speakers_trash::Speakers;
 use solstone_core_trash::{Kind, Swept};
 
+use crate::bundle_trash::Bundles;
 use crate::import_trash::Imports;
 use crate::made_from::{MadeFromIt, SearchNow};
 use crate::merged_zip_trash::MergedZips;
@@ -109,6 +110,7 @@ fn with_made<T>(
         &Originals,
         &QuarantinedIngest,
         &MergedZips,
+        &Bundles,
         &imports,
         &speakers,
         &facets,

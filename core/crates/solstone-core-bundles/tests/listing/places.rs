@@ -23,7 +23,9 @@ use tempfile::TempDir;
 
 use crate::kit::read_fixture;
 
+mod erased;
 mod rare;
+mod taking;
 
 const KEY: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const KIB: usize = 1024;

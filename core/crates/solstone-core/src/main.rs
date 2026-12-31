@@ -654,7 +654,7 @@ fn main() -> ExitCode {
         && let Ok(journal) = resolve_process_journal_path()
         && bundles_released(&journal.path)
     {
-        return ExitCode::from(solstone_core_bundles_search::run_command(
+        return ExitCode::from(solstone_core_bundles_journal::run_command(
             &args[1..],
             &journal.path,
         ));

@@ -14,6 +14,7 @@ pub mod audio_originals;
 pub mod bluesky;
 pub mod body_ingest_error;
 pub mod body_trash;
+pub mod bundle_trash;
 pub mod cli_render;
 pub mod connect;
 pub mod contract;

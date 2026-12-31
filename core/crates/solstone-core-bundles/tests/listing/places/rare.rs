@@ -22,7 +22,13 @@ impl Desk {
     }
 
     /// Runs a save, and ends it as a crash would when this says so.
-    fn cut_off(&self, drives: &Drives, id: &str, place: &str, when: impl Fn(Step) -> bool) {
+    pub(super) fn cut_off(
+        &self,
+        drives: &Drives,
+        id: &str,
+        place: &str,
+        when: impl Fn(Step) -> bool,
+    ) {
         let acting = drives.at_each(|step, _| match when(step) {
             true => resume_unwind(Box::new(Killed)),
             false => Ok(()),

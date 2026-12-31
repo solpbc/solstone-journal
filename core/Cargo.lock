@@ -5237,7 +5237,7 @@ dependencies = [
  "solstone-core-backup-cli",
  "solstone-core-brain",
  "solstone-core-brain-owner",
- "solstone-core-bundles-search",
+ "solstone-core-bundles-journal",
  "solstone-core-callosum",
  "solstone-core-chatgpt-auth",
  "solstone-core-check",
@@ -5590,6 +5590,27 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.20",
  "unicode-normalization",
+ "zip",
+]
+
+[[package]]
+name = "solstone-core-bundles-journal"
+version = "2.0.128"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "solstone-core-bundles",
+ "solstone-core-bundles-search",
+ "solstone-core-import",
+ "solstone-core-import-web",
+ "solstone-core-journal-io",
+ "solstone-core-removals",
+ "solstone-core-trash",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.20",
  "zip",
 ]
 

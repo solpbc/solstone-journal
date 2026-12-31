@@ -27,6 +27,7 @@ mod for_journal;
 mod http;
 mod imports;
 pub mod journal_archive;
+pub mod kept_file;
 mod lifecycle;
 #[cfg(unix)]
 pub use lifecycle::register_admitted_folder;

@@ -1,0 +1,16 @@
+{
+  "description": "What was removed, in the history of removals: a bundle.",
+  "context": "Settings, history of removals. Names the kind of thing that was removed. A bundle is an old drive, an export or a photo library that the owner keeps, whole, on a drive of their own.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cec40a63d8f7d7c3c055176f760927ff44f0952ae1539dda583f8da9cd885b7b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

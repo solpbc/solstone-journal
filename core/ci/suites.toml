@@ -789,6 +789,17 @@ runtime = "none"
 features = ["full-tests"]
 
 [[package_suites]]
+id = "package::solstone-core-bundles-journal"
+package = "solstone-core-bundles-journal"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-bundles-search"
 package = "solstone-core-bundles-search"
 set = "component"
@@ -3177,6 +3188,22 @@ target = "listing"
 set = "component"
 areas = ["formats"]
 platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+# Each has folders of its own, and most of the time goes to deriving keys.
+test_threads = 4
+
+[[suites]]
+id = "solstone-core-bundles-journal::parts"
+package = "solstone-core-bundles-journal"
+target = "parts"
+set = "component"
+areas = ["formats"]
+# A bundle is saved to a drive first, and Windows has none yet.
+platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true

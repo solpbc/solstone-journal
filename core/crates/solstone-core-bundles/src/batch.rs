@@ -28,7 +28,7 @@ use crate::workspace::{
 };
 
 /// There's only one for now. Later ones add to a bundle and change nothing.
-const FIRST: u32 = 1;
+pub(crate) const FIRST: u32 = 1;
 
 /// `bundle.json`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -175,7 +175,7 @@ impl Workspace<'_> {
         Ok(bundles)
     }
 
-    fn batch_folder(&self, bundle: &str, number: u32) -> PathBuf {
+    pub(crate) fn batch_folder(&self, bundle: &str, number: u32) -> PathBuf {
         let batches = self.journal.join("bundles").join(bundle).join("batches");
         batches.join(number.to_string())
     }
@@ -192,6 +192,32 @@ impl Workspace<'_> {
     /// Whether the journal has this batch. A place's record can be ahead.
     pub(crate) fn has_batch(&self, bundle: &str, number: u32) -> bool {
         is_id(bundle) && is_folder(&self.batch_folder(bundle, number))
+    }
+
+    /// The names of its pieces, as many as can still be read of a damaged
+    /// record. The rest are ones that nobody knows then.
+    pub(crate) fn names_in(&self, bundle: &str, number: u32) -> Done<Vec<String>> {
+        // That one can't be read now isn't the same as that it's damaged.
+        let open = |name: &str| match File::open(self.batch_folder(bundle, number).join(name)) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            file => file.map(|file| Some(BufReader::new(file))),
+        };
+        let mut names = Vec::new();
+        if let Some(mut file) = open("batch.json")? {
+            let mut record = Vec::new();
+            file.read_to_end(&mut record)?;
+            let record: Result<Batch, _> = serde_json::from_slice(&record);
+            let lists = record.into_iter().flat_map(|record| record.lists);
+            names.extend(lists.map(|piece| piece.name));
+        }
+        if let Some(file) = open("pieces")? {
+            for line in file.split(b'\n') {
+                let piece: Result<Piece, _> = serde_json::from_slice(&line?);
+                names.extend(piece.map(|piece| piece.name));
+            }
+        }
+        names.retain(|name| is_id(name));
+        Ok(names)
     }
 
     /// Where the pieces with its files are written down. A line that went
@@ -310,6 +336,10 @@ impl Save<'_, '_> {
         let batches = self.place.holds.entry(self.id.clone()).or_default();
         batches.insert(FIRST, hold);
         self.workspace.save_place(&self.place)?;
+        if batch_record.changed + batch_record.not_saved > 0 {
+            // What was found out about its files was about others.
+            self.workspace.forget_parts(&self.id)?;
+        }
         let disks = self.workspace.disks;
         disks.step(Step::Recorded, &done)?;
         let bundles = self.workspace.journal.join("bundles");

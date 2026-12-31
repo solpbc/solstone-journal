@@ -18,7 +18,7 @@ mod words;
 pub use command::run_command;
 pub use copies::{Copies, Copy, InBundle, Pair, Shared, Total};
 pub use find::{About, By, Hit, Hits, In, Place, Query};
-pub use index::{NotSearched, Search, Why, forget};
+pub use index::{NotSearched, Search, Why};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SearchError {
