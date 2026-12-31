@@ -71,7 +71,9 @@ pub use solstone_core_format::content::experiences::{
     experience_moment_held, is_hidden_experience,
 };
 pub use solstone_core_journal_io::AppendError;
-pub use solstone_core_segment::visual_still::{VisualStillKey, adjacent_days};
+pub use solstone_core_segment::visual_still::{
+    VisualStillKey, adjacent_days, mark_day_media_pending,
+};
 pub use speculative_facets::{
     BACKFILL_FACET_CANDIDATE_CAP, BACKFILL_FACET_CANDIDATE_MIN_SEGMENTS,
     FACET_CANDIDATE_MIN_SEGMENTS, FACET_CANDIDATE_WINDOW_DAYS, SpeculativeFacetCandidate,

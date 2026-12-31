@@ -432,6 +432,7 @@ async fn create(
     record.insert("edits".to_owned(), json!([{"timestamp":utc_z(clock.now().timestamp(), Precision::Secs),"actor":"cli:create","fields":fields,"note":"created"}]));
     match solstone_core_facets::append_activity_record(&root, &facet, &day, record) {
         Ok(AppendOutcome::Written(record)) => {
+            match_pictures_again(&root, &clock, &day, &record);
             if let Err(error) = solstone_core_facets::append_action_log_for_day(
                 &root,
                 Some(&facet),
@@ -817,6 +818,9 @@ async fn mutate_update(
         patch.insert("hidden".to_owned(), Value::Bool(true));
     }
     let patch = &patch;
+    let words_changed = ["title", "description", "details"]
+        .iter()
+        .any(|field| patch.contains_key(*field));
     // The owner's account and recording mark hold for every activity over the
     // same stretch, in any facet; each of those is thought about again too.
     if actor == "owner:update" {
@@ -840,6 +844,9 @@ async fn mutate_update(
                 let Some(record) = applied.correction.record else {
                     return not_found(span_id);
                 };
+                if words_changed {
+                    match_pictures_again(root, clock, &day, &record);
+                }
                 if applied.action_log_failed {
                     return internal("action log failed".to_string());
                 }
@@ -870,6 +877,9 @@ async fn mutate_update(
         match saved {
             Ok(Some(record)) => {
                 let ask = not_asked();
+                if words_changed {
+                    match_pictures_again(root, clock, &day, &record);
+                }
                 if let Err(error) = solstone_core_facets::append_action_log_for_day(
                     root,
                     Some(&facet),
@@ -1081,6 +1091,11 @@ fn set_hidden_in_facet(
                     }
                 }
             }
+            // A hidden activity keeps its pictures: matching the day again would
+            // also give them to a neighbour.
+            if !hidden {
+                match_pictures_again(root, clock, &day, &record);
+            }
             let action = if hidden {
                 "activity_mute"
             } else {
@@ -1103,6 +1118,21 @@ fn set_hidden_in_facet(
             not_found(span_id)
         }
         Err(error) => store_error(error),
+    }
+}
+
+/// Has the day's pictures matched to its activities again, because the words or
+/// the presence of one that isn't a body record changed. The change is already
+/// saved, so one that can't be asked for is only logged.
+fn match_pictures_again(root: &Path, clock: &Clock, day: &str, record: &ActivityRecord) {
+    if solstone_core_facets::is_body_record(record) {
+        return;
+    }
+    let now_ms = clock.now().timestamp().as_millisecond();
+    if let Err(error) =
+        solstone_core_facets::mark_day_media_pending(root, day, now_ms, false, "activity_changed")
+    {
+        log::warn!("the pictures of {day} were not asked to be matched again: {error}");
     }
 }
 
@@ -4405,6 +4435,169 @@ mod tests {
                 .iter()
                 .any(|ask| ask.to_seed.is_empty() && ask.thaw)
         );
+    }
+
+    /// Whether the day's pictures are to be matched again. Clears the mark.
+    fn took_pictures_mark(root: &Path, day: &str) -> bool {
+        std::fs::remove_file(root.join(format!("health/activity-media-pending/{day}.json"))).is_ok()
+    }
+
+    #[tokio::test]
+    async fn a_days_pictures_are_matched_again_after_its_activities_change() {
+        let root = corrected_journal();
+        let root = root.path();
+        let marked = || took_pictures_mark(root, CORRECTED_DAY);
+        for actor in [None, Some(ACTOR_OWNER)] {
+            for field in ["title", "description", "details"] {
+                let patch = json!({"patch": {field: format!("{field} by {actor:?}")}});
+                let (status, body) = as_actor(root, "update", actor, patch).await;
+                assert_eq!(status, StatusCode::OK, "{body}");
+                assert!(marked(), "{field} by {actor:?}");
+            }
+        }
+        let (status, _) = owner_patch(root, json!({"playback": true})).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(!marked(), "a recording mark is not matched on");
+        let (status, _) = owner_patch(root, json!({"title": "Lunch", "facet": "home"})).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(!marked(), "nothing changed");
+
+        for actor in [None, Some(ACTOR_OWNER)] {
+            let (status, _) = as_actor(root, "mute", actor, json!({})).await;
+            assert_eq!(status, StatusCode::OK);
+            assert!(!marked(), "a hidden activity keeps its pictures");
+            let (status, _) = as_actor(root, "unmute", actor, json!({})).await;
+            assert_eq!(status, StatusCode::OK);
+            assert!(marked(), "shown again by {actor:?}");
+        }
+
+        let records = format!("/app/activities/api/day/{CORRECTED_DAY}/records?facet=work");
+        for (expected, matched) in [(StatusCode::OK, true), (StatusCode::CONFLICT, false)] {
+            let body = Some(create_body(Some("111000_300")));
+            let (status, _) = request(gated(root, fixed_clock()), "POST", &records, body).await;
+            assert_eq!(status, expected);
+            assert_eq!(marked(), matched);
+        }
+    }
+
+    #[tokio::test]
+    async fn no_picture_is_matched_to_a_body_record() {
+        let root = body_journal();
+        let title = json!({"patch": {"title": "Hill repeats"}});
+        for (path, body) in [
+            ("update", title),
+            ("mute", json!({})),
+            ("unmute", json!({})),
+        ] {
+            let path = format!("record/body_w/{path}?facet=body");
+            let (status, _) = body_call(root.path(), &path, Some(ACTOR_OWNER), Some(body)).await;
+            assert_eq!(status, StatusCode::OK, "{path}");
+            assert!(!took_pictures_mark(root.path(), BODY_DAY), "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_change_is_kept_when_its_pictures_cant_be_asked_for() {
+        let root = corrected_journal();
+        let marks = root.path().join("health/activity-media-pending");
+        write(&marks, "not a folder");
+        for actor in [None, Some(ACTOR_OWNER)] {
+            let title = json!({"patch": {"title": format!("Lunch by {actor:?}")}});
+            for (path, body) in [
+                ("update", title),
+                ("mute", json!({})),
+                ("unmute", json!({})),
+            ] {
+                let (status, body) = as_actor(root.path(), path, actor, body).await;
+                assert_eq!(status, StatusCode::OK, "{path}: {body}");
+            }
+        }
+        let records = format!("/app/activities/api/day/{CORRECTED_DAY}/records?facet=work");
+        let body = Some(create_body(None));
+        let (status, _) = request(gated(root.path(), fixed_clock()), "POST", &records, body).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(marks.is_file());
+    }
+
+    #[tokio::test]
+    async fn pictures_the_owner_chose_stay_as_they_are_when_an_activity_is_shown_again() {
+        use sha2::{Digest, Sha256};
+        use solstone_core_facets::{ActivityMediaLink, VisualStillKey};
+        use solstone_core_format::content::{LIBRARY_PHOTO_RESULT, PHOTO_OBSERVATION_FILENAME};
+
+        let root = corrected_journal();
+        let root = root.path();
+        let photo = root.join(format!("chronicle/{CORRECTED_DAY}/photos/091000_1"));
+        let bytes = b"\xff\xd8\xff\xe0img";
+        std::fs::create_dir_all(&photo).unwrap();
+        std::fs::write(photo.join("original.jpg"), bytes).unwrap();
+        write(&photo.join(LIBRARY_PHOTO_RESULT), r#"{"status":"kept"}"#);
+        let sha = format!("{:x}", Sha256::digest(bytes));
+        let observation = json!({
+            "schema": 1, "observation_revision": 1,
+            "source": {"day": CORRECTED_DAY, "stream": "photos", "segment": "091000_1",
+                "artifact_selector": "original.jpg", "source_sha256": sha},
+            "width": 10, "height": 10, "format": "jpeg",
+            "time": {"captured_at": "2026-05-10T09:10:00Z", "placed_at": "2026-05-10T09:10:00",
+                "utc_offset_seconds": 0, "precision": "second",
+                "provenance": "library_metadata", "time_source": "capture"},
+            "state": "ready", "retry_count": 0,
+            "description": {"text": "a lantern", "attribution": "model"},
+            "faces": [], "faces_checked": true, "updated_at": "2026-05-10T09:10:05Z"
+        });
+        write(
+            &photo.join(PHOTO_OBSERVATION_FILENAME),
+            &observation.to_string(),
+        );
+        let matched = json!({
+            "ref": {"day": CORRECTED_DAY, "stream": "photos", "segment": "091000_1", "kind": "photo",
+                "artifact_selector": "original.jpg", "source_sha256": sha, "observation_revision": 1},
+            "relation": "artifact_shown", "origin": "auto_talent",
+            "evidence": ["still.description", "activity.title"], "rank": 1,
+            "policy_version": "activity-media-v1", "packet_fingerprint": "fp",
+            "linked_at": "2026-05-10T15:00:00Z"
+        });
+        let home = solstone_core_facets::admit_activity_destination(root, "work").unwrap();
+        let row = |id: &str, media: Value| json!({"id": id, "destination_id": home, "title": id, "segments": ["090000_1200"], "media": media});
+        write(
+            &root.join(format!("facets/work/activities/{CORRECTED_DAY}.jsonl")),
+            &format!(
+                "{}\n{}\n{}\n",
+                row("without", json!([matched])),
+                row("before", json!([matched])),
+                row("with", json!([])),
+            ),
+        );
+        let key = json!({"day": CORRECTED_DAY, "stream": "photos", "segment": "091000_1", "artifact_selector": "original.jpg"});
+        owner_post(root, "work", "without", "media/remove", json!({"key": key})).await;
+        let target = json!({"facet": "work", "day": CORRECTED_DAY, "id": "with"});
+        let moved = json!({"key": key, "target": target});
+        owner_post(root, "work", "before", "media/move", moved).await;
+        for id in ["without", "with"] {
+            owner_post(root, "work", id, "mute", json!({})).await;
+            owner_post(root, "work", id, "unmute", json!({})).await;
+        }
+        assert!(took_pictures_mark(root, CORRECTED_DAY));
+
+        // The matcher now gives the picture to the one it was taken out of.
+        let key: VisualStillKey = serde_json::from_value(key).unwrap();
+        let link: ActivityMediaLink = serde_json::from_value(matched).unwrap();
+        solstone_core_facets::apply_activity_media_cluster_checked(
+            root,
+            CORRECTED_DAY,
+            &["work".to_owned()].into(),
+            &[key].into(),
+            &std::collections::BTreeSet::new(),
+            true,
+            &[(("work".to_owned(), "without".to_owned()), vec![link])].into(),
+        )
+        .unwrap();
+        for (id, pictures) in [("without", 0), ("with", 1)] {
+            let uri = format!("/app/activities/api/day/{CORRECTED_DAY}/record/{id}?facet=work");
+            let (_, body) = request(gated(root, fixed_clock()), "GET", &uri, None).await;
+            let shown = body["media"].as_array().map_or(0, Vec::len);
+            assert_eq!(shown, pictures, "{id}: {body}");
+        }
     }
 
     /// One stream's stretch held by an activity in "work" and, overlapping
