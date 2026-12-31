@@ -22,7 +22,7 @@ use solstone_core_facets::{
 use solstone_core_format::segment::{segment_key, segment_start_and_end_seconds};
 use solstone_core_segment::{effective_activity_stream, live_segment_dir};
 
-use crate::JournalOwner;
+use crate::{JournalOwner, fold_name};
 
 /// Journal owner identity used for third-person framing and self-exclusion.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -79,47 +79,48 @@ impl OwnerIdentity {
             .or_else(|| principal.as_ref().and_then(|p| p.id.clone()))
             .unwrap_or_default();
 
-        let mut aliases = BTreeSet::new();
-        for raw in [full_name.as_str(), preferred.as_str()] {
-            let trimmed = raw.trim().to_lowercase();
-            if !trimmed.is_empty() {
-                aliases.insert(trimmed);
-            }
-        }
-        if let Some(first) = full_name.split_whitespace().next() {
-            let low = first.trim().to_lowercase();
-            if !low.is_empty() {
-                aliases.insert(low);
-            }
-        }
-        if let Some(extra) = ident
-            .and_then(|o| o.get("aliases"))
-            .and_then(Value::as_array)
-        {
-            for item in extra {
-                if let Some(s) = item.as_str() {
-                    let low = s.trim().to_lowercase();
-                    if !low.is_empty() {
-                        aliases.insert(low);
-                    }
-                }
-            }
-        }
+        // The names that mean the owner and nobody else saved: a friend may share
+        // their first name. Without the entities to check, the configured names.
+        let aliases = match principal {
+            Some(owner) => owner.names,
+            None => solstone_core_entity::journal_identity_names(journal)
+                .iter()
+                .map(|name| fold_name(name))
+                .collect(),
+        };
         Self {
             full_name,
             preferred,
             entity_id,
-            aliases: aliases.into_iter().collect(),
+            aliases,
         }
     }
 
-    /// Return whether an entity ID or display name refers to the journal owner.
-    pub fn is_owner(&self, entity_id: &str, name: &str) -> bool {
-        if !self.entity_id.is_empty() && entity_id == self.entity_id {
-            return true;
+    /// Whether someone listed on an activity is the journal owner. An id of
+    /// another saved person is theirs, whatever short name the owner goes by
+    /// too, so only a full name that both have makes them the owner.
+    fn is_owner(&self, entity_id: &str, name: &str, identity: &ParticipantIdentity) -> bool {
+        let has_id = |id: &str| !self.entity_id.is_empty() && id == self.entity_id;
+        let means_owner = |name: &str| self.aliases.contains(&fold_name(name));
+        match identity {
+            ParticipantIdentity::Person(id, saved) => {
+                has_id(entity_id)
+                    || has_id(id)
+                    || [name, saved.as_str()]
+                        .into_iter()
+                        .any(|name| self.is_full(name) && means_owner(name))
+            }
+            _ => has_id(entity_id) || means_owner(name),
         }
-        let low = name.trim().to_lowercase();
-        !low.is_empty() && self.aliases.iter().any(|a| a == &low)
+    }
+
+    /// Whether a name has several words, and isn't short for one, as "Ada L." is.
+    fn is_full(&self, name: &str) -> bool {
+        let mut words = name.split_whitespace();
+        let last = words.next_back().unwrap_or_default();
+        words.next().is_some()
+            && (last.chars().filter(|c| c.is_alphanumeric()).count() > 1
+                || fold_name(name) == fold_name(&self.full_name))
     }
 }
 
@@ -796,13 +797,6 @@ impl PersonIndex {
         }
     }
 
-    pub fn resolve_person(&self, journal: &Path, raw_id: &str) -> Option<(String, String)> {
-        match self.participant_identity(journal, raw_id) {
-            ParticipantIdentity::Person(id, name) => Some((id, name)),
-            _ => None,
-        }
-    }
-
     fn participant_identity(&self, journal: &Path, raw_id: &str) -> ParticipantIdentity {
         let id = raw_id.trim();
         if id.is_empty() {
@@ -885,16 +879,13 @@ pub fn extract_corroborated_people(
             if raw_eid.is_empty() || raw_name.is_empty() {
                 continue;
             }
-            if owner.is_owner(raw_eid, raw_name) {
+            let identity = persons.participant_identity(journal, raw_eid);
+            if owner.is_owner(raw_eid, raw_name, &identity) {
                 continue;
             }
-            let Some((resolved_eid, canonical_name)) = persons.resolve_person(journal, raw_eid)
-            else {
+            let ParticipantIdentity::Person(resolved_eid, canonical_name) = identity else {
                 continue;
             };
-            if owner.is_owner(&resolved_eid, &canonical_name) {
-                continue;
-            }
             if !solstone_core_facets::corroborates_participation(
                 raw_name,
                 &role,
@@ -1334,7 +1325,24 @@ pub fn load_day_multi_facet_pool(
         let (summary, topics, has_media) =
             extract_row_fallback_summary(journal, &cand.row, &cand.day, &cand.facet, 260);
 
-        let mut people_labels = Vec::new();
+        let corroborated_entity_ids: Vec<String> = extract_corroborated_people(
+            journal,
+            &[(cand.day.clone(), cand.row.clone())],
+            &owner,
+            &persons,
+        )
+        .into_iter()
+        .map(|p| p.entity_id)
+        .collect();
+
+        // One label for each person. Whoever nothing shows to have been there,
+        // like a name that was only on a screen, is a maybe.
+        struct Label {
+            id: Option<String>,
+            name: String,
+            was_there: bool,
+        }
+        let mut people: Vec<Label> = Vec::new();
         let mut has_unnamed_voice_attendees = false;
         if let Some(parts) = cand.row.get("participation").and_then(Value::as_array) {
             for pt in parts {
@@ -1352,45 +1360,47 @@ pub fn load_day_multi_facet_pool(
                     .and_then(Value::as_str)
                     .unwrap_or("")
                     .to_lowercase();
-                if nm.is_empty() || owner.is_owner(eid, nm) {
+                let identity = persons.participant_identity(journal, eid);
+                if nm.is_empty() || owner.is_owner(eid, nm, &identity) {
                     continue;
                 }
                 if !matches!(role.as_str(), "attendee" | "corresponded" | "heard") {
                     continue;
                 }
-                let identity = persons.participant_identity(journal, eid);
-                if matches!(identity, ParticipantIdentity::Excluded) {
-                    continue;
-                }
+                let id = match identity {
+                    ParticipantIdentity::Excluded => continue,
+                    ParticipantIdentity::Unresolved => None,
+                    ParticipantIdentity::Person(id, _) => Some(id),
+                };
                 if solstone_core_facets::is_speaker_or_unknown_name(nm) {
                     if role == "attendee" {
                         has_unnamed_voice_attendees = true;
                     }
                     continue;
                 }
-                let tag = if matches!(identity, ParticipantIdentity::Person(..)) {
-                    ""
-                } else {
-                    "?"
+                let label = Label {
+                    was_there: id
+                        .as_ref()
+                        .is_some_and(|id| corroborated_entity_ids.contains(id)),
+                    id,
+                    name: nm.to_owned(),
                 };
-                let lbl = format!("{nm}{tag}");
-                if !people_labels.iter().any(|existing| existing == &lbl) {
-                    people_labels.push(lbl);
-                    if people_labels.len() >= 6 {
-                        break;
-                    }
+                let listed = people.iter().position(|known| {
+                    (label.id.is_some() && known.id == label.id)
+                        || fold_name(&known.name) == fold_name(nm)
+                });
+                match listed {
+                    Some(at) if label.was_there && !people[at].was_there => people[at] = label,
+                    Some(_) => {}
+                    None if people.len() < 6 => people.push(label),
+                    None => {}
                 }
             }
         }
-        let corroborated_entity_ids = extract_corroborated_people(
-            journal,
-            &[(cand.day.clone(), cand.row.clone())],
-            &owner,
-            &persons,
-        )
-        .into_iter()
-        .map(|p| p.entity_id)
-        .collect();
+        let people_labels = people
+            .into_iter()
+            .map(|label| format!("{}{}", label.name, if label.was_there { "" } else { "?" }))
+            .collect();
 
         let mut other_facets = BTreeSet::new();
         for seg in &segs {
@@ -1715,6 +1725,131 @@ mod tests {
             assert_eq!(item.has_unnamed_voice_attendees, *name == "Speaker 2");
         }
         assert_eq!(digest.matches("multi-speaker").count(), 1);
+    }
+
+    /// One activity of 40 minutes, with the people listed on it.
+    fn pool_item(root: &Path, activity: &str, stream: &str, participation: Value) -> PoolItem {
+        let activities = root.join("facets/work/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(root.join("facets/work/facet.json"), "{}").unwrap();
+        let row = json!({
+            "id": "one", "activity": activity, "stream": stream, "participation": participation,
+            "segments": ["120000_1200", "122000_1200"], "description": "Fixed the garden planner.",
+        });
+        fs::write(activities.join("20260704.jsonl"), format!("{row}\n")).unwrap();
+        let mut pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
+        assert_eq!(pool.items.len(), 1);
+        pool.items.remove(0)
+    }
+
+    fn save_person(root: &Path, id: &str, entity: Value) {
+        let mut entity = entity;
+        entity["id"] = json!(id);
+        entity["type"] = json!("Person");
+        solstone_core_entity::save_entity_identity(root, id, &entity, None).unwrap();
+    }
+
+    fn attendee(id: &str, name: &str, source: &str) -> Value {
+        json!({"entity_id": id, "name": name, "role": "attendee", "source": source})
+    }
+
+    /// A name on a screen says nobody was there, and time alone stays that.
+    #[test]
+    fn a_person_only_on_a_screen_is_a_maybe() {
+        use super::super::detect::passes_d1_solo_pregate;
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        save_person(root, "mina", json!({"name": "Mina Okafor"}));
+        let mina = |source: &str| attendee("mina", "Mina Okafor", source);
+        let passes = |item: &PoolItem| {
+            passes_d1_solo_pregate(std::slice::from_ref(item), "work", "Garden planner", "")
+        };
+
+        let alone = pool_item(root, "coding", "desk", json!([mina("screen")]));
+        assert_eq!(alone.people, ["Mina Okafor?"]);
+        assert!(!passes(&alone));
+        let call = pool_item(root, "call", "mobile", json!([mina("audio")]));
+        assert_eq!(call.people, ["Mina Okafor"]);
+        assert!(passes(&call));
+    }
+
+    /// And no doubt about them once one of their rows shows they were there,
+    /// whichever comes first, also where another isn't linked to anyone.
+    #[test]
+    fn a_person_listed_more_than_once_has_one_name() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        save_person(root, "mina", json!({"name": "Mina Okafor"}));
+        let heard = attendee("mina", "Mina Okafor", "audio");
+        let unlinked = attendee("", "mina okafor", "screen");
+        let short = attendee("mina", "Mina", "screen");
+        for (listed, name) in [
+            (json!([unlinked, heard]), "Mina Okafor"),
+            (json!([heard, unlinked]), "Mina Okafor"),
+            (json!([heard, short]), "Mina Okafor"),
+            (json!([short, heard]), "Mina"),
+        ] {
+            let both = pool_item(root, "coding", "desk", listed.clone());
+            assert_eq!(both.people, [name], "{listed}");
+        }
+    }
+
+    /// The owner is Ada Lovelace, who took in `old_ada`, and a friend is saved.
+    fn owner_and_friend(identity: Value, friend: &str) -> tempfile::TempDir {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        let config = json!({"identity": identity}).to_string();
+        fs::write(root.join("config/journal.json"), config).unwrap();
+        let owner = json!({"name": "Ada Lovelace", "is_principal": true, "aka": ["Countess L"]});
+        save_person(root, "ada", owner);
+        save_person(root, "friend", json!({"name": friend}));
+        let merged = json!({"state": "merged", "dir": "old_ada", "successor": "ada"});
+        let retired = json!({"ids": {"old_ada": merged}}).to_string();
+        fs::write(root.join("entities/retired.json"), retired).unwrap();
+        tmp
+    }
+
+    /// Who a call with this one person listed was with: names, and saved ids.
+    fn call_with(tmp: &tempfile::TempDir, id: &str, name: &str) -> (Vec<String>, Vec<String>) {
+        let listed = json!([attendee(id, name, "audio")]);
+        let item = pool_item(tmp.path(), "call", "mobile", listed);
+        (item.people, item.corroborated_entity_ids)
+    }
+
+    #[test]
+    fn a_friend_with_the_owners_first_name_is_company() {
+        let tmp = owner_and_friend(json!({"name": "Ada Lovelace"}), "Ada Byron");
+        let friend = (vec!["Ada".to_owned()], vec!["friend".to_owned()]);
+        assert_eq!(call_with(&tmp, "friend", "Ada"), friend);
+        // With no id, nobody can say which Ada this is.
+        assert_eq!(call_with(&tmp, "", "Ada").0, ["Ada?"]);
+    }
+
+    /// The owner goes by a name that is a friend's whole name.
+    #[test]
+    fn a_friend_with_the_name_the_owner_goes_by_is_company() {
+        let tmp = owner_and_friend(json!({"name": "Ada Lovelace", "preferred": "Ada"}), "Ada");
+        let friend = (vec!["Ada".to_owned()], vec!["friend".to_owned()]);
+        assert_eq!(call_with(&tmp, "friend", "Ada"), friend);
+        assert_eq!(call_with(&tmp, "", "Ada"), (Vec::new(), Vec::new()));
+    }
+
+    /// By another saved name, by a full name, by an id from before a merge,
+    /// and saved a second time.
+    #[test]
+    fn the_owner_is_never_company() {
+        let tmp = owner_and_friend(json!({"name": "Ada Lovelace"}), "Ada Lovelace");
+        for (id, name) in [
+            ("", "Countess L"),
+            ("", "Ada Lovelace"),
+            ("ada", "Ada"),
+            ("old_ada", "Ada"),
+            ("friend", "Ada"),
+        ] {
+            let nobody = (Vec::new(), Vec::new());
+            assert_eq!(call_with(&tmp, id, name), nobody, "{id} {name}");
+        }
     }
 
     #[test]
