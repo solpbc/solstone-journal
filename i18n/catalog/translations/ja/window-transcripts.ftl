@@ -905,7 +905,7 @@ journal.window.map.time.until = { $end }まで
 
 journal.window.map.time.until.day = { $end }まで
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = 非表示にした場所は地図に出ません。各日にどこにいたかについてジャーナルが書く内容からも除外され、検索にも、接続中のエージェントにも、アクティビティにも出ません。これから作られる1日のまとめからも除外されます。
+journal.window.map.visible.text.a.hidden.place.is.off.the = 非表示にした場所は地図に出ません。ジャーナルが日ごとの居場所について書く内容には、検索結果でも、接続したエージェント向けの情報でも、アクティビティでも、その場所を含めません。新しく作る1日のまとめにも含めません。
 
 journal.window.map.visible.text.a.night.counts = 訪問または滞在が{ $from }～{ $to }の間に2時間以上重なると、1泊として数えられます。
 

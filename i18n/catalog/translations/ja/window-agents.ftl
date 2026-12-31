@@ -236,7 +236,7 @@ journal.window.agents.activity.reason.record.read = 記憶の項目を読み取�
 
 journal.window.agents.activity.reason.record.validation = 記憶の項目が検証に通りませんでした
 
-journal.window.agents.activity.reason.reference.missing = リクエストされたものは、ジャーナルで見つからなかったか、このエージェントが読むことを許可されていません。
+journal.window.agents.activity.reason.reference.missing = エージェントが求めたものをジャーナルが見つけられなかったか、このエージェントにはそれを読む権限がありません。
 
 journal.window.agents.activity.reason.reservation.publication = 記憶の確保を反映できませんでした
 

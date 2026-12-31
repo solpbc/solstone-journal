@@ -1452,7 +1452,7 @@ journal.window.health.search.queued = { $quantity ->
    *[other] 更新{ $count }件が順番待ち
 }
 
-journal.window.health.search.refresh = 前回の検索の確認開始: { $age }。もう一度確認しています…
+journal.window.health.search.refresh = 前回の検索の確認開始: { $age }。もう一度確認しています
 
 journal.window.health.search.removals = { $quantity ->
    *[other] 検索から外すのを待っている項目{ $count }件
@@ -3091,7 +3091,7 @@ journal.window.home.setup.sources.all = 追加できるものをすべて見る
 
 journal.window.home.setup.sources.email = 自分が書いた内容と、返信元の内容を見つけられます。
 
-journal.window.home.setup.sources.photos = iphone、ipad、またはmacの写真を、撮影した日に見られます。どこまでさかのぼるかは自分で選びます。
+journal.window.home.setup.sources.photos = iphone、ipad、またはmacの写真を撮影日ごとに見られます。どこまでさかのぼるかは自分で選びます。
 
 journal.window.home.setup.speech.package.repair = journalアプリを修復または再インストールしてから、ジャーナルを再起動してください。
 

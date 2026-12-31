@@ -1448,11 +1448,11 @@ journal.window.stats.backlog.reason.unattempted = まだ確認していません
 
 journal.window.stats.backlog.redo.cancel = そのままにする
 
-journal.window.stats.backlog.redo.confirm = この日のまとめの文章を作り直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、その他の要約、1日のまとめを書き直します。
+journal.window.stats.backlog.redo.confirm = この日のまとめの文章を作り直しますか？ 録音、画面収録、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、ほかの要約、1日のまとめを書き直します。
 
-journal.window.stats.backlog.redo.confirm.day = { $day }のまとめの文章を作り直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、その他の要約、1日のまとめを書き直します。
+journal.window.stats.backlog.redo.confirm.day = { $day }のまとめの文章を作り直しますか？ 録音、画面収録、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、ほかの要約、1日のまとめを書き直します。
 
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day }のまとめの文章を作り直しますか？ 録音、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、その他の要約、1日のまとめを書き直すため、プロバイダーから追加料金が発生する可能性があります。
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day }のまとめの文章を作り直しますか？ 録音、画面収録、文字起こし、話者ラベル、保存済みの編集はそのまま残ります。選んだモデルを使って、この日のアクティビティ、体験、ほかの要約、1日のまとめを書き直すため、プロバイダーから追加料金が発生する可能性があります。
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
        *[other] 残り{ $count }手順

@@ -1324,9 +1324,9 @@ journal.window.entities.merge.preview.direction = { $source_name }を{ $target_n
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name }を{ $target_name }に統合 · 「{ $source_name }」を別名として残す
 
-journal.window.entities.merge.preview.direction.same.name = { $target_name }という名前の2件のエンティティを1件に統合
+journal.window.entities.merge.preview.direction.same.name = 「{ $target_name }」という名前のエンティティ2件を1件に統合します
 
-journal.window.entities.merge.preview.direction.same.name.linked = { $source_name }と{ $target_name }を1件に統合します。2つ目のほうの詳細が残ります。
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name }と{ $target_name }を1件に統合します。2件目の詳細が残ります。
 
 journal.window.entities.merge.preview.failed = 統合のプレビューを読み込めませんでした。変更はありません。
 
@@ -1710,7 +1710,7 @@ journal.window.entities.response.label.too.long = ラベルは{ $maximum }文字
 
 journal.window.entities.response.merge.refusal.both.principal = 両方とも自分として印が付いているため、統合できません。
 
-journal.window.entities.response.merge.refusal.name.missing = { $name }は見つかりませんでした。{ $other }を指す場合は、IDとして{ $id }を使ってください。
+journal.window.entities.response.merge.refusal.name.missing = 「{ $name }」は見つかりませんでした。「{ $other }」を指す場合は、IDとして{ $id }を使ってください。
 
 journal.window.entities.response.merge.refusal.no.type = このうち1件は種類が設定されていないため、人として扱われます。先に種類を設定してください。
 
@@ -1732,7 +1732,7 @@ journal.window.entities.response.merge.refusal.target.missing = 統合先のエ�
 
 journal.window.entities.response.merge.repair = この統合を修復するにはオペレーターにお問い合わせください。
 
-journal.window.entities.response.name.shared = { $name }という名前のエンティティが複数あります。該当するエンティティを開くか、そのIDを使ってください: { $ids }
+journal.window.entities.response.name.shared = 「{ $name }」という名前のエンティティが複数あります。該当するエンティティを開くか、そのIDを使ってください: { $ids }
 
 journal.window.entities.response.operation.already.undone = 操作{ $operation_id }はすでに元に戻されています
 
