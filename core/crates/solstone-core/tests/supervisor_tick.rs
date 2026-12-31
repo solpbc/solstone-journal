@@ -969,8 +969,8 @@ async fn batch_observed_message_does_not_run_the_journal_stub() {
     // lead to is that day's daily-only pass, which the journal's own work
     // discovery submits once it sees the segment (marked for batched
     // historical statistics when admitted as catch-up), and the supervisor's
-    // own statistics refresh, which runs on its tick whether or not a segment
-    // arrives. It never runs the segment.
+    // own statistics refresh and its look for a missing search index, which run
+    // on its tick whether or not a segment arrives. It never runs the segment.
     let runs = journal.journal_stub_runs();
     assert!(
         runs.iter().all(|run| matches!(
@@ -979,6 +979,7 @@ async fn batch_observed_message_does_not_run_the_journal_stub() {
                 | "journal think --day 20260102 --daily-only --batch-historical-stats"
                 | "journal journal-stats --refresh-if-due"
                 | "journal journal-stats --refresh-health"
+                | "journal indexer drain"
         )),
         "batch observation submitted segment work: {runs:?}"
     );
