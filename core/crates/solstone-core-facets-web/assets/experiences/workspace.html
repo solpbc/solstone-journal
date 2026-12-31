@@ -1766,6 +1766,7 @@ button[data-exp-open-photo] {
     } else {
       fetchList({ fresh: true });
     }
+    window.ExperiencesSharing?.changed?.(now || exp);
     renderAll();
   }
 
@@ -2961,6 +2962,7 @@ button[data-exp-open-photo] {
       && `${exp.composed_at || ''}|${exp.updated_at || ''}` !== state.updatingBaseline) {
       state.updatingKey = null;
       stopPoll();
+      window.ExperiencesSharing?.changed?.(exp);
     }
   }
 

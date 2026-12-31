@@ -80,11 +80,12 @@ impl Mask {
             existing.is_some_and(|e| e.moments.contains(id))
                 || h.experience.moments.iter().any(|m| &m.id == id)
         }) && self.media.iter().all(|id| {
+            // Also one that can't be read now: it may be again, and must stay out then.
             existing.is_some_and(|e| e.media.contains(id))
-                || h.hydrated
-                    .media
+                || h.experience
+                    .moments
                     .iter()
-                    .any(|m| m.live && m.image_url.is_some() && &m.media_ref == id)
+                    .any(|m| m.media_refs.contains(id))
         }) && self.activities.iter().all(|id| {
             existing.is_some_and(|e| has_activity(&e.activities, id, primary))
                 || live(h).any(|a| a.ref_item.key(primary) == id.key(primary))

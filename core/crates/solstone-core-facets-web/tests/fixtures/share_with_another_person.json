@@ -1,0 +1,63 @@
+{
+  "experience": {
+    "id": "standup",
+    "primary_facet": "work",
+    "anchor_day": "20261029",
+    "title": "the standup",
+    "summary": "",
+    "started_at": "2026-10-29T10:00:00",
+    "ended_at": "2026-10-29T11:00:00",
+    "composed_at": "one",
+    "revision": 3,
+    "locations": ["Friar's Coffee", "the orchard"],
+    "activities": [
+      { "day": "20261029", "stream": "room", "id": "walk" },
+      { "day": "20261029", "stream": "room", "id": "clinic" }
+    ],
+    "moments": [
+      { "id": "m1", "started_at": "2026-10-29T10:00:00", "ended_at": "2026-10-29T10:20:00", "summary": "by the gate", "media_refs": ["p1", "p2", "p3"] },
+      { "id": "m2", "started_at": "2026-10-29T10:30:00", "ended_at": "2026-10-29T10:40:00", "summary": "under the trees" }
+    ],
+    "hydrated": {
+      "people": [
+        { "entity_id": "rosaline", "name": "Rosaline Capulet", "type": "Person" },
+        { "entity_id": "benvolio", "name": "Benvolio Montague", "type": "Person" }
+      ],
+      "activities": [
+        {
+          "ref": { "day": "20261029", "stream": "room", "id": "walk" },
+          "facet": "work", "activity": "walk", "title": "the walk", "description": "",
+          "started_at": "2026-10-29T10:00:00", "ended_at": "2026-10-29T10:20:00",
+          "duration_min": 20, "seg_count": 0, "has_story": true, "hidden": false, "missing": false
+        },
+        {
+          "ref": { "day": "20261029", "stream": "room", "id": "clinic" },
+          "facet": "work", "activity": "visit", "title": "the clinic", "description": "",
+          "started_at": "2026-10-29T10:30:00", "ended_at": "2026-10-29T10:40:00",
+          "duration_min": 10, "seg_count": 0, "has_story": true, "hidden": false, "missing": false
+        }
+      ],
+      "media": [
+        { "media_ref": "p1", "day": "20261029", "stream": "room", "segment": "100000_60", "kind": "photo", "caption": "Rosaline at the gate", "live": true, "image_url": "/p1.jpg" },
+        { "media_ref": "p2", "day": "20261029", "stream": "room", "segment": "100200_60", "kind": "photo", "caption": "two cups", "live": true, "image_url": "/p2.jpg" },
+        { "media_ref": "p3", "day": "20261029", "stream": "room", "segment": "100400_60", "kind": "photo", "caption": "", "live": false }
+      ]
+    }
+  },
+  "posted": {
+    "people": ["rosaline"],
+    "places": ["the orchard"],
+    "moments": ["m2"],
+    "media": ["p2", "p3"],
+    "activities": [{ "day": "20261029", "stream": "room", "id": "clinic" }],
+    "activity_text": [],
+    "segment_text": []
+  },
+  "gone": {
+    "people": ["tybalt"],
+    "places": ["the old mill"],
+    "moments": ["m0"],
+    "media": ["p0"],
+    "activities": [{ "day": "20261029", "stream": "room", "id": "talk" }]
+  }
+}

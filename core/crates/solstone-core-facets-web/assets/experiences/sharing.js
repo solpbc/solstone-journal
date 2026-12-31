@@ -395,7 +395,9 @@
     return `<button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-open>${icon('share')}${te('action.share')}</button>`;
   }
 
-  function stateRowHtml(share) {
+  // One that is hidden can only be unshared. Hiding takes the copy back, and the row
+  // stays until the owner unshares it.
+  function stateRowHtml(share, exp) {
     const state = ['up_to_date', 'updating', 'waiting', 'signin'].includes(share.state) ? share.state : 'waiting';
     if (share.removing) {
       const reason = state === 'signin'
@@ -411,7 +413,8 @@
     const name = linkName(share.link_id);
     // Beside what waits, "up to date" would only say that the last send worked. And
     // where some may have gone already, what the journal writes next waits as well.
-    const beside = share.pending && (state === 'up_to_date' || (state === 'updating' && share.pending.may_have_gone));
+    const pending = exp.hidden ? null : share.pending;
+    const beside = pending && (state === 'up_to_date' || (state === 'updating' && pending.may_have_gone));
     let body = '';
     if (state === 'updating' && !beside) body = t('shared.state.updating.body', [['name', name]]);
     else if (state === 'waiting') body = t('shared.state.waiting.body');
@@ -420,9 +423,9 @@
     const tier = TIERS.includes(share.tier) ? share.tier : 'overview';
     const leftOut = Number(share.left_out) || 0;
     const meta = [t(`shared.tier.${tier}`)];
-    const { rest, deleted } = waitsIn(share.pending);
-    const [parts, could] = [rest, deleted].map(pendingParts);
-    const more = Boolean(share.pending && share.pending.may_have_gone);
+    const { rest, deleted } = waitsIn(pending);
+    const [parts, could] = [rest, deleted].map((some) => pendingParts(some, exp));
+    const more = Boolean(pending && pending.may_have_gone);
     // Until it can be sent again, the copy that is there is the one from before the delete.
     const cut = `shared.state.review.deleted${state === 'waiting' || state === 'signin' ? '.unsent' : ''}`;
     if (leftOut) meta.push(t('shared.left.out', count(leftOut)));
@@ -434,14 +437,14 @@
       + (beside ? '' : `<span class="exp-share-srow-state">${icon(state)}<span>${te(label)}</span></span>`)
       + (body ? `<p class="exp-share-srow-body">${app.esc(body)}</p>` : '')
       + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-goto-signin>${te('people.account.signin')}</button></div>` : '')
-      + (share.pending ? `<span class="exp-share-srow-state exp-share-srow-review" data-share-review-state>${icon('signin')}<span>${te('shared.state.review')}</span></span>`
+      + (pending ? `<span class="exp-share-srow-state exp-share-srow-review" data-share-review-state>${icon('signin')}<span>${te('shared.state.review')}</span></span>`
         + (parts.length || !could.length ? `<p class="exp-share-srow-body">${app.esc(t(more ? 'shared.state.review.body.more' : 'shared.state.review.body', [['parts', list(parts)], ['name', name]]))}</p>` : '')
         + (could.length ? `<p class="exp-share-srow-body" data-share-deleted>${app.esc(t(cut, [['parts', list(could)], ['name', name]]))}</p>` : '')
         + (more ? `<p class="exp-share-srow-body exp-share-sent">${app.esc(t('shared.state.review.sent', [['name', name]]))}</p>` : '')
         + `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-review="${app.esc(share.link_id)}">${te('shared.action.review')}</button></div>` : '')
       + `</div>`
       + `<div class="exp-share-srow-actions">`
-      + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-change="${app.esc(share.link_id)}">${te('shared.action.change')}</button>`
+      + (exp.hidden ? '' : `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-change="${app.esc(share.link_id)}">${te('shared.action.change')}</button>`)
       + `<button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-unshare="${app.esc(share.link_id)}">${te('shared.action.unshare')}</button>`
       + `</div></li>`;
   }
@@ -463,8 +466,8 @@
     if (S.links && S.links.failed) return `<p class="exp-error" role="alert">${te('load.error')}</p>`;
     return `<section class="exp-section exp-share-shared" aria-labelledby="exp-share-shared-h">`
       + `<h3 class="exp-section-heading" id="exp-share-shared-h">${te('shared.heading')}</h3>`
-      + `<ul class="exp-share-srows">${entry.data.map(stateRowHtml).join('')}</ul>`
-      + `<div><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-open>${te('shared.action.another')}</button></div>`
+      + `<ul class="exp-share-srows">${entry.data.map((share) => stateRowHtml(share, exp)).join('')}</ul>`
+      + (exp.hidden ? '' : `<div><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-open>${te('shared.action.another')}</button></div>`)
       + `</section>`;
   }
 
@@ -494,15 +497,16 @@
   }
 
   // Either of them, in counts.
-  function pendingParts(pending) {
+  function pendingParts(pending, exp) {
     const parts = [];
     const n = (xs) => (Array.isArray(xs) ? xs.length : 0);
     if (n(pending.activities)) parts.push(t('review.activities', count(n(pending.activities))));
     if (n(pending.headings)) parts.push(t('review.headings', count(n(pending.headings))));
     if (n(pending.moments)) parts.push(t('scope.moments', count(n(pending.moments))));
     if (n(pending.media)) parts.push(t('scope.photos', count(n(pending.media))));
-    const subjects = (pending.people || []).filter((p) => p.type && p.type !== 'Person');
-    const people = n(pending.people) - subjects.length;
+    const named = (pending.people || []).filter(hasName);
+    const subjects = named.filter((p) => isSubject(exp, p));
+    const people = named.length - subjects.length;
     if (people) parts.push(t('scope.people', count(people)));
     if (subjects.length) parts.push(t('meta.about', [['names', window.JournalI18n.list(subjects.map((p) => p.name))]]));
     if (n(pending.places)) parts.push(t('scope.places', count(n(pending.places))));
@@ -573,6 +577,11 @@
     return Boolean(here) && expKeyOf(here) === expKeyOf(exp);
   }
 
+  // The photos there are to send now.
+  function photosIn(exp) {
+    return new Set((exp.hydrated?.media || []).filter((m) => m && m.live && m.image_url).map((m) => m.media_ref));
+  }
+
   function liveActivities(exp) {
     return (exp.hydrated?.activities || []).filter((a) => a && !a.missing && !a.hidden);
   }
@@ -638,6 +647,21 @@
       media: new Map(moments.flatMap((m) => m.media_refs || []).map((ref) => [ref, JSON.stringify([captions.get(ref) || '', homes(ref)])])),
       activities: new Map(liveActivities(exp).map((a) => [refKey(a.ref, exp.primary_facet), headingOf(a)])),
     };
+  }
+
+  // What was left out for one person is left out for the next, until the owner puts it
+  // back. Only what the experience no longer has is dropped, as the journal takes no first
+  // share that names it. That is asked of the experience and not of the rows: with less of
+  // it shared, its moment left out, or its file out of reach for now, a photo has no row
+  // and was left out all the same.
+  function keepLeftOut(sheet) {
+    const has = choicesIn(sheet.exp);
+    Object.entries(sheet.mask).forEach(([kind, out]) => {
+      out.forEach((one) => {
+        if (!has[kind].has(one)) out.delete(one);
+      });
+    });
+    sheet.leftOut = [];
   }
 
   // Takes the choices the owner made before they went to add someone. What the
@@ -765,6 +789,12 @@
   // Something with no name is known by its id, which is never sent.
   function hasName(p) {
     return !!p.name && p.name !== p.entity_id;
+  }
+
+  // Whether a name is of something the experience was about. Any other is a person's,
+  // also one it no longer has.
+  function isSubject(exp, p) {
+    return (exp.hydrated?.about || []).some((one) => one.entity_id === p.entity_id);
   }
 
   function namesThatGo(sheet, group) {
@@ -1006,7 +1036,8 @@
     const kept = !sheet.mask.activities.has(key);
     const open = sheet.actOpen.has(key);
     const time = app.formatTimeRange(act.started_at, act.ended_at);
-    const source = app.formatStream(act.stream || act.ref?.stream);
+    const at = (exp.hydrated?.activities || []).findIndex((one) => one?.ref && refKey(one.ref, exp.primary_facet) === key);
+    const source = app.formatStream(act.stream || act.ref?.stream || exp.activity_sources?.[at]);
     const title = act.title || act.description || act.activity || '';
     const segs = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
     // Keep inspection in the disclosure while sharing choices are still unsaved.
@@ -1074,8 +1105,9 @@
     const people = allNames(exp);
     const personRow = (p) => {
       const kept = !sheet.mask.people.has(p.entity_id);
-      const first = String(p.name || '').split(/\s+/)[0];
-      const note = kept ? '' : namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
+      // Someone can be written about by their first name alone. "The" of a subject is no name.
+      const short = isSubject(exp, p) ? p.name : String(p.name || '').split(/\s+/)[0];
+      const note = kept ? '' : namedNoteHtml(sheet, short, [p.name, short, ...(p.aliases || [])]);
       const same = people.filter((other) => other.name === p.name);
       const label = same.length > 1 ? `${p.name} (${window.JournalFormat.entityType(p.type || 'Person')} ${same.indexOf(p) + 1})` : p.name;
       return checkRow('people', p.entity_id, app.esc(label), note, kept);
@@ -1107,13 +1139,11 @@
           if (!m || !m.media_ref) return;
           rows.push(photoRow(sheet, m.media_ref, m.alt));
         });
-        (p.people || []).forEach((one) => {
-          if (!one || !one.entity_id) return;
-          const match = people.find((known) => known.entity_id === one.entity_id) || one;
-          if (match.type && match.type !== 'Person') rows.push(`<span class="exp-share-inc-h">${te('sheet.group.about')}</span>`);
-          rows.push(personRow(match));
-        });
-        (p.places || []).filter(Boolean).forEach((name) => rows.push(placeRow(name)));
+        const names = (p.people || []).filter((one) => one && one.entity_id)
+          .map((one) => people.find((known) => known.entity_id === one.entity_id) || one).filter(hasName);
+        const subjects = names.filter((one) => isSubject(exp, one));
+        rows.push(...names.filter((one) => !subjects.includes(one)).map(personRow), ...(p.places || []).filter(Boolean).map(placeRow));
+        if (subjects.length) rows.push(`<span class="exp-share-inc-h">${te('sheet.group.about')}</span>`, ...subjects.map(personRow));
         if (rows.length) rows.unshift(note(t('sheet.review.help', whom)));
         // The words about the whole experience can't be left out, only changed.
         const words = [['field.title', p.title], ['field.summary', p.summary]].filter(([, text]) => text);
@@ -1155,7 +1185,7 @@
           return checkRow('moments', m.id, label, '', !sheet.mask.moments.has(m.id));
         }).join('')}</div>`);
       }
-      const live = new Set((exp.hydrated?.media || []).filter((m) => m && m.live && m.image_url).map((m) => m.media_ref));
+      const live = photosIn(exp);
       const photos = [];
       // One waiting for review can hold photos that were here before.
       (exp.moments || []).filter((m) => !sheet.mask.moments.has(m.id)).forEach((m) => {
@@ -2059,6 +2089,9 @@
       const shown = S.peopleSel === l.id && !S.flow;
       if (S.peopleSel === l.id) S.peopleSel = null;
       S.shares.clear();
+      // What they shared goes with the link, so the list of it is read again.
+      S.received = null;
+      if (S.tab === 'received') loadReceived().then(redrawPanel);
       if (shown) renderPanel();
       else redrawPanel();
       app.renderDetail();
@@ -2556,7 +2589,9 @@
         return;
       }
       S.status = { data: { signed_in: false } };
+      S.shares.clear();
       redrawPanel();
+      app.renderDetail();
     };
     tell(await change('POST', '/signout', {}, {
       subject: 'sign-in',
@@ -2813,6 +2848,7 @@
         sheet.pending = null;
         sheet.version = 'new';
         sheet.revision = null;
+        keepLeftOut(sheet);
       }
       renderOverlay();
       overlay.querySelector(`[data-share-pick][value="${CSS.escape(target.value)}"]`)?.focus();
@@ -3171,6 +3207,16 @@
 }
 `;
 
+  // The experience has changed, so what is known of who has it can be from before. The
+  // rows stay until it has been read again.
+  function changed(exp) {
+    answers += 1;
+    if (!S.shares.get(expKeyOf(exp))?.data) return;
+    loadShares(exp, true).then(() => {
+      if (app && sameExperience(exp)) app.renderDetail();
+    });
+  }
+
   // Where the owner is in sharing, for the way back. Never what they chose in a
   // share: that is asked about, and isn't kept.
   const place = () => (S.tab === 'yours' ? null : { tab: S.tab, person: S.peopleSel, received: S.recvSel });
@@ -3182,5 +3228,5 @@
     selectTab(kept.tab);
   }
 
-  window.ExperiencesSharing = Object.freeze({ mount, reset, detailActionsHtml, detailSharedHtml, unsaved, place, comeBack });
+  window.ExperiencesSharing = Object.freeze({ mount, reset, detailActionsHtml, detailSharedHtml, changed, unsaved, place, comeBack });
 })();

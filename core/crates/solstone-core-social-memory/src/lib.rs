@@ -99,6 +99,8 @@ pub fn experience_loopback_scope() -> String {
 }
 
 #[cfg(test)]
+mod another_person_tests;
+#[cfg(test)]
 mod tests {
     use super::*;
 

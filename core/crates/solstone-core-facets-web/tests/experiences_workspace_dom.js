@@ -1763,6 +1763,41 @@ test('sharing: a person and a project with the same name have independent choice
   assert.deepStrictEqual(sentShare(env).mask.people, ['book']);
 });
 
+// The person's type is as an older journal wrote it, and one subject has only its id.
+const PERSON = { entity_id: 'rosaline', type: 'person', name: 'Rosaline Capulet' };
+const SUBJECTS = [{ entity_id: 'shop', type: 'Place', name: 'The Workshop' }, { entity_id: 'press', type: 'Tool', name: 'Cedar Press' }];
+const NAMELESS = { entity_id: 'obsidian', type: 'Project', name: 'obsidian' };
+const withSubjects = (share) => openShared({
+  ...PICTURED, summary: 'Rosaline by the gate, with the new Cedar Press', locations: ["Friar's Coffee"],
+  hydrated: { people: [PERSON], about: [...SUBJECTS, NAMELESS], media: [] },
+}, share);
+
+test('sharing: only a person is looked for by a first name', async () => {
+  const env = await withSubjects();
+  const said = (id) => plain(maskBox(env, 'people', id).closest('label').querySelector('.exp-share-warn')?.textContent || '');
+  for (const id of ['rosaline', 'shop', 'press']) await setKept(env, 'people', id, false);
+  assert.ok(said('rosaline').includes(copyOf(env, 'where.summary')), 'by the first name alone');
+  assert.strictEqual(said('shop'), '', 'The is no name');
+  assert.ok(said('press').includes('Cedar Press'), 'one that is there in full is said in full');
+});
+
+test('sharing: what waits is people, then places, then all it is about under one heading', async () => {
+  const env = await withSubjects({ pending: { people: [SUBJECTS[0], PERSON, NAMELESS, SUBJECTS[1]], places: ["Friar's Coffee"] } });
+  const row = plain(env.q('[data-share-review-state]').parentElement.textContent);
+  assert.ok(row.includes(copyOf(env, 'scope.people', [quantity(env, 1), ['count', '1']])));
+  const box = env.q('[data-share-review-group]');
+  assert.deepStrictEqual(box.querySelectorAll('[data-share-mask]').map((one) => plain(one.getAttribute('value'))), ['rosaline', "Friar's Coffee", 'shop', 'press']);
+  const heading = copyOf(env, 'sheet.group.about');
+  const headings = box.querySelectorAll('.exp-share-inc-h').map((one) => plain(one.textContent));
+  assert.strictEqual(headings.filter((one) => one === heading).length, 1);
+  const words = plain(box.textContent);
+  assert.ok(words.indexOf("Friar's Coffee") < words.lastIndexOf(heading) && words.lastIndexOf(heading) < words.indexOf('The Workshop'));
+  env.answers[`PUT ${shareUrl('l1')}`] = { share: SHARED };
+  for (const id of ['rosaline', 'shop', 'press']) await setKept(env, 'people', id, true);
+  await env.click('[data-share-send]');
+  assert.deepStrictEqual(Object.keys(sentShare(env).names).sort(), ['press', 'rosaline', 'shop']);
+});
+
 test('sharing: a changed share stops a linked preview or save until a new review', async () => {
   const put = `PUT ${shareUrl('l1')}`;
   const older = { ...SHARED, share_version: 'first' };
@@ -1848,6 +1883,98 @@ test('sharing: a removal in progress can be tried again and has to finish before
   assert.deepStrictEqual(sentShare(env).mask.media, ['p1']);
 });
 
+test('sharing: who has it is read again after a change to it, and stays on the page meanwhile', async () => {
+  const start = experience('standup', { revision: 1, owner_holds: { title: true } });
+  const update = recordUrl('standup', 'update');
+  // Each makes its change, and gives the step after which the rows are to be read again.
+  const changes = {
+    'an edit': async (env, make) => {
+      env.answers[update] = () => ({ experience: make({ title: 'new words' }) });
+      await edit(env);
+      await env.typeInto('#exp-edit-title', 'new words');
+      return () => submit(env, '[data-exp-edit-form]');
+    },
+    'hiding it': async (env, make) => {
+      env.answers[recordUrl('standup', 'mute')] = () => ({ experience: make({ hidden: true }) });
+      return () => env.click('[data-exp-hide]');
+    },
+    'the end of a new story': async (env, make) => {
+      env.answers[update] = () => ({ experience: make({ owner_holds: {} }), asked: true });
+      await edit(env);
+      await env.click('[data-exp-release-hold="title"]');
+      await env.click('[data-exp-release-confirm]');
+      await env.click('[data-exp-edit-cancel]');
+      make({ revision: 3, owner_holds: {}, composed_at: 'later', updated_at: 'later', title: 'written again' });
+      return () => env.poll();
+    },
+  };
+  for (const [name, change] of Object.entries(changes)) {
+    const env = await createPage({ list: listOf([start]), sharing: social({ [SHARES]: { shares: [SHARED] } }) });
+    await env.click('[data-exp-card-id="standup"]');
+    const asked = () => env.reads.filter((url) => url === SHARES).length;
+    const step = await change(env, (made) => {
+      const exp = { ...start, revision: 2, updated_at: 'two', ...made };
+      env.list = listOf([exp]);
+      return exp;
+    });
+    const before = asked();
+    const reply = env.hold(SHARES);
+    await step();
+    assert.strictEqual(asked(), before + 1, `${name}: read once more`);
+    const read = env.q('[data-exp-detail]');
+    assert.ok(read.querySelector('[data-share-unshare]'), `${name}: what was there stays`);
+    await reply({ shares: [{ ...SHARED, state: 'signin' }] });
+    assert.ok(read.querySelector('[data-share-goto-signin]'), `${name}: and then what there is now`);
+  }
+});
+
+test('sharing: once a link ends, nothing from that person is still listed as shared with the owner', async () => {
+  const listed = (env) => Boolean(env.q('[data-share-recv]'));
+  for (const looking of [false, true]) {
+    const env = await createPage({ sharing: social() });
+    await env.click('[data-share-tab="received"]');
+    assert.ok(listed(env));
+    await env.click('[data-share-tab="people"]');
+    await openLink(env, 'l1');
+    const reply = env.hold(`DELETE ${LINKS}/l1`);
+    await env.click('[data-share-link-end]');
+    if (looking) await env.click('[data-share-tab="received"]');
+    env.answers[LINKS] = { links: [] };
+    env.answers[RECEIVED] = { items: [], access_lost: [] };
+    await reply({});
+    if (!looking) await env.click('[data-share-tab="received"]');
+    assert.ok(!listed(env));
+    assert.ok(!plain(env.q('#exp-share-panel').textContent).includes(copyOf(env, 'loading')), 'the page is done');
+  }
+});
+
+test('sharing: signing out lets go of what was known of who has it', async () => {
+  const env = await createPage({ sharing: social({ [SHARES]: { shares: [SHARED] }, [`POST ${SOCIAL}/signout`]: {} }) });
+  await env.click('[data-exp-card-id="standup"]');
+  assert.ok(!env.q('[data-share-goto-signin]'));
+  await env.click('[data-share-tab="people"]');
+  env.answers[SHARES] = { shares: [{ ...SHARED, state: 'signin' }] };
+  await env.click('[data-share-signout]');
+  await env.click('[data-share-tab="yours"]');
+  assert.ok(env.q('[data-share-goto-signin]'));
+});
+
+test('sharing: a hidden experience can only be unshared, and still says when its copy is not taken back yet', async () => {
+  const pending = { title: 'the standup' };
+  for (const state of ['up_to_date', 'updating', 'waiting', 'signin']) {
+    const env = await createPage({
+      list: listOf([experience('standup', { hidden: true })]),
+      sharing: social({ [SHARES]: { shares: [{ ...SHARED, state, pending }] } }),
+    });
+    await env.click('[data-exp-card-id="standup"]');
+    assert.ok(env.q('[data-share-unshare]'), state);
+    for (const offer of ['[data-share-change]', '[data-share-review]', '[data-share-open]']) assert.ok(!env.q(offer), `${state}: ${offer}`);
+    const said = plain(env.q('.exp-share-shared').textContent);
+    if (state !== 'updating' && state !== 'up_to_date') assert.ok(said.includes(copyOf(env, `shared.state.${state}.body`)), state);
+    assert.strictEqual(Boolean(env.q('[data-share-goto-signin]')), state === 'signin');
+  }
+});
+
 test('sharing: a late refusal of a collapsed preview belongs to the previous person', async () => {
   const env = await pictured({ [LINKS]: { links: [FRIEND, OTHER] } });
   const reply = env.hold(RECORD_FOR);
@@ -1862,6 +1989,97 @@ test('sharing: a late refusal of a collapsed preview belongs to the previous per
   assert.ok(!maskBox(env, 'media', 'p1').checked);
   assert.ok(env.q('[data-share-send]'));
   assert.strictEqual(env.posts.length, 1);
+});
+
+// An experience shared with one person, whose share still leaves out things the experience
+// has lost since. The journal's own check of what is sent reads the same file.
+const ANOTHER = JSON.parse(fs.readFileSync(path.join(crateDir, 'tests/fixtures/share_with_another_person.json'), 'utf8'));
+const TIERS = ['overview', 'moments', 'full'];
+// Its sheet, open on that share.
+const openShared = async (exp, share = {}) => {
+  const { title, summary, locations, moments, hydrated } = exp;
+  const parts = [{ title, summary, locations }, { moments, media: hydrated.media }, { activities: hydrated.activities }];
+  const env = await createPage({
+    list: listOf([exp]),
+    sharing: social({
+      [LINKS]: { links: [FRIEND, OTHER] },
+      [SHARES]: { shares: [{ ...SHARED, share_version: 'first', ...share }] },
+      ...Object.fromEntries(TIERS.map((tier, n) => [previewAt(tier), { preview: Object.assign({}, ...parts.slice(0, n + 1)) }])),
+      [`PUT ${shareUrl('l2')}`]: { share: { ...SHARED, link_id: 'l2' } },
+    }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-change]');
+  return env;
+};
+const goOnTo = (env, link) => env.fire(`[data-share-pick][value="${link}"]`, 'change');
+const showAt = (env, tier) => env.fire(`[data-share-tier][value="${tier}"]`, 'change');
+const inOrder = (mask) => Object.fromEntries(Object.entries(mask).map(([kind, out]) => [kind, out.map((one) => JSON.stringify(one)).sort()]));
+
+test('sharing: the next person is sent the same leave-outs, without those the experience no longer has', async () => {
+  const { experience: exp, posted, gone } = ANOTHER;
+  const mask = Object.fromEntries(Object.keys(gone).map((kind) => [kind, [...posted[kind], ...gone[kind]]]));
+  for (const tier of TIERS) {
+    const env = await openShared(exp, { tier, mask });
+    await goOnTo(env, 'l2');
+    await env.click('[data-share-send]');
+    assert.strictEqual(env.posts.at(-1).url, shareUrl('l2'));
+    assert.deepStrictEqual(inOrder(sentShare(env).mask), inOrder(posted), tier);
+  }
+});
+
+test('sharing: what was just left out, or waits for a look, does not go to the next person at any level of detail', async () => {
+  const exp = ANOTHER.experience;
+  const [walk, clinic] = exp.hydrated.activities;
+  const pending = {
+    activities: [clinic], moments: [exp.moments[1]], media: [{ media_ref: 'p2', alt: 'two cups' }],
+    people: [exp.hydrated.people[1]], places: ['the orchard'],
+  };
+  for (const [chosen, sent] of TIERS.flatMap((one, n) => TIERS.slice(n).map((other) => [one, other]))) {
+    const env = await openShared(exp, { tier: 'full', revision: exp.revision, pending });
+    await setKept(env, 'media', 'p1', false);
+    await setKept(env, 'people', 'rosaline', false);
+    await setKept(env, 'activities', `${DAY}|work|room|walk`, false);
+    await showAt(env, chosen);
+    await goOnTo(env, 'l2');
+    await showAt(env, sent);
+    await env.click('[data-share-send]');
+    const { mask, names, photo_text: photos, headings } = sentShare(env);
+    assert.deepStrictEqual(inOrder(mask), inOrder({
+      people: ['benvolio', 'rosaline'], places: ['the orchard'], moments: ['m2'], media: ['p1', 'p2'],
+      activities: [walk.ref, clinic.ref], activity_text: [], segment_text: [],
+    }), `${chosen}, then ${sent}`);
+    assert.deepStrictEqual([names, photos, headings], [{}, {}, []]);
+  }
+});
+
+test('sharing: a photo that was left out stays out for the next person when it could not be read for a while', async () => {
+  const exp = ANOTHER.experience;
+  for (const tier of TIERS) {
+    const env = await openShared(exp, { tier, mask: ANOTHER.posted });
+    // It could be read again by the time the preview was.
+    TIERS.map((one) => env.answers[previewAt(one)].preview).filter((one) => one.media).forEach((one) => {
+      one.media = one.media.map((m) => ({ ...m, live: true, image_url: `/${m.media_ref}.jpg` }));
+    });
+    await goOnTo(env, 'l2');
+    await showAt(env, 'moments');
+    await env.click('[data-share-send]');
+    assert.deepStrictEqual([...sentShare(env).mask.media].sort(), ['p2', 'p3'], tier);
+    assert.deepStrictEqual(Object.keys(sentShare(env).photo_text), ['p1'], tier);
+  }
+});
+
+test('sharing: a photo stays out for the next person when the moment it is in goes after all', async () => {
+  const env = await openShared(ANOTHER.experience);
+  await setKept(env, 'media', 'p2', false);
+  await setKept(env, 'moments', 'm1', false);
+  assert.ok(!maskBox(env, 'media', 'p2'), 'it has no box meanwhile');
+  await goOnTo(env, 'l2');
+  await setKept(env, 'moments', 'm1', true);
+  assert.ok(!maskBox(env, 'media', 'p2').checked);
+  await env.click('[data-share-send]');
+  assert.deepStrictEqual(sentShare(env).mask.media, ['p2']);
+  assert.deepStrictEqual(Object.keys(sentShare(env).photo_text), ['p1']);
 });
 
 test('sharing: another choice during a save cannot approve a row that just went missing', async () => {
