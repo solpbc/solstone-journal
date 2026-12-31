@@ -7,16 +7,13 @@
 //! verbatim from the message.
 
 use similar::{Algorithm, DiffTag, capture_diff_slices};
+use solstone_core_format::unspaced::{Script, script};
 
+/// Thai, Lao, Khmer and Burmese stay in one token here.
 fn is_cjk(c: char) -> bool {
     matches!(
-        c as u32,
-        0x3040..=0x30ff
-            | 0x3400..=0x4dbf
-            | 0x4e00..=0x9fff
-            | 0xac00..=0xd7af
-            | 0xf900..=0xfaff
-            | 0x20000..=0x2fa1f
+        script(c),
+        Some(Script::Han | Script::HanMark | Script::Kana | Script::Hangul)
     )
 }
 
@@ -268,4 +265,24 @@ pub fn bare_subject(s: &str) -> String {
         }
     }
     t.to_lowercase()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tokens;
+
+    #[test]
+    fn chinese_japanese_and_korean_letters_are_a_token_each() {
+        for (text, expected) in [
+            ("明日Slackで", &["明", "日", "slack", "で"][..]),
+            ("佐々木 가나", &["佐", "々", "木", "가", "나"]),
+            (
+                "ｶﾀ ケーキ・セット",
+                &["ｶ", "ﾀ", "ケ", "ー", "キ", "セ", "ッ", "ト"],
+            ),
+            ("ไปกัน don't", &["ไปกัน", "don", "t"]),
+        ] {
+            assert_eq!(tokens(text), expected, "{text}");
+        }
+    }
 }

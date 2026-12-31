@@ -92,7 +92,9 @@ pub fn person_name_parts(normalized: &str) -> Option<(&str, Option<&str>, &str)>
     Some((first, middle, last))
 }
 
-pub(crate) fn is_han_or_kana(ch: char) -> bool {
+/// The same letters as Han and kana in `solstone-core-format`'s `unspaced`, which
+/// this crate doesn't depend on. A test in `solstone-core-entity` compares them.
+pub fn is_han_or_kana(ch: char) -> bool {
     matches!(
         ch,
         '\u{3005}'..='\u{3007}'
@@ -114,7 +116,7 @@ pub(crate) fn is_han(ch: char) -> bool {
     is_han_or_kana(ch) && !matches!(ch, '\u{3041}'..='\u{31ff}' | '\u{ff66}'..='\u{ff9f}')
 }
 
-pub(crate) fn is_hangul_syllable(ch: char) -> bool {
+pub fn is_hangul_syllable(ch: char) -> bool {
     matches!(ch, '\u{ac00}'..='\u{d7a3}')
 }
 

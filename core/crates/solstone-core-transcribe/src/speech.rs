@@ -3,6 +3,7 @@
 
 //! Speech evidence on the recognizer input timeline, before recording placement.
 
+use solstone_core_format::unspaced::{Script, script};
 use solstone_core_observe_audio::AudioReduction;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 use unicode_segmentation::UnicodeSegmentation;
@@ -209,24 +210,12 @@ pub(crate) fn seam_spacing_for_hosted_language(language_tag: &str) -> SeamSpacin
     }
 }
 
+/// Speech has no recognizer that writes Lao or Khmer. Burmese punctuation isn't
+/// one of the letters: no space goes before it.
 fn is_unspaced_script(ch: char) -> bool {
     matches!(
-        ch as u32,
-        0x0E00..=0x0E7F // Thai
-            | 0x1000..=0x1049 // Myanmar letters, digits, marks (excluding U+104A/U+104B punctuation)
-            | 0x104C..=0x109F // Myanmar extended letters and signs
-            | 0xA9E0..=0xA9FF // Myanmar Extended-B
-            | 0xAA60..=0xAA7F // Myanmar Extended-A
-            | 0x3005..=0x3007 // Japanese repeated kanji, closing mark and zero (々〆〇)
-            | 0x3041..=0x309F // Hiragana
-            | 0x30A1..=0x30FA // Katakana letters (excluding the U+30A0 and U+30FB punctuation)
-            | 0x30FC..=0x30FF // Katakana long vowel and repeat marks
-            | 0x31F0..=0x31FF // Katakana phonetic extensions
-            | 0xFF66..=0xFF9F // Halfwidth katakana
-            | 0x3400..=0x4DBF // CJK Unified Ideographs Extension A
-            | 0x4E00..=0x9FFF // CJK Unified Ideographs
-            | 0xF900..=0xFAFF // CJK Compatibility Ideographs
-            | 0x20000..=0x323AF // CJK Extensions B..I
+        script(ch),
+        Some(Script::Thai | Script::Myanmar | Script::Han | Script::HanMark | Script::Kana)
     )
 }
 
@@ -850,10 +839,14 @@ pub(crate) struct StatementBoundary {
     uses_pause: bool,
 }
 
+/// Whether a pause can end a statement in this writing. Kana alone doesn't say so.
 fn uses_pause(c: char) -> bool {
-    matches!(c as u32, 0x0900..=0x097f | 0x0c00..=0x0c7f | 0x0e00..=0x0e7f |
-        0x1000..=0x109f | 0xa9e0..=0xa9ff | 0xaa60..=0xaa7f |
-        0x3400..=0x4dbf | 0x4e00..=0x9fff | 0xf900..=0xfaff | 0x20000..=0x323af)
+    // Devanagari and Telugu.
+    matches!(c, '\u{0900}'..='\u{097f}' | '\u{0c00}'..='\u{0c7f}')
+        || matches!(
+            script(c),
+            Some(Script::Thai | Script::Myanmar | Script::MyanmarPunctuation | Script::Han)
+        )
 }
 
 fn is_trailing_punctuation_only(text: &str) -> bool {
@@ -914,9 +907,10 @@ impl StatementBoundary {
             || span.text.starts_with(char::is_whitespace)
             || self.last_cluster.ends_with(char::is_whitespace)
             || span.text.chars().next().is_some_and(|c| {
-                matches!(c as u32,
-                0x0e00..=0x0e7f | 0x1000..=0x1049 | 0x104c..=0x109f | 0xa9e0..=0xa9ff | 0xaa60..=0xaa7f |
-                0x3400..=0x4dbf | 0x4e00..=0x9fff | 0xf900..=0xfaff | 0x20000..=0x323af)
+                matches!(
+                    script(c),
+                    Some(Script::Thai | Script::Myanmar | Script::Han)
+                )
             });
         let prev_len = self.last_cluster.len();
         let mut joined = std::mem::take(&mut self.last_cluster);
@@ -1934,6 +1928,47 @@ mod tests {
             "สวัสดี",
             "ครับ"
         ));
+    }
+
+    #[test]
+    fn speech_reads_its_scripts_from_the_shared_table() {
+        // Burmese, with its newest block, and Chinese as far as search reads it.
+        for letter in "กကꧠꩠ\u{116d0}本々かカｶ\u{30000}\u{33479}".chars() {
+            assert!(is_unspaced_script(letter), "{letter}");
+        }
+        for other in "aя가ກក၊။・".chars() {
+            assert!(!is_unspaced_script(other), "{other}");
+        }
+        for letter in "अతกက၊။\u{116d0}本\u{33479}".chars() {
+            assert!(uses_pause(letter), "{letter}");
+        }
+        for other in "aかカ々가ກ".chars() {
+            assert!(!uses_pause(other), "{other}");
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[test]
+    fn the_speech_program_joins_the_chinese_characters_the_table_has() {
+        use solstone_core_speech_wire::protocol::AdapterKind;
+        use solstone_core_speech_wire::text::normalize_sherpa_output_for_adapter;
+        let joins = |letter: char| {
+            let text = format!("中 {letter}");
+            let tokens = [text.clone()];
+            let adapter = AdapterKind::SherpaZipformerTransducerV1;
+            let read =
+                normalize_sherpa_output_for_adapter(adapter, &text, &tokens, &[0.0], &[], 16_000);
+            !read.unwrap().text.contains(' ')
+        };
+        // The program is built apart from the journal, and its list ends here.
+        for letter in ('\0'..='\u{323af}').filter(|letter| letter.is_alphabetic()) {
+            assert_eq!(
+                joins(letter),
+                matches!(script(letter), Some(Script::Han | Script::HanMark)),
+                "U+{:04X}",
+                u32::from(letter)
+            );
+        }
     }
 
     #[test]

@@ -7,6 +7,63 @@
 
 use unicode_normalization::char::is_combining_mark;
 
+/// A script written without spaces between words, or Hangul, which is counted and
+/// split its own way.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Script {
+    Thai,
+    Lao,
+    Khmer,
+    Myanmar,
+    /// The comma and full stop of Burmese, ၊ and ။.
+    MyanmarPunctuation,
+    Han,
+    /// 々, 〆 and 〇, written among Chinese characters.
+    HanMark,
+    Kana,
+    /// Whole syllables, not the letters they are made of.
+    Hangul,
+}
+
+/// The blocks of each script. Letters, digits and marks are all in them; the
+/// katakana ゠ and ・ aren't, because they are punctuation.
+pub const SCRIPT_RANGES: [(Script, char, char); 22] = [
+    (Script::Thai, '\u{0e00}', '\u{0e7f}'),
+    (Script::Lao, '\u{0e80}', '\u{0eff}'),
+    (Script::Myanmar, '\u{1000}', '\u{1049}'),
+    (Script::MyanmarPunctuation, '\u{104a}', '\u{104b}'),
+    (Script::Myanmar, '\u{104c}', '\u{109f}'),
+    (Script::Khmer, '\u{1780}', '\u{17ff}'),
+    (Script::HanMark, '\u{3005}', '\u{3007}'),
+    (Script::Kana, '\u{3041}', '\u{309f}'),
+    (Script::Kana, '\u{30a1}', '\u{30fa}'),
+    (Script::Kana, '\u{30fc}', '\u{30ff}'),
+    (Script::Kana, '\u{31f0}', '\u{31ff}'),
+    (Script::Han, '\u{3400}', '\u{4dbf}'),
+    (Script::Han, '\u{4e00}', '\u{9fff}'),
+    (Script::Myanmar, '\u{a9e0}', '\u{a9ff}'),
+    (Script::Myanmar, '\u{aa60}', '\u{aa7f}'),
+    (Script::Hangul, '\u{ac00}', '\u{d7a3}'),
+    (Script::Han, '\u{f900}', '\u{faff}'),
+    // Half-width katakana.
+    (Script::Kana, '\u{ff66}', '\u{ff9f}'),
+    (Script::Myanmar, '\u{116d0}', '\u{116ff}'),
+    (Script::Han, '\u{20000}', '\u{2ee5f}'),
+    (Script::Han, '\u{2f800}', '\u{2fa1f}'),
+    (Script::Han, '\u{30000}', '\u{3347f}'),
+];
+
+/// The script of a character in one of [`SCRIPT_RANGES`].
+pub fn script(c: char) -> Option<Script> {
+    if c < SCRIPT_RANGES[0].1 {
+        return None;
+    }
+    SCRIPT_RANGES
+        .iter()
+        .find(|(_, first, last)| (*first..=*last).contains(&c))
+        .map(|(script, ..)| *script)
+}
+
 /// Which way of writing words a character belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScriptClass {
@@ -24,19 +81,16 @@ pub fn script_class(c: char) -> ScriptClass {
     if !c.is_alphabetic() {
         return ScriptClass::Spaced;
     }
-    match c as u32 {
-        0x3005..=0x3007 // 々〆〇
-        | 0x3040..=0x30FF
-        | 0x31F0..=0x31FF
-        | 0x3400..=0x4DBF
-        | 0x4E00..=0x9FFF
-        | 0xF900..=0xFAFF
-        | 0x20000..=0x2EBEF => ScriptClass::Cjk,
-        0x0E00..=0x0EFF => ScriptClass::ThaiLao, // Thai + Lao
-        0x1000..=0x109F | 0x1780..=0x17FF | 0xA9E0..=0xA9FF | 0xAA60..=0xAA7F => {
+    match script(c) {
+        // Saved facets are known by keys these letters are in, so a character
+        // added to Unicode later can't join.
+        Some(Script::Han) if c > '\u{2ebef}' => ScriptClass::Spaced,
+        Some(Script::Han | Script::HanMark | Script::Kana) => ScriptClass::Cjk,
+        Some(Script::Thai | Script::Lao) => ScriptClass::ThaiLao,
+        Some(Script::Myanmar | Script::MyanmarPunctuation | Script::Khmer) => {
             ScriptClass::MyanmarKhmer
         }
-        _ => ScriptClass::Spaced,
+        Some(Script::Hangul) | None => ScriptClass::Spaced,
     }
 }
 
@@ -150,10 +204,80 @@ fn word_twentieths(text: &str) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{cuts_a_word, has_at_most_thirty_words, has_three_words, words};
+    use super::{
+        SCRIPT_RANGES, Script, ScriptClass, cuts_a_word, has_at_most_thirty_words, has_three_words,
+        script, script_class, words,
+    };
 
     fn split(text: &str) -> Vec<&str> {
         words(text).iter().map(|word| word.text).collect()
+    }
+
+    #[test]
+    fn each_script_starts_and_ends_where_its_letters_do() {
+        for (letters, expected) in [
+            ("กฮ๏๙", Script::Thai),
+            ("ກໝໟ", Script::Lao),
+            ("កឳ៛៩", Script::Khmer),
+            ("ကဿ၀၉၌႟ꧠꩰ\u{116d0}", Script::Myanmar),
+            ("၊။", Script::MyanmarPunctuation),
+            (
+                "㐀䶿一鿿豈\u{20000}\u{2ebe0}\u{2f800}\u{30000}\u{323b0}\u{33479}",
+                Script::Han,
+            ),
+            ("々〆〇", Script::HanMark),
+            ("ぁゟァヺーヿㇰㇿｦﾟ", Script::Kana),
+            ("가힣", Script::Hangul),
+        ] {
+            for letter in letters.chars() {
+                assert_eq!(script(letter), Some(expected), "{letter}");
+            }
+        }
+        for other in "aéя9ब్తᄀㄱ゠・。「 \u{2fa20}\u{33480}".chars() {
+            assert_eq!(script(other), None, "{other}");
+        }
+        for pair in SCRIPT_RANGES.windows(2) {
+            assert!(pair[0].1 <= pair[0].2 && pair[0].2 < pair[1].1, "{pair:?}");
+        }
+    }
+
+    #[test]
+    fn a_letter_is_counted_by_its_script_and_a_digit_or_mark_is_not() {
+        for (letters, class) in [
+            ("本々〇かーカｶ", ScriptClass::Cjk),
+            ("กລ", ScriptClass::ThaiLao),
+            ("ကក", ScriptClass::MyanmarKhmer),
+            // Digits, punctuation and Hangul, and a character newer than the
+            // facets already saved.
+            ("๑၁១၊။・가a\u{30000}", ScriptClass::Spaced),
+        ] {
+            for letter in letters.chars() {
+                assert_eq!(script_class(letter), class, "{letter}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_letters_saved_facet_keys_are_split_at_never_change() {
+        for letter in (char::MIN..=char::MAX).filter(|c| c.is_alphabetic()) {
+            let class = match u32::from(letter) {
+                0x3005..=0x3007
+                | 0x3040..=0x30FF
+                | 0x31F0..=0x31FF
+                | 0x3400..=0x4DBF
+                | 0x4E00..=0x9FFF
+                | 0xF900..=0xFAFF
+                | 0x20000..=0x2EBEF => ScriptClass::Cjk,
+                // Half-width katakana, made full-width before a key is.
+                0xFF66..=0xFF9F => ScriptClass::Cjk,
+                0x0E00..=0x0EFF => ScriptClass::ThaiLao,
+                0x1000..=0x109F | 0x1780..=0x17FF | 0xA9E0..=0xA9FF | 0xAA60..=0xAA7F => {
+                    ScriptClass::MyanmarKhmer
+                }
+                _ => ScriptClass::Spaced,
+            };
+            assert_eq!(script_class(letter), class, "{letter:?}");
+        }
     }
 
     #[test]

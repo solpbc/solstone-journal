@@ -29,11 +29,11 @@ pub use matcher::{
 pub use normalize::{
     ConflictingTitleIndex, candidate_has_role_title_mismatch, has_polite_honorific,
     has_role_title_mismatch, honorific_specificity, honorific_titles_conflict,
-    insert_person_guard_bases, matchable_resolution_query, name_filter_key, name_spelling_key,
-    normalize_resolution_query, person_name_base_and_title_normalized, person_name_parts,
-    person_title_variant_compatible, polite_base_normalized, polite_names_match,
-    strip_bare_korean_role_title_normalized, strip_polite_honorific_normalized,
-    strip_title_suffix_normalized,
+    insert_person_guard_bases, is_han_or_kana, is_hangul_syllable, matchable_resolution_query,
+    name_filter_key, name_spelling_key, normalize_resolution_query,
+    person_name_base_and_title_normalized, person_name_parts, person_title_variant_compatible,
+    polite_base_normalized, polite_names_match, strip_bare_korean_role_title_normalized,
+    strip_polite_honorific_normalized, strip_title_suffix_normalized,
 };
 pub use slug::{MAX_ENTITY_SLUG_LENGTH, entity_slug, html_entity};
 pub use spelling::{NameSpelling, SpellingRelation, vowel_signs_differ};

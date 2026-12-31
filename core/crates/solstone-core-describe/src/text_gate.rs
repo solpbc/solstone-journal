@@ -15,7 +15,7 @@
 
 use std::collections::HashSet;
 
-use solstone_core_format::unspaced::{ScriptClass, script_class};
+use solstone_core_format::unspaced::{Script, ScriptClass, script, script_class};
 use unicode_general_category::{GeneralCategory, get_general_category};
 use unicode_normalization::UnicodeNormalization;
 
@@ -311,14 +311,6 @@ pub(crate) fn is_combining_mark(c: char) -> bool {
     )
 }
 
-/// True for precomposed Korean Hangul syllables (`U+AC00..=U+D7A3`).
-///
-/// `comparable()` applies NFC before calling `line_metrics()`, so NFD Hangul Jamo
-/// composes into this range while compatibility Jamo (e.g. `ㅋㅋㅋ`) stays outside it.
-fn is_hangul_syllable(c: char) -> bool {
-    matches!(c, '\u{AC00}'..='\u{D7A3}')
-}
-
 /// Effective `(word_units, equivalent_length)` for a normalized `comparable` line.
 ///
 /// Computed in integer arithmetic over non-combining base characters plus single
@@ -350,7 +342,9 @@ fn line_metrics(line: &str) -> (usize, usize) {
             if is_combining_mark(c) {
                 continue;
             }
-            if is_hangul_syllable(c) {
+            // `comparable()` applies NFC, so decomposed Hangul is a syllable by now,
+            // while compatibility Jamo (`ㅋㅋㅋ`) counts as a spaced letter.
+            if script(c) == Some(Script::Hangul) {
                 hangul += 1;
             } else {
                 match script_class(c) {

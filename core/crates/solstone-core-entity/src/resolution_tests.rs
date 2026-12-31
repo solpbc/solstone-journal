@@ -1728,3 +1728,21 @@ fn an_answer_about_a_plain_spelling_still_applies_after_a_merge() {
     let named = resolve_activity_name(root, "Jose Garcia", &[], "work", asked, 90.0);
     assert_eq!(named.unwrap().as_deref(), Some("river"));
 }
+
+#[test]
+fn name_matching_knows_the_same_east_asian_letters_as_the_shared_table() {
+    use solstone_core_format::unspaced::{Script, script};
+    for c in '\0'..=char::MAX {
+        let (at, script) = (u32::from(c), script(c));
+        assert_eq!(
+            solstone_core_entity_matching::is_han_or_kana(c),
+            matches!(script, Some(Script::Han | Script::HanMark | Script::Kana)),
+            "U+{at:04X}"
+        );
+        assert_eq!(
+            solstone_core_entity_matching::is_hangul_syllable(c),
+            script == Some(Script::Hangul),
+            "U+{at:04X}"
+        );
+    }
+}

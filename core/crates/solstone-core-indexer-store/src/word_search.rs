@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use icu_segmenter::{WordSegmenter, options::WordBreakOptions};
 use rusqlite::{Connection, TransactionBehavior, params};
+use solstone_core_format::unspaced;
 use unicode_normalization::UnicodeNormalization;
 
 use crate::{StoreError, db::admit_scan_journal};
@@ -63,8 +64,7 @@ enum RunKind {
     Whole(WholeWords),
 }
 
-// The same ranges gate both the Rust projection and the older-writer queue.
-const SCRIPT_RANGES: &[(Script, char, char)] = &[
+const WHOLE_WORD_RANGES: [(Script, char, char); 4] = [
     (
         Script::Whole(WholeWords::Devanagari),
         devanagari::RANGES[0].0,
@@ -85,30 +85,33 @@ const SCRIPT_RANGES: &[(Script, char, char)] = &[
         telugu::RANGE.0,
         telugu::RANGE.1,
     ),
-    (Script::Thai, '\u{0e00}', '\u{0e7f}'),
-    (Script::Myanmar, '\u{1000}', '\u{109f}'),
-    (Script::Myanmar, '\u{a9e0}', '\u{a9ff}'),
-    (Script::Myanmar, '\u{aa60}', '\u{aa7f}'),
-    (Script::Myanmar, '\u{116d0}', '\u{116ff}'),
-    (Script::Han, '\u{3005}', '\u{3007}'),
-    (Script::Kana, '\u{3041}', '\u{309f}'),
-    (Script::Kana, '\u{30a1}', '\u{30fa}'),
-    (Script::Kana, '\u{30fc}', '\u{30ff}'),
-    (Script::Kana, '\u{31f0}', '\u{31ff}'),
-    (Script::Kana, '\u{ff66}', '\u{ff9f}'),
-    (Script::Han, '\u{3400}', '\u{4dbf}'),
-    (Script::Han, '\u{4e00}', '\u{9fff}'),
-    (Script::Han, '\u{f900}', '\u{faff}'),
-    (Script::Han, '\u{20000}', '\u{2ee5f}'),
-    (Script::Han, '\u{2f800}', '\u{2fa1f}'),
-    (Script::Han, '\u{30000}', '\u{3347f}'),
 ];
 
-fn script(character: char) -> Option<Script> {
-    SCRIPT_RANGES
+/// The scripts whose words are looked for. Lao, Khmer and Hangul aren't.
+fn split_script(script: unspaced::Script) -> Option<Script> {
+    match script {
+        unspaced::Script::Han | unspaced::Script::HanMark => Some(Script::Han),
+        unspaced::Script::Kana => Some(Script::Kana),
+        unspaced::Script::Thai => Some(Script::Thai),
+        unspaced::Script::Myanmar | unspaced::Script::MyanmarPunctuation => Some(Script::Myanmar),
+        unspaced::Script::Lao | unspaced::Script::Khmer | unspaced::Script::Hangul => None,
+    }
+}
+
+/// The same ranges gate both the Rust projection and the older-writer queue. An
+/// index already written depends on them, so another range needs a new
+/// [`REVISION`].
+fn script_ranges() -> impl Iterator<Item = (Script, char, char)> {
+    let split = unspaced::SCRIPT_RANGES
         .iter()
-        .find(|&&(_, start, end)| (start..=end).contains(&character))
-        .map(|&(script, _, _)| script)
+        .filter_map(|&(script, start, end)| Some((split_script(script)?, start, end)));
+    WHOLE_WORD_RANGES.into_iter().chain(split)
+}
+
+fn script(character: char) -> Option<Script> {
+    script_ranges()
+        .find(|(_, start, end)| (*start..=*end).contains(&character))
+        .map(|(script, _, _)| script)
 }
 
 fn has_script(text: &str, target: Script) -> bool {
@@ -476,7 +479,7 @@ pub(crate) fn ensure_schema(conn: &Connection, empty_base: bool) -> rusqlite::Re
 
 fn script_pattern() -> String {
     let mut glob = String::from("*[");
-    for &(_, start, end) in SCRIPT_RANGES {
+    for (_, start, end) in script_ranges() {
         write!(glob, "{start}-{end}").expect("write to String");
     }
     glob.push_str("]*");
@@ -626,6 +629,55 @@ fn advance_batch(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_index_already_written_covers_the_same_characters() {
+        assert_eq!(REVISION, 4);
+        let kind = |character| match script(character) {
+            Some(Script::Whole(WholeWords::Devanagari)) => "Devanagari",
+            Some(Script::Whole(WholeWords::Telugu)) => "Telugu",
+            Some(Script::Thai) => "Thai",
+            Some(Script::Myanmar) => "Myanmar",
+            Some(Script::Kana) => "Kana",
+            Some(Script::Han) => "Han",
+            None => "",
+        };
+        let mut runs: Vec<(&str, u32, u32)> = Vec::new();
+        for character in '\0'..=char::MAX {
+            let (kind, at) = (kind(character), u32::from(character));
+            match runs.last_mut() {
+                Some((before, _, end)) if *before == kind && *end + 1 == at => *end = at,
+                _ => runs.push((kind, at, at)),
+            }
+        }
+        runs.retain(|(kind, ..)| !kind.is_empty());
+        assert_eq!(
+            runs,
+            [
+                ("Devanagari", 0x0900, 0x0963),
+                ("Devanagari", 0x0966, 0x096f),
+                ("Devanagari", 0x0971, 0x097f),
+                ("Telugu", 0x0c00, 0x0c63),
+                ("Thai", 0x0e00, 0x0e7f),
+                ("Myanmar", 0x1000, 0x109f),
+                ("Han", 0x3005, 0x3007),
+                ("Kana", 0x3041, 0x309f),
+                ("Kana", 0x30a1, 0x30fa),
+                ("Kana", 0x30fc, 0x30ff),
+                ("Kana", 0x31f0, 0x31ff),
+                ("Han", 0x3400, 0x4dbf),
+                ("Han", 0x4e00, 0x9fff),
+                ("Myanmar", 0xa9e0, 0xa9ff),
+                ("Myanmar", 0xaa60, 0xaa7f),
+                ("Han", 0xf900, 0xfaff),
+                ("Kana", 0xff66, 0xff9f),
+                ("Myanmar", 0x116d0, 0x116ff),
+                ("Han", 0x20000, 0x2ee5f),
+                ("Han", 0x2f800, 0x2fa1f),
+                ("Han", 0x30000, 0x3347f),
+            ]
+        );
+    }
 
     fn matches(conn: &Connection, query: &str) -> Vec<i64> {
         let expression = project_expression(&format!("\"{query}\""));
