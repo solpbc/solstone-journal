@@ -13,7 +13,7 @@ use supervisor_guard::SupervisorGuard;
 
 use std::collections::HashSet;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
@@ -21,9 +21,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use solstone_core_system::lifecycle::{
     AdmissionFinding, AdmissionIdentity, AdmissionIntent, AdmissionResult, AdmissionResultState,
-    HostedServiceKind, ParentLossLedger, read_parent_loss_admission_spawn_identity,
-    write_parent_loss_admission_intent, write_parent_loss_admission_result,
-    write_parent_loss_admission_spawn_identity,
+    HostedServiceKind, ParentLossGeneration, ParentLossLedger,
+    read_parent_loss_admission_spawn_identity, write_parent_loss_admission_intent,
+    write_parent_loss_admission_result, write_parent_loss_admission_spawn_identity,
 };
 use solstone_core_system::process::{
     InspectResult, InstanceVerdict, ProcessBirth, ProcessInstance, ProcessInstanceSource,
@@ -193,6 +193,51 @@ struct SealedLedgerEntry {
     identity: AdmissionIdentity,
 }
 
+/// What the supervisor has running once it stops starting and finishing tasks.
+/// A folder is there before its process is, and goes when a short task ends, so
+/// a single look can catch either halfway.
+fn settled_launch_ids(
+    journal: &Path,
+    generation: ParentLossGeneration,
+    admissions_dir: &Path,
+) -> HashSet<String> {
+    const UNCHANGED_FOR: Duration = Duration::from_secs(2);
+    let deadline = Instant::now() + RESTART_READY_WAIT;
+    let mut seen = HashSet::new();
+    let mut since = Instant::now();
+    loop {
+        let mut launch_ids = HashSet::new();
+        let mut unspawned = Vec::new();
+        for entry in fs::read_dir(admissions_dir)
+            .expect("read admissions dir")
+            .flatten()
+        {
+            if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                continue;
+            }
+            let launch_id = entry.file_name().to_string_lossy().into_owned();
+            if read_parent_loss_admission_spawn_identity(journal, generation, &launch_id)
+                .expect("read spawn identity")
+                .is_none()
+            {
+                unspawned.push(launch_id.clone());
+            }
+            launch_ids.insert(launch_id);
+        }
+        if launch_ids.is_empty() || launch_ids != seen || !unspawned.is_empty() {
+            seen = launch_ids;
+            since = Instant::now();
+        } else if since.elapsed() >= UNCHANGED_FOR {
+            return seen;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "the supervisor's launches never settled: {seen:?}, without a spawn identity: {unspawned:?}"
+        );
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
 #[test]
 fn real_coordinator_shutdown_on_multi_admission_history_recovered_through_abandoned_closure() {
     let journal = TempJournal::new("coord-shutdown");
@@ -230,21 +275,8 @@ fn real_coordinator_shutdown_on_multi_admission_history_recovered_through_abando
         .join("admissions");
     assert!(admissions_dir.is_dir(), "admissions dir must exist");
 
-    let mut pre_signal_launch_ids: HashSet<String> = HashSet::new();
-    let entries = fs::read_dir(&admissions_dir).expect("read admissions dir");
-    for entry in entries.flatten() {
-        if entry.file_type().map(|t| t.is_dir()).unwrap_or(false) {
-            let launch_id = entry.file_name().to_string_lossy().into_owned();
-            let spawn = read_parent_loss_admission_spawn_identity(
-                &journal.root,
-                active_gen.generation,
-                &launch_id,
-            )
-            .expect("read spawn identity");
-            assert!(spawn.is_some(), "spawn identity exists for {launch_id}");
-            pre_signal_launch_ids.insert(launch_id);
-        }
-    }
+    let pre_signal_launch_ids =
+        settled_launch_ids(&journal.root, active_gen.generation, &admissions_dir);
     assert!(
         !pre_signal_launch_ids.is_empty(),
         "at least one admission drop directory required"
