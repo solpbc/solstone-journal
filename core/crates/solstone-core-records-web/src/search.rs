@@ -388,7 +388,7 @@ fn search_response_with_index_in(
         dropped += folded + hits.len() as u64;
         let results = hits
             .into_iter()
-            .filter_map(|hit| {
+            .filter_map(|mut hit| {
                 if !*source_checks.entry((hit.metadata.path.clone(), hit.metadata.source_digest.clone()))
                     .or_insert_with(|| owner_index.screen_text_hit_current(&hit)) {
                     return None;
@@ -404,6 +404,16 @@ fn search_response_with_index_in(
                 } else {
                     None
                 };
+                let mut projected = projections.remove(&hit.row_id);
+                // A possible name's row holds the name its person had when it was
+                // saved. It's found by that name and shown with the one they have now.
+                if let Some(entry) =
+                    possible_names.indexed(&hit.metadata.path, hit.metadata.idx, &hit.text)
+                {
+                    use solstone_core_format::content::possible_names::possible_name_label_for_locale as label;
+                    projected = projected.map(|_| label(&entry.name, locale));
+                    hit.text = label(&entry.name, ENGLISH);
+                }
                 // Read the hit as it was indexed. Fetching today's Sense
                 // record here could show different names from the ones that matched.
                 let is_sense_list = hit.metadata.path.ends_with("/talents/sense.md");
@@ -414,7 +424,6 @@ fn search_response_with_index_in(
                 } else {
                     None
                 };
-                let projected = projections.remove(&hit.row_id);
                 let display_text = if owner_view
                     && solstone_core_format::content::is_facet_entity_path(&hit.metadata.path)
                 {
@@ -4732,6 +4741,84 @@ mod facet_reader_tests {
         assert!(relaxed && text.starts_with('\u{2026}'), "{text}");
         assert_eq!(text.matches("<strong>").count(), 1, "{text}");
         assert!(text.contains("the <strong>kiln</strong> at last"), "{text}");
+    }
+
+    #[tokio::test]
+    async fn a_possible_name_is_shown_as_its_person_is_called_now() {
+        use solstone_core_possible_names::{Sidecar, SidecarEntry, SidecarSource, source_sha256};
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let name = |name: &str| {
+            let entity = json!({"id": "jen", "name": name, "type": "Person"});
+            write(root, "entities/jen/entity.json", &entity.to_string());
+        };
+        name("Jennifer Smyth");
+        write(root, "facets/work/facet.json", r#"{"title":"Work"}"#);
+        write(
+            root,
+            "facets/work/entities/jen/entity.json",
+            r#"{"entity_id":"jen"}"#,
+        );
+        let segment = "chronicle/20260102/desk/090000_300";
+        write(
+            root,
+            &format!("{segment}/talents/facets.json"),
+            r#"[{"facet":"work"}]"#,
+        );
+        let line = json!({"start": "00:00:01", "speaker": 1, "text": "ask Jenifer Smyth to call"});
+        write(
+            root,
+            &format!("{segment}/audio.jsonl"),
+            &format!("{{\"raw\":\"audio.flac\"}}\n{line}\n"),
+        );
+        let segment = root.join(segment);
+        let source = SidecarSource {
+            file: "audio.jsonl".to_owned(),
+            sha256: source_sha256(&segment, "audio.jsonl").unwrap(),
+        };
+        let heard = SidecarEntry {
+            sentence: 1,
+            start_byte: 4,
+            end_byte: 17,
+            heard: "Jenifer Smyth".to_owned(),
+            entity_id: "jen".to_owned(),
+            name: "Jennifer Smyth".to_owned(),
+        };
+        let sidecar = Sidecar::new("test-1", source, "rev", 1, vec![heard]);
+        solstone_core_possible_names::write(&segment, &sidecar).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+        let shown = async |q: &str, owner_view: bool, locale: &str| {
+            let query = SearchQuery {
+                q: Some(q.to_owned()),
+                owner_view,
+                ..Default::default()
+            };
+            let found = search_response_in(root.to_path_buf(), query, locale);
+            let found = body_to_json(found).await;
+            let results = found["days"][0]["results"].as_array().unwrap();
+            let mut names = results.iter().filter(|hit| hit["possible_name"] == true);
+            let hit = names.next().unwrap_or_else(|| panic!("{q}: {found}"));
+            assert!(names.next().is_none(), "{q}: {found}");
+            // Every word is on the card, so nothing opens the row as it was saved.
+            assert_eq!(hit["whole"] == true, owner_view, "{hit}");
+            hit["text"].as_str().unwrap().to_owned()
+        };
+        let text = shown("Smyth", true, ENGLISH).await;
+        assert!(text.ends_with("Jennifer <strong>Smyth</strong>"), "{text}");
+
+        // The row still holds the name it was saved with, and is found by it.
+        name("Jennifer Smith");
+        for (owner_view, locale) in [(true, ENGLISH), (true, "es"), (false, ENGLISH)] {
+            let text = shown("Smyth", owner_view, locale).await;
+            assert!(text.ends_with("Jennifer Smith"), "{locale}: {text}");
+            let text = shown("Jennifer Smyth", owner_view, locale).await;
+            assert!(
+                text.ends_with("<strong>Jennifer</strong> Smith"),
+                "{locale}: {text}"
+            );
+        }
     }
 
     #[tokio::test]
