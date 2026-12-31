@@ -184,6 +184,43 @@ async fn enroll_home_rejects_non_json_http_error_bodies() -> Result<(), String> 
 }
 
 #[tokio::test]
+async fn relay_limits_only_the_handshake() -> Result<(), String> {
+    timeout(Duration::from_secs(15), async {
+        let listener = TokioTcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("ws://{}/", listener.local_addr().unwrap());
+        let token = token()?;
+        let silent = tokio::spawn({
+            let url = url.clone();
+            let token = token.clone();
+            async move { RelayWebSocket::connect(&url, &token).await }
+        });
+        let (_held, _) = listener.accept().await.unwrap();
+        let peer = tokio::spawn(async move {
+            let mut ws = accept_async(listener.accept().await.unwrap().0)
+                .await
+                .unwrap();
+            tokio::time::sleep(Duration::from_secs(11)).await;
+            ws.send(Message::Binary(Bytes::from_static(b"still here")))
+                .await
+                .unwrap();
+        });
+        let (mut reader, _) = RelayWebSocket::connect(&url, &token)
+            .await
+            .map_err(|e| e.to_string())?
+            .split();
+        assert_eq!(
+            reader.next_message().await.unwrap().unwrap(),
+            Bytes::from_static(b"still here")
+        );
+        peer.await.unwrap();
+        assert!(silent.await.unwrap().is_err());
+        Ok(())
+    })
+    .await
+    .map_err(|_| "silent handshake never ended".to_owned())?
+}
+
+#[tokio::test]
 async fn split_adapter_preserves_binary_and_text_source_bytes() -> Result<(), String> {
     timeout(TEST_TIMEOUT, async {
         let listener = TokioTcpListener::bind("127.0.0.1:0")

@@ -68,13 +68,17 @@ impl RelayWebSocket {
         let request = relay_request(full_url, token)?;
         // Disable Nagle: the tunnel carries interactive request/response
         // traffic, which must not wait on the relay's delayed acknowledgement.
-        let (stream, _) = match connect_async_tls_with_config(
-            request,
-            Some(unbounded_config()),
-            true,
-            Some(crate::relay_websocket::relay_tls_connector()),
+        let (stream, _) = match tokio::time::timeout(
+            std::time::Duration::from_secs(10),
+            connect_async_tls_with_config(
+                request,
+                Some(unbounded_config()),
+                true,
+                Some(crate::relay_websocket::relay_tls_connector()),
+            ),
         )
         .await
+        .map_err(|_| RelayWebSocketError::Connection)?
         {
             Ok(result) => result,
             Err(tokio_tungstenite::tungstenite::Error::Http(response)) => {

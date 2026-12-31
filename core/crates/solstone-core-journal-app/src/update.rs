@@ -186,14 +186,13 @@ pub(crate) struct FirstPartyFeed {
 pub(crate) fn request_without_redirects(
     url: &str,
 ) -> Result<ureq::http::Response<ureq::Body>, Error> {
-    let response = solstone_core_https::agent_config()
-        .build()
-        .new_agent()
+    use std::time::Duration;
+    #[cfg(test)]
+    let idle = Duration::from_secs(1);
+    #[cfg(not(test))]
+    let idle = Duration::from_secs(30);
+    let response = solstone_core_https::download_agent(idle, Duration::from_secs(30))
         .get(url)
-        .config()
-        .max_redirects(0)
-        .http_status_as_error(false)
-        .build()
         .call()
         .map_err(|error| Error::Other(error.to_string()))?;
     if !response.status().is_success() {
@@ -3559,6 +3558,47 @@ mod tests {
         let contacted = trap.join().unwrap();
         assert!(result.is_err(), "redirect must refuse");
         assert!(!contacted, "redirect destination received a request");
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn update_waits_for_progress_and_recovers_after_silence() {
+        use std::io::{BufRead, Write};
+        use std::time::Duration;
+        for silent in [true, false] {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/package", listener.local_addr().unwrap());
+            let worker = std::thread::spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(4)))
+                    .unwrap();
+                for line in std::io::BufReader::new(&stream).lines() {
+                    if line.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                if silent {
+                    std::thread::sleep(Duration::from_secs(3));
+                }
+                let _ = stream.write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\na",
+                );
+                for byte in b"bc" {
+                    if !silent {
+                        std::thread::sleep(Duration::from_millis(700));
+                    }
+                    let _ = stream.write_all(&[*byte]);
+                }
+            });
+            let result = super::request_without_redirects(&url);
+            if silent {
+                assert!(result.is_err(), "stalled check outlived silence bound");
+            } else {
+                assert_eq!(result.unwrap().body_mut().read_to_string().unwrap(), "abc");
+            }
+            worker.join().unwrap();
+        }
     }
 
     #[cfg(all(test, feature = "full-tests"))]

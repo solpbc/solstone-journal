@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on windows, checking for an update could get stuck on "checking". you can now try again if the server stops responding.
 - a short pause could interrupt a long Plaud recording download. the download now continues after the pause.
 - when Oura is busy or can't answer, your journal tries again on the next sync. before, your journal could ask you to reconnect instead.
 - if your journal couldn't open the key store on your computer, signing in to Plaud again could set your saved sign-in aside. your journal now keeps it in place and asks you to try again.
