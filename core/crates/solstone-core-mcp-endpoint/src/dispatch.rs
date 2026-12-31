@@ -1721,6 +1721,12 @@ fn execute_validated(
         }
         ValidatedTool::Search(request) => {
             #[cfg(feature = "social-memory-dev")]
+            if request.summary {
+                let shared = crate::shared::count(journal_root, snapshot, &request)
+                    .map_err(DispatchError::Tool)?;
+                return search_beside(journal_root, principal, snapshot, request, shared);
+            }
+            #[cfg(feature = "social-memory-dev")]
             match crate::shared::search(journal_root, principal, snapshot, &request) {
                 Ok(Some(page)) => {
                     if page.exclusive {
@@ -2561,11 +2567,35 @@ struct SearchAnchor {
     omit_cursor: bool,
 }
 
+/// The shared memories a summary counts beside the owner's own. They are in no
+/// index, so they are found first.
+#[derive(Default)]
+pub(crate) struct SharedCount {
+    /// Each one's day and its target in the record of the call.
+    pub(crate) found: Vec<(String, String)>,
+    /// They are all this search covers.
+    pub(crate) only: bool,
+    /// They couldn't be read, so there may be more than were counted.
+    pub(crate) unread: bool,
+}
+
 fn search(
     journal_root: &Path,
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
+    request: ValidatedSearch,
+) -> Result<Prepared, DispatchError> {
+    let shared = SharedCount::default();
+    search_beside(journal_root, principal, snapshot, request, shared)
+}
+
+/// Searches the owner's own, with what a summary counts of `shared` beside it.
+fn search_beside(
+    journal_root: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
     mut request: ValidatedSearch,
+    shared: SharedCount,
 ) -> Result<Prepared, DispatchError> {
     let filtered = request.category.is_some()
         || request.content_kinds.is_some()
@@ -2835,12 +2865,32 @@ fn search(
         days: BTreeSet<String>,
         by_month: BTreeMap<String, usize>,
     }
+    #[derive(Default)]
+    struct SearchSummary {
+        total: usize,
+        undated: usize,
+        days: BTreeSet<String>,
+        by_month: BTreeMap<String, usize>,
+        by_kind: BTreeMap<SearchSummaryKind, SearchSummaryBucket>,
+    }
+    impl SearchSummary {
+        fn add(&mut self, kind: SearchSummaryKind, day: &str) {
+            self.total += 1;
+            let bucket = self.by_kind.entry(kind).or_default();
+            bucket.count += 1;
+            if solstone_core_journal_io::is_day_key(day) {
+                let month = format!("{}-{}", &day[0..4], &day[4..6]);
+                self.days.insert(day.to_owned());
+                *self.by_month.entry(month.clone()).or_insert(0) += 1;
+                bucket.days.insert(day.to_owned());
+                *bucket.by_month.entry(month).or_insert(0) += 1;
+            } else {
+                self.undated += 1;
+            }
+        }
+    }
     let mut activity_records = crate::activity_admit::ActivityRecords::default();
-    let mut summary_total: usize = 0;
-    let mut summary_undated: usize = 0;
-    let mut summary_days: BTreeSet<String> = BTreeSet::new();
-    let mut summary_by_month: BTreeMap<String, usize> = BTreeMap::new();
-    let mut summary_by_kind: BTreeMap<SearchSummaryKind, SearchSummaryBucket> = BTreeMap::new();
+    let mut summary = SearchSummary::default();
     // A location document can span hundreds of chunks but yields one
     // result per day. Browse it once within the usual examination budget.
     // Day dedup needs the next batch to exclude days already served.
@@ -2879,7 +2929,8 @@ fn search(
     };
     #[cfg(test)]
     let max_examined = EXAMINED_ROWS.get().unwrap_or(max_examined);
-    while (request.summary || !found_more_admitted)
+    while !shared.only
+        && (request.summary || !found_more_admitted)
         && examined < max_examined
         && replayed < MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     {
@@ -3535,18 +3586,7 @@ fn search(
                     .as_ref()
                     .map(|(exp_rec, ..)| exp_rec.anchor_day.as_str())
                     .unwrap_or(hit.metadata.day.as_str());
-                summary_total += 1;
-                let bucket = summary_by_kind.entry(summary_kind).or_default();
-                bucket.count += 1;
-                if solstone_core_journal_io::is_day_key(hit_day) {
-                    let month = format!("{}-{}", &hit_day[0..4], &hit_day[4..6]);
-                    summary_days.insert(hit_day.to_owned());
-                    *summary_by_month.entry(month.clone()).or_insert(0) += 1;
-                    bucket.days.insert(hit_day.to_owned());
-                    *bucket.by_month.entry(month).or_insert(0) += 1;
-                } else {
-                    summary_undated += 1;
-                }
+                summary.add(summary_kind, hit_day);
                 continue;
             }
             // A sibling can take the same row number after an edit.
@@ -3836,7 +3876,12 @@ fn search(
     if request.summary {
         let hit_examination_cap = examined >= max_examined && raw_more_rows;
         let live_examination_complete = !hit_examination_cap && !live_dropped;
-        let complete = index_coverage_complete && live_examination_complete && !degraded;
+        let complete =
+            index_coverage_complete && live_examination_complete && !degraded && !shared.unread;
+        for (day, target) in shared.found {
+            summary.add(SearchSummaryKind::Kind(AdmittedCategory::Shared), &day);
+            targets.push(target);
+        }
         let summary_kind_rank = |kind: &SearchSummaryKind| -> u8 {
             match kind {
                 SearchSummaryKind::Kind(_) => 0,
@@ -3861,7 +3906,7 @@ fn search(
                     })
             };
         let mut kind_rows: Vec<(SearchSummaryKind, SearchSummaryBucket)> =
-            summary_by_kind.into_iter().collect();
+            summary.by_kind.into_iter().collect();
         kind_rows.sort_by(|(a_kind, a), (b_kind, b)| {
             Reverse(a.count)
                 .cmp(&Reverse(b.count))
@@ -3904,9 +3949,9 @@ fn search(
             .collect();
         let mut response_val = json!({
             "summary": true,
-            "total_matches": summary_total,
-            "total_days": summary_days.len(),
-            "by_month": summary_by_month,
+            "total_matches": summary.total,
+            "total_days": summary.days.len(),
+            "by_month": summary.by_month,
             "by_kind": by_kind_json,
             "coverage": {
                 "index_classification_complete": index_coverage_complete,
@@ -3916,17 +3961,20 @@ fn search(
             "degraded": degraded,
             "relaxed": relaxed,
         });
-        if let Some(first_day) = summary_days.first() {
+        if let Some(first_day) = summary.days.first() {
             response_val["first_day"] = json!(first_day);
         }
-        if let Some(last_day) = summary_days.last() {
+        if let Some(last_day) = summary.days.last() {
             response_val["last_day"] = json!(last_day);
         }
-        if summary_undated > 0 {
-            response_val["undated_count"] = json!(summary_undated);
+        if summary.undated > 0 {
+            response_val["undated_count"] = json!(summary.undated);
         }
         if !complete {
             response_val["count_is_lower_bound"] = Value::Bool(true);
+        }
+        if shared.unread {
+            response_val["shared_experiences_unavailable"] = Value::Bool(true);
         }
         if !matches!(boundary.scope(), ConnectionScope::WholeJournal) {
             response_val["coverage"]["outside_facets"] = json!(SEARCH_OUTSIDE_FACETS);
@@ -3935,6 +3983,7 @@ fn search(
             response_val["entity_context_incomplete"] = Value::Bool(true);
         }
         let body_withheld = request.content_kinds.is_none()
+            && !shared.only
             && search_withheld_body(
                 journal_root,
                 snapshot,
@@ -3947,10 +3996,10 @@ fn search(
             response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
         }
         let mut prepared =
-            Prepared::new(response_val, summary_total, targets).served_as_is(&["query"]);
-        if summary_total == 0 && body_withheld {
+            Prepared::new(response_val, summary.total, targets).served_as_is(&["query"]);
+        if summary.total == 0 && body_withheld {
             prepared = prepared.when_empty(crate::body_source::BODY_NOT_GRANTED);
-        } else if summary_total == 0 && resolution.status != EntityResolutionStatus::Incomplete {
+        } else if summary.total == 0 && resolution.status != EntityResolutionStatus::Incomplete {
             prepared = prepared.when_empty(if !complete {
                 SEARCH_EMPTY_INCOMPLETE
             } else if speech_transcripts_indexed {

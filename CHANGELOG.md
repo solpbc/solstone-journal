@@ -141,6 +141,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when an agent reads a WhatsApp chat you brought in, it's now told the chat is from WhatsApp.
 - when you asked an agent about a person, it could bring in a city's activities if the city also went by that name. now your journal leaves places out.
 - the most recent day an agent gives for someone no longer comes from an activity where they were only on a screen or only spoken of.
+- when an agent asked how many memories match, the ones shared with you weren't counted properly. now they're all in the total. when it asks for short results, the shared ones are short too.
 
 ## [2.0.126] - 2026-12-30
 

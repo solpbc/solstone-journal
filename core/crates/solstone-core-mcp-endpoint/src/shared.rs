@@ -8,7 +8,7 @@ use solstone_core_indexer_query::AdmittedCategory;
 use solstone_core_social_memory::received::{self, ReceivedExperience};
 use std::path::Path;
 
-use crate::dispatch::{DispatchPrincipal, Prepared, codec};
+use crate::dispatch::{DispatchPrincipal, Prepared, SharedCount, codec};
 use crate::permissions::{ConnectionReadSnapshot, PermissionDecision};
 use crate::references::{ReferenceKind, ReferenceTarget};
 use crate::tools::{ToolError, ValidatedSearch, week::WeekRead};
@@ -230,19 +230,20 @@ struct Filter<'a> {
     query: &'a str,
     limit: usize,
     after: Option<(String, String)>,
+    compact: bool,
 }
 
-fn page(
+/// Every shared memory the filter finds, whatever its limit, newest first: its
+/// day, its id and what was received.
+fn matching(
     journal: &Path,
-    principal: DispatchPrincipal<'_>,
-    snapshot: &ConnectionReadSnapshot,
-    filter: Filter<'_>,
-) -> Result<Page, ToolError> {
+    visibility: &received::Visibility,
+    filter: &Filter<'_>,
+) -> Result<Vec<(String, String, ReceivedExperience)>, ToolError> {
     let zone = solstone_core_journal_config::owner_zone(journal);
     let query = filter.query.to_lowercase();
     let words: Vec<_> = query.split_whitespace().collect();
     let mut found = Vec::new();
-    let visibility = received::Visibility::load(journal).map_err(|_| ToolError::FileUnreadable)?;
     for item in received::list(journal).map_err(|_| ToolError::FileUnreadable)? {
         if item.hidden || !visibility.allows(&item) {
             continue;
@@ -299,6 +300,17 @@ fn page(
         found.push((day, id, item));
     }
     found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    Ok(found)
+}
+
+fn page(
+    journal: &Path,
+    principal: DispatchPrincipal<'_>,
+    snapshot: &ConnectionReadSnapshot,
+    filter: Filter<'_>,
+) -> Result<Page, ToolError> {
+    let visibility = received::Visibility::load(journal).map_err(|_| ToolError::FileUnreadable)?;
+    let mut found = matching(journal, &visibility, &filter)?;
     let more = found.len() > filter.limit;
     found.truncate(filter.limit);
     let next = if more && let Some((day, id, _)) = found.last() {
@@ -334,7 +346,9 @@ fn page(
         row["date"] = json!(day);
         row["started_at"] = item.record["startedAt"].clone();
         for key in ["title", "summary"] {
-            if let Some(s) = item.record[key].as_str() {
+            if !(filter.compact && key == "summary")
+                && let Some(s) = item.record[key].as_str()
+            {
                 row[key] = json!(s.chars().take(320).collect::<String>());
             }
         }
@@ -367,6 +381,7 @@ pub(crate) fn add_week(
             query: "",
             limit: 50,
             after: None,
+            compact: false,
         },
     )?;
     read.value["shared_experiences"] = Value::Array(result.items);
@@ -378,37 +393,74 @@ pub(crate) fn add_week(
     Ok(())
 }
 
+/// Whether this connection may read shared memories and this search asks for
+/// nothing that they don't have.
+fn covers_shared(snapshot: &ConnectionReadSnapshot, request: &ValidatedSearch) -> bool {
+    let shared = AdmittedCategory::Shared;
+    snapshot.categories.contains(&shared)
+        && request.category.is_none_or(|c| c == shared)
+        && request
+            .content_kinds
+            .as_ref()
+            .is_none_or(|set| set.contains(&shared))
+        && request.facet_id.is_none()
+        && request.activity.is_none()
+        && request.speaker.is_none()
+        && request.place.is_none()
+        && request.person.is_none()
+        && request.calendar_changed_to.is_none()
+        && request.calendar_version.is_none()
+}
+
+/// What a summary of this search counts of shared memories. Where they are all
+/// it covers, not reading them is an error, as it is for their rows.
+pub(crate) fn count(
+    journal: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    request: &ValidatedSearch,
+) -> Result<SharedCount, ToolError> {
+    if !covers_shared(snapshot, request) {
+        return Ok(SharedCount::default());
+    }
+    let only = is_exclusive_search(snapshot, request);
+    let filter = Filter {
+        from: request.day.as_deref().or(request.day_from.as_deref()),
+        to: request.day.as_deref().or(request.day_to.as_deref()),
+        query: &request.query,
+        limit: usize::MAX,
+        after: None,
+        compact: true,
+    };
+    let found = received::Visibility::load(journal)
+        .map_err(|_| ToolError::FileUnreadable)
+        .and_then(|visibility| matching(journal, &visibility, &filter));
+    match found {
+        Ok(found) => Ok(SharedCount {
+            found: found
+                .into_iter()
+                .map(|(day, id, _)| (day, format!("shared:{id}")))
+                .collect(),
+            only,
+            unread: false,
+        }),
+        Err(error) if only => Err(error),
+        Err(_) => Ok(SharedCount {
+            unread: true,
+            ..SharedCount::default()
+        }),
+    }
+}
+
 pub(crate) fn search(
     journal: &Path,
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
     request: &ValidatedSearch,
 ) -> Result<Option<Page>, ToolError> {
-    let shared = AdmittedCategory::Shared;
-    if !snapshot.categories.contains(&shared)
-        || request.category.is_some_and(|c| c != shared)
-        || request
-            .content_kinds
-            .as_ref()
-            .is_some_and(|set| !set.contains(&shared))
-        || request.facet_id.is_some()
-        || request.activity.is_some()
-        || request.speaker.is_some()
-        || request.place.is_some()
-        || request.person.is_some()
-        || request.calendar_changed_to.is_some()
-        || request.calendar_version.is_some()
-    {
+    if !covers_shared(snapshot, request) {
         return Ok(None);
     }
-    let mut exclusive = request.category == Some(shared)
-        || request
-            .content_kinds
-            .as_ref()
-            .is_some_and(|set| set.len() == 1)
-        || snapshot.categories.iter().all(|c| {
-            *c == shared || c.kind_spec().option_of().is_some() || *c == AdmittedCategory::Entities
-        });
+    let mut exclusive = is_exclusive_search(snapshot, request);
     let from = request.day.as_deref().or(request.day_from.as_deref());
     let to = request.day.as_deref().or(request.day_to.as_deref());
     let after = if let Some(cursor) = request.cursor.as_ref() {
@@ -447,6 +499,7 @@ pub(crate) fn search(
             query: &request.query,
             limit: request.limit,
             after,
+            compact: request.compact,
         },
     )?;
     result.exclusive = exclusive;
@@ -916,5 +969,218 @@ mod tests {
         assert!(fetched["record"]["people"][0].get("pad").is_none());
         assert_eq!(fetched["record"]["locations"][0]["name"], "Park");
         assert!(fetched["record"]["locations"][0].get("pad").is_none());
+    }
+
+    const HIKER: &str = "bearer:shared-counts-test";
+
+    /// Stores one shared hike on each of these days of November.
+    fn store_hikes(journal: &Path, days: &[u8]) {
+        let space = "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n";
+        for day in days {
+            let record = json!({
+                "$type": "app.solstone.memory.experience",
+                "startedAt": format!("2026-11-{day:02}T12:00:00Z"),
+                "createdAt": "2026-11-22T12:00:00Z",
+                "title": "ridge hike",
+                "summary": "we saw a heron",
+            });
+            let letters = b"234567abcdefghijklmnopqrstuvwxyz";
+            let item = ReceivedExperience {
+                author: Author {
+                    did: "did:plc:sender".into(),
+                    handle: "sender.test".into(),
+                    name: None,
+                },
+                space: space.into(),
+                link_id: "link1".into(),
+                cid: received::experience_cid(&record).unwrap(),
+                rkey: format!("3n2wamhgx6k2{}", letters[usize::from(*day)] as char),
+                hidden: false,
+                record,
+            };
+            received::store_verified(journal, &item).unwrap();
+        }
+        std::fs::write(
+            journal.join("social").join("links.json"),
+            json!([{"id": "link1", "space": space, "name": "Crew", "pending": false}]).to_string(),
+        )
+        .unwrap();
+    }
+
+    /// The owner's own recording of a hike, on November 20, and its index.
+    fn record_own_hike(journal: &Path) {
+        let segment = journal
+            .join("chronicle")
+            .join("20261120")
+            .join("desk")
+            .join("090000_300");
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::write(
+            segment.join("audio.jsonl"),
+            "{\"raw\":\"audio.flac\"}\n{\"start\":\"09:00:05\",\"speaker\":1,\"text\":\"a hike\"}\n",
+        )
+        .unwrap();
+        solstone_core_indexer_store::scan::scan_journal(journal, true).unwrap();
+    }
+
+    fn grant_hiker(journal: &Path, kinds: &[&str]) {
+        PermissionStore::open(journal)
+            .set_permission(
+                HIKER,
+                ReadPermission {
+                    categories: kinds.iter().map(|kind| (*kind).to_owned()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    }
+
+    fn search_hikes(journal: &Path, extra: Value) -> Value {
+        let mut arguments = json!({"query": "hike"});
+        for (key, value) in extra.as_object().unwrap() {
+            arguments[key] = value.clone();
+        }
+        run_mcp_probe(journal, HIKER, "search", &arguments)
+            .unwrap_or_else(|error| panic!("{arguments}: {error:?}"))
+    }
+
+    #[test]
+    fn a_summary_counts_every_shared_match_beside_the_owners_own() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        // One of the twelve is on the day of the owner's own.
+        store_hikes(journal, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20]);
+        record_own_hike(journal);
+        grant_hiker(journal, &["shared", "transcripts"]);
+
+        let summary = search_hikes(journal, json!({"summary": true}));
+        assert_eq!(summary["summary"], true, "{summary}");
+        assert_eq!(summary["total_matches"], 13, "{summary}");
+        assert_eq!(summary["total_days"], 12, "{summary}");
+        assert_eq!(summary["first_day"], "20261101");
+        assert_eq!(summary["last_day"], "20261120");
+        assert_eq!(summary["by_month"], json!({"2026-11": 13}));
+        assert_eq!(
+            summary["by_kind"],
+            json!([
+                {"kind": "shared", "count": 12, "days": 12, "first_day": "20261101",
+                    "last_day": "20261120", "by_month": {"2026-11": 12}},
+                {"kind": "transcripts", "count": 1, "days": 1, "first_day": "20261120",
+                    "last_day": "20261120", "by_month": {"2026-11": 1}},
+            ])
+        );
+        assert!(summary.get("count_is_lower_bound").is_none(), "{summary}");
+        for rows in ["results", "shared_experiences", "shared_next_cursor"] {
+            assert!(summary.get(rows).is_none(), "{rows}: {summary}");
+        }
+        for words in ["ridge", "heron", "sender", "Crew"] {
+            assert!(!summary.to_string().contains(words), "{words}: {summary}");
+        }
+        let query = crate::activity::ActivityQuery {
+            limit: 1,
+            ..Default::default()
+        };
+        let recorded = crate::activity::read_activity(journal, &query)
+            .unwrap()
+            .entries
+            .remove(0)
+            .result
+            .unwrap();
+        let shared = |target: &&String| target.starts_with("shared:");
+        assert_eq!(recorded.count, 13);
+        assert_eq!(recorded.targets.len(), 13, "{:?}", recorded.targets);
+        assert_eq!(recorded.targets.iter().filter(shared).count(), 12);
+
+        let some = search_hikes(
+            journal,
+            json!({"summary": true, "day_from": "20261105", "day_to": "20261110"}),
+        );
+        assert_eq!(some["total_matches"], 6, "{some}");
+    }
+
+    #[test]
+    fn a_summary_counts_shared_matches_with_no_index() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        store_hikes(journal, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        // The owner's own may hold more, once there is an index to say so.
+        grant_hiker(journal, &["shared", "transcripts"]);
+        let mixed = search_hikes(journal, json!({"summary": true}));
+        assert_eq!(mixed["total_matches"], 12, "{mixed}");
+        assert_eq!(mixed["by_kind"][0]["kind"], "shared", "{mixed}");
+        assert_eq!(mixed["by_kind"][0]["count"], 12, "{mixed}");
+        assert_eq!(mixed["count_is_lower_bound"], true, "{mixed}");
+    }
+
+    #[test]
+    fn a_summary_for_an_agent_granted_only_shared_memories_counts_them() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        store_hikes(journal, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        grant_hiker(journal, &["shared"]);
+        let alone = search_hikes(journal, json!({"summary": true}));
+        assert_eq!(alone["total_matches"], 12, "{alone}");
+        assert_eq!(alone["by_kind"].as_array().unwrap().len(), 1, "{alone}");
+        assert_eq!(alone["by_kind"][0]["kind"], "shared", "{alone}");
+        assert_eq!(alone["degraded"], false, "{alone}");
+        assert!(alone.get("count_is_lower_bound").is_none(), "{alone}");
+        assert!(alone.get("results").is_none(), "{alone}");
+
+        for kinds in [&["shared"][..], &["shared", "transcripts"]] {
+            grant_hiker(journal, kinds);
+            for only in [json!({"kind": "shared"}), json!({"category": "shared"})] {
+                let mut arguments = only;
+                arguments["query"] = json!("hike");
+                arguments["summary"] = json!(true);
+                assert!(
+                    run_mcp_probe(journal, HIKER, "search", &arguments).is_err(),
+                    "{arguments}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_summary_that_cant_read_shared_memories_says_its_count_is_a_lower_bound() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        store_hikes(journal, &[1, 2, 3]);
+        record_own_hike(journal);
+        grant_hiker(journal, &["shared", "transcripts"]);
+        std::fs::write(journal.join("social").join("links.json"), "not json").unwrap();
+        let summary = search_hikes(journal, json!({"summary": true}));
+        assert_eq!(summary["total_matches"], 1, "{summary}");
+        assert_eq!(summary["shared_experiences_unavailable"], true, "{summary}");
+        assert_eq!(summary["count_is_lower_bound"], true, "{summary}");
+    }
+
+    #[test]
+    fn compact_shared_rows_say_whose_they_are_without_their_summary() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        store_hikes(journal, &[1, 2]);
+        record_own_hike(journal);
+        grant_hiker(journal, &["shared", "transcripts"]);
+        for (extra, rows) in [
+            (json!({}), "shared_experiences"),
+            (json!({"kind": "shared"}), "results"),
+        ] {
+            let full = search_hikes(journal, extra.clone());
+            assert_eq!(full[rows][0]["summary"], "we saw a heron", "{full}");
+            let mut compact = extra;
+            compact["compact"] = json!(true);
+            let compact = search_hikes(journal, compact);
+            assert!(!compact.to_string().contains("heron"), "{compact}");
+            let found = compact[rows].as_array().unwrap();
+            assert_eq!(found.len(), 2, "{compact}");
+            for (row, full) in found.iter().zip(full[rows].as_array().unwrap()) {
+                assert!(row.get("summary").is_none(), "{row}");
+                assert!(row["reference"].is_string(), "{row}");
+                for field in ["shared", "shared_by", "space", "origin", "title", "date"] {
+                    assert!(!row[field].is_null(), "{field}: {row}");
+                    assert_eq!(row[field], full[field], "{field}: {row}");
+                }
+            }
+        }
     }
 }
