@@ -17,28 +17,15 @@ use serde::{Deserialize, Serialize};
 use solstone_core_journal_archive::ExportMode;
 use solstone_core_journal_io::AtomicWriteOptions;
 use solstone_core_journal_io::atomic::atomic_replace;
+pub(crate) use solstone_core_journal_io::disk_space::staging_disk_floor_bytes;
 use solstone_core_journal_io::disk_space::{
-    JournalDiskSpace, journal_disk_floor_bytes, read_journal_disk_space, same_filesystem_volume,
+    JournalDiskSpace, read_journal_disk_space, same_filesystem_volume,
 };
 use solstone_core_system::storage_privacy::{ensure_private_owner_dir, probe_private_owner_dir};
 use solstone_core_trash::ErasureEpoch;
 
-/// Fallback safety floor (1 GiB) only when volume total size is unknown (`0`).
-pub(crate) const FALLBACK_FLOOR_BYTES: u64 = 1024 * 1024 * 1024;
-
 /// Filename of persisted metadata inside the private staging directory.
 pub(crate) const READY_META_FILE: &str = "ready.json";
-
-/// Effective free-space floor that staging must preserve on its volume:
-/// matches the journal's shared low-space floor (`min(20 GB, total / 4)`),
-/// falling back to 1 GiB only when total volume size is reported as zero.
-pub(crate) fn staging_disk_floor_bytes(total_bytes: u64) -> u64 {
-    if total_bytes == 0 {
-        FALLBACK_FLOOR_BYTES
-    } else {
-        journal_disk_floor_bytes(total_bytes)
-    }
-}
 
 /// Compute required free bytes on the staging volume so packing preserves the
 /// journal's low-space floor: `estimated_bytes + staging_disk_floor_bytes(total_bytes)`.

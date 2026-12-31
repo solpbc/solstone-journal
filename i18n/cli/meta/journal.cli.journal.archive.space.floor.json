@@ -1,0 +1,16 @@
+{
+  "description": "Export may use the journal disk reserve.",
+  "context": "Export may use the journal disk reserve.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2df2485ac4e4922a94ce28825db78e21f58aa1814abdee821b9b87ea2220f9a5",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -14619,3 +14619,7 @@ journal.cli.sol.speakers.voice.changed = this voice has changed. run `solstone c
 journal.cli.signin.store.unavailable = your journal can't open the key store on the computer running your journal right now. try again in a moment.
 
 journal.cli.signin.store.locked = the keyring on the computer running your journal is locked. unlock it and try again.
+
+journal.cli.journal.archive.space.short = this copy may not fit on the disk you chose. the export will still run.
+
+journal.cli.journal.archive.space.floor = this copy may leave too little room for your journal. the export will still run.

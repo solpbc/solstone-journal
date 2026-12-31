@@ -1,0 +1,16 @@
+{
+  "description": "Export destination may be too small.",
+  "context": "Export destination may be too small.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e77b5f7a7755c8fce29621a234762fab91b372ea6a5c6b562cc53a2402b2ebed",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

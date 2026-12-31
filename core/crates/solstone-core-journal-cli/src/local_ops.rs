@@ -1593,6 +1593,39 @@ fn archive_export_for_journal(
     quiet: bool,
     day_window: Option<DayWindow>,
 ) -> Outcome {
+    export_with_space(
+        locale,
+        journal,
+        output,
+        without_processed_media,
+        quiet,
+        day_window,
+        |source, destination| {
+            use solstone_core_journal_io::disk_space::{
+                read_journal_disk_space, same_filesystem_volume,
+            };
+            let disk = read_journal_disk_space(destination).ok()?;
+            let same = same_filesystem_volume(source, destination).unwrap_or(false);
+            Some((disk.free_bytes, same.then_some(disk.total_bytes)))
+        },
+        |warning| {
+            use std::io::Write as _;
+            let _ = writeln!(std::io::stderr().lock(), "{warning}");
+        },
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn export_with_space(
+    locale: &str,
+    journal: &Path,
+    output: Option<PathBuf>,
+    without_processed_media: bool,
+    quiet: bool,
+    day_window: Option<DayWindow>,
+    space: impl FnOnce(&Path, &Path) -> Option<(u64, Option<u64>)>,
+    warn: impl FnOnce(&str),
+) -> Outcome {
     // Like the export page, this runs beside a journal that keeps working:
     // recording and thinking during the export no longer stop it.
     let source = match ArchiveSource::open_live(journal) {
@@ -1665,6 +1698,36 @@ fn archive_export_for_journal(
             }),
         )
     };
+
+    // The live inventory already excludes files the archive never includes.
+    // Quiet suppresses progress, but a warning can still save a failed copy.
+    if let Some(parent) = final_path.parent()
+        && let Some((free, journal_volume)) = space(source.canonical_source(), parent)
+    {
+        let floor = journal_volume.map_or(
+            0,
+            solstone_core_journal_io::disk_space::staging_disk_floor_bytes,
+        );
+        let estimate = source
+            .inventory()
+            .entries()
+            .iter()
+            .filter(|entry| {
+                day_window
+                    .as_ref()
+                    .is_none_or(|window| window.contains_member(entry.member_name().as_str()))
+            })
+            .fold(0_u64, |sum, entry| sum.saturating_add(entry.size()))
+            .saturating_sub(omitted_bytes);
+        if estimate.saturating_add(floor) > free {
+            let id = if estimate > free {
+                "journal.cli.journal.archive.space.short"
+            } else {
+                "journal.cli.journal.archive.space.floor"
+            };
+            warn(&solstone_core_cli_copy::render_for(locale, id, &[]));
+        }
+    }
 
     let request = EncodeArchiveRequest {
         source: &source,
@@ -7145,6 +7208,44 @@ mod tests {
         assert_eq!(paths, [new_path]);
         drop(reader);
         fs::remove_dir_all(journal.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn export_warns_before_copying_and_still_writes_the_archive() {
+        let (journal, _) = make_test_journal();
+        let day = journal.join("chronicle/20261010/mic");
+        fs::create_dir_all(&day).unwrap();
+        fs::write(day.join("one.txt"), [1; 10]).unwrap();
+        for (name, free, journal_volume, expected) in [
+            ("short", 9, None, true),
+            ("other", 10, None, false),
+            ("same", 10, Some(40), true),
+            ("unknown", 10, Some(0), true),
+        ] {
+            let output = journal.parent().unwrap().join(format!("{name}.zip"));
+            let mut warned = false;
+            let result = export_with_space(
+                solstone_core_cli_copy::ENGLISH,
+                &journal,
+                Some(output.clone()),
+                false,
+                true,
+                Some(DayWindow {
+                    from: Some("20261010".into()),
+                    to: None,
+                }),
+                |_, destination| {
+                    assert_eq!(destination, output.parent().unwrap());
+                    Some((free, journal_volume))
+                },
+                |_| {
+                    assert!(!output.exists());
+                    warned = true;
+                },
+            );
+            assert!(matches!(result, Outcome::LocalSuccess { .. }) && output.is_file());
+            assert_eq!(warned, expected, "{name}");
+        }
     }
 
     #[test]

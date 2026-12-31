@@ -117,6 +117,18 @@ pub const fn journal_disk_floor_bytes(total_bytes: u64) -> u64 {
     }
 }
 
+/// Effective free-space floor that staging must preserve on its volume:
+/// matches the journal's shared low-space floor (`min(20 GB, total / 4)`),
+/// falling back to 1 GiB only when total volume size is reported as zero.
+#[must_use]
+pub const fn staging_disk_floor_bytes(total_bytes: u64) -> u64 {
+    if total_bytes == 0 {
+        1024 * 1024 * 1024
+    } else {
+        journal_disk_floor_bytes(total_bytes)
+    }
+}
+
 /// Raise below the floor (`min(20 GB, total / 4)`); clear at or above 1.5x the floor;
 /// return `None` in between or when total disk size is zero.
 #[must_use]
