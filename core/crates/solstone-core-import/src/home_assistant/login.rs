@@ -77,7 +77,12 @@ impl SignIn {
         })
     }
 
-    pub fn finish(self, outcome: CallbackOutcome, live: impl Fn() -> bool) -> Result<Preview> {
+    pub fn finish(
+        self,
+        root: &Path,
+        outcome: CallbackOutcome,
+        live: impl Fn() -> bool,
+    ) -> Result<Preview> {
         let CallbackOutcome::Accepted(cb) = outcome else {
             return Err(Error::Cancelled);
         };
@@ -88,6 +93,7 @@ impl SignIn {
         if !live() {
             return Err(Error::Cancelled);
         }
+        require_store(root)?;
         let tokens = token(
             &client,
             &[
@@ -120,6 +126,10 @@ impl SignIn {
             tokens: Some(tokens),
         })
     }
+}
+
+fn require_store(root: &Path) -> Result<()> {
+    solstone_core_oauth::store::require_key_store(root).map_err(|_| Error::StoreUnavailable)
 }
 
 fn token(client: &Client, fields: &[(&str, &str)], original: Option<&str>) -> Result<OAuthTokens> {
@@ -194,6 +204,7 @@ impl Preview {
         let sid = service(id)?;
         let _lock = acquire_credential_lock(root, &sid, Duration::from_secs(25))
             .map_err(|_| Error::Busy)?;
+        require_store(root)?;
         let mut doc = OAuthCredentialDoc::new(&sid, format!("{}/auth/token", self.home.origin));
         doc.subject = Some(self.inventory.user.clone());
         doc.registration = Some(ClientRegistration {
@@ -203,7 +214,8 @@ impl Preview {
             client_refused: false,
         });
         doc.tokens = self.tokens.clone();
-        save_credential_file(root, &sid, &doc).map_err(|_| Error::Storage)
+        save_credential_file(root, &sid, &doc)
+            .map_err(|_| require_store(root).err().unwrap_or(Error::Storage))
     }
 }
 pub(super) fn access(
@@ -219,6 +231,7 @@ pub(super) fn access(
         acquire_credential_lock(root, &sid, Duration::from_secs(25)).map_err(|_| Error::Busy)?;
     let mut doc = match load_credential_file(root, &sid) {
         LoadResult::Present(doc) => doc,
+        LoadResult::Unavailable => return Err(Error::StoreUnavailable),
         LoadResult::Absent => return Err(Error::Login),
         LoadResult::Unreadable => return Err(Error::Storage),
     };
@@ -232,6 +245,7 @@ pub(super) fn access(
         || t.expires_at.is_none_or(|end| end <= now_unix_secs() + 120)
     {
         let client_id = &doc.registration.as_ref().ok_or(Error::Storage)?.client_id;
+        require_store(root)?;
         let r = t.refresh_token.as_deref().ok_or(Error::Login)?;
         store::fence(db, source)?;
         t = token(
@@ -247,7 +261,8 @@ pub(super) fn access(
             rusqlite::Transaction::new_unchecked(db, rusqlite::TransactionBehavior::Immediate)?;
         store::fence(&tx, source)?;
         doc.tokens = Some(t.clone());
-        save_credential_file(root, &sid, &doc).map_err(|_| Error::Storage)?;
+        save_credential_file(root, &sid, &doc)
+            .map_err(|_| require_store(root).err().unwrap_or(Error::Storage))?;
         tx.commit()?;
     }
     Ok(t.access_token)

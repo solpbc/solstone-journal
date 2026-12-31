@@ -1,0 +1,16 @@
+{
+  "description": "Temporary sign-in storage failure.",
+  "context": "The journal cannot save a sign-in. Keyring guidance only appears for a locked keyring.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "531adcd5e840e763d8852c54b3456c895400402aa5dd18a4bd623ea9c5650b21",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -75,10 +75,11 @@ pub fn service_id() -> ServiceId {
 /// Whether the journal holds a signed-in Plaud OAuth credential.
 #[must_use]
 pub fn is_connected(journal_root: &Path) -> bool {
-    matches!(
-        load_credential_file(journal_root, &service_id()),
-        LoadResult::Present(doc) if doc.tokens.is_some()
-    )
+    match load_credential_file(journal_root, &service_id()) {
+        LoadResult::Present(doc) => doc.tokens.is_some(),
+        LoadResult::Unavailable => true,
+        LoadResult::Absent | LoadResult::Unreadable => false,
+    }
 }
 
 /// Acquire the per-journal Plaud sync lock so concurrent manual and scheduled runs serialize.
@@ -145,16 +146,8 @@ pub fn needs_attention(journal_root: &Path) -> bool {
 #[must_use]
 pub fn catalog_summary(journal_root: &Path) -> (bool, bool, Option<String>) {
     let (connected, cred_unreadable) = match load_credential_file(journal_root, &service_id()) {
-        LoadResult::Unreadable => {
-            if matches!(
-                solstone_core_sign_in_custody::load(journal_root, "config/plaud-sign-in.json"),
-                Ok(solstone_core_sign_in_custody::Loaded::Unavailable)
-            ) {
-                (true, false)
-            } else {
-                (false, true)
-            }
-        }
+        LoadResult::Unavailable => (true, false),
+        LoadResult::Unreadable => (false, true),
         LoadResult::Absent => (false, false),
         LoadResult::Present(doc) => (doc.tokens.is_some(), false),
     };
@@ -207,16 +200,8 @@ pub fn status(journal_root: &Path, syncing_hint: bool) -> PlaudStatus {
                 )
             }
             LoadResult::Absent => (false, None, false),
-            LoadResult::Unreadable => {
-                if matches!(
-                    solstone_core_sign_in_custody::load(journal_root, "config/plaud-sign-in.json"),
-                    Ok(solstone_core_sign_in_custody::Loaded::Unavailable)
-                ) {
-                    (true, None, false)
-                } else {
-                    (false, None, true)
-                }
-            }
+            LoadResult::Unavailable => (true, None, false),
+            LoadResult::Unreadable => (false, None, true),
         };
 
     let schedules_path = journal_root.join("config/schedules.json");
@@ -324,6 +309,7 @@ pub fn record_sync_attention(journal_root: &Path, attention_code: Option<&str>) 
 #[must_use]
 pub const fn attention_code_for_failure(kind: PlaudFailureKind) -> &'static str {
     match kind {
+        PlaudFailureKind::StoreUnavailable => "sign_in_store_unavailable",
         PlaudFailureKind::TokenRefused => "auth",
         PlaudFailureKind::AudioNotReady => "audio_not_ready",
         PlaudFailureKind::Download => "download",
@@ -344,7 +330,8 @@ pub const fn actionable_attention_code(kind: PlaudFailureKind) -> Option<&'stati
         PlaudFailureKind::TokenRefused => Some("auth"),
         PlaudFailureKind::Storage => Some("storage"),
         PlaudFailureKind::Manifest | PlaudFailureKind::Pipeline => Some("sync"),
-        PlaudFailureKind::AudioNotReady
+        PlaudFailureKind::StoreUnavailable
+        | PlaudFailureKind::AudioNotReady
         | PlaudFailureKind::Catalogue
         | PlaudFailureKind::TemporaryUrl
         | PlaudFailureKind::Download => None,
@@ -466,6 +453,9 @@ pub enum PlaudSignInOutcome {
     ExchangeFailed,
     Cancelled,
     Expired,
+    #[serde(rename = "sign_in_store_unavailable")]
+    StoreUnavailable,
+    KeyringLocked,
     Storage,
     Busy,
 }
@@ -480,6 +470,8 @@ impl PlaudSignInOutcome {
             Self::ExchangeFailed => "exchange_failed",
             Self::Cancelled => "cancelled",
             Self::Expired => "expired",
+            Self::KeyringLocked => "keyring_locked",
+            Self::StoreUnavailable => "sign_in_store_unavailable",
             Self::Storage => "storage",
             Self::Busy => "busy",
         }
@@ -1222,6 +1214,17 @@ pub fn finish_sign_in_with_callback_copy(
         }
     }
 
+    if let Err(outage) = solstone_core_sign_in_custody::require_key_store(journal_root) {
+        let result = fail(match outage {
+            solstone_core_sign_in_custody::StoreOutage::Locked => PlaudSignInOutcome::KeyringLocked,
+            solstone_core_sign_in_custody::StoreOutage::Unavailable => {
+                PlaudSignInOutcome::StoreUnavailable
+            }
+        });
+        respond_to_callback_stream_with_copy(response_stream.as_mut(), false, copy);
+        return result;
+    }
+
     let token_res = exchange_authorization_code(
         http,
         &CodeExchangeRequest {
@@ -1302,8 +1305,11 @@ pub fn finish_sign_in_with_callback_copy(
     });
 
     let result = complete_attempt(journal_root, attempt, || {
+        solstone_core_oauth::store::require_key_store(journal_root)
+            .map_err(|_| PlaudSignInOutcome::StoreUnavailable)?;
         doc.epoch = match load_credential_file(journal_root, &service) {
             LoadResult::Present(existing) => existing.epoch.saturating_add(1),
+            LoadResult::Unavailable => return Err(PlaudSignInOutcome::StoreUnavailable),
             LoadResult::Absent => 1,
             LoadResult::Unreadable => {
                 let _ = rotate_unreadable_credential_file(journal_root, &service);
@@ -1311,8 +1317,13 @@ pub fn finish_sign_in_with_callback_copy(
             }
         };
 
-        save_credential_file(journal_root, &service, &doc)
-            .map_err(|_| PlaudSignInOutcome::Storage)?;
+        save_credential_file(journal_root, &service, &doc).map_err(|_| {
+            if solstone_core_oauth::store::require_key_store(journal_root).is_err() {
+                PlaudSignInOutcome::StoreUnavailable
+            } else {
+                PlaudSignInOutcome::Storage
+            }
+        })?;
         Ok(PlaudSignInFinished {
             outcome: PlaudSignInOutcome::SignedIn,
             account_label,
@@ -1954,6 +1965,7 @@ fn map_credential_error(err: CredentialError) -> PlaudFailureKind {
         CredentialError::SignInRequired | CredentialError::Refused(_) => {
             PlaudFailureKind::TokenRefused
         }
+        CredentialError::StoreUnavailable => PlaudFailureKind::StoreUnavailable,
         CredentialError::Storage(_) => PlaudFailureKind::Storage,
         _ => PlaudFailureKind::Catalogue,
     }
@@ -2382,6 +2394,94 @@ mod tests {
         );
         assert!(!is_connected(root));
         assert_eq!(cancel_active_attempt_for(root, owner), Ok(false));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn sign_in_waits_for_the_key_store_without_spending_the_code() {
+        for locked in [true, false] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            let finish = |http: &MockHttp| {
+                let attempt = begin_sign_in_with_for(
+                    root,
+                    None,
+                    http,
+                    PLAUD_MCP_URL,
+                    Some("solstone://oauth/callback"),
+                )
+                .unwrap();
+                let callback = format!(
+                    "solstone://oauth/callback?code=test&state={}",
+                    attempt.expected_state
+                );
+                let result = finish_sign_in_with(
+                    root,
+                    http,
+                    PLAUD_MCP_URL,
+                    &attempt,
+                    Some(&callback),
+                    Duration::from_secs(1),
+                );
+                if let Err(reason) = &result {
+                    let status = attempt_status_for(root, None, &attempt.attempt_id).unwrap();
+                    assert_eq!(
+                        serde_json::to_value(status).unwrap()["reason"],
+                        reason.as_str()
+                    );
+                }
+                result
+            };
+            finish(&sign_in_http(|| {}, false)).unwrap();
+            let path = solstone_core_oauth::store::credential_path(root, &service_id());
+            let renewal = path.with_extension("json.renewal");
+            let before = std::fs::read(&path).unwrap();
+            std::fs::write(&renewal, &before).unwrap();
+            let key = root.join(solstone_core_sign_in_custody::KEY_FILE);
+            let marker = root.join(if locked {
+                ".test-locked-keyring"
+            } else {
+                "held-key"
+            });
+            if locked {
+                std::fs::write(&marker, b"").unwrap();
+            } else {
+                std::fs::rename(&key, &marker).unwrap();
+                std::fs::create_dir(&key).unwrap();
+            }
+            let spent = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let witness = spent.clone();
+            let result = finish(&sign_in_http(
+                move || witness.store(true, std::sync::atomic::Ordering::SeqCst),
+                false,
+            ));
+            assert!(
+                !spent.load(std::sync::atomic::Ordering::SeqCst),
+                "code spent, saved file present: {}",
+                path.exists()
+            );
+            assert_eq!(
+                result.unwrap_err().as_str(),
+                if locked {
+                    "keyring_locked"
+                } else {
+                    "sign_in_store_unavailable"
+                }
+            );
+            assert!(is_connected(root));
+            assert!(catalog_summary(root).0);
+            assert_eq!(std::fs::read(&path).unwrap(), before);
+            assert_eq!(std::fs::read(&renewal).unwrap(), before);
+            if locked {
+                std::fs::remove_file(marker).unwrap();
+            } else {
+                std::fs::remove_dir(&key).unwrap();
+                std::fs::rename(marker, key).unwrap();
+            }
+            assert!(
+                matches!(load_credential_file(root, &service_id()), LoadResult::Present(doc) if doc.tokens.is_some())
+            );
+        }
     }
 
     #[test]

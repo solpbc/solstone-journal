@@ -9868,6 +9868,10 @@ m6a6f75726e616c2e636c692e73686172652e75736167652e7061636b616765 = cách dùng: {
 
 m6a6f75726e616c2e636c692e73686172652e75736167652e726f6f74 = cách dùng: { "solstone journal share [-h] {match,package} ..." }
 
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564 = the keyring on the computer running your journal is locked. unlock it and try again.
+
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = your journal can't open the key store on the computer running your journal right now. try again in a moment.
+
 m6a6f75726e616c2e636c692e736f6369616c2e6661696c6564 = không hoàn tất được: { $detail }
 
 m6a6f75726e616c2e636c692e736f6369616c2e666f6c6c6f772e646f6e65 = đang theo dõi không gian { $sharer } chia sẻ với bạn.

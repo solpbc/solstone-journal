@@ -101,7 +101,7 @@ impl AuthoritySpace {
             SpaceError::DelegationRejected { status: 401, .. } => SIGN_IN,
             SpaceError::DelegationRejected {
                 status: 400..=403,
-                error,
+                ref error,
             } if error.as_deref().is_some_and(|code| {
                 matches!(
                     code,
@@ -111,10 +111,17 @@ impl AuthoritySpace {
                         | "InvalidScope"
                         | "ExpiredToken"
                 )
-            }) || !crate::cli::groups_grant(root, session.did) =>
+            }) =>
             {
                 SIGN_IN
             }
+            other @ SpaceError::DelegationRejected {
+                status: 400..=403, ..
+            } => match crate::cli::groups_grant(root, session.did) {
+                Ok(true) => other.into(),
+                Ok(false) => SIGN_IN,
+                Err(err) => err,
+            },
             SpaceError::Rejected { status: 403, .. } => Error(
                 403,
                 "journal.window.facets.experiences.error.account.member.space",

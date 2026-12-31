@@ -12,7 +12,7 @@
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
   const errors = new Set(['date', 'address', 'login', 'trust', 'changed', 'unsupported', 'history',
-    'gap', 'selection', 'tracker', 'cancelled', 'busy', 'storage', 'response', 'large']);
+    'gap', 'selection', 'tracker', 'cancelled', 'busy', 'sign_in_store_unavailable', 'storage', 'response', 'large']);
   const known = code => code === 'offline' || errors.has(code);
 
   function mount(ctx, root, frame) {
@@ -60,7 +60,9 @@
     const free = id => {
       ctx.fetch(endpoint, { ...post('cancel', { attempt: id }), credentials: 'same-origin' }).catch(() => {});
     };
-    const words = code => t(errors.has(code) ? 'error.' + code : 'unavailable');
+    const words = code => code === 'sign_in_store_unavailable'
+      ? global.JournalI18n.render('journal.window.signin.store.unavailable', [])
+      : t(errors.has(code) ? 'error.' + code : 'unavailable');
 
     async function readStatus(fresh = true, from = ctx, options = {}) {
       owed = false;

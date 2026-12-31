@@ -420,6 +420,7 @@
     return code === 'expired'
       || code === 'denied'
       || code === 'access_denied'
+      || code === 'sign_in_store_unavailable'
       || code === 'exchange_failed'
       || code === 'imap_failed'
       || code === 'account_mismatch'
@@ -487,6 +488,7 @@
   }
 
   function mapOAuthErrorCode(code) {
+    if (code === 'sign_in_store_unavailable') return t('journal.window.signin.store.unavailable');
     switch (code) {
       case 'cancelled':
         return '';
@@ -538,6 +540,7 @@
         return isMs
           ? t('journal.window.sources.email.microsoft.stopped.alert')
           : t('journal.window.sources.email.error.password.expired');
+      case 'sign_in_store_unavailable': return t('journal.window.signin.store.unavailable');
       case 'auth_oauth_required':
       case 'oauth_required':
         return isMs

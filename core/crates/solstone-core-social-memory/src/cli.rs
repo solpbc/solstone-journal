@@ -130,6 +130,7 @@ enum Failure {
     Usage,
     /// Already reported.
     Quiet,
+    StoreUnavailable,
     SignedOut,
     Message(String),
     Detail(String),
@@ -194,6 +195,10 @@ pub fn run(args: &[OsString], journal: &Path, locale: &str) -> i32 {
             EXIT_USAGE
         }
         Err(Failure::Quiet) => EXIT_FAILURE,
+        Err(Failure::StoreUnavailable) => {
+            eprintln!("{}", out.text("journal.cli.signin.store.unavailable", &[]));
+            EXIT_FAILURE
+        }
         Err(Failure::SignedOut) => {
             eprintln!("{}", out.text("journal.cli.social.signed.out", &[]));
             EXIT_FAILURE
@@ -485,6 +490,8 @@ fn exchange_and_save(
         revocation_endpoint,
         handle,
     } = attempt;
+    solstone_core_oauth::store::require_key_store(journal)
+        .map_err(|_| Failure::StoreUnavailable)?;
     let session = complete_authorization(
         net.http.as_ref(),
         &pending,
@@ -499,8 +506,11 @@ fn exchange_and_save(
     if abort_if_cancelled.is_some_and(|flag| flag.load(Ordering::Acquire)) {
         return Err(Failure::SignedOut);
     }
+    solstone_core_oauth::store::require_key_store(journal)
+        .map_err(|_| Failure::StoreUnavailable)?;
     let epoch = match load_credential_file(journal, service) {
         LoadResult::Present(existing) => existing.epoch.saturating_add(1),
+        LoadResult::Unavailable => return Err(Failure::StoreUnavailable),
         LoadResult::Absent | LoadResult::Unreadable => 1,
     };
     let mut doc = OAuthCredentialDoc::new(service, &session.token_endpoint);
@@ -533,7 +543,13 @@ fn exchange_and_save(
             .map(|secs| now_unix_secs().saturating_add(secs)),
         scopes: session.tokens.scopes.clone(),
     });
-    save_credential_file(journal, service, &doc)?;
+    save_credential_file(journal, service, &doc).map_err(|err| {
+        if solstone_core_oauth::store::require_key_store(journal).is_err() {
+            Failure::StoreUnavailable
+        } else {
+            err.into()
+        }
+    })?;
     Ok(account_label(doc.account_label.as_deref(), &session.did))
 }
 
@@ -655,33 +671,40 @@ fn dashboard_service() -> ServiceId {
     ServiceId::new("atproto-experiences").expect("constant service id")
 }
 
-pub(crate) fn photo_grant(journal: &Path, did: &str) -> bool {
-    let LoadResult::Present(doc) = load_credential_file(journal, &dashboard_service()) else {
-        return false;
-    };
-    doc.subject.as_deref() == Some(did)
-        && !expired(&doc)
-        && doc.tokens.is_some_and(|t| {
-            t.scopes.iter().any(|scope| {
-                matches!(
-                    scope.as_str(),
-                    "blob:image/*"
-                        | "blob:image/jpeg"
-                        | "blob:*/*"
-                        | "blob?accept=image/*"
-                        | "blob?accept=*/*"
-                )
-            })
-        })
+fn store_error() -> crate::links::Error {
+    crate::links::Error(503, "journal.window.signin.store.unavailable")
 }
 
-pub(crate) fn groups_grant(journal: &Path, did: &str) -> bool {
-    let LoadResult::Present(doc) = load_credential_file(journal, &dashboard_service()) else {
-        return false;
-    };
-    doc.subject.as_deref() == Some(did)
-        && !expired(&doc)
-        && doc.tokens.is_some_and(|t| group_read_scopes(&t.scopes))
+fn has_grant(
+    journal: &Path,
+    did: &str,
+    allows: impl FnOnce(&[String]) -> bool,
+) -> Result<bool, crate::links::Error> {
+    match load_credential_file(journal, &dashboard_service()) {
+        LoadResult::Unavailable => Err(store_error()),
+        LoadResult::Absent | LoadResult::Unreadable => Ok(false),
+        LoadResult::Present(doc) => Ok(doc.subject.as_deref() == Some(did)
+            && !expired(&doc)
+            && doc.tokens.is_some_and(|t| allows(&t.scopes))),
+    }
+}
+pub(crate) fn photo_grant(journal: &Path, did: &str) -> Result<bool, crate::links::Error> {
+    has_grant(journal, did, |scopes| {
+        scopes.iter().any(|scope| {
+            matches!(
+                scope.as_str(),
+                "blob:image/*"
+                    | "blob:image/jpeg"
+                    | "blob:*/*"
+                    | "blob?accept=image/*"
+                    | "blob?accept=*/*"
+            )
+        })
+    })
+}
+
+pub(crate) fn groups_grant(journal: &Path, did: &str) -> Result<bool, crate::links::Error> {
+    has_grant(journal, did, group_read_scopes)
 }
 
 fn group_read_scopes(scopes: &[String]) -> bool {
@@ -748,6 +771,7 @@ impl DashboardAccount {
                 Ok(serde_json::json!({"built":true, "signed_in":true,
                     "handle":doc.account_label.or(doc.subject), "renew_by":renew_by}))
             }
+            LoadResult::Unavailable => Err(store_error()),
             LoadResult::Unreadable => Err(crate::links::Error(
                 500,
                 "journal.window.facets.experiences.error.read.sign",
@@ -993,6 +1017,11 @@ impl DashboardAccount {
                     "status": self.status()?,
                 }))
             }
+            Err(Failure::StoreUnavailable) => {
+                *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner()) =
+                    AttemptOutcome::Failed(store_error().1);
+                Err(store_error())
+            }
             Err(_) => {
                 *attempt.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::Failed(
                     "journal.window.facets.experiences.error.start.sign.account.host",
@@ -1103,6 +1132,11 @@ fn run_dashboard_loopback(journal: &Path, state: &DashboardAttempt, listener: Lo
             *state.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::SignedIn;
             respond_to_callback_stream(Some(&mut delivery.stream), true);
         }
+        Err(Failure::StoreUnavailable) => {
+            *state.outcome.lock().unwrap_or_else(|e| e.into_inner()) =
+                AttemptOutcome::Failed(store_error().1);
+            respond_to_callback_stream(Some(&mut delivery.stream), false);
+        }
         Err(_) => {
             *state.outcome.lock().unwrap_or_else(|e| e.into_inner()) = AttemptOutcome::Failed(
                 "journal.window.facets.experiences.error.start.sign.account.host",
@@ -1131,6 +1165,7 @@ fn signed_in(net: &Net, journal: &Path) -> Result<Signed, Failure> {
 
 pub(crate) fn dashboard_signed(net: &Net, journal: &Path) -> Result<Signed, crate::links::Error> {
     signed_for(net, journal, dashboard_service()).map_err(|err| match err {
+        Failure::StoreUnavailable => store_error(),
         Failure::SignedOut => crate::links::Error(
             401,
             "journal.window.facets.experiences.error.sign.atmosphere.account.make.change",
@@ -1142,12 +1177,18 @@ pub(crate) fn dashboard_signed(net: &Net, journal: &Path) -> Result<Signed, crat
     })
 }
 
+fn signed_doc(journal: &Path, service: &ServiceId) -> Result<OAuthCredentialDoc, Failure> {
+    match load_credential_file(journal, service) {
+        LoadResult::Present(doc) => Ok(doc),
+        LoadResult::Unavailable => Err(Failure::StoreUnavailable),
+        LoadResult::Unreadable | LoadResult::Absent => Err(Failure::SignedOut),
+    }
+}
+
 fn signed_for(net: &Net, journal: &Path, service: ServiceId) -> Result<Signed, Failure> {
     let epoch = {
         let _lock = acquire_credential_lock(journal, &service, Duration::from_secs(5))?;
-        let LoadResult::Present(mut doc) = load_credential_file(journal, &service) else {
-            return Err(Failure::SignedOut);
-        };
+        let mut doc = signed_doc(journal, &service)?;
         if expired(&doc) || doc.tokens.is_none() {
             return Err(Failure::SignedOut);
         }
@@ -1164,12 +1205,11 @@ fn signed_for(net: &Net, journal: &Path, service: ServiceId) -> Result<Signed, F
     );
     let view = match manager.access_token() {
         Ok(view) => view,
+        Err(CredentialError::StoreUnavailable) => return Err(Failure::StoreUnavailable),
         Err(CredentialError::SignInRequired) => return Err(Failure::SignedOut),
         Err(err) => return Err(err.into()),
     };
-    let LoadResult::Present(current) = load_credential_file(journal, &service) else {
-        return Err(Failure::SignedOut);
-    };
+    let current = signed_doc(journal, &service)?;
     if current.epoch != epoch || current.tokens.is_none() {
         return Err(Failure::SignedOut);
     }
@@ -1219,6 +1259,7 @@ fn status(out: &Output<'_>, journal: &Path) -> Result<(), Failure> {
                 ],
             );
         }
+        LoadResult::Unavailable => return Err(Failure::StoreUnavailable),
         _ => out.line("journal.cli.social.signed.out", &[]),
     }
     let spaces = followed_spaces(journal)?;
@@ -1624,7 +1665,7 @@ mod tests {
         store::confirm(root, &identity, choice.clone()).unwrap();
         store::disconnect(root, did).unwrap();
         assert_eq!(sharing.status().unwrap()["signed_in"], true);
-        assert!(photo_grant(root, did));
+        assert!(photo_grant(root, did).unwrap());
         store::confirm(root, &identity, choice).unwrap();
         sharing.sign_out().unwrap();
         assert_eq!(sharing.status().unwrap()["signed_in"], false);
@@ -1782,11 +1823,11 @@ mod tests {
         assert_eq!(done["ok"], true);
         assert_eq!(done["status"]["signed_in"], true);
         assert_eq!(
-            photo_grant(dir.path(), "did:plc:alice1234567890123456"),
+            photo_grant(dir.path(), "did:plc:alice1234567890123456").unwrap(),
             scopes[rejected].contains("blob:")
         );
         assert_eq!(
-            groups_grant(dir.path(), "did:plc:alice1234567890123456"),
+            groups_grant(dir.path(), "did:plc:alice1234567890123456").unwrap(),
             scopes[rejected].contains("org.atgrp")
         );
         let LoadResult::Present(doc) = load_credential_file(dir.path(), &dashboard_service())

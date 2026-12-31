@@ -34433,3 +34433,7 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
         [one] { $count } unnamed voice
        *[other] { $count } unnamed voices
     }
+
+journal.window.signin.store.unavailable = your journal can't open the key store on the computer running your journal right now. try again in a moment.
+
+journal.window.signin.store.locked = the keyring on the computer running your journal is locked. unlock it and try again.

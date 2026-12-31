@@ -24597,6 +24597,10 @@ m6a6f75726e616c2e77696e646f772e7368656c6c2e76657273696f6e2e756e6b6e6f776e = ဗ�
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e7669657773 = မြင်ကွင်းများ
 
+m6a6f75726e616c2e77696e646f772e7369676e696e2e73746f72652e6c6f636b6564 = the keyring on the computer running your journal is locked. unlock it and try again.
+
+m6a6f75726e616c2e77696e646f772e7369676e696e2e73746f72652e756e617661696c61626c65 = your journal can't open the key store on the computer running your journal right now. try again in a moment.
+
 m6a6f75726e616c2e77696e646f772e736f6c2e6c696e6b2e6361706162696c6974792e72756e74696d652e756e617661696c61626c65 = ဂျာနယ်အက်ပ်တွင် ဤစက်တွင်း လည်ပတ်ပတ်ဝန်းကျင် မပါပါ။
 
 m6a6f75726e616c2e77696e646f772e736f6c2e6c696e6b2e6669742e626c6f636b65642e6770752e616273656e74 = ဤကွန်ပျူတာတွင် စက်တွင်း စဉ်းစားမှုအတွက် ပံ့ပိုးသည့် GPU မရှိပါ။ ထို့ကြောင့် ဤနေရာတွင် ကိုယ်ပိုင် မော်ဒယ်ကို ကြိုရွေးထားသည်။

@@ -318,7 +318,7 @@ fn put_with(
     if link.audience_unverified
         && !link.access_lost
         && link.role != "reader"
-        && !crate::cli::groups_grant(root, &link.account)
+        && !crate::cli::groups_grant(root, &link.account)?
     {
         return Err(Error(
             401,
@@ -553,7 +553,9 @@ pub fn record(
     let photos_go = links::list(root)?
         .iter()
         .find(|link| Some(link.id.as_str()) == id)
-        .is_none_or(|link| crate::cli::photo_grant(root, &link.account));
+        .map_or(Ok(true), |link| {
+            crate::cli::photo_grant(root, &link.account)
+        })?;
     let mut all = list(root)?;
     let (idx, _) = stage(
         root,
@@ -1579,7 +1581,7 @@ mod tests {
             scopes: vec!["blob:image/*".into()],
         });
         save_credential_file(root, &service, &doc).unwrap();
-        assert!(crate::cli::photo_grant(root, "did:plc:owner"));
+        assert!(crate::cli::photo_grant(root, "did:plc:owner").unwrap());
     }
 
     #[test]
@@ -1680,6 +1682,26 @@ mod tests {
         // Without leave to upload photos, none goes, so none is listed.
         assert!(!look().to_string().contains("defs#image"));
         allow_photos(root);
+        let marker = root.join(".test-locked-keyring");
+        std::fs::write(&marker, b"").unwrap();
+        let account = crate::cli::DashboardAccount::new(root.to_owned());
+        assert_eq!(account.status().unwrap_err().0, 503);
+        assert_eq!(
+            record(
+                root,
+                address.clone(),
+                Some(&link.id),
+                shown("Quinn by the sign")
+            )
+            .unwrap_err()
+            .0,
+            503
+        );
+        assert_eq!(
+            crate::cli::groups_grant(root, &link.account).unwrap_err().0,
+            503
+        );
+        std::fs::remove_file(marker).unwrap();
         share(shown("Quinn by the sign"));
         let (mut sent, alt) = written();
         assert_eq!(alt, "Quinn by the sign");

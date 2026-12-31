@@ -41,6 +41,7 @@ pub struct PlaudFile {
 pub enum PlaudFailureKind {
     /// Plaud refused the sign-in: it expired or was revoked, so the owner needs to sign in again.
     TokenRefused,
+    StoreUnavailable,
     Catalogue,
     Manifest,
     TemporaryUrl,
@@ -56,6 +57,7 @@ impl PlaudFailureKind {
     #[must_use]
     pub fn render(self, locale: &str) -> String {
         let id = match self {
+            Self::StoreUnavailable => "journal.cli.signin.store.unavailable",
             Self::TokenRefused => "journal.cli.importer.plaud.failure.token.refused",
             Self::Catalogue => "journal.cli.importer.plaud.failure.catalogue",
             Self::Manifest => "journal.cli.importer.plaud.failure.manifest",
@@ -69,6 +71,7 @@ impl PlaudFailureKind {
 
     const fn message(self) -> &'static str {
         match self {
+            Self::StoreUnavailable => "sign-in key store unavailable",
             Self::TokenRefused => "sign-in expired or was revoked; sign in again in settings",
             Self::Catalogue => "catalogue failed",
             Self::Manifest => "import matching failed",

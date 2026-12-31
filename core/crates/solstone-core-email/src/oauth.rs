@@ -69,10 +69,11 @@ pub fn service_id() -> ServiceId {
 /// Whether `config/email-sign-in.json` holds active OAuth tokens.
 #[must_use]
 pub fn has_oauth_tokens(journal_root: &Path) -> bool {
-    matches!(
-        load_credential_file(journal_root, &service_id()),
-        LoadResult::Present(doc) if doc.tokens.is_some()
-    )
+    match load_credential_file(journal_root, &service_id()) {
+        LoadResult::Present(doc) => doc.tokens.is_some(),
+        LoadResult::Unavailable => true,
+        LoadResult::Absent | LoadResult::Unreadable => false,
+    }
 }
 
 /// Request parameters to initiate an interactive public-client email OAuth flow.
@@ -202,6 +203,8 @@ pub enum EmailOAuthOutcome {
     ImapFailed,
     Cancelled,
     Expired,
+    #[serde(rename = "sign_in_store_unavailable")]
+    StoreUnavailable,
     Storage,
     Busy,
 }
@@ -217,6 +220,7 @@ impl EmailOAuthOutcome {
             Self::ImapFailed => "imap_failed",
             Self::Cancelled => "cancelled",
             Self::Expired => "expired",
+            Self::StoreUnavailable => "sign_in_store_unavailable",
             Self::Storage => "storage",
             Self::Busy => "busy",
         }
@@ -867,6 +871,8 @@ fn finish_with(
             CallbackOutcome::ProviderError { .. } => return Err(EmailOAuthOutcome::ExchangeFailed),
             _ => return Err(EmailOAuthOutcome::CallbackInvalid),
         };
+        solstone_core_oauth::store::require_key_store(journal_root)
+            .map_err(|_| EmailOAuthOutcome::StoreUnavailable)?;
         let exchanged = exchange_authorization_code(
             http,
             &CodeExchangeRequest {
@@ -924,8 +930,9 @@ fn finish_with(
         let service = service_id();
         let _lock = acquire_credential_lock(journal_root, &service, Duration::from_secs(45))
             .map_err(|_| EmailOAuthOutcome::Busy)?;
-        // Never move the working credential aside before the replacement
-        // commits. The shared reader collapses a locked key and bad JSON.
+        // The store may have gone away during verification.
+        solstone_core_oauth::store::require_key_store(journal_root)
+            .map_err(|_| EmailOAuthOutcome::StoreUnavailable)?;
         use solstone_core_sign_in_custody::{self as custody, Loaded};
         let rel = crate::sign_in::MAIL_SIGN_IN_REL;
         let previous = custody::load(journal_root, rel).map_err(|_| EmailOAuthOutcome::Storage)?;
@@ -935,7 +942,7 @@ fn finish_with(
                 .filter(|doc| doc.validate_invariants(&service))
                 .map_or(0, |doc| doc.epoch),
             Loaded::Absent | Loaded::Unopenable => 0,
-            Loaded::Unavailable => return Err(EmailOAuthOutcome::Storage),
+            Loaded::Unavailable => return Err(EmailOAuthOutcome::StoreUnavailable),
         };
         let mut doc = OAuthCredentialDoc::new(&service, &attempt.token_endpoint);
         doc.epoch = prev_epoch
@@ -967,8 +974,13 @@ fn finish_with(
         // commits. A failed or interrupted replacement still asks for sign-in.
         let recovering = matches!(previous, Loaded::Unopenable);
         let save = || {
-            save_credential_file(journal_root, &service, &doc)
-                .map_err(|_| EmailOAuthOutcome::Storage)
+            save_credential_file(journal_root, &service, &doc).map_err(|_| {
+                if solstone_core_oauth::store::require_key_store(journal_root).is_err() {
+                    EmailOAuthOutcome::StoreUnavailable
+                } else {
+                    EmailOAuthOutcome::Storage
+                }
+            })
         };
         if !recovering {
             save()?;
@@ -1013,6 +1025,7 @@ fn finish_with(
 fn map_credential_error(err: CredentialError) -> EmailError {
     match err {
         CredentialError::SignInRequired | CredentialError::Refused(_) => EmailError::OAuthRequired,
+        CredentialError::StoreUnavailable => EmailError::SignInStoreUnavailable,
         CredentialError::Busy => EmailError::Busy,
         CredentialError::Network | CredentialError::Unavailable => {
             EmailError::Unreachable(err.to_string())
@@ -1164,7 +1177,8 @@ pub(crate) fn forget_if_present(root: &Path) -> Result<()> {
     if !custody::exists(root, primary) && !custody::exists(root, &renewal) {
         return Ok(());
     }
-    if has_oauth_tokens(root) {
+    if matches!(load_credential_file(root, &service_id()), LoadResult::Present(doc) if doc.tokens.is_some())
+    {
         let _ = sign_out(root);
     }
     let _lock = acquire_credential_lock(root, &service_id(), Duration::from_secs(45))
@@ -1452,12 +1466,14 @@ mod tests {
     #[test]
     fn a_lock_after_authorization_starts_preserves_the_previous_mailbox() {
         exchange_fixture(Finish::Locked);
+        exchange_fixture(Finish::LockedDuringVerification);
     }
 
     #[derive(Clone, Copy)]
     enum Finish {
         Success,
         Locked,
+        LockedDuringVerification,
         Unopenable,
         Recover,
         Rollback,
@@ -1523,7 +1539,13 @@ mod tests {
         ]));
 
         let root = dir.path();
-        if !matches!(case, Finish::Success | Finish::Locked | Finish::Concurrent) {
+        if !matches!(
+            case,
+            Finish::Success
+                | Finish::Locked
+                | Finish::LockedDuringVerification
+                | Finish::Concurrent
+        ) {
             save_fastmail_sign_in(root, u64::MAX);
             store::write_credentials(root, Some(&fastmail_config().to_credentials())).unwrap();
         }
@@ -1584,7 +1606,10 @@ mod tests {
             }
             return;
         }
-        if !matches!(case, Finish::Success | Finish::Locked) {
+        if !matches!(
+            case,
+            Finish::Success | Finish::Locked | Finish::LockedDuringVerification
+        ) {
             let before = load_credential_file(root, &service_id());
             let renewal = format!("{}.renewal", crate::sign_in::MAIL_SIGN_IN_REL);
             if matches!(case, Finish::Rollback) {
@@ -1691,13 +1716,17 @@ mod tests {
             cancel_active_attempt();
             return;
         }
-        if matches!(case, Finish::Locked) {
+        if matches!(case, Finish::Locked | Finish::LockedDuringVerification) {
             let root = dir.path();
             let rel = crate::sign_in::MAIL_SIGN_IN_REL;
             let marker = root.join(".test-locked-keyring");
             solstone_core_sign_in_custody::store(root, rel, b"previous").unwrap();
             let before = std::fs::read(root.join(rel)).unwrap();
-            std::fs::write(&marker, b"").unwrap();
+            if matches!(case, Finish::Locked) {
+                std::fs::write(&marker, b"").unwrap();
+            } else {
+                solstone_core_sign_in_custody::remove(root, rel).unwrap();
+            }
             let outcome = finish_with(
                 root,
                 http.as_ref(),
@@ -1706,11 +1735,24 @@ mod tests {
                 Duration::from_secs(5),
                 &CallbackCopy::english(),
                 http.as_ref(),
-                |_| Ok(vec![crate::imap::MailboxInfo::default()]),
+                |_| {
+                    assert!(matches!(case, Finish::LockedDuringVerification));
+                    std::fs::write(&marker, b"").unwrap();
+                    Ok(vec![crate::imap::MailboxInfo::default()])
+                },
                 || unreachable!(),
             );
-            assert!(matches!(outcome, Err(EmailOAuthOutcome::Storage)));
+            assert!(matches!(outcome, Err(EmailOAuthOutcome::StoreUnavailable)));
+            let status = serde_json::to_value(attempt_status(&attempt.attempt_id)).unwrap();
+            assert_eq!(
+                status["reason"],
+                EmailOAuthOutcome::StoreUnavailable.as_str()
+            );
             std::fs::remove_file(marker).unwrap();
+            if matches!(case, Finish::LockedDuringVerification) {
+                assert!(!root.join(rel).exists());
+                return;
+            }
             assert_eq!(before, std::fs::read(root.join(rel)).unwrap());
             assert_eq!(
                 solstone_core_sign_in_custody::load(root, rel).unwrap(),

@@ -101990,6 +101990,30 @@
       "selector": null
     },
     {
+      "id": "journal.cli.signin.store.locked",
+      "resource": "m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564",
+      "namespace": "journal.cli.signin.store",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.signin.store.unavailable",
+      "resource": "m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65",
+      "namespace": "journal.cli.signin.store",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.social.failed",
       "resource": "m6a6f75726e616c2e636c692e736f6369616c2e6661696c6564",
       "namespace": "journal.cli.social",

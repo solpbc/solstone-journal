@@ -416,6 +416,22 @@ fn ensure_config_dir(journal: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// Check the saved key before spending a one-use code or rotating a token.
+/// A host without a saved key still follows its normal storage policy.
+pub fn require_key_store(journal: &Path) -> Result<(), StoreOutage> {
+    match read_key_state(journal) {
+        KeyState::Locked => Err(StoreOutage::Locked),
+        KeyState::Unavailable => Err(StoreOutage::Unavailable),
+        _ => Ok(()),
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StoreOutage {
+    Locked,
+    Unavailable,
+}
+
 /// What this host gives and whether this journal's saved key opens.
 #[must_use]
 pub fn status(journal: &Path) -> Status {

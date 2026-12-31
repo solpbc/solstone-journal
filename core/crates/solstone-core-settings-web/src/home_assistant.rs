@@ -69,6 +69,7 @@ fn has_live_pending(root: &Path) -> bool {
 }
 
 struct Attempt {
+    root: PathBuf,
     id: String,
     owner: Option<String>,
     url: String,
@@ -143,7 +144,7 @@ impl Attempt {
             };
             proof
         };
-        let result = proof.finish(callback, || self.live());
+        let result = proof.finish(&self.root, callback, || self.live());
         let discarded = {
             let mut slot = self.step.lock().map_err(|_| Error::Storage)?;
             if !self.live() {
@@ -213,6 +214,7 @@ impl Service {
             json!({"attempt":id,"url":url,"redirect":redirect,"expectedState":expected_state});
         let policy = proof.policy.clone();
         let a = Arc::new(Attempt {
+            root: self.root.clone(),
             id,
             owner,
             url,
@@ -502,6 +504,7 @@ mod tests {
             leaf_spki: vec![],
         };
         let attempt = Arc::new(Attempt {
+            root: root.path().to_owned(),
             id: "a".into(),
             owner: Some(cid),
             url: "http://ha.local:8123/auth/authorize".into(),
@@ -567,6 +570,7 @@ mod tests {
         };
         let service = Service::new(root.path().to_owned());
         let attempt = Arc::new(Attempt {
+            root: root.path().to_owned(),
             id: "att-ha-1".into(),
             owner: Some(cid_a),
             url: "http://ha.local:8123/auth/authorize?state=st-1".into(),

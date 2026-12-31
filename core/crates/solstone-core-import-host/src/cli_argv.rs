@@ -752,7 +752,7 @@ fn home_action(root: &Path) -> CliRun {
                         response["callback"].as_str().ok_or(Error::Cancelled)?,
                         &proof.policy,
                     );
-                    proof.finish(outcome, live)?
+                    proof.finish(root, outcome, live)?
                 } else {
                     let mut callback = receive_loopback_callback(
                         &listener,
@@ -761,7 +761,7 @@ fn home_action(root: &Path) -> CliRun {
                         &std::sync::atomic::AtomicBool::new(false),
                     )
                     .map_err(|_| Error::Cancelled)?;
-                    let result = proof.finish(callback.outcome, live);
+                    let result = proof.finish(root, callback.outcome, live);
                     respond_to_callback_stream(Some(&mut callback.stream), result.is_ok());
                     result?
                 };
@@ -2320,6 +2320,8 @@ fn run_plaud_connect(journal_path: &Path) -> CliRun {
                 }
                 PlaudSignInOutcome::Expired => "journal.cli.importer.plaud.connect.detail.expired",
                 PlaudSignInOutcome::Busy => "journal.cli.importer.plaud.connect.detail.busy",
+                PlaudSignInOutcome::KeyringLocked => "journal.cli.signin.store.locked",
+                PlaudSignInOutcome::StoreUnavailable => "journal.cli.signin.store.unavailable",
                 PlaudSignInOutcome::Storage => "journal.cli.importer.plaud.connect.detail.storage",
             };
             let detail = solstone_core_cli_copy::render_for(locale, detail_id, &[]);

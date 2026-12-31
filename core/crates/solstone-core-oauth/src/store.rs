@@ -263,6 +263,7 @@ struct HeldRenewal {
 pub enum LoadResult {
     Present(OAuthCredentialDoc),
     Absent,
+    Unavailable,
     Unreadable,
 }
 
@@ -312,6 +313,7 @@ pub enum CredentialError {
     InvalidServiceId,
     SignInRequired,
     Storage(PathBuf),
+    StoreUnavailable,
     Busy,
     Network,
     Unavailable,
@@ -326,6 +328,7 @@ impl fmt::Display for CredentialError {
         match self {
             Self::InvalidServiceId => formatter.write_str("invalid OAuth service identifier"),
             Self::SignInRequired => formatter.write_str("service sign-in is required"),
+            Self::StoreUnavailable => formatter.write_str("sign-in key store unavailable"),
             Self::Storage(path) => {
                 write!(
                     formatter,
@@ -385,16 +388,18 @@ fn renewal_rel(service: &ServiceId) -> String {
     format!("config/{}-sign-in.json.renewal", service.as_str())
 }
 
+pub fn require_key_store(journal: &Path) -> Result<(), CredentialError> {
+    solstone_core_sign_in_custody::require_key_store(journal)
+        .map_err(|_| CredentialError::StoreUnavailable)
+}
+
 /// Load and validate `config/<service>-sign-in.json` through the sign-in store.
-///
-/// A sealed file whose key will not open here, or a key store that is not
-/// reachable right now, reads as [`LoadResult::Unreadable`];
-/// [`solstone_core_sign_in_custody::load`] tells the two apart.
 pub fn load_credential_file(journal: &Path, service: &ServiceId) -> LoadResult {
     let bytes = match solstone_core_sign_in_custody::load(journal, &credential_rel(service)) {
         Ok(Loaded::Present(bytes)) => bytes,
         Ok(Loaded::Absent) => return LoadResult::Absent,
-        Ok(Loaded::Unopenable | Loaded::Unavailable) | Err(_) => return LoadResult::Unreadable,
+        Ok(Loaded::Unavailable) => return LoadResult::Unavailable,
+        Ok(Loaded::Unopenable) | Err(_) => return LoadResult::Unreadable,
     };
     let Ok(doc) = serde_json::from_slice::<OAuthCredentialDoc>(&bytes) else {
         return LoadResult::Unreadable;
@@ -476,7 +481,7 @@ fn apply_held_renewal_locked(
         Ok(Loaded::Present(bytes)) => bytes,
         Ok(Loaded::Absent) => return Ok(false),
         // The key store is down: keep the held renewal for a later pass.
-        Ok(Loaded::Unavailable) => return Ok(false),
+        Ok(Loaded::Unavailable) => return Err(CredentialError::StoreUnavailable),
         Ok(Loaded::Unopenable) | Err(_) => {
             clear_renewal_sidecar(journal, service);
             return Ok(false);
@@ -685,6 +690,7 @@ impl OAuthCredentialManager {
                         return Err(CredentialError::SignInRequired);
                     }
                 }
+                LoadResult::Unavailable => return Err(CredentialError::StoreUnavailable),
                 LoadResult::Absent => return Err(CredentialError::SignInRequired),
                 LoadResult::Unreadable => {
                     return Err(CredentialError::Storage(credential_path(
@@ -729,8 +735,11 @@ impl OAuthCredentialManager {
                 other => CredentialError::Io(other.to_string()),
             })?;
 
+        // A legacy plain file can still be read when a changed sign-in cannot be saved.
+        require_key_store(&self.journal)?;
         let mut doc = match load_credential_file(&self.journal, &self.service) {
             LoadResult::Present(doc) => doc,
+            LoadResult::Unavailable => return Err(CredentialError::StoreUnavailable),
             LoadResult::Absent => {
                 if rejected.is_none() {
                     clear_renewal_sidecar(&self.journal, &self.service);
@@ -774,7 +783,7 @@ impl OAuthCredentialManager {
 
         let (mut doc, revoke_target) = match load_credential_file(&self.journal, &self.service) {
             LoadResult::Absent => return Ok(SignOutResult { revoked: true }),
-            LoadResult::Unreadable => {
+            LoadResult::Unreadable | LoadResult::Unavailable => {
                 if forget {
                     let _ = rotate_unreadable_credential_file(&self.journal, &self.service);
                     return Ok(SignOutResult { revoked: false });
@@ -1325,14 +1334,16 @@ mod tests {
                 let on_disk = || (fs::read(&path).unwrap(), fs::read(&renewal).ok());
                 let before = on_disk();
                 fs::write(&locked_keyring, b"").unwrap();
+                assert_eq!(request(), Err(CredentialError::StoreUnavailable), "{case}");
+                assert!(on_disk() == before, "{case}");
+                fs::remove_file(&locked_keyring).unwrap();
+
+                fs::write(&path, b"bad json").unwrap();
                 assert_eq!(
                     request(),
                     Err(CredentialError::Storage(path.clone())),
                     "{case}"
                 );
-                assert!(on_disk() == before, "{case}");
-                fs::remove_file(&locked_keyring).unwrap();
-
                 let mut doc = seed_doc(manager.service(), 5000);
                 doc.tokens = None;
                 save_credential_file(dir.path(), manager.service(), &doc).unwrap();
@@ -1341,6 +1352,48 @@ mod tests {
                 assert!(!renewal.exists(), "{case}");
                 assert!(http.requests.lock().unwrap().is_empty(), "{case}");
             }
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn held_renewal_waits_for_the_key_store_even_with_a_plain_primary() {
+        for plain in [true, false] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path();
+            let (http, manager) = scripted_manager(root, vec![renewed(1)]);
+            let doc = seed_doc(manager.service(), 0);
+            let primary = credential_path(root, manager.service());
+            let sidecar = renewal_sidecar_path(root, manager.service());
+            save_credential_file(root, manager.service(), &doc).unwrap();
+            hold_renewal(&manager);
+            if plain {
+                std::fs::write(&primary, serde_json::to_vec(&doc).unwrap()).unwrap();
+            }
+            let bytes = || {
+                (
+                    std::fs::read(&primary).unwrap(),
+                    std::fs::read(&sidecar).unwrap(),
+                )
+            };
+            let before = bytes();
+            let marker = root.join(".test-locked-keyring");
+            std::fs::write(&marker, b"").unwrap();
+            let result = with_test_now_secs(1000, || manager.access_token());
+            assert!(
+                http.requests.lock().unwrap().is_empty(),
+                "refresh sent during outage"
+            );
+            assert_eq!(result.unwrap_err(), CredentialError::StoreUnavailable);
+            assert_eq!(bytes(), before);
+            std::fs::remove_file(marker).unwrap();
+            assert_eq!(
+                with_test_now_secs(1000, || manager.access_token())
+                    .unwrap()
+                    .access_token,
+                "held-access"
+            );
+            assert!(http.requests.lock().unwrap().is_empty());
         }
     }
 

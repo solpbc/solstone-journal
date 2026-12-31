@@ -118,9 +118,9 @@ impl Uploads {
         rkey: &str,
         owner: &str,
         pds: &str,
-    ) -> Result<Self, store::StoreError> {
+    ) -> Result<Self, crate::links::Error> {
         Ok(Self {
-            can_upload: crate::cli::photo_grant(journal, owner),
+            can_upload: crate::cli::photo_grant(journal, owner)?,
             record: format!("{owner}|{pds}|{space}/{rkey}"),
             bound: store::read(&journal.join("social/sent/blob-cache.json"))?.unwrap_or_default(),
             acquired: BTreeMap::new(),

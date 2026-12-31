@@ -305,7 +305,9 @@
 
   async function loadStatus(force) {
     if (S.status && !force) return S.status;
-    S.status = newer(S.status, settle(await ask('/status')));
+    const result = await ask('/status');
+    const reason = result.status === 503 && serverSentence(result);
+    S.status = reason ? { failed: true, reason } : newer(S.status, settle(result));
     return S.status;
   }
 
@@ -1752,7 +1754,7 @@
   function peopleHtml() {
     if (!S.status || !S.links) return `<p class="exp-share-muted exp-share-pad">${te('loading')}</p>`;
     if (S.status.notBuilt || S.links.notBuilt) return `<p class="exp-share-note exp-share-pad">${te('people.unbuilt')}</p>`;
-    if (S.status.failed || S.links.failed) return `<p class="exp-error exp-share-pad" role="alert">${te('load.error')}</p>`;
+    if (S.status.failed || S.links.failed) return `<p class="exp-error exp-share-pad" role="alert">${app.esc(S.status.reason || t('load.error'))}</p>`;
     const links = S.links.data;
     const signedIn = Boolean(S.status.data && S.status.data.signed_in);
     const people = links.filter((l) => l.kind !== 'group');
@@ -2526,7 +2528,7 @@
       if (!S.status) {
         body += `<p class="exp-share-muted">${te('loading')}</p>`;
       } else if (S.status.failed) {
-        body += `<p class="exp-error" role="alert">${te('load.error')}</p>`;
+        body += `<p class="exp-error" role="alert">${app.esc(S.status.reason || t('load.error'))}</p>`;
       } else if (!status || !status.signed_in) {
         body += `<p>${te('join.signin')}</p>${signInPanelHtml('join', 'sheet.signin.action')}`;
       }

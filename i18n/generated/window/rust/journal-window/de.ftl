@@ -25868,6 +25868,10 @@ m6a6f75726e616c2e77696e646f772e7368656c6c2e76657273696f6e2e756e6b6e6f776e = Vers
 
 m6a6f75726e616c2e77696e646f772e7368656c6c2e7669657773 = Ansichten
 
+m6a6f75726e616c2e77696e646f772e7369676e696e2e73746f72652e6c6f636b6564 = the keyring on the computer running your journal is locked. unlock it and try again.
+
+m6a6f75726e616c2e77696e646f772e7369676e696e2e73746f72652e756e617661696c61626c65 = your journal can't open the key store on the computer running your journal right now. try again in a moment.
+
 m6a6f75726e616c2e77696e646f772e736f6c2e6c696e6b2e6361706162696c6974792e72756e74696d652e756e617661696c61626c65 = die Journal-App stellt diese lokale Laufzeitumgebung nicht bereit
 
 m6a6f75726e616c2e77696e646f772e736f6c2e6c696e6b2e6669742e626c6f636b65642e6770752e616273656e74 = dieser Computer hat keine unterstützte GPU für lokales Denken. deshalb ist hier dein eigenes Modell vorausgewählt.

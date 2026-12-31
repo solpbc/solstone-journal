@@ -237,10 +237,8 @@ pub(crate) fn read_credential(journal: &Path) -> Result<Option<ChatGptSignInDoc>
 /// were sealed can be read while the key store is down, so this is asked before
 /// a refresh token or a code is spent, or the file is moved.
 pub(crate) fn require_key_store(journal: &Path) -> Result<(), CredentialError> {
-    if solstone_core_sign_in_custody::status(journal).saved_key_unavailable {
-        return Err(CredentialError::StoreUnavailable);
-    }
-    Ok(())
+    solstone_core_sign_in_custody::require_key_store(journal)
+        .map_err(|_| CredentialError::StoreUnavailable)
 }
 
 /// Save a changed sign-in, telling a key store that is down from other failures.

@@ -82,6 +82,7 @@ const SYNC_WATCH_MAX_DURATION: Duration = Duration::from_secs(35 * 60);
 
 fn attention_text(locale: &str, code: &str) -> String {
     let id = match code {
+        "sign_in_store_unavailable" => "journal.window.signin.store.unavailable",
         "auth" => "journal.window.settings.plaud.response.auth",
         "credentials_unreadable" => "journal.window.settings.plaud.response.credentials.unreadable",
         "audio_not_ready" => "journal.window.settings.plaud.response.audio.not.ready",
@@ -101,6 +102,8 @@ fn outcome_text(locale: &str, outcome: PlaudSignInOutcome) -> String {
         PlaudSignInOutcome::Expired => "journal.window.settings.plaud.response.attempt.expired",
         PlaudSignInOutcome::Cancelled => "journal.window.settings.plaud.signin.cancelled",
         PlaudSignInOutcome::Busy => "journal.window.settings.plaud.response.busy",
+        PlaudSignInOutcome::KeyringLocked => "journal.window.signin.store.locked",
+        PlaudSignInOutcome::StoreUnavailable => "journal.window.signin.store.unavailable",
         PlaudSignInOutcome::Storage => "journal.window.settings.plaud.response.storage",
         PlaudSignInOutcome::ExchangeFailed | PlaudSignInOutcome::SignedIn => {
             "journal.window.settings.plaud.signin.failed"
@@ -443,10 +446,11 @@ pub async fn sync_now(
         return owner_required_response(locale);
     }
     let check_root = root.clone();
-    let Ok((connected, locked)) = tokio::task::spawn_blocking(move || {
+    let Ok((connected, locked, store)) = tokio::task::spawn_blocking(move || {
         (
             plaud::is_connected(&check_root),
             plaud::is_sync_locked(&check_root),
+            solstone_core_sign_in_custody::require_key_store(&check_root),
         )
     })
     .await
@@ -466,6 +470,19 @@ pub async fn sync_now(
                 locale,
                 "journal.window.settings.plaud.response.not.connected",
             ),
+        );
+    }
+    if let Err(outage) = store {
+        let code = match outage {
+            solstone_core_sign_in_custody::StoreOutage::Locked => PlaudSignInOutcome::KeyringLocked,
+            solstone_core_sign_in_custody::StoreOutage::Unavailable => {
+                PlaudSignInOutcome::StoreUnavailable
+            }
+        };
+        return error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            code.as_str(),
+            outcome_text(locale, code),
         );
     }
     if SYNCING.load(Ordering::SeqCst) || locked {

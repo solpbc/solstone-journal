@@ -7617,6 +7617,7 @@ dependencies = [
  "solstone-core-removals",
  "solstone-core-retention",
  "solstone-core-segment",
+ "solstone-core-sign-in-custody",
  "solstone-core-system",
  "solstone-core-time",
  "solstone-core-trash",
