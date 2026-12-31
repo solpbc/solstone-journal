@@ -1244,3 +1244,36 @@ fn bulk_hide_and_undo_handle_cache_and_search_obstructions_and_noop_untouched() 
         );
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn a_hide_stopped_at_an_old_mark_and_tried_again_undoes_only_itself() {
+    use std::os::unix::fs::PermissionsExt;
+    let journal = temp_journal();
+    let root = journal.path();
+    create_facet(root, "home", "home", "", "green", "🏠", None).unwrap();
+    let ada = json!({"id": "ada_wong", "name": "Ada Wong", "type": "Person"});
+    write_entity(root, "ada_wong", ada);
+    // The owner took Ada out of this facet. The mark is an earlier hide's.
+    let link = json!({"entity_id": "ada_wong", "detached": true, "detached_by": "hide"});
+    write_rel(root, "home", "ada_wong", link);
+    let home = root.join("facets").join("home");
+    let folder = home.join("entities").join("ada_wong");
+    let mode = |mode| fs::set_permissions(&folder, fs::Permissions::from_mode(mode)).unwrap();
+    mode(0o555);
+    if fs::write(folder.join("probe"), "").is_ok() {
+        mode(0o755);
+        eprintln!("skipping: a folder that can't be written still was (likely running as root)");
+        return;
+    }
+    let hide = || block_journal_entities(root, "one-hide", &["ada_wong".to_owned()]);
+    let stopped = hide();
+    mode(0o755);
+    assert!(
+        !matches!(&stopped, Ok(report) if report.stopped.is_none()),
+        "{stopped:?}"
+    );
+    assert_eq!(hide().unwrap().stopped, None);
+    unblock_journal_entity(root, "ada_wong").unwrap();
+    assert_eq!(read_rel(root, "home", "ada_wong")["detached"], true);
+}

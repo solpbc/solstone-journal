@@ -1098,32 +1098,9 @@ pub fn block_journal_entities(
                 metadata: json!({ "bulk_operation": operation }),
             };
 
-            match save_entity_identity_with_map(
-                journal_root,
-                id,
-                &blocked_identity,
-                Some(&operation_ctx),
-                &identity_map,
-                None,
-            ) {
-                Ok(_) => {
-                    durable_written = true;
-                }
-                Err(save_err) => {
-                    if save_err.durable || durable_written {
-                        durable_written = true;
-                        stopped = Some(StoppedReport {
-                            reason: "entity_save_failed".to_owned(),
-                            id: Some(id.clone()),
-                        });
-                        break;
-                    } else {
-                        return Err(BulkJournalError::PreWrite(save_err.error.to_string()));
-                    }
-                }
-            }
-
-            // Strip detached_by on already-detached planned links for this id
+            // A mark left on a link the owner detached goes before the hide is
+            // saved: a hide that stops here is then done again from the start,
+            // and undoing it can't put that link back.
             let mut rel_err = false;
             for rel in &plan.relationships {
                 if rel.entity_id == *id && rel.is_detached {
@@ -1152,6 +1129,31 @@ pub fn block_journal_entities(
             }
             if rel_err {
                 break;
+            }
+
+            match save_entity_identity_with_map(
+                journal_root,
+                id,
+                &blocked_identity,
+                Some(&operation_ctx),
+                &identity_map,
+                None,
+            ) {
+                Ok(_) => {
+                    durable_written = true;
+                }
+                Err(save_err) => {
+                    if save_err.durable || durable_written {
+                        durable_written = true;
+                        stopped = Some(StoppedReport {
+                            reason: "entity_save_failed".to_owned(),
+                            id: Some(id.clone()),
+                        });
+                        break;
+                    } else {
+                        return Err(BulkJournalError::PreWrite(save_err.error.to_string()));
+                    }
+                }
             }
 
             // Relationship failure test hook
