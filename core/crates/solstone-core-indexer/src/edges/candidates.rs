@@ -14,6 +14,7 @@ use solstone_core_entity_matching::{
     PoliteCandidateMeta, PoliteGuards,
 };
 
+use crate::edges::hidden::{Hidden, distance};
 use crate::edges::speaker::SpeakerEntityIndex;
 use crate::edges::{EdgeContext, EdgeError};
 
@@ -138,6 +139,8 @@ pub struct EdgeResolver {
     meta: BTreeMap<String, Vec<PoliteCandidateMeta>>,
     confident: BTreeMap<String, ConfidentMatcher>,
     matchers: BTreeMap<String, NameMatcher>,
+    /// What each facet keeps hidden, or why that can't be told.
+    hidden: BTreeMap<String, Result<Hidden, EdgeError>>,
     /// The journal's entities, read once and shared by every facet.
     journal_entities: Option<JournalEntities>,
     /// Whole-journal Layer A polite guards (including blocked conflicting titles
@@ -162,6 +165,7 @@ impl EdgeResolver {
             meta: BTreeMap::new(),
             confident: BTreeMap::new(),
             matchers: BTreeMap::new(),
+            hidden: BTreeMap::new(),
             journal_entities: None,
             journal_polite_guards: None,
             principal_dir: None,
@@ -378,7 +382,7 @@ impl EdgeResolver {
             return self.principal_dir();
         }
         self.load_facet(&context.facet)?;
-        let candidate = match mode {
+        let outcome = match mode {
             // An id is never matched as a name: `stored_id` answers these.
             LookupMode::SomeoneId | LookupMode::RelatedId | LookupMode::RelatedThingId => None,
             LookupMode::Confident => {
@@ -395,17 +399,11 @@ impl EdgeResolver {
                         ConfidentMatcher::with_explicit_polite_guards(candidates, meta, guards),
                     );
                 }
-                let candidates = self.cache.get(&context.facet).ok_or_else(|| {
-                    EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
-                })?;
                 let matcher = self
                     .confident
                     .get(&context.facet)
                     .expect("confident matcher inserted above");
-                matcher
-                    .find_for(name, mode.asked())
-                    .and_then(|index| candidates.get(index))
-                    .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
+                matcher.outcome_for(name, mode.asked())
             }
             LookupMode::Standard
             | LookupMode::MessagingSender
@@ -425,25 +423,38 @@ impl EdgeResolver {
                         NameMatcher::with_explicit_polite_guards(candidates, meta, guards),
                     );
                 }
-                let candidates = self.cache.get(&context.facet).ok_or_else(|| {
-                    EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
-                })?;
                 let matcher = self
                     .matchers
                     .get(&context.facet)
                     .expect("name matcher inserted above");
-                match matcher.find_detailed_for(name, 90.0, mode.asked()) {
-                    EntityNameMatchOutcome::Matched {
-                        candidate_index, ..
-                    } => candidates.get(candidate_index),
-                    _ => None,
-                }
+                Some(matcher.find_detailed_for(name, 90.0, mode.asked()))
             }
         };
-        let entity_id = candidate.and_then(|candidate| candidate.id.as_deref());
-        Ok(entity_id
-            .filter(|entity_id| !entity_id.is_empty())
-            .map(str::to_string))
+        let Some(EntityNameMatchOutcome::Matched {
+            candidate_index,
+            tier,
+        }) = outcome
+        else {
+            return Ok(None);
+        };
+        let candidates = self.cache.get(&context.facet);
+        let Some(found) = candidates.and_then(|candidates| candidates.get(candidate_index)) else {
+            return Ok(None);
+        };
+        let (distance, asked) = (distance(tier, name, found), mode.asked());
+        if distance > 0
+            && self
+                .hidden_in(&context.facet)?
+                .is_nearer(name, asked, distance)
+        {
+            return Ok(None);
+        }
+        Ok(found.id.clone().filter(|entity_id| !entity_id.is_empty()))
+    }
+
+    fn hidden_in(&self, facet: &str) -> Result<&Hidden, EdgeError> {
+        let hidden = self.hidden.get(facet).expect("its facet was just loaded");
+        hidden.as_ref().map_err(Clone::clone)
     }
 
     /// The folder holding the journal's unique live, unblocked, non-placeholder
@@ -519,16 +530,17 @@ impl EdgeResolver {
                 "candidate load failed for facet {facet:?}: {error}"
             ))
         };
-        let (candidates, meta) = if facet.is_empty() {
-            load_journal_candidates_with_meta(&self.journal).map_err(failed)?
+        let journal = self.journal.clone();
+        let entities = self.ensure_journal_entities(facet)?;
+        let (hidden, (candidates, meta)) = if facet.is_empty() {
+            let candidates = load_journal_candidates_with_meta(&journal).map_err(failed)?;
+            (Ok(Hidden::in_journal(entities)), candidates)
         } else {
-            self.ensure_journal_entities(facet)?;
-            let entities = self
-                .journal_entities
-                .as_ref()
-                .expect("entities were just read");
-            load_facet_candidates_with_meta(&self.journal, facet, entities).map_err(failed)?
+            let links = facet_links(&journal, facet).map_err(failed)?;
+            let hidden = Hidden::in_facet(&journal, facet, &links, entities);
+            (hidden, facet_candidates_with_meta(links, entities))
         };
+        self.hidden.insert(facet.to_owned(), hidden);
         self.cache.insert(facet.to_owned(), candidates);
         self.meta.insert(facet.to_owned(), meta);
         Ok(())
@@ -547,14 +559,16 @@ impl EdgeResolver {
     /// with [`Self::candidates_digest`] in edge invalidation so entity `type`,
     /// `is_principal`, or cross-facet conflicting-title/colleague edits refresh
     /// affected edge lookups without altering existing `candidates_digest` markers.
+    /// What the facet keeps hidden counts too.
     pub fn polite_meta_digest(&mut self, facet: &str) -> Result<i64, EdgeError> {
         self.load_facet(facet)?;
         let guards = self.facet_polite_guards(facet)?;
         let meta = self.meta.get(facet).map(Vec::as_slice).unwrap_or_default();
         Ok(digest_i64(format!(
-            "{}|{}",
+            "{}|{}{}",
             polite_meta_digest_text(meta),
-            guards.digest_text()
+            guards.digest_text(),
+            self.hidden_in(facet)?.digest_text()
         )))
     }
 
@@ -609,17 +623,19 @@ impl EdgeResolver {
 pub struct KnownPeople {
     candidates: Vec<EntityNameCandidate>,
     matcher: ConfidentMatcher,
+    hidden: Hidden,
 }
 
 impl KnownPeople {
     pub fn load(journal: &Path) -> io::Result<Self> {
-        let (entities, _) = load_journal_entities(journal)?;
-        let guards = polite_guards_from_journal_map(journal, &entities);
+        let entities = load_journal_entities(journal)?;
+        let guards = polite_guards_from_journal_map(journal, &entities.0);
         let (candidates, meta) = load_journal_candidates_with_meta(journal)?;
         let matcher = ConfidentMatcher::with_explicit_polite_guards(&candidates, &meta, guards);
         Ok(Self {
             candidates,
             matcher,
+            hidden: Hidden::in_journal(&entities),
         })
     }
 
@@ -628,29 +644,38 @@ impl KnownPeople {
         Self {
             candidates,
             matcher,
+            hidden: Hidden::default(),
         }
     }
 
     /// The known person an invitee is: by their email first, then by the name
     /// on the invite, each only with high confidence (as written, ignoring
     /// case, by email, or by the entity's id). A first name alone, or a name
-    /// two people share, is no one.
+    /// two people share, is no one. So is an email only hidden people have,
+    /// whatever the name beside it.
     pub fn invitee(&self, name: Option<&str>, email: Option<&str>) -> Option<&EntityNameCandidate> {
-        let find = |text: &str| {
-            self.matcher
-                .find_for(text, NameOf::PERSON)
-                .and_then(|index| self.candidates.get(index))
-                .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
-        };
-        email
-            .map(str::trim)
-            .filter(|email| email.contains('@'))
-            .and_then(find)
-            .or_else(|| {
-                name.map(str::trim)
-                    .filter(|name| !name.is_empty())
-                    .and_then(find)
-            })
+        let email = email.map(str::trim).filter(|email| email.contains('@'));
+        let name = name.map(str::trim).filter(|name| !name.is_empty());
+        for text in [email, name].into_iter().flatten() {
+            let (known, than) = match self.matcher.outcome_for(text, NameOf::PERSON) {
+                Some(EntityNameMatchOutcome::Matched {
+                    candidate_index,
+                    tier,
+                }) => {
+                    let known = &self.candidates[candidate_index];
+                    (Some(known), distance(tier, text, known))
+                }
+                Some(_) => continue,
+                None => (None, 1),
+            };
+            if than > 0 && self.hidden.is_nearer(text, NameOf::PERSON, than) {
+                return None;
+            }
+            if let Some(known) = known {
+                return Some(known).filter(|known| known.id.is_some());
+            }
+        }
+        None
     }
 }
 
@@ -679,17 +704,17 @@ fn load_journal_candidates_with_meta(
 
 #[cfg(test)]
 fn load_facet_candidates(journal: &Path, facet: &str) -> io::Result<Vec<EntityNameCandidate>> {
-    Ok(load_facet_candidates_with_meta(journal, facet, &load_journal_entities(journal)?)?.0)
+    let entities = load_journal_entities(journal)?;
+    Ok(facet_candidates_with_meta(facet_links(journal, facet)?, &entities).0)
 }
 
-fn load_facet_candidates_with_meta(
-    journal: &Path,
-    facet: &str,
+fn facet_candidates_with_meta(
+    links: Vec<FacetLink>,
     (journal_entities, dirs_by_id): &JournalEntities,
-) -> io::Result<(Vec<EntityNameCandidate>, Vec<PoliteCandidateMeta>)> {
+) -> (Vec<EntityNameCandidate>, Vec<PoliteCandidateMeta>) {
     let mut candidates = Vec::new();
     let mut meta = Vec::new();
-    for (linked_dir, relationship) in facet_link_per_entity(journal, facet, dirs_by_id)? {
+    for (linked_dir, relationship) in facet_link_per_entity(links, dirs_by_id) {
         let mut relationship = relationship;
         relationship.insert("entity_id".to_string(), Value::String(linked_dir.clone()));
         let enriched =
@@ -702,7 +727,7 @@ fn load_facet_candidates_with_meta(
             meta.push(candidate_meta);
         }
     }
-    Ok((candidates, meta))
+    (candidates, meta)
 }
 
 fn polite_guards_from_journal_map(
@@ -740,7 +765,7 @@ fn polite_guards_from_journal_map(
     guards
 }
 
-type JournalEntities = (BTreeMap<String, JsonObject>, BTreeMap<String, String>);
+pub(super) type JournalEntities = (BTreeMap<String, JsonObject>, BTreeMap<String, String>);
 
 /// Journal entities by directory, and each effective id's directory, as the
 /// entity store's identity map resolves it.
@@ -788,7 +813,7 @@ pub(super) fn journal_entities_by_folder(journal: &Path) -> io::Result<Vec<(Stri
     Ok(entities)
 }
 
-/// The one link of `facet` that speaks for each entity, keyed by the journal
+/// The one of `links` that speaks for each entity, keyed by the journal
 /// directory edges key the entity on, in folder order; an entity whose link
 /// doesn't count is left out. A link names its entity by id and its folder
 /// can differ (a merge moves links without renaming them), so a stored id is
@@ -797,13 +822,12 @@ pub(super) fn journal_entities_by_folder(journal: &Path) -> io::Result<Vec<(Stri
 /// folders count only when none of them is detached, and then only the
 /// first: two would tie in a matcher and match nothing.
 pub(crate) fn facet_link_per_entity(
-    journal: &Path,
-    facet: &str,
+    links: Vec<FacetLink>,
     dirs_by_id: &BTreeMap<String, String>,
-) -> io::Result<Vec<(String, JsonObject)>> {
+) -> Vec<(String, JsonObject)> {
     let mut order = Vec::new();
     let mut groups = BTreeMap::<String, Vec<(String, JsonObject)>>::new();
-    for (folder, relationship, written_id) in facet_links(journal, facet)? {
+    for (folder, relationship, written_id) in links {
         let linked_dir = written_id
             .and_then(|id| dirs_by_id.get(&id).cloned())
             .unwrap_or_else(|| folder.clone());
@@ -834,16 +858,15 @@ pub(crate) fn facet_link_per_entity(
         }
         chosen.push((linked_dir, relationship));
     }
-    Ok(chosen)
+    chosen
 }
 
-/// Every readable link of `facet`, in folder order: its folder, its fields,
-/// and the entity id it stores, when it stores one. A link that is missing,
+/// A link's folder, its fields, and the entity id it stores, when it stores one.
+pub(crate) type FacetLink = (String, JsonObject, Option<String>);
+
+/// Every readable link of `facet`, in folder order. A link that is missing,
 /// damaged or not a plain file is skipped.
-pub(crate) fn facet_links(
-    journal: &Path,
-    facet: &str,
-) -> io::Result<Vec<(String, JsonObject, Option<String>)>> {
+pub(crate) fn facet_links(journal: &Path, facet: &str) -> io::Result<Vec<FacetLink>> {
     let dirs = solstone_core_entity::facet_links::LinkDirs::for_facet(journal, facet);
     let mut links = Vec::new();
     // A link folder the store can't place inside the journal holds nothing.
@@ -866,7 +889,7 @@ pub(crate) fn facet_links(
     Ok(links)
 }
 
-fn enrich_relationship_with_journal(
+pub(super) fn enrich_relationship_with_journal(
     mut relationship: JsonObject,
     journal_entity: Option<&JsonObject>,
 ) -> JsonObject {
@@ -905,7 +928,7 @@ fn enrich_relationship_with_journal(
     relationship
 }
 
-fn candidate_and_meta_from_entity(
+pub(super) fn candidate_and_meta_from_entity(
     entity: &JsonObject,
 ) -> Option<(EntityNameCandidate, PoliteCandidateMeta)> {
     let name = string_field(entity.get("name"))?;
@@ -970,7 +993,7 @@ fn string_array(value: Option<&Value>) -> Vec<String> {
         .collect()
 }
 
-fn json_truthy(value: Option<&Value>) -> bool {
+pub(super) fn json_truthy(value: Option<&Value>) -> bool {
     match value {
         None | Some(Value::Null) => false,
         Some(Value::Bool(value)) => *value,
@@ -986,7 +1009,7 @@ fn json_truthy(value: Option<&Value>) -> bool {
 /// here and do not follow the type: renaming the struct or a field cannot
 /// change a saved digest. Only the values themselves use the standard quoting
 /// of strings, optional strings and string lists.
-fn candidates_digest_text(candidates: &[EntityNameCandidate]) -> String {
+pub(super) fn candidates_digest_text(candidates: &[EntityNameCandidate]) -> String {
     let rows = candidates
         .iter()
         .map(|candidate| {
@@ -1005,7 +1028,7 @@ fn candidates_digest_text(candidates: &[EntityNameCandidate]) -> String {
     format!("Some([{rows}])")
 }
 
-fn polite_meta_digest_text(meta: &[PoliteCandidateMeta]) -> String {
+pub(super) fn polite_meta_digest_text(meta: &[PoliteCandidateMeta]) -> String {
     let mut text = String::with_capacity(meta.len() * 4 + 2);
     text.push('[');
     for (index, item) in meta.iter().enumerate() {

@@ -181,8 +181,9 @@ fn load_relationships(
                 watermark.record_file(&link_file)?;
             }
         }
+        let links = crate::edges::candidates::facet_links(journal, &facet_name)?;
         for (entity_id, relationship) in
-            crate::edges::candidates::facet_link_per_entity(journal, &facet_name, &dirs_by_id)?
+            crate::edges::candidates::facet_link_per_entity(links, &dirs_by_id)
         {
             relationships
                 .entry(entity_id)

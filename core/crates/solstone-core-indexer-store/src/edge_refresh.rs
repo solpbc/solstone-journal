@@ -19,6 +19,7 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use solstone_core_format::paths::CHRONICLE_DIR;
 use solstone_core_format::segment::day_of;
 use solstone_core_indexer::discovery::in_deleted_segment;
+use solstone_core_indexer::edges::EdgeError;
 use solstone_core_indexer::edges::candidates::{EdgeResolver, LookupMode, is_owner_self_pronoun};
 use solstone_core_indexer::edges::registry::{EdgeSourceKind, edge_source_for_rel};
 
@@ -247,7 +248,14 @@ pub(crate) fn invalidate_edges(
         let marker = format!("{CANDIDATES_PREFIX}{facet}");
         let meta_marker = format!("{CANDIDATE_POLITE_META_PREFIX}{facet}");
         let digest = resolver.candidates_digest(&facet).map_err(edge_error)?;
-        let meta_digest = resolver.polite_meta_digest(&facet).map_err(edge_error)?;
+        let meta_digest = match resolver.polite_meta_digest(&facet) {
+            // Its files keep their rows, and are checked once it can be read.
+            Err(error @ EdgeError::HiddenNames(_)) => {
+                log::warn!(target: "solstone::indexer", "{error}");
+                continue;
+            }
+            digest => digest.map_err(edge_error)?,
+        };
         if known.get(&marker) == Some(&digest) && known.get(&meta_marker) == Some(&meta_digest) {
             continue;
         }
@@ -330,7 +338,7 @@ pub(crate) fn needs_edge_upgrade(conn: &Connection, journal: &Path) -> bool {
     resolver.preflight_owner_timezone().is_ok() && resolver.principal_digest().is_ok()
 }
 
-fn edge_error(error: solstone_core_indexer::edges::EdgeError) -> StoreError {
+fn edge_error(error: EdgeError) -> StoreError {
     StoreError::Io(std::io::Error::other(crate::cli_detail::edge_message(
         &error,
     )))

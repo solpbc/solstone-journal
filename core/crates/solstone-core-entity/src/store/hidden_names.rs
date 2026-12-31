@@ -735,7 +735,7 @@ fn identity_of<'a>(
 
 /// An entity's identity, `None` when there is no file, an error when the file
 /// is there and can't be read.
-fn read_identity_strict(
+pub fn read_identity_strict(
     journal: &Path,
     entity_id: &str,
 ) -> Result<Option<IdentitySnapshot>, HideUndecidable> {

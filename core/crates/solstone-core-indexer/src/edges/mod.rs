@@ -7,6 +7,7 @@ mod copresence;
 pub mod discovery;
 mod document;
 mod event;
+mod hidden;
 mod observation;
 pub mod registry;
 mod screen;
@@ -121,6 +122,8 @@ pub struct EdgeFileRows {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EdgeError {
     Io(String),
+    /// What a facet keeps hidden can't be read, so a name there may be anyone's.
+    HiddenNames(String),
     JournalConfigCorrupt {
         path: PathBuf,
         message: String,
@@ -164,7 +167,7 @@ pub enum EdgeError {
 impl fmt::Display for EdgeError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            EdgeError::Io(error) => write!(formatter, "{error}"),
+            EdgeError::Io(error) | EdgeError::HiddenNames(error) => write!(formatter, "{error}"),
             EdgeError::JournalConfigCorrupt { message, .. } => formatter.write_str(message),
             EdgeError::UnknownKind(kind) => write!(formatter, "Unknown edge kind: {kind:?}"),
             EdgeError::MissingSrc => formatter.write_str("edge row requires non-empty string src"),
@@ -727,6 +730,8 @@ fn timestamp_with_pre_gap_offset(local: DateTime, offset_seconds: i32) -> Result
         .ok_or(EdgeError::SegmentTimestampOutOfRange)
 }
 
+#[cfg(test)]
+mod hidden_tests;
 #[cfg(test)]
 mod place_tests;
 

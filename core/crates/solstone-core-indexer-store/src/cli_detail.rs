@@ -124,7 +124,7 @@ fn discovery_detail(error: &DiscoveryError) -> solstone_core_cli_copy::MessageDe
 
 pub(crate) fn edge_message(error: &EdgeError) -> solstone_core_cli_copy::MessageDetail {
     match error {
-        EdgeError::Io(error) => error.to_string().into(),
+        EdgeError::Io(error) | EdgeError::HiddenNames(error) => error.to_string().into(),
         EdgeError::JournalConfigCorrupt { path, .. } => {
             solstone_core_cli_copy::MessageDetail::window(
                 "journal.window.facets.awareness.response.detail.unreadable.settings",

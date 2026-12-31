@@ -1584,6 +1584,75 @@ async fn unhiding_a_person_brings_every_connection_back_once_the_index_catches_u
     assert_eq!(read().await, before);
 }
 
+/// Hidden through the pages an owner uses, a person or a name without one, so
+/// that each queues the update that takes its connections from someone else.
+#[tokio::test]
+async fn hiding_someone_leaves_a_namesakes_connections_as_they_were() {
+    let journal = Journal::new();
+    let root = journal.path();
+    seed_work_facet(root);
+    for (id, name) in [
+        ("person-ada", "Ada Lovelace"),
+        ("person-sam", "Sam"),
+        ("person-rivera", "Sam Rivera"),
+        ("person-alex", "Alex"),
+    ] {
+        save_person(root, id, name);
+        seed_facet_entity(root, "work", id);
+    }
+    for (day, name) in [
+        ("20260502", "Sam Rivera"),
+        ("20260503", "Sam"),
+        ("20260504", "Alex Quill"),
+        ("20260505", "Alex"),
+    ] {
+        let entry = ["Ada Lovelace", name]
+            .map(|name| {
+                json!({"type": "Person", "name": name, "segments": ["090000_300"]}).to_string()
+            })
+            .join("\n");
+        write_raw(
+            root,
+            &format!("facets/work/entities/{day}.jsonl"),
+            format!("{entry}\n").as_bytes(),
+        );
+    }
+    scan_search_journal(root);
+    let index_catches_up = || {
+        let report = solstone_core_indexer_store::todo::drain_now(root).unwrap();
+        assert_eq!(report.failed, 0, "{report:?}");
+    };
+    let shared = async |peer: &str| {
+        let history = format!("/app/entities/api/history?entity=person-ada&peer={peer}");
+        call(root, &history).await.1
+    };
+    index_catches_up();
+    let sam = shared("person-sam").await;
+    assert_eq!(sam["total"], 1, "{sam}");
+    assert_eq!(shared("person-rivera").await["total"], 1);
+    assert_eq!(shared("person-alex").await["total"], 2);
+
+    set_hidden(root, "person-rivera", true).await;
+    index_catches_up();
+    assert_eq!(shared("person-sam").await, sam);
+    set_hidden(root, "person-rivera", false).await;
+    index_catches_up();
+    assert_eq!(shared("person-sam").await, sam);
+    assert_eq!(shared("person-rivera").await["total"], 1);
+
+    for (action, total) in [("hide", 1), ("unhide", 2)] {
+        let (status, body) = post(
+            root,
+            &format!("/app/entities/api/work/detected/{action}"),
+            json!({"name": "Alex Quill"}),
+        )
+        .await;
+        assert_eq!(status, 200, "{body}");
+        index_catches_up();
+        assert_eq!(shared("person-alex").await["total"], total, "{action}");
+    }
+}
+
 #[tokio::test]
 async fn sharing_an_entry_with_a_stored_place_is_read_as_coming_up() {
     let journal = Journal::new();

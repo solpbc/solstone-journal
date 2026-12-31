@@ -400,6 +400,55 @@ fn a_person_blocked_after_the_invite_came_in_is_no_longer_named() {
     );
 }
 
+/// The invite is saved before the hidden person is, which leaves it linked the
+/// way earlier versions linked it: by the name, once no one has the address.
+#[test]
+fn an_invite_to_a_hidden_persons_address_is_no_longer_a_namesakes() {
+    let journal = Journal::new();
+    journal.people();
+    journal.save(
+        "20261019",
+        "094200_300",
+        &meeting(json!({
+            "organizer": null,
+            "attendees": [
+                attendee(Some("Sam Rivera"), Some("sam@example.com"), "accepted", false),
+                attendee(None, Some("owner@example.com"), "accepted", true),
+            ],
+        })),
+    );
+    let invited = || {
+        scheduled_on_day(journal.path(), "20261027").unwrap()[0]
+            .people
+            .iter()
+            .map(|person| person.entity_id.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(invited(), ["sam_rivera"]);
+    assert_eq!(journal.links(), [link("sam_rivera", "design review")]);
+
+    let hide = |hidden: bool| {
+        fs::write(
+            journal.path().join("entities/sam_rivera_2/entity.json"),
+            json!({
+                "id": "sam_rivera_2", "name": "Sam Rivera", "type": "Person",
+                "emails": ["sam@example.com"], "blocked": hidden,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        rebuild_edges(journal.path()).unwrap();
+    };
+    journal.person("sam_rivera_2", "Sam Rivera", &["sam@example.com"], false);
+    hide(true);
+    assert!(invited().is_empty());
+    assert!(journal.links().is_empty());
+
+    hide(false);
+    assert_eq!(invited(), ["sam_rivera_2"]);
+    assert_eq!(journal.links(), [link("sam_rivera_2", "design review")]);
+}
+
 #[test]
 fn unreadable_people_link_no_one_and_never_fail_the_index_write() {
     let journal = Journal::new();

@@ -23,7 +23,7 @@ use solstone_core_indexer::discovery::{
 use solstone_core_indexer::edges::candidates::{EdgeLookup, EdgeResolver};
 use solstone_core_indexer::edges::discovery::discover_edge_files;
 use solstone_core_indexer::edges::registry::edge_source_for_rel;
-use solstone_core_indexer::edges::{EdgeValue, NormalizedEdge, extract_file_edges};
+use solstone_core_indexer::edges::{EdgeError, EdgeValue, NormalizedEdge, extract_file_edges};
 use solstone_core_indexer::entity_search::EntitySearchBuild;
 use solstone_core_indexer::entity_search::{
     ENTITY_SEARCH_WATERMARK_COUNT_PATH, ENTITY_SEARCH_WATERMARK_MTIME_PATH, EntitySearchRow,
@@ -1673,23 +1673,8 @@ pub(crate) fn refresh_edges_admitted(
     checkpoint: &dyn Fn() -> Result<(), String>,
     budget: std::time::Duration,
 ) -> Result<EdgeRebuildReport, StoreError> {
-    refresh_edges_with(
-        journal,
-        admission,
-        &mut EdgeResolver::new(journal),
-        checkpoint,
-        budget,
-    )
-}
-
-fn refresh_edges_with(
-    journal: &Path,
-    admission: &IndexAdmission,
-    resolver: &mut EdgeResolver,
-    checkpoint: &dyn Fn() -> Result<(), String>,
-    budget: std::time::Duration,
-) -> Result<EdgeRebuildReport, StoreError> {
     let mut conn = open_index_admitted(journal, admission, checkpoint)?;
+    let mut resolver = EdgeResolver::new(journal);
     let mut report = EdgeRebuildReport::default();
     if let Err(error) = resolver.preflight_owner_timezone() {
         report.failed = 1;
@@ -1701,7 +1686,7 @@ fn refresh_edges_with(
     let refresh = crate::edge_refresh::refresh_stale_edges(
         &mut conn,
         journal,
-        resolver,
+        &mut resolver,
         checkpoint,
         Some(budget),
     )?;
@@ -1717,7 +1702,7 @@ fn refresh_edges_with(
 
 /// How long `--rebuild-edges` holds the writer per slice before letting
 /// queued work in.
-const REBUILD_EDGE_SLICE: std::time::Duration = std::time::Duration::from_secs(5);
+pub(crate) const REBUILD_EDGE_SLICE: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Bring every edge file current: first new, rewritten and removed files,
 /// then stale files in slices that release the writer between them, so
@@ -1741,18 +1726,12 @@ fn rebuild_edges_sliced(
         marked: scan.marked,
         remaining: scan.remaining,
     };
-    // One resolver for every slice: the entities are read once, and a change
-    // during the rebuild is marked by the next invalidation.
-    let mut resolver = EdgeResolver::new(journal);
+    // A new resolver for every slice. A hide between two of them can be checked
+    // before the next one starts, and rows that one wrote from the entities as
+    // they were would never be looked at again.
     while report.remaining > 0 {
         let admission = IndexAdmission::acquire_checked(journal, "rebuild-edges", checkpoint)?;
-        let slice = refresh_edges_with(
-            journal,
-            &admission,
-            &mut resolver,
-            checkpoint,
-            REBUILD_EDGE_SLICE,
-        )?;
+        let slice = refresh_edges_admitted(journal, &admission, checkpoint, REBUILD_EDGE_SLICE)?;
         drop(admission);
         report.files += slice.files;
         report.rows += slice.rows;
@@ -1786,6 +1765,9 @@ pub(crate) struct EdgeProcessResult {
     pub(crate) rows_inserted: usize,
     pub(crate) drops: usize,
     pub(crate) failed: bool,
+    /// Left as it was until what its facet keeps hidden can be read. Not a
+    /// failure, which would hold back the file's own text and a whole build.
+    pub(crate) waits: bool,
     pub(crate) invalid_segment: bool,
     pub(crate) warnings: Vec<solstone_core_cli_copy::MessageDetail>,
 }
@@ -2379,7 +2361,10 @@ pub(crate) fn replace_edge_file_edges(
 ) -> Result<EdgeProcessResult, StoreError> {
     let generation = solstone_core_indexer::activity_speech::edge_inputs(journal, rel);
     let result = process_edge_file(conn, journal, rel, path, resolver)?;
-    if !result.failed {
+    if result.waits {
+        // A time no file has, so the next scan tries it again.
+        replace_edge_file_mtime(conn, rel, 0)?;
+    } else if !result.failed {
         if let Some(version) = generation {
             conn.execute(
                 "REPLACE INTO speaker_edge_inputs(path,version) VALUES (?,?)",
@@ -2406,9 +2391,11 @@ fn process_edge_file(
     let extracted = match extracted {
         Ok(extracted) => extracted,
         Err(error) => {
+            let waits = matches!(error, EdgeError::HiddenNames(_));
             return Ok(EdgeProcessResult {
                 drops,
-                failed: true,
+                failed: !waits,
+                waits,
                 warnings: vec![crate::cli_detail::edge_message(&error).context_slot(
                     "journal.cli.journal.indexer.scan.edge.skip",
                     "error",

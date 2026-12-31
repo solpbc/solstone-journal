@@ -17,6 +17,7 @@ use solstone_core_entity::hidden_names::{
     HiddenName, HiddenRecordError, encode_hidden_names, hidden_name_key, hidden_names_rel,
     read_hidden_names_detailed,
 };
+use solstone_core_indexer_store::todo;
 use solstone_core_journal_io::{AtomicWriteError, AtomicWriteOptions, PathError, contained_path};
 
 use super::declaration::require_declared_facet;
@@ -231,10 +232,13 @@ fn write_hidden_names_locked(
 
 /// Queue `facets/<facet>/entities` for search, so every detected day and
 /// every link folder's notes there are rendered again under the current
-/// hides. Logged, and reported as `false`, when it can't be queued.
+/// hides, and connections found by name are checked against them. Logged, and
+/// reported as `false`, when it can't be queued.
 pub fn queue_facet_detections(journal: &Path, facet: &str) -> bool {
     let rel = format!("facets/{facet}/entities");
-    match solstone_core_indexer_store::todo::enqueue_path(journal, Path::new(&rel)) {
+    match todo::enqueue_path(journal, Path::new(&rel))
+        .and_then(|()| todo::enqueue_token(journal, todo::Token::EntitySearch))
+    {
         Ok(()) => true,
         Err(error) => {
             log::warn!(
