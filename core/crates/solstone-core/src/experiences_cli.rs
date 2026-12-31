@@ -119,6 +119,7 @@ pub enum ExperiencesCmd {
         locations: Option<Vec<String>>,
         moments_json: Option<String>,
         release_holds: Vec<String>,
+        expected_revision: Option<u64>,
         note: Option<String>,
         json: bool,
     },
@@ -236,14 +237,29 @@ pub fn parse_activity_spec(raw: &str, explicit_facet: Option<&str>) -> Result<Ac
 }
 
 fn parse_share_tier(raw: &str) -> Result<ShareDetailPolicy, String> {
-    match raw.trim().to_ascii_lowercase().as_str() {
-        "overview" | "overview_only" => Ok(ShareDetailPolicy::OverviewOnly),
-        "moments" | "overview_moments_media" => Ok(ShareDetailPolicy::OverviewMomentsMedia),
-        "full" | "full_hydrated_detail" => Ok(ShareDetailPolicy::FullHydratedDetail),
-        other => Err(format!(
-            "invalid --share-tier `{other}`: expected overview, moments, or full"
-        )),
+    ShareDetailPolicy::parse_tier(raw).ok_or_else(|| {
+        format!(
+            "invalid --share-tier `{}`: expected overview, moments, or full",
+            raw.trim().to_ascii_lowercase()
+        )
+    })
+}
+
+/// Asks for a new story after a change to a saved Experience, and says whether it
+/// was asked for. The ask brings what is shared of it up to date; without one,
+/// sharing is told here, so that nobody keeps a copy from before the change.
+fn ask_or_wake_shares(
+    journal: &Path,
+    facet: &str,
+    changed: &ExperienceRecord,
+    cause: &str,
+) -> bool {
+    let (day, id) = (&changed.anchor_day, &changed.id);
+    let asked = ask_experience_compose(journal, facet, day, id, Some(cause)).is_ok();
+    if !asked {
+        solstone_core_facets::wake_experience_shares(journal);
     }
+    asked
 }
 
 fn next_value(args: &[String], idx: &mut usize, flag: &str) -> Result<String, String> {
@@ -259,7 +275,7 @@ fn subcommand_help(sub: &str) -> String {
         "list" => "usage: solstone journal experiences list [-h] [--day YYYYMMDD | --from YYYYMMDD --to YYYYMMDD] [--facet SLUG] [--include-hidden] [--journal PATH] [--json]\n".to_owned(),
         "show" => "usage: solstone journal experiences show [-h] --day YYYYMMDD --facet SLUG --id EXP_ID [--share-tier {overview,moments,full}] [--include-cross-facet-candidates] [--journal PATH] [--json]\n".to_owned(),
         "create" => "usage: solstone journal experiences create [-h] --facet SLUG --activity DAY:STREAM:ID[:FACET] [--activity ...] [--title TEXT] [--summary TEXT] [--journal PATH] [--json]\n".to_owned(),
-        "update" => "usage: solstone journal experiences update [-h] --day YYYYMMDD --facet SLUG --id EXP_ID [--title TEXT] [--summary TEXT] [--location TEXT]... [--clear-locations] [--moments-json JSON] [--release-hold NAME]... [--note TEXT] [--journal PATH] [--json]\n".to_owned(),
+        "update" => "usage: solstone journal experiences update [-h] --day YYYYMMDD --facet SLUG --id EXP_ID [--title TEXT] [--summary TEXT] [--location TEXT]... [--clear-locations] [--moments-json JSON] [--release-hold NAME]... [--expected-revision N] [--note TEXT] [--journal PATH] [--json]\n\n--expected-revision N refuses the change, and writes nothing, unless the Experience is still at revision N: the `revision` that `show --json` gives, or 0 when it gives none. After a refusal, read it again.\n".to_owned(),
         "add-activity" => "usage: solstone journal experiences add-activity [-h] --day YYYYMMDD --facet SLUG --id EXP_ID --activity DAY:STREAM:ID[:FACET] [--activity-facet SLUG] [--note TEXT] [--journal PATH] [--json]\n".to_owned(),
         "remove-activity" => "usage: solstone journal experiences remove-activity [-h] --day YYYYMMDD --facet SLUG --id EXP_ID --activity DAY:STREAM:ID[:FACET] [--activity-facet SLUG] [--note TEXT] [--journal PATH] [--json]\n".to_owned(),
         "mute" => "usage: solstone journal experiences mute [-h] --day YYYYMMDD --facet SLUG --id EXP_ID [--note TEXT] [--journal PATH] [--json]\n".to_owned(),
@@ -478,6 +494,7 @@ fn parse_update(args: &[String]) -> ExperiencesCmd {
     let mut locations: Option<Vec<String>> = None;
     let mut moments_json = None;
     let mut release_holds = Vec::new();
+    let mut expected_revision = None;
     let mut note = None;
     let mut json = false;
     let mut i = 0;
@@ -521,6 +538,15 @@ fn parse_update(args: &[String]) -> ExperiencesCmd {
                 Ok(v) => release_holds.push(v),
                 Err(e) => return ExperiencesCmd::Usage(e),
             },
+            "--expected-revision" => match next_value(args, &mut i, "--expected-revision") {
+                Ok(v) => match v.parse() {
+                    Ok(revision) => expected_revision = Some(revision),
+                    Err(_) => {
+                        return ExperiencesCmd::Usage(format!("invalid --expected-revision `{v}`"));
+                    }
+                },
+                Err(e) => return ExperiencesCmd::Usage(e),
+            },
             "--note" => match next_value(args, &mut i, "--note") {
                 Ok(v) => note = Some(v),
                 Err(e) => return ExperiencesCmd::Usage(e),
@@ -543,6 +569,7 @@ fn parse_update(args: &[String]) -> ExperiencesCmd {
         locations,
         moments_json,
         release_holds,
+        expected_revision,
         note,
         json,
     }
@@ -1095,6 +1122,7 @@ pub fn execute_for_locale(
             locations,
             moments_json,
             release_holds,
+            expected_revision,
             note,
             json: as_json,
             ..
@@ -1114,7 +1142,7 @@ pub fn execute_for_locale(
                 moments,
                 release_holds,
                 note,
-                expected_revision: None,
+                expected_revision,
             };
             let now = now_utc();
             let updated =
@@ -1122,18 +1150,8 @@ pub fn execute_for_locale(
                     Ok(rec) => rec,
                     Err(e) => return CliRun::fail(1, format!("update experience failed: {e}")),
                 };
-            let asked = if released_any {
-                ask_experience_compose(
-                    journal,
-                    &facet,
-                    &updated.anchor_day,
-                    &updated.id,
-                    Some("owner_release_hold"),
-                )
-                .is_ok()
-            } else {
-                false
-            };
+            let asked =
+                released_any && ask_or_wake_shares(journal, &facet, &updated, "owner_release_hold");
             let hydrated = hydrate_experience(journal, updated, None);
             if as_json {
                 CliRun::ok(format_json(&json!({
@@ -1171,14 +1189,7 @@ pub fn execute_for_locale(
                 Ok(rec) => rec,
                 Err(e) => return CliRun::fail(1, format!("add-activity failed: {e}")),
             };
-            let asked = ask_experience_compose(
-                journal,
-                &facet,
-                &updated.anchor_day,
-                &updated.id,
-                Some("owner_add_activity"),
-            )
-            .is_ok();
+            let asked = ask_or_wake_shares(journal, &facet, &updated, "owner_add_activity");
             let hydrated = hydrate_experience(journal, updated, None);
             if as_json {
                 CliRun::ok(format_json(&json!({
@@ -1216,18 +1227,7 @@ pub fn execute_for_locale(
                 Ok(rec) => rec,
                 Err(e) => return CliRun::fail(1, format!("remove-activity failed: {e}")),
             };
-            let asked = if !updated.activities.is_empty() {
-                ask_experience_compose(
-                    journal,
-                    &facet,
-                    &updated.anchor_day,
-                    &updated.id,
-                    Some("owner_remove_activity"),
-                )
-                .is_ok()
-            } else {
-                false
-            };
+            let asked = ask_or_wake_shares(journal, &facet, &updated, "owner_remove_activity");
             let hydrated = hydrate_experience(journal, updated, None);
             if as_json {
                 CliRun::ok(format_json(&json!({
@@ -1366,6 +1366,9 @@ pub fn execute_for_locale(
         }
     }
 }
+
+#[cfg(all(test, unix, feature = "social-memory-dev"))]
+mod wake_tests;
 
 #[cfg(test)]
 mod tests {
@@ -1676,6 +1679,75 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn a_change_over_another_version_is_refused_and_writes_nothing() {
+        let dir = TempDir::new().unwrap();
+        create_facet(dir.path(), "garden", "Garden", "", "#6366f1", "", None).unwrap();
+        let row =
+            json!({"id": "dinner", "stream": "watch", "activity": "social", "title": "Dinner"});
+        let row = row.as_object().unwrap().clone();
+        let _ = append_activity_record(dir.path(), "garden", "20260304", row).unwrap();
+        let run = |args: &[&str]| run_in(dir.path(), "en-US", args);
+        let made = run(&[
+            "create",
+            "--facet",
+            "garden",
+            "--activity",
+            "20260304:watch:dinner",
+            "--title",
+            "Dinner",
+            "--json",
+        ]);
+        let made: Value = serde_json::from_str(&made.stdout).unwrap();
+        let id = made["experience"]["id"].as_str().unwrap();
+        let one = ["--day", "20260304", "--facet", "garden", "--id", id];
+        // The title and the revision as `show --json` gives them.
+        let shown = || -> (String, String) {
+            let shown = run(&[&["show"][..], &one, &["--json"]].concat());
+            let shown: Value = serde_json::from_str(&shown.stdout).unwrap();
+            let revision = shown["experience"]["revision"].as_u64().unwrap_or(0);
+            let title = shown["experience"]["title"].as_str().unwrap();
+            (title.to_owned(), revision.to_string())
+        };
+        let retitle = |title: &str, over: &str| {
+            let change = ["--title", title, "--expected-revision", over];
+            run(&[&["update"][..], &one, &change].concat())
+        };
+        let (_, read) = shown();
+        let first = retitle("Dinner with friends", &read);
+        assert_eq!(first.exit_code, 0, "{}", first.stderr);
+        let after = shown();
+        assert_ne!(after.1, read);
+
+        let late = retitle("Late dinner", &read);
+        assert_err(&late, None, None);
+        assert_eq!(shown(), after);
+        assert_eq!(retitle("Late dinner", &after.1).exit_code, 0);
+        assert_eq!(shown().0, "Late dinner");
+        assert_eq!(retitle("Dinner", "latest").exit_code, 2);
+    }
+
+    #[test]
+    fn show_takes_every_name_of_a_level_of_detail_and_no_other() {
+        for (token, tier) in [
+            ("overview", Some(ShareDetailPolicy::OverviewOnly)),
+            ("moments", Some(ShareDetailPolicy::OverviewMomentsMedia)),
+            ("full", Some(ShareDetailPolicy::FullHydratedDetail)),
+            ("full_hydrated", Some(ShareDetailPolicy::FullHydratedDetail)),
+            ("everything", None),
+        ] {
+            let one = ["--day", "20260304", "--facet", "garden", "--id", "a"];
+            let args = [&["show"][..], &one, &["--share-tier", token]].concat();
+            match parse(&os(&args)) {
+                ExperiencesCmd::Show { share_tier, .. } => assert_eq!(share_tier, tier, "{token}"),
+                other => assert!(
+                    tier.is_none() && matches!(other, ExperiencesCmd::Usage(_)),
+                    "{token}: {other:?}"
+                ),
+            }
+        }
     }
 
     fn append_raw_line(j: &Path, facet: &str, day: &str, line: &str) -> PathBuf {
