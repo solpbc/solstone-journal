@@ -5550,6 +5550,11 @@ mod tests {
                 "3aafd941d516258d2246228a6f5889415598b6f1",
             ),
             (
+                "speech-cohere-nano-ext",
+                "core/distribution/speech-packs/cohere-nano-ext-r1",
+                "d99838e261282b5198596c33d7a106ca66230ff0",
+            ),
+            (
                 "speech-ko-nano-ext",
                 "core/distribution/speech-packs/ko-nano-ext-r1",
                 "d99838e261282b5198596c33d7a106ca66230ff0",
@@ -5868,8 +5873,7 @@ mod tests {
             "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
-            "speech-ko-nano-ext",
-            "speech-vi-nano-ext",
+            "speech-cohere-nano-ext",
             "speech-ja-haas",
             "speech-worker",
             "speech-worker-ko",
@@ -5896,10 +5900,7 @@ mod tests {
             for id in expected_speech_ids {
                 // A Mac runs Korean and Vietnamese on Core ML instead.
                 if target == "macos-arm64"
-                    && matches!(
-                        id,
-                        "speech-ko-nano-ext" | "speech-vi-nano-ext" | "speech-worker-ko"
-                    )
+                    && matches!(id, "speech-cohere-nano-ext" | "speech-worker-ko")
                 {
                     assert!(!rows.iter().any(|r| r.id == id), "{target}/{id}");
                     continue;

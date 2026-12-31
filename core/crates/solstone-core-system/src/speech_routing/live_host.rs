@@ -36,7 +36,7 @@ use solstone_core_journal_config_write::{
 use solstone_core_journal_io::whole_journal_restore::{
     TargetUseOwner, begin_target_use, whole_journal_restore_blocks,
 };
-use solstone_core_journal_io::{AtomicWriteOptions, JournalRoot, hold_lock, write_text};
+use solstone_core_journal_io::{AtomicWriteOptions, FileLock, JournalRoot, hold_lock, write_text};
 use solstone_core_speech_packs as sp;
 use solstone_core_speech_wire as wire;
 use tokio::sync::Notify;
@@ -2984,17 +2984,101 @@ fn superseded_families(service: &LiveHostSpeechPackService) -> Vec<String> {
         .collect()
 }
 
-/// Take this journal off `superseded` families, keeping a request that still stands.
+/// What replaces each installed pack of `superseded` that this journal still wants, where the
+/// replacement can be made from it. On a Mac it is another kind of model, so nothing here.
+///
+/// The old pack's own record says it is installed. The language's one claim may not: a recording
+/// made before the move has it ask for the replacement, and an attempt that failed drops it.
+fn replacements_for_installed(
+    service: &LiveHostSpeechPackService,
+    journal: &sp::policy::JournalClaimRecord,
+    superseded: &[String],
+) -> Vec<sp::PackDemand> {
+    let packs = service.manager.catalog();
+    journal
+        .families
+        .iter()
+        .filter(|(family_id, record)| superseded.contains(family_id) && record.active.is_some())
+        .filter_map(|(family_id, _)| packs.family(family_id))
+        .flat_map(|family| family.profiles.iter().map(move |profile| (family, profile)))
+        .filter_map(|(family, profile)| {
+            let demand = pack_demand_for_language(&service.catalog, &profile.language_tag)?;
+            if packs
+                .family(&demand.family_id)
+                .is_none_or(runs_in_bundled_helper)
+            {
+                return None;
+            }
+            let wanted = match journal.claims.get(&profile.language_tag) {
+                Some(claim) if claim.family_id == family.family_id => claim.desired,
+                Some(claim) => {
+                    claim.desired
+                        && claim.family_id == demand.family_id
+                        && claim.pending_target_digest.is_some()
+                }
+                None => !journal.has_desired_claim_for_family(&family.family_id),
+            };
+            wanted.then(|| to_2a_demand(&demand))
+        })
+        .collect()
+}
+
+/// Seal each pack that replaces an installed one, from files already on this computer, and hold it
+/// until it is claimed. Empty when there is none, or its files are known not to be here.
+///
+/// An error means it couldn't be told, and then nothing may be given up. This reads whole models,
+/// so it runs before the policy lock is taken.
+fn seal_replacement_packs(
+    service: &LiveHostSpeechPackService,
+    root: &JournalRoot,
+    superseded: &[String],
+) -> Result<BTreeMap<String, FileLock>, &'static str> {
+    let mut sealed = BTreeMap::new();
+    let state = read_speech_pack_state(service.manager.paths())?;
+    let replacements = state
+        .journal(&service.scope)
+        .map(|journal| replacements_for_installed(service, journal, superseded))
+        .unwrap_or_default();
+    if replacements.is_empty() {
+        return Ok(sealed);
+    }
+    let read = read_journal_config_bound(root).map_err(|_| "corrupt_journal_config")?;
+    let policy = match read.config.as_ref() {
+        Some(config) => {
+            read_journal_speech_pack_policy_strict(config).map_err(|_| "corrupt_journal_config")?
+        }
+        None => JournalSpeechPackPolicy::default(),
+    };
+    for demand in replacements {
+        if policy.is_suppressed(&demand.language_tag) || sealed.contains_key(&demand.family_id) {
+            continue;
+        }
+        let lease = service
+            .manager
+            .seal_from_installed(&demand.family_id)
+            .map_err(|error| error.error_code())?;
+        if let Some(lease) = lease {
+            sealed.insert(demand.family_id, lease);
+        }
+    }
+    Ok(sealed)
+}
+
+/// Take this journal off `superseded` families, keeping what it has and any request that still
+/// stands.
 ///
 /// Claims and family records go in one write of `state.json`, and the same write claims the
-/// replacing pack. Component intents go in a second one, so a stop between the two leaves an
-/// intent the next start finds. Only a claim or an unfinished intent is a request, and with
-/// automatic downloads off only an install the owner started and never got.
+/// replacing pack. An installed language whose replacement is in `sealed` stays installed, whatever
+/// the settings say about downloads. Component intents go in a second write, so a stop between the
+/// two leaves an intent the next start finds. Only a claim or an unfinished intent is a request,
+/// and with automatic downloads off only an install the owner started and never got.
 ///
-/// `Ok(false)` when there was nothing to do. A failed write is left for the next reconcile.
+/// `Ok(false)` when there was nothing to do. A failed write, or a pack that couldn't be sealed for
+/// now, changes nothing here.
 fn leave_superseded_families(
     service: &LiveHostSpeechPackService,
     superseded: &[String],
+    sealed: &Result<BTreeMap<String, FileLock>, &'static str>,
     policy: &JournalSpeechPackPolicy,
     active_lane: ActiveSpeechLane,
 ) -> Result<bool, &'static str> {
@@ -3018,6 +3102,16 @@ fn leave_superseded_families(
     if !named && intents.is_empty() {
         return Ok(false);
     }
+
+    let sealed = sealed.as_ref().map_err(|code| *code)?;
+    let installed: Vec<sp::PackDemand> = journal
+        .map(|journal| replacements_for_installed(service, journal, superseded))
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|demand| {
+            sealed.contains_key(&demand.family_id) && !policy.is_suppressed(&demand.language_tag)
+        })
+        .collect();
 
     // Language to whether the owner's own install of it had not finished. A claim still pending
     // with automatic downloads off is one: turning them off drops the automatic ones.
@@ -3046,6 +3140,9 @@ fn leave_superseded_families(
                 && (policy.auto_download || *unfinished)
                 && !policy.is_suppressed(language_tag)
                 && !has_other_claim(language_tag)
+                && installed
+                    .iter()
+                    .all(|demand| demand.language_tag != *language_tag)
         })
         .filter_map(|(language_tag, _)| pack_demand_for_language(&service.catalog, language_tag))
         .map(|demand| to_2a_demand(&demand))
@@ -3054,7 +3151,7 @@ fn leave_superseded_families(
     if named || !requests.is_empty() {
         service
             .manager
-            .replace_families(superseded, &requests)
+            .replace_families(superseded, &installed, &requests)
             .map_err(|error| error.error_code())?;
     }
     if !intents.is_empty() {
@@ -3167,6 +3264,7 @@ pub fn reconcile_journal_speech_state(
     }
 
     let superseded = superseded_families(service);
+    let sealed = seal_replacement_packs(service, root.as_ref(), &superseded);
 
     // -------------------------------------------------------------------------
     // Step A (L1 + L2): fail-closed config validation -> outbox -> suppressed-claim cleanup
@@ -3273,10 +3371,12 @@ pub fn reconcile_journal_speech_state(
             service.os,
             service.arch,
         );
-        match leave_superseded_families(service, &superseded, &policy, active_lane) {
+        match leave_superseded_families(service, &superseded, &sealed, &policy, active_lane) {
             Ok(left) => report.left_superseded_pack = left,
             Err(code) => report.superseded_pack_error = Some(code),
         }
+        // Claimed now, or not to be.
+        drop(sealed);
     }
 
     // -------------------------------------------------------------------------

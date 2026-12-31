@@ -2340,6 +2340,86 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
+    // Optional Korean and Vietnamese pack (`r1`): the Korean pack's model files, unchanged, from
+    // `core/distribution/speech-packs/cohere-nano-ext-r1/recipe.toml`.
+    Artifact {
+        unit: "speech-cohere-nano-ext",
+        version: "r1",
+        filename: "encoder.onnx",
+        sha256: "437c6ba204c81ebe835f00068abdcb8923339e5587f9eef00f529cba8795caa4",
+        size_bytes: 7529384,
+        upstream_url: "https://updates.solstone.app/assets/speech-cohere-nano-ext/r1/encoder.onnx",
+        origin_key: "assets/speech-cohere-nano-ext/r1/encoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-cohere-nano-ext",
+        version: "r1",
+        filename: "decoder.onnx",
+        sha256: "a3b91754c919559b0c961073636b7a910b9c06f0a5c1dd0c26af9f869665c9ba",
+        size_bytes: 708678,
+        upstream_url: "https://updates.solstone.app/assets/speech-cohere-nano-ext/r1/decoder.onnx",
+        origin_key: "assets/speech-cohere-nano-ext/r1/decoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-cohere-nano-ext",
+        version: "r1",
+        filename: "model.weights",
+        sha256: "98335e2e6039e376c54d62128a52436b141274b10fa3f8433a3c42efb5393c5f",
+        size_bytes: 999522304,
+        upstream_url: "https://updates.solstone.app/assets/speech-cohere-nano-ext/r1/model.weights",
+        origin_key: "assets/speech-cohere-nano-ext/r1/model.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-cohere-nano-ext",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "21ab6cd6f8e45f78021764f2e904e66434ff3a82508463a7f0a218eada320899",
+        size_bytes: 207432,
+        upstream_url: "https://updates.solstone.app/assets/speech-cohere-nano-ext/r1/tokens.txt",
+        origin_key: "assets/speech-cohere-nano-ext/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-cohere-nano-ext",
+        version: "r1",
+        filename: "alignment.json",
+        sha256: "f8cc0473d6eddf38289a2084c3a12bbf211911ff95819fe5f3ee43c113bb1587",
+        size_bytes: 1639617,
+        upstream_url: "https://updates.solstone.app/assets/speech-cohere-nano-ext/r1/alignment.json",
+        origin_key: "assets/speech-cohere-nano-ext/r1/alignment.json",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-cohere-nano-ext",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "67e8d45ff1851a205640bebb6be6dec7a751cc70fa38e3e9bb29ac489679c200",
+        size_bytes: 12992,
+        upstream_url: "https://updates.solstone.app/assets/speech-cohere-nano-ext/r1/NOTICE.txt",
+        origin_key: "assets/speech-cohere-nano-ext/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
     Artifact {
         unit: "speech-worker-ko",
         version: "285b4472e0144f00700f62f23dc803bb696a900d4212d59dd511f6e53039245e",
@@ -2941,7 +3021,7 @@ mod tests {
     /// immutable `speech-worker-v2` helper keys for qualified desktop targets only.
     #[test]
     fn speech_pack_rows_match_recipe_and_exclude_unqualified_targets() {
-        let packs: [(&str, usize, &str); 8] = [
+        let packs: [(&str, usize, &str); 9] = [
             (
                 "speech-indic-600m-ext2",
                 5,
@@ -2970,6 +3050,11 @@ mod tests {
                 include_str!(
                     "../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/recipe.toml"
                 ),
+            ),
+            (
+                "speech-cohere-nano-ext",
+                6,
+                include_str!("../../../distribution/speech-packs/cohere-nano-ext-r1/recipe.toml"),
             ),
             (
                 "speech-ko-nano-ext",

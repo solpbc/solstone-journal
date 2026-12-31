@@ -84,14 +84,12 @@ pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
 /// Model and tokenizer bytes, excluding the notice.
 pub const PERKUTUT_0_6B_EXT2_MODEL_BYTES: u64 = 954_248_964;
-pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
-pub const KO_NANO_EXT_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
+/// One ONNX model for Korean and Vietnamese on Linux and Windows.
+pub const COHERE_NANO_EXT_FAMILY_ID: &str = "cohere-nano-ext";
+pub const COHERE_NANO_EXT_KO_PROFILE_ID: &str = "cohere-nano-ext-r1-ko";
+pub const COHERE_NANO_EXT_VI_PROFILE_ID: &str = "cohere-nano-ext-r1-vi";
 /// Model and tokenizer bytes, excluding the notice.
-pub const KO_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
-pub const VI_NANO_EXT_FAMILY_ID: &str = "vi-nano-ext";
-pub const VI_NANO_EXT_VI_PROFILE_ID: &str = "vi-nano-ext-r1-vi";
-/// Model and tokenizer bytes, excluding the notice.
-pub const VI_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
+pub const COHERE_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
 /// One Core ML model for Korean and Vietnamese on Apple silicon.
 pub const COHERE_NANO_COREML_FAMILY_ID: &str = "cohere-nano-coreml";
 pub const COHERE_NANO_COREML_KO_PROFILE_ID: &str = "cohere-nano-coreml-ko";
@@ -1126,9 +1124,9 @@ impl ReleaseCatalog {
                 tag: "ko",
                 autonym: native_name("ko"),
                 release_state: ReleaseOfferState::Dark,
-                family_id: Some(KO_NANO_EXT_FAMILY_ID),
-                profile_id: KO_NANO_EXT_KO_PROFILE_ID,
-                model_bytes: Some(KO_NANO_EXT_MODEL_BYTES),
+                family_id: Some(COHERE_NANO_EXT_FAMILY_ID),
+                profile_id: COHERE_NANO_EXT_KO_PROFILE_ID,
+                model_bytes: Some(COHERE_NANO_EXT_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::WordBounds,
                 supports_desktop_local: true,
                 qualified_local_targets: None,
@@ -1159,9 +1157,9 @@ impl ReleaseCatalog {
                 tag: "vi",
                 autonym: native_name("vi"),
                 release_state: ReleaseOfferState::Dark,
-                family_id: Some(VI_NANO_EXT_FAMILY_ID),
-                profile_id: VI_NANO_EXT_VI_PROFILE_ID,
-                model_bytes: Some(VI_NANO_EXT_MODEL_BYTES),
+                family_id: Some(COHERE_NANO_EXT_FAMILY_ID),
+                profile_id: COHERE_NANO_EXT_VI_PROFILE_ID,
+                model_bytes: Some(COHERE_NANO_EXT_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::WordBounds,
                 supports_desktop_local: true,
                 qualified_local_targets: None,

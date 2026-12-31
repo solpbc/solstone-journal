@@ -76,6 +76,16 @@ pub const PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/NOTICE.txt");
 pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_R1_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
+/// Korean and Vietnamese on Linux and Windows: one model that is told the language, for both.
+pub const COHERE_NANO_EXT_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/cohere-nano-ext-r1/recipe.toml");
+pub const COHERE_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/cohere-nano-ext-r1/NOTICE.txt");
+pub const COHERE_NANO_EXT_FAMILY_ID: &str = "cohere-nano-ext";
+pub const COHERE_NANO_EXT_R1_KO_PROFILE_ID: &str = "cohere-nano-ext-r1-ko";
+pub const COHERE_NANO_EXT_R1_VI_PROFILE_ID: &str = "cohere-nano-ext-r1-vi";
+/// The two packs it replaced, one for each language. Nothing installs them any more. They stay
+/// here so that a journal that has one can be moved off it.
 pub const KO_NANO_EXT_R1_RECIPE_TOML: &str =
     include_str!("../../../distribution/speech-packs/ko-nano-ext-r1/recipe.toml");
 pub const KO_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
@@ -649,6 +659,14 @@ impl FamilyDescriptor {
         matches!(self.adapter, AdapterKind::FluidAudioCohereV1)
     }
 
+    /// The speech program is told which language to write. The one-language packs this model came
+    /// in before must not be: the Vietnamese one has its two labels exchanged, so "vi" would ask
+    /// it for Korean.
+    #[must_use]
+    pub fn takes_language_tag(&self) -> bool {
+        self.family_id == COHERE_NANO_EXT_FAMILY_ID
+    }
+
     /// Total bytes across all members (model + tokenizer + notices).
     #[must_use]
     pub fn total_member_bytes(&self) -> u64 {
@@ -740,6 +758,9 @@ impl SpeechPackCatalog {
         let perkutut = FamilyDescriptor::from_toml_str(PERKUTUT_0_6B_EXT2_R1_RECIPE_TOML)?;
         verify_notice(&perkutut, PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES)?;
 
+        let cohere = FamilyDescriptor::from_toml_str(COHERE_NANO_EXT_R1_RECIPE_TOML)?;
+        verify_notice(&cohere, COHERE_NANO_EXT_R1_NOTICE_BYTES)?;
+
         let korean = FamilyDescriptor::from_toml_str(KO_NANO_EXT_R1_RECIPE_TOML)?;
         verify_notice(&korean, KO_NANO_EXT_R1_NOTICE_BYTES)?;
 
@@ -757,6 +778,7 @@ impl SpeechPackCatalog {
             x_asr_zh,
             nara,
             perkutut,
+            cohere,
             korean,
             japanese,
             vietnamese,
@@ -774,6 +796,7 @@ impl SpeechPackCatalog {
             X_ASR_ZH_EN_EXT2_FAMILY_ID => Some(X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES),
             NARA_SAR_EXT2_FAMILY_ID => Some(NARA_SAR_EXT2_R1_NOTICE_BYTES),
             PERKUTUT_0_6B_EXT2_FAMILY_ID => Some(PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES),
+            COHERE_NANO_EXT_FAMILY_ID => Some(COHERE_NANO_EXT_R1_NOTICE_BYTES),
             KO_NANO_EXT_FAMILY_ID => Some(KO_NANO_EXT_R1_NOTICE_BYTES),
             VI_NANO_EXT_FAMILY_ID => Some(VI_NANO_EXT_R1_NOTICE_BYTES),
             JA_HAAS_FAMILY_ID => Some(JA_HAAS_R1_NOTICE_BYTES),
@@ -1024,6 +1047,33 @@ mod core_ml_catalog_tests {
         }
         let generation = family.to_artifact_generation().unwrap();
         assert_eq!(generation.files.len(), 22);
+    }
+
+    /// A journal on either pack this one replaced already has its model on disk, so the shared
+    /// files have to stay the same files, by name as well as content. The Core ML pack shares
+    /// none of them: a Mac has nothing to build it from.
+    #[test]
+    fn the_shared_pack_is_the_korean_packs_files_and_none_of_the_core_ml_ones() {
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        let files = |family_id: &str| -> BTreeSet<(String, String, u64)> {
+            let family = catalog.family(family_id).unwrap();
+            let files = family
+                .members
+                .iter()
+                .filter(|m| m.role != MemberRole::Notice);
+            files
+                .map(|m| (m.filename.clone(), m.sha256.clone(), m.size_bytes))
+                .collect()
+        };
+        let shared = files(COHERE_NANO_EXT_FAMILY_ID);
+        assert_eq!(shared.len(), 5);
+        assert_eq!(shared, files(KO_NANO_EXT_FAMILY_ID));
+        let differs: Vec<_> = shared
+            .difference(&files(VI_NANO_EXT_FAMILY_ID))
+            .map(|(name, ..)| name.clone())
+            .collect();
+        assert_eq!(differs, ["tokens.txt"]);
+        assert!(shared.is_disjoint(&files(COHERE_NANO_COREML_FAMILY_ID)));
     }
 
     /// The pack carries no notice file, so the compiled one has to be the text the

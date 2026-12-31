@@ -170,6 +170,9 @@ mod desktop {
                     for field in sent.keys() {
                         append_event(&active_gen_dir, &format!("OPEN_FIELD:{field}"));
                     }
+                    if let Some(tag) = sent.get("language_tag") {
+                        append_event(&active_gen_dir, &format!("OPEN_LANGUAGE:{tag}"));
+                    }
 
                     if scenario == "redaction-startup-runtime" {
                         eprintln!("mock stderr leak {SECRET_STDERR} dir={active_gen_dir}");
@@ -1433,14 +1436,16 @@ mod desktop {
         }
     }
 
-    fn t14_no_worker_is_sent_a_memory_profile_or_a_language_tag() {
-        // A v2 worker refuses a field it doesn't know, and the Vietnamese pack would read a "vi"
-        // tag as Korean.
+    fn t14_only_the_shared_pack_is_told_the_language() {
+        // A v2 worker refuses a field it doesn't know, and the old Vietnamese pack would read a
+        // "vi" tag as Korean.
         let catalog = SpeechPackCatalog::compiled().unwrap();
-        for (language, family_id, scenario) in [
-            ("hi", "indic-600m-ext2", "happy"),
-            ("ko", "ko-nano-ext", "ko-words"),
-            ("vi", "vi-nano-ext", "ko-words"),
+        for (language, family_id, scenario, tag) in [
+            ("hi", "indic-600m-ext2", "happy", None),
+            ("ko", "ko-nano-ext", "ko-words", None),
+            ("vi", "vi-nano-ext", "ko-words", None),
+            ("ko", "cohere-nano-ext", "ko-words", Some("ko")),
+            ("vi", "cohere-nano-ext", "ko-words", Some("vi")),
         ] {
             let fx = build_fixture(scenario);
             let family = catalog.family(family_id).unwrap();
@@ -1456,13 +1461,14 @@ mod desktop {
                 catalog.clone(),
                 ReleaseCatalog::default(),
             );
-            let lease = make_lease(
+            let mut lease = make_lease(
                 family,
                 Some(fx.gen_dir.clone()),
                 Some(family.revision.clone()),
                 true,
                 noop_guard(),
             );
+            lease.generation.profile_id.clone_from(profile);
             drop(
                 recognizer
                     .open_session(language, profile, &lease)
@@ -1474,13 +1480,16 @@ mod desktop {
                 1,
                 "{language}: {log}"
             );
-            for field in ["memory_profile", "language_tag"] {
-                assert_eq!(
-                    count_lines(&log, &format!("OPEN_FIELD:{field}")),
-                    0,
-                    "{language} was sent {field}: {log}"
-                );
-            }
+            assert_eq!(count_lines(&log, "OPEN_FIELD:memory_profile"), 0, "{log}");
+            let sent: Vec<_> = log
+                .lines()
+                .filter(|line| line.contains("OPEN_LANGUAGE:"))
+                .collect();
+            let expected: Vec<_> = tag
+                .iter()
+                .map(|tag| format!("OPEN_LANGUAGE:\"{tag}\""))
+                .collect();
+            assert_eq!(sent, expected, "{family_id} for {language}");
         }
     }
 
@@ -2788,8 +2797,8 @@ mod desktop {
             t13_a_low_memory_worker_is_never_kept_warm,
         ),
         (
-            "t14_no_worker_is_sent_a_memory_profile_or_a_language_tag",
-            t14_no_worker_is_sent_a_memory_profile_or_a_language_tag,
+            "t14_only_the_shared_pack_is_told_the_language",
+            t14_only_the_shared_pack_is_told_the_language,
         ),
         (
             "t15_a_process_s_later_recordings_use_its_warm_worker_and_their_own_values",

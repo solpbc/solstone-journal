@@ -915,13 +915,12 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                         max_window_samples: family.max_window_samples,
                         expected_vocab_size: family.expected_vocab_size,
                         expected_subsampling_factor: family.expected_subsampling_factor,
-                        // One request serves every published worker, so both optional fields stay
-                        // out. A v2 worker refuses any field it doesn't know. A v4 worker picks its
-                        // own memory profile, and with no tag it uses the pack's `<|ko|>` slot. The
-                        // Vietnamese pack swaps the `<|ko|>` and `<|vi|>` names, so a "vi" tag
-                        // would ask that pack for Korean.
+                        // A v2 worker refuses any field it doesn't know, and a v4 worker picks its
+                        // own memory profile. Only a pack made for it is told the language.
                         memory_profile: None,
-                        language_tag: None,
+                        language_tag: family
+                            .takes_language_tag()
+                            .then(|| profile.language_tag.clone()),
                     },
                     limits: self.limits,
                 }

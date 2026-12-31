@@ -350,6 +350,13 @@ fn cohere_manifest(target: &str) -> Option<&'static [u8]> {
     }
 }
 
+/// The families `speech-worker-ko` runs: the pack in use, and the two it replaced.
+const COHERE_ONNX_FAMILY_IDS: [&str; 3] = [
+    sp::COHERE_NANO_EXT_FAMILY_ID,
+    sp::KO_NANO_EXT_FAMILY_ID,
+    sp::VI_NANO_EXT_FAMILY_ID,
+];
+
 /// Select the same sealed generation for inspection, installation and decoding.
 #[derive(Clone, Default)]
 pub struct SpeechComponentPins {
@@ -379,7 +386,7 @@ impl SpeechComponentPins {
     pub fn for_family(&self, family_id: &str) -> Option<&SpeechComponentPin> {
         if family_id == sp::COHERE_NANO_COREML_FAMILY_ID {
             None
-        } else if [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID].contains(&family_id) {
+        } else if COHERE_ONNX_FAMILY_IDS.contains(&family_id) {
             self.cohere.as_ref()
         } else {
             self.standard.as_ref()
@@ -1747,15 +1754,14 @@ sha256 = "{}"
                 assert_eq!(
                     [ko, vi],
                     if downloads_cohere {
-                        [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID]
+                        [sp::COHERE_NANO_EXT_FAMILY_ID; 2]
                     } else {
                         [sp::COHERE_NANO_COREML_FAMILY_ID; 2]
                     }
                 );
                 for family in sp::SpeechPackCatalog::compiled().unwrap().families() {
                     let selected = probe.pin_for_family(&family.family_id);
-                    let cohere = [sp::KO_NANO_EXT_FAMILY_ID, sp::VI_NANO_EXT_FAMILY_ID]
-                        .contains(&family.family_id.as_str());
+                    let cohere = COHERE_ONNX_FAMILY_IDS.contains(&family.family_id.as_str());
                     if runs_in_bundled_helper(family) || (cohere && !downloads_cohere) {
                         assert!(selected.is_none(), "{}", family.family_id);
                         continue;

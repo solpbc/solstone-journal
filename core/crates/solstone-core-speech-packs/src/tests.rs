@@ -429,8 +429,7 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
         PATHUMMA_0_6B_EXT2_FAMILY_ID,
         NARA_SAR_EXT2_FAMILY_ID,
         crate::PERKUTUT_0_6B_EXT2_FAMILY_ID,
-        crate::KO_NANO_EXT_FAMILY_ID,
-        crate::VI_NANO_EXT_FAMILY_ID,
+        crate::COHERE_NANO_EXT_FAMILY_ID,
         crate::JA_HAAS_FAMILY_ID,
     ] {
         let family = catalog

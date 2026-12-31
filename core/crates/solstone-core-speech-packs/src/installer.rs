@@ -7,13 +7,14 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
-use std::io;
+use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use sha2::{Digest, Sha256};
 use solstone_core_artifact_download::generation::{
     Generation, Member, collect_with_cancel, hold_use, hold_write, reusable_member_with_cancel,
 };
@@ -24,8 +25,8 @@ use solstone_core_assets::{
     FetchMintError, RuntimeFetchHandle, RuntimeFetchQuery, mint_runtime_fetch,
 };
 use solstone_core_journal_io::{
-    AtomicWriteOptions, LockError, LockOptions, hold_lock, hold_lock_checked,
-    install_retained_file, lock_is_held,
+    AtomicWriteOptions, FileLock, LockError, LockOptions, hold_lock, hold_lock_checked,
+    install_retained_file, is_publication_candidate_name, lock_is_held,
 };
 use thiserror::Error;
 
@@ -71,6 +72,45 @@ fn resolve_claim_prior_activated_digest(
         return Some(pred.descriptor_digest.clone());
     }
     Some(active.descriptor_digest.clone())
+}
+
+/// Record on `journal` that `demand` is served by the sealed generation `active`. Nothing about it
+/// waits to be committed, so there is no earlier activation to go back to.
+fn insert_installed_claim(
+    journal: &mut JournalClaimRecord,
+    demand: &PackDemand,
+    active: PublishedGenerationRef,
+    epoch: u64,
+) {
+    journal.claims.insert(
+        demand.language_tag.clone(),
+        LanguageClaim {
+            family_id: demand.family_id.clone(),
+            profile_id: demand.profile_id.clone(),
+            desired: true,
+            pending_target_digest: None,
+            operation_epoch: epoch,
+            pending_allow_metered_once: false,
+            claim_epoch: epoch,
+            activated_generation_digest: Some(active.descriptor_digest.clone()),
+            pending_rollback_activation: None,
+        },
+    );
+    journal
+        .last_operation_epochs
+        .insert(demand.language_tag.clone(), epoch);
+    let family = journal
+        .families
+        .entry(demand.family_id.clone())
+        .or_default();
+    // Nothing new arrived, so there is nothing to announce. Left unannounced, it would be tried
+    // again every minute for as long as the speech program is missing.
+    *family = JournalFamilyRecord {
+        active: Some(active),
+        published_epoch: epoch,
+        notified_epoch: epoch,
+        ..JournalFamilyRecord::default()
+    };
 }
 
 /// Record on `journal` that `demand` waits for the generation `digest`, clearing the last
@@ -497,8 +537,12 @@ pub trait FileStageOps: Send + Sync {
     fn hard_link(&self, src: &Path, dst: &Path) -> io::Result<()> {
         fs::hard_link(src, dst)
     }
+    /// The copy is on disk when this returns: what it was made from may be deleted next.
     fn copy_file(&self, src: &Path, dst: &Path) -> io::Result<u64> {
-        fs::copy(src, dst)
+        let copied = fs::copy(src, dst)?;
+        // Windows flushes only a file opened for writing.
+        fs::OpenOptions::new().write(true).open(dst)?.sync_all()?;
+        Ok(copied)
     }
     fn move_retained(&self, src: &Path, dst: &Path) -> io::Result<()> {
         install_retained_file(src, dst, AtomicWriteOptions::default())
@@ -2077,19 +2121,194 @@ impl HostSpeechPackManager {
         })
     }
 
+    /// Seal `family_id` from what this computer already has: the files of other sealed packs, and
+    /// the notice compiled into the app. It downloads nothing.
+    ///
+    /// `None` only when a file is known to be missing or damaged. One that can't be read just now
+    /// is an error, because the caller lets go of the old pack on `None`.
+    ///
+    /// Nothing claims the sealed pack yet, so any cleanup may take it once the returned lease is
+    /// dropped. Hold that until [`Self::replace_families`] has written the claim.
+    ///
+    /// Whether the speech program is here too is not asked: that is checked when the pack is used.
+    /// Every file is read in full, so don't call this while holding a lock others wait for.
+    pub fn seal_from_installed(
+        &self,
+        family_id: &str,
+    ) -> Result<Option<FileLock>, SpeechPackError> {
+        let Some(family) = self.shared.catalog.family(family_id) else {
+            return Ok(None);
+        };
+        let generation = family.to_artifact_generation()?;
+        let gen_dir = generation.directory(&self.shared.paths.generations_root());
+        let _install_lock = self.hold_install_lock(Duration::from_secs(10))?;
+        if generation.is_sealed(&gen_dir) {
+            return Ok(Some(hold_use(&gen_dir)?));
+        }
+
+        let packs = sealed_generations(&self.shared.paths.generations_root())?;
+        let gen_write_lock = hold_write(&gen_dir)
+            .map_err(|err| SpeechPackError::Busy(format!("generation write lock: {err}")))?;
+        let sealed: Result<bool, SpeechPackError> = (|| {
+            clear_interrupted_writes(&gen_dir)?;
+            for member in &family.members {
+                if !self.put_local_member(&packs, family, member, &gen_dir)? {
+                    return Ok(false);
+                }
+            }
+            generation.seal(&gen_dir).map_err(map_stage_io_error)?;
+            Ok(true)
+        })();
+        if !matches!(sealed, Ok(true)) && !gen_dir.join(".generation.json").exists() {
+            generation.discard_unsealed(&gen_dir);
+        }
+        if !sealed? {
+            return Ok(None);
+        }
+        // Cleanup needs the install lock, so it can't come between these two.
+        drop(gen_write_lock);
+        Ok(Some(hold_use(&gen_dir)?))
+    }
+
+    /// Put an intact copy of `member` in `gen_dir`, from `packs` alone. `false` when there is none.
+    /// Each file is linked or copied before it is read, so a full disk is found first.
+    fn put_local_member(
+        &self,
+        packs: &[(PathBuf, Generation)],
+        family: &FamilyDescriptor,
+        member: &PackMember,
+        gen_dir: &Path,
+    ) -> Result<bool, SpeechPackError> {
+        let shared = &self.shared;
+        let dst = gen_dir.join(&member.filename);
+        // Left by a start that was cut short. It may be the only good one.
+        if is_intact(&dst, member)? {
+            return Ok(true);
+        }
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        // Never written over: the old file may be a link that another pack shares.
+        let clear = || match fs::remove_file(&dst) {
+            Err(err) if err.kind() != io::ErrorKind::NotFound => Err(err),
+            _ => Ok(()),
+        };
+        // Under its own name, since sealing refuses any other. Cut short, it fails `is_intact`.
+        let write = |bytes: &[u8]| {
+            clear()?;
+            let mut file = fs::File::create_new(&dst)?;
+            file.write_all(bytes)?;
+            file.sync_all()
+        };
+        let is_member = |bytes: &[u8]| {
+            format!("{:x}", Sha256::digest(bytes)) == member.sha256.to_ascii_lowercase()
+        };
+        if member.role == MemberRole::Notice
+            && let Some(notice) = SpeechPackCatalog::embedded_notice_bytes(&family.family_id)
+            && is_member(notice)
+        {
+            write(notice)?;
+            return Ok(true);
+        }
+
+        let mut unreadable = None;
+        for (dir, record) in packs {
+            let Some(held) = record
+                .files
+                .iter()
+                .find(|file| file.file == member.filename && file.size_bytes == member.size_bytes)
+                .filter(|_| dir != gen_dir)
+            else {
+                continue;
+            };
+            let source = dir.join(&held.file);
+            let found = if held.sha256 == member.sha256 {
+                match plain_file_len(&source) {
+                    Ok(Some(len)) if len == member.size_bytes => {
+                        clear()?;
+                        link_or_copy(shared, &source, &dst, member, true)?;
+                        let found = is_intact(&dst, member);
+                        if !matches!(found, Ok(true)) {
+                            clear()?;
+                        }
+                        found
+                    }
+                    Ok(_) => Ok(false),
+                    Err(err) => Err(err),
+                }
+            } else if member.role == MemberRole::Tokenizer {
+                match fs::read_to_string(&source) {
+                    Ok(tokens) => {
+                        let tokens = exchange_korean_and_vietnamese(&tokens);
+                        let found = is_member(tokens.as_bytes());
+                        if found {
+                            write(tokens.as_bytes())?;
+                        }
+                        Ok(found)
+                    }
+                    // Gone, or damaged so that it isn't text any more.
+                    Err(err)
+                        if matches!(
+                            err.kind(),
+                            io::ErrorKind::NotFound | io::ErrorKind::InvalidData
+                        ) =>
+                    {
+                        Ok(false)
+                    }
+                    Err(err) => Err(err),
+                }
+            } else {
+                Ok(false)
+            };
+            match found {
+                Ok(true) => return Ok(true),
+                Ok(false) => {}
+                Err(err) => unreadable = Some(err),
+            }
+        }
+        unreadable.map_or(Ok(false), |err| Err(err.into()))
+    }
+
+    fn hold_install_lock(&self, timeout: Duration) -> Result<FileLock, SpeechPackError> {
+        hold_lock(
+            self.shared.paths.install_lock_target(),
+            LockOptions {
+                timeout,
+                ..LockOptions::default()
+            },
+        )
+        .map_err(|err| SpeechPackError::Busy(err.to_string()))
+    }
+
     /// Take THIS journal off families it no longer uses, in one write of `state.json`: their
-    /// claims and family records go, and each of `requests` becomes a pending claim unless its
-    /// language already has one. Frees no files; the next startup reconcile does that for any
+    /// claims and family records go. Each of `installed` becomes a claim on a pack
+    /// [`Self::seal_from_installed`] has sealed and the caller holds a lease on, in place of a
+    /// request for that pack if there is one. Each of `requests` becomes a pending claim unless its
+    /// language already has a claim. Frees no files; the next startup reconcile does that for any
     /// generation no journal still claims.
     pub fn replace_families(
         &self,
         family_ids: &[String],
+        installed: &[PackDemand],
         requests: &[PackDemand],
     ) -> Result<(), SpeechPackError> {
         let mut pending = Vec::with_capacity(requests.len());
         for demand in requests {
             let descriptor = self.resolve_descriptor(demand)?;
             pending.push((demand, descriptor.descriptor_digest()));
+        }
+        let generations_root = self.shared.paths.generations_root();
+        let mut sealed = Vec::with_capacity(installed.len());
+        for demand in installed {
+            let descriptor = self.resolve_descriptor(demand)?;
+            let generation = descriptor.to_artifact_generation()?;
+            if !generation.is_structurally_sealed(&generation.directory(&generations_root)) {
+                return Err(SpeechPackError::Busy(format!(
+                    "{} is no longer sealed",
+                    descriptor.family_id
+                )));
+            }
+            sealed.push((demand, descriptor));
         }
         update_state(&self.shared.paths, |state| {
             let epoch = state.bump_epoch();
@@ -2108,6 +2327,16 @@ impl HostSpeechPackManager {
             journal
                 .families
                 .retain(|family_id, _| !family_ids.contains(family_id));
+            for (demand, descriptor) in &sealed {
+                if journal
+                    .claims
+                    .get(&demand.language_tag)
+                    .is_none_or(|claim| claim.family_id == demand.family_id)
+                {
+                    let active = PublishedGenerationRef::from_descriptor(descriptor, epoch)?;
+                    insert_installed_claim(journal, demand, active, epoch);
+                }
+            }
             for (demand, digest) in &pending {
                 if !journal.claims.contains_key(&demand.language_tag) {
                     insert_pending_claim(journal, demand, digest, epoch, false);
@@ -2115,6 +2344,10 @@ impl HostSpeechPackManager {
             }
             Ok(())
         })?;
+        // An earlier pass, when the move had to wait, may have used up this process's cleanup.
+        self.shared
+            .cleanup_attempted
+            .store(false, Ordering::Release);
         Ok(())
     }
 
@@ -2486,13 +2719,13 @@ impl HostSpeechPackManager {
         let mut protected: Vec<Generation> = Vec::new();
         for (_, journal) in state.all_journals() {
             for (family_id, fam_rec) in &journal.families {
-                if !journal.has_desired_claim_for_family(family_id) {
-                    continue;
-                }
-                for candidate in [fam_rec.active.as_ref(), fam_rec.predecessor.as_ref()]
-                    .into_iter()
-                    .flatten()
-                {
+                // What a journal has stays until the journal lets go of it. A language has one
+                // claim, and that may already ask for the pack that replaces this one.
+                let predecessor = fam_rec
+                    .predecessor
+                    .as_ref()
+                    .filter(|_| journal.has_desired_claim_for_family(family_id));
+                for candidate in fam_rec.active.as_ref().into_iter().chain(predecessor) {
                     if self.shared.catalog.is_withdrawn(
                         &candidate.family_id,
                         &candidate.revision,
@@ -4316,26 +4549,7 @@ impl HostSpeechPackManager {
                         }
                         match src {
                             MemberSource::ReuseSealed(reused_path) => {
-                                let linked = same_vol
-                                    && shared.stage_ops.hard_link(reused_path, &dst).is_ok();
-                                if !linked {
-                                    let avail = shared
-                                        .disk_provider
-                                        .available_bytes(&generations_root)
-                                        .unwrap_or(0);
-                                    let needed =
-                                        member.size_bytes.saturating_add(shared.headroom_bytes);
-                                    if avail < needed {
-                                        return Err(SpeechPackError::LowDisk {
-                                            required: needed,
-                                            available: avail,
-                                        });
-                                    }
-                                    shared
-                                        .stage_ops
-                                        .copy_file(reused_path, &dst)
-                                        .map_err(map_stage_io_error)?;
-                                }
+                                link_or_copy(shared, reused_path, &dst, member, same_vol)?;
                             }
                             MemberSource::Fetched(fetch_path) => {
                                 if let Err(err) = shared.stage_ops.move_retained(fetch_path, &dst) {
@@ -4534,6 +4748,107 @@ fn map_io_or_abort(err: io::Error, abort_reason: &AtomicU8) -> SpeechPackError {
     } else {
         SpeechPackError::Io(err)
     }
+}
+
+/// Put a file another sealed pack holds at `dst`: a hard link, or a copy when there is room.
+fn link_or_copy(
+    shared: &ManagerShared,
+    held: &Path,
+    dst: &Path,
+    member: &PackMember,
+    can_link: bool,
+) -> Result<(), SpeechPackError> {
+    if can_link && shared.stage_ops.hard_link(held, dst).is_ok() {
+        return Ok(());
+    }
+    let available = shared
+        .disk_provider
+        .available_bytes(&shared.paths.generations_root())
+        .unwrap_or(0);
+    let required = member.size_bytes.saturating_add(shared.headroom_bytes);
+    if available < required {
+        return Err(SpeechPackError::LowDisk {
+            required,
+            available,
+        });
+    }
+    shared
+        .stage_ops
+        .copy_file(held, dst)
+        .map_err(map_stage_io_error)?;
+    Ok(())
+}
+
+/// Remove what a write that was cut short left in a pack folder. Sealing refuses such a file. The
+/// caller holds the folder's write lock.
+fn clear_interrupted_writes(gen_dir: &Path) -> io::Result<()> {
+    let entries = match fs::read_dir(gen_dir) {
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(()),
+        entries => entries?,
+    };
+    for entry in entries {
+        let entry = entry?;
+        if is_publication_candidate_name(&entry.file_name()) {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    Ok(())
+}
+
+/// The length of a plain file, `None` when there is none.
+fn plain_file_len(path: &Path) -> io::Result<Option<u64>> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => Ok(meta.is_file().then_some(meta.len())),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(err),
+    }
+}
+
+/// Whether `path` holds exactly `member`. Not being able to read it is an error, never a no.
+fn is_intact(path: &Path, member: &PackMember) -> io::Result<bool> {
+    if plain_file_len(path)? != Some(member.size_bytes) {
+        return Ok(false);
+    }
+    match verify_sha256(path, &member.sha256) {
+        Ok(_) => Ok(true),
+        Err(ArchiveError::DigestMismatch { .. }) => Ok(false),
+        Err(ArchiveError::Io(err)) => Err(err),
+        Err(err) => Err(io::Error::other(err)),
+    }
+}
+
+/// [`scan_sealed_generations`] for a caller that would act on a pack missing from the list: one
+/// whose record can't be read just now is an error. A damaged record isn't a sealed pack.
+fn sealed_generations(root: &Path) -> io::Result<Vec<(PathBuf, Generation)>> {
+    let mut found = Vec::new();
+    let entries = match fs::read_dir(root) {
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(found),
+        entries => entries?,
+    };
+    for entry in entries {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let dir = entry.path();
+        let manifest = dir.join(".generation.json");
+        if matches!(plain_file_len(&manifest)?, Some(len) if len <= 65_536)
+            && let Ok(record) = serde_json::from_slice(&fs::read(&manifest)?)
+        {
+            found.push((dir, record));
+        }
+    }
+    Ok(found)
+}
+
+/// The Vietnamese pack that came before `cohere-nano-ext` had these two labels exchanged, and
+/// nothing else, because its speech program could only ask for Korean.
+fn exchange_korean_and_vietnamese(tokens: &str) -> String {
+    let parts: Vec<String> = tokens
+        .split("<|ko|>")
+        .map(|part| part.replace("<|vi|>", "<|ko|>"))
+        .collect();
+    parts.join("<|vi|>")
 }
 
 fn map_stage_io_error(err: io::Error) -> SpeechPackError {

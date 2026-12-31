@@ -423,6 +423,7 @@ fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_u
         "speech-pathumma-0.6b-ext2",
         "speech-nara-sar-ext2",
         "speech-perkutut-0.6b-ext2",
+        "speech-cohere-nano-ext",
         "speech-ko-nano-ext",
         "speech-vi-nano-ext",
         "speech-ja-haas",

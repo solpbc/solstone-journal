@@ -7,6 +7,8 @@
 //! The packs keep their real names, paths and notices over tiny contents, and the origin serves
 //! the old files too, so a request for one would succeed and be seen.
 
+mod linux_and_windows;
+
 use super::*;
 use crate::speech_routing::native_runtime::{NativeSpeechRuntimeProbe, SpeechComponentPin};
 use crate::speech_routing::read_settings_speech_projections;
@@ -15,10 +17,39 @@ use solstone_core_journal_io::hold_shared_lock;
 const KO: &str = r#"{"transcribe":{"language":"ko"}}"#;
 const KO_MANUAL: &str =
     r#"{"transcribe":{"language":"ko","speech_packs":{"auto_download":false}}}"#;
+const KO_HOSTED: &str =
+    r#"{"transcribe":{"language":"ko","backend":"confidential"},"services":{"confidential":{}}}"#;
 const PLENTY: u64 = 1024 * 1024 * 1024;
+
+struct NoHardLinks;
+
+impl sp::FileStageOps for NoHardLinks {
+    fn hard_link(&self, _: &Path, _: &Path) -> io::Result<()> {
+        Err(io::ErrorKind::Unsupported.into())
+    }
+}
+
+/// A graph the readiness check accepts, as the encoder or decoder of the ONNX packs.
+fn cohere_graph(role: &str, weights: u64) -> Vec<u8> {
+    let mut graph = build_valid_onnx_graph("model.weights", weights, 14965, 8);
+    for (key, value) in [
+        ("model_type", "cohere-transcribe-2.0-nano"),
+        ("graph_role", role),
+    ] {
+        // One more metadata entry: field 14, holding the key as field 1 and the value as field 2.
+        graph.extend([14 << 3 | 2, (key.len() + value.len() + 4) as u8]);
+        for (field, text) in [(1, key), (2, value)] {
+            graph.extend([field << 3 | 2, text.len() as u8]);
+            graph.extend(text.as_bytes());
+        }
+    }
+    graph
+}
 
 struct Mac {
     tmp: TempDir,
+    wakes: Arc<RecordingWakeSink>,
+    hard_links: bool,
     packs: BTreeMap<&'static str, sp::FamilyDescriptor>,
     origin: MiniOriginServer,
 }
@@ -33,18 +64,29 @@ impl Mac {
         for family_id in [
             sp::KO_NANO_EXT_FAMILY_ID,
             sp::VI_NANO_EXT_FAMILY_ID,
+            sp::COHERE_NANO_EXT_FAMILY_ID,
             sp::COHERE_NANO_COREML_FAMILY_ID,
         ] {
             let mut family = compiled.family(family_id).unwrap().clone();
             for member in &mut family.members {
-                let body = if member.role == sp::MemberRole::Notice {
-                    sp::SpeechPackCatalog::embedded_notice_bytes(family_id)
-                        .unwrap()
-                        .to_vec()
-                } else {
-                    format!("{family_id} {}", member.filename)
-                        .repeat(40)
-                        .into_bytes()
+                // The three ONNX packs hold the same files, apart from the Vietnamese one's labels.
+                let onnx = family_id != sp::COHERE_NANO_COREML_FAMILY_ID;
+                let shared = if onnx { "onnx" } else { family_id };
+                let made = |name: &str| format!("{shared} {name}").repeat(40).into_bytes();
+                let weights = made("model.weights").len() as u64;
+                let body = match (member.role, family_id) {
+                    (sp::MemberRole::EncoderGraph, _) if onnx => cohere_graph("encoder", weights),
+                    (sp::MemberRole::DecoderGraph, _) if onnx => cohere_graph("decoder", weights),
+                    (sp::MemberRole::Notice, _) => {
+                        sp::SpeechPackCatalog::embedded_notice_bytes(family_id)
+                            .unwrap()
+                            .to_vec()
+                    }
+                    (sp::MemberRole::Tokenizer, sp::VI_NANO_EXT_FAMILY_ID) => {
+                        b"<|en|> 1\n<|vi|> 2\n<|ko|> 3\n".to_vec()
+                    }
+                    (sp::MemberRole::Tokenizer, _) => b"<|en|> 1\n<|ko|> 2\n<|vi|> 3\n".to_vec(),
+                    _ => made(&member.filename),
                 };
                 member.size_bytes = body.len() as u64;
                 member.sha256 = sha256_hex(&body);
@@ -56,6 +98,8 @@ impl Mac {
         fs::write(tmp.path().join("helper"), b"").unwrap();
         Self {
             tmp,
+            wakes: Arc::new(RecordingWakeSink::new(false)),
+            hard_links: true,
             packs,
             origin: MiniOriginServer::start(files, false),
         }
@@ -103,23 +147,36 @@ impl Mac {
         if probe.is_none() {
             config.readiness_probe = Arc::new(sp::StructuralNoticeProbe);
         }
+        if !self.hard_links {
+            config.stage_ops = Arc::new(NoHardLinks);
+        }
         LiveHostSpeechPackService::with_config_and_runtime_probe(
             journal.to_path_buf(),
             catalog,
             HostedSpeechCapabilities::production_default(),
             Arc::new(SpeechWakeCoordinator::new()),
-            Arc::new(RecordingWakeSink::new(false)),
+            Arc::clone(&self.wakes) as Arc<dyn SpeechWakeSink>,
             config,
             probe.map(Arc::new),
             false,
         )
     }
 
-    /// The last release: one ONNX pack for each language.
+    /// The last release: one ONNX pack for each language, on every computer.
     fn old_build(&self, journal: &Path) -> Service {
         self.service(
             journal,
-            ReleaseCatalog::for_target("linux", "x86_64"),
+            ReleaseCatalog::for_target("linux", "x86_64")
+                .with_language_pack(
+                    "ko",
+                    sp::KO_NANO_EXT_FAMILY_ID,
+                    sp::KO_NANO_EXT_R1_KO_PROFILE_ID,
+                )
+                .with_language_pack(
+                    "vi",
+                    sp::VI_NANO_EXT_FAMILY_ID,
+                    sp::VI_NANO_EXT_R1_VI_PROFILE_ID,
+                ),
             None,
             sp::MeteredConnectionState::Unmetered,
             PLENTY,
@@ -643,7 +700,7 @@ fn an_installed_old_pack_is_not_replaced_when_downloads_are_manual() {
             let service = mac.new_build(&journal);
             service
                 .manager()
-                .replace_families(&superseded_families(&service), &[])
+                .replace_families(&superseded_families(&service), &[], &[])
                 .unwrap();
         }
         let before = mac.origin.requests();
@@ -670,6 +727,7 @@ fn an_install_stopped_before_its_first_claim_starts_over_too() {
                 .manager()
                 .replace_families(
                     &superseded_families(&service),
+                    &[],
                     &[to_2a_demand(&demand(&service, "ko"))],
                 )
                 .unwrap();
@@ -757,12 +815,7 @@ fn hosted_processing_drops_the_old_pack_and_asks_for_nothing() {
     let mac = Mac::new();
     let journal = mac.journal("j", KO);
     mac.install_old(&journal, "ko");
-    setup_journal(
-        &journal,
-        Some(
-            r#"{"transcribe":{"language":"ko","backend":"confidential"},"services":{"confidential":{}}}"#,
-        ),
-    );
+    setup_journal(&journal, Some(KO_HOSTED));
     let before = mac.origin.requests();
     let (service, _) = mac.start(&journal);
     mac.assert_old_korean_gone(&service, "hosted");
@@ -813,6 +866,21 @@ fn another_journal_keeps_the_old_pack_and_program_until_it_moves_too() {
         mac.assert_old_korean_gone(&service, case);
         assert!(!mac.has_program(&v3()), "{case}");
     }
+}
+
+#[test]
+fn a_pack_another_journal_has_is_not_taken_with_downloads_off() {
+    let mac = Mac::new();
+    let (first, second) = (mac.journal("first", KO), mac.journal("second", KO_MANUAL));
+    install(&mac.new_build(&first), "ko");
+    mac.install_old(&second, "ko");
+    let requests = mac.origin.requests();
+    let (service, _) = mac.start(&second);
+    mac.assert_old_korean_gone(&service, "second");
+    let state = sp::policy::read_state_read_only(&mac.paths()).unwrap();
+    let journal = state.journal(service.scope());
+    assert!(journal.is_none_or(|journal| journal.claims.is_empty()));
+    assert_eq!(mac.origin.requests(), requests);
 }
 
 #[test]
@@ -883,49 +951,4 @@ fn a_program_a_damaged_record_might_name_stays() {
     fs::remove_file(&intents).unwrap();
     let (_, report) = mac.start(&journal);
     assert!(report.removed_retired_program && report.superseded_pack_error.is_none());
-}
-
-#[test]
-fn linux_and_windows_keep_their_packs() {
-    for target in [
-        ("linux", "x86_64"),
-        ("linux", "aarch64"),
-        ("windows", "x86_64"),
-        ("windows", "aarch64"),
-    ] {
-        let mac = Mac::new();
-        let journal = mac.journal("j", KO);
-        let old = mac.install_old(&journal, "ko");
-        mac.seed_program(&v3());
-        let paths = mac.paths();
-        let claims = |service: &Service| {
-            sp::policy::read_state_read_only(&paths)
-                .unwrap()
-                .journal(service.scope())
-                .cloned()
-        };
-        let before = (claims(&old), mac.origin.requests());
-        // Even told that program is retired, this computer still offers the packs that run in it.
-        let service = |probe| {
-            mac.service(
-                &journal,
-                ReleaseCatalog::for_target(target.0, target.1),
-                probe,
-                sp::MeteredConnectionState::Unmetered,
-                PLENTY,
-            )
-        };
-        let told = service(Some(mac.probe()));
-        let report = reconcile(&told);
-        settle(&told);
-        assert!(!report.left_superseded_pack && !report.removed_retired_program);
-        assert!(mac.has_program(&v3()), "{target:?}");
-        let service = service(None);
-        assert_eq!(
-            (claims(&service), mac.origin.requests()),
-            before,
-            "{target:?}"
-        );
-        assert_ready(&service, "ko", "");
-    }
 }

@@ -211,17 +211,19 @@ fn push_desktop_ocr_candidates(rows: &mut Vec<RuntimeFetch>) {
     }
 }
 
+/// Packs `speech-cohere-nano-ext` replaced. Nothing downloads them any more. Their rows stay in the
+/// catalog so that a journal that has one can be moved off it.
+const RETIRED_SPEECH_PACK_UNITS: &[&str] = &["speech-ko-nano-ext", "speech-vi-nano-ext"];
+
 /// Units an Apple silicon Mac never downloads: Korean and Vietnamese run there on
 /// `cohere-nano-coreml` with the helper in the package.
-const MACOS_ARM64_REPLACED_SPEECH_UNITS: &[&str] = &[
-    "speech-ko-nano-ext",
-    "speech-vi-nano-ext",
-    "speech-worker-ko",
-];
+const MACOS_ARM64_REPLACED_SPEECH_UNITS: &[&str] = &["speech-cohere-nano-ext", "speech-worker-ko"];
 
 fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
-    let replaced =
-        |unit: &str| target == "macos-arm64" && MACOS_ARM64_REPLACED_SPEECH_UNITS.contains(&unit);
+    let replaced = |unit: &str| {
+        RETIRED_SPEECH_PACK_UNITS.contains(&unit)
+            || (target == "macos-arm64" && MACOS_ARM64_REPLACED_SPEECH_UNITS.contains(&unit))
+    };
     for a in catalog()
         .iter()
         .filter(|row| is_speech_pack_unit(row.unit) && !replaced(row.unit))
@@ -714,6 +716,12 @@ mod tests {
         "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
         "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
+        "assets/speech-cohere-nano-ext/r1/NOTICE.txt",
+        "assets/speech-cohere-nano-ext/r1/alignment.json",
+        "assets/speech-cohere-nano-ext/r1/decoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/encoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/model.weights",
+        "assets/speech-cohere-nano-ext/r1/tokens.txt",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -735,18 +743,6 @@ mod tests {
         "assets/speech-ja-haas/r1/encoder.weights",
         "assets/speech-ja-haas/r1/joiner.onnx",
         "assets/speech-ja-haas/r1/tokens.txt",
-        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
-        "assets/speech-ko-nano-ext/r1/alignment.json",
-        "assets/speech-ko-nano-ext/r1/decoder.onnx",
-        "assets/speech-ko-nano-ext/r1/encoder.onnx",
-        "assets/speech-ko-nano-ext/r1/model.weights",
-        "assets/speech-ko-nano-ext/r1/tokens.txt",
-        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
-        "assets/speech-vi-nano-ext/r1/alignment.json",
-        "assets/speech-vi-nano-ext/r1/decoder.onnx",
-        "assets/speech-vi-nano-ext/r1/encoder.onnx",
-        "assets/speech-vi-nano-ext/r1/model.weights",
-        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -797,6 +793,12 @@ mod tests {
         "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
         "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
+        "assets/speech-cohere-nano-ext/r1/NOTICE.txt",
+        "assets/speech-cohere-nano-ext/r1/alignment.json",
+        "assets/speech-cohere-nano-ext/r1/decoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/encoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/model.weights",
+        "assets/speech-cohere-nano-ext/r1/tokens.txt",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -818,18 +820,6 @@ mod tests {
         "assets/speech-ja-haas/r1/encoder.weights",
         "assets/speech-ja-haas/r1/joiner.onnx",
         "assets/speech-ja-haas/r1/tokens.txt",
-        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
-        "assets/speech-ko-nano-ext/r1/alignment.json",
-        "assets/speech-ko-nano-ext/r1/decoder.onnx",
-        "assets/speech-ko-nano-ext/r1/encoder.onnx",
-        "assets/speech-ko-nano-ext/r1/model.weights",
-        "assets/speech-ko-nano-ext/r1/tokens.txt",
-        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
-        "assets/speech-vi-nano-ext/r1/alignment.json",
-        "assets/speech-vi-nano-ext/r1/decoder.onnx",
-        "assets/speech-vi-nano-ext/r1/encoder.onnx",
-        "assets/speech-vi-nano-ext/r1/model.weights",
-        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -991,6 +981,12 @@ mod tests {
         "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
         "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
         "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
+        "assets/speech-cohere-nano-ext/r1/NOTICE.txt",
+        "assets/speech-cohere-nano-ext/r1/alignment.json",
+        "assets/speech-cohere-nano-ext/r1/decoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/encoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/model.weights",
+        "assets/speech-cohere-nano-ext/r1/tokens.txt",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -1012,18 +1008,6 @@ mod tests {
         "assets/speech-ja-haas/r1/encoder.weights",
         "assets/speech-ja-haas/r1/joiner.onnx",
         "assets/speech-ja-haas/r1/tokens.txt",
-        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
-        "assets/speech-ko-nano-ext/r1/alignment.json",
-        "assets/speech-ko-nano-ext/r1/decoder.onnx",
-        "assets/speech-ko-nano-ext/r1/encoder.onnx",
-        "assets/speech-ko-nano-ext/r1/model.weights",
-        "assets/speech-ko-nano-ext/r1/tokens.txt",
-        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
-        "assets/speech-vi-nano-ext/r1/alignment.json",
-        "assets/speech-vi-nano-ext/r1/decoder.onnx",
-        "assets/speech-vi-nano-ext/r1/encoder.onnx",
-        "assets/speech-vi-nano-ext/r1/model.weights",
-        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -1073,6 +1057,12 @@ mod tests {
         "assets/ocr-solstone-vietnamese/r1/NOTICE.txt",
         "assets/ocr-solstone-vietnamese/r1/dictionary.txt",
         "assets/ocr-solstone-vietnamese/r1/recognizer.onnx",
+        "assets/speech-cohere-nano-ext/r1/NOTICE.txt",
+        "assets/speech-cohere-nano-ext/r1/alignment.json",
+        "assets/speech-cohere-nano-ext/r1/decoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/encoder.onnx",
+        "assets/speech-cohere-nano-ext/r1/model.weights",
+        "assets/speech-cohere-nano-ext/r1/tokens.txt",
         "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
         "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
@@ -1094,18 +1084,6 @@ mod tests {
         "assets/speech-ja-haas/r1/encoder.weights",
         "assets/speech-ja-haas/r1/joiner.onnx",
         "assets/speech-ja-haas/r1/tokens.txt",
-        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
-        "assets/speech-ko-nano-ext/r1/alignment.json",
-        "assets/speech-ko-nano-ext/r1/decoder.onnx",
-        "assets/speech-ko-nano-ext/r1/encoder.onnx",
-        "assets/speech-ko-nano-ext/r1/model.weights",
-        "assets/speech-ko-nano-ext/r1/tokens.txt",
-        "assets/speech-vi-nano-ext/r1/NOTICE.txt",
-        "assets/speech-vi-nano-ext/r1/alignment.json",
-        "assets/speech-vi-nano-ext/r1/decoder.onnx",
-        "assets/speech-vi-nano-ext/r1/encoder.onnx",
-        "assets/speech-vi-nano-ext/r1/model.weights",
-        "assets/speech-vi-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
@@ -1259,8 +1237,7 @@ mod tests {
             "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
-            "speech-ko-nano-ext",
-            "speech-vi-nano-ext",
+            "speech-cohere-nano-ext",
             "speech-ja-haas",
             "speech-worker",
             "speech-worker-ko",
@@ -1331,8 +1308,9 @@ mod tests {
             ("speech-pathumma-0.6b-ext2", 6usize),
             ("speech-nara-sar-ext2", 4usize),
             ("speech-perkutut-0.6b-ext2", 6usize),
-            ("speech-ko-nano-ext", 6usize),
-            ("speech-vi-nano-ext", 6usize),
+            ("speech-cohere-nano-ext", 6usize),
+            ("speech-ko-nano-ext", 0usize),
+            ("speech-vi-nano-ext", 0usize),
             ("speech-ja-haas", 6usize),
         ];
         for qualified in [
@@ -1346,10 +1324,7 @@ mod tests {
             // Korean and Vietnamese run on Core ML on a Mac, so nothing else serves them there.
             let on_coreml = |unit: &str| {
                 qualified == "macos-arm64"
-                    && matches!(
-                        unit,
-                        "speech-ko-nano-ext" | "speech-vi-nano-ext" | "speech-worker-ko"
-                    )
+                    && matches!(unit, "speech-cohere-nano-ext" | "speech-worker-ko")
             };
             let coreml_count = set
                 .iter()
@@ -1427,7 +1402,11 @@ mod tests {
 
     #[test]
     fn the_speech_program_is_not_a_pack_and_neither_is_a_script_not_offered() {
-        for unit in ["speech-ja-haas", "speech-ko-nano-ext"] {
+        for unit in [
+            "speech-ja-haas",
+            "speech-cohere-nano-ext",
+            "speech-ko-nano-ext",
+        ] {
             assert!(
                 is_speech_pack_unit(unit) && !is_ocr_pack_unit(unit),
                 "{unit}"
