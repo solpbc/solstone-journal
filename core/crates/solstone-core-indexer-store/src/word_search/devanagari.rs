@@ -104,15 +104,15 @@ pub(super) fn search_forms(word: &str) -> Option<Vec<Form>> {
     // What replaces each ending: spellings that may go on, then whole words.
     // Marathi's -ा turns to -े before a case ending (शाळा, शाळेत). Those are
     // listed, because an open -े would also find other names (उमा, उमेश).
-    let endings: [(&str, &[&str], &[&str]); 11] = [
+    // Only the first that fits is taken off, so ियों comes before ों. It leaves a
+    // word its own य too (भारतीयों, भारतीय; पहियों, पहिये).
+    let endings: [(&str, &[&str], &[&str]); 9] = [
         ("ियाँ", &[], &["ी", "िया", "ियों"]),
-        ("ियां", &[], &["ी", "िया", "ियों"]),
-        ("ियों", &[], &["ी", "ियाँ"]),
+        ("ियों", &[], &["ी", "ियाँ", "िय", "िया", "िये", "ियें"]),
         ("ों", &[], &["", "ा", "े", "ें"]),
         ("ें", &[], &["", "ों"]),
         ("ओं", &[], &["", "एँ"]),
         ("एँ", &[], &["", "ओं"]),
-        ("एं", &[], &["", "ओं"]),
         (
             "ा",
             &[
@@ -135,11 +135,16 @@ pub(super) fn search_forms(word: &str) -> Option<Vec<Form>> {
         ("े", &["्या"], &["ा", "ों"]),
         ("ी", &["्या"], &[]),
     ];
-    for (ending, longer, whole) in endings {
-        if let Some(stem) = word.strip_suffix(ending) {
-            forms.extend(longer.iter().map(|end| form(format!("{stem}{end}"), true)));
-            forms.extend(whole.iter().map(|end| form(format!("{stem}{end}"), false)));
-        }
+    // Read as the index has it, so an ending counts however it is spelled. Only a
+    // long -ी is one: कवि has none.
+    let folded = fold(word);
+    let taken_off = endings.iter().find_map(|&(ending, longer, whole)| {
+        let stem = folded.strip_suffix(fold(ending).as_str())?;
+        (ending != "ी" || word.ends_with(ending)).then_some((stem, longer, whole))
+    });
+    if let Some((stem, longer, whole)) = taken_off {
+        forms.extend(longer.iter().map(|end| form(format!("{stem}{end}"), true)));
+        forms.extend(whole.iter().map(|end| form(format!("{stem}{end}"), false)));
     }
     Some(forms)
 }
@@ -195,6 +200,17 @@ mod tests {
         assert_eq!(shown(boys, "लड़के"), ["लड़का", "लड़के", "लड़कों"]);
         assert_eq!(shown("किताब कितना", "किताबें"), ["किताब"]);
         assert_eq!(shown("नदी नद", "नदियाँ"), ["नदी"]);
+        // An ending is read the same however it is spelled, and only the
+        // longest one that fits is taken off.
+        assert_eq!(shown("नदी नद", "नदियां"), ["नदी"]);
+        assert_eq!(shown("लड़का लड़कि", "लड़कीं"), [""; 0]);
+        assert_eq!(shown("लड़का लड़की", "लड़कोँ"), ["लड़का"]);
+        assert_eq!(shown("लड़का लड़की", "लड़कीयों"), ["लड़की"]);
+        assert_eq!(shown("भारतीय भारत", "भारतीयों"), ["भारतीय"]);
+        assert_eq!(shown("क्षत्रिय क्षत्र", "क्षत्रियों"), ["क्षत्रिय"]);
+        assert_eq!(shown("बहू बहुओं बहुत", "बहुओं"), ["बहू", "बहुओं"]);
+        assert_eq!(shown("पहिया पहिये पहले", "पहियों"), ["पहिया", "पहिये"]);
+        assert_eq!(shown("कवि कव्या", "कवि"), ["कवि"]);
         let every = |words: &str| {
             for term in words.split(' ') {
                 assert_eq!(
