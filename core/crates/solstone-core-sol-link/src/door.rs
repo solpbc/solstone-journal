@@ -257,7 +257,6 @@ fn authorization_unavailable_error() -> RustlsError {
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
     use std::fs;
-    use std::path::PathBuf;
     use std::sync::Mutex;
 
     use rcgen::{
@@ -653,32 +652,15 @@ mod tests {
         )
     }
 
-    struct TempDir {
-        path: PathBuf,
-    }
+    struct TempDir(tempfile::TempDir);
 
     impl TempDir {
         fn new() -> Self {
-            let path = std::env::temp_dir().join(format!(
-                "sol-link-door-{}-{}",
-                std::process::id(),
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
-                    .as_nanos()
-            ));
-            fs::create_dir(&path).unwrap();
-            Self { path }
+            Self(tempfile::tempdir().unwrap())
         }
 
         fn path(&self) -> &std::path::Path {
-            &self.path
-        }
-    }
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.path);
+            self.0.path()
         }
     }
 }
