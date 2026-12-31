@@ -520,10 +520,15 @@ fn project_sunday(
         }
     }
 
+    let collect_entities = include.contains(&AdmittedCategory::Entities)
+        && snapshot.categories.contains(&AdmittedCategory::Entities);
+    let owner = (collect_entities || !collected.is_empty())
+        .then(|| crate::people_view::OwnerIdentity::load(journal));
     // A moment recorded in several facets counts once, and its time once,
     // as list_activities lists it.
     let mut entity_resolver =
-        crate::tools::activities::ActivityEntityResolver::new(journal, snapshot);
+        crate::tools::activities::ActivityEntityResolver::new(journal, snapshot)
+            .sharing(owner.as_ref());
     collected.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
     let collected: Vec<Collected> = solstone_core_facets::merge_moment_copies(
         collected,
@@ -546,15 +551,11 @@ fn project_sunday(
     })
     .collect();
     let mut photo_cache = BTreeMap::new();
-    let collect_entities = include.contains(&AdmittedCategory::Entities)
-        && snapshot.categories.contains(&AdmittedCategory::Entities);
-    let owner = (collect_entities || !collected.is_empty())
-        .then(|| crate::people_view::OwnerIdentity::load(journal));
     let mut people_by_day = BTreeMap::<String, BTreeSet<String>>::new();
     if collect_entities {
         for row in &collected {
             let people = crate::tools::activities::activity_people_in_context(
-                std::iter::once(&row.record).chain(row.copies.iter().map(|(_, r)| r)),
+                crate::tools::activities::facet_records(&row.facet_dir, &row.record, &row.copies),
                 None,
                 None,
                 None,
@@ -671,7 +672,7 @@ fn project_sunday(
         let (start, end, duration) =
             crate::tools::activities::activity_times_and_duration(&rep.record);
         let people = crate::tools::activities::activity_people_in_context(
-            std::iter::once(&rep.record).chain(rep.copies.iter().map(|(_, r)| r)),
+            crate::tools::activities::facet_records(&rep.facet_dir, &rep.record, &rep.copies),
             Some(journal),
             Some(&rep.day),
             Some(&mut photo_cache),
@@ -1370,7 +1371,7 @@ fn summarize_day_activities(
     if let Some(owner) = owner {
         for row in &merged {
             let found = crate::tools::activities::activity_people_in_context(
-                std::iter::once(&row.record).chain(row.copies.iter().map(|(_, r)| r)),
+                crate::tools::activities::facet_records(&row.facet_dir, &row.record, &row.copies),
                 None,
                 None,
                 None,
@@ -1401,7 +1402,7 @@ fn summarize_day_activities(
             .iter()
             .map(|it| {
                 let found = crate::tools::activities::activity_people_in_context(
-                    std::iter::once(&it.record).chain(it.copies.iter().map(|(_, r)| r)),
+                    crate::tools::activities::facet_records(&it.facet_dir, &it.record, &it.copies),
                     None,
                     None,
                     None,
@@ -1945,7 +1946,8 @@ pub(crate) fn project_range(
     let mut last_served_day: Option<String> = None;
     let mut resume_date: Option<Date> = None;
     let mut entity_resolver =
-        crate::tools::activities::ActivityEntityResolver::new(journal, snapshot);
+        crate::tools::activities::ActivityEntityResolver::new(journal, snapshot)
+            .sharing(owner.as_ref());
 
     for &date in &candidate_dates {
         let day_str = solstone_core_time::day_key(date);

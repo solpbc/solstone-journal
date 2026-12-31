@@ -2,13 +2,16 @@
 // Copyright (c) 2026 sol pbc
 
 use std::borrow::Cow;
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
+use std::sync::Arc;
 
 use jiff::Span;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
+use solstone_core_facets::activity_people::{NamedPerson, each_person};
 use solstone_core_format::segment::segment_start_and_length;
 use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use solstone_core_transcripts::{MAX_TRANSCRIPT_PAGE_BYTES, MAX_TRANSCRIPT_PAGE_ITEMS};
@@ -21,6 +24,7 @@ use crate::dispatch::{
     DispatchError, DispatchPrincipal, Prepared, available_facets, codec, entity_name, fold_literal,
     read_scoped_entities, read_scoped_entities_resolved,
 };
+use crate::people_view::ActivityEntityExclusions;
 use crate::permissions::ConnectionReadSnapshot;
 use crate::references::{
     ActivityAddress, ActivityListCursor, ActivityReference, ProjectedActivityCursor, ReferenceKind,
@@ -561,9 +565,44 @@ pub(crate) fn activity_people_across<'a>(
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ResolvedParticipant {
+    /// What they are called now.
     pub(crate) name: String,
+    /// The names the records have for them.
+    pub(crate) written: Vec<String>,
     pub(crate) entity_ids: Vec<String>,
     pub(crate) role: ActivityRole,
+}
+
+impl ResolvedParticipant {
+    /// Every name that says it's them, the one they have now first.
+    fn names(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.name).chain(&self.written)
+    }
+}
+
+/// An activity's record with the facet it's from, when the caller has it. A
+/// facet can hide a name the others show.
+pub(crate) struct FacetRecord<'a> {
+    facet_dir: Option<&'a str>,
+    record: &'a Map<String, Value>,
+}
+
+impl<'a> From<&'a Map<String, Value>> for FacetRecord<'a> {
+    fn from(record: &'a Map<String, Value>) -> Self {
+        Self {
+            facet_dir: None,
+            record,
+        }
+    }
+}
+
+impl<'a> From<(&'a str, &'a Map<String, Value>)> for FacetRecord<'a> {
+    fn from((facet_dir, record): (&'a str, &'a Map<String, Value>)) -> Self {
+        Self {
+            facet_dir: Some(facet_dir),
+            record,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -599,18 +638,23 @@ impl ResolvedMomentPeople {
     }
 }
 
+/// The people of one moment, from every facet's copy of it, each once. With
+/// `owner`, they are called what they are called now, and whoever the owner hid
+/// is left out: by what the copy's facet hides when the caller says which that
+/// is, and by what any facet hides when it doesn't.
 pub(crate) fn resolve_activity_participants<'a>(
-    records: impl Iterator<Item = &'a Map<String, Value>>,
+    records: impl Iterator<Item = impl Into<FacetRecord<'a>>>,
     journal_root: Option<&Path>,
     day: Option<&str>,
     mut photo_cache: Option<&mut BTreeMap<(String, String), ImageSegmentKind>>,
-    exclude_owner: Option<&crate::people_view::OwnerIdentity>,
+    owner: Option<&crate::people_view::OwnerIdentity>,
 ) -> ResolvedMomentPeople {
     let mut local_cache = BTreeMap::new();
-    // (display name as first written, seen entity_ids, strongest role rank so far).
-    let mut named: Vec<(String, Vec<String>, u8)> = Vec::new();
+    let mut named = Vec::new();
+    let mut ranks = Vec::new();
     let mut unnamed_voices = 0usize;
     for record in records {
+        let FacetRecord { facet_dir, record } = record.into();
         let Some(entries) = record.get("participation").and_then(Value::as_array) else {
             continue;
         };
@@ -620,32 +664,36 @@ pub(crate) fn resolve_activity_participants<'a>(
             let Some(name) = entry.get("name").and_then(Value::as_str) else {
                 continue;
             };
-            let trimmed = name.trim();
-            if trimmed.is_empty() {
+            let written = name.trim();
+            if written.is_empty() {
                 continue;
             }
             let role = entry
                 .get("role")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            if solstone_core_entity::is_placeholder_name(trimmed) {
+            let explicit_id = entry
+                .get("entity_id")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty());
+            let person = match owner {
+                Some(owner) => match owner.sees(facet_dir, written, explicit_id) {
+                    Some(person) => person,
+                    None => continue,
+                },
+                None => NamedPerson {
+                    entity_id: explicit_id.map(str::to_owned),
+                    name: written.to_owned(),
+                },
+            };
+            if solstone_core_entity::is_placeholder_name(&person.name) {
                 // Counted only where it was heard: an attendee or a heard voice.
                 if role_rank(role, false) >= 4 {
                     voices += 1;
                 }
                 continue;
             }
-            let explicit_id = entry
-                .get("entity_id")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|s| !s.is_empty());
-            if let Some(owner) = exclude_owner
-                && owner.excludes(explicit_id, trimmed)
-            {
-                continue;
-            }
-            let explicit_id = exclude_owner.map_or(explicit_id, |owner| owner.someone(explicit_id));
             let is_photo = if role == "visible" {
                 *photo_record.get_or_insert_with(|| match (journal_root, day) {
                     (Some(root), Some(day_key)) => {
@@ -657,48 +705,22 @@ pub(crate) fn resolve_activity_participants<'a>(
             } else {
                 false
             };
-            let rank = role_rank(role, is_photo);
-            let existing_idx = if let Some(eid) = explicit_id {
-                named
-                    .iter()
-                    .position(|(_, ids, _)| ids.iter().any(|known| known == eid))
-                    .or_else(|| {
-                        named.iter().position(|(known, ids, _)| {
-                            ids.is_empty() && known.eq_ignore_ascii_case(trimmed)
-                        })
-                    })
-            } else {
-                named
-                    .iter()
-                    .position(|(known, _, _)| known.eq_ignore_ascii_case(trimmed))
-            };
-            match existing_idx {
-                Some(idx) => {
-                    let (_, ids, known_rank) = &mut named[idx];
-                    *known_rank = (*known_rank).max(rank);
-                    if let Some(eid) = explicit_id
-                        && !ids.iter().any(|known| known == eid)
-                    {
-                        ids.push(eid.to_owned());
-                    }
-                }
-                None => {
-                    let ids = explicit_id
-                        .map(|eid| vec![eid.to_owned()])
-                        .unwrap_or_default();
-                    named.push((trimmed.to_owned(), ids, rank));
-                }
-            }
+            named.push((written.to_owned(), person));
+            ranks.push(role_rank(role, is_photo));
         }
         // Copies hear the same recording, so the most any one copy counted.
         unnamed_voices = unnamed_voices.max(voices);
     }
-    let participants = named
+    let participants = each_person(named)
         .into_iter()
-        .map(|(name, entity_ids, rank)| ResolvedParticipant {
-            name,
-            entity_ids,
-            role: ActivityRole::from_rank(rank),
+        .map(|each| {
+            let rank = each.entries.iter().map(|entry| ranks[*entry]).max();
+            ResolvedParticipant {
+                name: each.person.name,
+                written: each.written,
+                entity_ids: each.person.entity_id.into_iter().collect(),
+                role: ActivityRole::from_rank(rank.unwrap_or_default()),
+            }
         })
         .collect();
     ResolvedMomentPeople {
@@ -710,16 +732,27 @@ pub(crate) fn resolve_activity_participants<'a>(
 /// Like `activity_people_across`, resolving real photo provenance when
 /// `journal_root` and `day` are given (so `visible` on an `import.image`
 /// photo splits into `in_photo` while screen captures and imported screenshots
-/// remain `on_screen`) and optionally excluding the journal's owner.
+/// remain `on_screen`) and, with `owner`, reading each name as
+/// [`resolve_activity_participants`] does.
 pub(crate) fn activity_people_in_context<'a>(
-    records: impl Iterator<Item = &'a Map<String, Value>>,
+    records: impl Iterator<Item = impl Into<FacetRecord<'a>>>,
     journal_root: Option<&Path>,
     day: Option<&str>,
     photo_cache: Option<&mut BTreeMap<(String, String), ImageSegmentKind>>,
-    exclude_owner: Option<&crate::people_view::OwnerIdentity>,
+    owner: Option<&crate::people_view::OwnerIdentity>,
 ) -> ActivityPeople {
-    resolve_activity_participants(records, journal_root, day, photo_cache, exclude_owner)
+    resolve_activity_participants(records, journal_root, day, photo_cache, owner)
         .to_activity_people()
+}
+
+/// A folded moment's record and its copies, each with its facet's directory.
+pub(crate) fn facet_records<'a>(
+    facet_dir: &'a str,
+    record: &'a Map<String, Value>,
+    copies: &'a [(String, Map<String, Value>)],
+) -> impl Iterator<Item = (&'a str, &'a Map<String, Value>)> {
+    let copies = copies.iter().map(|(dir, copy)| (dir.as_str(), copy));
+    std::iter::once((facet_dir, record)).chain(copies)
 }
 
 /// What kind of activity the journal recorded: meeting, writing and so on,
@@ -747,8 +780,8 @@ pub(crate) fn activity_entities(record: &Map<String, Value>) -> Vec<String> {
 /// Per-request cached resolver for activity entity names.
 ///
 /// When an activity record explicitly carries `"active_entities"` as a JSON
-/// array (including `[]`), those trimmed non-empty strings are returned with
-/// zero filesystem I/O. Only when `"active_entities"` is absent or `null` does
+/// array (including `[]`), those trimmed non-empty strings are returned, but
+/// for any the owner hid. Only when `"active_entities"` is absent or `null` does
 /// the resolver inspect in-scope, live segments' `talents/sense.json` through
 /// [`crate::may_see::segment_sense_entities_within`], filtering out the journal
 /// owner, blocked live entities, and retired entity slugs.
@@ -758,7 +791,7 @@ pub(crate) struct ActivityEntityResolver<'a> {
     facets_boundary: Option<solstone_core_indexer_query::ConnectionBoundary>,
     journal_handle: Option<Option<solstone_core_journal_io::JournalRoot>>,
     declarations: Option<Option<solstone_core_indexer_store::classification::FacetDeclarationSet>>,
-    exclusions: Option<crate::people_view::ActivityEntityExclusions>,
+    exclusions: OnceCell<Arc<ActivityEntityExclusions>>,
     day_segments: BTreeMap<String, Vec<solstone_core_journal_io::paths::Segment>>,
     sense_cache: BTreeMap<(String, String, String), Vec<String>>,
 }
@@ -775,10 +808,24 @@ impl<'a> ActivityEntityResolver<'a> {
             facets_boundary,
             journal_handle: None,
             declarations: None,
-            exclusions: None,
+            exclusions: OnceCell::new(),
             day_segments: BTreeMap::new(),
             sense_cache: BTreeMap::new(),
         }
+    }
+
+    /// Use what `owner` was read with, if it was, instead of reading every
+    /// entity again.
+    pub(crate) fn sharing(self, owner: Option<&crate::people_view::OwnerIdentity>) -> Self {
+        Self {
+            exclusions: owner.map_or_else(OnceCell::new, |owner| owner.exclusions().into()),
+            ..self
+        }
+    }
+
+    fn exclusions(&self) -> &ActivityEntityExclusions {
+        self.exclusions
+            .get_or_init(|| Arc::new(ActivityEntityExclusions::load(self.journal_root)))
     }
 
     /// Resolve entity names for one activity record, deduplicated case-insensitively
@@ -797,7 +844,10 @@ impl<'a> ActivityEntityResolver<'a> {
             let mut seen = BTreeSet::new();
             for entity in activity_entities(record) {
                 let folded = fold_literal(&entity);
-                if !folded.is_empty() && seen.insert(folded) {
+                if !folded.is_empty()
+                    && seen.insert(folded)
+                    && !self.exclusions().hides(facet_dir, &entity)
+                {
                     deduped.push(entity);
                 }
             }
@@ -845,9 +895,9 @@ impl<'a> ActivityEntityResolver<'a> {
         else {
             return Vec::new();
         };
-        let exclusions = self.exclusions.get_or_insert_with(|| {
-            crate::people_view::ActivityEntityExclusions::load(self.journal_root)
-        });
+        let exclusions = self
+            .exclusions
+            .get_or_init(|| Arc::new(ActivityEntityExclusions::load(self.journal_root)));
 
         let mut resolved = Vec::new();
         let mut seen = BTreeSet::new();
@@ -877,7 +927,9 @@ impl<'a> ActivityEntityResolver<'a> {
             });
             for name in names.iter() {
                 let folded = fold_literal(name);
-                if !folded.is_empty() && seen.insert(folded) {
+                // One segment can be read for several facets, each with its
+                // own hidden names.
+                if !folded.is_empty() && seen.insert(folded) && !exclusions.hides(facet_dir, name) {
                     resolved.push(name.clone());
                 }
             }
@@ -1114,25 +1166,8 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
     // The talent's list before the journal judged it: it can name the owner
     // and call someone an attendee the journal found no proof of.
     record.remove("participation_said");
-    if let Some(owner) = owner
-        && let Some(Value::Array(participation)) = record.get_mut("participation")
-    {
-        participation.retain_mut(|entry| {
-            let Some(obj) = entry.as_object_mut() else {
-                return true;
-            };
-            let entity_id = obj
-                .get("entity_id")
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|s| !s.is_empty());
-            let name = obj.get("name").and_then(Value::as_str).unwrap_or_default();
-            let shown = !owner.excludes(entity_id, name);
-            if entity_id.is_some() && owner.someone(entity_id).is_none() {
-                obj.remove("entity_id");
-            }
-            shown
-        });
+    if let Some(owner) = owner {
+        name_people_as_now(&mut record, owner);
     }
     if let Some(src) = record.get("source")
         && is_path_or_segment_pointer(src)
@@ -1155,6 +1190,86 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
         }
     }
     record
+}
+
+/// Name the people of a record going out as they are now, and take out whoever
+/// and whatever the owner hid, or may have. The caller has only the record, so
+/// what any facet hides is left out.
+fn name_people_as_now(record: &mut Map<String, Value>, owner: &crate::people_view::OwnerIdentity) {
+    // An entry's name and id, `entity_id` beside `name` and so on.
+    let end = |obj: &Map<String, Value>, name: &str, id: &str| {
+        let text = |field: &str| obj.get(field).and_then(Value::as_str).map(str::trim);
+        let id = text(id).filter(|id| !id.is_empty()).map(str::to_owned);
+        (text(name).unwrap_or_default().to_owned(), id)
+    };
+    let call = |obj: &mut Map<String, Value>, name: &str, id: &str, person: NamedPerson| {
+        obj.insert(name.to_owned(), Value::String(person.name));
+        match person.entity_id {
+            Some(entity_id) => obj.insert(id.to_owned(), Value::String(entity_id)),
+            None => obj.remove(id),
+        };
+    };
+    if let Some(Value::Array(participation)) = record.get_mut("participation") {
+        participation.retain_mut(|entry| {
+            let Some(obj) = entry.as_object_mut() else {
+                return true;
+            };
+            let (written, entity_id) = end(obj, "name", "entity_id");
+            let Some(person) = owner.sees(None, &written, entity_id.as_deref()) else {
+                return false;
+            };
+            call(obj, "name", "entity_id", person);
+            true
+        });
+    }
+    const TIE: [(&str, &str); 2] = [("from", "from_entity_id"), ("to", "to_entity_id")];
+    // Records written before October 2026 also say who took something on, and
+    // for whom.
+    const TOOK_ON: [(&str, &str); 2] = [
+        ("owner", "owner_entity_id"),
+        ("counterparty", "counterparty_entity_id"),
+    ];
+    for (list, ends) in [
+        ("relations", TIE),
+        ("commitments", TOOK_ON),
+        ("closures", TOOK_ON),
+        ("decisions", TOOK_ON),
+    ] {
+        let Some(Value::Array(entries)) = record.get_mut(list) else {
+            continue;
+        };
+        entries.retain_mut(|entry| {
+            let Some(obj) = entry.as_object_mut() else {
+                return true;
+            };
+            for (name, id) in ends {
+                let (written, entity_id) = end(obj, name, id);
+                // Only a relation can be to a place, so only there does a visible
+                // one of that name say that it isn't of someone hidden.
+                if owner.hides(None, &written, entity_id.as_deref())
+                    || (list != "relations"
+                        && owner.hides_person(None, &written, entity_id.as_deref()))
+                {
+                    return false;
+                }
+                // The owner, a company or a place stands as it was written.
+                if let Some(entity_id) = entity_id
+                    && let Some(person) = owner.sees(None, &written, Some(&entity_id))
+                    && person.entity_id.is_some()
+                {
+                    call(obj, name, id, person);
+                }
+            }
+            true
+        });
+    }
+    if let Some(Value::Array(entities)) = record.get_mut("active_entities") {
+        entities.retain(|entity| {
+            entity
+                .as_str()
+                .is_none_or(|name| !owner.hides(None, name, None))
+        });
+    }
 }
 
 pub(crate) enum EntityFilter {
@@ -1301,6 +1416,9 @@ fn resolve_entity_filter(
     }
 }
 
+/// By id, by the entity's own name as a record wrote it, or by the words asked
+/// for, in any name. What someone linked is called now doesn't make them a place
+/// that has the same name.
 pub(crate) fn participant_matches_filter(
     participant: &ResolvedParticipant,
     filter: &EntityFilter,
@@ -1311,22 +1429,22 @@ pub(crate) fn participant_matches_filter(
             folded_name,
         } => {
             participant.entity_ids.iter().any(|id| id == entity_id)
-                || participant.name == *entity_id
-                || fold_literal(&participant.name) == *folded_name
+                || (participant.written.iter())
+                    .any(|name| name == entity_id || fold_literal(name) == *folded_name)
         }
         EntityFilter::Literal {
             target,
             entity_ids,
             folded_names,
         } => {
-            let folded = fold_literal(&participant.name);
             participant
                 .entity_ids
                 .iter()
                 .any(|id| entity_ids.contains(id))
-                || entity_ids.contains(&participant.name)
-                || folded_names.contains(&folded)
-                || folded.contains(target.as_str())
+                || (participant.written.iter()).any(|name| {
+                    entity_ids.contains(name) || folded_names.contains(&fold_literal(name))
+                })
+                || (participant.names()).any(|name| fold_literal(name).contains(target.as_str()))
         }
     }
 }
@@ -1833,7 +1951,8 @@ pub(crate) fn execute_list(
         || (request.group_by.is_none() && !request.compact);
     let owner = needs_owner_now.then(|| crate::people_view::OwnerIdentity::load(journal_root));
     let mut photo_cache: BTreeMap<(String, String), ImageSegmentKind> = BTreeMap::new();
-    let mut entity_resolver = ActivityEntityResolver::new(journal_root, snapshot);
+    let mut entity_resolver =
+        ActivityEntityResolver::new(journal_root, snapshot).sharing(owner.as_ref());
 
     // A moment recorded in several facets is listed once, from the facet it
     // belongs to most, with the others named beside it. Activity-type and
@@ -1857,7 +1976,7 @@ pub(crate) fn execute_list(
         }
         if has_person_or_entity {
             let resolved = resolve_activity_participants(
-                std::iter::once(&primary.record).chain(primary.copies.iter().map(|(_, r)| r)),
+                facet_records(&primary.facet_dir, &primary.record, &primary.copies),
                 Some(journal_root),
                 Some(&primary.day),
                 Some(&mut photo_cache),
@@ -2051,7 +2170,7 @@ pub(crate) fn execute_list(
                 if item.group.is_none() {
                     let resolved = item.resolved_people.get_or_insert_with(|| {
                         resolve_activity_participants(
-                            std::iter::once(&item.record).chain(item.copies.iter().map(|(_, r)| r)),
+                            facet_records(&item.facet_dir, &item.record, &item.copies),
                             Some(journal_root),
                             Some(&item.day),
                             Some(&mut photo_cache),
@@ -2469,7 +2588,7 @@ pub(crate) fn execute_list(
             let people = match &item.resolved_people {
                 Some(resolved) => resolved.to_activity_people(),
                 None => activity_people_in_context(
-                    std::iter::once(&item.record).chain(item.copies.iter().map(|(_, r)| r)),
+                    facet_records(&item.facet_dir, &item.record, &item.copies),
                     Some(journal_root),
                     Some(&item.day),
                     Some(&mut photo_cache),
@@ -3431,6 +3550,10 @@ fn format_segment_timestamp(day: &str, seg_key: &str) -> Option<String> {
         end.strftime("%H:%M:%S")
     ))
 }
+
+#[cfg(all(test, not(feature = "full-tests")))]
+#[path = "activity_people_tests.rs"]
+mod people_tests;
 
 #[cfg(test)]
 mod tests {

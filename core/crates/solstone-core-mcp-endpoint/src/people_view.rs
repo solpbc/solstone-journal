@@ -18,8 +18,11 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
+use solstone_core_entity::JournalEntity;
+use solstone_core_facets::activity_people::{ActivityPeople, NamedPerson, each_person};
 use solstone_core_indexer_query::AdmittedCategory;
 
 use crate::dispatch::{DispatchPrincipal, entity_name, entity_reference, fold_literal};
@@ -37,9 +40,10 @@ pub(crate) const MAX_ROSTER_PEOPLE: usize = 200;
 pub(crate) const MAX_ROSTER_CO_OCCURRENCE: usize = 500;
 
 /// The journal owner and non-person / blocked entity exclusion filter, loaded
-/// once per request purely to keep the owner, blocked entities, and non-Person
-/// entities out of people lists and co-occurrence counts. Never serialized on wire.
-#[derive(Debug, Default)]
+/// once per request to keep the owner, blocked entities, and non-Person
+/// entities out of people lists and co-occurrence counts, and to say who
+/// everyone else is now. Never serialized on wire.
+#[derive(Debug)]
 pub(crate) struct OwnerIdentity {
     id: Option<String>,
     excluded_ids: BTreeSet<String>,
@@ -49,16 +53,19 @@ pub(crate) struct OwnerIdentity {
     places: BTreeSet<String>,
     /// The folded names of the people saved, the other names they go by too.
     people: BTreeSet<String>,
+    exclusions: Arc<ActivityEntityExclusions>,
 }
 
 impl OwnerIdentity {
     pub(crate) fn load(journal_root: &Path) -> Self {
         let mut id = None;
-        let live = solstone_core_entity::live_journal_entities(journal_root).unwrap_or_default();
+        let read = solstone_core_entity::live_journal_entities_with_malformed_check(journal_root);
+        let read = read.ok();
+        let live = read.as_ref().map_or(&[][..], |(live, _)| live);
         let mut excluded_ids =
-            solstone_core_entity::hidden_participation_ids_for_live(journal_root, &live);
+            solstone_core_entity::hidden_participation_ids_for_live(journal_root, live);
         let mut excluded_names = BTreeSet::new();
-        if let Some((_, entity)) = solstone_core_entity::principal_from_live_entities(&live) {
+        if let Some((_, entity)) = solstone_core_entity::principal_from_live_entities(live) {
             let principal = &entity.value;
             if let Some(pid) = principal
                 .get("id")
@@ -90,7 +97,7 @@ impl OwnerIdentity {
         let mut candidate_excluded_names = BTreeSet::new();
         let mut places = BTreeSet::new();
         let mut people = BTreeSet::new();
-        for (_, entity) in &live {
+        for (_, entity) in live {
             // The city of Austin doesn't hide a friend called Austin.
             if solstone_core_entity::entity_type_is_place(entity.entity_type()) {
                 places.insert(entity.id.clone());
@@ -122,7 +129,45 @@ impl OwnerIdentity {
             excluded_names,
             places,
             people,
+            exclusions: Arc::new(ActivityEntityExclusions::of(journal_root, read)),
         }
+    }
+
+    /// The other names left out of an activity, from the same read of the
+    /// entities.
+    pub(crate) fn exclusions(&self) -> Arc<ActivityEntityExclusions> {
+        Arc::clone(&self.exclusions)
+    }
+
+    /// Who an agent may see for a name on an activity in `facet`, `None` when
+    /// they're left out. Without a facet, what any facet hides is left out.
+    /// The name can be a placeholder: an unnamed voice.
+    pub(crate) fn sees(
+        &self,
+        facet: Option<&str>,
+        name: &str,
+        entity_id: Option<&str>,
+    ) -> Option<NamedPerson> {
+        if self.excludes(entity_id, name) {
+            return None;
+        }
+        self.exclusions.named.for_agents(facet, name, entity_id)
+    }
+
+    /// Whether a name on an activity in `facet`, of anything at all, is one the
+    /// owner hid, or may be.
+    pub(crate) fn hides(&self, facet: Option<&str>, name: &str, entity_id: Option<&str>) -> bool {
+        self.exclusions.named.hides(facet, name, entity_id)
+    }
+
+    /// [`Self::hides`] for the name of someone, whatever place has it too.
+    pub(crate) fn hides_person(
+        &self,
+        facet: Option<&str>,
+        name: &str,
+        entity_id: Option<&str>,
+    ) -> bool {
+        self.exclusions.named.hides_person(facet, name, entity_id)
     }
 
     /// The id a participant was written down with, unless it's a place's.
@@ -157,16 +202,24 @@ impl OwnerIdentity {
 ///
 /// Unlike [`OwnerIdentity`], this keeps all live non-blocked non-Person
 /// entities (such as works, books, projects, companies, tools, and places).
+#[derive(Debug)]
 pub(crate) struct ActivityEntityExclusions {
     excluded_tokens: BTreeSet<String>,
+    named: ActivityPeople,
 }
 
 impl ActivityEntityExclusions {
     pub(crate) fn load(journal_root: &Path) -> Self {
-        let live = solstone_core_entity::live_journal_entities(journal_root).unwrap_or_default();
-        let hidden = solstone_core_entity::hidden_participation_ids_for_live(journal_root, &live);
+        let read = solstone_core_entity::live_journal_entities_with_malformed_check(journal_root);
+        Self::of(journal_root, read.ok())
+    }
+
+    /// [`Self::load`] from entities just read, `None` when they couldn't be.
+    fn of(journal_root: &Path, read: Option<(Vec<(String, JournalEntity)>, bool)>) -> Self {
+        let live = read.as_ref().map_or(&[][..], |(live, _)| live);
+        let hidden = solstone_core_entity::hidden_participation_ids_for_live(journal_root, live);
         let mut live_ids = BTreeSet::new();
-        for (dir, entity) in &live {
+        for (dir, entity) in live {
             live_ids.insert(entity.id.as_str());
             live_ids.insert(dir.as_str());
         }
@@ -186,7 +239,7 @@ impl ActivityEntityExclusions {
         }
 
         // Principal (journal owner): id, canonical name, and aliases.
-        if let Some((dir, entity)) = solstone_core_entity::principal_from_live_entities(&live) {
+        if let Some((dir, entity)) = solstone_core_entity::principal_from_live_entities(live) {
             let principal = &entity.value;
             for raw in [
                 Some(dir.as_str()),
@@ -216,7 +269,7 @@ impl ActivityEntityExclusions {
         // only when no live non-blocked entity shares that folded display name.
         let mut live_unblocked_names = BTreeSet::new();
         let mut blocked_candidate_names = BTreeSet::new();
-        for (dir, entity) in &live {
+        for (dir, entity) in live {
             let val = &entity.value;
             let blocked = val.get("blocked").and_then(Value::as_bool).unwrap_or(false);
             let is_principal = solstone_core_entity::identity_is_principal(val);
@@ -241,7 +294,17 @@ impl ActivityEntityExclusions {
             }
         }
 
-        Self { excluded_tokens }
+        Self {
+            excluded_tokens,
+            named: ActivityPeople::of(journal_root, read),
+        }
+    }
+
+    /// Whether a name an activity in `facet` lists is of someone or something
+    /// the owner hid, or may be: by any name they go by, as well as what
+    /// [`Self::excludes`] leaves out of what was noted for a segment.
+    pub(crate) fn hides(&self, facet: &str, token: &str) -> bool {
+        self.named.hides(Some(facet), token, None)
     }
 
     pub(crate) fn excludes(&self, token: &str) -> bool {
@@ -440,6 +503,7 @@ pub(crate) fn people_range(
         day: String,
         sort_key: (String, String, i64, String),
         facet_id: String,
+        facet_dir: String,
         record: Map<String, Value>,
     }
 
@@ -507,6 +571,7 @@ pub(crate) fn people_range(
                         day: day.clone(),
                         sort_key,
                         facet_id: facet_id.clone(),
+                        facet_dir: facet_dir.clone(),
                         record: row,
                     });
             }
@@ -531,6 +596,8 @@ pub(crate) fn people_range(
             let mut moment_facets: BTreeMap<PersonKey, BTreeSet<String>> = BTreeMap::new();
             let mut display_names: BTreeMap<PersonKey, String> = BTreeMap::new();
 
+            let mut named = Vec::new();
+            let mut given: Vec<(u8, &str)> = Vec::new();
             for copy in std::iter::once(&moment.primary).chain(moment.copies.iter()) {
                 let Some(entries) = copy.record.get("participation").and_then(Value::as_array)
                 else {
@@ -542,42 +609,24 @@ pub(crate) fn people_range(
                         continue;
                     };
                     let trimmed = name.trim();
-                    if trimmed.is_empty() || solstone_core_entity::is_placeholder_name(trimmed) {
+                    if trimmed.is_empty() {
                         continue;
                     }
-                    let explicit_id = entry
-                        .get("entity_id")
-                        .and_then(Value::as_str)
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty());
-                    if owner.excludes(explicit_id, trimmed) {
+                    let explicit_id = entry.get("entity_id").and_then(Value::as_str);
+                    let Some(person) = owner.sees(Some(&copy.facet_dir), trimmed, explicit_id)
+                    else {
                         continue;
-                    }
-                    let explicit_id = owner.someone(explicit_id);
-                    let (key, resolved_name) = if let Some(eid) = explicit_id {
-                        let Some(allowed) = allowed_people.get(eid) else {
-                            // Explicit entity_id not in this connection's allowed
-                            // unblocked Person entities (owner, blocked, non-Person,
-                            // detached, or outside allowed facets).
-                            continue;
-                        };
-                        (PersonKey::Entity(eid.to_owned()), allowed.name.clone())
-                    } else {
-                        let folded = fold_literal(trimmed);
-                        if excluded_names.contains(&folded) {
-                            continue;
-                        }
-                        if let Some(Some(eid)) = name_lookup.get(&folded)
-                            && let Some(allowed) = allowed_people.get(eid)
-                        {
-                            (PersonKey::Entity(eid.clone()), allowed.name.clone())
-                        } else {
-                            (
-                                PersonKey::Unlinked(format!("name:{folded}")),
-                                trimmed.to_owned(),
-                            )
-                        }
                     };
+                    if solstone_core_entity::is_placeholder_name(&person.name) {
+                        continue;
+                    }
+                    // An id not among this connection's allowed unblocked Person
+                    // entities is detached, or outside its facets.
+                    if (person.entity_id.as_ref())
+                        .is_some_and(|id| !allowed_people.contains_key(id))
+                    {
+                        continue;
+                    }
                     let role = entry
                         .get("role")
                         .and_then(Value::as_str)
@@ -590,6 +639,30 @@ pub(crate) fn people_range(
                         "visible" => 0,
                         _ => 1,
                     };
+                    named.push((trimmed.to_owned(), person));
+                    given.push((rank, &copy.facet_id));
+                }
+            }
+            for each in each_person(named) {
+                let folded = fold_literal(&each.person.name);
+                let allowed = match &each.person.entity_id {
+                    Some(id) => allowed_people.get(id),
+                    None if excluded_names.contains(&folded) => continue,
+                    None => name_lookup
+                        .get(&folded)
+                        .and_then(|id| allowed_people.get(id.as_ref()?)),
+                };
+                let (key, resolved_name) = match allowed {
+                    Some(allowed) => (
+                        PersonKey::Entity(allowed.entity_id.clone()),
+                        allowed.name.clone(),
+                    ),
+                    None => (
+                        PersonKey::Unlinked(format!("name:{folded}")),
+                        each.person.name,
+                    ),
+                };
+                for (rank, facet_id) in each.entries.iter().map(|entry| given[*entry]) {
                     best_rank
                         .entry(key.clone())
                         .and_modify(|r| *r = (*r).max(rank))
@@ -598,8 +671,10 @@ pub(crate) fn people_range(
                         moment_facets
                             .entry(key.clone())
                             .or_default()
-                            .insert(copy.facet_id.clone());
-                        display_names.entry(key).or_insert(resolved_name);
+                            .insert(facet_id.to_owned());
+                        display_names
+                            .entry(key.clone())
+                            .or_insert_with(|| resolved_name.clone());
                     }
                 }
             }
