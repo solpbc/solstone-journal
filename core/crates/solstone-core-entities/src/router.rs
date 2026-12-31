@@ -1978,15 +1978,17 @@ async fn merge_route(
                     },
                     options,
                 )?;
-                let both_have_profile_pic =
-                    solstone_core_entity::faceprints::confirmed_photo(&root, &source_slug)
-                        .ok()
-                        .flatten()
-                        .is_some()
-                        && solstone_core_entity::faceprints::confirmed_photo(&root, &target_slug)
-                            .ok()
-                            .flatten()
-                            .is_some();
+                // From the folder the page showed, as the preview itself.
+                let has_profile_pic = |id: &str, folder: Option<&str>| {
+                    use solstone_core_entity::faceprints;
+                    match folder {
+                        Some(folder) => faceprints::read_confirmed_photo_in_dir(&root, folder),
+                        None => faceprints::confirmed_photo(&root, id),
+                    }
+                    .is_ok_and(|photo| photo.is_some())
+                };
+                let both_have_profile_pic = has_profile_pic(&source_slug, source_folder.as_deref())
+                    && has_profile_pic(&target_slug, target_folder.as_deref());
                 Ok((preview, both_have_profile_pic))
             },
         )

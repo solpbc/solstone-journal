@@ -391,6 +391,10 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
     if !super::enabled(journal).map_err(ReconcileError::Failed)? {
         return Ok(Rules::default());
     }
+    {
+        let _trust = crate::hold_entity_trust_lock(journal).map_err(map_trust_lock_error)?;
+        super::storage::repair_photo_copies(journal).map_err(ReconcileError::Failed)?;
+    }
     let inputs = snapshot(journal, true)?;
     #[cfg(all(test, feature = "full-tests"))]
     tests::disk::after_snapshot();

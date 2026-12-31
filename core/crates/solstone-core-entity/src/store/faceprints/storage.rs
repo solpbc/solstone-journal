@@ -190,27 +190,40 @@ fn publish_photo(dir: &Path, binding: &JournalRoot, state: &FacesState) -> Resul
     binding.revalidate_canonical_binding().map_err(err)
 }
 
-/// State is authoritative; photo.jpg is its repairable materialized copy.
-/// Routes serving a confirmed photo use this function, including after a crash.
+/// The photo the owner chose. It is read from their saved choice, which
+/// `photo.jpg` only copies, and reading it repairs nothing.
 pub fn confirmed_photo(journal: &Path, entity: &str) -> Result<Option<Vec<u8>>> {
     let _trust = crate::hold_entity_trust_lock(journal).map_err(err)?;
-    let dir = entity_directory(journal, entity)?;
-    if !solstone_core_journal_io::path_lexists(&dir.join(STATE)).map_err(err)?
-        && !solstone_core_journal_io::path_lexists(&dir.join(PHOTO)).map_err(err)?
-    {
-        return Ok(None);
-    }
-    let (binding, _lock) = hold_directory(&dir)?;
-    let state = read_state(&dir)?;
-    if let Some(photo) = state.decision.photo {
-        if optional(&dir.join(PHOTO))?.as_deref() != Some(photo.jpeg.as_slice()) {
-            publish(&dir, &binding, PHOTO, &photo.jpeg)?;
+    let state = read_state(&entity_directory(journal, entity)?)?;
+    Ok(state.decision.photo.map(|photo| photo.jpeg))
+}
+
+/// Put every `photo.jpg` right that a crash left behind or out of step with
+/// the owner's choice. Lists of people go by whether that file is there. The
+/// caller holds entity trust. One folder that can't be read or written
+/// doesn't keep the others wrong.
+pub(super) fn repair_photo_copies(journal: &Path) -> Result<()> {
+    for identity in crate::store::entity_identity_files(journal).map_err(err)? {
+        let dir = identity.parent().expect("an identity is in a folder");
+        if let Err(error) = repair_photo_copy(&identity, dir) {
+            log::warn!("photo copy left as it is: {}: {error}", dir.display());
         }
-        Ok(Some(photo.jpeg))
-    } else {
-        publish_photo(&dir, &binding, &state)?;
-        Ok(None)
     }
+    Ok(())
+}
+
+fn repair_photo_copy(identity: &Path, dir: &Path) -> Result<()> {
+    let there = |path: &Path| solstone_core_journal_io::path_lexists(path).map_err(err);
+    if !there(identity)? || !(there(&dir.join(STATE))? || there(&dir.join(PHOTO))?) {
+        return Ok(());
+    }
+    let (binding, _lock) = hold_directory(dir)?;
+    let state = read_state(dir)?;
+    let chosen = state.decision.photo.as_ref().map(|photo| &photo.jpeg);
+    if optional(&dir.join(PHOTO))?.as_ref() == chosen {
+        return Ok(());
+    }
+    publish_photo(dir, &binding, &state)
 }
 
 pub fn crop_path(journal: &Path, key: &FaceKey, crop: &str) -> Result<PathBuf> {

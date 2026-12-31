@@ -231,25 +231,67 @@ async fn photos_routes_offer_only_public_metadata_and_images_and_owner_actions_u
     assert!(!root.join("entities/person/faceprints.npz").exists());
 }
 
+/// A crash can leave `photo.jpg` out of step with what the owner chose. The
+/// photo and the merge preview go by the choice and change neither.
 #[tokio::test]
-async fn photos_read_repairs_a_leftover_projection_without_an_owner_choice() {
+async fn photos_reads_and_a_merge_preview_change_nothing_on_disk() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
-    seed(root);
-    fp::dismiss(root, "person").unwrap();
-    fs::write(
-        root.join("entities").join("person").join(fp::PHOTO),
-        b"stale projection",
-    )
-    .unwrap();
-    assert!(crate::photos::has_photo_in_dir(root, "person", true));
-    assert_eq!(
-        call(root, "GET", &format!("{BASE}/photo"), Value::Null)
-            .await
-            .0,
-        404
+    let faces = seed(root);
+    write(
+        root,
+        "entities/other/entity.json",
+        br#"{"id":"other","name":"Other Person","type":"Person"}"#,
     );
-    assert!(!crate::photos::has_photo_in_dir(root, "person", true));
+    let folder = |id: &str| root.join("entities").join(id);
+    let on_disk = || {
+        ["person", "other"].map(|id| {
+            [fp::STATE, fp::PHOTO, "entity.json"].map(|name| fs::read(folder(id).join(name)).ok())
+        })
+    };
+    for (chosen, leftover) in [(true, false), (true, true), (false, true)] {
+        if chosen {
+            fp::choose(root, "person", &faces[0].metadata.key).unwrap();
+        } else {
+            fp::dismiss(root, "person").unwrap();
+        }
+        // The other one has the same choice and the same copy.
+        for name in [fp::STATE, fp::ARCHIVE] {
+            fs::copy(folder("person").join(name), folder("other").join(name)).unwrap();
+        }
+        for id in ["person", "other"] {
+            let copy = folder(id).join(fp::PHOTO);
+            if leftover {
+                fs::write(copy, b"stale").unwrap();
+            } else if copy.exists() {
+                fs::remove_file(copy).unwrap();
+            }
+        }
+        let was = on_disk();
+        let photo = call(root, "GET", &format!("{BASE}/photo"), Value::Null).await;
+        if chosen {
+            assert_eq!(
+                (photo.0, photo.2),
+                (StatusCode::OK, b"synthetic jpeg".to_vec())
+            );
+        } else {
+            assert_eq!(photo.0, 404);
+        }
+        for folders in [
+            json!({}),
+            json!({"source_folder": "other", "target_folder": "person"}),
+        ] {
+            let mut body = json!({"source_slug": "other", "target_slug": "person"});
+            body.as_object_mut()
+                .unwrap()
+                .extend(folders.as_object().unwrap().clone());
+            let preview = call(root, "POST", "/app/entities/api/merge", body).await;
+            assert_eq!(preview.0, 200);
+            let preview: Value = serde_json::from_slice(&preview.2).unwrap();
+            assert_eq!(preview["both_have_profile_pic"], chosen, "{preview}");
+        }
+        assert!(on_disk() == was, "chosen {chosen}, leftover {leftover}");
+    }
 }
 
 #[tokio::test]

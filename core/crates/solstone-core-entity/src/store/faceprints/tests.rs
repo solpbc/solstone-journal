@@ -643,24 +643,60 @@ mod disk {
         assert!(!photo.exists());
         assert_eq!(confirmed_photo(root, "a").unwrap(), None);
     }
+    /// A crash between the owner's choice and its copy leaves `photo.jpg` wrong
+    /// or behind. Reading a photo changes nothing; the face pass, which runs
+    /// anyway, puts the copy right for everyone, with or without faces.
     #[test]
-    fn confirmed_photo_repairs_stale_copy_with_no_choice_or_state() {
+    fn the_face_pass_puts_photo_copies_right_and_reading_one_does_not() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
-        entity(root, "a");
-        let dir = root.join("entities").join("a");
-        for write_state in [false, true] {
-            if write_state {
-                publish(
-                    &dir,
-                    STATE,
-                    &serde_json::to_vec(&FacesState::default()).unwrap(),
-                )
-                .unwrap();
+        let folder = |id: &str| root.join("entities").join(id);
+        choose_fixture(root);
+        for id in ["no_state", "no_choice", "damaged", "thing"] {
+            entity(root, id);
+        }
+        fs::write(
+            folder("thing").join("entity.json"),
+            br#"{"id":"thing","name":"Thing","type":"Tool","blocked":true}"#,
+        )
+        .unwrap();
+        let no_choice = serde_json::to_vec(&FacesState::default()).unwrap();
+        fs::write(folder("no_choice").join(STATE), no_choice).unwrap();
+        fs::write(folder("damaged").join(STATE), b"{").unwrap();
+        let config = |enabled: bool| {
+            fs::create_dir_all(root.join("config")).unwrap();
+            let config = serde_json::json!({"faces": {"enabled": enabled}});
+            fs::write(root.join("config/journal.json"), config.to_string()).unwrap();
+        };
+        for copy in [None, Some(b"stale jpeg")] {
+            let photo = folder("a").join(PHOTO);
+            match copy {
+                Some(bytes) => fs::write(&photo, bytes).unwrap(),
+                None => fs::remove_file(&photo).unwrap(),
             }
-            fs::write(dir.join(PHOTO), b"stale jpeg").unwrap();
-            assert_eq!(confirmed_photo(root, "a").unwrap(), None);
-            assert!(!dir.join(PHOTO).exists());
+            for id in ["no_state", "no_choice", "damaged", "thing"] {
+                fs::write(folder(id).join(PHOTO), b"stale jpeg").unwrap();
+            }
+            let chosen = Some(b"synthetic jpeg".to_vec());
+            assert_eq!(confirmed_photo(root, "a").unwrap(), chosen);
+            assert_eq!(confirmed_photo(root, "no_state").unwrap(), None);
+            assert_eq!(confirmed_photo(root, "no_choice").unwrap(), None);
+            config(false);
+            cross::reconcile(root).unwrap();
+            assert_eq!(fs::read(&photo).ok().as_deref(), copy.map(|b| &b[..]));
+            assert!(folder("no_state").join(PHOTO).is_file());
+
+            config(true);
+            // An interrupted merge puts off the rest of the pass, not this.
+            let recovery = root.join("health/entity-merge-recovery");
+            fs::create_dir_all(&recovery).unwrap();
+            cross::reconcile(root).unwrap_err();
+            fs::remove_dir_all(&recovery).unwrap();
+            assert_eq!(fs::read(&photo).unwrap(), b"synthetic jpeg");
+            for id in ["no_state", "no_choice", "thing"] {
+                assert!(!folder(id).join(PHOTO).exists(), "{id}");
+            }
+            assert!(folder("damaged").join(PHOTO).is_file(), "nobody can tell");
         }
     }
     #[test]

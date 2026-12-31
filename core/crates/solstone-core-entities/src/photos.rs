@@ -316,9 +316,6 @@ pub fn photo<'a>(
     }
     let c = context(journal, entity)?;
     let state = c.panel.state.into();
-    if c.state.decision.photo.is_none() {
-        let _ = fp::confirmed_photo(journal, &c.id)?;
-    }
     let Some(key) = c.panel.default.as_ref() else {
         return Ok(Photo { state, jpeg: None });
     };
@@ -327,7 +324,8 @@ pub fn photo<'a>(
         return Ok(Photo { state, jpeg: None });
     }
     let jpeg = if state == State::Confirmed {
-        fp::confirmed_photo(journal, &c.id)?
+        let chosen = c.state.decision.photo.as_ref();
+        chosen.map(|photo| photo.jpeg.clone())
     } else {
         Some(read_crop(journal, face)?)
     };
