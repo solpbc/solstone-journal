@@ -1101,6 +1101,21 @@ fn collect_existing_exclusions(
     (excluded, open_prev)
 }
 
+/// Whether the owner took this activity out, or decides themselves where it
+/// goes. A key saved with no stream matches whichever stream the activity has
+/// now: no two activities in a facet's day share an id.
+fn is_excluded(
+    excluded: &BTreeSet<ExcludedActivityKey>,
+    day: &str,
+    facet: &str,
+    stream: &str,
+    id: &str,
+) -> bool {
+    [stream, ""]
+        .into_iter()
+        .any(|stream| excluded.contains(&(day.into(), facet.into(), stream.into(), id.into())))
+}
+
 fn is_late_evening_experience(exp: &ExperienceRecord) -> bool {
     let time_part = exp.ended_at.split(['T', ' ']).nth(1).unwrap_or("");
     let hour: u32 = time_part
@@ -1214,7 +1229,7 @@ pub fn load_day_multi_facet_pool(
                     return false;
                 }
                 let id = r.get("id").and_then(Value::as_str).unwrap_or("");
-                !excluded_keys.contains(&(day.to_owned(), fname.clone(), stream, id.to_owned()))
+                !is_excluded(&excluded_keys, day, fname, &stream, id)
             })
             .collect();
         for row in collapse_m5_subsets(journal, day, live_cur) {
@@ -1245,7 +1260,7 @@ pub fn load_day_multi_facet_pool(
                     return false;
                 }
                 let id = r.get("id").and_then(Value::as_str).unwrap_or("");
-                !excluded_keys.contains(&(prev_day.clone(), fname.clone(), stream, id.to_owned()))
+                !is_excluded(&excluded_keys, &prev_day, fname, &stream, id)
             })
             .collect();
         for row in collapse_m5_subsets(journal, &prev_day, live_prev) {
@@ -1594,6 +1609,46 @@ mod tests {
         create_owner_experience(root, "work", acts.into(), None, None, "owner", now).unwrap();
         let left = ["elsewhere-ungrouped", "in-day-ungrouped"].map(str::to_owned);
         assert_eq!(offered(), left.into());
+    }
+
+    /// An earlier version saved an activity with no stream for one recorded
+    /// straight into the day's folder, which now has a name.
+    #[test]
+    fn an_activity_the_owner_hid_with_no_stream_is_not_offered_again() {
+        use solstone_core_facets::{ActivityRef, create_facet, create_owner_experience};
+
+        for (stream, hides) in [("", true), ("mobile", false)] {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            create_facet(root, "work", "Work", "", "#6366f1", "", None).unwrap();
+            let activities = root.join("facets/work/activities");
+            fs::create_dir_all(&activities).unwrap();
+            // The evening before is looked at too.
+            for (day, segment) in [("20260704", "120000_60"), ("20260703", "210000_60")] {
+                let row =
+                    json!({"id": format!("call-{day}"), "activity": "call", "segments": [segment]});
+                fs::write(activities.join(format!("{day}.jsonl")), format!("{row}\n")).unwrap();
+                fs::create_dir_all(root.join("chronicle").join(day).join(segment)).unwrap();
+            }
+            let offered = || {
+                load_day_multi_facet_pool(root, "20260704", None)
+                    .unwrap()
+                    .items
+                    .len()
+            };
+            assert_eq!(offered(), 2);
+            for day in ["20260704", "20260703"] {
+                let act = ActivityRef {
+                    day: day.to_owned(),
+                    stream: stream.to_owned(),
+                    id: format!("call-{day}"),
+                    facet: None,
+                };
+                let now = "2026-07-04T21:00:00Z";
+                create_owner_experience(root, "work", vec![act], None, None, "owner", now).unwrap();
+            }
+            assert_eq!(offered(), if hides { 0 } else { 2 }, "{stream:?}");
+        }
     }
 
     #[test]
