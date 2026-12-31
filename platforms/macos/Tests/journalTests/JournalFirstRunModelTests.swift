@@ -50,7 +50,7 @@ struct JournalFirstRunModelTests {
             fixture.setupRunner.warnings = [.warning(step: "skills_journal", text: "old", fixHint: "private")]
             fixture.setupRunner.beforeReturn = { [weak model] in
                 #expect(model?.skillNotice == nil)
-                if scenario == "failed" { throw JournalSetupRunnerError.duplicateCompletion }
+                if scenario == "failed" { throw JournalSetupRunnerError.duplicateCompletion(log: "") }
                 if scenario == "changed" { model?.journalRoot = next }
                 else { model?.advanceEpoch() }
             }
@@ -511,6 +511,33 @@ struct JournalFirstRunModelTests {
         #expect(fixture.setupRunner.calls == 2)
         #expect(fixture.model.errorMessage == nil)
         #expect(fixture.model.setupDiagnostic == nil)
+    }
+
+    @Test func setupLogOpensOnlyWhenTheJournalThenCannotStart() async {
+        let fixture = makeModel(startResults: [false, true], probeResults: [.complete])
+        await fixture.model.runSetupThenStartSupervisor()
+        #expect(fixture.model.errorMessage != nil)
+        #expect(fixture.model.setupDiagnostic == nil)
+        #expect(fixture.model.setupFailureDetail == "setup ok")
+        await fixture.model.runSetupThenStartSupervisor()
+        #expect(fixture.model.errorMessage == nil)
+        #expect(!fixture.model.setupRenderedLog.isEmpty)
+        #expect(fixture.model.setupFailureDetail == nil)
+    }
+
+    @Test func aFailureWithNoMessageOpensTheEndOfTheLogWithoutSecrets() async throws {
+        let log = String(repeating: "doctor started\n", count: 400) + "token=sensitive\nlast line\n"
+        for error: JournalSetupRunnerError in [
+            .timedOut(timeout: .seconds(1), log: log), .duplicateCompletion(log: log), .missingCompletion(log: log)
+        ] {
+            let fixture = makeModel(startResults: [], probeResults: [], setupError: error)
+            await fixture.model.runSetupThenStartSupervisor()
+            #expect(fixture.model.errorMessage != nil)
+            let detail = try #require(fixture.model.setupFailureDetail)
+            #expect(detail.hasSuffix("last line"))
+            #expect(!detail.contains("sensitive"))
+            #expect(detail.count <= 2048)
+        }
     }
 
     @Test func permanentSetupRefusalsHaveSpecificGuidance() async {

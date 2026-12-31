@@ -269,7 +269,7 @@ struct JournalSetupRunnerTests {
         try await expectSetupError(
             response: .success(delay: .milliseconds(5)),
             setupTimeout: .milliseconds(5),
-            expected: .timedOut(timeout: .milliseconds(5))
+            expected: .timedOut(timeout: .milliseconds(5), log: "")
         )
     }
 
@@ -280,7 +280,7 @@ struct JournalSetupRunnerTests {
             {"event":"setup.completed","status":"ok"}
 
             """.utf8)),
-            expected: .duplicateCompletion
+            expected: .duplicateCompletion(log: String(repeating: JournalCopy.eventsCompleted() + "\n", count: 2))
         )
     }
 
@@ -319,7 +319,7 @@ struct JournalSetupRunnerTests {
     @Test func missingSetupCompletedFails() async throws {
         try await expectSetupError(
             response: .success(stdout: Data(#"{"event":"step.started","step":"doctor","index":1,"total":2}"#.utf8)),
-            expected: .missingCompletion
+            expected: .missingCompletion(log: JournalCopy.eventsStepIndexed("1", "2", "doctor") + "\n")
         )
     }
 

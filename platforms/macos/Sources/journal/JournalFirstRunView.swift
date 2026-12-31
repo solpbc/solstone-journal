@@ -691,7 +691,7 @@ struct JournalFirstRunView: View {
 
     @ViewBuilder
     private var setupHelp: some View {
-        if let detail = model.setupDiagnostic {
+        if let detail = model.setupFailureDetail {
             if !detail.isEmpty {
                 DisclosureGroup(JournalCopy.setupDetails()) {
                     ScrollView {
@@ -721,18 +721,10 @@ struct JournalFirstRunView: View {
                     }
 
                     // The runtime's step names are internal ("brain", "doctor"); they stay in
-                    // the accessibility companion and never show as owner text.
+                    // the accessibility companion and never show as owner text. The same goes for the
+                    // runtime's log: it shows only under the details of a setup that failed.
                     AXStateCompanion(id: AXID.Journal.Ritual.setupStepState, value: model.currentStep ?? "")
 
-                    if !model.setupRenderedLog.isEmpty {
-                        ScrollView {
-                            Text(model.setupRenderedLog)
-                                .font(.system(.caption, design: .monospaced))
-                                .foregroundStyle(SetupChromeColor.softInk(for: colorScheme))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .frame(maxHeight: 160)
-                    }
                     AXStateCompanion(id: AXID.Journal.Ritual.setupLogState, value: model.setupRenderedLog)
 
                     if let error = model.errorMessage {

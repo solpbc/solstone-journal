@@ -97,6 +97,13 @@ final class JournalFirstRunModel {
     var currentStep: String?
     var adoptMessage: String?
     private(set) var setupDiagnostic: String?
+    /// What a failed setup can open: the runner's own error, or the end of its log when setup
+    /// finished and the journal then couldn't start.
+    var setupFailureDetail: String? {
+        if let setupDiagnostic { return setupDiagnostic }
+        guard errorMessage != nil, !setupRenderedLog.isEmpty else { return nil }
+        return Self.setupDetail(setupRenderedLog, keepingEnd: true)
+    }
     var errorMessage: String? {
         didSet { if errorMessage == nil { setupDiagnostic = nil } }
     }
@@ -1024,15 +1031,16 @@ final class JournalFirstRunModel {
             ?? JournalFirstRunCopy.adoptFailed
     }
 
-    private static func setupDetail(_ raw: String) -> String {
+    private static func setupDetail(_ raw: String, keepingEnd: Bool = false) -> String {
         // Remove credential values before shortening diagnostic lines.
         let redacted = raw.replacingOccurrences(
             of: #"(?i)(bearer\s+|(?:password|secret|token|api[_-]?key|authorization)["']?\s*[:=]\s*|://[^/\s:]+:).*"#,
             with: "…", options: .regularExpression
         )
-        return redacted.split(whereSeparator: \.isNewline)
+        let detail = redacted.split(whereSeparator: \.isNewline)
             .map { $0.replacingOccurrences(of: NSHomeDirectory(), with: "~") }
-            .joined(separator: "\n").prefix(2048).description
+            .joined(separator: "\n")
+        return String(keepingEnd ? detail.suffix(2048) : detail.prefix(2048))
     }
 
     private func readableMessage(for error: Error) -> String {
@@ -1064,11 +1072,14 @@ final class JournalFirstRunModel {
                 default:
                     return JournalCopy.setupRunnerFailed()
                 }
-            case .timedOut:
+            case .timedOut(_, let log):
+                setupDiagnostic = Self.setupDetail(log, keepingEnd: true)
                 return JournalCopy.firstRunModelSetupTimedOut()
-            case .duplicateCompletion:
+            case .duplicateCompletion(let log):
+                setupDiagnostic = Self.setupDetail(log, keepingEnd: true)
                 return JournalCopy.firstRunModelSetupReportedCompletionTwice()
-            case .missingCompletion:
+            case .missingCompletion(let log):
+                setupDiagnostic = Self.setupDetail(log, keepingEnd: true)
                 return JournalCopy.firstRunModelSetupDidNotFinish()
             }
         }

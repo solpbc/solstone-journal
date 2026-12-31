@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - setting up a journal could sometimes stop on the progress screen with no way to continue. now it tells you something went wrong and lets you try again.
 - when an update was ready and the journal app happened to be checking for a newer one, your first click to restart and install could do nothing. now one click installs it.
+- setting up your journal could show technical lines from the installer. now you see them only if setup fails and you open "technical details".
 
 ## [2.0.126 (build 180)] - 2026-12-30
 

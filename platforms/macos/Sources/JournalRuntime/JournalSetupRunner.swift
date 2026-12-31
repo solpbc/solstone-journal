@@ -29,10 +29,11 @@ public enum JournalSetupRunnerError: Error, Equatable {
     case materializeFailed(message: String)
     case runtimeDirectoryFailed(message: String)
     case subprocessLaunchFailed(message: String)
-    case timedOut(timeout: Duration)
-    case duplicateCompletion
+    // These three carry no message of their own, so they carry what the runtime had logged.
+    case timedOut(timeout: Duration, log: String)
+    case duplicateCompletion(log: String)
     case setupFailed(errorCode: String?, message: String, details: String? = nil)
-    case missingCompletion
+    case missingCompletion(log: String)
 }
 
 public struct JournalSetupRunner: Sendable {
@@ -146,11 +147,11 @@ public struct JournalSetupRunner: Sendable {
         let summary = output.summary()
 
         if result.terminationReason == .uncaughtSignal {
-            throw JournalSetupRunnerError.timedOut(timeout: setupTimeout)
+            throw JournalSetupRunnerError.timedOut(timeout: setupTimeout, log: summary.renderedLog)
         }
 
         if summary.duplicateSetupCompleted {
-            throw JournalSetupRunnerError.duplicateCompletion
+            throw JournalSetupRunnerError.duplicateCompletion(log: summary.renderedLog)
         }
 
         let failedSetupCompleted = summary.setupCompletedStatus == "failed"
@@ -166,7 +167,7 @@ public struct JournalSetupRunner: Sendable {
         }
 
         guard summary.setupCompletedStatus == "ok" else {
-            throw JournalSetupRunnerError.missingCompletion
+            throw JournalSetupRunnerError.missingCompletion(log: summary.renderedLog)
         }
 
         if !skipModelInstall {
