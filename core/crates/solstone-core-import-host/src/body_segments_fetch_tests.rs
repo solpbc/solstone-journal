@@ -45,6 +45,7 @@ struct Server {
     issued: u32,
     /// Tokens it issues are refused by its API all the same.
     refuse_issued: bool,
+    refresh_response: Option<HttpResponse>,
     /// Heartrate answers a reading at `end_datetime` too, as Oura may, and as
     /// though it had changed its `source` since.
     heartrate_inclusive: bool,
@@ -236,6 +237,9 @@ impl OuraHttp for Oura {
         }
         let mut server = self.0.borrow_mut();
         server.posts.push(form.clone());
+        if let Some(response) = server.refresh_response.take() {
+            return Ok(response);
+        }
         if form.get("refresh_token") != Some(&server.refresh) {
             // Refresh tokens are single-use.
             return Ok(answer(400, json!({"error": "invalid_grant"})));
@@ -1773,6 +1777,75 @@ fn an_answer_to_other_credentials_leaves_the_journals_own_warning() {
     assert!(outcome.finished);
     assert_eq!(result_of(&outcome, "workout").kind, ResultKind::Empty);
     assert_eq!(warning(root).as_deref(), Some("membership"));
+}
+
+#[test]
+fn legacy_oura_refresh_waits_for_the_key_store() {
+    let journal = connected("America/Denver");
+    let root = journal.path();
+    let config = root.join("config/journal.json");
+    let before = fs::read(&config).unwrap();
+    let key = root.join(solstone_core_sign_in_custody::KEY_FILE);
+    fs::create_dir_all(&key).unwrap();
+    let oura = Oura::new();
+    oura.expire("access-0");
+    let request = ask("20261104_120000", Some(("2026-01-01", "2026-01-10")));
+    let result = import(root, &oura, &request);
+    assert_eq!(
+        oura.posts(),
+        0,
+        "spent a refresh token while unable to save"
+    );
+    assert_ne!(
+        result.unwrap_err(),
+        OuraImportError::Stop(OuraStop::Authorization)
+    );
+    assert_eq!(warning(root), None);
+    assert_eq!(fs::read(&config).unwrap(), before);
+    fs::remove_dir(key).unwrap();
+    assert!(import(root, &oura, &request).unwrap().finished);
+    assert_eq!(oura.posts(), 1);
+    assert_eq!(config_tokens(root)["refresh_token"], "refresh-1");
+}
+
+#[test]
+fn only_refresh_refusal_asks_to_reconnect() {
+    for (status, refused) in [
+        (400, true),
+        (418, true),
+        (500, false),
+        (429, false),
+        (200, false),
+    ] {
+        let journal = connected("America/Denver");
+        let root = journal.path();
+        let oura = Oura::new();
+        oura.expire("access-0");
+        oura.0.borrow_mut().refresh_response = Some(HttpResponse {
+            status,
+            body: if status == 400 {
+                json!({"error":"invalid_grant"}).to_string()
+            } else {
+                "not json".into()
+            },
+        });
+        let request = ask("20261104_120000", Some(("2026-01-01", "2026-01-10")));
+        let error = import(root, &oura, &request).unwrap_err();
+        assert_eq!(oura.posts(), 1);
+        assert_eq!(
+            warning(root).as_deref(),
+            refused.then_some("auth"),
+            "{status}"
+        );
+        assert_eq!(
+            error == OuraImportError::Stop(OuraStop::Authorization),
+            refused
+        );
+        if !refused {
+            assert!(import(root, &oura, &request).unwrap().finished);
+            assert_eq!(warning(root), None);
+        }
+    }
 }
 
 #[test]

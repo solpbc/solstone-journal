@@ -825,6 +825,8 @@ impl From<Fault> for Stop {
 const TOKEN_STORE_WORDS: &str =
     "Oura renewed its authorization and the journal couldn't save it: connect Oura again.";
 
+const SIGN_IN_UNAVAILABLE: &str = "the journal couldn't reach your computer's key store to open its Oura sign-in: run this again.";
+
 /// The journal's tokens, as its Oura sign-in holds them.
 fn load_settings(journal: &Path) -> Result<OuraSettings, Fault> {
     settings(journal).map_err(|error| match error.stage() {
@@ -832,11 +834,10 @@ fn load_settings(journal: &Path) -> Result<OuraSettings, Fault> {
             Fault::Run("Oura isn't connected to this journal: connect Oura first.".to_owned())
         }
         "journal_config" => Fault::Run("the journal's settings couldn't be read".to_owned()),
-        "sign_in_unavailable" => Fault::Run(
-            "the journal couldn't reach your computer's key store to open its Oura sign-in: run this again.".to_owned(),
-        ),
+        "sign_in_unavailable" => Fault::Run(SIGN_IN_UNAVAILABLE.to_owned()),
         "sign_in_storage" => Fault::Run(
-            "the journal couldn't read its saved Oura sign-in: check storage and try again.".to_owned(),
+            "the journal couldn't read its saved Oura sign-in: check storage and try again."
+                .to_owned(),
         ),
         _ => Fault::Stop(OuraStop::Authorization),
     })
@@ -929,7 +930,7 @@ impl<'j> Tokens<'j> {
     fn renew(&mut self, http: &mut dyn OuraHttp) -> Result<(), Fault> {
         self.renewals += 1;
         if self.renewals > MOST_RENEWALS {
-            return Err(Fault::Stop(OuraStop::Authorization));
+            return Err(Fault::Stop(OuraStop::AnotherSync));
         }
         let _old_sync = hold_lock(
             self.journal.join(OLD_SYNC_LOCK),
@@ -953,9 +954,8 @@ impl<'j> Tokens<'j> {
             return Ok(());
         }
         refresh(http, &mut current, self.journal, true).map_err(|error| match error.stage() {
-            "authorization_refresh" | "authorization_response" => {
-                Fault::Stop(OuraStop::Authorization)
-            }
+            "sign_in_unavailable" => Fault::Run(SIGN_IN_UNAVAILABLE.to_owned()),
+            "authorization_refresh" => Fault::Stop(OuraStop::Authorization),
             "token_store" => Fault::Run(TOKEN_STORE_WORDS.to_owned()),
             _ => Fault::Run(
                 "Oura couldn't be reached to renew its authorization; run this again.".to_owned(),
@@ -1267,7 +1267,7 @@ impl OuraHttp for LiveOuraTransport {
             .header("Content-Type", "application/x-www-form-urlencoded")
             .send(encode_form(form))
             .map_err(|_| transport_failure("http_post"))?;
-        LiveOuraHttp::response(response)
+        LiveOuraHttp::token_response(response)
     }
 }
 

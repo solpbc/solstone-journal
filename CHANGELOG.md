@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when Oura is busy or can't answer, your journal tries again on the next sync. before, your journal could ask you to reconnect instead.
 - if your journal couldn't open the key store on your computer, signing in to Plaud again could set your saved sign-in aside. your journal now keeps it in place and asks you to try again.
 - a password typed on the line under a "Password:" prompt in your terminal could show when you opened a terminal entry in memories, and in text a model read. now it's hidden in both.
 - if you hid or left out the first or last activity in an experience you shared, the people you shared it with could still see when that activity started or ended. now a share's times leave out anything you hid or left out. a moment you share still shows its own time, even if you hid or left out the activity it's about. experiences you've already shared are corrected soon after this update. if a share says "sign in again", the correction waits until you do. a copy someone already has can stay with them.

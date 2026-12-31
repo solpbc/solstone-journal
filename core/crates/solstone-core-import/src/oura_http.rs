@@ -76,6 +76,20 @@ impl LiveOuraHttp {
         }
     }
 
+    pub fn token_response(
+        response: ureq::http::Response<ureq::Body>,
+    ) -> Result<HttpResponse, BodyIngestError> {
+        let status = response.status().as_u16();
+        if status != 200 {
+            // The status alone decides whether to retry. An error body may be unreadable.
+            return Ok(HttpResponse {
+                status,
+                body: String::new(),
+            });
+        }
+        Self::response(response)
+    }
+
     pub fn response(
         response: ureq::http::Response<ureq::Body>,
     ) -> Result<HttpResponse, BodyIngestError> {
@@ -130,7 +144,7 @@ impl OuraHttp for LiveOuraHttp {
             .header("Content-Type", "application/x-www-form-urlencoded")
             .send(encode_form(form))
             .map_err(|_| failure(BodyIngestErrorKind::Source, "http_post"))?;
-        Self::response(response)
+        Self::token_response(response)
     }
 }
 
@@ -706,11 +720,19 @@ pub fn refresh(
     if let Some(secret) = &settings.client_secret {
         form.insert("client_secret".to_owned(), secret.clone());
     }
+    if persist {
+        solstone_core_sign_in_custody::require_key_store(journal)
+            .map_err(|_| failure(BodyIngestErrorKind::Source, "sign_in_unavailable"))?;
+    }
     let response = http.post_form(TOKEN_URL, &form)?;
     if response.status != 200 {
         return Err(failure(
             BodyIngestErrorKind::Source,
-            "authorization_refresh",
+            if (400..500).contains(&response.status) && response.status != 429 {
+                "authorization_refresh"
+            } else {
+                "authorization_response"
+            },
         ));
     }
     let payload: Value = serde_json::from_str(&response.body)
