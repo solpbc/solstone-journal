@@ -10,6 +10,34 @@ fn s(id: &str, name: &str, support: usize, cos: f32) -> Summary {
     }
 }
 #[test]
+fn names_in_any_script_are_compared_by_letter() {
+    for (a, b) in [
+        ("José García", "Jose Garcia"),
+        ("José", "Jose"),
+        ("Zoë Lindqvist", "Zoe Lindqvist"),
+        ("张伟", "张伟"),
+        ("山田 太郎", "山田太郎"),
+        ("김민준", "김민준 (친구)"),
+        ("Александр Петров", "Александр Петрова"),
+        ("สมชาย ใจดี", "สมชาย"),
+    ] {
+        assert!(compatible(a, b), "{a}/{b}");
+        assert!(compatible(b, a), "{b}/{a}");
+    }
+    for (a, b) in [
+        ("张伟", "张敏"),
+        ("田中", "田村"),
+        ("김민준", "김서연"),
+        ("Анна Иванова", "Олег Смирнов"),
+        // Only a tone mark apart, which is part of the word.
+        ("ป้า", "ปา"),
+        ("José García", "Jane García"),
+    ] {
+        assert!(!compatible(a, b), "{a}/{b}");
+    }
+}
+
+#[test]
 fn compatible_names_cover_each_rule_and_word_boundaries() {
     for (a, b) in [
         ("Casey Lane", "casey lane"),

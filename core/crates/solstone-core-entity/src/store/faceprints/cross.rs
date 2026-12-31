@@ -11,6 +11,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
 };
+use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
 /// Why cross-person face reconciliation could not publish on this pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -80,18 +81,24 @@ impl Default for Derived {
 fn normalize(text: &str) -> String {
     let mut depth = 0;
     let mut clean = String::new();
-    for c in text.split('|').next().unwrap_or("").to_lowercase().chars() {
+    let first = text.split('|').next().unwrap_or("").to_lowercase();
+    for c in first.nfc() {
         match c {
             '(' => depth += 1,
             ')' => depth = (depth - 1).max(0),
-            _ if depth == 0 && (c.is_ascii_alphanumeric() || c.is_whitespace()) => clean.push(c),
+            // A mark is part of the word: a vowel sign, or a tone.
+            _ if depth == 0
+                && (c.is_alphanumeric() || c.is_whitespace() || is_combining_mark(c)) =>
+            {
+                clean.push(c)
+            }
             _ => {}
         }
     }
     clean.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 // SequenceMatcher's longest matching blocks, including its first-match tie rule.
-fn matching(a: &[u8], b: &[u8]) -> usize {
+fn matching(a: &[char], b: &[char]) -> usize {
     let (mut ai, mut bi, mut best) = (0, 0, 0);
     let mut prev = vec![0; b.len() + 1];
     for (i, x) in a.iter().enumerate() {
@@ -115,15 +122,22 @@ fn matching(a: &[u8], b: &[u8]) -> usize {
     }
 }
 
+/// Whether two names could be one person's: as written, or with the accents
+/// left off, as people often type them.
 pub fn compatible(a: &str, b: &str) -> bool {
-    let (a, b) = (normalize(a), normalize(b));
+    let plain = |name: &str| solstone_core_entity_matching::name_spelling_key(name);
+    alike(normalize(a), normalize(b)) || alike(normalize(&plain(a)), normalize(&plain(b)))
+}
+
+fn alike(a: String, b: String) -> bool {
     if a.is_empty() || b.is_empty() {
         return false;
     }
     if a == b || a.starts_with(&(b.clone() + " ")) || b.starts_with(&(a.clone() + " ")) {
         return true;
     }
-    if 2. * matching(a.as_bytes(), b.as_bytes()) as f64 / (a.len() + b.len()) as f64 >= 0.85 {
+    let (ca, cb) = (a.chars().collect::<Vec<_>>(), b.chars().collect::<Vec<_>>());
+    if 2. * matching(&ca, &cb) as f64 / (ca.len() + cb.len()) as f64 >= 0.85 {
         return true;
     }
     let (ta, tb) = (
