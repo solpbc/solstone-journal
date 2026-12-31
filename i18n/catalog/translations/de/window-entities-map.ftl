@@ -5406,7 +5406,7 @@ journal.window.entities.trust.merge.confirm.same.name.picked = die beiden Entit�
 
 journal.window.entities.trust.merge.preview.also.joins.same.name = ihre Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
 
-journal.window.entities.trust.merge.preview.photo.conflict.same.name = beide haben ein gewähltes Profilbild, daher bleibt das Bild der geöffneten.
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = beide haben ein gewähltes Profilbild, daher bleibt das Bild derjenigen, die du geöffnet hast.
 
 journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = beide haben ein gewähltes Profilbild, daher bleibt das Bild derjenigen, die du gewählt hast.
 

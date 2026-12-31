@@ -5299,7 +5299,7 @@ journal.window.home.setup.sources.email = finde, was du geschrieben hast und wor
 
 journal.window.home.setup.sources.photos = sieh Fotos von deinem iPhone, iPad oder Mac an den Tagen, an denen du sie aufgenommen hast. du wählst, wie weit es zurückgeht.
 
-journal.window.home.setup.thinking.action.how = wählen, wie
+journal.window.home.setup.thinking.action.how = wählen wie
 
 journal.window.home.setup.thinking.action.local = Computer deines Journals nutzen
 

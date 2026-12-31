@@ -3967,4 +3967,4 @@ journal.cli.signin.store.unavailable = ตอนนี้ journal เปิด�
 
 journal.cli.think.plan.muted = ข้าม { $name } สำหรับ facet ที่ปิดเสียงอยู่: { $facets }
 
-journal.cli.think.plan.no.active = ข้าม { $name } เนื่องจากไม่มี facet ที่เปิดใช้งานอยู่
+journal.cli.think.plan.no.active = ข้าม { $name } เนื่องจากไม่มี facet ที่ใช้งานอยู่

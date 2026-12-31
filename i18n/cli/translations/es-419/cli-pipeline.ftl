@@ -4205,7 +4205,7 @@ journal.cli.importer.body.apple.space.estimate = esta importación puede necesit
 
 journal.cli.signin.store.locked = el llavero de la computadora donde se ejecuta tu diario está bloqueado. desbloquéalo y vuelve a intentarlo.
 
-journal.cli.signin.store.unavailable = tu diario no puede abrir ahora el almacén de claves de la computadora donde se ejecuta. vuelve a intentarlo en un momento.
+journal.cli.signin.store.unavailable = tu diario no puede abrir ahora el almacén de claves de la computadora donde se ejecuta tu diario. vuelve a intentarlo en un momento.
 
 journal.cli.think.plan.muted = omitir { $name } por facetas silenciadas: { $facets }
 

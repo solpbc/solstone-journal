@@ -148,7 +148,7 @@ journal.window.agents.activity.reason.index.locked = शोध निर्द�
 
 journal.window.agents.activity.reason.index.unreadable = शोध निर्देशिका वाचता आली नाही
 
-journal.window.agents.activity.reason.invalid.arguments = त्याने अशा पद्धतीने विनंती केली जी तुमच्या जर्नलला समजली नाही.
+journal.window.agents.activity.reason.invalid.arguments = त्याने अशा पद्धतीने विनंती केली जी तुमच्या जर्नलला समजता आली नाही.
 
 journal.window.agents.activity.reason.missing.activity.source = या कनेक्शनच्या परवानगीत व्यवहार, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, स्क्रीनवरील मजकूर, शरीर, नोट्स, दस्तऐवज किंवा फोटो यांपैकी कोणताही प्रकार नाही
 
@@ -3698,7 +3698,7 @@ journal.window.talent.story.speech.someone = कोणीतरी म्हट�
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
 
-journal.window.agents.activity.asked.speaker.owner = तुम्ही जे म्हणालात
+journal.window.agents.activity.asked.speaker.owner = तुम्ही जे म्हटले
 
 journal.window.agents.activity.item.activity = { $name } पैलूमधील एक ॲक्टिव्हिटी
 

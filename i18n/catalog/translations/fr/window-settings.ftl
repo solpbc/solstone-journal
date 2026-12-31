@@ -8370,6 +8370,6 @@ journal.window.settings.clues.card.more = { $count } de plus en cours d’utilis
 
 journal.window.signin.store.locked = le trousseau de clés de l’ordinateur qui fait tourner ton journal est verrouillé. déverrouille-le et réessaie.
 
-journal.window.signin.store.unavailable = ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner pour l’instant. réessaie dans un instant.
+journal.window.signin.store.unavailable = pour l’instant, ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner. réessaie dans un instant.
 
 journal.window.system.health.index.checking = vérification de la recherche…

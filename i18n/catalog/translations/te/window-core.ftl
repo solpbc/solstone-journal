@@ -5298,7 +5298,7 @@ journal.window.home.proof.heard.fresh = { $time } నాటిది: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } నాటి మాటలను లిపిలోకి మార్చాం.
 
-journal.window.home.setup.sources.all = మీరు చేర్చగలవన్నీ చూడండి
+journal.window.home.setup.sources.all = మీరు చేర్చగలిగేవన్నీ చూడండి
 
 journal.window.home.setup.sources.email = మీరు రాసినవి, మీరు సమాధానం ఇచ్చిన సందేశాలు కనుగొనండి.
 

@@ -3510,9 +3510,9 @@ journal.cli.journal.help.overview.v3 = { $invocation } - o diário neste computa
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' está na lixeira; recupere em configurações ou apague primeiro para aposentar o nome
 
-journal.cli.journal.archive.import.hidden.choices = os lugares ou nomes que você ocultou na exportação também estão ocultos aqui.
+journal.cli.journal.archive.import.hidden.choices = os lugares ou nomes que você ocultou no arquivo compactado também estão ocultos aqui.
 
-journal.cli.journal.archive.import.hidden.partial = alguns lugares ou nomes da exportação agora estão ocultos aqui.
+journal.cli.journal.archive.import.hidden.partial = alguns lugares ou nomes do arquivo compactado agora estão ocultos aqui.
 
 journal.cli.journal.archive.space.floor = esta cópia pode deixar espaço de menos para o seu diário. a exportação será executada mesmo assim.
 

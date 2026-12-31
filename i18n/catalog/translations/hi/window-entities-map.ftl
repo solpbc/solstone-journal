@@ -2954,7 +2954,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = सुझाई गई पहचानी गई इकाई अब यहाँ नहीं है
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = यहाँ सुझाया गया कोई भी विकल्प व्यक्ति के रूप में सहेजा नहीं गया है। अगर उनमें से कोई व्यक्ति है, तो "पहचानी गई इकाइयाँ" व्यू में उसका प्रकार व्यक्ति चुनें।
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = यहाँ सुझाई गई कोई भी इकाई व्यक्ति के रूप में सहेजी नहीं गई है। अगर उनमें से कोई व्यक्ति है, तो "पहचानी गई इकाइयाँ" व्यू में उसका प्रकार व्यक्ति चुनें।
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = इसे अभी स्वीकार नहीं कर सकते।
 
@@ -5330,9 +5330,9 @@ journal.window.map.place.saved.unavailable = सहेजा गया। आप
 
 journal.window.map.response.places.unavailable = आपका जर्नल आपकी जगहों की सूची नहीं पढ़ सका, इसलिए नक्शा यह नहीं बता सकता कि आपने कौन-सी जगहें छिपाई हैं।
 
-journal.window.entities.delete.rest.unanswered = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ ट्रैश में भी हो सकते हैं। जाँचने के लिए फिर लोड करें।
+journal.window.entities.delete.rest.unanswered = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ ट्रैश में भी हो सकती हैं। जाँचने के लिए फिर लोड करें।
 
-journal.window.entities.delete.rest.unanswered.erase = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ पूरी तरह मिट भी सकते हैं। जाँचने के लिए फिर लोड करें।
+journal.window.entities.delete.rest.unanswered.erase = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ पूरी तरह मिट भी सकती हैं। जाँचने के लिए फिर लोड करें।
 
 journal.window.entities.merge.preview.direction.same.name = { $target_name } नाम की दो पहचानी गई इकाइयाँ एक हो जाएँगी
 

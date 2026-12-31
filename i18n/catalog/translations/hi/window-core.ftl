@@ -5268,7 +5268,7 @@ journal.window.home.setup.sources.all = जोड़ने के सभी व�
 
 journal.window.home.setup.sources.email = आपने जो लिखा और जिस संदेश का जवाब दिया, दोनों ढूँढें।
 
-journal.window.home.setup.sources.photos = अपने iphone, ipad या mac की फ़ोटो जिस दिन ली गईं, उसी दिन देखें। कितने पीछे तक की फ़ोटो लेनी हैं, यह आप चुनें।
+journal.window.home.setup.sources.photos = अपने iphone, ipad या mac की फ़ोटो जिस दिन ली गईं, उसी दिन देखें। कितने पीछे तक की फ़ोटो लानी हैं, यह आप चुनें।
 
 journal.window.home.setup.thinking.action.how = तरीका चुनें
 

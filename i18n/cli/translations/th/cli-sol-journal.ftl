@@ -3810,7 +3810,7 @@ journal.cli.sol.skills.warning.conflict = คำเตือน { $agent } { $sk
 
 journal.cli.sol.skills.warning.uninstall.conflict = คำเตือน { $agent } { $skill } -> { $path } (ชี้ไปยังตำแหน่งอื่น เก็บไว้)
 
-journal.cli.journal.archive.import.hidden.choices = สถานที่หรือชื่อที่คุณซ่อนไว้ในไฟล์เก็บถาวรจะซ่อนไว้ที่นี่ด้วย
+journal.cli.journal.archive.import.hidden.choices = สถานที่หรือชื่อที่คุณซ่อนไว้ในไฟล์เก็บถาวร ซ่อนไว้ที่นี่ด้วย
 
 journal.cli.journal.archive.import.hidden.partial = สถานที่หรือชื่อบางส่วนจากไฟล์เก็บถาวรซ่อนไว้ที่นี่แล้ว
 

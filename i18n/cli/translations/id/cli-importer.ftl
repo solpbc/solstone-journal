@@ -3988,6 +3988,6 @@ journal.cli.signin.store.locked = keyring di komputer yang menjalankan jurnal An
 
 journal.cli.signin.store.unavailable = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.
 
-journal.cli.think.plan.muted = lewati { $name } karena faset dijeda: { $facets }
+journal.cli.think.plan.muted = dilewati { $name } karena faset dijeda: { $facets }
 
-journal.cli.think.plan.no.active = lewati { $name } karena tidak ada faset yang aktif
+journal.cli.think.plan.no.active = dilewati { $name } karena tidak ada faset yang aktif

@@ -5151,7 +5151,7 @@ journal.window.home.proof.heard.saved = { $time } 的语音已转写。
 
 journal.window.home.setup.sources.all = 查看可以添加的全部内容
 
-journal.window.home.setup.sources.email = 找回你写过的内容，以及你当时回复的内容。
+journal.window.home.setup.sources.email = 找回你写过的内容，以及你当时回复的来信。
 
 journal.window.home.setup.sources.photos = 在拍摄当天查看来自 iphone、ipad 或 mac 的照片。回溯多久由你决定。
 

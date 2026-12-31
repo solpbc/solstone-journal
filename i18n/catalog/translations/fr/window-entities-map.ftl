@@ -5797,7 +5797,7 @@ journal.window.entities.trust.merge.preview.also.joins.same.name = leurs notes, 
 
 journal.window.entities.trust.merge.preview.photo.conflict.same.name = les deux entités ont une photo de profil choisie, donc celle de l’entité ouverte est conservée.
 
-journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = les deux entités ont une photo de profil définie, donc celle de l’entité que tu as choisie est conservée.
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = les deux entités ont une photo de profil choisie, donc celle de l’entité que tu as choisie est conservée.
 
 journal.window.entities.trust.merge.swap.same.name = garder plutôt les détails de celle-ci
 

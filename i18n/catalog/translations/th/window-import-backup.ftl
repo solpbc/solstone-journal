@@ -4904,4 +4904,4 @@ journal.window.backup.linked.chronicle = การสำรองข้อมู
 
 journal.window.backup.linked.folders = การสำรองข้อมูลครั้งล่าสุดเก็บลิงก์ไปยังโฟลเดอร์เหล่านี้ แต่เว้นเนื้อหาภายในไว้: { $folders }
 
-journal.window.import.detail.merge.choices.hidden = สถานที่หรือชื่อที่คุณซ่อนไว้ในไฟล์เก็บถาวรจะซ่อนไว้ที่นี่ด้วย
+journal.window.import.detail.merge.choices.hidden = สถานที่หรือชื่อที่คุณซ่อนไว้ในไฟล์เก็บถาวร ซ่อนไว้ที่นี่ด้วย

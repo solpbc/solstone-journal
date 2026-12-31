@@ -4054,6 +4054,6 @@ journal.cli.signin.store.locked = మీ జర్నల్ నడుస్త�
 
 journal.cli.signin.store.unavailable = మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లోని కీ స్టోర్‌ను ఇప్పుడు మీ జర్నల్ తెరవలేకపోతోంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.think.plan.muted = మ్యూట్ అయిన ఫాసెట్‌ల కోసం { $name } ను దాటవేస్తోంది: { $facets }
+journal.cli.think.plan.muted = మ్యూట్ అయిన ఫాసెట్‌ల కోసం { $name } టాలెంట్‌ను దాటవేస్తోంది: { $facets }
 
-journal.cli.think.plan.no.active = ఏ ఫాసెట్ యాక్టివ్‌గా లేనందున { $name } ను దాటవేస్తోంది
+journal.cli.think.plan.no.active = ఏ ఫాసెట్ యాక్టివ్‌గా లేనందున { $name } టాలెంట్‌ను దాటవేస్తోంది

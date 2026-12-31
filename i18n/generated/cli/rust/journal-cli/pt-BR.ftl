@@ -102,7 +102,7 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e626
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e707265666978 = O repositório deve começar com { $backend }: (por exemplo, { $example }).
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = backup was turned on during the check, so this destination wasn't saved. { $error }
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = o backup foi ativado durante a verificação, então este destino não foi salvo. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } opera o armazenamento do seu backup, então não há destino para alterar aqui. gerencie-o no portal de serviços.
 
@@ -126,7 +126,7 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = o destino não respondeu a tempo. verifique o repositório e as credenciais e tente novamente. nada foi salvo.
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = your backup destination was saved, but your journal couldn't check it. { $error }
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = seu destino de backup foi salvo, mas seu diário não conseguiu verificá-lo. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = não foi possível configurar um backup lá ({ $reason }). nada foi salvo.
 
@@ -5506,7 +5506,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e736
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e776f726b6f757473 = treinos
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465 = this import may need about { $need } free. the disk has { $free } free. the import will still run.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465 = esta importação pode precisar de cerca de { $need } livres. o disco tem { $free } livres. a importação será executada mesmo assim.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e756e6b6e6f776e2e696d706f7274 = --import-id não corresponde a nenhuma importação, então nada foi importado.
 
@@ -7212,11 +7212,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68616e646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e61726368697665 = não é possível ler os dias ocultos de dados do corpo neste arquivo compactado, por isso ele não pode ser importado
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e63686f69636573 = places or names you hid in the archive are hidden here too.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e63686f69636573 = os lugares ou nomes que você ocultou no arquivo compactado também estão ocultos aqui.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e64657461696c73 = { $detail }; { $warning }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e7061727469616c = some places or names from the archive are now hidden here.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e7061727469616c = alguns lugares ou nomes do arquivo compactado agora estão ocultos aqui.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e746172676574 = este diário não consegue ler quais dias de dados do corpo você ocultou, então não pode importar este arquivo compactado
 
@@ -7542,13 +7542,13 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646f77732e776169742e666f722e7265637572736976652e6e616d6573706163652e7769746e6573732e6d656d626572 = esperar o acompanhamento recursivo de nomes { $member }: { $detail }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e666c6f6f72 = this copy may leave too little room for your journal. the export will still run.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e666c6f6f72 = esta cópia pode deixar espaço de menos para o seu diário. a exportação será executada mesmo assim.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e6f766572666c6f77 = estouro do cálculo do espaço em disco disponível
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d = esta plataforma não aceita o exame do espaço em disco
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e73686f7274 = this copy may not fit on the disk you chose. the export will still run.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e73686f7274 = esta cópia pode não caber no disco que você escolheu. a exportação será executada mesmo assim.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e = tente novamente e, se parar de novo, procure ajuda.
 
@@ -10460,9 +10460,9 @@ m6a6f75726e616c2e636c692e73686172652e75736167652e7061636b616765 = usage: { "sols
 
 m6a6f75726e616c2e636c692e73686172652e75736167652e726f6f74 = usage: { "solstone journal share [-h] {match,package} ..." }
 
-m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564 = the keyring on the computer running your journal is locked. unlock it and try again.
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564 = o chaveiro no computador que executa seu diário está bloqueado. desbloqueie-o e tente novamente.
 
-m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = your journal can't open the key store on the computer running your journal right now. try again in a moment.
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = seu diário não consegue abrir o armazenamento de chaves no computador que executa seu diário agora. tente novamente em instantes.
 
 m6a6f75726e616c2e636c692e736f6369616c2e6661696c6564 = não foi possível concluir: { $detail }
 
@@ -11116,7 +11116,7 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e616374697669746965732e776974682e7
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e617267756d656e742e756e6578706563746564 = Erro: argumento inesperado { $token }.
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e636865636b696e67 = checking which segments still need work…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e636865636b696e67 = verificando quais segmentos ainda precisam de processamento…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e64617973 = { $i18nCategory ->
     [one] { "   " }em { $days } dia
@@ -11166,7 +11166,7 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e6d656469612e64617
     }
 }
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e72656672657368 = last segment check started { $age }. checking again…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e72656672657368 = a última verificação de segmentos começou { $age }. verificando de novo…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e7468696e6b696e672e64617973 = { $i18nCategory ->
     [one] { $i18nCategory-days_quantity ->
@@ -11330,9 +11330,9 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e646578 = { "  " }search_index
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e61637469766974792e6174 = { "  " }{ "index_activity_at" }: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e636865636b696e67 = checking search…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e636865636b696e67 = verificando a busca…
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e72656672657368 = last search check started { $age }. checking again…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e72656672657368 = a última verificação da busca começou { $age }. verificando de novo…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e74616b65 = Recepção
 
@@ -12780,13 +12780,13 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f69636
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564 = a sua voz ainda não está salva. execute { "solstone call speakers build-from-tags" } para ver o motivo.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e6368616e676564 = this voice has changed. run `solstone call speakers presence { $cluster_id }` again.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e6368616e676564 = esta voz mudou. execute `solstone call speakers presence { $cluster_id }` de novo.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e636f6465 = voice code
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e636f6465 = código da voz
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e656d707479 = no samples available for this voice.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e656d707479 = não há amostras disponíveis para esta voz.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e7265717569726564 = run `solstone call speakers presence { $cluster_id }`. then retry naming or dismissing the voice with `--lines-digest CODE`.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e7265717569726564 = execute `solstone call speakers presence { $cluster_id }`. depois, tente nomear ou dispensar a voz de novo com `--lines-digest CODE`.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = não foi possível apagar agora; fica aguardando na lixeira
 
@@ -14384,9 +14384,9 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e74616c656e74_v6167656
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e69646c65 = segmentos inativos: gravar somente stubs (a menos que se use { "--refresh" })
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564 = skip { $name } for muted facets: { $facets }
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564 = pular { $name } nas facetas em pausa: { $facets }
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665 = skip { $name } because no facet is active
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665 = pular { $name } porque nenhuma faceta está ativa
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6f7263686573747261746f72 = Orquestrador do Sense (linear):
 

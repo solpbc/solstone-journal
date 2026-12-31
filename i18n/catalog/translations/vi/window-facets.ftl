@@ -1673,7 +1673,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = thực thể được đề xuất không còn ở đây
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = không có đề xuất nào ở đây đã lưu dưới loại người. nếu một mục là người, đặt loại thành người trong màn hình thực thể.
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = không có đề xuất nào ở đây được lưu là người. nếu một mục là người, đặt loại thành người trong màn hình thực thể.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = hiện không chấp nhận được mục này.
 

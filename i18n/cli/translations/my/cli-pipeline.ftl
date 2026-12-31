@@ -3969,4 +3969,4 @@ journal.cli.signin.store.unavailable = သင့်ဂျာနယ်သည် �
 
 journal.cli.think.plan.muted = ရပ်နားထားသည့် ကဏ္ဍများကြောင့် { $name } ကို ကျော်မည်: { $facets }
 
-journal.cli.think.plan.no.active = ဖွင့်ထားသည့် ကဏ္ဍ မရှိသဖြင့် { $name } ကို ကျော်မည်
+journal.cli.think.plan.no.active = အသုံးပြုနေသည့် ကဏ္ဍ မရှိသဖြင့် { $name } ကို ကျော်မည်

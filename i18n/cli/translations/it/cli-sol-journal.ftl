@@ -4264,7 +4264,7 @@ journal.cli.sol.skills.warning.uninstall.conflict = avviso { $agent } { $skill }
 
 journal.cli.journal.archive.import.hidden.choices = luoghi o nomi che hai nascosto nell'archivio compresso sono nascosti anche qui.
 
-journal.cli.journal.archive.import.hidden.partial = alcuni luoghi o nomi dell'archivio compresso ora sono nascosti anche qui.
+journal.cli.journal.archive.import.hidden.partial = alcuni luoghi o nomi dell'archivio compresso ora sono nascosti qui.
 
 journal.cli.journal.archive.space.floor = questa copia potrebbe lasciare troppo poco spazio per il tuo diario. l'esportazione verrà comunque eseguita.
 

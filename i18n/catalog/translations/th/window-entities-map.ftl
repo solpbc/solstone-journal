@@ -2711,7 +2711,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = เอนทิตีที่แนะนำไม่อยู่ที่นี่แล้ว
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ไม่มีรายการที่แนะนำไว้ที่นี่บันทึกเป็นบุคคล หากรายการใดเป็นบุคคล ให้ตั้งประเภทเป็นบุคคลในหน้าเอนทิตี
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ไม่มีรายการที่แนะนำไว้ที่นี่ที่บันทึกไว้เป็นบุคคล หากรายการใดเป็นบุคคล ให้ตั้งประเภทเป็นบุคคลในหน้าเอนทิตี
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ตอนนี้ยอมรับรายการนี้ไม่ได้
 

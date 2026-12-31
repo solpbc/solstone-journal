@@ -3816,19 +3816,19 @@ journal.cli.sol.skills.warning.uninstall.conflict = သတိပေးချက�
 
 journal.cli.journal.archive.import.hidden.choices = စုစည်းဖိုင်တွင် ဖျောက်ထားသည့် နေရာများ သို့မဟုတ် အမည်များကို ဤနေရာတွင်လည်း ဖျောက်ထားသည်။
 
-journal.cli.journal.archive.import.hidden.partial = စုစည်းဖိုင်မှ နေရာများ သို့မဟုတ် အမည်အချို့ကို ယခု ဤနေရာတွင် ဖျောက်ထားပြီး ဖြစ်သည်။
+journal.cli.journal.archive.import.hidden.partial = စုစည်းဖိုင်မှ အချို့သော နေရာများ သို့မဟုတ် အမည်များကို ယခု ဤနေရာတွင် ဖျောက်ထားပြီး ဖြစ်သည်။
 
 journal.cli.journal.archive.space.floor = ဤမိတ္တူကြောင့် သင့်ဂျာနယ်အတွက် နေရာလွတ် နည်းလွန်းသွားနိုင်သည်။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
 
-journal.cli.journal.archive.space.short = ဤမိတ္တူသည် ရွေးထားသည့် ဒစ်ခ်တွင် မဆံ့နိုင်ပါ။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
+journal.cli.journal.archive.space.short = ဤမိတ္တူသည် ရွေးထားသည့် ဒစ်ခ်တွင် မဆံ့ဖြစ်နိုင်သည်။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
 
 journal.cli.sol.health.backlog.checking = လုပ်ဆောင်ရန် ကျန်ရှိနေသည့် အပိုင်းများကို စစ်ဆေးနေသည်…
 
-journal.cli.sol.health.backlog.refresh = နောက်ဆုံး အပိုင်း စစ်ဆေးမှုကို { $age } က စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
+journal.cli.sol.health.backlog.refresh = နောက်ဆုံး အပိုင်း စစ်ဆေးမှုကို { $age } စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
 
 journal.cli.sol.health.index.checking = ရှာဖွေမှုကို စစ်ဆေးနေသည်…
 
-journal.cli.sol.health.index.refresh = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးမှုကို { $age } က စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
+journal.cli.sol.health.index.refresh = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးမှုကို { $age } စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
 
 journal.cli.sol.speakers.voice.changed = ဤအသံ ပြောင်းလဲသွားသည်။ `solstone call speakers presence { $cluster_id }` ကို ပြန်လုပ်ဆောင်ပါ။
 

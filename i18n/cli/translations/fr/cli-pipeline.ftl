@@ -4153,7 +4153,7 @@ journal.cli.importer.body.apple.space.estimate = cette importation peut avoir be
 
 journal.cli.signin.store.locked = le trousseau de clés de l’ordinateur qui fait tourner ton journal est verrouillé. déverrouille-le et réessaie.
 
-journal.cli.signin.store.unavailable = ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner pour l’instant. réessaie dans un instant.
+journal.cli.signin.store.unavailable = pour l’instant, ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner. réessaie dans un instant.
 
 journal.cli.think.plan.muted = ignorer { $name } pour les facettes en pause : { $facets }
 

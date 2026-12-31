@@ -4209,7 +4209,7 @@ journal.window.health.search.refresh = शोधाची शेवटची त
 
 journal.window.home.setup.sources.all = तुम्ही जोडू शकता ते सर्व पहा
 
-journal.window.home.setup.sources.email = तुम्ही काय लिहिले होते आणि कशाला उत्तर देत होतात ते शोधा.
+journal.window.home.setup.sources.email = तुम्ही काय लिहिले होते आणि कशाला उत्तर दिले होते ते शोधा.
 
 journal.window.home.setup.sources.photos = तुमच्या iphone, ipad किंवा mac वरचे फोटो तुम्ही ते काढलेल्या दिवशी पहा. किती मागच्या दिवसांपर्यंत घ्यायचे ते तुम्ही ठरवा.
 

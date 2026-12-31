@@ -4972,9 +4972,9 @@ journal.window.map.place.saved.unavailable = သိမ်းပြီး။ ဂ�
 
 journal.window.map.response.places.unavailable = သင့်ဂျာနယ်က နေရာစာရင်းကို မဖတ်နိုင်သောကြောင့် မည်သည့်နေရာများကို ဖျောက်ထားသည်ကို မြေပုံက မသိနိုင်ပါ။
 
-journal.window.entities.delete.rest.unanswered = ကျန်ရှိသည်များအတွက် သင့်ဂျာနယ်မှ အဖြေမရသဖြင့် အချို့သည် အမှိုက်ပုံးထဲတွင် ရှိနေနိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.delete.rest.unanswered = ကျန်ရှိသည်များအတွက် သင့်ဂျာနယ်မှ အဖြေမရသဖြင့် အချို့သည်လည်း အမှိုက်ပုံးထဲတွင် ရှိနေနိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
 
-journal.window.entities.delete.rest.unanswered.erase = ကျန်ရှိသည်များအတွက် သင့်ဂျာနယ်မှ အဖြေမရသဖြင့် အချို့သည် အပြီးဖျက်ပြီး ဖြစ်နေနိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+journal.window.entities.delete.rest.unanswered.erase = ကျန်ရှိသည်များအတွက် သင့်ဂျာနယ်မှ အဖြေမရသဖြင့် အချို့သည်လည်း အပြီးဖျက်ပြီး ဖြစ်နေနိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
 
 journal.window.entities.merge.preview.direction.same.name = { $target_name } အမည်ရှိ မှတ်သားထားသည့် အရာနှစ်ခုသည် တစ်ခုတည်း ဖြစ်သွားမည်
 

@@ -3205,7 +3205,7 @@ journal.window.agents.activity.reason.record.read = no se pudo leer el registro 
 
 journal.window.agents.activity.reason.record.validation = falló la validación del registro del recuerdo
 
-journal.window.agents.activity.reason.reference.missing = pidió algo que tu diario no pudo encontrar o que este agente no tiene permiso de leer.
+journal.window.agents.activity.reason.reference.missing = pidió algo que tu diario no pudo encontrar o que este agente no tiene permiso para leer.
 
 journal.window.agents.activity.reason.reservation.publication = no se pudo publicar la reserva del recuerdo
 
@@ -4153,6 +4153,6 @@ journal.window.agents.activity.item.activity = una actividad en { $name }
 
 journal.window.agents.activity.partial = { $quantity ->
     [one] estos totales cubren la solicitud más reciente.
-    [many] estos totales cubren las solicitudes más recientes ({ $count }).
+    [many] estos totales cubren las { $count } de solicitudes más recientes.
    *[other] estos totales cubren las { $count } solicitudes más recientes.
 }

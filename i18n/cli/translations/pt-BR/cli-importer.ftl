@@ -4413,6 +4413,6 @@ journal.cli.signin.store.locked = o chaveiro no computador que executa seu diár
 
 journal.cli.signin.store.unavailable = seu diário não consegue abrir o armazenamento de chaves no computador que executa seu diário agora. tente novamente em instantes.
 
-journal.cli.think.plan.muted = pular { $name } para facetas em pausa: { $facets }
+journal.cli.think.plan.muted = pular { $name } nas facetas em pausa: { $facets }
 
 journal.cli.think.plan.no.active = pular { $name } porque nenhuma faceta está ativa

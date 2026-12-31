@@ -3693,6 +3693,6 @@ journal.window.transcripts.social.kind.whitewind.article = artikel WhiteWind
 
 journal.window.search.hit.also.matched = juga cocok di sini: { $kinds }
 
-journal.window.transcripts.browse.gap.source = tidak ada entri dari sumber ini { $span }
+journal.window.transcripts.browse.gap.source = tidak ada apa pun dari sumber ini { $span }
 
-journal.window.transcripts.browse.gap.span = tidak ada entri { $span }
+journal.window.transcripts.browse.gap.span = tidak ada apa pun { $span }

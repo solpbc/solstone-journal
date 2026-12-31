@@ -4175,6 +4175,6 @@ journal.window.agents.activity.item.activity = un'attività in { $name }
 
 journal.window.agents.activity.partial = { $quantity ->
         [one] questi totali coprono la richiesta più recente.
-        [many] questi totali coprono le { $count } richieste più recenti.
+        [many] questi totali coprono le { $count } di richieste più recenti.
        *[other] questi totali coprono le { $count } richieste più recenti.
     }

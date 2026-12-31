@@ -102,7 +102,7 @@ m6a6f75726e616c2e636c692e6261636b75702e636f6e6669672e756e737570706f727465642e626
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e707265666978 = Repositori harus diawali dengan { $backend }: (misalnya { $example }).
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = backup was turned on during the check, so this destination wasn't saved. { $error }
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e636f6e63757272656e74 = pencadangan diaktifkan selama pemeriksaan, sehingga tujuan ini tidak disimpan. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } menjalankan penyimpanan cadangan Anda, jadi tidak ada tujuan yang perlu diubah di sini. kelola di portal layanan.
 
@@ -126,7 +126,7 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e7
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e74696d656f7574 = tujuan tidak merespons tepat waktu. periksa repositori dan kredensial, lalu coba lagi. tidak ada yang disimpan.
 
-m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = your backup destination was saved, but your journal couldn't check it. { $error }
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73617665642e756e636865636b6564 = tujuan cadangan Anda disimpan, tetapi jurnal Anda tidak dapat memeriksanya. { $error }
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e73657475702e6661696c6564 = cadangan tidak dapat disiapkan di sana ({ $reason }). tidak ada yang disimpan.
 
@@ -5234,7 +5234,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e736
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e72656164732e776f726b6f757473 = olahraga
 
-m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465 = this import may need about { $need } free. the disk has { $free } free. the import will still run.
+m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e73706163652e657374696d617465 = impor ini mungkin perlu sekitar { $need } ruang kosong. disk memiliki { $free } ruang kosong. impor tetap berjalan.
 
 m6a6f75726e616c2e636c692e696d706f727465722e626f64792e6170706c652e756e6b6e6f776e2e696d706f7274 = --import-id tidak menunjuk ke impor mana pun, jadi tidak ada yang dimasukkan.
 
@@ -6872,11 +6872,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68616e646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e61726368697665 = hari data tubuh yang disembunyikan di arsip ini tidak dapat dibaca, sehingga arsip ini tidak dapat diimpor
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e63686f69636573 = places or names you hid in the archive are hidden here too.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e63686f69636573 = tempat atau nama yang Anda sembunyikan di arsip disembunyikan di sini juga.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e64657461696c73 = { $detail }; { $warning }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e7061727469616c = some places or names from the archive are now hidden here.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e7061727469616c = beberapa tempat atau nama dari arsip kini disembunyikan di sini.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e696d706f72742e68696464656e2e746172676574 = jurnal ini tidak dapat membaca hari data tubuh mana yang Anda sembunyikan, sehingga arsip ini tidak dapat diimpor
 
@@ -7192,13 +7192,13 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646f77732e776169742e666f722e7265637572736976652e6e616d6573706163652e7769746e6573732e6d656d626572 = penantian saksi namespace rekursif { $member }: { $detail }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e666c6f6f72 = this copy may leave too little room for your journal. the export will still run.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e666c6f6f72 = salinan ini mungkin menyisakan terlalu sedikit ruang untuk jurnal Anda. ekspor tetap berjalan.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e6f766572666c6f77 = overflow ruang disk yang tersedia
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d = pemeriksaan ruang disk tidak didukung di platform ini
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e73686f7274 = this copy may not fit on the disk you chose. the export will still run.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e73686f7274 = salinan ini mungkin tidak muat di disk yang Anda pilih. ekspor tetap berjalan.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e = coba lagi, dan jika berhenti lagi, minta bantuan.
 
@@ -9874,9 +9874,9 @@ m6a6f75726e616c2e636c692e73686172652e75736167652e7061636b616765 = usage: { "sols
 
 m6a6f75726e616c2e636c692e73686172652e75736167652e726f6f74 = usage: { "solstone journal share [-h] {match,package} ..." }
 
-m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564 = the keyring on the computer running your journal is locked. unlock it and try again.
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e6c6f636b6564 = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
 
-m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = your journal can't open the key store on the computer running your journal right now. try again in a moment.
+m6a6f75726e616c2e636c692e7369676e696e2e73746f72652e756e617661696c61626c65 = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.
 
 m6a6f75726e616c2e636c692e736f6369616c2e6661696c6564 = tidak dapat menyelesaikan: { $detail }
 
@@ -10404,7 +10404,7 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e616374697669746965732e776974682e7
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e617267756d656e742e756e6578706563746564 = Kesalahan: argumen { $token } tidak terduga.
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e636865636b696e67 = checking which segments still need work…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e636865636b696e67 = memeriksa segmen mana yang masih perlu diproses…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e64617973 = { $i18nCategory ->
    *[other] { "   " }pada { $days } hari
@@ -10426,7 +10426,7 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e6d656469612e64617
     }
 }
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e72656672657368 = last segment check started { $age }. checking again…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e72656672657368 = pemeriksaan segmen terakhir dimulai { $age }. memeriksa lagi…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e6261636b6c6f672e7468696e6b696e672e64617973 = { $i18nCategory ->
    *[other] { $i18nCategory-days_quantity ->
@@ -10474,9 +10474,9 @@ m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e646578 = { "  " }search_index
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e61637469766974792e6174 = { "  " }{ "index_activity_at" }: { $value }
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e636865636b696e67 = checking search…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e636865636b696e67 = memeriksa pencarian…
 
-m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e72656672657368 = last search check started { $age }. checking again…
+m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e6465782e72656672657368 = pemeriksaan pencarian terakhir dimulai { $age }. memeriksa lagi…
 
 m6a6f75726e616c2e636c692e736f6c2e6865616c74682e696e74616b65 = Penerimaan
 
@@ -11810,13 +11810,13 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f69636
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e756e7361766564 = suara Anda belum disimpan. jalankan { "solstone call speakers build-from-tags" } untuk melihat alasannya.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e6368616e676564 = this voice has changed. run `solstone call speakers presence { $cluster_id }` again.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e6368616e676564 = suara ini sudah berubah. jalankan lagi `solstone call speakers presence { $cluster_id }`.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e636f6465 = voice code
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e636f6465 = kode suara
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e656d707479 = no samples available for this voice.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e656d707479 = tidak ada sampel yang tersedia untuk suara ini.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e7265717569726564 = run `solstone call speakers presence { $cluster_id }`. then retry naming or dismissing the voice with `--lines-digest CODE`.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e766f6963652e7265717569726564 = jalankan `solstone call speakers presence { $cluster_id }`. lalu coba lagi memberi nama atau mengabaikan suara ini dengan `--lines-digest CODE`.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e776970652e636f756c646e2e742e65726173652e6e6f772e6974 = tidak dapat dihapus permanen sekarang; menunggu di tong sampah
 
@@ -13312,9 +13312,9 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e666c7573682e74616c656e74_v6167656
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e69646c65 = segmen tanpa aktivitas: hanya tulis stub (kecuali { "--refresh" })
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564 = skip { $name } for muted facets: { $facets }
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6d75746564 = dilewati { $name } karena faset dijeda: { $facets }
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665 = skip { $name } because no facet is active
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6e6f2e616374697665 = dilewati { $name } karena tidak ada faset yang aktif
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e6f7263686573747261746f72 = Orkestrator Sense (linear):
 

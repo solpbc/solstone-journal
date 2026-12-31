@@ -5499,7 +5499,7 @@ journal.window.health.search.refresh = చివరి సెర్చ్ తన
 
 journal.window.speakers.error.voice.required = గొంతును మళ్ళీ తెరవండి. టర్మినల్‌లో `solstone call speakers presence CLUSTER_ID` రన్ చేయండి. తర్వాత `--lines-digest CODE` తో గొంతుకు పేరు పెట్టడానికి లేదా దాన్ని వదిలివేయడానికి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.speakers.error.voice.update = ఈ గొంతుకు పేరు పెట్టడానికి solstone ను అప్‌డేట్ చేయండి.
+journal.window.speakers.error.voice.update = ఈ గొంతుకు పేరు పెట్టడానికి solstone అప్‌డేట్ చేయండి.
 
 journal.window.speakers.line.confirm.refresh = మాట్లాడిన వారిని నిర్ధారించారు. మీ జర్నల్ సారాంశాన్ని అప్‌డేట్ చేస్తుంది.
 

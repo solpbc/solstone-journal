@@ -144,7 +144,7 @@ journal.window.agents.activity.reason.index.locked = o índice de busca estava b
 
 journal.window.agents.activity.reason.index.unreadable = não foi possível ler o índice de busca
 
-journal.window.agents.activity.reason.invalid.arguments = ele pediu de um jeito que seu diário não conseguiu entender.
+journal.window.agents.activity.reason.invalid.arguments = ele pediu de um jeito que seu diário não conseguiu seguir.
 
 journal.window.agents.activity.reason.missing.activity.source = esta conexão não tem a categoria lançamentos, transcrições, redes sociais, mensagens, glows, texto da tela, corpo, notas, documentos ou fotos
 

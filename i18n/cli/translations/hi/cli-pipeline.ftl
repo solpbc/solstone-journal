@@ -4053,7 +4053,7 @@ journal.cli.importer.body.apple.space.estimate = इस इंपोर्ट �
 
 journal.cli.signin.store.locked = आपका जर्नल चलाने वाले कंप्यूटर पर कीरिंग लॉक है। उसे अनलॉक करें और फिर कोशिश करें।
 
-journal.cli.signin.store.unavailable = आपका जर्नल अभी उस कंप्यूटर का की स्टोर नहीं खोल सका जिस पर आपका जर्नल चल रहा है। थोड़ी देर में फिर कोशिश करें।
+journal.cli.signin.store.unavailable = आपका जर्नल अभी उस कंप्यूटर का कुंजी स्टोर नहीं खोल सका जिस पर आपका जर्नल चल रहा है। थोड़ी देर में फिर कोशिश करें।
 
 journal.cli.think.plan.muted = म्यूट किए गए पहलुओं के कारण { $name } छोड़ें: { $facets }
 

@@ -3863,7 +3863,7 @@ journal.window.home.proof.heard.fresh = lúc { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = đã chép lời phần nói trong đoạn lúc { $time }.
 
-journal.window.health.backlog.media.checking = đang kiểm tra bản ghi âm, bản ghi màn hình nào còn cần xử lý…
+journal.window.health.backlog.media.checking = đang kiểm tra tệp phương tiện nào còn cần xử lý…
 
 journal.window.health.backlog.media.refresh = lần kiểm tra đoạn gần nhất bắt đầu { $age }. đang kiểm tra lại…
 
@@ -3875,7 +3875,7 @@ journal.window.health.search.refresh = lần kiểm tra tìm kiếm gần nhất
 
 journal.window.home.setup.sources.all = xem tất cả những gì bạn có thể thêm
 
-journal.window.home.setup.sources.email = tìm những gì bạn đã viết và email bạn đang trả lời.
+journal.window.home.setup.sources.email = tìm những gì bạn đã viết, và email mà bạn đã trả lời.
 
 journal.window.home.setup.sources.photos = xem ảnh từ iphone, ipad hoặc mac của bạn đúng vào ngày bạn chụp. bạn chọn lùi lại bao xa.
 
@@ -3885,7 +3885,7 @@ journal.window.home.setup.thinking.action.local = dùng máy tính chạy nhật
 
 journal.window.home.setup.thinking.action.other = dùng cách khác
 
-journal.window.home.setup.thinking.body = nhật ký của bạn giữ mọi thứ đi vào. phần suy nghĩ sẽ đọc nội dung đó, mô tả ảnh và viết bài tổng hợp cho các ngày của bạn.
+journal.window.home.setup.thinking.body = nhật ký của bạn giữ mọi thứ đi vào. phần suy nghĩ đọc nội dung đó, mô tả ảnh và viết bài tổng hợp cho các ngày của bạn.
 
 journal.window.home.setup.thinking.fits = máy tính chạy nhật ký có thể chạy mô hình cho việc này.
 
