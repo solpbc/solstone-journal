@@ -1927,24 +1927,31 @@ async function run(name, fn) {
     h.dispose();
   });
 
-  await run('closing a folder picker restores the previous save error and retry', async () => {
-    const prior = { phase: 'error', error_code: 'dest_write_failed', export_id: 'exp_1' };
-    let starts = 0;
-    const nativeHost = {
-      version: 2, types: ['export.start', 'export.status'],
-      send(msg) {
-        if (msg.type === 'export.start') {
-          starts += 1;
-          return Promise.resolve(prior);
-        }
-      },
-    };
-    const h = await open(exportJournal(readyState('full', 'exp_1')), { nativeHost });
-    h.emitNative(prior);
-    await h.press('[data-export-focus="err-choose-another"]');
-    assert.strictEqual(starts, 1);
-    assert.ok(h.root.querySelector('[data-export-focus="err-choose-another"]'));
-    h.dispose();
+  await run('discard after retry needs a fresh reply about the unfinished save', async () => {
+    for (const answered of [false, true]) {
+      const prior = { phase: 'error', error_code: 'dest_write_failed', export_id: 'exp_1' };
+      const sent = [];
+      const nativeHost = {
+        version: 2, types: ['export.start', 'export.status', 'export.cancel'],
+        send(msg) {
+          if (msg.type === 'export.cancel') sent.push(msg.export_id);
+          if (msg.type === 'export.start') {
+            sent.push('retry');
+            return answered ? Promise.resolve(prior) : new Promise(() => {});
+          }
+        },
+      };
+      const h = await open(exportJournal(readyState('full', 'exp_1')), { nativeHost });
+      h.emitNative(prior);
+      await h.press('[data-export-focus="err-choose-another"]');
+      assert.deepStrictEqual(sent, ['retry']);
+      if (answered) assert.ok(h.root.querySelector('[data-export-focus="err-choose-another"]'));
+      await h.press('#exportDiscardOpenBtn');
+      await h.press('#exportDiscardConfirmBtn');
+      assert.ok(h.root.querySelector('[data-export-discarded="1"]'));
+      assert.deepStrictEqual(sent, answered ? ['retry', 'exp_1'] : ['retry']);
+      h.dispose();
+    }
   });
 
   await run('only a confirmed discard ends an unfinished native save of that copy', async () => {
