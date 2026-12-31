@@ -134,6 +134,32 @@ pub fn activity_type_label(locale: &str, kind: &str) -> Option<String> {
         .map(|(_, id)| text(locale, id))
 }
 
+/// Stored entity types, lowercase, mapped to the catalog id of the word for each.
+/// A company is any organized group and reads as "organization". So does an older
+/// entry stored as one. The page script has the same map (`ENTITY_TYPE_WORDS` in
+/// `date_format.js`, checked by a test below).
+const ENTITY_TYPE_WORDS: &[(&str, &str)] = &[
+    ("person", "journal.window.shared.entity.type.person"),
+    ("company", "journal.window.shared.entity.type.company"),
+    ("organization", "journal.window.shared.entity.type.company"),
+    ("project", "journal.window.shared.entity.type.project"),
+    ("tool", "journal.window.shared.entity.type.tool"),
+    ("place", "journal.window.shared.entity.type.place"),
+    ("other", "journal.window.shared.entity.type.other"),
+];
+
+/// What an entity is, in the reader's language. The stored type is an English
+/// value; a type there is no word for shows as stored, in lowercase. The page
+/// does the same (`JournalFormat.entityType` in `date_format.js`).
+#[must_use]
+pub fn entity_type_label(locale: &str, stored_type: &str) -> String {
+    let kind = stored_type.trim().to_lowercase();
+    match ENTITY_TYPE_WORDS.iter().find(|(stored, _)| *stored == kind) {
+        Some((_, id)) => text(locale, id),
+        None => kind,
+    }
+}
+
 /// Display label for a Body experience kind (`day.rs` `kind` and `continuing_label`).
 /// Never used for `window.rs` `events[i].kind`, which UI code inspects as a machine key.
 #[must_use]
@@ -776,6 +802,47 @@ mod tests {
         ] {
             assert_eq!(figure(locale, "1,206,412.5 KB"), shown, "{locale}");
         }
+    }
+
+    #[test]
+    fn an_entity_type_reads_as_the_page_script_shows_it() {
+        for (stored, english, french) in [
+            ("Person", "person", "personne"),
+            ("Company", "organization", "organisation"),
+            ("Organization", "organization", "organisation"),
+            (" TOOL ", "tool", "outil"),
+            // The owner's own type has no word to translate it with.
+            ("Book Club", "book club", "book club"),
+            ("", "", ""),
+        ] {
+            assert_eq!(entity_type_label(ENGLISH, stored), english, "{stored}");
+            assert_eq!(entity_type_label("fr", stored), french, "{stored}");
+        }
+    }
+
+    #[test]
+    fn the_page_script_has_the_same_word_for_every_entity_type() {
+        let script = include_str!("../../solstone-core-convey-shell/assets/static/date_format.js");
+        let (_, map) = script
+            .split_once("const ENTITY_TYPE_WORDS = {")
+            .expect("the page script's words");
+        let (map, _) = map.split_once("};").expect("the end of the words");
+        let page = map
+            .split(',')
+            .filter_map(|entry| entry.trim().split_once(": "))
+            .map(|(stored, word)| {
+                let word = word.trim_matches('\'');
+                (
+                    stored.to_owned(),
+                    format!("journal.window.shared.entity.type.{word}"),
+                )
+            })
+            .collect::<Vec<_>>();
+        let here = ENTITY_TYPE_WORDS
+            .iter()
+            .map(|(stored, id)| ((*stored).to_owned(), (*id).to_owned()))
+            .collect::<Vec<_>>();
+        assert_eq!(page, here);
     }
 
     #[test]
