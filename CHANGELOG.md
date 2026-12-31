@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if you removed a speech language while it was in use, its files could stay on disk. your journal now checks for those files when it starts and frees the space when it can.
 - on linux, old versions of the software that runs local models could pile up after updates. your journal now clears out older versions once the current one is ready. depending on your computer, the download for that software is about 30 or 37 MB with Vulkan and about 665 or 776 MB with CUDA, before unpacking.
 - on a mac, your journal now checks for room before downloading the speech model. if the disk fills up, it tells you what went wrong.
 - when you import Apple Health data from the terminal, your journal now checks for room first, just as it does in the imports view.

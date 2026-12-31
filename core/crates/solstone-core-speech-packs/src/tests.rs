@@ -2614,7 +2614,7 @@ mod full_suite {
         let paths2 = SpeechPackPaths::new(tmp2.path().join("cache"), tmp2.path().join("state"));
         metered.set(MeteredConnectionState::Unmetered);
         server.set_fault(
-            &r1.weights_key,
+            &r1.hi_key,
             KeyFault::FlipMeteredAfterServe {
                 provider: Arc::clone(&metered),
             },
@@ -2632,10 +2632,19 @@ mod full_suite {
             .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
             .expect_err("mid-transfer switch to Metered must pause");
         assert!(matches!(mid_err, SpeechPackError::MeteredBlocked));
+        let before = server.hits_for(&r1.weights_key);
+        assert!(mgr_mid.plan(&te_demand()).unwrap().retained_partial_bytes > 0);
+        mgr_mid.reconcile_startup().unwrap();
         assert_eq!(
             mgr_mid.probe(&te_demand(), auto_intent()).state,
             HostPackReadinessState::MeteredHold
         );
+        server.clear_fault(&r1.hi_key);
+        metered.set(MeteredConnectionState::Unmetered);
+        mgr_mid
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .unwrap();
+        assert_eq!(server.hits_for(&r1.weights_key), before);
     }
 
     #[test]
@@ -2736,6 +2745,7 @@ mod full_suite {
             mgr.install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
                 .is_err()
         );
+        mgr.reconcile_startup().unwrap();
         let plan_mid = mgr.plan(&te_demand()).expect("plan");
         assert!(plan_mid.retained_partial_bytes > 0);
         server.clear_fault(&pack.weights_key);
@@ -3073,6 +3083,38 @@ mod full_suite {
             .expect("b r3");
 
         // GC running with a catalog containing ONLY r3 protects inst-a/j1's r1 AND inst-a/j2's r3+r2!
+        // A sealed target awaiting activation is still in use even if this
+        // installation no longer has its descriptor in the current catalog.
+        let active = crate::policy::update_state(&paths, |state| {
+            let journal = state.journal_mut(&sc_a);
+            let claim = journal.claims.get_mut("te").unwrap();
+            claim.pending_target_digest = Some(r1.descriptor.descriptor_digest());
+            Ok(journal
+                .families
+                .get_mut(INDIC_600M_EXT2_FAMILY_ID)
+                .unwrap()
+                .active
+                .take())
+        })
+        .unwrap();
+        mgr_b_r2.reconcile_startup().unwrap();
+        assert!(
+            paths
+                .generations_root()
+                .join(&active.as_ref().unwrap().generation_key)
+                .exists()
+        );
+        crate::policy::update_state(&paths, |state| {
+            let journal = state.journal_mut(&sc_a);
+            journal.claims.get_mut("te").unwrap().pending_target_digest = None;
+            journal
+                .families
+                .get_mut(INDIC_600M_EXT2_FAMILY_ID)
+                .unwrap()
+                .active = active;
+            Ok(())
+        })
+        .unwrap();
         let gc_keep = mgr_b_r3.gc().expect("gc protect all");
         assert!(gc_keep.retired_generations.is_empty());
 
@@ -3097,9 +3139,12 @@ mod full_suite {
                 == 0
         );
         drop(lease_a);
-        let gc_final = mgr_b_r3.gc().expect("gc after lease drop");
-        assert!(gc_final.reclaimed_unique_bytes > 0);
-        assert_eq!(gc_final.skipped_busy_generations, 0);
+        let old = paths
+            .generations_root()
+            .join(&fam_a.active.unwrap().generation_key);
+        assert!(old.is_dir());
+        mgr_b_r3.reconcile_startup().unwrap();
+        assert!(!old.exists(), "startup left the removed language on disk");
 
         // Partial reclaim preserves unknown files and refuses while install.lock is held.
         let unknown_file = paths.fetch_root().join("unknown-keep.part");
@@ -3322,9 +3367,61 @@ mod full_suite {
                 weights_member.size_bytes,
             );
             assert!(retained > 0 && retained < weights_member.size_bytes);
+            mgr.reconcile_startup().unwrap();
+            assert_eq!(mgr.plan(&te_demand()).unwrap().retained_partial_bytes, 0);
             assert_ne!(
                 mgr.probe(&te_demand(), auto_intent()).state,
                 HostPackReadinessState::Ready
+            );
+        }
+
+        // A shutdown leaves a durable claim. Even a different journal's
+        // startup must preserve the exact offset until the download resumes.
+        {
+            let tmp = TempDir::new().unwrap();
+            let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+            let server = LoopbackOriginServer::start(r1.blobs.clone());
+            let manager = |name: &str| {
+                make_manager(
+                    paths.clone(),
+                    scope("inst-x", name),
+                    r1.descriptor.clone(),
+                    &server.base_url,
+                    Arc::new(TrackingProbe::ok()),
+                    Arc::new(RecordingWakeSink::new()),
+                    disk.clone(),
+                )
+            };
+            server.set_fault(
+                &r1.weights_key,
+                KeyFault::SlowDrip {
+                    chunk_size: 4096,
+                    delay: Duration::from_millis(80),
+                    signal_file: None,
+                },
+            );
+            let first = manager("first");
+            first
+                .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+                .unwrap();
+            wait_for_retained_prefix(&paths, weights_member, Duration::from_secs(10));
+            first.shutdown_and_join();
+            let retained = retained_prefix_bytes(
+                &paths.fetch_member_destination(&weights_member.sha256, &weights_member.filename),
+                &weights_member.sha256,
+                weights_member.size_bytes,
+            );
+            assert!(retained > 0 && retained < weights_member.size_bytes);
+            server.clear_fault(&r1.weights_key);
+            manager("other").reconcile_startup().unwrap();
+            let restart = manager("first");
+            restart.reconcile_startup().unwrap();
+            restart
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .unwrap();
+            assert_eq!(
+                server.range_headers_for(&r1.weights_key),
+                vec![format!("bytes={retained}-")]
             );
         }
 
@@ -5566,6 +5663,7 @@ mod full_suite {
             Arc::new(RecordingWakeSink::new()),
             disk.clone(),
         );
+        mgr_p2.reconcile_startup().unwrap();
         let cross_proc_mgr = make_manager(
             paths.clone(),
             sc,

@@ -415,11 +415,24 @@ pub fn parse_state_bytes(path: &Path, bytes: &[u8]) -> Result<RegistryState, Sto
 }
 
 pub fn lock_state(paths: &SpeechPackPaths) -> Result<FileLock, StoreError> {
+    lock_state_for(paths, LockOptions::default().timeout)
+}
+
+pub(crate) fn lock_state_for(
+    paths: &SpeechPackPaths,
+    timeout: Duration,
+) -> Result<FileLock, StoreError> {
     if let Some(parent) = paths.state_file().parent() {
         fs::create_dir_all(parent)?;
     }
-    hold_lock(paths.state_file(), LockOptions::default())
-        .map_err(|err| StoreError::Lock(err.to_string()))
+    hold_lock(
+        paths.state_file(),
+        LockOptions {
+            timeout,
+            ..LockOptions::default()
+        },
+    )
+    .map_err(|err| StoreError::Lock(err.to_string()))
 }
 
 pub fn write_state_locked(

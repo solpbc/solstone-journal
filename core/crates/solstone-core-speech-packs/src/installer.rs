@@ -746,6 +746,7 @@ struct ManagerShared {
     claimants: Mutex<ClaimantMap>,
     active_jobs: Mutex<HashMap<(String, String), Arc<ActiveJob>>>,
     worker_threads: Mutex<Vec<thread::JoinHandle<()>>>,
+    cleanup_attempted: AtomicBool,
     shutting_down: AtomicBool,
     #[cfg(feature = "runtime-fetch-test")]
     after_spawn_hook: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
@@ -791,6 +792,7 @@ impl HostSpeechPackManager {
                 claimants: Mutex::new(BTreeMap::new()),
                 active_jobs: Mutex::new(HashMap::new()),
                 worker_threads: Mutex::new(Vec::new()),
+                cleanup_attempted: AtomicBool::new(false),
                 shutting_down: AtomicBool::new(false),
                 #[cfg(feature = "runtime-fetch-test")]
                 after_spawn_hook: Mutex::new(None),
@@ -1522,7 +1524,7 @@ impl HostSpeechPackManager {
             self.trip_local_job_cancel(&demand.family_id, &digest);
         }
         if compensated && run_gc {
-            let _ = self.gc_with_timeout(Duration::from_millis(75));
+            let _ = self.gc_with_timeout(Duration::from_millis(75), false);
         }
         Ok(compensated)
     }
@@ -2005,7 +2007,7 @@ impl HostSpeechPackManager {
         }
 
         let (reclaimed_unique_bytes, deferred_reclaim) = if remaining_journals == 0 {
-            match self.gc_with_timeout(Duration::from_millis(75)) {
+            match self.gc_with_timeout(Duration::from_millis(75), true) {
                 Ok(report) => (
                     report.reclaimed_unique_bytes,
                     report.skipped_busy_generations > 0,
@@ -2358,14 +2360,18 @@ impl HostSpeechPackManager {
 
     /// Multi-installation / multi-journal garbage collection across ALL units on disk.
     pub fn gc(&self) -> Result<GcReport, SpeechPackError> {
-        self.gc_with_timeout(Duration::from_secs(10))
+        self.gc_with_timeout(Duration::from_secs(10), true)
     }
 
-    fn gc_with_timeout(&self, lock_timeout: Duration) -> Result<GcReport, SpeechPackError> {
+    fn gc_with_timeout(
+        &self,
+        lock_timeout: Duration,
+        report_bytes: bool,
+    ) -> Result<GcReport, SpeechPackError> {
         // Validate state.json BEFORE creating any directories or acquiring install.lock.
         let _initial_state = read_state_read_only(&self.shared.paths)?;
         let generations_root = self.shared.paths.generations_root();
-        if !generations_root.is_dir() {
+        if !plain_directory(&self.shared.paths.cache_root) || !plain_directory(&generations_root) {
             return Ok(GcReport {
                 retired_generations: Vec::new(),
                 reclaimed_unique_bytes: 0,
@@ -2386,7 +2392,7 @@ impl HostSpeechPackManager {
         // Snapshot state under short state.json.lock, then immediately release
         // state.json.lock before touching generation locks in collect_with_cancel.
         let state = {
-            let _state_lock = lock_state(&self.shared.paths)?;
+            let _state_lock = crate::policy::lock_state_for(&self.shared.paths, lock_timeout)?;
             read_state_read_only(&self.shared.paths)?
         };
 
@@ -2417,6 +2423,17 @@ impl HostSpeechPackManager {
         }
 
         let pre_sealed = scan_sealed_generations(&generations_root);
+        // A crash between sealing and switching the active pointer leaves only
+        // the pending claim. The other installation may have a different catalog.
+        for record in pre_sealed.values() {
+            if let Some(family) = record.identity["family_id"].as_str()
+                && let Some(digest) = record.identity["descriptor_digest"].as_str()
+                && state.any_journal_wants_pending_target_any_network(family, digest)
+                && !protected.contains(record)
+            {
+                protected.push(record.clone());
+            }
+        }
         let mut units: BTreeSet<String> = pre_sealed
             .values()
             .map(|record| record.unit.clone())
@@ -2431,6 +2448,15 @@ impl HostSpeechPackManager {
             retired_paths.extend(removed);
         }
 
+        // Startup and rollback discard the report. Don't hash downloads or
+        // acquire generation locks a second time just for accounting.
+        if !report_bytes {
+            return Ok(GcReport {
+                retired_generations: retired_paths,
+                reclaimed_unique_bytes: 0,
+                skipped_busy_generations: 0,
+            });
+        }
         let post_sealed = scan_sealed_generations(&generations_root);
 
         let mut surviving_members: BTreeSet<(String, u64)> = BTreeSet::new();
@@ -2439,7 +2465,9 @@ impl HostSpeechPackManager {
                 surviving_members.insert((m.sha256.clone(), m.size_bytes));
             }
         }
-        collect_fetch_member_digests(&self.shared.paths.fetch_root(), &mut surviving_members);
+        if !retired_paths.is_empty() {
+            collect_fetch_member_digests(&self.shared.paths.fetch_root(), &mut surviving_members);
+        }
 
         let mut unique_freed_members: BTreeSet<(String, u64)> = BTreeSet::new();
         for retired_dir in &retired_paths {
@@ -2473,7 +2501,7 @@ impl HostSpeechPackManager {
     /// generation staging directories containing only recognized member names.
     pub fn reclaim_failed_partials(&self) -> Result<PartialReclaimReport, SpeechPackError> {
         let _state = read_state_read_only(&self.shared.paths)?;
-        if !self.shared.paths.cache_root.is_dir() {
+        if !plain_directory(&self.shared.paths.cache_root) {
             return Ok(PartialReclaimReport {
                 removed_files: Vec::new(),
                 reclaimed_bytes: 0,
@@ -2492,16 +2520,42 @@ impl HostSpeechPackManager {
         let mut removed_files = Vec::new();
         let mut reclaimed_bytes = 0_u64;
 
-        let mut known_members: Vec<&PackMember> = Vec::new();
-        let mut known_filenames: BTreeSet<&str> = BTreeSet::new();
+        // Retryable failures can outlive the claim. Protect the whole family
+        // across catalog revisions and shared members across families.
+        let state = {
+            let _lock =
+                crate::policy::lock_state_for(&self.shared.paths, Duration::from_millis(75))?;
+            read_state_read_only(&self.shared.paths)?
+        };
+        let wanted = |family: &FamilyDescriptor| {
+            state.all_journals().any(|(_, journal)| {
+                journal.claims.values().any(|claim| {
+                    claim.family_id == family.family_id && claim.pending_target_digest.is_some()
+                }) || journal
+                    .families
+                    .get(&family.family_id)
+                    .is_some_and(|record| {
+                        record.last_install_error.is_some() || record.last_upgrade_error.is_some()
+                    })
+            })
+        };
+        let mut protected = BTreeSet::new();
+        let mut staging = BTreeMap::new();
         for family in self.shared.catalog.families() {
-            for member in &family.members {
-                known_members.push(member);
-                known_filenames.insert(member.filename.as_str());
+            if wanted(family) {
+                for member in &family.members {
+                    protected.insert(
+                        self.shared
+                            .paths
+                            .fetch_member_destination(&member.sha256, &member.filename),
+                    );
+                }
+            } else if let Ok(generation) = family.to_artifact_generation() {
+                staging.insert(generation.key(), family);
             }
         }
-
-        for member in &known_members {
+        let fetch = self.shared.paths.fetch_root();
+        for member in self.shared.catalog.families().flat_map(|f| &f.members) {
             let dest = self
                 .shared
                 .paths
@@ -2509,6 +2563,9 @@ impl HostSpeechPackManager {
             let Some(parent) = dest.parent() else {
                 continue;
             };
+            if protected.contains(&dest) || !plain_directory(&fetch) || !plain_directory(parent) {
+                continue;
+            }
             let sha_lower = member.sha256.to_ascii_lowercase();
             let partial = parent.join(format!(".{}.{sha_lower}.part", member.filename));
             let partial_meta = partial.with_extension("part.json");
@@ -2529,17 +2586,16 @@ impl HostSpeechPackManager {
         }
 
         let generations_root = self.shared.paths.generations_root();
-        if let Ok(entries) = fs::read_dir(&generations_root) {
+        if plain_directory(&generations_root)
+            && let Ok(entries) = fs::read_dir(&generations_root)
+        {
             for entry in entries.flatten() {
                 let dir = entry.path();
                 let name = entry.file_name();
-                if !name.to_string_lossy().starts_with("g-") {
-                    continue;
-                }
-                let Ok(meta) = fs::symlink_metadata(&dir) else {
+                let Some(family) = name.to_str().and_then(|key| staging.get(key)) else {
                     continue;
                 };
-                if !meta.is_dir() || meta.file_type().is_symlink() {
+                if !plain_directory(&dir) {
                     continue;
                 }
                 if dir.join(".generation.json").exists() || dir.join(".retiring.json").exists() {
@@ -2569,7 +2625,7 @@ impl HostSpeechPackManager {
                     };
                     if !cm.is_file()
                         || cm.file_type().is_symlink()
-                        || !known_filenames.contains(cname_str)
+                        || !family.members.iter().any(|m| m.filename == cname_str)
                     {
                         all_recognized = false;
                         break;
@@ -2686,6 +2742,13 @@ impl HostSpeechPackManager {
                     wakes_failed += 1;
                 }
             }
+        }
+
+        // The coordinator also reconciles on later wakes. Only the first
+        // pass attempts cleanup, and a busy installer can wait until restart.
+        if !self.shared.cleanup_attempted.swap(true, Ordering::AcqRel) && !install_held {
+            let _ = self.gc_with_timeout(Duration::from_millis(75), false);
+            let _ = self.reclaim_failed_partials();
         }
 
         Ok(ReconcileReport {
@@ -4507,6 +4570,19 @@ fn is_storage_full(err: &io::Error) -> bool {
     false
 }
 
+fn plain_directory(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|meta| {
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            if meta.file_attributes() & 0x400 != 0 {
+                return false;
+            }
+        }
+        meta.is_dir()
+    })
+}
+
 fn scan_sealed_generations(generations_root: &Path) -> BTreeMap<PathBuf, Generation> {
     let mut found = BTreeMap::new();
     let Ok(entries) = fs::read_dir(generations_root) else {
@@ -4532,11 +4608,17 @@ fn scan_sealed_generations(generations_root: &Path) -> BTreeMap<PathBuf, Generat
 }
 
 fn collect_fetch_member_digests(fetch_root: &Path, out: &mut BTreeSet<(String, u64)>) {
+    if !plain_directory(fetch_root) {
+        return;
+    }
     let Ok(buckets) = fs::read_dir(fetch_root) else {
         return;
     };
     for bucket in buckets.flatten() {
         let bucket_path = bucket.path();
+        if !plain_directory(&bucket_path) {
+            continue;
+        }
         let Ok(files) = fs::read_dir(&bucket_path) else {
             continue;
         };
