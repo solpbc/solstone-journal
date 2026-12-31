@@ -50,9 +50,6 @@ solstone-core-segment.workspace = true
 solstone-core-assets.workspace = true
 solstone-core-time.workspace = true
 
-[target.'cfg(unix)'.dependencies]
-nix = { workspace = true, features = ["fs"] }
-
 [build-dependencies]
 serde_json.workspace = true
 
