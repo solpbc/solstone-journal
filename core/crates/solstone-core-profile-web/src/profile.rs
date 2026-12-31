@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use jiff::ZonedDateTime;
-use solstone_core_entity::load_all_journal_entities;
+use solstone_core_entity::{ChosenEntity, EntityLifecycleError, read_identity_map};
 
 use crate::cadence::{compute_cadence, last_spoke_or_met, list_active_entity_ids};
 use crate::error::{ProfileError, ProfileResult};
@@ -86,12 +86,18 @@ pub(crate) fn cadence(
 /// looked for past the cadence window, and in the recordings of their voice.
 pub(crate) fn cadence_by_id(
     journal_root: &Path,
-    entity_id: &str,
+    entity: ChosenEntity<'_>,
     now: &ZonedDateTime,
 ) -> ProfileResult<Option<Cadence>> {
-    let entities = load_all_journal_entities(journal_root).map_err(ProfileError::internal)?;
-    if !entities.iter().any(|entity| entity.id == entity_id) {
-        return Ok(None);
+    let entity_id = entity.id;
+    let map = read_identity_map(journal_root).map_err(ProfileError::internal)?;
+    match entity.dir_in(journal_root, &map.resolved) {
+        Ok(_) => {}
+        Err(
+            EntityLifecycleError::EntityNotFound { .. }
+            | EntityLifecycleError::EntityChanged { .. },
+        ) => return Ok(None),
+        Err(error) => return Err(ProfileError::internal(error)),
     }
     let (mut cadence, _) = compute_cadence(journal_root, entity_id, false, now)?;
     cadence.last_seen = last_spoke_or_met(journal_root, entity_id, cadence.last_seen, now)?;

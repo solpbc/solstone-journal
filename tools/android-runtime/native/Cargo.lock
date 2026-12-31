@@ -7585,6 +7585,7 @@ dependencies = [
  "solstone-core-entity-matching",
  "solstone-core-facets",
  "solstone-core-journal-config",
+ "solstone-core-serving",
  "solstone-core-time",
 ]
 

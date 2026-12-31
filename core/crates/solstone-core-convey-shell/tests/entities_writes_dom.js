@@ -1598,8 +1598,9 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.byId('journal-tab-manage').click();
     await settle();
     await openDelete(p);
-    const urls = p.calls.filter((call) => /\/journal\/entity\/[^/]+\//.test(call.url) && !/\/(observations|cadence)\b/.test(call.url)).map((call) => call.url);
+    const urls = p.calls.filter((call) => /\/journal\/entity\/[^/]+\//.test(call.url) && !/\/observations\b/.test(call.url)).map((call) => call.url);
     assert.deepStrictEqual([...new Set(urls)].sort(), [
+      `${ONE}/q1/cadence?folder=p1`,
       `${ONE}/q1/delete?folder=p1`,
       `${ONE}/q1/faces?folder=p1`,
       `${ONE}/q1/history?folder=p1`,

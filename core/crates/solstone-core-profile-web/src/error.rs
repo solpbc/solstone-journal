@@ -8,7 +8,8 @@ use std::fmt;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ProfileError {
     detail: String,
-    /// The name asked for is both a person's and a thing's.
+    /// The name asked for is both a person's and a thing's, or may be a
+    /// person's.
     pub(crate) name_unclear: bool,
 }
 
@@ -19,6 +20,13 @@ impl ProfileError {
         Self {
             detail: error.to_string(),
             name_unclear: false,
+        }
+    }
+
+    pub(crate) fn name_may_be(name: &str, person: &str, id: &str) -> Self {
+        Self {
+            detail: format!("'{name}' may be {person}: use the entity id, {id}"),
+            name_unclear: true,
         }
     }
 

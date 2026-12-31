@@ -14,8 +14,9 @@ use axum::{
 use jiff::{Timestamp, ZonedDateTime};
 use serde::Deserialize;
 use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_entity::ChosenEntity;
 
-use crate::error::ProfileError;
+use crate::error::{ProfileError, ProfileResult};
 use crate::pagination::parse_pagination;
 use crate::profile;
 use crate::types::ActiveCollection;
@@ -37,6 +38,11 @@ pub(crate) struct CadenceQuery {
 }
 
 #[derive(Debug, Deserialize)]
+pub(crate) struct EntityCadenceQuery {
+    folder: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
 pub(crate) struct ActiveQuery {
     window_days: Option<String>,
     limit: Option<String>,
@@ -49,30 +55,49 @@ fn local_now(journal: &std::path::Path) -> ZonedDateTime {
     Timestamp::now().to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
 }
 
+/// These reads go through many files, so none runs on the threads that serve
+/// every other request.
+async fn read<T, F>(state: RouteState, scan: F) -> Result<T, ProfileError>
+where
+    T: Send + 'static,
+    F: FnOnce(&std::path::Path, &ZonedDateTime) -> ProfileResult<T> + Send + 'static,
+{
+    solstone_core_serving::seam::run_blocking(move || {
+        scan(&state.journal_root, &local_now(&state.journal_root))
+    })
+    .await
+    .unwrap_or_else(|error| Err(ProfileError::internal(error)))
+}
+
+/// What was read about the one asked for by `name`.
+fn answer<T: serde::Serialize>(read: ProfileResult<Option<T>>, name: &str) -> Response {
+    match read {
+        Ok(Some(found)) => Json(found).into_response(),
+        Ok(None) => entity_not_found(name),
+        Err(error) => internal_error(error),
+    }
+}
+
 pub(crate) async fn full(
     State(state): State<RouteState>,
     Path(name): Path<String>,
     Query(query): Query<FullQuery>,
 ) -> Response {
-    match profile::full(
-        &state.journal_root,
-        &name,
-        parse_facets(query.facets.as_deref()).as_deref(),
-        truthy(query.include_mentions.as_deref()),
-        &local_now(&state.journal_root),
-    ) {
-        Ok(Some(profile)) => Json(profile).into_response(),
-        Ok(None) => entity_not_found(&name),
-        Err(error) => internal_error(error),
-    }
+    let asked = name.clone();
+    let found = read(state, move |journal, now| {
+        let facets = parse_facets(query.facets.as_deref());
+        let mentions = truthy(query.include_mentions.as_deref());
+        profile::full(journal, &asked, facets.as_deref(), mentions, now)
+    });
+    answer(found.await, &name)
 }
 
 pub(crate) async fn brief(State(state): State<RouteState>, Path(name): Path<String>) -> Response {
-    match profile::brief(&state.journal_root, &name, &local_now(&state.journal_root)) {
-        Ok(Some(profile)) => Json(profile).into_response(),
-        Ok(None) => entity_not_found(&name),
-        Err(error) => internal_error(error),
-    }
+    let asked = name.clone();
+    let found = read(state, move |journal, now| {
+        profile::brief(journal, &asked, now)
+    });
+    answer(found.await, &name)
 }
 
 pub(crate) async fn cadence(
@@ -80,31 +105,28 @@ pub(crate) async fn cadence(
     Path(name): Path<String>,
     Query(query): Query<CadenceQuery>,
 ) -> Response {
-    match profile::cadence(
-        &state.journal_root,
-        &name,
-        truthy(query.include_mentions.as_deref()),
-        &local_now(&state.journal_root),
-    ) {
-        Ok(Some(cadence)) => Json(cadence).into_response(),
-        Ok(None) => entity_not_found(&name),
-        Err(error) => internal_error(error),
-    }
+    let asked = name.clone();
+    let found = read(state, move |journal, now| {
+        let mentions = truthy(query.include_mentions.as_deref());
+        profile::cadence(journal, &asked, mentions, now)
+    });
+    answer(found.await, &name)
 }
 
 pub(crate) async fn entity_cadence(
     State(state): State<RouteState>,
     Path(entity_id): Path<String>,
+    Query(query): Query<EntityCadenceQuery>,
 ) -> Response {
-    match profile::cadence_by_id(
-        &state.journal_root,
-        &entity_id,
-        &local_now(&state.journal_root),
-    ) {
-        Ok(Some(cadence)) => Json(cadence).into_response(),
-        Ok(None) => entity_not_found(&entity_id),
-        Err(error) => internal_error(error),
-    }
+    let id = entity_id.clone();
+    let found = read(state, move |journal, now| {
+        let chosen = ChosenEntity {
+            id: &id,
+            folder: query.folder.as_deref(),
+        };
+        profile::cadence_by_id(journal, chosen, now)
+    });
+    answer(found.await, &entity_id)
 }
 
 pub(crate) async fn active(
@@ -116,11 +138,10 @@ pub(crate) async fn active(
         Err(detail) => return invalid_request(detail),
     };
     let pagination = parse_pagination(query.limit.as_deref(), query.offset.as_deref());
-    match profile::list_active(
-        &state.journal_root,
-        window_days,
-        &local_now(&state.journal_root),
-    ) {
+    let found = read(state, move |journal, now| {
+        profile::list_active(journal, window_days, now)
+    });
+    match found.await {
         Ok(items) => {
             let total = items.len();
             let items = items
@@ -172,8 +193,7 @@ fn parse_window_days(value: Option<&str>) -> Result<i64, &'static str> {
     Ok(window_days)
 }
 
-/// A century of days. Each day in the window costs one read per facet, so an
-/// unbounded window could hold the journal busy or exhaust its memory.
+/// A century of days. Each day with activities costs a read per facet.
 const MAX_WINDOW_DAYS: i64 = 36_500;
 
 fn entity_not_found(name: &str) -> Response {
@@ -391,6 +411,51 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert_eq!(body["reason_code"], "entity_not_found");
+    }
+
+    /// The page names the folder it shows, which can be named like another
+    /// entity's id.
+    #[tokio::test]
+    async fn entity_cadence_is_of_the_one_in_the_folder_the_page_shows() {
+        let temporary = journal();
+        let root = temporary.path();
+        write_json(
+            root,
+            "facets/work/facet.json",
+            json!({"id":"00000000-0000-4000-8000-000000000001","name":"work","muted":false}),
+        );
+        for (folder, id) in [("pat", "ent_pat"), ("sam", "pat")] {
+            write_json(
+                root,
+                &format!("entities/{folder}/entity.json"),
+                json!({"id":id,"name":folder,"type":"Person"}),
+            );
+        }
+        for (day, id) in [("20210914", "ent_pat"), ("20220301", "pat")] {
+            write_jsonl(
+                root,
+                &format!("facets/work/activities/{day}.jsonl"),
+                &[json!({
+                    "id": day,
+                    "created_at": 100,
+                    "participation": [{"entity_id": id, "role": "attendee"}]
+                })],
+            );
+        }
+        for (asked, day) in [
+            ("ent_pat/cadence?folder=pat", Some("20210914")),
+            ("pat/cadence?folder=sam", Some("20220301")),
+            ("pat/cadence", Some("20220301")),
+            ("pat/cadence?folder=pat", None),
+            ("pat/cadence?folder=nobody", None),
+        ] {
+            let router = crate::routes(root.to_path_buf());
+            let uri = format!("/app/entities/api/journal/entity/{asked}");
+            let (status, cadence) = send_request(router, "GET", &uri, None).await;
+            let found = [StatusCode::NOT_FOUND, StatusCode::OK][usize::from(day.is_some())];
+            assert_eq!(status, found, "{asked}");
+            assert_eq!(cadence["last_seen"].as_str(), day, "{asked}");
+        }
     }
 
     #[tokio::test]

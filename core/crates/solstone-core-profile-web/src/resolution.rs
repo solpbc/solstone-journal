@@ -73,6 +73,10 @@ pub(crate) fn resolve_target(
                             || entity_type_is_person(entity.entity_type())
                     })
                     .partition(|entity| entity_type_is_person(entity.entity_type()));
+                if let ([person], []) = (&people[..], &things[..]) {
+                    let called = non_empty_or(&person.resolution_entity().name, &person.id);
+                    return Err(ProfileError::name_may_be(name, &called, &person.id));
+                }
                 if things.is_empty() || people.is_empty() {
                     return Ok(None);
                 }
@@ -210,6 +214,29 @@ mod tests {
                 "both are offered: {said}"
             );
         }
+    }
+
+    #[test]
+    fn a_name_that_may_be_one_person_asks_for_their_id() {
+        let temporary = journal();
+        for (id, name, kind) in [
+            ("jose_garcia", "José García", "Person"),
+            ("zoe_tools", "Zoë Tools", "Company"),
+        ] {
+            write_json(
+                temporary.path(),
+                &format!("entities/{id}/entity.json"),
+                json!({"id":id,"name":name,"type":kind}),
+            );
+        }
+        let error = resolve_target(temporary.path(), "Jose Garcia").unwrap_err();
+        assert!(error.name_unclear);
+        let said = error.to_string();
+        assert!(said.contains("jose_garcia"), "{said}");
+        assert!(!said.contains("several"), "{said}");
+        let exact = resolve_target(temporary.path(), "José García").unwrap();
+        assert_eq!(exact.unwrap().entity_id, "jose_garcia");
+        assert!(resolve_target(temporary.path(), "Quinn").unwrap().is_none());
     }
 
     #[test]

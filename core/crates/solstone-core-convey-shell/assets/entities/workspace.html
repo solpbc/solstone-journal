@@ -5210,27 +5210,29 @@ let entityCadenceRequest = 0;
 // When the owner last spoke with or met a person, and the last message
 // between them, sit beside "last mentioned". The journal reads them from
 // different roles and neither stands in for the other, so each shows only
-// when it has a day. Cache per entity id within the current view so indicator
-// redraws (such as notes count settling) reuse the read instead of firing twice.
+// when it has a day. Cache per entity, its id and folder, within the current
+// view so indicator redraws (such as notes count settling) reuse the read
+// instead of firing twice.
 const entityCadenceCache = new Map();
 
-function fetchEntityCadenceOnce(entityId) {
-  if (!entityCadenceCache.has(entityId)) {
-    const promise = fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/cadence`)
+function fetchEntityCadenceOnce(entity) {
+  const url = chosenEntityUrl(entity, '/cadence');
+  if (!entityCadenceCache.has(url)) {
+    const promise = fetch(url)
       .then(response => {
         if (!response.ok) {
-          entityCadenceCache.delete(entityId);
+          entityCadenceCache.delete(url);
           return null;
         }
         return response.json();
       })
       .catch(() => {
-        entityCadenceCache.delete(entityId);
+        entityCadenceCache.delete(url);
         return null;
       });
-    entityCadenceCache.set(entityId, promise);
+    entityCadenceCache.set(url, promise);
   }
-  return entityCadenceCache.get(entityId);
+  return entityCadenceCache.get(url);
 }
 
 function renderEntityCadence(entity, indicatorsId) {
@@ -5238,7 +5240,7 @@ function renderEntityCadence(entity, indicatorsId) {
   const container = document.getElementById(indicatorsId);
   container?.querySelector('[data-entity-cadence]')?.remove();
   if (!container || !entity?.id || entity.type !== 'Person' || entity.is_principal) return;
-  fetchEntityCadenceOnce(entity.id)
+  fetchEntityCadenceOnce(entity)
     .then(cadence => {
       if (request !== entityCadenceRequest || !cadence) return;
       const parts = [];

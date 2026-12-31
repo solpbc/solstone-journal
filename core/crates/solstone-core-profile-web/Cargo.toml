@@ -20,6 +20,7 @@ solstone-core-entity.workspace = true
 solstone-core-entity-matching.workspace = true
 solstone-core-facets.workspace = true
 solstone-core-journal-config.workspace = true
+solstone-core-serving = { path = "../solstone-core-serving" }
 solstone-core-time.workspace = true
 
 [dev-dependencies]

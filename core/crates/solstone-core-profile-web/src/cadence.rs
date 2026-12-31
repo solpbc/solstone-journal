@@ -158,10 +158,7 @@ fn last_participation_day(
     let plain_id = !entity_id.contains(['"', '\\']);
     let mut latest: Option<String> = None;
     for facet in list_declared_facet_names(journal_root).map_err(ProfileError::internal)? {
-        let Ok(stems) = list_activity_day_stems(journal_root, &facet) else {
-            continue;
-        };
-        for day in stems.into_iter().rev().filter(|day| *day <= today) {
+        for day in days_until(journal_root, &facet, &today)?.into_iter().rev() {
             if latest.as_ref().is_some_and(|best| day <= *best) {
                 break;
             }
@@ -210,13 +207,7 @@ fn compute_correspondence(
     let mut sources = Vec::new();
 
     for facet in facets {
-        let Ok(stems) = list_activity_day_stems(journal_root, &facet) else {
-            continue;
-        };
-        for day in stems.into_iter().rev() {
-            if day > today {
-                continue;
-            }
+        for day in days_until(journal_root, &facet, &today)?.into_iter().rev() {
             if latest_day.as_ref().is_some_and(|best| day < *best)
                 && day.as_str() < recent_since.as_str()
             {
@@ -309,28 +300,30 @@ fn activity_window(
         return Ok(Vec::new());
     }
     let facets = list_declared_facet_names(journal_root).map_err(ProfileError::internal)?;
-    let today = now.date();
-    let mut window = Vec::with_capacity(
-        usize::try_from(window_days)
-            .ok()
-            .and_then(|days| days.checked_mul(facets.len()))
-            .unwrap_or(0),
-    );
-    for offset in (0..window_days).rev() {
-        // A day before the earliest representable date has no activity file.
-        let Some(date) = Span::new()
-            .try_days(offset)
-            .ok()
-            .and_then(|span| today.checked_sub(span).ok())
-        else {
-            continue;
-        };
-        let day = solstone_core_time::day_key(date);
-        for facet in &facets {
-            window.push((facet.clone(), day.clone()));
+    // A window from before the earliest representable date starts at the first
+    // day there is.
+    let since = Span::new()
+        .try_days(window_days - 1)
+        .ok()
+        .and_then(|span| now.date().checked_sub(span).ok())
+        .map(solstone_core_time::day_key);
+    let mut window = Vec::new();
+    for facet in facets {
+        for day in days_until(journal_root, &facet, &today_day(now))? {
+            if since.as_ref().is_none_or(|since| day >= *since) {
+                window.push((facet.clone(), day));
+            }
         }
     }
     Ok(window)
+}
+
+/// The days a facet has activities on, oldest first: none after `today`, and
+/// no file whose name isn't a date.
+fn days_until(journal_root: &Path, facet: &str, today: &str) -> ProfileResult<Vec<String>> {
+    let mut days = list_activity_day_stems(journal_root, facet).map_err(ProfileError::internal)?;
+    days.retain(|day| day.as_str() <= today && solstone_core_time::parse_day(day).is_some());
+    Ok(days)
 }
 
 fn matches_participation(record: &Map<String, Value>, entity_id: &str, roles: &[&str]) -> bool {
@@ -663,6 +656,39 @@ mod tests {
         assert_eq!(marco_cadence.last_corresponded.as_deref(), Some("20210914"));
         assert_eq!(marco_cadence.recent_correspondence_count_30d, Some(0));
         assert_eq!(marco_sources.len(), 1);
+    }
+
+    /// A file whose name is no date, or is a day to come, says nothing.
+    #[test]
+    fn only_days_there_have_been_are_read() {
+        let temporary = journal();
+        let root = temporary.path();
+        facet(root, "work", false);
+        let met = [interaction("met", 1, "elena", "attendee")];
+        for day in ["20250231", "20260411", "20990101"] {
+            records(root, "work", day, &met);
+        }
+        let all = |days: i64| list_active_entity_ids(root, days, &now()).expect("active");
+        let last = || last_spoke_or_met(root, "elena", None, &now()).expect("day");
+        assert_eq!((all(36_500), last()), (Vec::new(), None));
+        for (day, active) in [("20250228", 0), ("20260311", 0), ("20260312", 1)] {
+            records(root, "work", day, &met);
+            assert_eq!(all(30).len(), active, "{day}");
+            assert_eq!(last().as_deref(), Some(day));
+        }
+        let (cadence, sources) = compute_cadence(root, "elena", false, &now()).expect("cadence");
+        assert_eq!(cadence.last_seen.as_deref(), Some("20260312"));
+        assert_eq!(sources.len(), 2);
+    }
+
+    #[test]
+    fn a_window_that_cannot_be_read_is_an_error() {
+        let temporary = journal();
+        let root = temporary.path();
+        facet(root, "work", false);
+        std::fs::write(root.join("facets/work/activities"), b"a file, not a folder").unwrap();
+        assert!(list_active_entity_ids(root, 30, &now()).is_err());
+        assert!(compute_cadence(root, "elena", false, &now()).is_err());
     }
 
     #[test]
