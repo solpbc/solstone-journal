@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde_json::{Map, Value, json};
+use solstone_core_facets::activity_people::{ActivityPeople, each_person};
 use solstone_core_facets::{load_activity_records, read_facet_declaration};
 use solstone_core_home::{HomeContext, readers::enabled_facet_names};
 
@@ -47,6 +48,10 @@ pub struct DigestActivity {
     /// rendered summary text.
     #[serde(default)]
     pub mentioned: Vec<String>,
+    /// What each person in `mentioned` was written down as, where the name they
+    /// have now is another.
+    #[serde(default)]
+    pub mentioned_as: BTreeMap<String, Vec<String>>,
     pub story_body: Option<String>,
     /// What the owner's calendar had scheduled while the activity ran.
     #[serde(default)]
@@ -484,7 +489,7 @@ fn load_digest_activities(
 ) -> Vec<DigestActivity> {
     let mut activities = Vec::new();
     let calendar = solstone_core_facets::calendar_on_day(&context.journal, day);
-    let hidden_entities = solstone_core_entity::hidden_participation_entity_ids(&context.journal);
+    let people = ActivityPeople::load(&context.journal);
     let mut gone_segments = solstone_core_segment::GoneSegments::new(&context.journal, day);
     for (facet_idx, (facet, facet_title)) in facets.iter().enumerate() {
         match load_activity_records(&context.journal, facet, day, false) {
@@ -584,8 +589,8 @@ fn load_digest_activities(
                         .map(str::to_owned)
                         .collect::<Vec<_>>();
                     let span = solstone_core_facets::activity_span(&record);
-                    let (participants, unnamed_voices, mentioned) =
-                        extract_participation(&record, &hidden_entities);
+                    let (participants, unnamed_voices, mentioned, mentioned_as) =
+                        extract_participation(&record, facet, &people);
                     let story_body = record
                         .get("story")
                         .and_then(|s| s.get("body"))
@@ -619,6 +624,7 @@ fn load_digest_activities(
                             participants,
                             unnamed_voices,
                             mentioned,
+                            mentioned_as,
                             story_body,
                             scheduled,
                             playback: record.get("playback") == Some(&Value::Bool(true)),
@@ -773,68 +779,79 @@ fn annotate_same_stream_overlaps(acts: &mut [DigestActivity]) {
 }
 
 /// Extract named attendees, unnamed-voice count, and mentioned-only people
-/// from an activity's `participation` array.
+/// from an activity's `participation` array, as the model may see them:
+/// [`ActivityPeople`] says what each is called now and leaves out whoever the
+/// owner hid.
 ///
 /// Calls [`solstone_core_entity::is_placeholder_name_or_slug`] (which delegates
 /// to [`solstone_core_entity::is_placeholder_name`]) so unnamed voices are
 /// counted rather than listed as people, without altering what is stored.
 fn extract_participation(
     record: &Map<String, Value>,
-    hidden_entities: &BTreeSet<String>,
-) -> (Vec<String>, usize, Vec<String>) {
-    let mut participants = Vec::new();
-    let mut participant_keys = BTreeSet::new();
+    facet: &str,
+    people: &ActivityPeople,
+) -> (
+    Vec<String>,
+    usize,
+    Vec<String>,
+    BTreeMap<String, Vec<String>>,
+) {
     let mut unnamed_voices = 0usize;
-    let mut mentioned_raw = Vec::new();
-    let mut mentioned_keys = BTreeSet::new();
-
-    for entry in record
-        .get("participation")
-        .and_then(Value::as_array)
+    let mut named = Vec::new();
+    let mut present = Vec::new();
+    let participation = record.get("participation").and_then(Value::as_array);
+    for entry in participation
         .into_iter()
         .flatten()
         .filter_map(Value::as_object)
     {
-        if entry
-            .get("entity_id")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|id| !id.is_empty())
-            .is_some_and(|id| hidden_entities.contains(id))
-        {
+        let was_there = match entry.get("role").and_then(Value::as_str) {
+            Some("attendee" | "heard") => true,
+            Some("mentioned") => false,
+            _ => continue,
+        };
+        let entity_id = entry.get("entity_id");
+        let written = string_or(entry.get("name").or(entity_id), "");
+        let written = written.trim();
+        let entity_id = entity_id.and_then(Value::as_str);
+        let Some(person) = (!written.is_empty())
+            .then(|| people.for_agents(Some(facet), written, entity_id))
+            .flatten()
+        else {
             continue;
-        }
-        let name = string_or(entry.get("name").or_else(|| entry.get("entity_id")), "");
-        let name = name.trim();
-        if name.is_empty() {
-            continue;
-        }
-        match entry.get("role").and_then(Value::as_str) {
-            Some("attendee" | "heard") => {
-                if solstone_core_entity::is_placeholder_name_or_slug(name) {
-                    unnamed_voices += 1;
-                } else {
-                    let key = name.to_lowercase();
-                    if participant_keys.insert(key) {
-                        participants.push(name.to_owned());
-                    }
-                }
-            }
-            Some("mentioned") if !solstone_core_entity::is_placeholder_name_or_slug(name) => {
-                let key = name.to_lowercase();
-                if mentioned_keys.insert(key) {
-                    mentioned_raw.push(name.to_owned());
-                }
-            }
-            _ => {}
+        };
+        if solstone_core_entity::is_placeholder_name_or_slug(&person.name) {
+            unnamed_voices += usize::from(was_there);
+        } else {
+            named.push((written.to_owned(), person));
+            present.push(was_there);
         }
     }
 
-    let mentioned = mentioned_raw
+    let (there, spoken_of): (Vec<_>, Vec<_>) = each_person(named)
         .into_iter()
-        .filter(|name| !participant_keys.contains(&name.to_lowercase()))
+        .partition(|each| each.entries.iter().any(|entry| present[*entry]));
+    // Two people of one name read as one here: nothing in a prompt tells them
+    // apart.
+    let mut keys = BTreeSet::new();
+    let mut first = |name: &str| keys.insert(name.to_lowercase());
+    let participants = there
+        .into_iter()
+        .map(|each| each.person.name)
+        .filter(|name| first(name))
         .collect();
-    (participants, unnamed_voices, mentioned)
+    let mut mentioned = Vec::new();
+    let mut mentioned_as = BTreeMap::new();
+    for each in spoken_of {
+        let name = each.person.name;
+        if first(&name) {
+            if each.written != [name.as_str()] {
+                mentioned_as.insert(name.clone(), each.written);
+            }
+            mentioned.push(name);
+        }
+    }
+    (participants, unnamed_voices, mentioned, mentioned_as)
 }
 
 /// One scheduled event as a digest line: its title, its time and the known
@@ -1174,11 +1191,17 @@ fn render_digest_activity(act: &DigestActivity, include_story: bool) -> String {
         }
     }
 
+    // The summary has the name they went by when it was written.
     let mentioned_in_text: Vec<&str> = act
         .mentioned
         .iter()
+        .filter(|name| {
+            let written = act.mentioned_as.get(*name).into_iter().flatten();
+            std::iter::once(*name)
+                .chain(written)
+                .any(|name| mentioned_in_summary(name, &summary_lower))
+        })
         .map(String::as_str)
-        .filter(|name| mentioned_in_summary(name, &summary_lower))
         .collect();
     if !mentioned_in_text.is_empty() {
         tags.push(format!(
@@ -1329,6 +1352,7 @@ fn string_or(value: Option<&Value>, fallback: &str) -> String {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::path::Path;
 
     use super::*;
 
@@ -1348,6 +1372,7 @@ mod tests {
             participants: vec![],
             unnamed_voices: 0,
             mentioned: vec![],
+            mentioned_as: BTreeMap::new(),
             story_body: None,
             scheduled: vec![],
             playback: false,
@@ -1732,6 +1757,131 @@ mod tests {
         assert_eq!(fs::read_to_string(&path).unwrap(), original);
     }
 
+    /// A visible Ada and Sam, a hidden Bob and another hidden Sam in no facet,
+    /// and one activity at work that names them in every way a record does.
+    fn journal_naming_people() -> tempfile::TempDir {
+        let root = tempfile::tempdir().unwrap();
+        let write = |path: &str, body: String| {
+            let path = root.path().join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, body).unwrap();
+        };
+        for (id, name, aka, blocked) in [
+            ("ada", "Ada Lark", json!(["Addie"]), false),
+            ("sam", "Sam Rivera", json!([]), false),
+            ("bob_finch", "Bob Finch", json!(["Finchy"]), true),
+            ("other_sam", "Sam Rivera", json!([]), true),
+        ] {
+            let entity =
+                json!({"id": id, "name": name, "type": "Person", "aka": aka, "blocked": blocked});
+            write(&format!("entities/{id}/entity.json"), entity.to_string());
+        }
+        let merged =
+            json!({"ids": {"rob": {"state": "merged", "successor": "bob_finch", "dir": "rob"}}});
+        write("entities/retired.json", merged.to_string());
+        write(
+            "facets/work/facet.json",
+            json!({"title": "Work"}).to_string(),
+        );
+        let quill = json!({"names": [{"name": "Quill", "hidden_at": "2026-01-02T03:04:05Z"}]});
+        write("facets/work/hidden-names.json", quill.to_string());
+        let activity = json!({
+            "id": "m1", "title": "Team sync", "segments": ["090000_600"],
+            "story": {"body": "You planned the launch and talked about Bea's draft."},
+            "participation": [
+                {"name": "Ada L.", "entity_id": "ada", "role": "attendee"},
+                {"name": "Speaker 2", "entity_id": "ada", "role": "heard"},
+                {"name": "Ada L.", "role": "mentioned"},
+                {"name": "Speaker 3", "role": "heard"},
+                {"entity_id": "speaker_4", "role": "heard"},
+                {"name": "Sam Rivera", "role": "attendee"},
+                {"name": "Bob Finch", "role": "attendee"},
+                {"name": "Finchy", "role": "attendee"},
+                {"entity_id": "bob_finch", "role": "heard"},
+                {"name": "bob_finch", "role": "heard"},
+                {"name": "Robbie", "entity_id": "rob", "role": "attendee"},
+                {"name": "Quill", "role": "heard"},
+            ],
+        });
+        write(
+            "facets/work/activities/20261019.jsonl",
+            format!("{activity}\n"),
+        );
+        root
+    }
+
+    fn digest(root: &Path) -> String {
+        let context = ExecutionContext {
+            journal: root.to_owned(),
+        };
+        let on = jiff::civil::date(2026, 10, 19);
+        let state = build_briefing_state_in("20261019", on, "test", &context);
+        state.values["activity_digest"].as_str().unwrap().to_owned()
+    }
+
+    #[test]
+    fn the_model_reads_the_names_people_have_now_and_nobody_hidden() {
+        let root = journal_naming_people();
+        let digest = digest(root.path());
+        assert!(
+            digest.contains("present: Ada Lark, Sam Rivera + 2 unnamed voices"),
+            "{digest}"
+        );
+        assert!(!digest.contains("mentioned only"), "{digest}");
+        for hidden in [
+            "Bob Finch",
+            "Finchy",
+            "bob_finch",
+            "Robbie",
+            "Quill",
+            "Ada L.",
+        ] {
+            assert!(!digest.contains(hidden), "{hidden}: {digest}");
+        }
+    }
+
+    #[test]
+    fn someone_mentioned_under_the_name_written_down_is_named_as_they_are_now() {
+        let root = journal_naming_people();
+        let bea = json!({"id": "bea", "name": "Beatrice Moss", "type": "Person"});
+        fs::create_dir_all(root.path().join("entities/bea")).unwrap();
+        fs::write(
+            root.path().join("entities/bea/entity.json"),
+            bea.to_string(),
+        )
+        .unwrap();
+        let path = root.path().join("facets/work/activities/20261019.jsonl");
+        let mut activity: Value =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        activity["participation"] =
+            json!([{"name": "Bea Moss", "entity_id": "bea", "role": "mentioned"}]);
+        fs::write(&path, format!("{activity}\n")).unwrap();
+        let digest = digest(root.path());
+        assert!(
+            digest.contains("mentioned only, not confirmed present: Beatrice Moss"),
+            "{digest}"
+        );
+    }
+
+    #[test]
+    fn the_model_gets_no_names_while_nobody_can_say_who_is_hidden() {
+        let root = journal_naming_people();
+        // One facet's hidden names can't be read: whoever is linked still shows.
+        fs::write(root.path().join("facets/work/hidden-names.json"), "{").unwrap();
+        let some = digest(root.path());
+        assert!(
+            some.contains("present: Ada Lark + 2 unnamed voices"),
+            "{some}"
+        );
+        assert!(!some.contains("Sam Rivera"), "{some}");
+        // None of the entities can be read.
+        fs::remove_dir_all(root.path().join("entities")).unwrap();
+        fs::write(root.path().join("entities"), "not a folder").unwrap();
+        let none = digest(root.path());
+        assert!(none.contains("present: 3 unnamed voices"), "{none}");
+        assert!(!none.contains("Ada"), "{none}");
+    }
+
     #[test]
     fn mentioned_only_guard_uses_word_boundaries_and_excludes_attendees() {
         let mut act = sample_activity("m1");
@@ -1758,8 +1908,10 @@ mod tests {
                 {"name": "Perry Evans", "role": "mentioned"},
             ],
         });
-        let (participants, unnamed, mentioned) =
-            extract_participation(record.as_object().unwrap(), &BTreeSet::new());
+        let root = tempfile::tempdir().unwrap();
+        let people = ActivityPeople::load(root.path());
+        let (participants, unnamed, mentioned, _) =
+            extract_participation(record.as_object().unwrap(), "work", &people);
         assert_eq!(participants, vec!["Ada Lovelace"]);
         assert_eq!(unnamed, 0);
         assert_eq!(mentioned, vec!["Perry Evans"]);
@@ -2195,9 +2347,9 @@ mod tests {
                 {"name": "Anne", "entity_id": "anne", "role": "heard"},
             ],
         });
-        let hidden = solstone_core_entity::hidden_participation_entity_ids(root.path());
+        let people = ActivityPeople::load(root.path());
         assert_eq!(
-            extract_participation(record.as_object().unwrap(), &hidden).0,
+            extract_participation(record.as_object().unwrap(), "work", &people).0,
             vec!["Ada Lovelace", "Anne"]
         );
 
@@ -2207,9 +2359,9 @@ mod tests {
             r#"{"id":"trashed_p","name":"Trashed Person","type":"Person"}"#,
         )
         .unwrap();
-        let restored = solstone_core_entity::hidden_participation_entity_ids(root.path());
+        let restored = ActivityPeople::load(root.path());
         assert_eq!(
-            extract_participation(record.as_object().unwrap(), &restored).0,
+            extract_participation(record.as_object().unwrap(), "work", &restored).0,
             vec!["Ada Lovelace", "Trashed Person", "Anne"]
         );
     }

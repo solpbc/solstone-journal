@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::{Map, Value, json};
+use solstone_core_facets::activity_people::{ActivityPeople, each_person};
 use solstone_core_facets::{
     ActivityRecord, PlacedRecord, ScheduledEvent, activity_field_held, activity_value_truthy,
     calendar_beside, calendar_day_counts_between, calendar_on_day, edit_removable, edit_removed,
@@ -375,7 +376,7 @@ pub fn build_view_in(
     let spans_needed = faces_today || !near_faces.is_empty();
     let mut captures = Vec::new();
     let mut receipts_by_facet = BTreeMap::new();
-    let hidden_entities = solstone_core_entity::hidden_participation_entity_ids(root);
+    let people = ActivityPeople::load(root);
     let mut experience_backrefs: BTreeMap<(String, String, String), Vec<Value>> = BTreeMap::new();
     for f in &declared {
         if let Ok(exps) =
@@ -437,7 +438,7 @@ pub fn build_view_in(
             row,
             &course,
             &definitions_by_facet,
-            &hidden_entities,
+            &people,
             (day, &calendar, &location),
             locale,
         );
@@ -736,7 +737,7 @@ fn project_item(
     record: &Map<String, Value>,
     course: &solstone_core_facets::ActivityCourse,
     definitions_by_facet: &BTreeMap<String, BTreeMap<String, String>>,
-    hidden_entities: &std::collections::BTreeSet<String>,
+    who: &ActivityPeople,
     (day, calendar, location): (&str, &[ScheduledEvent], &solstone_core_location::DayBeside),
     locale: &str,
 ) -> Value {
@@ -951,39 +952,29 @@ fn project_item(
     item.insert("summary".to_owned(), summary);
 
     let mut unnamed_voices = 0usize;
-    let people = record
-        .get("participation")
-        .and_then(Value::as_array)
-        .map(|arr| {
-            arr.iter()
-                .filter_map(Value::as_object)
-                .filter(|p| {
-                    matches!(
-                        p.get("role").and_then(Value::as_str),
-                        Some("attendee" | "heard")
-                    )
-                })
-                .filter(|p| {
-                    !p.get("entity_id")
-                        .and_then(Value::as_str)
-                        .map(str::trim)
-                        .filter(|id| !id.is_empty())
-                        .is_some_and(|id| hidden_entities.contains(id))
-                })
-                .filter_map(|p| p.get("name").and_then(Value::as_str))
-                .map(str::trim)
-                .filter(|name| !name.is_empty())
-                .filter_map(|name| {
-                    if solstone_core_entity::is_placeholder_name(name) {
-                        unnamed_voices += 1;
-                        None
-                    } else {
-                        Some(Value::String(name.to_owned()))
-                    }
-                })
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_default();
+    let mut named = Vec::new();
+    let participation = record.get("participation").and_then(Value::as_array);
+    for entry in participation.into_iter().flatten() {
+        if !matches!(entry["role"].as_str(), Some("attendee" | "heard")) {
+            continue;
+        }
+        let written = entry["name"].as_str().unwrap_or_default().trim();
+        if written.is_empty() {
+            continue;
+        }
+        let Some(person) = who.for_owner(written, entry["entity_id"].as_str()) else {
+            continue;
+        };
+        if solstone_core_entity::is_placeholder_name(&person.name) {
+            unnamed_voices += 1;
+        } else {
+            named.push((written.to_owned(), person));
+        }
+    }
+    let people: Vec<Value> = each_person(named)
+        .into_iter()
+        .map(|each| Value::String(each.person.name))
+        .collect();
     item.insert("unnamed_voices".to_owned(), json!(unnamed_voices));
     item.insert("people".to_owned(), Value::Array(people));
     let beside = course
@@ -1137,7 +1128,7 @@ fn wall_minute(zone: &jiff::tz::TimeZone, day: jiff::civil::Date, at: i64) -> i6
 
 #[cfg(test)]
 mod wall_minute_tests {
-    use super::wall_minute;
+    use super::{ActivityPeople, wall_minute};
     use jiff::civil::date;
 
     #[test]
@@ -1303,13 +1294,13 @@ mod wall_minute_tests {
         let defs = std::collections::BTreeMap::new();
         let beside = solstone_core_location::DayBeside::read(root.path(), "20261112");
 
-        let hidden = solstone_core_entity::hidden_participation_entity_ids(root.path());
+        let people = ActivityPeople::load(root.path());
         let item = super::project_item(
             "work",
             &record,
             course,
             &defs,
-            &hidden,
+            &people,
             ("20261112", &[], &beside),
             "en-US",
         );
@@ -1329,7 +1320,7 @@ mod wall_minute_tests {
             r#"{"id":"trashed_p","name":"Trashed Person","type":"Person"}"#,
         )
         .unwrap();
-        let restored = solstone_core_entity::hidden_participation_entity_ids(root.path());
+        let restored = ActivityPeople::load(root.path());
         let item2 = super::project_item(
             "work",
             &record,
@@ -1348,6 +1339,61 @@ mod wall_minute_tests {
         assert_eq!(names2, vec!["Ada Lovelace", "Trashed Person", "Anne"]);
     }
 
+    /// The people and the count of unnamed voices on a day's one activity.
+    fn shown_people(root: &std::path::Path) -> (serde_json::Value, serde_json::Value) {
+        let view = super::build_view_in(root, "20261112", None, "en-US").unwrap();
+        let item = &view["items"][0];
+        (item["people"].clone(), item["unnamed_voices"].clone())
+    }
+
+    #[test]
+    fn people_on_the_page_have_the_names_they_have_now() {
+        use serde_json::json;
+        let root = tempfile::tempdir().unwrap();
+        let write = |path: &str, body: String| {
+            let path = root.path().join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, body).unwrap();
+        };
+        let activity = json!({
+            "id": "a1", "title": "Sync", "segments": ["090000_300"],
+            "participation": [
+                {"name": "Ada L.", "entity_id": "ada", "role": "attendee"},
+                {"name": "Speaker 2", "entity_id": "ada", "role": "heard"},
+                {"name": "Speaker 3", "role": "heard"},
+                {"name": "Unknown speaker", "role": "attendee"},
+                {"name": "Robbie", "entity_id": "rob", "role": "attendee"},
+                {"name": "Gus", "entity_id": "nobody_has_this", "role": "heard"},
+                {"name": "Dana", "entity_id": "dana_reed", "role": "heard"},
+            ],
+        });
+        write(
+            "facets/work/facet.json",
+            json!({"title": "Work"}).to_string(),
+        );
+        write(
+            "facets/work/activities/20261112.jsonl",
+            format!("{activity}\n"),
+        );
+        let ada = json!({"id": "ada", "name": "Ada Lark", "type": "Person"});
+        write("entities/ada/entity.json", ada.to_string());
+        let bob = json!({"id": "bob", "name": "Bob Finch", "type": "Person", "blocked": true});
+        write("entities/bob/entity.json", bob.to_string());
+        write("entities/dana_reed/entity.json", "{".to_owned());
+        let merged = json!({"ids": {"rob": {"state": "merged", "successor": "bob", "dir": "rob"}}});
+        write("entities/retired.json", merged.to_string());
+
+        // Nobody can say who Dana is now, so the owner sees what was written.
+        let people = json!(["Ada Lark", "Gus", "Dana"]);
+        assert_eq!(shown_people(root.path()), (people, json!(2)));
+
+        // None of the entities can be read.
+        std::fs::remove_dir_all(root.path().join("entities")).unwrap();
+        std::fs::write(root.path().join("entities"), "not a folder").unwrap();
+        let people = json!(["Ada L.", "Robbie", "Gus", "Dana"]);
+        assert_eq!(shown_people(root.path()), (people, json!(3)));
+    }
+
     #[test]
     fn activities_and_body_faces_localize_in_ui_while_face_json_stays_english() {
         let root = tempfile::tempdir().unwrap();
@@ -1361,7 +1407,7 @@ mod wall_minute_tests {
             .unwrap()
         };
         let beside = solstone_core_location::DayBeside::read(root.path(), "20261112");
-        let hidden = std::collections::BTreeSet::new();
+        let people = ActivityPeople::load(root.path());
 
         // Known slug localizes when no custom facet definition overrides it.
         let rec_known = make_rec("ai_conversation");
@@ -1379,7 +1425,7 @@ mod wall_minute_tests {
             &rec_known,
             &courses[0],
             &empty_defs,
-            &hidden,
+            &people,
             ("20261112", &[], &beside),
             "en-US",
         );
@@ -1388,7 +1434,7 @@ mod wall_minute_tests {
             &rec_known,
             &courses[0],
             &empty_defs,
-            &hidden,
+            &people,
             ("20261112", &[], &beside),
             "id",
         );
@@ -1405,7 +1451,7 @@ mod wall_minute_tests {
             &rec_known,
             &courses[0],
             &custom_defs,
-            &hidden,
+            &people,
             ("20261112", &[], &beside),
             "id",
         );
@@ -1426,7 +1472,7 @@ mod wall_minute_tests {
             &rec_unknown,
             &courses_u[0],
             &empty_defs,
-            &hidden,
+            &people,
             ("20261112", &[], &beside),
             "id",
         );

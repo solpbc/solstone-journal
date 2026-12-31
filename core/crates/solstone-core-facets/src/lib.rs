@@ -8,6 +8,7 @@
 mod action_log;
 mod activity_calendar;
 mod activity_media;
+pub mod activity_people;
 mod activity_placement;
 mod body_facet;
 pub mod cli_copy;
