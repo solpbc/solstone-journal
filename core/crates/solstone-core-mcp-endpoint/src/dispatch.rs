@@ -6006,7 +6006,7 @@ impl NamedEntities {
     }
 }
 
-fn is_place(identity: &Value) -> bool {
+pub(crate) fn is_place(identity: &Value) -> bool {
     solstone_core_entity::entity_type_is_place(identity.get("type").and_then(Value::as_str))
 }
 

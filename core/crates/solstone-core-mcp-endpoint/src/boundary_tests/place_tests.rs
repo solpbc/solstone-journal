@@ -275,3 +275,80 @@ fn a_saved_city_leaves_a_friend_of_its_name_in_the_people_lists() {
         assert_eq!(people(&mistaken, true, Some(friend)), ["Austin"]);
     }
 }
+
+#[test]
+fn asking_for_a_person_never_finds_a_city_by_its_other_name() {
+    let mut activities: Vec<(&str, Value)> = vec![
+        // A friend who has the city's name, with no id.
+        (
+            "20250610",
+            activity("a", &[], json!([{"name": "Austin", "role": "attendee"}])),
+        ),
+        // One with the city's id where a name belongs, as an old merge left it.
+        (
+            "20250611",
+            activity("b", &[], json!([{"name": "", "role": "attendee"}])),
+        ),
+        // The saved friend, by a short name.
+        (
+            "20250612",
+            activity("c", &[], json!([{"name": "Aus", "role": "attendee"}])),
+        ),
+    ];
+    let saved = [("Place", "Austin"), ("Person", "Austin")];
+    let id_of = |journal: &tempfile::TempDir, kind: &str| {
+        fs::read_dir(journal.path().join("entities"))
+            .unwrap()
+            .filter_map(|entry| fs::read(entry.unwrap().path().join("entity.json")).ok())
+            .map(|bytes| serde_json::from_slice::<Value>(&bytes).unwrap())
+            .find(|entity| entity["type"] == kind)
+            .map(|entity| entity["id"].as_str().unwrap().to_owned())
+            .unwrap()
+    };
+    let ids = journal_with(&saved, &[]);
+    activities[1].1["participation"][0]["name"] = json!(id_of(&ids, "Place"));
+    activities[2].1["participation"][0]["entity_id"] = json!(id_of(&ids, "Person"));
+
+    let journal = journal_with(&saved, &activities);
+    let path = journal
+        .path()
+        .join("entities")
+        .join(id_of(&journal, "Place"))
+        .join("entity.json");
+    let mut city: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    city["aka"] = json!(["ATX"]);
+    fs::write(&path, city.to_string()).unwrap();
+    PermissionStore::open(journal.path())
+        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .unwrap();
+
+    let days = |tool: &str, rows: &str, day: &str, args: Value| {
+        let answer = probe(&journal, tool, args).unwrap();
+        let mut days: Vec<String> = answer[rows]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row[day].as_str().unwrap().to_owned())
+            .collect();
+        days.sort();
+        days
+    };
+    let listed = |field: &str, words: &str| {
+        let mut args = json!({"from": "20250601", "to": "20250630"});
+        args[field] = json!(words);
+        days("list_activities", "activities", "day", args)
+    };
+    let found = |words: &str| days("search", "results", "date", json!({"person": words}));
+
+    assert_eq!(listed("entity", "ATX"), ["20250610", "20250611"]);
+    // A person the city shares its name with is still found, and by the words
+    // of a name alone.
+    let everyone = ["20250610", "20250611", "20250612"];
+    assert_eq!(listed("person", "Austin"), everyone);
+    assert_eq!(found("Austin"), everyone);
+    let none = Vec::<String>::new();
+    assert_eq!(
+        (listed("person", "ATX"), found("ATX")),
+        (none.clone(), none)
+    );
+}

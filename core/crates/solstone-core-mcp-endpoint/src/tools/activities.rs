@@ -1177,7 +1177,7 @@ pub(crate) fn resolve_literal_entity_filter(
     snapshot: &ConnectionReadSnapshot,
     facets_to_search: &[(String, String, String)],
     raw: &str,
-    exclude_principal_name: bool,
+    for_person: bool,
     identities: &mut Option<solstone_core_facets::EntityIdentityMap>,
 ) -> Result<EntityFilter, DispatchError> {
     let target = fold_literal(raw);
@@ -1203,8 +1203,11 @@ pub(crate) fn resolve_literal_entity_filter(
             for item in read_scoped_entities_resolved(journal_root, facet_dir, identity_map)? {
                 let is_principal = solstone_core_entity::identity_is_principal(&item.identity);
                 let canonical = fold_literal(&entity_name(&item.identity));
-                let name_matched =
-                    (!exclude_principal_name || !is_principal) && canonical == target;
+                // Asked for a person, a place is no one, whatever its names.
+                if for_person && crate::dispatch::is_place(&item.identity) {
+                    continue;
+                }
+                let name_matched = (!for_person || !is_principal) && canonical == target;
                 let aka_matched = allow_aka
                     && !is_principal
                     && crate::dispatch::entity_aka_matches_exact(&item.identity, &target);
@@ -1230,7 +1233,7 @@ fn resolve_entity_filter(
     snapshot: &ConnectionReadSnapshot,
     facets_to_search: &[(String, String, String)],
     raw: &str,
-    exclude_principal_name: bool,
+    for_person: bool,
     identities: &mut Option<solstone_core_facets::EntityIdentityMap>,
 ) -> Result<EntityFilter, DispatchError> {
     if is_framed_entity_token(raw) {
@@ -1292,7 +1295,7 @@ fn resolve_entity_filter(
             snapshot,
             facets_to_search,
             raw,
-            exclude_principal_name,
+            for_person,
             identities,
         )
     }

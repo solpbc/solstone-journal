@@ -138,6 +138,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, one damaged part of an entry, such as its summary or topics, could hide the others. now you see the others, and the view names the file it couldn't read.
 - in a recording of only your computer's sound, an agent now reads a voice with no name as "someone else", so it isn't taken for you.
 - when an agent reads a WhatsApp chat you brought in, it's now told the chat is from WhatsApp.
+- when you asked an agent about a person, it could bring in a city's activities if the city also went by that name. now your journal leaves places out.
 
 ## [2.0.126] - 2026-12-30
 
