@@ -21,10 +21,11 @@ use jiff::civil::DateTime;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, ZonedDateTime};
 use serde::{Deserialize, Serialize};
+use solstone_core_format::chunker::format_markdown;
 use solstone_core_format::content::body_hidden_days::{HiddenDays, RowDays, read_hidden_days};
 use solstone_core_format::content::body_records::{
-    BODY_RECORD_STREAMS, BODY_RECORDS_FILE, BodyRow, RowKind, decode_rows, one_copy_per_row,
-    parse_source_time, source_words, user_entered,
+    BODY_RECORD_STREAMS, BODY_RECORDS_FILE, BodyRow, RowKind, decode_rows, is_womens_health_row,
+    one_copy_per_row, parse_source_time, source_words, user_entered,
 };
 use solstone_core_format::stored_markdown::{
     Document, Message, TextList,
@@ -41,7 +42,9 @@ pub const BODY_DOCUMENT: &str = "body.md";
 const BUILD_RECORD: &str = "body.json";
 const RECORD_VERSION: u32 = 1;
 /// Bumped whenever the document's wording changes, so each day is rewritten once.
-const DOCUMENT_VERSION: u32 = 2;
+/// Changing which records are women's health must bump it too: a day's record
+/// says which entries are left without them, and search believes it.
+const DOCUMENT_VERSION: u32 = 3;
 
 fn document_path(journal: &Path, day: &str) -> PathBuf {
     journal.join("chronicle").join(day).join(BODY_DOCUMENT)
@@ -55,12 +58,60 @@ fn record_path(journal: &Path, day: &str) -> PathBuf {
         .join(BUILD_RECORD)
 }
 
-#[derive(Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 struct BuildRecord {
     version: u32,
     source: String,
     document: u32,
+    /// A digest of each entry that is left without the women's health records.
+    /// It has no part in whether the day is current.
+    #[serde(default)]
+    visible: BTreeSet<String>,
 }
+
+impl BuildRecord {
+    /// Whether this is the record of a day built from `source`.
+    fn certifies(&self, source: &str) -> bool {
+        self.version == RECORD_VERSION && self.document == DOCUMENT_VERSION && self.source == source
+    }
+}
+
+/// The entries of a day's document that a connection without women's health may
+/// find, as the day's record says.
+#[derive(Debug)]
+pub struct VisibleEntries(BTreeSet<String>);
+
+impl VisibleEntries {
+    /// `None` when the day has no record of this version, or was built with
+    /// other hidden days than `hidden`. A day the owner hides is hidden at once,
+    /// but its document and those of the days a night runs into are built later.
+    #[must_use]
+    pub fn read(journal: &Path, day: &str, hidden: &BTreeSet<String>) -> Option<Self> {
+        let record = read_record(&record_path(journal, day)).ok()??;
+        let built = record.source.strip_suffix(UNREAD).unwrap_or(&record.source);
+        let hid = built.find(HIDDEN).map_or("", |at| &built[at..]);
+        (record.version == RECORD_VERSION
+            && record.document == DOCUMENT_VERSION
+            && hid == append_hidden_suffix(String::new(), day, hidden))
+        .then_some(Self(record.visible))
+    }
+
+    /// Whether `entry`, as the index holds it, is one of them.
+    #[must_use]
+    pub fn holds(&self, entry: &str) -> bool {
+        self.0.contains(&entry_digest(entry))
+    }
+}
+
+/// Enough of a digest to tell a day's entries apart.
+fn entry_digest(entry: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = format!("{:x}", Sha256::digest(entry.trim().as_bytes()));
+    digest[..16].to_owned()
+}
+
+/// Starts the hidden days in a build token.
+const HIDDEN: &str = "+hidden:";
 
 /// How far back an experience can start and still have pieces on a day.
 const REACH_DAYS: i64 = 14;
@@ -92,7 +143,7 @@ fn append_hidden_suffix(mut markers: String, day: &str, hidden: &BTreeSet<String
             std::ops::Bound::Included(day),
         )) {
             if first {
-                markers.push_str("+hidden:");
+                markers.push_str(HIDDEN);
                 first = false;
             } else {
                 markers.push(',');
@@ -100,7 +151,7 @@ fn append_hidden_suffix(mut markers: String, day: &str, hidden: &BTreeSet<String
             markers.push_str(hit);
         }
     } else if hidden.contains(day) {
-        markers.push_str("+hidden:");
+        markers.push_str(HIDDEN);
         markers.push_str(day);
     }
     markers
@@ -582,6 +633,8 @@ fn line(document: &mut Document, prefix: &str, copy: Copy) {
 }
 
 /// A source's rows for one day. The same rows make the same bytes, in any order.
+/// No line holds both a women's health record and another one: search finds a
+/// line whole, and a connection may be allowed only the other.
 fn render_source(
     document: &mut Document,
     source: &str,
@@ -608,11 +661,11 @@ fn render_source(
     // only where the source says so.
     let mut tallies: BTreeMap<(u8, String, String, bool), Tally> = BTreeMap::new();
     let mut dated = Vec::new();
-    let mut documents = BTreeSet::new();
-    let mut document_count = 0;
-    let mut words = BTreeSet::new();
-    let mut owners = BTreeSet::new();
+    // Both by whether they're women's health, and the words first by whose they are.
+    let mut documents: BTreeMap<bool, (usize, BTreeSet<String>)> = BTreeMap::new();
+    let mut words: BTreeMap<(bool, bool), BTreeSet<String>> = BTreeMap::new();
     for row in rows {
+        let withheld = is_womens_health_row(row);
         match row.kind {
             RowKind::Experience | RowKind::ExperienceTile => {
                 let tile = row.kind == RowKind::ExperienceTile;
@@ -658,8 +711,9 @@ fn render_source(
                     value: value.to_owned(),
                 }),
                 None => {
-                    documents.insert(row.label.clone());
-                    document_count += 1;
+                    let (count, names) = documents.entry(withheld).or_default();
+                    *count += 1;
+                    names.insert(row.label.clone());
                 }
             },
             RowKind::Event | RowKind::Moved => {}
@@ -677,11 +731,9 @@ fn render_source(
                     // whose they are; any other words are the source's.
                     let own =
                         solstone_core_format::content::body_records::owner_words(&row.source, row);
-                    if own.is_empty() {
-                        words.extend(row.words.iter().cloned());
-                    } else {
-                        owners.extend(own);
-                    }
+                    let owner = !own.is_empty();
+                    let said = if owner { own } else { row.words.clone() };
+                    words.entry((owner, withheld)).or_default().extend(said);
                 }
             }
         }
@@ -699,15 +751,17 @@ fn render_source(
             document.push_str("\n");
         }
     }
-    let mut names: Vec<_> = documents.into_iter().collect();
-    names.sort_by_cached_key(|name| (name.to_lowercase(), name.clone()));
-    if let Some(last) = names.pop() {
-        dated.push(Copy::Documents {
-            count: document_count,
-            source: source_words(source).to_owned(),
-            leading: TextList::from_items(names),
-            last,
-        });
+    for (count, names) in documents.into_values() {
+        let mut names: Vec<_> = names.into_iter().collect();
+        names.sort_by_cached_key(|name| (name.to_lowercase(), name.clone()));
+        if let Some(last) = names.pop() {
+            dated.push(Copy::Documents {
+                count,
+                source: source_words(source).to_owned(),
+                leading: TextList::from_items(names),
+                last,
+            });
+        }
     }
     dated.sort_by_cached_key(|copy| copy.render("en-US"));
     for copy in dated {
@@ -736,8 +790,13 @@ fn render_source(
             },
         );
     }
-    for (owner, terms) in [(false, words), (true, owners)] {
-        if let Some(words) = TextList::from_items(terms.into_iter().collect()) {
+    for ((owner, withheld), terms) in &words {
+        // The same line twice would tell a connection given one that there's another.
+        if *withheld && words.get(&(*owner, false)) == Some(terms) {
+            continue;
+        }
+        if let Some(words) = TextList::from_items(terms.iter().cloned().collect()) {
+            let owner = *owner;
             line(document, "- ", Copy::Words { owner, words });
         }
     }
@@ -772,6 +831,21 @@ pub(crate) fn render_display_document(
     document
 }
 
+/// The day's document without the women's health records, or `None` when there
+/// is nothing else.
+fn document_without_womens_health(
+    journal: &Path,
+    day: &str,
+    mut rows: RowsBySource,
+    unread: bool,
+) -> Option<Document> {
+    for source_rows in rows.values_mut() {
+        source_rows.retain(|row| !is_womens_health_row(row));
+    }
+    rows.retain(|_, source_rows| !source_rows.is_empty());
+    (!rows.is_empty()).then(|| render_display_document(journal, day, &rows, unread))
+}
+
 /// Render a day's `body.md` document for an agent connection, withholding
 /// Women's Health rows when `include_womens_health` is false. Returns `None`
 /// when the day is hidden, unreadable, or holds no permitted rows.
@@ -784,19 +858,12 @@ pub fn render_day_document_for_agent(
     let hidden = read_hidden_days(journal);
     let hidden = hidden.days()?;
     let (rows, unread) = read_rows(journal, day).ok()?;
-    let mut rows = shown_rows(journal, day, hidden, rows);
+    let rows = shown_rows(journal, day, hidden, rows);
+    let unread = !unread.is_empty();
     if !include_womens_health {
-        for source_rows in rows.values_mut() {
-            source_rows.retain(|row| {
-                !solstone_core_format::content::body_records::is_womens_health_row(row)
-            });
-        }
-        rows.retain(|_, source_rows| !source_rows.is_empty());
+        return document_without_womens_health(journal, day, rows, unread).map(Document::into_text);
     }
-    if rows.is_empty() {
-        return None;
-    }
-    Some(render_display_document(journal, day, &rows, !unread.is_empty()).into_text())
+    (!rows.is_empty()).then(|| render_display_document(journal, day, &rows, unread).into_text())
 }
 
 fn rebuild_day(
@@ -831,7 +898,8 @@ fn rebuild_day(
     let record_reads = saved.is_ok();
     let record_waits = !record_reads && !can_replace(&record);
     // A current record certifies the document and its index hint alike.
-    let owed = !record_waits && saved.ok().flatten() != Some(certified(source.clone()));
+    let owed =
+        !record_waits && (saved.ok().flatten()).is_none_or(|record| !record.certifies(&source));
     if record_waits {
         unread.push(record.clone());
     }
@@ -854,7 +922,7 @@ fn rebuild_day(
             crate::reconcile_io::remove(&record).map(drop)
         } else if owed {
             // A hidden day is current with no document: its record says so.
-            write_record(&record, source, record_reads)
+            write_record(&record, source, BTreeSet::new(), record_reads)
         } else {
             Ok(())
         }
@@ -873,19 +941,17 @@ fn rebuild_day(
             }
         })?;
     }
-    if owed {
-        write_record(&record, source, record_reads).map_err(|e| write_error(&record, e))?;
+    if owed || (changed && !record_waits) {
+        let visible = document_without_womens_health(journal, day, rows, partly)
+            .map(|document| format_markdown(&document.into_text()).chunks)
+            .into_iter()
+            .flatten()
+            .map(|entry| entry_digest(&entry.markdown))
+            .collect();
+        write_record(&record, source, visible, record_reads)
+            .map_err(|e| write_error(&record, e))?;
     }
     Ok(unread)
-}
-
-/// The record of a day built from `source`.
-fn certified(source: String) -> BuildRecord {
-    BuildRecord {
-        version: RECORD_VERSION,
-        source,
-        document: DOCUMENT_VERSION,
-    }
 }
 
 /// A day's build record, if it has one that isn't damaged.
@@ -897,8 +963,19 @@ fn read_record(record: &Path) -> std::io::Result<Option<BuildRecord>> {
     }
 }
 
-fn write_record(record: &Path, source: String, reads: bool) -> std::io::Result<()> {
-    let mut bytes = serde_json::to_vec_pretty(&certified(source)).unwrap_or_default();
+fn write_record(
+    record: &Path,
+    source: String,
+    visible: BTreeSet<String>,
+    reads: bool,
+) -> std::io::Result<()> {
+    let built = BuildRecord {
+        version: RECORD_VERSION,
+        source,
+        document: DOCUMENT_VERSION,
+        visible,
+    };
+    let mut bytes = serde_json::to_vec_pretty(&built).unwrap_or_default();
     bytes.push(b'\n');
     write_over(record, &bytes, reads)
 }
@@ -979,7 +1056,8 @@ impl BodyDays {
             // A record says nothing of what happened while the day waited.
             let current = tells_of_change(&token)
                 && waited.is_empty()
-                && read_record(&record).ok().flatten() == Some(certified(token.clone()));
+                && (read_record(&record).ok().flatten())
+                    .is_some_and(|record| record.certifies(&token));
             let quiet = if current {
                 document.is_file() || hidden.contains(&day)
             } else if document.exists() || record.exists() {
@@ -1502,6 +1580,84 @@ pub(crate) mod tests {
         row
     }
 
+    /// A day of Garmin's with two daily documents and two logged entries, one of
+    /// each a women's health record when `both`.
+    fn garmin_day(root: &Path, both: bool) {
+        let dated = |label: &str| {
+            let mut row = BodyRow::new(
+                RowKind::Dated,
+                label.into(),
+                "garmin",
+                &label.replace(' ', "_"),
+                label.into(),
+            );
+            row.date = Some("2026-10-10".into());
+            row
+        };
+        let mut rows = vec![
+            dated("daily summary"),
+            logged("ache", "2026-10-10 09:00:00 -0600", "headache", &["aura"]),
+        ];
+        if both {
+            rows.push(dated("menstrual cycle summary"));
+            let mut flow = logged("flow", "2026-10-10 09:05:00 -0600", "menstrual flow", &[]);
+            flow.words = vec!["cramps".into()];
+            rows.push(flow);
+        }
+        window_in(root, "import.garmin", "20261010", "090000_3600", &rows);
+        BodyDays::default().reconcile(root);
+    }
+
+    #[test]
+    fn womens_health_records_share_no_line_with_others_and_the_record_tells_them_apart() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        garmin_day(root, false);
+        let without = document(root, "20261010").unwrap();
+        garmin_day(root, true);
+        let whole = document(root, "20261010").unwrap();
+        // The lines of the day without them are all there, worded the same.
+        for line in without.lines() {
+            assert!(whole.lines().any(|other| other == line), "{line}: {whole}");
+        }
+        let withheld = ["menstrual", "cramps"];
+        let none = BTreeSet::new();
+        let visible = VisibleEntries::read(root, "20261010", &none).unwrap();
+        let entries = format_markdown(&whole).chunks;
+        assert_eq!(
+            entries.len(),
+            without.matches("\n- ").count() + 3,
+            "{whole}"
+        );
+        for entry in entries {
+            let entry = entry.markdown;
+            let is_withheld = withheld.iter().any(|word| entry.contains(word));
+            assert_eq!(visible.holds(&entry), !is_withheld, "{entry}");
+        }
+        let rendered = render_day_document_for_agent(root, "20261010", false).unwrap();
+        assert_eq!(rendered, without);
+        // Until the day is written again, it says nothing for other hidden days.
+        for hidden in ["20261010", "20261009"] {
+            let hidden = BTreeSet::from([hidden.to_owned()]);
+            assert!(VisibleEntries::read(root, "20261010", &hidden).is_none());
+        }
+    }
+
+    #[test]
+    fn a_day_whose_entries_are_all_that_differs_is_current() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        garmin_day(root, true);
+        let path = record_path(root, "20261010");
+        let mut built = read_record(&path).unwrap().unwrap();
+        assert!(!built.visible.is_empty());
+        built.visible.clear();
+        fs::write(&path, serde_json::to_vec(&built).unwrap()).unwrap();
+        BodyDays::default().reconcile(root);
+        let kept = read_record(&path).unwrap().unwrap();
+        assert!(kept.visible.is_empty(), "the day was written again");
+    }
+
     /// Every daily document Oura sends, with each score and assessment it holds.
     fn oura_daily_documents() -> Vec<BodyRow> {
         use serde_json::json;
@@ -1861,7 +2017,7 @@ pub(crate) mod tests {
             ],
         );
 
-        // Simulate a v1 build record and stale v1 body.md on disk; reconcile must bump to v2.
+        // Simulate a v1 build record and stale v1 body.md on disk; reconcile must write the day again.
         let token = build_token(root, "20261010", &BTreeSet::new());
         let rec_path = record_path(root, "20261010");
         fs::create_dir_all(rec_path.parent().unwrap()).unwrap();
@@ -1871,6 +2027,7 @@ pub(crate) mod tests {
                 version: RECORD_VERSION,
                 source: token,
                 document: 1,
+                visible: BTreeSet::new(),
             })
             .unwrap(),
         )
@@ -1879,7 +2036,7 @@ pub(crate) mod tests {
 
         BodyDays::default().reconcile(root);
         let built: BuildRecord = serde_json::from_slice(&fs::read(&rec_path).unwrap()).unwrap();
-        assert_eq!(built.document, 2);
+        assert_eq!(built.document, DOCUMENT_VERSION);
 
         let text = document(root, "20261010").unwrap();
         assert!(
@@ -2111,7 +2268,7 @@ pub(crate) mod tests {
         fifty_rows.push(many_words);
         window(root, "20261012", "090000_3600", &fifty_rows);
 
-        // Day 2 (already certified at DOCUMENT_VERSION = 2 with a legacy v1 joined receipt):
+        // Day 2 (already certified at DOCUMENT_VERSION with a legacy v1 joined receipt):
         // reconcile must NOT rewrite its body.md or its legacy receipt.
         let mut certified_row = BodyRow::new(
             RowKind::Logged,
@@ -2143,6 +2300,7 @@ pub(crate) mod tests {
                 version: RECORD_VERSION,
                 source: certified_token,
                 document: DOCUMENT_VERSION,
+                visible: BTreeSet::new(),
             })
             .unwrap(),
         )

@@ -211,6 +211,12 @@ fn index(journal: &Path) {
     assert_eq!(report.failed, 0, "{report:?}");
 }
 
+/// Write every body day's document as upkeep does, and index the journal.
+fn build_days(journal: &Path) {
+    solstone_core_location::body_day::BodyDays::default().reconcile(journal);
+    index(journal);
+}
+
 /// What an agent reads beside an empty result.
 fn empty_note(journal: &Path, arguments: Value) -> String {
     let entry = crate::registry::tool_by_wire_name("list_transcripts").unwrap();
@@ -303,13 +309,6 @@ fn an_agent_goes_from_a_search_hit_to_the_experience_and_pages_a_span() {
         });
         assert!(hit.is_some(), "{query}: {found}");
     }
-    // And the day, by its document.
-    let day = call(
-        root,
-        "search",
-        json!({"query": "Saturday October", "day": DAY}),
-    );
-    assert!(!day["results"].as_array().unwrap().is_empty(), "{day}");
     // Never a reading's value, a device string or a raw field.
     for query in ["7003", "ABC-DEF", "distinctive-version-11", "HKDevice"] {
         let found = call(root, "search", json!({"query": query, "day": DAY}));
@@ -388,6 +387,15 @@ fn an_agent_goes_from_a_search_hit_to_the_experience_and_pages_a_span() {
         arguments["cursor"] = list["next_cursor"].clone();
         assert!(run_mcp_probe(root, CONNECTION, "list_transcripts", &arguments).is_err());
     }
+
+    // Search finds the day too, by its document.
+    build_days(root);
+    let day = call(
+        root,
+        "search",
+        json!({"query": "Saturday October", "day": DAY}),
+    );
+    assert!(!day["results"].as_array().unwrap().is_empty(), "{day}");
 }
 
 #[test]
@@ -4069,18 +4077,13 @@ fn womens_health_is_withheld_across_garmin_and_apple_health_until_explicitly_gra
 
     window(root, DAY, "080000_3600", &[ah_hr, ah_flow, ah_bbt], None);
 
-    // Build owner's full body.md on disk (which legitimately holds WH entries for the owner)
-    // and index it so we test MCP search/fetch filtering and query-token oracle prevention.
+    // The owner's full body.md legitimately holds WH entries. Build and index it, so we test
+    // MCP search/fetch filtering and query-token oracle prevention.
     let owner_body_md =
         solstone_core_location::body_day::render_day_document_for_agent(root, DAY, true)
             .expect("owner body.md");
     assert!(owner_body_md.contains("menstrual"), "{owner_body_md}");
-    fs::write(
-        root.join("chronicle").join(DAY).join("body.md"),
-        &owner_body_md,
-    )
-    .unwrap();
-    index(root);
+    build_days(root);
 
     // 1. Connection with ONLY `body` (no `womens_health`):
     grant_kinds(root, &["body"], ReadScope::WholeJournal);
@@ -4159,13 +4162,17 @@ fn womens_health_is_withheld_across_garmin_and_apple_health_until_explicitly_gra
     );
 
     // Search on body.md: querying "menstrual" or "basal" returns ZERO hits (no oracle!).
-    for q in ["menstrual", "basal body temperature"] {
+    for q in ["menstrual", "basal"] {
         let found = call(root, "search", json!({"query": q, "day": DAY}));
         assert!(
             found["results"].as_array().unwrap().is_empty(),
             "query {q:?} must not leak WH from body.md: {found}"
         );
     }
+    // "body" is in the day's heading, so this finds the lines that are left, as it would
+    // beside a word that isn't there.
+    let told = told_apart(root, "basal body temperature", "zeppelin body temperature");
+    assert!(told.is_empty(), "{told:#?}");
     // Searching a non-WH term still finds body.md, and fetching it serves filtered markdown without WH.
     let daily_found = call(
         root,
@@ -5140,4 +5147,511 @@ fn a_damaged_body_file_fails_an_agents_days_and_leaves_a_tile_its_valid_rows() {
     let (days, _, unread, damaged) = reads.tile;
     assert_eq!(days, whole);
     assert!(damaged && !unread);
+}
+
+/// A logged entry only a connection with women's health reads, on `day`.
+fn withheld_entry(day: &str, words: &[&str]) -> BodyRow {
+    let mut flow = BodyRow::new(
+        RowKind::Logged,
+        "flow".into(),
+        "apple_health",
+        "HKCategoryTypeIdentifierMenstrualFlow",
+        "menstrual flow".into(),
+    );
+    let at = format!("{}-{}-{} 08:05:00 -0600", &day[..4], &day[4..6], &day[6..]);
+    flow.start = Some(at.clone());
+    flow.end = Some(at);
+    flow.by = Some("Apple Health".into());
+    flow.words = words.iter().map(|word| (*word).to_owned()).collect();
+    flow
+}
+
+/// [`withheld_entry`], of a kind any connection with body data reads.
+fn visible_entry(day: &str, words: &[&str]) -> BodyRow {
+    let mut ache = withheld_entry(day, words);
+    ache.id = "ache".into();
+    ache.record_type = "HKCategoryTypeIdentifierHeadache".into();
+    ache.label = "headache".into();
+    ache
+}
+
+/// One day with a withheld entry whose words the owner wrote, beside a workout
+/// with words of its own, indexed as the owner has it.
+fn a_day_with_withheld_words(root: &Path, withheld: &[&str], shown: &[&str]) {
+    let mut run = workout();
+    run.words = shown.iter().map(|word| (*word).to_owned()).collect();
+    fix_zone(root, "America/Denver");
+    window(root, DAY, "060000_3600", &[run], None);
+    let flow = withheld_entry(DAY, withheld);
+    window(root, DAY, "080000_3600", &[flow], None);
+    build_days(root);
+    let owners = fs::read_to_string(root.join("chronicle").join(DAY).join("body.md")).unwrap();
+    for word in withheld.iter().chain(shown) {
+        assert!(owners.contains(word), "{word}: {owners}");
+    }
+    let visible = solstone_core_location::body_day::render_day_document_for_agent(root, DAY, false)
+        .expect("what is left of it");
+    // As an entry of its own: "pill" may be the start of a visible "pillow".
+    let entries: Vec<&str> = visible.split([',', ':', '\n']).map(str::trim).collect();
+    for word in withheld {
+        assert!(!entries.contains(word), "{word}: {visible}");
+    }
+    for word in shown {
+        assert!(visible.contains(word), "{word}: {visible}");
+    }
+}
+
+/// `day` with the words of a withheld entry and of a visible one, which the
+/// journal keeps nowhere but in the day's document, and an import's summary with
+/// a line of each kind.
+fn a_day_of_logged_words(root: &Path, day: &str, withheld: &[&str], shown: &[&str]) {
+    fix_zone(root, "America/Denver");
+    let rows = [withheld_entry(day, withheld), visible_entry(day, shown)];
+    window(root, day, "080000_3600", &rows, None);
+    let import = root.join("imports/20261010_090000");
+    fs::create_dir_all(&import).unwrap();
+    fs::write(
+        import.join("manifest.json"),
+        r#"{"import_id":"20261010_090000","source_type":"apple_health"}"#,
+    )
+    .unwrap();
+    let summary = "- lactation: 12\n- cycling: 3\n";
+    fs::write(import.join("summary.md"), summary).unwrap();
+    build_days(root);
+}
+
+/// Whether a search returns the day's document.
+fn finds_the_day(root: &Path, query: &str) -> bool {
+    let found = call(root, "search", json!({"query": query, "limit": 50}));
+    let results = found["results"].as_array().unwrap();
+    results
+        .iter()
+        .any(|hit| hit.to_string().contains("body on Saturday"))
+}
+
+#[test]
+fn a_withheld_word_isnt_confirmed_by_one_that_looks_alike() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_with_withheld_words(
+        root,
+        &["period cramps", "postpartum", "pill", "월경", "经期"],
+        &["per lap", "post-run stretch", "pillow", "월 목표", "经常"],
+    );
+    grant_kinds(root, &["body", "womens_health"], ReadScope::WholeJournal);
+    let queries = ["period", "postpartum", "\"pill\"", "월경", "经期"];
+    for query in queries {
+        assert!(finds_the_day(root, query), "with the permission: {query}");
+    }
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let confirmed: Vec<_> = queries
+        .into_iter()
+        .filter(|query| finds_the_day(root, query))
+        .collect();
+    assert!(confirmed.is_empty(), "confirmed: {confirmed:?}");
+}
+
+#[test]
+fn words_that_arent_withheld_are_found_in_every_language() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_with_withheld_words(
+        root,
+        &["postpartum"],
+        &[
+            "easy riverside loop",
+            "산책을 했다",
+            "今天跑步五公里",
+            "朝のランニングを終えた",
+            "ฉันวิ่งตอนเช้า",
+            "Café ride",
+            "1,200 kcal",
+            "१२ किमी",
+        ],
+    );
+    let queries = [
+        "riverside",
+        "\"riverside loop\"",
+        "riverside OR swimming",
+        "riverside NOT swimming",
+        "산책",
+        "산책은",
+        "跑步",
+        "ランニング",
+        "ตอนเช้า",
+        "cafe",
+        "1200",
+        "12 किमी",
+    ];
+    // What the owner's whole document answers, with the permission.
+    grant_kinds(root, &["body", "womens_health"], ReadScope::WholeJournal);
+    let missed: Vec<_> = queries
+        .into_iter()
+        .filter(|query| !finds_the_day(root, query))
+        .collect();
+    assert!(missed.is_empty(), "with the permission: {missed:?}");
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let missed: Vec<_> = queries
+        .into_iter()
+        .filter(|query| !finds_the_day(root, query))
+        .collect();
+    assert!(missed.is_empty(), "missed: {missed:?}");
+}
+
+/// What a search for `query` tells that one for `other` doesn't, as a page, as a
+/// short one and as counts. References differ each time, so each result's is
+/// replaced with what it opens.
+fn told_apart(root: &Path, query: &str, other: &str) -> Vec<String> {
+    let mut told = Vec::new();
+    for form in [
+        json!({"summary": false}),
+        json!({"limit": 2}),
+        json!({"summary": true}),
+    ] {
+        let answer = |query: &str| {
+            let mut arguments = form.clone();
+            arguments["query"] = json!(query);
+            let mut answer = call(root, "search", arguments);
+            answer.as_object_mut().unwrap().remove("query");
+            if let Some(cursor) = answer.get_mut("next_cursor")
+                && cursor.is_string()
+            {
+                *cursor = json!("another page");
+            }
+            let results = answer.get_mut("results").and_then(Value::as_array_mut);
+            for hit in results.into_iter().flatten() {
+                let mut opened = call(root, "fetch", json!({"reference": hit["reference"]}));
+                opened.as_object_mut().unwrap().remove("reference");
+                hit["reference"] = opened;
+            }
+            answer
+        };
+        let (answer, wanted) = (answer(query), answer(other));
+        let fields = answer.as_object().unwrap().keys();
+        let fields: std::collections::BTreeSet<_> =
+            fields.chain(wanted.as_object().unwrap().keys()).collect();
+        for field in fields {
+            let (is, wanted) = (answer.get(field), wanted.get(field));
+            if is != wanted {
+                told.push(format!("{query} {field}: {is:?} not {wanted:?}"));
+            }
+        }
+    }
+    told
+}
+
+/// The rest of the answer says no more than an empty page would.
+#[test]
+fn a_search_for_a_withheld_word_answers_like_one_for_a_word_that_isnt_there() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_with_withheld_words(root, &["postpartum"], &["easy riverside loop"]);
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let mut told = Vec::new();
+    for query in ["postpartum", "menstrual"] {
+        told.extend(told_apart(root, query, "zeppelin"));
+    }
+    // Found by the retry on any one word, and then withheld.
+    told.extend(told_apart(root, "postpartum quagga", "zeppelin quagga"));
+    assert!(told.is_empty(), "{told:#?}");
+}
+
+/// Nothing is left of the day for this connection, or of the import's summary.
+#[test]
+fn a_day_or_summary_with_only_withheld_entries_answers_like_one_that_isnt_there() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_of_logged_words(root, DAY, &["postpartum"], &["aura"]);
+    let flow = withheld_entry(DAY, &["postpartum"]);
+    window(root, DAY, "080000_3600", &[flow], None);
+    solstone_core_journal_io::bump_body_marker(root, DAY).unwrap();
+    fs::write(
+        root.join("imports/20261010_090000/summary.md"),
+        "12 lactation entries\n",
+    )
+    .unwrap();
+    build_days(root);
+    grant_kinds(root, &["body", "womens_health"], ReadScope::WholeJournal);
+    for query in ["postpartum", "lactation"] {
+        let found = call(root, "search", json!({"query": query}));
+        assert_ne!(found["returned"], 0, "with the permission: {found}");
+    }
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let mut told = told_apart(root, "postpartum", "zeppelin");
+    told.extend(told_apart(root, "lactation", "zeppelin"));
+    assert!(told.is_empty(), "{told:#?}");
+}
+
+/// Each day has a row with the withheld word and one with the visible word. A
+/// search for the first runs out of neither page nor rows to examine.
+#[test]
+fn a_withheld_word_on_many_days_answers_like_one_that_isnt_there() {
+    let journal = journal();
+    let root = journal.path();
+    let days = ["20261005", "20261006", "20261007", "20261008", "20261009"];
+    for day in days {
+        a_day_of_logged_words(root, day, &["postpartum"], &["aura"]);
+    }
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let found = |query: &str| {
+        let found = call(root, "search", json!({"query": query, "limit": 50}));
+        found["returned"].as_u64().unwrap()
+    };
+    let mut told = Vec::new();
+    for (examined, visible) in [(None, 5), (Some(3), 3)] {
+        crate::dispatch::EXAMINED_ROWS.set(examined);
+        assert_eq!(found("aura"), visible, "the limit is {examined:?}");
+        for (query, other) in [
+            ("postpartum", "zeppelin"),
+            ("postpartum aura", "zeppelin aura"),
+            ("postpartum OR aura", "zeppelin OR aura"),
+        ] {
+            told.extend(told_apart(root, query, other));
+        }
+    }
+    crate::dispatch::EXAMINED_ROWS.set(None);
+    assert!(told.is_empty(), "{told:#?}");
+}
+
+/// The note says the owner could allow body data. It goes with what that would
+/// add, which is no withheld word.
+#[test]
+fn a_withheld_word_brings_no_note_that_body_data_was_left_out() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_of_logged_words(root, DAY, &["postpartum"], &["aura before lunch"]);
+    grant_kinds(root, &["transcripts"], ReadScope::WholeJournal);
+    for query in ["aura", "headache", "cycling", "aura postpartum"] {
+        let found = call(root, "search", json!({"query": query}));
+        assert_eq!(found["body_note"], BODY_WORDS, "{query}: {found}");
+    }
+    let mut told = Vec::new();
+    for query in ["postpartum", "menstrual", "lactation"] {
+        told.extend(told_apart(root, query, "zeppelin"));
+    }
+    assert!(told.is_empty(), "{told:#?}");
+}
+
+/// Which day comes first, and what its reference opens, follow the word this
+/// connection may read: one of another entry, of the same kind of line, or of the
+/// heading every entry is under.
+#[test]
+fn a_withheld_word_beside_a_visible_one_changes_nothing_about_what_is_found() {
+    const BEFORE: &str = "20261009";
+    let journal = journal();
+    let root = journal.path();
+    let mut short = workout();
+    short.id = "short".into();
+    short.start = Some("2026-10-09 06:31:00 -0600".into());
+    short.end = Some("2026-10-09 07:20:00 -0600".into());
+    short.words = vec!["riverside".into()];
+    let ache = visible_entry(BEFORE, &["aura"]);
+    window(root, BEFORE, "060000_3600", &[short, ache], None);
+    let ache = visible_entry(DAY, &["aura after a long slow climb over the ridge"]);
+    window(root, DAY, "090000_3600", &[ache], None);
+    a_day_with_withheld_words(
+        root,
+        &["postpartum"],
+        &["riverside after a long slow climb over the ridge and back down"],
+    );
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let mut told = Vec::new();
+    for visible in ["riverside", "aura", "imported"] {
+        let nonsense = format!("zeppelin {visible}");
+        let found = call(root, "search", json!({"query": nonsense}));
+        assert!(
+            found["days_returned"] == 2 && found["relaxed"] == true,
+            "{visible}: {found}"
+        );
+        told.extend(told_apart(
+            root,
+            &format!("postpartum {visible}"),
+            &nonsense,
+        ));
+    }
+    assert!(told.is_empty(), "{told:#?}");
+}
+
+/// A source's logged words were once one line, sorted: `aura before lunch,
+/// cramps, dim light`.
+#[test]
+fn a_visible_word_is_found_whatever_was_logged_beside_it() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_of_logged_words(root, DAY, &["cramps"], &["aura before lunch", "dim light"]);
+    for kinds in [&["body", "womens_health"][..], &["body"]] {
+        grant_kinds(root, kinds, ReadScope::WholeJournal);
+        for query in ["aura", "aura NOT zeppelin", "\"lunch dim light\""] {
+            assert!(finds_the_day(root, query), "{} kinds: {query}", kinds.len());
+        }
+        assert_eq!(finds_the_day(root, "cramps"), kinds.len() == 2);
+    }
+    assert!(finds_the_day(root, "aura NOT cramps"));
+    let told = told_apart(root, "aura NOT cramps", "aura NOT zeppelin");
+    assert!(told.is_empty(), "{told:#?}");
+}
+
+/// Two lines the same would say that there is a withheld entry.
+#[test]
+fn a_withheld_entry_with_the_same_words_as_a_visible_one_adds_no_result() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_of_logged_words(root, DAY, &["aura"], &["aura"]);
+    for kinds in [&["body", "womens_health"][..], &["body"]] {
+        grant_kinds(root, kinds, ReadScope::WholeJournal);
+        let found = call(root, "search", json!({"query": "aura"}));
+        assert_eq!(found["returned"], 1, "{found}");
+    }
+}
+
+/// Hiding a day holds at once. Its document, and that of the day its night runs
+/// into, are only written again on upkeep's next pass.
+#[test]
+fn a_day_hidden_since_it_was_indexed_answers_like_one_that_isnt_there() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_of_logged_words(root, DAY, &["postpartum"], &["aura"]);
+    a_day_of_logged_words(root, NEXT, &["postpartum"], &["lantern"]);
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    for query in ["aura", "lantern"] {
+        let found = call(root, "search", json!({"query": query}));
+        assert_eq!(found["returned"], 1, "{query}: {found}");
+    }
+    hide_days(root, &[DAY]);
+    let mut told = told_apart(root, "aura", "zeppelin");
+    told.extend(told_apart(root, "lantern", "zeppelin"));
+    assert!(told.is_empty(), "{told:#?}");
+    build_days(root);
+    let told = told_apart(root, "aura", "zeppelin");
+    assert!(told.is_empty(), "{told:#?}");
+    let found = call(root, "search", json!({"query": "lantern"}));
+    assert_eq!(found["returned"], 1, "{found}");
+}
+
+/// The version before kept a source's logged words on one line, and said nothing
+/// of which entries are withheld.
+#[test]
+fn a_day_from_the_version_before_is_refused_until_it_is_written_again() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_of_logged_words(root, DAY, &["cramps"], &["aura"]);
+    let day = root.join("chronicle").join(DAY);
+    let written = fs::read_to_string(day.join("body.md")).unwrap();
+    let (apart, joined) = (
+        "words: aura\n- in the source's words: cramps",
+        "words: aura, cramps",
+    );
+    assert!(written.contains(apart), "{written}");
+    fs::write(day.join("body.md"), written.replace(apart, joined)).unwrap();
+    let record = day.join("health/body.json");
+    let mut built: Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    built["document"] = json!(2);
+    built.as_object_mut().unwrap().remove("visible");
+    fs::write(&record, built.to_string()).unwrap();
+    index(root);
+    let finds = |query: &str| {
+        grant_kinds(root, &["body", "womens_health"], ReadScope::WholeJournal);
+        let whole = finds_the_day(root, query);
+        grant_kinds(root, &["body"], ReadScope::WholeJournal);
+        let owners = solstone_core_indexer_query::search(
+            root,
+            solstone_core_indexer_query::OwnerBoundary,
+            &solstone_core_indexer_query::SearchRequest {
+                query: query.to_owned(),
+                limit: 5,
+                body_owner_words: true,
+                ..Default::default()
+            },
+            solstone_core_time::parse_day(NEXT).unwrap(),
+        )
+        .unwrap();
+        (owners.results.len(), whole, finds_the_day(root, query))
+    };
+    assert_eq!(finds("aura"), (1, true, false));
+    assert_eq!(finds("cramps"), (1, true, false));
+    let told = told_apart(root, "aura", "zeppelin");
+    assert!(told.is_empty(), "{told:#?}");
+    // A day whose records can't be read keeps the document it has.
+    let rows = day.join(STREAM).join("080000_3600/body.jsonl");
+    let kept = fs::read(&rows).unwrap();
+    fs::write(&rows, b"\xff\n").unwrap();
+    solstone_core_location::body_day::BodyDays::default().reconcile(root);
+    assert!(
+        fs::read_to_string(day.join("body.md"))
+            .unwrap()
+            .contains(joined)
+    );
+    assert_eq!(finds("aura"), (1, true, false));
+    fs::write(&rows, kept).unwrap();
+    build_days(root);
+    assert_eq!(fs::read_to_string(day.join("body.md")).unwrap(), written);
+    assert_eq!(finds("aura"), (1, true, true));
+    assert_eq!(finds("cramps"), (1, true, false));
+}
+
+/// A reference search gave out before the owner's list of hidden days was
+/// damaged. That day may be on the list, so the reference opens nothing.
+#[test]
+fn a_reference_to_body_data_opens_nothing_while_hidden_days_cant_be_read() {
+    let journal = journal();
+    let root = journal.path();
+    a_day_with_withheld_words(root, &["postpartum"], &["easy riverside loop"]);
+    let note = root
+        .join("chronicle")
+        .join(DAY)
+        .join("import.document/090000_300");
+    fs::create_dir_all(note.join("talents")).unwrap();
+    fs::write(note.join("document_transcript.md"), "Harbor lease terms\n").unwrap();
+    fs::write(note.join("stream.json"), "{}").unwrap();
+    index(root);
+    let reference = |kinds: &[&str], query: &str, words: &str| -> Value {
+        grant_kinds(root, kinds, ReadScope::WholeJournal);
+        let found = call(
+            root,
+            "search",
+            json!({"query": query, "dedup": "none", "limit": 50}),
+        );
+        let results = found["results"].as_array().unwrap();
+        let hit = results.iter().find(|hit| hit.to_string().contains(words));
+        hit.unwrap_or_else(|| panic!("{words}: {found}"))["reference"].clone()
+    };
+    let whole = &["transcripts", "documents", "body", "womens_health"][..];
+    let body = &["transcripts", "documents", "body"][..];
+    let mut served = Vec::new();
+    // Each is asked for with one permission set throughout: a changed one voids
+    // the reference before anything here is reached.
+    for (kinds, query, words) in [
+        (whole, "riverside", "body on Saturday"),
+        (whole, "riverside", "as Apple Health recorded it"),
+        (body, "riverside", "body on Saturday"),
+        (body, "riverside", "as Apple Health recorded it"),
+    ] {
+        hide_days(root, &[]);
+        let held = reference(kinds, query, words);
+        let case = format!("{words}, {} kinds", kinds.len());
+        let before = run_mcp_probe(root, CONNECTION, "fetch", &json!({"reference": held}));
+        assert!(before.is_ok(), "{case}: {before:?}");
+        for (state, change) in [
+            ("damaged", damage_hidden_days as fn(&Path)),
+            (
+                "hidden",
+                (|root: &Path| hide_days(root, &[DAY])) as fn(&Path),
+            ),
+        ] {
+            change(root);
+            let answer = run_mcp_probe(root, CONNECTION, "fetch", &json!({"reference": held}));
+            if let Ok(answer) = answer {
+                served.push(format!("{state}, {case}: {answer}"));
+            }
+            hide_days(root, &[]);
+        }
+    }
+    assert!(served.is_empty(), "served: {served:#?}");
+
+    // What isn't body data still opens.
+    hide_days(root, &[]);
+    let held = reference(whole, "harbor", "Harbor lease");
+    damage_hidden_days(root);
+    let answer = run_mcp_probe(root, CONNECTION, "fetch", &json!({"reference": held}));
+    assert!(answer.is_ok(), "{answer:?}");
 }

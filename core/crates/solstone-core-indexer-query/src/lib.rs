@@ -23,7 +23,6 @@ mod visual_stills;
 #[cfg(test)]
 mod test_support;
 
-pub use atomize::{QueryTerm, query_terms};
 pub use atomize::{korean_highlight_stem, korean_particle_matches};
 pub use compile::{CompileOutcome, QueryCompilation, compile_query};
 pub use edges::{
@@ -72,7 +71,7 @@ pub use types::{
     Order, OwnerBoundary, QueryBoundary, SearchHit, SearchMetadata, SearchRequest, SearchResponse,
     TransactionSearch,
 };
-pub use vietnamese::{finds_vietnamese, vietnamese_word_spans};
+pub use vietnamese::vietnamese_word_spans;
 pub use visual_stills::{VisualStillFtsHit, find_visual_still_token_hits};
 
 #[cfg(test)]

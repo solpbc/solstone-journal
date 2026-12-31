@@ -25,6 +25,7 @@ use solstone_core_format::content::kinds::PlacesPrecision;
 use solstone_core_format::content::strava_body::{STRAVA_SOURCE, STRAVA_TILE_FILE, strava_rows};
 use solstone_core_journal_config::TimeZone;
 use solstone_core_journal_io::paths::Segment;
+use solstone_core_location::body_day::VisibleEntries;
 use solstone_core_location::old_imports::{CoverScope, OldSource, covers_on_day, month_words};
 use solstone_core_transcripts::segment_clock;
 
@@ -1955,16 +1956,58 @@ pub(crate) fn body_entry_face(
     crate::dispatch::body_face_for(journal_root, snapshot, &facet, &day, record).ok()
 }
 
-/// Admits a body record's search entry for this connection, inside the query.
+/// What the body days' records let a connection without women's health find,
+/// each read once for a request.
+#[derive(Clone, Default)]
+pub(crate) struct BodyDayEntries(Arc<Mutex<DayEntries>>);
+
+#[derive(Default)]
+struct DayEntries {
+    hidden: Option<HiddenDays>,
+    days: BTreeMap<String, Option<VisibleEntries>>,
+}
+
+impl BodyDayEntries {
+    fn hold(&self, journal_root: &Path, day: &str, entry: &str) -> bool {
+        let mut read = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let DayEntries { hidden, days } = &mut *read;
+        let hidden = hidden.get_or_insert_with(|| read_hidden_days(journal_root));
+        days.entry(day.to_owned())
+            .or_insert_with(|| VisibleEntries::read(journal_root, day, hidden.days()?))
+            .as_ref()
+            .is_some_and(|entries| entries.holds(entry))
+    }
+}
+
+/// Admits a body record's search entry for this connection, or a line of a body
+/// day's document or of an import's summary, inside the query. A refused one
+/// then never matches, counts, relaxes the query or takes a place on a page.
 pub(crate) fn body_entry_admission(
     journal_root: &Path,
     snapshot: &ConnectionReadSnapshot,
     files: ActivityDayFiles,
+    days: BodyDayEntries,
 ) -> solstone_core_indexer_query::BodyEntryAdmission {
+    use solstone_core_format::content::{
+        body_material::is_body_import_summary, body_records::is_womens_health_summary_line,
+    };
     let journal = journal_root.to_path_buf();
     let snapshot = snapshot.clone();
-    std::sync::Arc::new(move |path: &str, idx: i64| {
-        body_entry_face(&journal, &snapshot, &files, path, idx).is_some()
+    std::sync::Arc::new(move |path: &str, idx: i64, content: &str| {
+        if path.starts_with("facets/") {
+            return body_entry_face(&journal, &snapshot, &files, path, idx).is_some();
+        }
+        holds_womens_health(&snapshot)
+            || match crate::dispatch::body_file_day(path) {
+                Some(day) => days.hold(&journal, day, content),
+                None => {
+                    !content.lines().any(is_womens_health_summary_line)
+                        || !is_body_import_summary(&journal, path)
+                }
+            }
     })
 }
 

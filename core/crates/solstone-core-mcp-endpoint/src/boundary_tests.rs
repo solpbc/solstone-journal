@@ -20716,6 +20716,8 @@ fn agent_rows_report_source_and_content_kind_across_materials() {
     let root = journal.path();
     let day = "20260407";
 
+    // The day's body.md is written by hand, so nothing says which of its lines a
+    // connection without women's health may find.
     PermissionStore::open(root)
         .set_permission(
             CONNECTION,
@@ -20727,6 +20729,7 @@ fn agent_rows_report_source_and_content_kind_across_materials() {
                     "screen_text".into(),
                     "screenshots".into(),
                     "body".into(),
+                    "womens_health".into(),
                     "notes".into(),
                     "documents".into(),
                     "calendar".into(),
@@ -34060,6 +34063,42 @@ fn an_experience_left_by_an_earlier_facet_merge_opens_with_its_activities() {
     let found = probe(&journal, "search", json!({"query": "Beacon", "limit": 5})).unwrap();
     assert_eq!(found["results"], json!([]), "{found}");
     assert!(probe(&journal, "fetch", json!({"reference": hit})).is_err());
+}
+
+#[test]
+fn a_search_hit_is_the_experience_that_matched_beside_a_line_that_cant_be_read() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let day = root.join("facets/alpha/experiences/20260312.jsonl");
+    fs::create_dir_all(day.parent().unwrap()).unwrap();
+    let row = |id: &str, title: &str| {
+        json!({
+            "id": id, "primary_facet": "alpha", "anchor_day": "20260312",
+            "started_at": "2026-03-12 18:00", "ended_at": "2026-03-12 18:05",
+            "title": title, "summary": "It was a long evening.",
+        })
+    };
+    let (first, second) = (row("exp_first", "Harbor"), row("exp_second", "Beacon"));
+    fs::write(&day, format!("{{\"id\": \"exp_torn\n{first}\n{second}\n")).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let found = ["Harbor", "Beacon"].map(|query| {
+        let answer = probe(&journal, "search", json!({"query": query, "limit": 5})).unwrap();
+        let results = answer["results"].as_array().unwrap().iter();
+        results
+            .map(|hit| hit["experience_id"].clone())
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(found, [[json!("exp_first")], [json!("exp_second")]]);
 }
 
 #[test]

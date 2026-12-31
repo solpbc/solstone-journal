@@ -62,6 +62,12 @@ pub(crate) const MAX_SEARCH_EXAMINED_ROWS: usize = 1_000;
 /// Upper bound on indexed rows examined to aggregate `search(..., summary: true)`.
 pub(crate) const MAX_SEARCH_SUMMARY_EXAMINED_ROWS: usize = 10_000;
 const SEARCH_SUMMARY_BATCH_SIZE: usize = 2_000;
+#[cfg(test)]
+thread_local! {
+    /// The most rows a search examines, when a test sets fewer.
+    pub(crate) static EXAMINED_ROWS: std::cell::Cell<Option<usize>> =
+        const { std::cell::Cell::new(None) };
+}
 /// Maximum photos in the top-level compact `get_week` `photos` roster.
 pub(crate) const MAX_ROSTER_PHOTOS: usize = 200;
 /// Maximum serialized bytes for the top-level compact `get_week` `photos` roster.
@@ -2730,9 +2736,7 @@ fn search(
     }
     let mut locations = BTreeMap::new();
     let mut location_documents = BTreeMap::new();
-    let mut filtered_body_documents: BTreeMap<String, Option<String>> = BTreeMap::new();
-    let mut seen_filtered_body_paths: BTreeSet<String> = BTreeSet::new();
-    let may_read_womens_health = crate::body_source::holds_womens_health(snapshot);
+    let body_days = crate::body_source::BodyDayEntries::default();
     let may_read_locations = snapshot.categories.contains(&AdmittedCategory::Places)
         && matches!(snapshot.scope, ConnectionScope::WholeJournal);
     let mut results = Vec::new();
@@ -2875,6 +2879,8 @@ fn search(
     } else {
         MAX_SEARCH_EXAMINED_ROWS
     };
+    #[cfg(test)]
+    let max_examined = EXAMINED_ROWS.get().unwrap_or(max_examined);
     while (request.summary || !found_more_admitted)
         && examined < max_examined
         && replayed < MAX_SEARCH_SUMMARY_EXAMINED_ROWS
@@ -2936,7 +2942,12 @@ fn search(
                     ..ConnectionSearchRequest::default()
                 },
                 reference_date,
-                crate::body_source::body_entry_admission(journal_root, snapshot, day_files.clone()),
+                crate::body_source::body_entry_admission(
+                    journal_root,
+                    snapshot,
+                    day_files.clone(),
+                    body_days.clone(),
+                ),
             )
             .map_err(index_error)?;
         index_coverage_complete &= response.coverage_complete;
@@ -2949,9 +2960,6 @@ fn search(
             break;
         }
         let batch_order = response.order;
-        let batch_query = response.cleaned_query.clone();
-        let batch_retry = response.retry;
-        let batch_covered = response.coverage_complete;
         let mut processed = 0;
         for hit in response.results.into_iter().take(process_limit) {
             let probing_more = !request.summary && results.len() >= request.limit;
@@ -3009,12 +3017,6 @@ fn search(
             };
             if location_file_day(&hit.metadata.path).is_some()
                 && seen_location_paths.contains(&hit.metadata.path)
-            {
-                continue;
-            }
-            if !may_read_womens_health
-                && body_file_day(&hit.metadata.path).is_some()
-                && seen_filtered_body_paths.contains(&hit.metadata.path)
             {
                 continue;
             }
@@ -3127,7 +3129,7 @@ fn search(
             let is_speech_line =
                 solstone_core_format::content::is_audio_transcript_path(&hit.metadata.path);
             let mut resolved_speech: Option<solstone_core_transcripts::ResolvedSpeechLine> = None;
-            let mut served_text = if is_possible_name {
+            let served_text = if is_possible_name {
                 let Some(entry) =
                     possible_names.indexed(&hit.metadata.path, hit.metadata.idx, &hit.text)
                 else {
@@ -3168,54 +3170,6 @@ fn search(
             } else {
                 served_text
             };
-            if !may_read_womens_health {
-                if let Some(day) = body_file_day(&hit.metadata.path) {
-                    let filtered = filtered_body_documents
-                        .entry(day.to_owned())
-                        .or_insert_with(|| {
-                            solstone_core_location::body_day::render_day_document_for_agent(
-                                journal_root,
-                                day,
-                                false,
-                            )
-                        })
-                        .clone();
-                    let Some(filtered) = filtered else {
-                        live_dropped |= !probing_more;
-                        continue;
-                    };
-                    if !filtered_text_matches_query(
-                        &filtered,
-                        &batch_query,
-                        batch_retry,
-                        batch_covered,
-                    ) {
-                        live_dropped |= !probing_more;
-                        continue;
-                    }
-                    served_text = filtered;
-                } else if solstone_core_format::content::body_material::is_body_import_summary(
-                    journal_root,
-                    &hit.metadata.path,
-                ) {
-                    let filtered =
-                        solstone_core_format::content::body_records::filter_womens_health_summary(
-                            &served_text,
-                        );
-                    if filtered.trim().is_empty()
-                        || !filtered_text_matches_query(
-                            &filtered,
-                            &batch_query,
-                            batch_retry,
-                            batch_covered,
-                        )
-                    {
-                        live_dropped |= !probing_more;
-                        continue;
-                    }
-                    served_text = filtered;
-                }
-            }
             let photo = crate::photo_picture::is_photo_description(&hit.metadata.path);
             let category: Option<AdmittedCategory> = if let Some(doc) = &topic {
                 doc.kinds
@@ -3555,9 +3509,6 @@ fn search(
             }
             if location_file_day(&hit.metadata.path).is_some() {
                 seen_location_paths.insert(hit.metadata.path.clone());
-            }
-            if !may_read_womens_health && body_file_day(&hit.metadata.path).is_some() {
-                seen_filtered_body_paths.insert(hit.metadata.path.clone());
             }
             if request.summary {
                 let summary_kind = if let Some(doc) = &topic {
@@ -4387,6 +4338,7 @@ fn search_withheld_body(
             journal_root,
             &with_body,
             crate::body_source::ActivityDayFiles::default(),
+            crate::body_source::BodyDayEntries::default(),
         ),
     )
     .map_err(index_error)
@@ -4574,137 +4526,11 @@ fn location_file_day(path: &str) -> Option<&str> {
         .filter(|day| solstone_core_journal_io::is_day_key(day))
 }
 
-fn body_file_day(path: &str) -> Option<&str> {
+pub(crate) fn body_file_day(path: &str) -> Option<&str> {
     path.strip_prefix("chronicle/")
         .unwrap_or(path)
         .strip_suffix("/body.md")
         .filter(|day| solstone_core_journal_io::is_day_key(day))
-}
-
-/// Check whether a live-filtered document still satisfies the query tokens,
-/// preventing an oracle when Women's Health lines are withheld from `body.md`
-/// or a body import summary.
-///
-/// A form that search itself wouldn't accept must not pass here. The hit could
-/// then rest on a withheld word alone, and showing it would confirm that word.
-/// `retry` is the one that found the hit, if the search as typed didn't.
-/// `every_entry_read` says whether search could use its word forms on every
-/// entry; until it can, some were matched by the typed word only. Words that
-/// are matched whole can't be told from longer ones that begin with them, so
-/// one found only by that retry is dropped.
-fn filtered_text_matches_query(
-    text: &str,
-    query: &str,
-    retry: Option<solstone_core_indexer_query::Retry>,
-    every_entry_read: bool,
-) -> bool {
-    use solstone_core_indexer_query::{
-        QueryTerm, Retry, finds_vietnamese, query_terms, word_spans,
-    };
-    use unicode_normalization::UnicodeNormalization as _;
-    let tokens = |text: &str| -> Vec<String> {
-        text.split(|c: char| !c.is_alphanumeric())
-            .filter(|token| !token.is_empty())
-            .map(str::to_lowercase)
-            .collect()
-    };
-    // The query's terms come back composed.
-    let words = tokens(&text.nfc().collect::<String>());
-    let mut found = Vec::new();
-    for term in query_terms(query, retry) {
-        match term {
-            QueryTerm::Word(mut forms) => {
-                if !every_entry_read {
-                    forms.truncate(1);
-                    forms[0].beginning = false;
-                }
-                found.push(!word_spans(text, &forms).is_empty());
-            }
-            QueryTerm::Vietnamese(word) => found.push(finds_vietnamese(text, &word, retry)),
-            QueryTerm::Text(term) => found.extend(tokens(&term).iter().map(|token| {
-                words.iter().any(|word| {
-                    word.starts_with(token) || (word.len() >= 3 && token.starts_with(word.as_str()))
-                })
-            })),
-        }
-    }
-    match retry {
-        None | Some(Retry::WithoutMarks | Retry::FewerWords) => !found.contains(&false),
-        Some(Retry::AnyWord | Retry::Beginnings | Retry::DatesOnly) => {
-            found.is_empty() || found.contains(&true)
-        }
-    }
-}
-
-#[cfg(test)]
-#[test]
-fn a_filtered_document_is_matched_only_by_the_forms_search_accepts() {
-    use solstone_core_indexer_query::Retry::{AnyWord, Beginnings, FewerWords, WithoutMarks};
-    for (text, query, retry, matches) in [
-        ("నీటి బిల్లు", "నీరు", None, true),
-        ("పుస్తకాలు సర్దాను", "పుస్తకం", None, true),
-        ("పేట దాటాం", "పాట", None, false),
-        ("పాటించాలి", "పాట", None, false),
-        ("పాటించాలి", "పాట*", None, true),
-        ("ఇంట్లో ఉన్నాం", "\"ఇల్లు\"", None, false),
-        ("ఇంట్లో ఉన్నాం", "ఇల్లు*", None, false),
-        ("ఇంట్లో రవి", "ఇల్లు-రవి", None, false),
-        ("ఇల్లు రవికి", "ఇల్లు-రవి", None, true),
-        ("మాట్లాడాను", "మాట్లాడ", None, false),
-        ("మాట్లాడాను", "మాట్లాడ", Some(Beginnings), false),
-        ("పాటించాలి", "పాట ఊరు", Some(AnyWord), false),
-        ("नीले लड़के आए", "लड़का", None, true),
-        ("नीले लड़के आए", "\"लड़का\"", None, false),
-        ("तोंड धुतले", "तो घर", Some(AnyWord), false),
-        ("పాటలు Zoom", "పాట zoom", None, true),
-        ("పాటలు", "పాట zoom", None, false),
-        ("పాటలు", "పాట zoom", Some(AnyWord), true),
-        ("Release notes", "release-note", None, true),
-        ("Release notes", "\"release notes\"", None, true),
-        ("cafe\u{301} notes", "cafe\u{301}", None, true),
-        ("Đỗ Mai đến", "do mai", None, true),
-        ("Mai đến", "do mai", None, false),
-        ("Đỗ Mai đến", "\"do mai\"", None, false),
-        ("Đỗ Mai đến", "Đô Mai", None, false),
-        ("Mò têp mói", "mở tệp mới", None, false),
-        ("Mò têp mói", "mở tệp mới?", Some(WithoutMarks), true),
-        // Search would have found these only by a word that isn't shown.
-        ("heart rate", "he", None, false),
-        ("nguy hiểm", "nguyet", None, false),
-        ("nguy hiểm", "nguyet tháng", Some(AnyWord), false),
-        ("hệt nhau", "hệ tháng", Some(AnyWord), false),
-        ("đo đạc", "do* tháng", Some(AnyWord), false),
-        ("things to do", "thing", Some(Beginnings), true),
-        ("running 5 km", "how was my run?", Some(Beginnings), true),
-        ("trẻ em", "trễ kinh", Some(WithoutMarks), false),
-        ("trẻ em", "trễ kinh tháng", Some(AnyWord), false),
-        ("tháng tư", "trễ kinh tháng", Some(AnyWord), true),
-        ("nguy hiểm", "nguyệt", None, false),
-        ("đi làm", "là", None, false),
-        ("Hạ ngủ", "hà", None, true),
-        ("the weather", "the flow", Some(FewerWords), false),
-        (
-            "weather report",
-            "what is the weather today",
-            Some(FewerWords),
-            false,
-        ),
-        ("Release notes", "?!", None, true),
-    ] {
-        assert_eq!(
-            filtered_text_matches_query(text, query, retry, true),
-            matches,
-            "{query} in {text}"
-        );
-    }
-    // Until every entry is read again, search looks up only the typed word in some.
-    for (text, matches) in [("ఇంట్లో ఉన్నాం", false), ("ఇల్లు కొన్నాం", true)]
-    {
-        assert_eq!(
-            filtered_text_matches_query(text, "ఇల్లు", None, false),
-            matches
-        );
-    }
 }
 
 /// Current projection of a day the location writer has built. Older
@@ -5065,7 +4891,7 @@ fn fetch_with_links(
             {
                 return Err(DispatchError::Tool(ToolError::FileUnreadable));
             }
-            if !allowed {
+            if !allowed || hidden() {
                 return Err(DispatchError::Tool(ToolError::ReferenceNotFound));
             }
             if crate::experiences::parse_experience_path(&entry.path).is_some() {

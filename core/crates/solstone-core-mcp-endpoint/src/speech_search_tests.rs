@@ -2691,6 +2691,87 @@ fn transaction_reassignment_changes_admission_before_search_coverage() {
     );
 }
 
+/// A purchase deleted or changed since the index was built is no match at all,
+/// so nothing about the answer may count it.
+#[test]
+fn a_purchase_that_is_gone_from_its_file_is_never_counted() {
+    let journal = fixture("transaction-stale-rows-");
+    let root = journal.path();
+    let dir = segment_dir(root, "20250220", "lunchmoney.123", "120000_300");
+    fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let rows = dir.join("transaction_rows.jsonl");
+    let row = |id: i64, payee: &str| json!({"id":id,"date":"2025-02-20","payee":payee,"amount":"4.7500","currency":"usd"});
+    let (gone, kept) = (row(42, "Cedar Cafe"), row(43, "Cedar Bakery"));
+    let both = format!("{gone}\n{kept}\n");
+    fs::write(&rows, &both).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant(
+        root,
+        &["transactions", "transaction_rows"],
+        ReadScope::WholeJournal,
+    );
+    let ask = |more: Value| {
+        let mut arguments = json!({"query": "Cedar", "dedup": "none"});
+        for (name, value) in more.as_object().unwrap() {
+            arguments[name] = value.clone();
+        }
+        probe(root, "search", arguments).unwrap()
+    };
+    let read = || {
+        json!({
+            "summary count": ask(json!({"summary": true}))["total_matches"],
+            "returned": ask(json!({}))["returned"],
+            "limit 1 returned": ask(json!({"limit": 1}))["returned"],
+            "limit 1 has more": ask(json!({"limit": 1}))["has_more"],
+            "one each day": ask(json!({"dedup": "day"}))["returned"],
+        })
+    };
+    assert_eq!(
+        read(),
+        json!({"summary count": 2, "returned": 2, "limit 1 returned": 1,
+            "limit 1 has more": true, "one each day": 1})
+    );
+    let mut wrong = Vec::new();
+    for (state, text, expected) in [
+        (
+            "one deleted",
+            format!("{{}}\n{kept}\n"),
+            json!({"summary count": 1, "returned": 1, "limit 1 returned": 1,
+                "limit 1 has more": false, "one each day": 1}),
+        ),
+        // One of the two is ranked last, where only `has_more` can tell of it.
+        (
+            "the other deleted",
+            format!("{gone}\n{{}}\n"),
+            json!({"summary count": 1, "returned": 1, "limit 1 returned": 1,
+                "limit 1 has more": false, "one each day": 1}),
+        ),
+        (
+            "one changed",
+            format!("{}\n{kept}\n", row(42, "Harbor Books")),
+            json!({"summary count": 1, "returned": 1, "limit 1 returned": 1,
+                "limit 1 has more": false, "one each day": 1}),
+        ),
+        (
+            "both deleted",
+            String::new(),
+            json!({"summary count": 0, "returned": 0, "limit 1 returned": 0,
+                "limit 1 has more": false, "one each day": 0}),
+        ),
+    ] {
+        fs::write(&rows, text).unwrap();
+        let now = read();
+        for (field, value) in expected.as_object().unwrap() {
+            if &now[field] != value {
+                wrong.push(format!("{state}: {field} is {} not {value}", now[field]));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    fs::write(&rows, both).unwrap();
+    assert_eq!(read()["summary count"], 2);
+}
+
 #[test]
 fn transaction_search_never_relaxes_a_decimal_or_fetches_a_replacement_row() {
     let journal = fixture("transaction-references-");

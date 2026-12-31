@@ -391,7 +391,17 @@ fn search_connection_on_open(
 ) -> Result<ConnectionSearchResponse, IndexAccessError> {
     let no_tokenizable_term = matches!(compilation.outcome, CompileOutcome::NoTokenizableTerm);
     let strava_lines = boundary.categories().contains(&AdmittedCategory::Body);
-    let body_entries = body_entries.unwrap_or_else(|| Arc::new(|_: &str, _: i64| false));
+    // A caller that says nothing about body data is given none.
+    let body_entries = body_entries.unwrap_or_else(|| {
+        let journal = connection.journal_root().map(Path::to_path_buf);
+        Arc::new(move |path: &str, _: i64, _: &str| {
+            !path.starts_with("facets/")
+                && !solstone_core_format::content::body_material::is_body_material(
+                    journal.as_deref(),
+                    path,
+                )
+        })
+    });
     connection.set_body_entries(BodyEntries::Admitted {
         admission: body_entries,
         strava_lines,
@@ -2226,15 +2236,19 @@ fn register_speech_line_admission(
 }
 
 /// A query plan returns a body record's entry only as the session's setting
-/// says. The path test comes first, and the function looks at a row's own
-/// words before opening any file, so no other row pays for it.
-const BODY_ENTRY_ROWS_ADMITTED: &str = " AND (chunks.path NOT LIKE 'facets/%/activities/%.jsonl' \
+/// says, and a line of a body day's document or of an import's summary too. The
+/// path test comes first, and the function looks at a row's own words before
+/// opening any file, so no other row pays for it.
+const BODY_ENTRY_ROWS_ADMITTED: &str = " AND ((chunks.path NOT LIKE 'facets/%/activities/%.jsonl' \
+     AND chunks.path NOT GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/body.md' \
+     AND chunks.path NOT GLOB 'imports/*/summary.md') \
      OR solstone_body_entry_admitted(chunks.path, chunks.idx, chunks.content))";
 const BODY_ENTRY_ADMISSION_FUNCTION: &str = "solstone_body_entry_admitted";
 
-/// Decides whether one body record's entry may be returned: its stored path
-/// and position.
-pub type BodyEntryAdmission = std::sync::Arc<dyn Fn(&str, i64) -> bool + Send + Sync>;
+/// Decides whether a connection may be given one body record's entry, or one line
+/// of a body day's document or of an import's summary: its stored path, position
+/// and content.
+pub type BodyEntryAdmission = std::sync::Arc<dyn Fn(&str, i64, &str) -> bool + Send + Sync>;
 
 /// What a query does with body records' entries, and the day files it has read
 /// so far: many matching rows share a file, and a query reads each one once.
@@ -2394,6 +2408,15 @@ fn activity_day_of(path: &str) -> Option<(&str, &str)> {
     Some((facet, rest.strip_suffix(".jsonl")?))
 }
 
+/// A row's position, which the index can hold as text.
+fn row_index(value: rusqlite::types::ValueRef<'_>) -> Option<i64> {
+    match value {
+        rusqlite::types::ValueRef::Integer(idx) => Some(idx),
+        rusqlite::types::ValueRef::Text(text) => std::str::from_utf8(text).ok()?.parse().ok(),
+        _ => None,
+    }
+}
+
 fn register_body_entry_admission(
     connection: &Connection,
     journal: Option<PathBuf>,
@@ -2410,6 +2433,21 @@ fn register_body_entry_admission(
         move |context| {
             let content = context.get_raw(2).as_str().unwrap_or_default();
             let path = context.get_raw(0).as_str().unwrap_or_default();
+            // A line of a document or summary. Only a connection may be refused one.
+            if !path.starts_with("facets/") {
+                let entries = state
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .entries
+                    .clone();
+                return Ok(match entries {
+                    BodyEntries::None | BodyEntries::All => true,
+                    BodyEntries::Admitted { admission, .. } | BodyEntries::OnlyBody(admission) => {
+                        row_index(context.get_raw(1))
+                            .is_some_and(|idx| admission(path, idx, content))
+                    }
+                });
+            }
             // Every body record's entry has this line. Any other row is done,
             // unless a conversion in flight has folded its record into another.
             if !content.contains(solstone_core_format::content::BODY_ENTRY_LINE) {
@@ -2456,15 +2494,8 @@ fn register_body_entry_admission(
                 };
                 return Ok(shown);
             }
-            let idx = match context.get_raw(1) {
-                rusqlite::types::ValueRef::Integer(idx) => idx,
-                rusqlite::types::ValueRef::Text(text) => {
-                    match std::str::from_utf8(text).ok().and_then(|t| t.parse().ok()) {
-                        Some(idx) => idx,
-                        None => return Ok(false),
-                    }
-                }
-                _ => return Ok(false),
+            let Some(idx) = row_index(context.get_raw(1)) else {
+                return Ok(false);
             };
             let mut state = state
                 .lock()
@@ -2516,7 +2547,7 @@ fn register_body_entry_admission(
                 BodyEntries::None => false,
                 BodyEntries::All => true,
                 BodyEntries::Admitted { admission, .. } | BodyEntries::OnlyBody(admission) => {
-                    admission(path, idx)
+                    admission(path, idx, content)
                 }
             })
         },
@@ -2877,13 +2908,7 @@ fn read_activity_observation_with_reader(
     row_id: i64,
     max_bytes: u64,
 ) -> Result<ActivityObservationRead, IndexAccessError> {
-    let mut clause = String::from(
-        "chunks.rowid=? AND chunks.path=? AND chunks.idx=? AND NOT (\
-         chunks.path LIKE '________/chat/%/chat.jsonl' OR \
-         chunks.path LIKE 'chronicle/________/chat/%/chat.jsonl') \
-         AND (chunks.day IS NULL OR chunks.day <= solstone_today_anywhere())",
-    );
-    clause.push_str(CURRENT_HIDES);
+    let mut clause = visible_rows("chunks.rowid=? AND chunks.path=? AND chunks.idx=?");
     let mut values = vec![
         Value::Integer(i64::try_from(max_bytes).unwrap_or(i64::MAX)),
         Value::Integer(row_id),
@@ -5642,7 +5667,7 @@ mod first_page_tests {
                 .search_connection(
                     &request,
                     Date::constant(2025, 1, 10),
-                    Arc::new(|_, _| false),
+                    Arc::new(|_, _, _| false),
                 )
                 .unwrap();
             assert!(!response.relaxed);

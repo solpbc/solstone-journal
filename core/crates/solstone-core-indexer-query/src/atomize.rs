@@ -4,7 +4,6 @@
 use solstone_core_indexer_store::word_search;
 use unicode_normalization::UnicodeNormalization;
 
-use crate::ladder::{Retry, leaves_out};
 use crate::vietnamese;
 
 #[derive(Debug)]
@@ -333,109 +332,6 @@ fn followed_word(atom: &Atom) -> Option<(&str, Vec<word_search::Form>)> {
         return None;
     }
     Some((before, word_search::search_forms(word)?))
-}
-
-/// One piece of a query, for a caller that has to match an entry again after
-/// taking out what the reader may not see.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum QueryTerm {
-    /// A word search keeps whole, with exactly the forms it accepts.
-    Word(Vec<word_search::Form>),
-    /// A word that could be Vietnamese, as typed. See [`vietnamese::finds_vietnamese`].
-    Vietnamese(String),
-    Text(String),
-}
-
-/// The pieces a query is searched by on this try.
-pub fn query_terms(query: &str, retry: Option<Retry>) -> Vec<QueryTerm> {
-    let mut terms = Vec::new();
-    for atom in atoms(&normalize_compile_text(query)) {
-        if leaves_out(retry, &atom.text) {
-            continue;
-        }
-        if searched_as_word(&atom) && vietnamese::without_marks(&atom.text).is_some() {
-            terms.push(QueryTerm::Vietnamese(atom.text));
-            continue;
-        }
-        let (typed, followed) = match followed_word(&atom) {
-            Some((before, forms)) => (before, Some(forms)),
-            None => (atom.text.as_str(), None),
-        };
-        let prefix = !atom.quoted && typed.ends_with('*');
-        let mut pieces = typed
-            .split(|c: char| c.is_whitespace() || c == '-')
-            .filter(|piece| is_indexable(piece))
-            .peekable();
-        while let Some(piece) = pieces.next() {
-            terms.push(match word_search::search_forms(piece) {
-                Some(mut forms) => {
-                    forms.truncate(1);
-                    forms[0].beginning = prefix && pieces.peek().is_none();
-                    QueryTerm::Word(forms)
-                }
-                None => QueryTerm::Text(piece.to_owned()),
-            });
-        }
-        terms.extend(followed.map(QueryTerm::Word));
-    }
-    terms
-}
-
-#[cfg(test)]
-#[test]
-fn query_terms_accept_only_the_forms_search_does() {
-    let shown = |query: &str| -> Vec<(String, usize, bool)> {
-        query_terms(query, None)
-            .into_iter()
-            .map(|term| match term {
-                QueryTerm::Word(forms) => {
-                    let longer = forms[0].beginning;
-                    (forms[0].spelling.clone(), forms.len().min(2), longer)
-                }
-                QueryTerm::Vietnamese(text) => (text, 0, true),
-                QueryTerm::Text(text) => (text, 0, false),
-            })
-            .collect()
-    };
-    let word = |word: &str, forms, longer| (word.to_owned(), forms, longer);
-    assert_eq!(shown("ఇల్లు"), [word("ఇల్లు", 2, false)]);
-    assert_eq!(
-        shown("లడ్డు-ఇల్లు-"),
-        [word("లడ్డు", 1, false), word("ఇల్లు", 2, false)]
-    );
-    assert_eq!(shown("\"ఇల్లు\""), [word("ఇల్లు", 1, false)]);
-    assert_eq!(shown("ఇల్లు*"), [word("ఇల్లు", 1, true)]);
-    assert_eq!(
-        shown("\"लड़का घर\""),
-        [word("लड़का", 1, false), word("घर", 1, false)]
-    );
-    assert_eq!(shown("लड़का"), [word("लड़का", 2, true)]);
-    assert_eq!(
-        shown("Zoomలో re-do ?"),
-        [
-            word("Zoomలో", 0, false),
-            word("re", 0, false),
-            word("do", 0, false)
-        ]
-    );
-    assert_eq!(
-        shown("Do Mai \"do\" do*"),
-        [
-            word("Do", 0, true),
-            word("Mai", 0, true),
-            word("do", 0, false),
-            word("do*", 0, false)
-        ]
-    );
-    assert_eq!(
-        shown("Đỗ? đỗ-mai đỗ*"),
-        [
-            word("Đỗ?", 0, true),
-            word("đỗ", 0, false),
-            word("mai", 0, false),
-            word("đỗ*", 0, false)
-        ]
-    );
 }
 
 fn quote_atom(atom: &Atom) -> String {

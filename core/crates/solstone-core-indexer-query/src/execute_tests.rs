@@ -920,7 +920,7 @@ fn connection_recency_from_the_path_lookup_keys_answers_as_the_rows_do() {
                 ..ConnectionSearchRequest::default()
             },
             reference_date(),
-            std::sync::Arc::new(|_: &str, _: i64| true),
+            std::sync::Arc::new(|_: &str, _: i64, _: &str| true),
         )
         .expect("withheld body probe")
     };
@@ -4420,7 +4420,7 @@ fn possible_name_rows_return_only_through_an_admission_that_runs_inside_the_quer
             },
             reference_date(),
             std::sync::Arc::clone(&admission),
-            std::sync::Arc::new(|_: &str, _: i64| false),
+            std::sync::Arc::new(|_: &str, _: i64, _: &str| false),
         )
         .unwrap();
         assert!(!page.relaxed);
@@ -4437,7 +4437,7 @@ fn possible_name_rows_return_only_through_an_admission_that_runs_inside_the_quer
         },
         reference_date(),
         std::sync::Arc::clone(&admission),
-        std::sync::Arc::new(|_: &str, _: i64| false),
+        std::sync::Arc::new(|_: &str, _: i64, _: &str| false),
     )
     .unwrap();
     assert_eq!(
@@ -4466,7 +4466,7 @@ fn possible_name_rows_return_only_through_an_admission_that_runs_inside_the_quer
         },
         reference_date(),
         admission,
-        std::sync::Arc::new(|_: &str, _: i64| false),
+        std::sync::Arc::new(|_: &str, _: i64, _: &str| false),
     )
     .unwrap();
     assert_eq!(
@@ -5186,10 +5186,11 @@ fn a_connection_gets_a_body_entry_only_as_its_admission_says_and_a_refused_one_l
     let admitted = |answer: bool, query: &str, relax: bool| {
         let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let recorded = std::sync::Arc::clone(&seen);
-        let body: crate::BodyEntryAdmission = std::sync::Arc::new(move |path: &str, idx: i64| {
-            recorded.lock().unwrap().push((path.to_owned(), idx));
-            answer
-        });
+        let body: crate::BodyEntryAdmission =
+            std::sync::Arc::new(move |path: &str, idx: i64, _: &str| {
+                recorded.lock().unwrap().push((path.to_owned(), idx));
+                answer
+            });
         let response = crate::search_connection_with_possible_names(
             &root,
             &boundary,
@@ -5908,7 +5909,7 @@ fn speech_line_admission_runs_before_segment_collapse_and_supports_uncollapsed_p
     let only_owner: crate::SpeechLineAdmission =
         Arc::new(|_path, _idx, content| content.contains("owner:"));
     let deny_pn: crate::PossibleNameAdmission = Arc::new(|_, _, _| false);
-    let deny_body: crate::BodyEntryAdmission = Arc::new(|_, _| false);
+    let deny_body: crate::BodyEntryAdmission = Arc::new(|_, _, _| false);
 
     // With speech admission + S4 segment collapse: seg_a MUST survive with an owner line (never
     // evicted by other's higher-BM25 idx 0 or by talents/activity.md), returning 2 segments total.
@@ -6121,8 +6122,8 @@ fn withheld_body_fast_matches_row_fallback_across_common_words_scopes_dates_and_
         &["Transcripts", "Facets", "Entities", "Body"],
         ConnectionScope::WholeJournal,
     );
-    let admit_all: crate::BodyEntryAdmission = Arc::new(|_, _| true);
-    let deny_all: crate::BodyEntryAdmission = Arc::new(|_, _| false);
+    let admit_all: crate::BodyEntryAdmission = Arc::new(|_, _, _| true);
+    let deny_all: crate::BodyEntryAdmission = Arc::new(|_, _, _| false);
 
     // 1. Zero body data (despite `"story":{"body":...}` in activity JSON and granola summary).
     let common_req = ConnectionSearchRequest {
@@ -7109,7 +7110,7 @@ fn connection_index_reader_caches_coverage_and_observes_live_writes() {
     )
     .unwrap();
     let allow_possible: crate::PossibleNameAdmission = Arc::new(|_: &str, _: i64, _: &str| false);
-    let allow_body = || -> crate::BodyEntryAdmission { Arc::new(|_: &str, _: i64| false) };
+    let allow_body = || -> crate::BodyEntryAdmission { Arc::new(|_: &str, _: i64, _: &str| false) };
     let mut reader = crate::ConnectionIndexReader::new(
         &root,
         boundary.clone(),
@@ -7288,7 +7289,7 @@ fn activity_records_only_relevance_pushdown_with_and_without_chunk_keys() {
                     ..ConnectionSearchRequest::default()
                 },
                 reference_date(),
-                Arc::new(|_: &str, _: i64| false),
+                Arc::new(|_: &str, _: i64, _: &str| false),
             )
             .unwrap();
         let mut paths: Vec<String> = resp.results.into_iter().map(|h| h.metadata.path).collect();

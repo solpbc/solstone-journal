@@ -657,6 +657,8 @@ pub fn render_row(row: &BodyRow) -> String {
 /// Normalized Women's Health type tokens across body sources (Apple Health
 /// reproductive / menstrual / pregnancy identifiers and Garmin menstrual cycle
 /// endpoints). Matched against stripped `record_type` and plain-word `label`.
+/// A change to what matches must bump the version of the day's body document
+/// (`solstone-core-location`), whose record says which entries don't.
 const WOMENS_HEALTH_IDENTIFIERS: &[&str] = &[
     "menstrualcycle",
     "menstrualcyclesummary",

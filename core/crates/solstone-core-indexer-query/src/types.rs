@@ -548,7 +548,7 @@ pub struct ConnectionSearchResponse {
     pub results: Vec<ConnectionSearchHit>,
     pub order: Order,
     pub relaxed: bool,
-    /// The retry behind `relaxed`, for a caller that has to match a hit again.
+    /// The retry behind `relaxed`.
     #[serde(skip)]
     pub retry: Option<Retry>,
     pub cleaned_query: String,

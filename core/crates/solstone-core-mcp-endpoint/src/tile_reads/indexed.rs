@@ -76,6 +76,7 @@ pub(super) fn read(ctx: &Context<'_>, q: &Query, p: &Policy) -> Read<Batch> {
         return Err(missing());
     }
     let mut seen = BTreeSet::new();
+    let body_days = crate::body_source::BodyDayEntries::default();
     for page in 0..10 {
         check(ctx)?;
         let response = search_connection_with_admissions(
@@ -84,7 +85,12 @@ pub(super) fn read(ctx: &Context<'_>, q: &Query, p: &Policy) -> Read<Batch> {
             &req,
             today,
             possible.admission(),
-            crate::body_source::body_entry_admission(root, p, Default::default()),
+            crate::body_source::body_entry_admission(
+                root,
+                p,
+                Default::default(),
+                body_days.clone(),
+            ),
             None,
         )
         .map_err(failed)?;

@@ -9,8 +9,6 @@
 
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
-use crate::ladder::{Retry, retries_prefix};
-
 const INITIALS: &[&str] = &[
     "", "b", "c", "ch", "d", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n", "ng", "ngh", "nh",
     "p", "ph", "qu", "r", "s", "t", "th", "tr", "v", "x",
@@ -67,36 +65,6 @@ pub(crate) fn without_marks(term: &str) -> Option<String> {
 /// The syllable a term typed without marks could stand for.
 pub(crate) fn unmarked_syllable(term: &str) -> Option<String> {
     bare(term).is_ascii().then(|| without_marks(term)).flatten()
-}
-
-/// A word as the base index holds it, without a letter's only mark.
-fn indexed(word: &str) -> String {
-    word.nfc()
-        .flat_map(char::to_lowercase)
-        .map(|character| {
-            let mut parts = character.nfd();
-            match (parts.next(), parts.next(), parts.next()) {
-                (Some(letter), Some(_), None) => letter,
-                _ => character,
-            }
-        })
-        .collect()
-}
-
-/// Whether `text` has a word search finds for this unquoted Vietnamese term on this try.
-pub fn finds_vietnamese(text: &str, term: &str, retry: Option<Retry>) -> bool {
-    let typed = indexed(bare(term));
-    let plain = without_marks(term);
-    let any_marks = bare(term).is_ascii() || retry == Some(Retry::WithoutMarks);
-    text.nfc()
-        .collect::<String>()
-        .split(|character: char| !character.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .any(|word| match retry {
-            Some(Retry::Beginnings) => retries_prefix(term) && indexed(word).starts_with(&typed),
-            _ if any_marks => without_marks(word) == plain,
-            _ => indexed(word) == typed,
-        })
 }
 
 /// The syllable a term typed with marks is without them.
