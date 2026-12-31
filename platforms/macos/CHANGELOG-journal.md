@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.127 (build 181)] - 2026-12-31
+
+### Changed
+
+- updated the bundled journal to [2.0.127](https://solstone.app/releases#v2.0.127) →
+
 ### Fixed
 
 - setting up a journal could sometimes stop on the progress screen with no way to continue. now it tells you something went wrong and lets you try again.
