@@ -53,7 +53,7 @@ pub use experiences::{
     ShareProjectedExperience, ShareProjectedMoment, corroborates_participation,
     extract_compact_image_caption, hydrate_experience, hydrate_experience_with,
     hydrate_experiences, is_speaker_or_unknown_name, merge_survivors, nearby_candidate_activities,
-    project_experience_for_share,
+    project_experience_for_share, segment_summary_in_dir,
 };
 pub use link_heal::{FacetLinkHealError, FacetLinkHealReport, self_heal_facet_links};
 pub use moment_copies::{Moment, merge_moment_copies, moment_key};

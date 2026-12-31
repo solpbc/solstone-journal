@@ -762,11 +762,16 @@
     return [p.type || 'Person', p.name, Object.hasOwn(exp.hydrated?.name_sources || {}, p.entity_id)];
   }
 
+  // Something with no name is known by its id, which is never sent.
+  function hasName(p) {
+    return !!p.name && p.name !== p.entity_id;
+  }
+
   function namesThatGo(sheet, group) {
     const exp = sheet.exp;
     const live = new Set(liveActivities(exp).map((a) => refKey(a.ref, exp.primary_facet)));
     return (exp.hydrated?.[group] || []).filter((p) => {
-      if (!p.name || p.name === p.entity_id || sheet.mask.people.has(p.entity_id)) return false;
+      if (!hasName(p) || sheet.mask.people.has(p.entity_id)) return false;
       const sources = exp.hydrated?.name_sources?.[p.entity_id];
       return !sources || sources.some((a) => {
         const key = refKey(a, exp.primary_facet);
@@ -1134,7 +1139,7 @@
       if (sent) group('sent', '', []);
     }
     for (const group of ['people', 'about']) {
-      const seen = (exp.hydrated?.[group] || []).filter((p) => !waiting.people.has(p.entity_id));
+      const seen = (exp.hydrated?.[group] || []).filter((p) => hasName(p) && !waiting.people.has(p.entity_id));
       if (seen.length) groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te(`sheet.group.${group}`)}</span>${seen.map(personRow).join('')}</div>`);
     }
     const places = (Array.isArray(exp.locations) ? exp.locations : []).filter((name) => name && !waiting.places.has(name));

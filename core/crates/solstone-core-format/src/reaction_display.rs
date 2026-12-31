@@ -42,11 +42,11 @@ pub fn sentence(locale: &str, kind: &str, author: Option<&str>) -> Option<String
     })
 }
 
-/// The kind of reaction `text` tells of, when it is the sentence the journal
-/// wrote while it named both accounts, and the author only by code. It wrote
-/// that in the owner's language of the time.
-fn coded_kind(text: &str) -> Option<&'static str> {
-    static WRITTEN: OnceLock<Vec<(&'static str, Regex)>> = OnceLock::new();
+/// The language `text` is in and the kind of reaction it tells of, when it is the
+/// sentence the journal wrote while it named both accounts, and the author only by
+/// code. It wrote that in the owner's language of the time.
+fn coded(text: &str) -> Option<(&'static str, &'static str)> {
+    static WRITTEN: OnceLock<Vec<(&'static str, &'static str, Regex)>> = OnceLock::new();
     const ACCOUNT: &str = "\u{f0000}";
     const SUBJECT: &str = "\u{f0001}";
     WRITTEN
@@ -65,19 +65,28 @@ fn coded_kind(text: &str) -> Option<&'static str> {
                             .replace(ACCOUNT, r"\S+")
                             .replace(SUBJECT, r"did:\S+");
                         let pattern = Regex::new(&format!("^{pattern}$"));
-                        (kind, pattern.expect("an escaped sentence is a pattern"))
+                        let pattern = pattern.expect("an escaped sentence is a pattern");
+                        (*locale, kind, pattern)
                     })
                 })
                 .collect()
         })
         .iter()
-        .find_map(|(kind, written)| written.is_match(text).then_some(*kind))
+        .find_map(|(locale, kind, written)| written.is_match(text).then_some((*locale, *kind)))
 }
 
 /// The sentence shown for `text` when it is one that names accounts by code.
 #[must_use]
 pub fn shown(text: &str, locale: &str) -> Option<String> {
-    sentence(locale, coded_kind(text)?, None)
+    sentence(locale, coded(text)?.1, None)
+}
+
+/// As [`shown`], in the language `text` is in. What is shared has to say the same
+/// whoever looks at it.
+#[must_use]
+pub fn as_written(text: &str) -> Option<String> {
+    let (locale, kind) = coded(text)?;
+    sentence(locale, kind, None)
 }
 
 /// Whether an activity can hold a sentence [`project`] rewrites.
@@ -93,10 +102,19 @@ pub fn may_hold(record: &Map<String, Value>) -> bool {
 /// is written now. Only a whole sentence of the journal's own is changed, and
 /// never one the owner wrote or changed.
 pub fn project(record: &mut Map<String, Value>, locale: &str) {
+    rewrite(record, |text| shown(text, locale));
+}
+
+/// [`project`], with each sentence kept in the language it is in.
+pub fn project_as_written(record: &mut Map<String, Value>) {
+    rewrite(record, as_written);
+}
+
+fn rewrite(record: &mut Map<String, Value>, shown: impl Fn(&str) -> Option<String>) {
     if !may_hold(record) {
         return;
     }
-    let shown = |text: &Value| shown(text.as_str()?, locale);
+    let shown = |text: &Value| shown(text.as_str()?);
     for field in ["title", "description"] {
         if !activity_field_held(record, field)
             && let Some(text) = record.get_mut(field)
@@ -172,6 +190,12 @@ mod tests {
                 assert_eq!(record["title"], shown, "{written} {kind}");
                 assert_eq!(record["description"], shown, "{written} {kind}");
                 assert_eq!(record["story"]["body"], shown, "{written} {kind}");
+
+                let mut record = activity(&text);
+                project_as_written(&mut record);
+                let kept = json!(sentence(written, kind, None).unwrap());
+                assert_eq!(record["title"], kept, "{written} {kind}");
+                assert_eq!(record["story"]["body"], kept, "{written} {kind}");
             }
         }
     }

@@ -6,7 +6,6 @@
 //! each of its segments' times and summaries; nothing else from the journal.
 
 use std::fmt;
-use std::fs;
 use std::path::Path;
 
 use jiff::Timestamp;
@@ -110,7 +109,7 @@ pub fn build_record(
     created_at: Timestamp,
     now: Timestamp,
 ) -> Result<ActivityRecord, RecordError> {
-    let row = solstone_core_facets::get_activity_record(
+    let mut row = solstone_core_facets::get_activity_record(
         journal,
         &activity.facet,
         &activity.day,
@@ -118,6 +117,7 @@ pub fn build_record(
     )
     .map_err(|err| RecordError::ActivityUnreadable(err.to_string()))?
     .ok_or(RecordError::ActivityNotFound)?;
+    solstone_core_format::reaction_display::project_as_written(&mut row);
     let zone = solstone_core_journal_config::owner_zone(journal);
     let stream = row.get("stream").and_then(Value::as_str);
     let keys: Vec<&str> = row
@@ -137,7 +137,7 @@ pub fn build_record(
         segments.push(SharedSegment {
             started_at: start.to_string(),
             ended_at: end.to_string(),
-            summary: segment_summary(&directory),
+            summary: solstone_core_facets::segment_summary_in_dir(&directory),
         });
     }
     let (Some(first), Some(last)) = (segments.first(), segments.last()) else {
@@ -184,17 +184,6 @@ fn segment_directory(
     }
 }
 
-/// The segment's own one-line summary, from its Sense output.
-fn segment_summary(directory: &Path) -> Option<String> {
-    let text = fs::read_to_string(directory.join("talents/sense.json")).ok()?;
-    let json: Value = serde_json::from_str(&text).ok()?;
-    json.get("activity_summary")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|summary| !summary.is_empty())
-        .map(ToOwned::to_owned)
-}
-
 /// A segment key `HHMMSS_LEN` read as wall time in the owner's zone on `day`,
 /// with its length in seconds. More may follow the length.
 pub(crate) fn segment_bounds(
@@ -224,6 +213,8 @@ pub(crate) fn segment_bounds(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use std::fs;
+
     use super::*;
 
     pub(crate) fn activity_journal() -> (tempfile::TempDir, ActivityRef) {
@@ -270,6 +261,33 @@ pub(crate) mod tests {
                 id: "meeting_090000_300".to_owned(),
             },
         )
+    }
+
+    #[test]
+    fn a_shared_reaction_has_no_account_code() {
+        let (dir, mut activity) = activity_journal();
+        let written = "ada.example liked a post by did:plc:abc234.";
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        activity.id = "like".to_owned();
+        let row = serde_json::json!({
+            "id": "like", "activity": "social", "stream": stream, "title": written,
+            "description": written, "story": {"body": written}, "segments": ["120000_300"],
+        });
+        let days = dir.path().join("facets").join("work").join("activities");
+        fs::write(days.join("20261121.jsonl"), format!("{row}\n")).unwrap();
+        let recorded = dir.path().join("chronicle").join("20261121").join(stream);
+        let talents = recorded.join("120000_300").join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        let sense = serde_json::json!({"activity_summary": written}).to_string();
+        fs::write(talents.join("sense.json"), sense).unwrap();
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+
+        let record = build_record(dir.path(), &activity, now, now).unwrap();
+
+        let shown = solstone_core_format::reaction_display::sentence("en-US", "like", None);
+        assert_eq!(Some(&record.title), shown.as_ref());
+        assert_eq!(record.summary, shown);
+        assert_eq!(record.segments[0].summary, shown);
     }
 
     #[test]

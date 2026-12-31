@@ -19,6 +19,7 @@ use solstone_core_format::content::activity_field_own;
 use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
 };
+use solstone_core_format::reaction_display;
 use solstone_core_format::stored_markdown::imported_image_description_is_unavailable;
 use solstone_core_segment::{GoneSegments, live_segment_dir};
 
@@ -506,8 +507,12 @@ fn hydrate_experience_cached<'a>(
             {
                 cache.stats.day_loads += 1;
             }
-            let loaded = load_activity_records_readable(journal_root, &facet, &act_ref.day, true)
-                .unwrap_or_default();
+            let mut loaded =
+                load_activity_records_readable(journal_root, &facet, &act_ref.day, true)
+                    .unwrap_or_default();
+            loaded
+                .iter_mut()
+                .for_each(reaction_display::project_as_written);
             cache.day_cache.insert(day_key.clone(), loaded);
         }
         let rows = &cache.day_cache[&day_key];
@@ -597,15 +602,20 @@ fn hydrate_experience_cached<'a>(
                         {
                             continue;
                         }
+                        // A person only a hidden activity names still has an entry, with
+                        // nothing in it. One with no entry passes for a name from before
+                        // these were kept, and is shared.
                         let sources = name_sources.entry(id).or_default();
-                        if corroborates_participation(
-                            field("name").trim(),
-                            &field("role").to_lowercase(),
-                            &field("source").to_lowercase(),
-                            &kind,
-                            &stream,
-                            &text,
-                        ) && sources.last() != Some(act_ref)
+                        if !activity.hidden
+                            && corroborates_participation(
+                                field("name").trim(),
+                                &field("role").to_lowercase(),
+                                &field("source").to_lowercase(),
+                                &kind,
+                                &stream,
+                                &text,
+                            )
+                            && sources.last() != Some(act_ref)
                         {
                             sources.push(act_ref.clone());
                         }
@@ -651,7 +661,6 @@ fn hydrate_experience_cached<'a>(
                                     &subject.entity_type,
                                 )))
                             || subject.name.is_empty()
-                            || subject.name == *id
                             || hidden.is_hidden_as_written(label, Some(&subject.entity_type))
                             || hidden
                                 .is_hidden_as_written(&subject.name, Some(&subject.entity_type))
@@ -922,6 +931,8 @@ pub fn nearby_candidate_activities(
             let mut rows = load_activity_records_readable(journal_root, &facet, day, false)
                 .unwrap_or_default();
             leave_out_removed(journal_root, day, &mut rows);
+            rows.iter_mut()
+                .for_each(reaction_display::project_as_written);
             for row in rows {
                 let act_type = row.get("activity").and_then(Value::as_str).unwrap_or("");
                 let source = row.get("source").and_then(Value::as_str).unwrap_or("");
@@ -1069,14 +1080,13 @@ fn find_segment_image_url_in_public_dir(
 
 /// A live segment's own one-line summary, from its Sense output. A segment
 /// that is gone, or whose output is missing or unreadable, has none.
-fn segment_summary_in_dir(dir: &Path) -> Option<String> {
+#[must_use]
+pub fn segment_summary_in_dir(dir: &Path) -> Option<String> {
     let text = std::fs::read_to_string(dir.join("talents").join("sense.json")).ok()?;
     let json: Value = serde_json::from_str(&text).ok()?;
-    json.get("activity_summary")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|summary| !summary.is_empty())
-        .map(ToOwned::to_owned)
+    let summary = json.get("activity_summary")?.as_str()?.trim();
+    let shown = || reaction_display::as_written(summary).unwrap_or_else(|| summary.to_owned());
+    (!summary.is_empty()).then(shown)
 }
 
 fn hydrate_activity_row_with(
@@ -1732,6 +1742,153 @@ mod tests {
         let mut nearby: Vec<_> = nearby.iter().map(|near| near.title.as_str()).collect();
         nearby.sort_unstable();
         assert_eq!(nearby, ["after", "before"]);
+    }
+
+    /// While the journal named accounts by code it wrote that in the activity, in its
+    /// story and on the recording, in the owner's language of the time.
+    #[test]
+    fn a_reaction_shows_no_account_code_and_stays_in_the_language_it_is_in() {
+        for (locale, written) in [
+            ("en-US", "ada.example liked a post by did:plc:abc234."),
+            (
+                "fr",
+                "\u{2068}ada.example\u{2069} a aimé une publication de \u{2068}did:plc:abc234\u{2069}.",
+            ),
+        ] {
+            let dir = tempfile::tempdir().expect("journal");
+            let root = dir.path();
+            create_facet(
+                root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+            )
+            .expect("facet");
+            let stream = format!("import.bluesky.{}", "a".repeat(64));
+            for (id, segment, edits) in [
+                ("like", "180000_300", json!([])),
+                (
+                    "titled",
+                    "190000_300",
+                    json!([{"actor": "owner:web", "fields": ["title"]}]),
+                ),
+                ("nearby", "200000_300", json!([])),
+            ] {
+                let row = json!({
+                    "id": id, "stream": stream, "activity": "social", "title": written,
+                    "description": written, "segments": [segment], "edits": edits,
+                });
+                let row = row.as_object().expect("row").clone();
+                let _ = append_activity_record(root, "personal", "20260304", row).expect("row");
+                let day = root.join("chronicle").join("20260304");
+                let talents = day.join(&stream).join(segment).join("talents");
+                std::fs::create_dir_all(&talents).expect("recording");
+                let sense = json!({"activity_summary": written}).to_string();
+                std::fs::write(talents.join("sense.json"), sense).expect("sense");
+            }
+            let mut experience = experience_over("like");
+            experience.activities[0].stream.clone_from(&stream);
+            let titled = ActivityRef {
+                id: "titled".to_owned(),
+                ..experience.activities[0].clone()
+            };
+            experience.activities.push(titled);
+
+            let hydrated = hydrate_experience(root, experience, Some(false));
+
+            let shown = reaction_display::sentence(locale, "like", None).expect("a sentence");
+            let [like, titled] = hydrated.hydrated.activities.as_slice() else {
+                panic!("both activities");
+            };
+            assert_eq!([&like.title, &like.description], [&shown, &shown]);
+            assert_eq!(
+                [&titled.title, &titled.description],
+                [written, shown.as_str()]
+            );
+            assert_eq!(like.segment_evidence[0].summary.as_deref(), Some(&*shown));
+            let nearby = hydrated.nearby_candidates.expect("nearby activities");
+            assert_eq!([&nearby[0].title, &nearby[0].description], [&shown, &shown]);
+        }
+    }
+
+    /// A person known only from an activity the owner hid is still kept with nothing
+    /// behind them. With no entry they'd pass for a name from before these were kept,
+    /// which is shared.
+    #[test]
+    fn a_hidden_activity_is_no_reason_to_name_anyone() {
+        let dir = tempfile::tempdir().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        for (id, name) in [("ada", "Ada"), ("sam", "Sam")] {
+            let folder = root.join("entities").join(id);
+            std::fs::create_dir_all(&folder).expect("entity folder");
+            let entity = json!({"id": id, "name": name, "type": "Person"}).to_string();
+            std::fs::write(folder.join("entity.json"), entity).expect("entity");
+        }
+        let there = |id: &str, name: &str| json!({"entity_id": id, "name": name, "role": "attendee", "source": "audio"});
+        for (id, segment, hidden, participation) in [
+            (
+                "out",
+                "180000_300",
+                true,
+                json!([there("ada", "Ada"), there("sam", "Sam")]),
+            ),
+            ("supper", "190000_300", false, json!([there("ada", "Ada")])),
+        ] {
+            let row = json!({
+                "id": id, "stream": "watch", "activity": "social", "title": id,
+                "segments": [segment], "hidden": hidden, "participation": participation,
+            });
+            let row = row.as_object().expect("row").clone();
+            let _ = append_activity_record(root, "personal", "20260304", row).expect("row");
+        }
+        let mut experience = experience_over("out");
+        experience.entity_refs = vec!["ada".to_owned(), "sam".to_owned()];
+        let supper = ActivityRef {
+            id: "supper".to_owned(),
+            ..experience.activities[0].clone()
+        };
+        experience.activities.push(supper.clone());
+
+        let sources = hydrate_experience(root, experience, None)
+            .hydrated
+            .name_sources;
+
+        let expected = [("ada".to_owned(), vec![supper]), ("sam".to_owned(), vec![])];
+        assert_eq!(sources, BTreeMap::from(expected));
+    }
+
+    #[test]
+    fn an_experience_is_about_a_project_whose_name_is_its_id() {
+        let dir = tempfile::tempdir().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        for entity in [
+            json!({"id": "obsidian", "name": "obsidian", "type": "Project"}),
+            json!({"id": "tern", "aka": ["tern"], "type": "Project"}),
+        ] {
+            let folder = root
+                .join("entities")
+                .join(entity["id"].as_str().expect("id"));
+            std::fs::create_dir_all(&folder).expect("entity folder");
+            std::fs::write(folder.join("entity.json"), entity.to_string()).expect("entity");
+        }
+        let row = json!({
+            "id": "notes", "stream": "watch", "activity": "work", "segments": ["180000_300"],
+            "description": "Set up obsidian and tern", "active_entities": ["obsidian", "tern"],
+        });
+        let row = row.as_object().expect("row").clone();
+        let _ = append_activity_record(root, "personal", "20260304", row).expect("row");
+
+        let about = hydrate_experience(root, experience_over("notes"), None)
+            .hydrated
+            .about;
+
+        let about: Vec<_> = about.iter().map(|subject| subject.name.as_str()).collect();
+        assert_eq!(about, ["obsidian"]);
     }
 
     #[test]

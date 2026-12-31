@@ -1737,6 +1737,7 @@ const copyOf = (env, id, args) => plain(env.win.JournalI18n.render(`journal.wind
 test('sharing: a person and a project with the same name have independent choices', async () => {
   const mixed = { ...PICTURED, locations: ["Friar's Coffee"], hydrated: { ...PICTURED.hydrated,
     about: [{ entity_id: 'book', type: 'Project', name: 'Rosaline Capulet' },
+      { entity_id: 'obsidian', type: 'Project', name: 'obsidian' },
       { entity_id: 'tool', type: 'Tool', name: 'Cedar Press' }] } };
   const env = await createPage({
     list: listOf([mixed]),
@@ -1751,6 +1752,7 @@ test('sharing: a person and a project with the same name have independent choice
   const book = maskBox(env, 'people', 'book');
   assert.ok(book.closest('label').textContent.includes(env.win.JournalFormat.entityType('Project')));
   assert.ok(book.closest('.exp-share-group').textContent.includes(copyOf(env, 'sheet.group.about')));
+  assert.ok(!maskBox(env, 'people', 'obsidian'), 'one that is never sent is no choice');
   await setKept(env, 'people', 'book', false);
   assert.ok(maskBox(env, 'people', 'rosaline').checked);
   const preview = env.q('.exp-share-rcard').textContent;
