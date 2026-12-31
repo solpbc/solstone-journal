@@ -211,6 +211,13 @@ struct Phone {
 fn phone() -> Phone {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_path_buf();
+    // `DAY`/`SEGMENT` are UTC. Without a zone the journal takes this computer's.
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        json!({"identity": {"timezone": "UTC"}}).to_string(),
+    )
+    .unwrap();
     AuthorizationLedger::new(&root)
         .add(ClientEntry::new(
             PHONE,
