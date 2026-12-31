@@ -452,7 +452,7 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                 });
                 let loop1_backoff_classified =
                     day.backoff.is_some() && !day.why.iter().any(|unit| unit.stuck);
-                let mut loop2_conflict_or_ambiguous = false;
+                let mut loop2_stuck = false;
                 for unit in &coverage.units {
                     if unit.state
                         != solstone_core_system::daily_coverage::CoverageState::Outstanding
@@ -480,7 +480,14 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                         || record.as_ref().is_some_and(|r| {
                             r.status == solstone_core_journal_io::DailyUnitStatus::Conflicting
                         });
-                    if !ambiguous_started && !changed && unit.reason_code.is_none() {
+                    // What the day's own run leaves isn't being caught up: it waits
+                    // for its own retry, or for the owner. Where that can't be read,
+                    // a write that may have landed or a conflict is taken to wait.
+                    let left = solstone_core_system::daily_coverage::automatic_run_leaves(
+                        journal, unit, &today,
+                    )
+                    .unwrap_or(ambiguous_started || conflicting);
+                    if !left && unit.reason_code.is_none() {
                         continue;
                     }
                     let owner_conflict_kind =
@@ -528,12 +535,12 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                             .as_ref()
                             .map_or(0, |r| r.failure_count as usize),
                         last_fail_ts: record.as_ref().map(|r| r.updated_at_ms),
-                        stuck: conflicting || ambiguous_started,
+                        stuck: left,
                         owner_conflict_kind,
                         lifecycle_state,
                     });
-                    if conflicting || ambiguous_started {
-                        loop2_conflict_or_ambiguous = true;
+                    if left {
+                        loop2_stuck = true;
                         day.state = BACKLOG_STATE_STUCK.to_owned();
                         if day.reason.as_deref() == Some(REASON_CATCHUP_BACKOFF) {
                             day.reason = Some(REASON_FAILING_STEP.to_owned());
@@ -558,7 +565,7 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                             )
                         })
                 {
-                    if !loop2_conflict_or_ambiguous {
+                    if !loop2_stuck {
                         day.state = BACKLOG_STATE_STUCK.to_owned();
                         day.reason = Some(if code == "confidential_access_ended" {
                             "confidential_access_ended".to_owned()

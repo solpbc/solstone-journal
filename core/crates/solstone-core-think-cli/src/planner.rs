@@ -1929,9 +1929,10 @@ fn inspect_day_with_capabilities(
                 .iter()
                 .find(|hold| hold.retry_unit.as_ref() == Some(&id));
             if covered.state.is_owed() || hold.is_some() {
+                // One with its own retry to come is work owed until that ends.
                 if permanently_blocked
                     || permanently_held_daily.contains(&id)
-                    || left.contains(&covered.identity)
+                    || (hold.is_none() && left.contains(&covered.identity))
                 {
                     work.history.set_aside += 1;
                     work.history.daily_units_set_aside += u64::from(p.band >= WorkBand::Completing);
@@ -7639,7 +7640,7 @@ mod tests {
 
     /// Discovery reads every owed step's record and names the day of one it
     /// can't read. The check before a day starts stops at the first step the
-    /// run can take on. Neither reads the record of any other step.
+    /// run can take on. Neither reads the record of a step that isn't owed.
     #[test]
     fn a_damaged_record_stops_only_a_check_that_reaches_it() {
         let root = fixture("local");
@@ -7689,19 +7690,21 @@ mod tests {
         names_the_day(left_by_run(journal, day, &before).unwrap_err());
         names_the_day(runnable_owed(journal, day, &before).unwrap_err());
 
-        let ordinary = daily_coverage::UnitCoverage {
+        // Whatever it is owed for: any owed step may be waiting for its retry.
+        let changed = daily_coverage::UnitCoverage {
             owed_by: Some("evidence_changed".into()),
             ..damaged.clone()
         };
+        let only = coverage(&[&changed]);
+        names_the_day(left_by_run(journal, day, &only).unwrap_err());
+        names_the_day(runnable_owed(journal, day, &only).unwrap_err());
         let made = daily_coverage::UnitCoverage {
             state: CoverageState::Current,
             ..damaged.clone()
         };
-        for (unit, owes) in [(&ordinary, true), (&made, false)] {
-            let only = coverage(&[unit]);
-            assert!(left_by_run(journal, day, &only).unwrap().is_empty());
-            assert_eq!(runnable_owed(journal, day, &only).unwrap(), owes);
-        }
+        let only = coverage(&[&made]);
+        assert!(left_by_run(journal, day, &only).unwrap().is_empty());
+        assert!(!runnable_owed(journal, day, &only).unwrap());
     }
 
     fn hold(day: &str, unit: Option<&str>, reason: &str) -> WorkHold {
@@ -8611,6 +8614,9 @@ mod tests {
                 true,
             ),
         ] {
+            // Each case starts with nothing holding the step.
+            let held = journal.join("health/work-retry").join(format!("{id}.json"));
+            let _ = std::fs::remove_file(held);
             let mut record = solstone_core_journal_io::DailyUnitRecord::new(
                 unit.identity.clone(),
                 evidence,
@@ -8829,6 +8835,92 @@ mod tests {
         assert!(!held());
         assert!(queue.contains_reference(&days_work));
         queue.shutdown();
+    }
+
+    /// A step that spent its retries before an update changed how it is made, or
+    /// that failed its own retry, waits for the owner. Its day's run would leave
+    /// it, so the day isn't run for it, stays open, and says which step waits.
+    /// The owner's retry runs the step by itself.
+    #[test]
+    fn a_day_owing_only_what_waits_for_its_retry_is_not_run() {
+        use solstone_core_journal_io::DailyUnitStatus;
+        use solstone_core_system_health::{
+            FilesystemHealthLogSource, FilesystemSegmentSource, read_backlog_view,
+        };
+        for status in [DailyUnitStatus::Capped, DailyUnitStatus::Failed] {
+            let root = fixture("local");
+            let journal = root.path();
+            let day = "19990110";
+            let review = day_owing_only_its_review(journal, day);
+            let unit = Unit::Daily {
+                day: day.into(),
+                talent: review.identity.name.clone(),
+                facet: review.identity.facet.clone(),
+            };
+            let id = unit.id().unwrap();
+            let evidence = work_retry::daily::evidence(journal, &unit).unwrap();
+            // The same recordings, read by the version before.
+            let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+                review.identity.clone(),
+                evidence.revision_under("earlier"),
+                "earlier",
+            );
+            record.status = status;
+            record.reason_code = Some("schema_invalid".into());
+            record.failure_count = 3;
+            solstone_core_journal_io::save_daily_unit_record(journal, &record).unwrap();
+            if status == DailyUnitStatus::Failed {
+                let input = evidence.retry_revision_under(work_retry::daily::INPUT_CONTRACT);
+                work_retry::observe_held(journal, &unit, "schema_invalid", &input).unwrap();
+            }
+
+            let queue = queue(journal);
+            let days_work = format!("supervisor-work-{day}-daily");
+            let retry = format!("supervisor-retry-daily-{day}-{id}");
+            reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+            assert!(!queue.contains_reference(&days_work), "{status:?}");
+            assert!(!queue.contains_reference(&retry), "{status:?}");
+            let holds = solstone_core_system::work_inventory::read(journal)
+                .unwrap()
+                .unwrap()
+                .holds;
+            let step = holds
+                .iter()
+                .find(|hold| hold.retry_unit.as_deref() == Some(id.as_str()));
+            assert_eq!(step.unwrap().reason, "schema_invalid", "{status:?}");
+            assert!(
+                daily_coverage::read_daily_coverage(journal, day)
+                    .unwrap()
+                    .state
+                    .is_owed()
+            );
+            let backlog = read_backlog_view(
+                &FilesystemHealthLogSource::new(journal),
+                &FilesystemSegmentSource,
+                journal,
+                1,
+                jiff::Timestamp::now(),
+            )
+            .unwrap();
+            let waits = backlog.days[0]
+                .why
+                .iter()
+                .find(|step| step.name == review.identity.name);
+            assert_eq!(
+                waits.and_then(|step| step.reason_code.as_deref()),
+                Some("schema_invalid"),
+                "{status:?}: {:?}",
+                backlog.days[0].why
+            );
+            assert_eq!(backlog.days[0].state, "stuck", "{status:?}");
+            assert_eq!((backlog.pending_days, backlog.stuck_days), (0, 1));
+
+            work_retry::request(journal, &unit).unwrap();
+            reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+            assert!(queue.contains_reference(&retry), "{status:?}");
+            assert!(!queue.contains_reference(&days_work), "{status:?}");
+            queue.shutdown();
+        }
     }
 
     /// The history walk re-senses an older day whose outputs were already made.
@@ -9383,6 +9475,15 @@ mod tests {
                 std::fs::write(path, text).unwrap();
             }
         }
+        // The day has an entity review to make too, which its own run takes up
+        // whatever another step waits for.
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        std::fs::create_dir_all(selected.join("talents")).unwrap();
+        std::fs::write(
+            selected.join("talents/facets.json"),
+            r#"[{"facet":"work"}]"#,
+        )
+        .unwrap();
         let input = solstone_core_system_health::newest_segment_input_ms(&selected).unwrap();
         solstone_core_system::segment_publication::publish(
             root.path(),

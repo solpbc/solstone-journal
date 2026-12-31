@@ -451,23 +451,24 @@ fn queue_daily(
                 log_skip(log, context, &config.key, reason, facet);
                 return Ok(());
             }
-            let capped = record.status == solstone_core_journal_io::DailyUnitStatus::Capped;
-            let held = solstone_core_system::work_retry::read(&context.journal, &retry_unit.id()?)?
-                .is_some_and(|r| r.held);
-            // A review put off until today is this run's to take up, whether
-            // or not work discovery has ended its hold yet.
-            let released = !capped
-                && held
-                && grant.is_none()
-                && solstone_core_system::work_retry::daily::release_ended_deferral_checked(
-                    &context.journal,
-                    &retry_unit,
-                    &evidence.retry_revision_under(
-                        solstone_core_system::work_retry::daily::INPUT_CONTRACT,
-                    ),
-                    &|| context.checkpoint(),
-                )?;
-            if (capped || (held && !released)) && grant.is_none() {
+            use solstone_core_system::daily_coverage::{RetryHold, retry_hold};
+            let left = grant.is_none()
+                && match retry_hold(&context.journal, record, &today)? {
+                    RetryHold::None => false,
+                    RetryHold::Waits => true,
+                    // Work discovery may not have ended its hold yet.
+                    RetryHold::DeferralEnded => {
+                        !solstone_core_system::work_retry::daily::release_ended_deferral_checked(
+                            &context.journal,
+                            &retry_unit,
+                            &evidence.retry_revision_under(
+                                solstone_core_system::work_retry::daily::INPUT_CONTRACT,
+                            ),
+                            &|| context.checkpoint(),
+                        )?
+                    }
+                };
+            if left {
                 result.terminal_units.insert(unit.clone());
                 result.capped_units.insert(unit);
                 return Ok(());

@@ -1096,6 +1096,21 @@ fn read_unit_coverage_cached_with_backfill(
             }
         }
     };
+    // The day's own run leaves a unit that waits for its retry, so the day says
+    // why, also when the reason is from other inputs or an earlier version.
+    // Work discovery reports a hold that can't be read.
+    if state.is_owed()
+        && reason.is_none()
+        && let Some(record) = &record
+        && matches!(retry_hold(journal, record, today), Ok(RetryHold::Waits))
+    {
+        reason = Some(
+            record
+                .reason_code
+                .clone()
+                .unwrap_or_else(|| "daily_failed".to_owned()),
+        );
+    }
     Ok(UnitCoverage {
         identity,
         evidence_revision: e,
@@ -1302,33 +1317,66 @@ pub fn left_by_automatic_run(
         || conflict_declined(record, evidence_revision, contract_digest, today, journal)
 }
 
-/// Whether the day's automatic run leaves this owed unit as it is. Only a unit
-/// owed by a conflict or an unconfirmed write can be left, so only then is its
-/// record read. One with no record is the run's to make.
+/// What a unit's hold, or its spent retries, mean for the day's own run.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RetryHold {
+    /// Nothing holds the unit.
+    None,
+    /// An entity review put off until today. The run ends its hold and takes
+    /// it up.
+    DeferralEnded,
+    /// It waits for its own retry, which the owner or new recordings bring.
+    Waits,
+}
+
+/// Whether the day's own run may take this unit up again. A caller with a
+/// retry granted for it doesn't ask.
+pub fn retry_hold(
+    journal: &Path,
+    record: &solstone_core_journal_io::DailyUnitRecord,
+    today: &str,
+) -> Result<RetryHold, String> {
+    if record.status == DailyUnitStatus::Capped {
+        return Ok(RetryHold::Waits);
+    }
+    let unit = crate::work_retry::Unit::Daily {
+        day: record.identity.day.clone(),
+        talent: record.identity.name.clone(),
+        facet: record.identity.facet.clone(),
+    };
+    let held = crate::work_retry::read(journal, &unit.id()?)?.filter(|held| held.held);
+    Ok(match held {
+        None => RetryHold::None,
+        // The owner's own ask for it is a retry, and that takes it up.
+        Some(held) if held.owner.is_none() && review_deferral_ended(record, today, journal) => {
+            RetryHold::DeferralEnded
+        }
+        Some(_) => RetryHold::Waits,
+    })
+}
+
+/// Whether the day's automatic run leaves this owed unit as it is. One with
+/// no record is the run's to make.
 pub fn automatic_run_leaves(
     journal: &Path,
     unit: &UnitCoverage,
     today: &str,
 ) -> Result<bool, String> {
-    if !unit.state.is_owed()
-        || !matches!(
-            unit.owed_by.as_deref(),
-            Some("conflict" | "unconfirmed_write")
-        )
-    {
+    if !unit.state.is_owed() {
         return Ok(false);
     }
-    let record = solstone_core_journal_io::load_daily_unit_record(journal, &unit.identity)
-        .map_err(|error| error.to_string())?;
-    Ok(record.is_some_and(|record| {
-        left_by_automatic_run(
-            &record,
-            &unit.evidence_revision,
-            &unit.contract_digest,
-            today,
-            journal,
-        )
-    }))
+    let Some(record) = solstone_core_journal_io::load_daily_unit_record(journal, &unit.identity)
+        .map_err(|error| error.to_string())?
+    else {
+        return Ok(false);
+    };
+    Ok(left_by_automatic_run(
+        &record,
+        &unit.evidence_revision,
+        &unit.contract_digest,
+        today,
+        journal,
+    ) || retry_hold(journal, &record, today)? == RetryHold::Waits)
 }
 
 /// Whether the day's automatic run has owed daily work it can take on: an
@@ -1962,9 +2010,9 @@ mod tests {
             .collect()
     }
 
-    /// The automatic run leaves a write that may have landed and a spent
-    /// conflict, puts a review off until the next day, and makes whatever has
-    /// no record. It looks at a record only when one of those is the cause.
+    /// The automatic run leaves a write that may have landed, a spent conflict
+    /// and whatever waits for its own retry, puts a review off until the next
+    /// day, and makes whatever has no record.
     #[test]
     fn the_automatic_run_leaves_only_what_it_cannot_take_on() {
         let dir = tempfile::tempdir().unwrap();
@@ -2030,14 +2078,73 @@ mod tests {
         save_daily_unit_record(journal, &record).unwrap();
         assert!(leaves(&unsure, "20260105"));
 
-        // The same spent record, on a unit owed for another reason or not at all.
-        for (state, owed_by) in [
-            (CoverageState::Outstanding, "evidence_changed"),
-            (CoverageState::Current, "conflict"),
-        ] {
-            let other = unit("spent", state, owed_by);
-            assert!(!leaves(&other, "20260105"), "{state:?} {owed_by}");
+        // The same spent record, on a unit that isn't owed.
+        let made = unit("spent", CoverageState::Current, "conflict");
+        assert!(!leaves(&made, "20260105"));
+
+        // Its retries are spent, whichever version and recordings that was on.
+        let failed = |unit: &UnitCoverage, status: DailyUnitStatus, contract: &str| {
+            let mut record = DailyUnitRecord::new(unit.identity.clone(), "E", contract);
+            record.status = status;
+            record.reason_code = Some("schema_invalid".into());
+            record.failure_count = 3;
+            save_daily_unit_record(journal, &record).unwrap();
+        };
+        let capped = unit("capped", CoverageState::Outstanding, "evidence_changed");
+        for contract in ["C", "earlier"] {
+            failed(&capped, DailyUnitStatus::Capped, contract);
+            assert!(leaves(&capped, "20260105"), "{contract}");
         }
+
+        // It failed, and is left once it is held for its own retry.
+        let retried = |unit: &UnitCoverage| crate::work_retry::Unit::Daily {
+            day: unit.identity.day.clone(),
+            talent: unit.identity.name.clone(),
+            facet: unit.identity.facet.clone(),
+        };
+        let hold = |unit: &UnitCoverage, reason: &str| {
+            crate::work_retry::observe_held(journal, &retried(unit), reason, "E").unwrap();
+        };
+        let held = unit("held", CoverageState::Outstanding, "never_made");
+        failed(&held, DailyUnitStatus::Failed, "C");
+        assert!(!leaves(&held, "20260105"));
+        hold(&held, "schema_invalid");
+        assert!(leaves(&held, "20260105"));
+
+        // A review put off until today is the run's, unless the owner asked
+        // for it: that retry takes it up.
+        hold(&put_off, "daily_owner_conflict");
+        assert!(leaves(&put_off, "20260105"));
+        assert!(!leaves(&put_off, "20260106"));
+        crate::work_retry::request(journal, &retried(&put_off)).unwrap();
+        assert!(leaves(&put_off, "20260106"));
+    }
+
+    /// A day left waiting for a retry says what failed, also when that was
+    /// under an earlier version, when nothing else on the day would.
+    #[test]
+    fn a_unit_waiting_for_its_retry_keeps_its_reason_across_an_update() {
+        let (dir, talent, apps) = fixture();
+        let root = dir.path();
+        utc_journal(root, serde_json::json!({}));
+        let day = "20260101";
+        source(root, day, "# Flow\nMeeting.");
+        let read = || unit_state(root, day, &talent, &apps);
+        let owed = read();
+        assert_eq!(owed.reason_code, None);
+        let mut record =
+            DailyUnitRecord::new(owed.identity.clone(), &owed.evidence_revision, "earlier");
+        record.status = DailyUnitStatus::Failed;
+        record.reason_code = Some("schema_invalid".into());
+        record.failure_count = 3;
+        // The run may still try it with the version there is now.
+        save_daily_unit_record(root, &record).unwrap();
+        assert_eq!(read().reason_code, None);
+        record.status = DailyUnitStatus::Capped;
+        save_daily_unit_record(root, &record).unwrap();
+        let waiting = read();
+        assert_eq!(waiting.state, CoverageState::Outstanding);
+        assert_eq!(waiting.reason_code, record.reason_code);
     }
 
     fn utc_journal(journal: &Path, extra: Value) {

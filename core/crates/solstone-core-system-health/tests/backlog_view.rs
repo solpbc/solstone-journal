@@ -2015,6 +2015,126 @@ fn backlog_view_review_unit_lifecycle_states() {
     );
 }
 
+const REVIEWED_DAY: &str = "20260910";
+
+/// The entity review a day still owes, and nothing else.
+fn owed_review(root: &Path) -> solstone_core_system::daily_coverage::UnitCoverage {
+    fs::create_dir_all(root.join("facets/work")).unwrap();
+    fs::write(root.join("facets/work/facet.json"), r#"{"title":"Work"}"#).unwrap();
+    super::configure_daily_work(root, Some("entities:entities_review"));
+    incomplete(root, REVIEWED_DAY, NOW_MS - MODALITY_INPUT_AGED_MS);
+    let talents = root.join(format!("chronicle/{REVIEWED_DAY}/090000_60/talents"));
+    fs::create_dir_all(&talents).unwrap();
+    fs::write(talents.join("facets.json"), r#"[{"facet":"work"}]"#).unwrap();
+    solstone_core_system::daily_coverage::read_daily_coverage(root, REVIEWED_DAY)
+        .unwrap()
+        .units
+        .into_iter()
+        .find(|unit| unit.identity.name == "entities:entities_review")
+        .unwrap()
+}
+
+/// Hold the review until its own retry.
+fn hold_review(root: &Path, review: &solstone_core_system::daily_coverage::UnitCoverage) {
+    let unit = solstone_core_system::work_retry::Unit::Daily {
+        day: REVIEWED_DAY.into(),
+        talent: review.identity.name.clone(),
+        facet: review.identity.facet.clone(),
+    };
+    solstone_core_system::work_retry::observe_held(root, &unit, "schema_invalid", "input").unwrap();
+}
+
+/// The day's own run leaves a step that waits for its own retry, so the day isn't
+/// catching up. It needs a hand, and says with which step and why.
+#[test]
+fn a_step_that_waits_for_its_own_retry_needs_a_hand() {
+    use solstone_core_journal_io::DailyUnitStatus;
+    for status in [DailyUnitStatus::Capped, DailyUnitStatus::Failed] {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let review = owed_review(root);
+        // Its retries were spent before an update changed how it is made.
+        let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+            review.identity.clone(),
+            &review.evidence_revision,
+            "earlier",
+        );
+        record.status = status;
+        record.reason_code = Some("schema_invalid".into());
+        record.failure_count = 3;
+        solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+        if status == DailyUnitStatus::Failed {
+            hold_review(root, &review);
+        }
+
+        let result = view(root, 30);
+        let day = result.days.iter().find(|d| d.day == REVIEWED_DAY).unwrap();
+        assert_eq!(day.state, BACKLOG_STATE_STUCK, "{status:?}: {day:?}");
+        assert_eq!((result.pending_days, result.stuck_days), (0, 1));
+        assert_eq!(day.reason_code.as_deref(), Some("schema_invalid"));
+        let shown = serde_json::to_value(day).unwrap();
+        assert_eq!(
+            solstone_core_system_health::backlog_day_reason_talent(shown.as_object().unwrap())
+                .as_deref(),
+            Some("entities:entities_review"),
+            "{status:?}: {shown}"
+        );
+    }
+}
+
+/// A review the day's run takes up again by itself is still catching up. One put off
+/// until tomorrow isn't.
+#[test]
+fn a_review_the_days_run_will_take_is_catching_up() {
+    let today = |root: &Path| solstone_core_system::daily_coverage::local_day(root, now());
+    let mut states = Vec::new();
+    for (conflict, failures, put_off_today, held) in [
+        ("alias_claimed", 1, true, false),
+        ("merge_proposals_changed", 2, false, true),
+        ("merge_proposals_changed", 2, true, true),
+    ] {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        let review = owed_review(root);
+        let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+            review.identity.clone(),
+            &review.evidence_revision,
+            &review.contract_digest,
+        );
+        record.status = solstone_core_journal_io::DailyUnitStatus::Conflicting;
+        record.reason_code = Some("daily_owner_conflict".into());
+        record.owner_conflict_kind = Some(conflict.into());
+        record.failure_count = failures;
+        record.attempt_day = Some(if put_off_today {
+            today(root)
+        } else {
+            REVIEWED_DAY.into()
+        });
+        solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+        if held {
+            hold_review(root, &review);
+        }
+
+        let result = view(root, 30);
+        let day = result.days.iter().find(|d| d.day == REVIEWED_DAY).unwrap();
+        // Either way the page says what became of it.
+        let step = day.why.iter().find(|u| u.name == review.identity.name);
+        assert_eq!(
+            step.and_then(|step| step.reason_code.as_deref()),
+            Some("daily_owner_conflict")
+        );
+        states.push(day.state.clone());
+    }
+    assert_eq!(
+        states,
+        [
+            BACKLOG_STATE_PENDING,
+            BACKLOG_STATE_PENDING,
+            BACKLOG_STATE_STUCK
+        ]
+    );
+}
+
 #[test]
 fn backlog_window_skips_ineligible_recent_days_and_keeps_empty_and_active_days() {
     let dir = tempfile::tempdir().unwrap();
