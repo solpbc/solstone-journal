@@ -1333,6 +1333,31 @@ test('the facet picker lets the keyboard explore, dismiss or choose once', async
   }
 });
 
+test('two like activities from two devices are told apart wherever they are listed', async () => {
+  const part = (id) => ({ ref: { day: DAY, stream: '', id }, facet: 'work', stream: '', title: 'a walk', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:10:00' });
+  const activities = [part('a'), part('b')];
+  const exp = experience('standup', { activities: activities.map((act) => act.ref), hydrated: { activities }, activity_sources: { 0: 'desk', 1: 'phone' } });
+  const env = await createPage({
+    list: listOf([exp]),
+    sharing: social({ [SHARES]: { shares: [{ ...SHARED, tier: 'full' }] }, [previewAt('full')]: { preview: { title: exp.title, moments: [], activities } } }),
+  });
+  const sources = { desk: 'Office computer', phone: 'Phone' };
+  env.win.JournalFormat.hasStreamLabel = (key) => key in sources;
+  env.win.JournalFormat.stream = (key) => sources[key];
+  const named = (selector) => {
+    const rows = env.doc.querySelectorAll(selector).map((row) => plain(row.textContent));
+    assert.deepStrictEqual(rows.map((row) => Object.values(sources).filter((name) => row.includes(name))), [['Office computer'], ['Phone']], selector);
+  };
+  await env.click('[data-exp-card-id="standup"]');
+  named('.exp-prov-top');
+  await env.click('[data-share-change]');
+  named('.exp-share-act-head');
+  await env.click('[data-share-cancel]');
+  await env.click('[data-exp-open-activities]');
+  named('.exp-act-row-says');
+  assert.strictEqual(env.doc.querySelectorAll('[data-exp-remove-act]').length, 2);
+});
+
 test('a source found from recordings labels both the activity and the moment without changing the link', async () => {
   const href = '/app/transcripts/20261029#100000_600';
   const act = {
@@ -3580,6 +3605,72 @@ test('a new experience with something chosen is asked about before another step,
     assert.strictEqual(env.q('[data-create-title]').value, 'my own title', step);
   }
   assert.strictEqual(lossesAsked(env), 3);
+});
+
+const picked = (env) => env.doc.querySelectorAll('[data-create-act-idx]').map((row) => row.checked);
+const pick = async (env, n) => {
+  const row = env.q(`[data-create-act-idx="${n}"]`);
+  row.checked = true;
+  await env.fire(row, 'change');
+};
+
+test('a day with nothing but body records offers no experience to start, and leads to what is there', async () => {
+  const sleep = { id: 'sleep', facet: 'home', source: 'body', title: 'Sleep' };
+  const walk = { id: 'a', facet: 'home', title: 'a walk' };
+  for (const [items, offered] of [[[sleep], 0], [[sleep, walk], 1]]) {
+    const env = await createPage({ url: `/app/experiences/${DAY}`, list: listOf([]), sharing: { [DAY_VIEW]: { items } } });
+    const card = env.q('[data-quiet-day]');
+    assert.ok(plain(card.textContent).includes(copyOf(env, 'empty.day.heading')));
+    assert.ok(card.querySelectorAll('a').some((link) => link.getAttribute('href') === `/app/activities/${DAY}`));
+    assert.strictEqual(Boolean(card.querySelector('[data-exp-create-for-day]')), offered > 0);
+    if (offered) assert.ok(plain(card.textContent).includes(copyOf(env, 'empty.day.with.activities', [quantity(env, offered), ['count', String(offered)]])));
+    await env.click('[data-exp-new]');
+    assert.strictEqual(picked(env).length, offered);
+  }
+});
+
+test('every activity picked for a new experience is sent, in whichever facets they are', async () => {
+  const items = [{ id: 'p', facet: 'home', title: 'a dinner' }, { id: 'h', facet: 'work', title: 'a call' }];
+  const facets = ['garden', 'home', 'work'].map((name) => ({ name, title: name, count: 1 }));
+  const env = await createPage({ url: `/app/experiences/${DAY}?facet=garden`, list: listOf([], { facets }), sharing: { [DAY_VIEW]: { items } } });
+  await env.click('[data-exp-new]');
+  await pick(env, 0);
+  await pick(env, 1);
+  assert.deepStrictEqual(picked(env), [true, true]);
+  await submit(env, '[data-exp-create-form]');
+  const { primary_facet: facet, activities } = env.posts.at(-1).body;
+  assert.strictEqual(facet, 'home');
+  assert.deepStrictEqual(activities.map(({ id, facet: other }) => [id, other]), [['p', undefined], ['h', 'work']]);
+});
+
+test('a link to start an experience picks the activity of the stream it names, and no other', async () => {
+  const one = (stream) => ({ id: 'a', facet: 'work', stream: stream || '_default', record_stream: stream, title: `a walk ${stream}` });
+  const start = async (streams, query) => picked(await createPage({
+    url: `/app/experiences/${DAY}?create_from=work%2Fa${query}`,
+    sharing: { [DAY_VIEW]: { items: streams.map(one) } },
+  }));
+  assert.deepStrictEqual(await start(['desk', 'phone'], '&stream=phone'), [false, true]);
+  assert.deepStrictEqual(await start(['desk'], '&stream=phone'), [false], 'that one has gone');
+  assert.deepStrictEqual(await start(['desk', ''], ''), [false, true], 'one without a stream names none');
+  assert.deepStrictEqual(await start([''], ''), [true]);
+});
+
+test('the address of an experience made on another day opens it again', async () => {
+  const later = experience('new', { anchor_day: NEXT_DAY });
+  const env = await createPage({
+    url: `/app/experiences/${DAY}`,
+    sharing: { [`/app/activities/api/day/${NEXT_DAY}/view`]: { items: [{ id: 'a', facet: 'work', title: 'a walk' }] }, [CREATE]: { experience: later } },
+  });
+  await env.click('[data-exp-new]');
+  env.q('[data-create-day]').value = '2026-10-30';
+  await env.fire('[data-create-day]', 'change');
+  await pick(env, 0);
+  await submit(env, '[data-exp-create-form]');
+  const { pathname, hash } = env.win.location;
+  const opened = `/app/activities/api/day/${NEXT_DAY}/experience/new?facet=work`;
+  const back = await createPage({ url: pathname + hash, sharing: { [opened]: { experience: later } } });
+  assert.ok(back.reads.includes(opened), hash);
+  assert.ok(plain(back.q('[data-exp-detail]').textContent).includes('the new'));
 });
 
 test('hidden ones, how far the list was read, and what was unfolded are there again', async () => {

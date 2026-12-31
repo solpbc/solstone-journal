@@ -1823,14 +1823,14 @@ button[data-exp-open-photo] {
       state.selectedId = null;
     }
     const createFrom = params.get('create_from');
-    const createStream = params.get('stream') || '_default';
-    return createFrom ? { createFrom, createStream } : null;
+    return createFrom ? { createFrom, createStream: params.get('stream') } : null;
   }
 
   function syncUrlHash(exp) {
     const u = new URL(window.location.href);
     if (exp) {
-      u.hash = state.day
+      // The short one is on the experience's own day, as the address has that already.
+      u.hash = state.day === exp.anchor_day
         ? `${encodeURIComponent(exp.primary_facet)}/${encodeURIComponent(exp.id)}`
         : `${encodeURIComponent(exp.anchor_day)}/${encodeURIComponent(exp.primary_facet)}/${encodeURIComponent(exp.id)}`;
     } else {
@@ -1969,6 +1969,9 @@ button[data-exp-open-photo] {
     if (container) keepFocus(container, () => drawStream(container));
   }
 
+  // A body record belongs to its day, and no experience is made of one.
+  const canBeIn = (it) => it.source !== 'body';
+
   function drawStream(container) {
     const list = state.experiences || [];
 
@@ -1982,11 +1985,12 @@ button[data-exp-open-photo] {
           html += window.SurfaceState.error({ heading: t('load.error'), retry: true });
         } else if (dayActs.length > 0) {
           const isToday = state.day === todayKey();
-          html += `<section class="exp-empty-card" data-quiet-day="with-activities">`
+          const some = dayActs.filter(canBeIn).length;
+          html += `<section class="exp-empty-card" data-quiet-day="${some ? 'with-activities' : 'body-only'}">`
             + `<h2 class="exp-empty-heading">${esc(isToday ? t('empty.day.today.heading') : t('empty.day.heading'))}</h2>`
-            + `<p class="exp-empty-body">${esc(isToday ? t('empty.day.today') : t('empty.day.with.activities', countArgs(dayActs.length)))}</p>`
+            + (some ? `<p class="exp-empty-body">${esc(isToday ? t('empty.day.today') : t('empty.day.with.activities', countArgs(some)))}</p>` : '')
             + `<div class="exp-empty-actions">`
-            + `<button type="button" class="exp-btn exp-btn--primary" data-exp-create-for-day="${esc(state.day)}">${esc(t('empty.day.create'))}</button>`
+            + (some ? `<button type="button" class="exp-btn exp-btn--primary" data-exp-create-for-day="${esc(state.day)}">${esc(t('empty.day.create'))}</button>` : '')
             + `<a class="exp-btn" href="/app/activities/${esc(state.day)}">${esc(t('empty.day.view.activities'))}</a>`
             + `</div></section>`;
         } else {
@@ -2271,9 +2275,10 @@ button[data-exp-open-photo] {
   // ends don't show.
   const asShown = (text) => String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
 
-  // Its facet and day, plus the source if it has a name here.
+  // Its facet and day, plus the source if it has a name here. One found from recordings
+  // is given by where the activity is among them.
   function activityAbout(act, exp) {
-    const stream = act.stream || act.ref?.stream;
+    const stream = act.stream || act.ref?.stream || exp.activity_sources?.[(exp.hydrated?.activities || []).indexOf(act)];
     const known = stream && stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(stream);
     return [facetTitle(act.facet || act.ref?.facet || exp.primary_facet), formatDayHeading(act.ref?.day || exp.anchor_day), known ? formatStream(stream) : ''];
   }
@@ -3249,19 +3254,28 @@ button[data-exp-open-photo] {
     d.opened = chosenIn(d);
     Object.assign(d, preset?.draft);
     renderDetail();
-    await loadCreateDayActivities(day, preset && preset.preselectFacetId);
+    await loadCreateDayActivities(day, preset?.preselect);
     // The activity it was started from is picked for the owner, not by them.
-    if (preset?.preselectFacetId && state.createDraft === d && !d.title && !d.summary) d.opened = chosenIn(d);
+    if (preset?.preselect && state.createDraft === d && !d.title && !d.summary) d.opened = chosenIn(d);
   }
 
-  async function loadCreateDayActivities(day, preselectFacetId) {
+  // The activity a link means. One that names a stream means only the one in it. One
+  // that names none is of an activity without a stream, where there is one.
+  function linkedActivity(items, { from, stream }) {
+    const named = (name) => (['default', '_default'].includes(name) ? '' : name || '');
+    const same = items.filter((it) => `${it.facet}/${it.id}` === from);
+    return same.find((it) => named(typeof it.record_stream === 'string' ? it.record_stream : it.stream) === named(stream))
+      || (named(stream) ? undefined : same[0]);
+  }
+
+  async function loadCreateDayActivities(day, linked) {
     if (!state.createDraft || !/^\d{8}$/.test(day)) {
       state.createActivities = [];
       state.createActivitiesLoading = false;
       renderDetail();
       return;
     }
-    if (preselectFacetId) state.createDraft.preselect = preselectFacetId;
+    if (linked) state.createDraft.preselect = linked;
     const { preselect } = state.createDraft;
     state.createActivitiesFailed = false;
     state.createActivitiesLoading = true;
@@ -3269,7 +3283,7 @@ button[data-exp-open-photo] {
     try {
       const data = await readJson(`/app/activities/api/day/${day}/view`);
       if (!live() || state.mode !== 'create' || !state.createDraft || state.createDraft.day !== day) return;
-      const items = (data?.items || []).filter((it) => it && !it.hidden);
+      const items = (data?.items || []).filter((it) => it && !it.hidden && canBeIn(it));
       state.createActivities = items;
       if (!state.facets.length && Array.isArray(data?.facets)) {
         state.facets = data.facets;
@@ -3282,9 +3296,9 @@ button[data-exp-open-photo] {
       }
       if (preselect) {
         state.createDraft.preselect = null;
-        const match = items.find((it) => `${it.facet}/${it.id}` === preselect);
+        const match = linkedActivity(items, preselect);
         if (match) {
-          state.createDraft.selectedKeys.add(`${match.facet}|${match.stream || '_default'}|${match.id}`);
+          state.createDraft.selectedKeys.add(createActivityKey(match));
           state.createDraft.primaryFacet = match.facet;
         }
       }
@@ -4025,8 +4039,11 @@ button[data-exp-open-photo] {
               state.createDraft.selectedKeys.add(key);
               if (wasEmpty && !state.createDraft.facetTouched && it.facet && state.createDraft.primaryFacet !== it.facet) {
                 state.createDraft.primaryFacet = it.facet;
-                const sel = document.querySelector('[data-create-facet]');
-                if (sel) sel.value = it.facet;
+                // It was picked among all of them, so the others stay to be picked too.
+                state.createDraft.includeOtherFacets = true;
+                state.createDraft.error = null;
+                renderDetail();
+                return;
               }
             } else {
               state.createDraft.selectedKeys.delete(key);
@@ -4349,7 +4366,7 @@ button[data-exp-open-photo] {
         openCreateMode({
           day: state.day || todayKey(),
           facet: parts[0] || null,
-          preselectFacetId: createHint.createFrom,
+          preselect: { from: createHint.createFrom, stream: createHint.createStream },
         });
       }
     });
