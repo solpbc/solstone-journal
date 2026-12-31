@@ -3,10 +3,8 @@
 
 //! Pure briefing projections.
 
-use jiff::Timestamp;
 use jiff::civil::Date;
-use jiff::tz::Offset;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 /// Daily artifacts belong to their analysis day; their briefing presents the
 /// following local calendar day. This relation is independent of execution time.
@@ -30,30 +28,6 @@ impl BriefingDates {
             presentation,
         })
     }
-}
-
-pub fn compute_phase(segment_count: i64, hour: u32, exists: bool) -> &'static str {
-    if hour >= 20 {
-        "eod"
-    } else if !exists && hour < 10 {
-        "pending"
-    } else if exists && (segment_count == 0 || hour < 10) {
-        "morning"
-    } else if exists && segment_count > 0 {
-        "active"
-    } else if !exists {
-        // A briefing that was never prepared between the morning end and the
-        // evening: the card says so rather than disappearing.
-        "missing"
-    } else {
-        "eod"
-    }
-}
-
-pub fn lateness_state(now: Timestamp, phase: &str) -> Value {
-    let hour = Offset::UTC.to_datetime(now).hour();
-    let late = phase == "missing" || (phase == "pending" && hour > 12);
-    json!({"late":late,"late_hours":if late { (i64::from(hour) - 10).max(0) } else { 0 }})
 }
 
 pub fn render_sections(briefing: &Value) -> Value {
@@ -87,6 +61,7 @@ fn value_text(value: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn render_sections_omits_retired_sections_even_when_present() {

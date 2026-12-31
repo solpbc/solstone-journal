@@ -7,7 +7,7 @@ use solstone_core_journal_io::is_day_key;
 use crate::{
     briefing, formatting, health_glance,
     model::{BacklogSource, BacklogValidity},
-    needs_you,
+    needs_you, readers,
 };
 
 const CORPUS: &[u8] = include_bytes!(concat!(
@@ -29,7 +29,7 @@ fn replay_convey_home_corpus() {
     let mut no_device_cta_divergences = 0_usize;
     for case in groups["briefing_phase"].as_array().unwrap() {
         eq(
-            &briefing::compute_phase(
+            &readers::compute_briefing_phase(
                 case["input"]["segment_count"].as_i64().unwrap(),
                 case["input"]["hour"].as_u64().unwrap() as u32,
                 case["input"]["briefing_exists"].as_bool().unwrap(),
@@ -49,7 +49,10 @@ fn replay_convey_home_corpus() {
             0,
         );
         eq(
-            &briefing::lateness_state(now, case["input"]["phase"].as_str().unwrap()),
+            &readers::briefing_lateness_state(
+                &now.to_zoned_datetime(jiff::tz::TimeZone::UTC),
+                case["input"]["phase"].as_str().unwrap(),
+            ),
             &case["output"],
             "briefing_lateness",
         );

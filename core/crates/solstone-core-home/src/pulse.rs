@@ -1699,8 +1699,8 @@ mod tests {
             );
             assert_eq!(pulse_payload(&context)["briefing_phase"], expected);
         }
-        let late = crate::briefing::lateness_state(
-            crate::test_time::utc_at(2026, 8, 14, 13, 0, 0),
+        let late = crate::readers::briefing_lateness_state(
+            &crate::test_time::utc_at(2026, 8, 14, 13, 0, 0).to_zoned_datetime(utc_day()),
             "pending",
         );
         assert_eq!(late, json!({"late":true,"late_hours":3}));
