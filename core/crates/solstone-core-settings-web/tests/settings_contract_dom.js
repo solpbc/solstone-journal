@@ -7960,7 +7960,7 @@ module.exports = async function settingsContractCases(crateDir) {
       p.clock.advance(30000);
       await settle();
       assert.strictEqual(p.reads(url).length, reads, `${name}: none while hidden`);
-      Object.assign(pack(p.journal.kept), { state: 'ready', operation_id: null });
+      Object.assign(pack(p.journal.kept), { state: 'ready', operation_id: null, usable_now: true });
       p.doc.visibilityState = 'visible'; p.doc.fire({ type: 'visibilitychange' });
       await settle();
       p.clock.advance(3000);
@@ -8339,6 +8339,37 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.ok(line.textContent.includes(p.window.SolWrites.unsettledText('unconfirmed')), line.textContent);
       assert.strictEqual(line.textContent.includes(reason), code === 'retention_refused', line.textContent);
       assert.strictEqual(line.children.length, 0);
+      p.leave();
+    }
+  });
+
+  await test('speech routes distinguish setup failures, active work and installed files', async () => {
+    const states = ['ready', 'hosted_unavailable', 'lane_disabled', 'target_unsupported', 'not_offered_yet', 'unknown',
+      'not_installed_auto', 'not_installed_manual', 'downloading', 'verifying', 'offline_retrying', 'metered_hold',
+      'suppressed', 'low_disk', 'failed_integrity', 'failed_runtime'];
+    for (const usable of [false, true]) {
+      const p = await keptPage('/app/settings/#transcription', kept => {
+        const {speech_language: lang, speech_packs: packs} = kept.transcribe;
+        Object.assign(lang, { active_lane: 'confidential', route_tier: 'ga', target_eligible: false });
+        lang.readiness.update_status = 'failed';
+        const base = packs.packs[0];
+        packs.packs = states.map((state, i) => ({...base, state, tag: 't' + i, usable_now: usable, waiting_count: 1}));
+        packs.packs.push({...base, state: 'ready', operation_id: 'op:1'}, {...base, tag: 'idle', state: 'ready'});
+      });
+      const t = id => p.window.JournalI18n.render(id);
+      const card = p.q('#transcribeLanguageReadiness [data-role="readiness-body"]');
+      assert.strictEqual(card.textContent, t('journal.window.settings.spoken.readiness.ready.baseline.confidential'));
+      const cancel = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]');
+      assert.strictEqual(cancel?.dataset.operationId, 'op:1');
+      assert.strictEqual(cancel.dataset.journalBindingId, PACKS_BINDING);
+      assert.ok(!p.q('.speech-pack-row[data-pack-tag="idle"]'));
+      states.forEach((state, i) => {
+        const row = p.q('.speech-pack-row[data-pack-tag="t' + i + '"]');
+        assert.ok(row, state);
+        assert.strictEqual(Boolean(row.querySelector('[data-pack-action="open-remove"]')), usable, state);
+        assert.strictEqual(row.querySelector('[data-role="pack-state-line"]')?.textContent === t('journal.window.settings.speech.packs.state.failed'),
+          !usable && ['failed_integrity', 'failed_runtime'].includes(state), state);
+      });
       p.leave();
     }
   });

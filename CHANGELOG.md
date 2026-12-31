@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in settings, a speech language you haven't installed could say setup failed. if you use confidential processing, settings now says so and still shows any download in progress.
 - when you clear logs in settings, the preview and the cleanup now use your journal's time zone, just as the nightly cleanup does.
 - if your journal refuses to list originals for removal and gives a reason, settings now shows you why.
 - settings now counts the disk space you can use, just as the status view does. on linux and mac, your disk warning may appear a little sooner.

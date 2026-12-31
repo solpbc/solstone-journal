@@ -11135,11 +11135,20 @@ function stopSpeechPacksPollTimer() {
   speechPacksPollTimer = null;
 }
 
+// The route can change during a local install. Its operation still belongs to this pack.
+const speechRouteStates = new Set(['ready', 'hosted_unavailable', 'target_unsupported', 'lane_disabled', 'not_offered_yet']);
+function speechPackState(pack) {
+  if (!pack.usable_now && pack.operation_id && speechRouteStates.has(pack.state)) {
+    return 'downloading';
+  }
+  return pack.state || 'unknown';
+}
+
 function speechPacksHasActiveWork(packsData) {
   const packs = Array.isArray(packsData?.packs) ? packsData.packs : [];
   return packs.some(pack =>
     pack
-    && (pack.state === 'downloading'
+    && (speechPackState(pack) === 'downloading'
       || pack.state === 'verifying'
       || pack.update_status === 'downloading'
       || pack.update_status === 'verifying')
@@ -11299,7 +11308,8 @@ function renderSpeechReadinessCard(speechLanguage) {
   const isUnsupportedOffer = offerState === 'not_offered';
   const isAttention = !isUnsupportedOffer && (stateVal === 'low_disk' || stateVal === 'failed_integrity' || stateVal === 'failed_runtime');
   const isUnavailable = !isUnsupportedOffer && stateVal === 'unknown';
-  const isReady = !isUnsupportedOffer && stateVal === 'ready' && r.update_status !== 'failed';
+  const confidentialReady = activeLane === 'confidential' && stateVal === 'ready';
+  const isReady = !isUnsupportedOffer && stateVal === 'ready' && (confidentialReady || r.update_status !== 'failed');
 
   card.className = 'speech-readiness-card'
     + (isReady ? ' speech-readiness-card--ready' : '')
@@ -11338,7 +11348,9 @@ function renderSpeechReadinessCard(speechLanguage) {
     if (canLocal) {
       links.push({ href: '/app/thinking/', id: 'journal.window.settings.spoken.readiness.open.thinking', role: 'open-thinking' });
     }
-  } else if (stateVal === 'target_unsupported' || speechLanguage.target_eligible === false) {
+  } else if (confidentialReady) {
+    mainP.textContent = window.JournalI18n.render('journal.window.settings.spoken.readiness.ready.baseline.confidential');
+  } else if (stateVal === 'target_unsupported' || (activeLane === 'local' && speechLanguage.target_eligible === false)) {
     renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.target.unsupported', [], langBinding());
   } else if (stateVal === 'lane_disabled') {
     renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.lane.disabled', [], langBinding());
@@ -11347,9 +11359,7 @@ function renderSpeechReadinessCard(speechLanguage) {
       renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.ready.update.failed', [], langBinding());
     } else if (speechLanguage.route_tier === 'baseline') {
       mainP.textContent = window.JournalI18n.render(
-        activeLane === 'confidential'
-          ? 'journal.window.settings.spoken.readiness.ready.baseline.confidential'
-          : 'journal.window.settings.spoken.readiness.ready.baseline.local'
+        'journal.window.settings.spoken.readiness.ready.baseline.local'
       );
     } else {
       const packsList = Array.isArray(latestSpeechPacks?.packs) ? latestSpeechPacks.packs : [];
@@ -11880,7 +11890,7 @@ function buildSpeechPackRow(pack, speechPacks) {
   const autonym = String(pack.autonym || resolveSpeechAutonym(tag));
   const bindingId = String(speechPacks.journal_binding_id || '');
   const opId = typeof pack.operation_id === 'string' && pack.operation_id.length > 0 ? pack.operation_id : '';
-  const stateVal = String(pack.state || 'unknown');
+  const stateVal = speechPackState(pack);
   const updateStatus = String(pack.update_status || 'none');
   const usableNow = pack.usable_now === true;
   const isAttention = !usableNow && (stateVal === 'low_disk' || stateVal === 'failed_integrity' || stateVal === 'failed_runtime');
@@ -12010,10 +12020,18 @@ function buildSpeechPackRow(pack, speechPacks) {
       ['required', formatSpeechBytes(pack.required_space_bytes || 0)],
       ['free', formatSpeechBytes(pack.free_space_bytes || 0)],
     ]);
-  } else {
+  } else if (stateVal === 'failed_integrity' || stateVal === 'failed_runtime') {
     statusLine.textContent = window.JournalI18n.render('journal.window.settings.speech.packs.state.failed');
+  } else if (stateVal !== 'ready') {
+    const id = {
+      hosted_unavailable: 'journal.window.health.speech.packs.state.hosted.unavailable',
+      target_unsupported: 'journal.window.health.speech.packs.state.target.unsupported',
+      lane_disabled: 'journal.window.settings.spoken.readiness.lane.disabled',
+      not_offered_yet: 'journal.window.health.speech.packs.state.unsupported.language',
+    }[stateVal] || 'journal.window.health.speech.packs.state.unknown';
+    renderSpeechI18nMarkup(statusLine, id, [], { fixed: { language: makeSpeechLangSpan(tag, autonym) } });
   }
-  row.appendChild(statusLine);
+  if (usableNow || stateVal !== 'ready') row.appendChild(statusLine);
   if (progressEl) row.appendChild(progressEl);
 
   const sharedTags = Array.isArray(pack.shared_with_offered_tags)
@@ -12627,11 +12645,12 @@ function renderSpeechPacksSection(speechPacks) {
     listEl.className = 'speech-packs-list';
     listEl.setAttribute('data-role', 'speech-packs-list');
     packs.forEach(pack => {
-      if (pack && typeof pack === 'object') {
-        listEl.appendChild(buildSpeechPackRow(pack, speechPacks));
-      }
+      if (!pack || typeof pack !== 'object') return;
+      if (!pack.usable_now && speechRouteStates.has(speechPackState(pack))
+          && !pack.waiting_count && !packRowReceipts.has(pack.tag) && !packActionsInFlight.has(pack.tag)) return;
+      listEl.appendChild(buildSpeechPackRow(pack, speechPacks));
     });
-    nodes.push(listEl);
+    if (listEl.children.length) nodes.push(listEl);
   }
 
   // A poll draws this again: an open fold stays open, and focus on its control.
