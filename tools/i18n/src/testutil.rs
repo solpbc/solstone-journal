@@ -3779,6 +3779,15 @@ fn test_sharded_translations_scoped_ack_and_english_edit_staleness() {
         "expected stale fault, got {stale_faults:?}"
     );
 
+    assert_eq!(
+        crate::cli::run(vec![
+            "i18n-catalog".into(),
+            "lock".into(),
+            cat.as_os_str().into(),
+            "--split".into()
+        ]),
+        0
+    );
     // Unit B lands shard-b.ftl and acknowledges ONLY link.test.second -> unit A stays stale!
     fs::write(
         shard_dir.join("unit-b.ftl"),
@@ -5569,4 +5578,84 @@ fn test_test_tier_and_test_purpose_still_require_translations() {
     }
 
     let _ = fs::remove_dir_all(&cat);
+}
+
+#[test]
+fn split_lock_publishes_only_complete_generations() {
+    use crate::bundle::{ImportLock, export_bundle, import_bundle};
+    use crate::freshness::SourceLock;
+    let root = unique_temp_dir("split");
+    let cat = root.join("cat");
+    copy_dir_recursive(&fixture_dir(), &cat);
+    let path = cat.join("source-lock.json");
+    let original = SourceLock::load_from_file(&path).unwrap();
+    let mut next = original.clone();
+    next.lock_version = 2;
+    let (data, paths) = crate::split_lock::stage(&next, &path).unwrap();
+    assert_eq!(SourceLock::load_from_file(&path).unwrap(), original);
+    assert_eq!(
+        crate::cli::run(vec![
+            "i18n-catalog".into(),
+            "lock".into(),
+            cat.as_os_str().into(),
+            "--split".into()
+        ]),
+        0
+    );
+    assert_eq!(fs::read(&path).unwrap(), data);
+    assert_eq!(SourceLock::load_from_file(&path).unwrap(), next);
+    let bundle = root.join("bundle");
+    export_bundle(&cat, &bundle).unwrap();
+    import_bundle(&bundle, &root.join("good")).unwrap();
+    assert_eq!(
+        SourceLock::load_from_file(&root.join("good/source-lock.json")).unwrap(),
+        next
+    );
+    let outer = bundle.join("import-lock.json");
+    let mut manifest: ImportLock = serde_json::from_slice(&fs::read(&outer).unwrap()).unwrap();
+    fs::remove_file(bundle.join(&paths[0])).unwrap();
+    manifest.members.retain(|m| m.path != paths[0]);
+    manifest.manifest_sha256 =
+        crate::hexutil::sha256_hex(&serde_json::to_vec(&manifest.members).unwrap());
+    fs::write(
+        outer,
+        format!("{}\n", serde_json::to_string(&manifest).unwrap()),
+    )
+    .unwrap();
+    assert_eq!(
+        import_bundle(&bundle, &root.join("bad")).unwrap_err().rule,
+        "import-refused"
+    );
+    assert!(!root.join("bad").exists());
+    let mut staged = next.clone();
+    staged
+        .messages
+        .iter_mut()
+        .find_map(|m| m.locales.first_mut())
+        .unwrap()
+        .protected = "0".repeat(64);
+    let (future, _) = crate::split_lock::stage(&staged, &path).unwrap();
+    assert_eq!(SourceLock::load_from_file(&path).unwrap(), next);
+    crate::publish::atomic_write_file(&path, &future).unwrap();
+    assert_eq!(SourceLock::load_from_file(&path).unwrap(), staged);
+    let mut index: serde_json::Value = serde_json::from_slice(&data).unwrap();
+    let duplicate = index["parts"][0].clone();
+    index["parts"].as_array_mut().unwrap().push(duplicate);
+    fs::write(&path, index.to_string()).unwrap();
+    assert_eq!(
+        SourceLock::load_from_file(&path).unwrap_err().rule,
+        "lock-syntax"
+    );
+    fs::write(&path, data).unwrap();
+    fs::write(cat.join(&paths[0]), b"{}").unwrap();
+    assert_eq!(
+        SourceLock::load_from_file(&path).unwrap_err().rule,
+        "lock-syntax"
+    );
+    fs::remove_file(cat.join(&paths[0])).unwrap();
+    assert_eq!(
+        SourceLock::load_from_file(&path).unwrap_err().rule,
+        "lock-missing"
+    );
+    fs::remove_dir_all(root).unwrap();
 }

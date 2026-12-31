@@ -19,6 +19,7 @@ pub mod protected;
 pub mod pseudo;
 pub mod publish;
 pub mod scalar;
+mod split_lock;
 pub mod target;
 pub mod vocab;
 

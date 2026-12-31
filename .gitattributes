@@ -36,3 +36,5 @@ tests/fixtures/importers/health/oura_pages/** -text
 # The journal embeds these files unchanged for its Linux PDS container.
 packaging/pds/* text eol=lf
 packaging/pds/*.patch whitespace=-blank-at-eol
+
+i18n/**/source-lock.d/*.json -text
