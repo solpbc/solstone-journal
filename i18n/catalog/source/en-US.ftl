@@ -34390,3 +34390,5 @@ journal.window.settings.region.unavailable = couldn't load countries. reload to 
 journal.window.settings.region.reload = country saved. save any other edits, then reload.
 
 journal.window.settings.region.invalid = use a two-letter ISO country code such as { $example }, or { $kosovo }. send { $reset } to use the journal computer's setting.
+
+journal.window.map.search.unmatched = your journal couldn't match that search result to one spot on the map. here's the whole day.

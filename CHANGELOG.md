@@ -29,6 +29,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you open a place from search, the map now highlights the matching stop or readings when it can. if it can't tell which one you meant, it shows the day and tells you why. location results also leave out the repeated date unless it helps explain the match.
+- in the stats view, when you pick a day below a bar chart, the chart now outlines that day's bar.
 - when a saved week shows your agent a day with a memory, your journal no longer tells your agent the page is empty.
 - an activity made from one photo or screenshot didn't show it. now it's at the top, and you can tap it to see it larger.
 - on a phone, the entities view squeezed the names your journal found into narrow columns. now each has its description below it. in a facet's own list, "select" now sits beside the search box.

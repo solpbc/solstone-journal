@@ -143,7 +143,7 @@
   const memory=memoryPath(path);
   if(memory)return '/app/agents/#memories/'+memory.source+'/'+memory.day+'/'+encodeURIComponent(memory.segment);
   const location=DAY_OF_PLACES.exec(path);
-  if(location)return '/app/map/'+location[1];
+  if(location)return '/app/map/'+location[1]+(hit.location_key?'#location='+encodeURIComponent(hit.location_key):'');
   // Anything else kept in a moment opens that moment, whichever file it is in.
   const moment=/^(?:chronicle\/)?(\d{8})\/(?:([^/]+)\/)?(\d{6}_\d+[^/]*)\//.exec(path);
   if(moment){

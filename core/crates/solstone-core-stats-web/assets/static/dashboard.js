@@ -181,7 +181,10 @@
     days.forEach((day, i) => select.appendChild(el('option', {value: String(i)}, [fmtDay(day)])));
     const readout = el('div', {className: 'chart-day-values', 'aria-live': 'polite', 'aria-atomic': 'true'});
     const inspect = index => {
-      bars.forEach((bar, i) => bar.setAttribute('tabindex', i === index ? '0' : '-1'));
+      bars.forEach((bar, i) => {
+        bar.setAttribute('tabindex', i === index ? '0' : '-1');
+        bar.setAttribute('aria-pressed', String(i === index));
+      });
       select.value = String(index);
       readout.textContent = bars[index].getAttribute('aria-label');
     };

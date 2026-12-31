@@ -988,6 +988,26 @@ test('a day of only readings lists them, a page at a time', async () => {
   assert.strictEqual(view.querySelector('[data-map-fold-more]'), null);
 });
 
+test('a search link opens the exact reading past the first fold page or stays on the day', async () => {
+  const entries = [stayDay.entries[0], ...Array.from({ length: 95 }, (_, i) => readingsAt(clockAt(i * 10)))];
+  const opened = async (key) => {
+    const { elements } = await run({ pathname: '/app/map/20261002', hash: '#location=' + key, responses: {
+      '/app/map/api/day/20261002': { ...day, entries, search_rows: { visit: 0, reading: 82 } },
+    } });
+    return elements['map-view-root'];
+  };
+  for (const [key, index] of [['visit', '0'], ['reading', '82']]) {
+    const root = await opened(key);
+    const row = root.querySelector('[data-active]');
+    assert.ok(row.scrolled && !row.closest('[hidden]'));
+    assert.strictEqual(row.getAttribute('data-map-entry'), index);
+    assert.strictEqual(root.querySelector('[data-search-unmatched]'), null);
+  }
+  const changed = await opened('changed');
+  assert.strictEqual(changed.querySelector('[data-active]'), null);
+  assert.ok(changed.querySelector('[data-search-unmatched]'));
+});
+
 test('a link from transcripts opens the fold its record is in, as far as the record', async () => {
   const stop = { ...stayDay.entries[0], segments: [readingsAt('00:00').segments[0], stayDay.entries[0].segments[0]] };
   const entries = [stop, ...Array.from({ length: 95 }, (_, index) => readingsAt(clockAt(index * 10)))];

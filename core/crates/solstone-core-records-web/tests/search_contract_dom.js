@@ -1050,12 +1050,12 @@ module.exports = async function searchContractCases(env) {
     await p.mount();
     p.searches()[0].answer(answer([{ day: '20260403', total: 3, showing: 3, results: [
       { path: '20260403/ja1r/090000_300/audio.jsonl', stream: 'ja1r', day: '20260403', text: 'a' },
-      { path: '20260403/location.md', day: '20260403', text: 'b' },
+      { path: '20260403/location.md', day: '20260403', text: 'b', location_key: 'abc' },
       { path: 'reflections/weekly/20260403.md', week_url: '/app/home/week/20260403', text: 'c' },
     ] }]));
     await settle();
     const hrefs = p.q('.search-results').querySelectorAll('a.search-link').map((a) => a.getAttribute('href'));
-    assert.deepStrictEqual(hrefs, ['/app/memories/20260403?stream=ja1r#090000_300', '/app/map/20260403', '/app/home/week/20260403']);
+    assert.deepStrictEqual(hrefs, ['/app/memories/20260403?stream=ja1r#090000_300', '/app/map/20260403#location=abc', '/app/home/week/20260403']);
     for (const a of p.q('.search-results').querySelectorAll('a')) {
       assert.strictEqual(a.click().defaultPrevented, false, `${a.getAttribute('href')} is left to the router`);
     }

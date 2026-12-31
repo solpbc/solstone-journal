@@ -723,6 +723,56 @@ pub(crate) fn town_json(town: &TownPoint) -> Value {
     json!({"name": town.name, "lat": round(town.latitude), "lon": round(town.longitude), "population": town.population})
 }
 
+/// A single search result can combine readings the map splits, or several
+/// reports can describe one stop. Follow individual source lines through both
+/// folds. A changed report, missing line or second destination has no target.
+fn search_rows(view: &DayLocation, store: &PlaceStore, rows: &[Line]) -> BTreeMap<String, usize> {
+    type Origin<'a> = (&'a str, &'a str, &'a str, &'a str, u32);
+    fn origins(entry: &Entry) -> impl Iterator<Item = Origin<'_>> {
+        entry.sources().iter().flat_map(|s| {
+            s.lines.iter().map(move |&n| {
+                (
+                    s.day.as_str(),
+                    s.layout.as_str(),
+                    s.stream.as_str(),
+                    s.segment.as_str(),
+                    n,
+                )
+            })
+        })
+    }
+
+    let mut by_source = BTreeMap::new();
+    for (index, row) in rows.iter().enumerate() {
+        for source in origins(&row.entry) {
+            let dest = by_source.entry(source).or_insert(Some(index));
+            if *dest != Some(index) {
+                *dest = None;
+            }
+        }
+    }
+    let mut targets = BTreeMap::new();
+    for entry in &view.entries {
+        let Some(key) = solstone_core_location::projection::entry_search_key(view, store, entry)
+        else {
+            continue;
+        };
+        let mut sources = origins(entry);
+        let first = sources
+            .next()
+            .and_then(|s| by_source.get(&s).copied().flatten());
+        let unique = first.filter(|&i| sources.all(|s| by_source.get(&s) == Some(&Some(i))));
+        let dest = targets.entry(key).or_insert(unique);
+        if *dest != unique {
+            *dest = None;
+        }
+    }
+    targets
+        .into_iter()
+        .filter_map(|(key, row)| Some((key, row?)))
+        .collect()
+}
+
 fn day_payload(
     view: &DayLocation,
     tier: &AreaTier,
@@ -751,6 +801,7 @@ fn day_payload(
         .iter()
         .find(|(day, _)| day.as_str() > view.day.as_str())
         .map(|(day, _)| day.clone());
+    let rows = with_photos_folded(day_lines(view, store, lately), view, store);
     let mut payload = json!({
         "day": view.day,
         "devices": view
@@ -759,7 +810,8 @@ fn day_payload(
             .enumerate()
             .map(|(index, device)| device_json(view, index, device, locale))
             .collect::<Vec<_>>(),
-        "entries": with_photos_folded(day_lines(view, store, lately), view, store).iter().map(|line| line_json(line, store, locale)).collect::<Vec<_>>(),
+        "search_rows": search_rows(view, store, &rows),
+        "entries": rows.iter().map(|line| line_json(line, store, locale)).collect::<Vec<_>>(),
         "map": map,
         "journal_has_location": !days.is_empty() || !view.is_empty(),
         "nearby": {"previous": previous, "next": next},

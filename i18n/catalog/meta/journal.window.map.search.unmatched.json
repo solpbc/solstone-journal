@@ -1,0 +1,16 @@
+{
+  "description": "Explains why the day map opened without a selected row.",
+  "context": "Journal window, map. A location search result has no unique match in the current day. The owner can still browse the day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "692b8978469dd20227ab07d21c8191f3c711808d77acf39cd946d2fc9b496f83",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

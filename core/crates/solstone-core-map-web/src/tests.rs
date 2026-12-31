@@ -96,6 +96,26 @@ async fn every_location_day_is_reachable_in_a_location_only_journal() {
     assert_eq!(location.as_deref(), Some("/app/map/20261003"));
 }
 
+#[test]
+fn a_reading_split_between_two_rows_has_no_search_target() {
+    let journal = location_only_journal();
+    let root = journal.path();
+    let store = PlaceStore::read(root);
+    let view = solstone_core_location::read_journal_day(root, "20261001", &store).unwrap();
+    let lately = Lately::new(root, jiff::Timestamp::now());
+    let rows = day_lines(&view, &store, &lately);
+    assert_eq!(search_rows(&view, &store, &rows).len(), 1);
+    let mut split = [rows[0].clone(), rows[0].clone()];
+    for (i, row) in split.iter_mut().enumerate() {
+        let Entry::Readings { sources, .. } = &mut row.entry else {
+            panic!("expected readings");
+        };
+        assert_eq!(sources[0].lines.len(), 2);
+        sources[0].lines.remove(i);
+    }
+    assert!(search_rows(&view, &store, &split).is_empty());
+}
+
 #[tokio::test]
 async fn a_day_lists_its_records_and_draws_the_same_ones() {
     let journal = location_only_journal();
@@ -109,6 +129,9 @@ async fn a_day_lists_its_records_and_draws_the_same_ones() {
     assert_eq!(entries[0]["area"]["qualifier"], "Colorado");
     assert_eq!(entries[0]["departure"], Value::Null);
     assert_eq!(entries[0]["readings"], 1);
+    let rows = day["search_rows"].as_object().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert!(rows.values().all(|index| index == 0));
     assert_eq!(
         entries[0]["segments"][0]["url"],
         "/app/memories/20261003?stream=phone_location#090000_300"

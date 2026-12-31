@@ -608,6 +608,87 @@ pub fn render_day_document(day: &DayLocation, store: &PlaceStore) -> String {
     render_day_display_document(day, store).to_string()
 }
 
+/// Identify this report by its current search text, if visible.
+pub fn entry_search_key(day: &DayLocation, store: &PlaceStore, entry: &Entry) -> Option<String> {
+    entry_copy(day, store, entry)?.indexed_key(&day.day)
+}
+
+fn entry_copy(day: &DayLocation, store: &PlaceStore, entry: &Entry) -> Option<DayCopy> {
+    let reach = hidden_reach(store, entry);
+    if reach == Reach::Whole {
+        return None;
+    }
+    Some(match entry {
+        Entry::Readings {
+            device,
+            area,
+            precision,
+            first,
+            last,
+            points,
+            ..
+        } => {
+            let area = long_name(area)?;
+            DayCopy::Readings {
+                area: (reach == Reach::Clear).then_some(area),
+                first: moment(first, &day.day),
+                last: (first.utc != last.utc).then(|| moment(last, &day.day)),
+                approximate: matches!(
+                    precision,
+                    crate::record::Precision::Approximate | crate::record::Precision::Reduced
+                ),
+                count: points.len(),
+                device: day.display_device(*device),
+            }
+        }
+        Entry::Visit {
+            device,
+            area,
+            place,
+            arrival,
+            departure,
+            point,
+            ..
+        } => {
+            let location = naming(area, place.as_ref(), store, point)?;
+            // The post's time, which says nothing of arriving or leaving.
+            if let (Platform::CheckIn, Some(time)) = (day.devices[*device].platform, arrival) {
+                DayCopy::CheckIn {
+                    location,
+                    time: moment(time, &day.day),
+                }
+            } else {
+                DayCopy::Visit {
+                    location,
+                    device: day.display_device(*device),
+                    arrival: arrival.as_ref().map(|t| moment(t, &day.day)),
+                    departure: departure.as_ref().map(|t| moment(t, &day.day)),
+                }
+            }
+        }
+        Entry::Stay {
+            device,
+            area,
+            place,
+            first,
+            last,
+            count,
+            point,
+            ..
+        } => {
+            let location = naming(area, place.as_ref(), store, point)?;
+            DayCopy::Stay {
+                location,
+                device: day.display_device(*device),
+                first: moment(first, &day.day),
+                last: moment(last, &day.day),
+                count: *count,
+            }
+        }
+        Entry::Unreadable { .. } => return None,
+    })
+}
+
 pub(crate) fn render_day_display_document(day: &DayLocation, store: &PlaceStore) -> Document {
     let heading = match solstone_core_time::parse_day(&day.day) {
         Some(date) => DayCopy::Heading { date },
@@ -631,84 +712,8 @@ pub(crate) fn render_day_display_document(day: &DayLocation, store: &PlaceStore)
         has_lines = true;
     }
     for entry in &day.entries {
-        let reach = hidden_reach(store, entry);
-        if reach == Reach::Whole {
+        let Some(line) = entry_copy(day, store, entry) else {
             continue;
-        }
-        let line = match entry {
-            Entry::Readings {
-                device,
-                area,
-                precision,
-                first,
-                last,
-                points,
-                ..
-            } => {
-                let Some(area) = long_name(area) else {
-                    continue;
-                };
-                DayCopy::Readings {
-                    area: (reach == Reach::Clear).then_some(area),
-                    first: moment(first, &day.day),
-                    last: (first.utc != last.utc).then(|| moment(last, &day.day)),
-                    approximate: matches!(
-                        precision,
-                        crate::record::Precision::Approximate | crate::record::Precision::Reduced
-                    ),
-                    count: points.len(),
-                    device: day.display_device(*device),
-                }
-            }
-            Entry::Visit {
-                device,
-                area,
-                place,
-                arrival,
-                departure,
-                point,
-                ..
-            } => {
-                let Some(location) = naming(area, place.as_ref(), store, point) else {
-                    continue;
-                };
-                // The post's time, which says nothing of arriving or leaving.
-                if let (Platform::CheckIn, Some(time)) = (day.devices[*device].platform, arrival) {
-                    DayCopy::CheckIn {
-                        location,
-                        time: moment(time, &day.day),
-                    }
-                } else {
-                    DayCopy::Visit {
-                        location,
-                        device: day.display_device(*device),
-                        arrival: arrival.as_ref().map(|t| moment(t, &day.day)),
-                        departure: departure.as_ref().map(|t| moment(t, &day.day)),
-                    }
-                }
-            }
-            Entry::Stay {
-                device,
-                area,
-                place,
-                first,
-                last,
-                count,
-                point,
-                ..
-            } => {
-                let Some(location) = naming(area, place.as_ref(), store, point) else {
-                    continue;
-                };
-                DayCopy::Stay {
-                    location,
-                    device: day.display_device(*device),
-                    first: moment(first, &day.day),
-                    last: moment(last, &day.day),
-                    count: *count,
-                }
-            }
-            Entry::Unreadable { .. } => continue,
         };
         document.push_str("- ");
         document.push_message(Message::LocationDay {
@@ -1506,6 +1511,38 @@ mod tests {
         assert_eq!(day.devices[0].word, "check-in");
         let stays = stay_records(&day);
         assert_eq!((stays.len(), stays[0].kind.as_str()), (1, "check_in"));
+    }
+
+    #[test]
+    fn a_map_link_uses_the_same_words_as_the_indexed_day() {
+        let root = tempfile::tempdir().unwrap();
+        seed(root.path());
+        assert_eq!(rebuild(root.path()), Rebuilt::Written);
+        let text = fs::read_to_string(document_path(root.path(), DAY)).unwrap();
+        let day = crate::day::read_day(
+            root.path(),
+            DAY,
+            tier(),
+            None,
+            &directory(),
+            &solstone_core_time::zone("America/Denver").unwrap(),
+        );
+        let indexed = solstone_core_format::chunker::format_markdown(&text).chunks;
+        let store = PlaceStore::default();
+        let keys: Vec<_> = day
+            .entries
+            .iter()
+            .filter_map(|entry| entry_search_key(&day, &store, entry))
+            .collect();
+        assert_eq!(keys.len(), 2);
+        assert_eq!(indexed.len(), keys.len());
+        for (chunk, key) in indexed.iter().zip(keys) {
+            let (_, body) = chunk.markdown.split_once("\n\n").unwrap();
+            assert_eq!(
+                key,
+                solstone_core_format::stored_markdown::location_day::search_key(DAY, body)
+            );
+        }
     }
 
     #[test]

@@ -2024,8 +2024,12 @@ button.map-month-row:hover { background: var(--cream); }
   // A row can link to several segments, and a segment can be behind several
   // rows. A link takes us to the one row with this exact day, stream and
   // segment, or to the one stop when loose readings share its segment.
-  function linkedEntry(entries, day) {
+  function linkedEntry(entries, day, searchRows) {
     const target = new URLSearchParams(window.location.hash.slice(1));
+    if (target.has("location")) {
+      const index = searchRows?.[target.get("location")];
+      return Number.isInteger(index) && entries[index] ? index : -1;
+    }
     const stream = target.get("stream");
     const key = target.get("segment");
     if (!stream || !key) return -1;
@@ -2180,7 +2184,7 @@ button.map-month-row:hover { background: var(--cream); }
     }
   }
 
-  function renderDay(data) {
+  function renderDay(data, unmatched) {
     dayData = data;
     dayShown = data.day;
     const was = wasLeft();
@@ -2197,6 +2201,7 @@ button.map-month-row:hover { background: var(--cream); }
     const tabsMarkup = mapTabsNav("day", { day: data.day });
     if (dayNavEl) dayNavEl.innerHTML = tabsMarkup;
     reveal(`${dayNavEl ? "" : tabsMarkup}
+      ${unmatched ? `<p class="map-card" role="status" data-search-unmatched>${window.JournalI18n.renderHtml('journal.window.map.search.unmatched')}</p>` : ""}
       <div class="map-columns">
         ${mapCard}
         <section class="map-card map-day-list" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.the.day.in.order')}">
@@ -2228,7 +2233,7 @@ button.map-month-row:hover { background: var(--cream); }
     drawMap(data);
     openAgain(was.open);
     const chosen = was.chosen ? asArray(data.entries).findIndex((entry) => recordKey(entry) === was.chosen) : -1;
-    if (chosen !== -1) focusEntry(chosen, false, null);
+    if (!unmatched && chosen !== -1) focusEntry(chosen, false, null);
     if (was.view) mapState?.map.setView(...was.view, { animate: false });
     const drawn = mapView();
     keepPage = () => {
@@ -2515,12 +2520,13 @@ button.map-month-row:hover { background: var(--cream); }
         reportMapReady("empty");
         return;
       }
-      renderDay(data);
+      const index = linkedEntry(entries, data.day, data.search_rows);
+      const fromSearch = new URLSearchParams(window.location.hash.slice(1)).has("location");
+      renderDay(data, fromSearch && index === -1);
       const hasStopOrPlace = entries.some((entry) => entry && (entry.kind === "visit" || entry.kind === "stay" || entry.place));
       syncMapPinOffer(hasStopOrPlace ? "places" : "location");
       if (refocus) focusArrived();
       reportMapReady("content");
-      const index = linkedEntry(entries, data.day);
       if (index !== -1) {
         // Let the router restore scroll and focus first. Back already has
         // its own saved position, but should still show the highlight.

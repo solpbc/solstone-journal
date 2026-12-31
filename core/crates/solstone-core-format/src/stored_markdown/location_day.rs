@@ -13,6 +13,30 @@ use solstone_core_window_catalog::{Value, list, render, strings, text};
 
 use crate::calendar::{MONTHS, WEEKDAYS};
 
+/// The same opaque link for an indexed location and its current map row.
+/// Match the stored words, never a translated excerpt or a row number.
+pub fn search_key(day: &str, line: &str) -> String {
+    use sha2::{Digest, Sha256};
+    format!(
+        "{:x}",
+        Sha256::new()
+            .chain_update(day)
+            .chain_update(line)
+            .finalize()
+    )
+}
+
+impl Copy<String> {
+    /// Compare exactly what a bullet contributes to the Markdown index.
+    pub fn indexed_key(self, day: &str) -> Option<String> {
+        let message = super::Message::LocationDay {
+            copy: Box::new(self),
+        };
+        let line = super::normalize_for_index(&message, &message.render(super::ENGLISH))?;
+        Some(search_key(day, &line))
+    }
+}
+
 fn month_name(month: i8, locale: &str) -> String {
     month
         .checked_sub(1)

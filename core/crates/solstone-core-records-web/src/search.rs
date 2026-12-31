@@ -446,7 +446,9 @@ fn search_response_with_index_in(
                 } else {
                     search_display_text(&hit.metadata.path, &hit.text)
                 };
-                let display_text = if owner_view {
+                let display_text = if owner_view && owner_text::is_location_day(&hit.metadata.path) {
+                    location_excerpt(&hit.text, display_text, &words)
+                } else if owner_view {
                     owner_excerpt(&hit.metadata.path, display_text, &words)
                 } else {
                     display_text
@@ -476,7 +478,9 @@ fn search_response_with_index_in(
                 let shown_record = projected.as_deref().unwrap_or(&hit.text);
                 let readable = readable_record(shown_record);
                 // Nothing more to read: the card has every word of the entry.
+                let location = owner_view && owner_text::is_location_day(&hit.metadata.path);
                 let whole = owner_view
+                    && !location
                     && readable.is_none()
                     && hit.metadata.agent != "experience"
                     && strip_line_markers(&display_text).split_whitespace().count()
@@ -530,6 +534,9 @@ fn search_response_with_index_in(
                     "idx": hit.metadata.idx,
                     "score": hit.score,
                 });
+                if location && let Some(line) = location_line(&hit.text) {
+                    hit_obj["location_key"] = json!(solstone_core_format::stored_markdown::location_day::search_key(&hit.metadata.day, line));
+                }
                 // Corrections can change row ordinals. The segment reader
                 // resolves today's evidence without trusting an old ordinal.
                 if purchase_segment(&hit.metadata.path) {
@@ -1995,6 +2002,32 @@ fn search_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
         })
         .unwrap_or(Cow::Borrowed(text));
     Cow::Owned(plain_text_from_literal(&clocked))
+}
+
+/// A day heading followed by one indexed bullet. Keep multi-line records intact.
+fn location_line(chunk: &str) -> Option<&str> {
+    let (_, line) = chunk.strip_prefix("# ")?.split_once("\n\n")?;
+    (!line.is_empty() && !line.contains('\n')).then_some(line)
+}
+
+// Keep the heading when it explains any part of the match in either language.
+fn location_excerpt<'a>(
+    original: &str,
+    shown: Cow<'a, str>,
+    words: &SearchedWords,
+) -> Cow<'a, str> {
+    let Some(line) = location_line(&shown) else {
+        return shown;
+    };
+    let heading_matches = |s: &str| {
+        s.split_once("\n\n")
+            .is_some_and(|(heading, _)| !match_spans(heading, words).is_empty())
+    };
+    if heading_matches(original) || heading_matches(&shown) {
+        shown
+    } else {
+        Cow::Owned(line.to_owned())
+    }
 }
 
 /// An indexed entry as the owner reads it. The page says when beside it, on
@@ -4259,6 +4292,17 @@ mod facet_reader_tests {
         }
     }
 
+    #[test]
+    fn a_location_heading_can_explain_part_of_a_match() {
+        let text = "# location on Monday, February 2, 2026\n\na visit at Cafe";
+        for query in ["location", "location cafe", "Monday cafe"] {
+            assert_eq!(
+                location_excerpt(text, Cow::Borrowed(text), &SearchedWords::of(query)),
+                text
+            );
+        }
+    }
+
     #[tokio::test]
     async fn a_place_has_its_times_marked_and_a_match_takes_a_whole_time() {
         let path = "20260202/location.md";
@@ -4297,6 +4341,20 @@ mod facet_reader_tests {
             .await;
             let hit = &found["days"][0]["results"][0];
             assert!(hit["text"].as_str().unwrap().contains(time), "{hit}");
+            if owner_view {
+                assert_eq!(
+                    hit["location_key"],
+                    solstone_core_format::stored_markdown::location_day::search_key(
+                        "20260202",
+                        line.strip_prefix("- ").unwrap()
+                    )
+                );
+                assert!(!hit["text"].as_str().unwrap().contains("2026"));
+                assert_ne!(hit["whole"], true);
+            } else {
+                assert!(hit.get("location_key").is_none());
+                assert!(hit["text"].as_str().unwrap().contains("2026"));
+            }
             let entry = entry_response(
                 root.to_path_buf(),
                 EntryQuery {
