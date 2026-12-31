@@ -63,7 +63,10 @@ pub const ATTEMPT_EXPIRATION_SECS: u64 = 600;
 
 const MAX_MCP_BODY_BYTES: usize = 8 * 1024 * 1024;
 const MCP_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
-const AUDIO_DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+#[cfg(not(test))]
+const AUDIO_IDLE: Duration = Duration::from_secs(30);
+#[cfg(test)]
+const AUDIO_IDLE: Duration = Duration::from_secs(2);
 const MAX_LIST_PAGES: u32 = 1000;
 
 /// Canonical `ServiceId` for Plaud (`config/plaud-sign-in.json`).
@@ -1693,21 +1696,16 @@ impl PlaudMcpClient {
         http: Arc<dyn OAuthHttpClient>,
         mcp_url: String,
     ) -> Self {
-        let timeout = Some(Duration::from_secs(30));
-        let config = solstone_core_https::agent_config()
-            .http_status_as_error(false)
-            .max_redirects(0)
-            .timeout_connect(timeout)
-            .timeout_recv_response(timeout)
-            .timeout_recv_body(Some(AUDIO_DOWNLOAD_TIMEOUT))
-            .build();
         Self {
             manager,
             http,
             mcp_url,
             initialized: false,
             next_id: 1,
-            download_agent: ureq::Agent::new_with_config(config),
+            download_agent: solstone_core_https::download_agent(
+                AUDIO_IDLE,
+                Duration::from_secs(30),
+            ),
             #[cfg(test)]
             allow_insecure_test_downloads: false,
         }
@@ -2481,6 +2479,64 @@ mod tests {
             assert!(
                 matches!(load_credential_file(root, &service_id()), LoadResult::Present(doc) if doc.tokens.is_some())
             );
+        }
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn recording_waits_for_progress_and_retries_after_silence() {
+        use std::io::Write;
+        use std::net::TcpListener;
+        let root = tempfile::tempdir().unwrap();
+        let mut client =
+            PlaudMcpClient::for_journal(root.path().to_owned()).with_insecure_test_downloads();
+        let file = PlaudFile {
+            id: "recording".into(),
+            filename: "audio".into(),
+            fullname: "audio".into(),
+            filesize: 5,
+            start_time: 1_725_000_000.0,
+            duration: 60000.0,
+            is_trash: false,
+        };
+        for stall in [true, false] {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/audio.mp3", server.local_addr().unwrap());
+            let worker = std::thread::spawn(move || {
+                let (mut stream, _) = server.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                for line in std::io::BufRead::lines(std::io::BufReader::new(&stream)) {
+                    if line.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                stream
+                    .write_all(
+                        b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\na",
+                    )
+                    .unwrap();
+                if stall {
+                    std::thread::sleep(Duration::from_secs(3));
+                } else {
+                    for byte in b"bcd" {
+                        std::thread::sleep(Duration::from_millis(800));
+                        stream.write_all(&[*byte]).unwrap();
+                    }
+                    std::thread::sleep(Duration::from_millis(1400));
+                }
+                let _ = stream.write_all(if stall { &b"bcde"[..] } else { b"e" });
+            });
+            let result = client.download_for_file(&url, root.path(), &file);
+            worker.join().unwrap();
+            if stall {
+                assert!(result.is_err(), "silence must stop the transfer");
+                assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 0);
+            } else {
+                let destination = result.unwrap();
+                assert_eq!(std::fs::read(&destination).unwrap(), b"abcde");
+            }
         }
     }
 

@@ -24,79 +24,11 @@ pub(super) fn checkpoint(cancelled: Option<&dyn Fn() -> bool>) -> Result<(), Arc
     Ok(())
 }
 
-// ureq keeps the response-header deadline running through the body, and once
-// it passes every later wait gets one second, so a long download died at the
-// first one-second stall after its first 30 seconds. The transfer is instead
-// bounded per transport wait: as long as bytes keep arriving it runs, and a
-// silence longer than the bound fails resumably. A cancellable fetch uses a
-// short bound so it notices a stop request.
 #[cfg(not(test))]
 const IDLE_BOUND: Duration = Duration::from_secs(30);
 #[cfg(test)]
 const IDLE_BOUND: Duration = Duration::from_secs(1);
 const CANCEL_IDLE_BOUND: Duration = Duration::from_secs(2);
-
-#[derive(Debug)]
-struct IdleBound(Duration);
-
-#[derive(Debug)]
-struct IdleTransport<T>(T, Duration);
-
-fn idle_timeout(
-    mut timeout: ureq::unversioned::transport::NextTimeout,
-    bound: Duration,
-) -> ureq::unversioned::transport::NextTimeout {
-    if *timeout.after > bound {
-        timeout.after = bound.into();
-    }
-    timeout
-}
-
-impl<T: ureq::unversioned::transport::Transport> ureq::unversioned::transport::Connector<T>
-    for IdleBound
-{
-    type Out = IdleTransport<T>;
-
-    fn connect(
-        &self,
-        _: &ureq::unversioned::transport::ConnectionDetails,
-        chained: Option<T>,
-    ) -> Result<Option<Self::Out>, ureq::Error> {
-        Ok(chained.map(|transport| IdleTransport(transport, self.0)))
-    }
-}
-
-impl<T: ureq::unversioned::transport::Transport> ureq::unversioned::transport::Transport
-    for IdleTransport<T>
-{
-    fn buffers(&mut self) -> &mut dyn ureq::unversioned::transport::Buffers {
-        self.0.buffers()
-    }
-
-    fn transmit_output(
-        &mut self,
-        amount: usize,
-        timeout: ureq::unversioned::transport::NextTimeout,
-    ) -> Result<(), ureq::Error> {
-        self.0
-            .transmit_output(amount, idle_timeout(timeout, self.1))
-    }
-
-    fn await_input(
-        &mut self,
-        timeout: ureq::unversioned::transport::NextTimeout,
-    ) -> Result<bool, ureq::Error> {
-        self.0.await_input(idle_timeout(timeout, self.1))
-    }
-
-    fn is_open(&mut self) -> bool {
-        self.0.is_open()
-    }
-
-    fn is_tls(&self) -> bool {
-        self.0.is_tls()
-    }
-}
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Binding {
@@ -419,37 +351,17 @@ pub(super) fn fetch_verified_url(
             transferred_bytes: 0,
         });
     }
-    let agent = {
-        use ureq::unversioned::transport::{Connector, DefaultConnector};
-        let bound = if cancelled.is_some() {
-            CANCEL_IDLE_BOUND
-        } else {
-            IDLE_BOUND
-        };
-        ureq::Agent::with_parts(
-            solstone_core_https::agent_config().build(),
-            DefaultConnector::default().chain(IdleBound(bound)),
-            ureq::unversioned::resolver::DefaultResolver::default(),
-        )
+    let (idle, connect) = if cancelled.is_some() {
+        (CANCEL_IDLE_BOUND, Duration::from_secs(5))
+    } else {
+        (IDLE_BOUND, Duration::from_secs(30))
     };
+    let agent = solstone_core_https::download_agent(idle, connect);
     let mut followed = 0_u8;
     let response = loop {
         checkpoint(cancelled)?;
         let mut request = agent
             .get(current.as_str())
-            .config()
-            .max_redirects(0)
-            .http_status_as_error(false)
-            .timeout_resolve(cancelled.map(|_| Duration::from_secs(5)))
-            .timeout_connect(Some(Duration::from_secs(if cancelled.is_some() {
-                5
-            } else {
-                30
-            })))
-            // Waiting for the headers and the body is bounded by IdleBound.
-            .timeout_recv_response(None)
-            .timeout_recv_body(None)
-            .build()
             .header("accept-encoding", "identity");
         if prefix > 0 {
             request = request.header("range", &format!("bytes={prefix}-"));

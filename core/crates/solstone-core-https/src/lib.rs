@@ -4,6 +4,7 @@
 //! HTTPS defaults shared by the journal's outbound HTTP clients.
 
 use std::sync::Arc;
+use std::time::Duration;
 use ureq::{
     Agent,
     config::ConfigBuilder,
@@ -14,6 +15,88 @@ use ureq::{
 /// Use the same TLS provider for HTTP requests from binaries and embedded journals.
 pub fn agent_config() -> ConfigBuilder<AgentScope> {
     with_roots(RootCerts::WebPki)
+}
+
+/// Download without following redirects. Limit each wait for progress, not
+/// the whole transfer. A ureq response-header deadline continues through
+/// the body and reduces later waits to one second after it expires.
+pub fn download_agent(idle: Duration, connect: Duration) -> Agent {
+    use ureq::unversioned::transport::{Connector, DefaultConnector};
+    let config = agent_config()
+        .max_redirects(0)
+        .http_status_as_error(false)
+        .timeout_resolve(Some(connect))
+        .timeout_connect(Some(connect))
+        .timeout_recv_response(None)
+        .timeout_recv_body(None)
+        .build();
+    Agent::with_parts(
+        config,
+        DefaultConnector::default().chain(IdleBound(idle)),
+        ureq::unversioned::resolver::DefaultResolver::default(),
+    )
+}
+
+#[derive(Debug)]
+struct IdleBound(Duration);
+
+#[derive(Debug)]
+struct IdleTransport<T>(T, Duration);
+
+fn idle_timeout(
+    mut timeout: ureq::unversioned::transport::NextTimeout,
+    bound: Duration,
+) -> ureq::unversioned::transport::NextTimeout {
+    if *timeout.after > bound {
+        timeout.after = bound.into();
+    }
+    timeout
+}
+
+impl<T: ureq::unversioned::transport::Transport> ureq::unversioned::transport::Connector<T>
+    for IdleBound
+{
+    type Out = IdleTransport<T>;
+
+    fn connect(
+        &self,
+        _: &ureq::unversioned::transport::ConnectionDetails,
+        chained: Option<T>,
+    ) -> Result<Option<Self::Out>, ureq::Error> {
+        Ok(chained.map(|transport| IdleTransport(transport, self.0)))
+    }
+}
+
+impl<T: ureq::unversioned::transport::Transport> ureq::unversioned::transport::Transport
+    for IdleTransport<T>
+{
+    fn buffers(&mut self) -> &mut dyn ureq::unversioned::transport::Buffers {
+        self.0.buffers()
+    }
+
+    fn transmit_output(
+        &mut self,
+        amount: usize,
+        timeout: ureq::unversioned::transport::NextTimeout,
+    ) -> Result<(), ureq::Error> {
+        self.0
+            .transmit_output(amount, idle_timeout(timeout, self.1))
+    }
+
+    fn await_input(
+        &mut self,
+        timeout: ureq::unversioned::transport::NextTimeout,
+    ) -> Result<bool, ureq::Error> {
+        self.0.await_input(idle_timeout(timeout, self.1))
+    }
+
+    fn is_open(&mut self) -> bool {
+        self.0.is_open()
+    }
+
+    fn is_tls(&self) -> bool {
+        self.0.is_tls()
+    }
 }
 
 fn with_roots(roots: RootCerts) -> ConfigBuilder<AgentScope> {

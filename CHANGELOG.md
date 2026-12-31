@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a short pause could interrupt a long Plaud recording download. the download now continues after the pause.
 - when Oura is busy or can't answer, your journal tries again on the next sync. before, your journal could ask you to reconnect instead.
 - if your journal couldn't open the key store on your computer, signing in to Plaud again could set your saved sign-in aside. your journal now keeps it in place and asks you to try again.
 - a password typed on the line under a "Password:" prompt in your terminal could show when you opened a terminal entry in memories, and in text a model read. now it's hidden in both.
