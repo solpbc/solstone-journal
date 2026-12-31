@@ -8750,6 +8750,35 @@ mod tests {
         }
     }
 
+    /// Each of two that arrive is the one here on its own side, links and all.
+    #[test]
+    fn an_arriving_person_and_tool_of_one_name_are_the_two_here() {
+        for (person, tool) in [("atlas", "atlas_2"), ("atlas_2", "atlas")] {
+            let here = [(person, "Person", "Atlas"), (tool, "Tool", "Atlas")];
+            let arriving = [("one", "Person", "Atlas"), ("two", "Tool", "Atlas")];
+            let after = merged_twice(&here, &arriving, |target, result| {
+                assert_eq!(result.merge_summary.entities_staged, 0);
+                assert_eq!(result.merge_summary.entities_created, 0);
+                let linked: BTreeMap<_, _> =
+                    solstone_core_facets::list_scoped_facet_entities(target, "work", true, true)
+                        .unwrap()
+                        .into_iter()
+                        .map(|entity| {
+                            (entity.entity_id, entity.relationship["description"].clone())
+                        })
+                        .collect();
+                assert_eq!(
+                    linked,
+                    BTreeMap::from([
+                        (person.to_owned(), json!("a Person")),
+                        (tool.to_owned(), json!("a Tool")),
+                    ])
+                );
+            });
+            assert_eq!(after, ids_of(&here));
+        }
+    }
+
     #[test]
     fn an_arriving_friend_whose_id_a_city_here_holds_is_held_with_its_links() {
         // The owner made the entity a place, so it kept a person's id. The

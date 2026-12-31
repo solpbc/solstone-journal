@@ -98,7 +98,7 @@ pub use detected_entities::{
     save_detected_entity, update_detected_entity, upsert_detection_segment,
 };
 pub use detected_entity_activity::{
-    DetectedLinkRef, DetectedRecent, detected_days,
+    DetectedLinkRef, DetectedRecent, Namesakes, detected_days,
     iter_detected_entity_names_and_types_since_strict, iter_detected_entity_names_since,
     iter_detected_entity_names_since_strict, load_detected_entities_recent,
     load_detected_entities_recent_at, load_detected_link_days, load_detected_link_days_by_set,

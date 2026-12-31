@@ -45,6 +45,9 @@ pub struct ScopedFacetEntity {
 #[derive(Debug, Clone, PartialEq)]
 pub struct FacetEntityAttachResult {
     pub relationship: Value,
+    /// The entity as it's saved, which can have another name or type than the
+    /// one asked for.
+    pub identity: Value,
     pub reactivated: bool,
 }
 
@@ -312,10 +315,15 @@ pub fn attach_or_reactivate_entity_with_reserved_ids(
     )
 }
 
-/// The owner's attach. It differs from the model's in one place: a name whose
-/// id was deleted, or merged into an entity that no longer exists, becomes a
-/// new entity under a suffixed id (`name_2`) with the same display name. The
-/// model never re-creates such an entity; its attach refuses it.
+/// The owner's attach, which takes the name as it's written. A person and
+/// anything else are never one entity, and neither are two spellings that only
+/// share a slug: each is new, under a suffixed id (`name_2`) when the slug is
+/// taken or was. It's read as an exact id only when nobody has the name, or to
+/// say which of several that fit as well. Those are refused with their ids when
+/// it doesn't, and a name merged away is refused for the entity it went into.
+/// After all of that, a person's name is also looked for in its other spellings,
+/// 山 本 for 山本, in the same way. A model's attach goes by the slug too, since
+/// what it read can be misspelled.
 pub fn attach_or_reactivate_entity_for_owner(
     journal_root: &Path,
     facet_dir: &str,
@@ -390,37 +398,86 @@ fn merged_away_id(
     Ok(None)
 }
 
-/// The id an owner's new entity takes for `slug`: the slug itself unless it
-/// was deleted or merged into an entity that is gone, or is held by one the
-/// new entity can't be, when it is suffixed. A slug merged into a live entity
-/// stays as it is, so the create refuses and names that entity.
+/// Whether something of `entity_type` and the entity saved as `identity` are
+/// both people, or neither is. To the owner, a name's two sides are two.
+fn same_side(entity_type: &str, identity: &Value) -> bool {
+    let is_person = solstone_core_entity::entity_type_is_person;
+    is_person(Some(entity_type)) == is_person(identity_type(identity))
+}
+
+/// Whether an entity merged into `successor` lives on as one that something of
+/// `entity_type` can be.
+fn lives_on_as(
+    journal_root: &Path,
+    entity_type: &str,
+    successor: &str,
+) -> Result<bool, FacetEntityWriteError> {
+    let Some(live) = solstone_core_entity::live_merge_successor(journal_root, successor) else {
+        return Ok(false);
+    };
+    Ok(live_by_exact_id(journal_root, entity_type, &live)?.is_some())
+}
+
+fn merged_away(identity_id: &str, successor: &str) -> FacetEntityWriteError {
+    FacetEntityWriteError::EntityWrite(solstone_core_entity::EntityWriteError::IdentityMerged {
+        identity_id: identity_id.to_owned(),
+        successor: successor.to_owned(),
+    })
+}
+
+/// Refuse the owner's new entity when a merge took its name, whatever id that
+/// name had, for the entity it went into. The name is free when that one lives
+/// on as something the new one can't be.
+fn refuse_merged_name(
+    journal_root: &Path,
+    entity_type: &str,
+    is_the_name: &dyn Fn(&str) -> bool,
+) -> Result<(), FacetEntityWriteError> {
+    let live = read_identity_map(journal_root)?.resolved;
+    let merged = solstone_core_entity::read_retired_entities(journal_root).merged();
+    for (id, entry) in &merged {
+        if entry.name.as_deref().is_some_and(is_the_name)
+            && !live.contains_key(id)
+            && lives_on_as(journal_root, entity_type, &entry.successor)?
+        {
+            return Err(merged_away(id, &entry.successor));
+        }
+    }
+    Ok(())
+}
+
+/// The id an owner's new entity takes: its name's own, unless that is a live
+/// entity's or was kept from one deleted or merged, when it is suffixed. An id
+/// merged away without its name is refused like the name would be, and so is one
+/// that was typed.
 fn owner_entity_id(
     journal_root: &Path,
     entity_type: &str,
-    slug: &str,
+    name: &str,
 ) -> Result<String, FacetEntityWriteError> {
+    let slug = entity_id_for(name, Some(entity_type));
     let invalid = |detail: String| {
         FacetEntityWriteError::EntityWrite(
             solstone_core_entity::EntityWriteError::InvalidIdentity {
-                identity_id: slug.to_owned(),
+                identity_id: slug.clone(),
                 detail,
             },
         )
     };
-    let own = &solstone_core_entity::own_entity_id(journal_root, slug, Some(entity_type))
+    let own = solstone_core_entity::own_entity_id(journal_root, &slug, Some(entity_type))
         .map_err(invalid)?;
-    let suffix = match solstone_core_entity::retired_state(journal_root, own).map_err(invalid)? {
-        None => is_live(journal_root, own).map_err(invalid)?,
-        Some(solstone_core_entity::RetiredState::Deleted) => true,
-        Some(solstone_core_entity::RetiredState::Merged { successor }) => {
-            solstone_core_entity::live_merge_successor(journal_root, &successor).is_none()
-                || merged_into_one_apart(journal_root, &successor, entity_type).map_err(invalid)?
+    let retired = solstone_core_entity::retired_state(journal_root, &own).map_err(invalid)?;
+    if let Some(solstone_core_entity::RetiredState::Merged { successor }) = &retired {
+        let merged = solstone_core_entity::read_retired_entities(journal_root).merged();
+        let kept_a_name = merged.get(&own).is_some_and(|entry| entry.name.is_some());
+        if (!kept_a_name || own == name) && lives_on_as(journal_root, entity_type, successor)? {
+            return Err(merged_away(&own, successor));
         }
-    };
-    if suffix {
-        solstone_core_entity::fresh_entity_id(journal_root, own).map_err(invalid)
+    }
+    if retired.is_some() || is_live(journal_root, &own).map_err(invalid)? {
+        solstone_core_entity::fresh_entity_id(journal_root, &own).map_err(invalid)
     } else {
-        Ok(own.clone())
+        Ok(own)
     }
 }
 
@@ -453,84 +510,58 @@ pub(crate) fn new_entity_id_excluding(
     solstone_core_entity::fresh_entity_id_excluding(journal_root, &own, reserved)
 }
 
-fn attach_or_reactivate(
+/// An entity that has the name something is added by.
+enum NamedEntity {
+    /// It's in the facet, or was and is put back.
+    InFacet(ScopedFacetEntity),
+    /// Its id and identity.
+    InJournal(String, Value),
+}
+
+/// The entity whose name `is_the_name`, one of the facet's before any other.
+/// Several that fit as well are refused: the owner is told their ids.
+fn find_named(
     journal_root: &Path,
     facet_dir: &str,
     entity_type: &str,
     name: &str,
-    description: &str,
     owner: bool,
     reserved_ids: &BTreeSet<String>,
-) -> Result<FacetEntityAttachResult, FacetEntityWriteError> {
-    let _facet_trust = hold_facet_trust_lock(journal_root)?;
-    let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
-    let query = normalize_resolution_query(name);
-    let scoped = list_scoped_facet_entities(journal_root, facet_dir, true, true)?;
-    let named = nearest(
-        scoped.into_iter().filter(|entity| {
-            !reserved_ids.contains(&entity.entity_id) && identity_name(&entity.identity) == query
-        }),
-        entity_type,
-    );
-    if let Some(mut entity) = named {
-        if entity.blocked {
-            return Err(FacetEntityWriteError::EntityBlocked {
-                entity_id: entity.entity_id,
-            });
+    is_the_name: &dyn Fn(&str) -> bool,
+) -> Result<Option<NamedEntity>, FacetEntityWriteError> {
+    let has_the_name = |identity: &Value| {
+        let could_be = if owner {
+            same_side(entity_type, identity)
+        } else {
+            !types_apart(Some(entity_type), identity_type(identity))
+        };
+        could_be && is_the_name(&identity_display_name(identity))
+    };
+    // Between two as near, a model's attach goes by the plain id. The owner is
+    // told of both, and an id typed to say which can read as the name again.
+    let plain_ids = if owner {
+        vec![name.to_owned()]
+    } else {
+        ids_for_name(name, Some(entity_type))
+    };
+    let several = |ids: Vec<String>| {
+        let name = name.to_owned();
+        if owner {
+            FacetEntityWriteError::NameUnclear { name, ids }
+        } else {
+            FacetEntityWriteError::EntityExists { name }
         }
-        // The entity's own link, preferring the folder named by its id; a
-        // link still in the facet under any folder means it is attached.
-        let links =
-            LinkDirs::for_facet(journal_root, facet_dir).folders_for_strict(&entity.entity_id)?;
-        if links.iter().any(|link| !link.detached()) {
-            return Err(FacetEntityWriteError::EntityExists {
-                name: name.to_owned(),
-            });
-        }
-        if let Some(link) = links.into_iter().next() {
-            entity.relationship_dir = link.dir;
-            entity.relationship = link.value;
-            entity.detached = true;
-        }
-        if !entity.detached {
-            return Err(FacetEntityWriteError::EntityExists {
-                name: name.to_owned(),
-            });
-        }
-        let mut relationship = object_clone(&entity.relationship)?;
-        relationship.remove("detached");
-        relationship.remove("detached_by");
-        if !description.is_empty() {
-            relationship.insert(
-                "description".to_owned(),
-                Value::String(description.to_owned()),
-            );
-        }
-        relationship.insert("updated_at".to_owned(), Value::String(now_iso()));
-        save_facet_entity_link(
-            journal_root,
-            facet_dir,
-            &entity.relationship_dir,
-            &entity.entity_id,
-            &relationship,
-        )?;
-        if entity.identity.get("type").and_then(Value::as_str) != Some(entity_type) {
-            let mut identity = entity.identity;
-            identity
-                .as_object_mut()
-                .expect("identity reader returns object")
-                .insert("type".to_owned(), Value::String(entity_type.to_owned()));
-            save_entity_identity(
-                journal_root,
-                &entity.entity_id,
-                &identity,
-                Some(&operation(EntityOperationKind::Update, json!({}))),
-            )?;
-        }
-        return Ok(FacetEntityAttachResult {
-            relationship: Value::Object(relationship),
-            reactivated: true,
-        });
+    };
+    let mut scoped = list_scoped_facet_entities(journal_root, facet_dir, true, true)?;
+    scoped.retain(|entity| {
+        !reserved_ids.contains(&entity.entity_id) && has_the_name(&entity.identity)
+    });
+    let in_facet = one_of_the_name(scoped, entity_type, &plain_ids, |entity| {
+        (&entity.entity_id, &entity.identity)
+    })
+    .map_err(several)?;
+    if let Some(entity) = in_facet {
+        return Ok(Some(NamedEntity::InFacet(entity)));
     }
 
     let groups = read_identity_group_map(journal_root)?;
@@ -544,10 +575,7 @@ fn attach_or_reactivate(
             let Some(identity) = read_entity_identity(journal_root, entity_dir)? else {
                 continue;
             };
-            if reserved_ids.contains(identity.entity_id())
-                || identity_name(identity.value()) != query
-                || types_apart(Some(entity_type), identity_type(identity.value()))
-            {
+            if reserved_ids.contains(identity.entity_id()) || !has_the_name(identity.value()) {
                 continue;
             }
             if index != 0 {
@@ -563,59 +591,147 @@ fn attach_or_reactivate(
             entity_dir,
         });
     }
-    if winners.len() > 1 {
-        return Err(FacetEntityWriteError::EntityExists {
-            name: name.to_owned(),
-        });
-    }
-    let slug = entity_slug(name);
-    if winners.is_empty()
-        && let Some((entity_id, entity_dir)) =
-            live_by_name_id(journal_root, entity_type, name, reserved_ids, owner)?
-    {
-        // The name's slug is already a live entity's id under a different
-        // display name. An id match is an identity match: attach that entity
-        // and never rewrite its identity, which would wipe its aliases,
-        // emails and principal status.
-        return attach_existing_identity(
+    let winner = one_of_the_name(winners, entity_type, &plain_ids, |(id, identity)| {
+        (id, identity)
+    })
+    .map_err(several)?;
+    Ok(winner.map(|(id, identity)| NamedEntity::InJournal(id, identity)))
+}
+
+fn attach_or_reactivate(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_type: &str,
+    name: &str,
+    description: &str,
+    owner: bool,
+    reserved_ids: &BTreeSet<String>,
+) -> Result<FacetEntityAttachResult, FacetEntityWriteError> {
+    let _facet_trust = hold_facet_trust_lock(journal_root)?;
+    let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
+    let find = |is_the_name: &dyn Fn(&str) -> bool| {
+        find_named(
             journal_root,
             facet_dir,
-            &entity_id,
-            &entity_dir,
+            entity_type,
             name,
-            description,
-        );
-    }
-    let created = winners.is_empty();
-    let (entity_id, identity) = if let Some((entity_id, identity)) = winners.pop() {
-        (entity_id, identity)
-    } else {
-        let entity_id = if owner {
-            owner_entity_id(
-                journal_root,
-                entity_type,
-                &entity_id_for(name, Some(entity_type)),
-            )?
+            owner,
+            reserved_ids,
+            is_the_name,
+        )
+    };
+    let query = normalize_resolution_query(name);
+    let as_written = |saved: &str| normalize_resolution_query(saved) == query;
+    let mut found = find(&as_written)?;
+    if found.is_none() {
+        // Nobody has the name, so it can be an id: the owner's only when it's
+        // one exactly as typed, a model's when its slug is. An id match is an
+        // identity match: attach that entity and never rewrite its identity,
+        // which would wipe its aliases, emails and principal status.
+        let by_id = if owner {
+            live_by_exact_id(journal_root, entity_type, name)?
         } else {
-            new_entity_id_excluding(journal_root, entity_type, name, reserved_ids).map_err(
-                |detail| {
-                    FacetEntityWriteError::EntityWrite(
-                        solstone_core_entity::EntityWriteError::InvalidIdentity {
-                            identity_id: slug.clone(),
-                            detail,
-                        },
-                    )
-                },
-            )?
+            live_by_name_id(journal_root, entity_type, name, reserved_ids)?
         };
-        let (entity_id, _, stored) =
-            create_identity(journal_root, facet_dir, entity_id, entity_type, name)?;
-        (entity_id, stored)
+        if let Some((entity_id, entity_dir)) = by_id {
+            return attach_existing_identity(
+                journal_root,
+                facet_dir,
+                &entity_id,
+                &entity_dir,
+                name,
+                description,
+            );
+        }
+    }
+    if found.is_none() && owner {
+        refuse_merged_name(journal_root, entity_type, &as_written)?;
+        // Only what would be a new person can be another spelling of one.
+        if entity_type_is_person(Some(entity_type)) {
+            let spelling = NameSpelling::new(name);
+            let respelled = |saved: &str| {
+                spelling.relation(&NameSpelling::new(saved)) == SpellingRelation::Same
+            };
+            found = find(&respelled)?;
+            if found.is_none() {
+                refuse_merged_name(journal_root, entity_type, &respelled)?;
+            }
+        }
+    }
+    let slug = entity_slug(name);
+    let (entity_id, identity) = match found {
+        Some(NamedEntity::InFacet(mut entity)) => {
+            if entity.blocked {
+                return Err(FacetEntityWriteError::EntityBlocked {
+                    entity_id: entity.entity_id,
+                });
+            }
+            // The entity's own link, preferring the folder named by its id; a
+            // link still in the facet under any folder means it is attached.
+            let links = LinkDirs::for_facet(journal_root, facet_dir)
+                .folders_for_strict(&entity.entity_id)?;
+            if links.iter().any(|link| !link.detached()) {
+                return Err(FacetEntityWriteError::EntityExists {
+                    name: name.to_owned(),
+                });
+            }
+            if let Some(link) = links.into_iter().next() {
+                entity.relationship_dir = link.dir;
+                entity.relationship = link.value;
+                entity.detached = true;
+            }
+            if !entity.detached {
+                return Err(FacetEntityWriteError::EntityExists {
+                    name: name.to_owned(),
+                });
+            }
+            let mut relationship = object_clone(&entity.relationship)?;
+            relationship.remove("detached");
+            relationship.remove("detached_by");
+            if !description.is_empty() {
+                relationship.insert(
+                    "description".to_owned(),
+                    Value::String(description.to_owned()),
+                );
+            }
+            relationship.insert("updated_at".to_owned(), Value::String(now_iso()));
+            save_facet_entity_link(
+                journal_root,
+                facet_dir,
+                &entity.relationship_dir,
+                &entity.entity_id,
+                &relationship,
+            )?;
+            return Ok(FacetEntityAttachResult {
+                relationship: Value::Object(relationship),
+                identity: entity.identity,
+                reactivated: true,
+            });
+        }
+        Some(NamedEntity::InJournal(entity_id, identity)) => (entity_id, identity),
+        None => {
+            let entity_id = if owner {
+                owner_entity_id(journal_root, entity_type, name)?
+            } else {
+                new_entity_id_excluding(journal_root, entity_type, name, reserved_ids).map_err(
+                    |detail| {
+                        FacetEntityWriteError::EntityWrite(
+                            solstone_core_entity::EntityWriteError::InvalidIdentity {
+                                identity_id: slug.clone(),
+                                detail,
+                            },
+                        )
+                    },
+                )?
+            };
+            let (entity_id, _, stored) =
+                create_identity(journal_root, facet_dir, entity_id, entity_type, name)?;
+            (entity_id, stored)
+        }
     };
     if identity.get("blocked") == Some(&Value::Bool(true)) {
         return Err(FacetEntityWriteError::EntityBlocked { entity_id });
     }
-    let _ = created;
     let (_, object) = link_new_with_adoption(
         journal_root,
         facet_dir,
@@ -626,23 +742,56 @@ fn attach_or_reactivate(
     )?;
     Ok(FacetEntityAttachResult {
         relationship: Value::Object(object),
+        identity,
         reactivated: false,
     })
 }
 
-/// The one of `entities` nearest to `entity_type`, the first of several as near.
-/// One that can't be the same thing is never it.
-fn nearest(
-    entities: impl Iterator<Item = ScopedFacetEntity>,
+/// Which of the entities that have one name is meant by something of
+/// `entity_type`: the nearest type, then the one with the first of `plain_ids`
+/// that any has. One that can't be the same thing is never it. `Err` has the ids
+/// of several that fit as well. `saved` gives an entity's id and identity.
+fn one_of_the_name<T>(
+    named: Vec<T>,
     entity_type: &str,
-) -> Option<ScopedFacetEntity> {
-    entities
-        .filter_map(|entity| {
-            let distance = type_distance(Some(entity_type), identity_type(&entity.identity))?;
-            Some((distance, entity))
-        })
-        .min_by_key(|(distance, _)| *distance)
-        .map(|(_, entity)| entity)
+    plain_ids: &[String],
+    saved: impl for<'a> Fn(&'a T) -> (&'a String, &'a Value),
+) -> Result<Option<T>, Vec<String>> {
+    let distance = |entity: &T| type_distance(Some(entity_type), identity_type(saved(entity).1));
+    let Some(nearest) = named.iter().filter_map(distance).min() else {
+        return Ok(None);
+    };
+    // Older builds could link one entity from two folders.
+    let mut seen = BTreeSet::new();
+    let mut near: Vec<T> = named
+        .into_iter()
+        .filter(|entity| distance(entity) == Some(nearest) && seen.insert(saved(entity).0.clone()))
+        .collect();
+    let plain = plain_ids
+        .iter()
+        .find_map(|id| near.iter().position(|entity| saved(entity).0 == id));
+    match plain {
+        Some(index) => Ok(Some(near.swap_remove(index))),
+        None if near.len() == 1 => Ok(near.pop()),
+        None => Err(seen.into_iter().collect()),
+    }
+}
+
+/// The live entity, and its folder, whose id is `id` exactly, when something of
+/// `entity_type` can be it.
+fn live_by_exact_id(
+    journal_root: &Path,
+    entity_type: &str,
+    id: &str,
+) -> Result<Option<(String, String)>, FacetEntityWriteError> {
+    let resolved = read_identity_map(journal_root)?.resolved;
+    let Some(directory) = resolved.get(id) else {
+        return Ok(None);
+    };
+    let identity = read_entity_identity(journal_root, directory)?;
+    Ok(identity
+        .is_some_and(|identity| same_side(entity_type, identity.value()))
+        .then(|| (id.to_owned(), directory.clone())))
 }
 
 /// Whether `identity` is a person who only holds the id that a person called
@@ -704,23 +853,17 @@ fn ids_to_look_under(
 /// The live entity, and its folder, that has this name in another spelling or
 /// whose id is one that something of this name and type would have. One that
 /// can't be the same thing is passed over, and so is a person of another name.
-/// An owner adding by hand gets whoever holds the id.
 fn live_by_name_id(
     journal_root: &Path,
     entity_type: &str,
     name: &str,
     reserved_ids: &BTreeSet<String>,
-    owner: bool,
 ) -> Result<Option<(String, String)>, FacetEntityWriteError> {
-    let ids = if owner {
-        ids_for_name(name, Some(entity_type))
-    } else {
-        ids_to_look_under(journal_root, entity_type, name, reserved_ids)?.map_err(|_| {
-            FacetEntityWriteError::EntityExists {
-                name: name.to_owned(),
-            }
-        })?
-    };
+    let ids = ids_to_look_under(journal_root, entity_type, name, reserved_ids)?.map_err(|_| {
+        FacetEntityWriteError::EntityExists {
+            name: name.to_owned(),
+        }
+    })?;
     let resolved = read_identity_map(journal_root)?.resolved;
     for id in ids {
         let Some(directory) = resolved.get(&id).filter(|_| !reserved_ids.contains(&id)) else {
@@ -728,7 +871,7 @@ fn live_by_name_id(
         };
         let apart = read_entity_identity(journal_root, directory)?.is_some_and(|identity| {
             types_apart(Some(entity_type), identity_type(identity.value()))
-                || (!owner && only_shares_id(entity_type, name, identity.value()))
+                || only_shares_id(entity_type, name, identity.value())
         });
         if !apart {
             return Ok(Some((id, directory.clone())));
@@ -1094,6 +1237,9 @@ enum NameClaim {
 }
 
 struct ClaimMatch {
+    /// Whether the name is the entity's own or another name of its, and not
+    /// only its id or email.
+    named: bool,
     entity_id: String,
     entity_dir: String,
     identity: Value,
@@ -1200,8 +1346,9 @@ fn classify_name_claim(
                 _ if holds_id => SpellingRelation::Same,
                 _ => SpellingRelation::Apart,
             };
-            let matched = text_matches(&display_name)
-                || aliases.iter().any(|alias| text_matches(alias))
+            let named =
+                text_matches(&display_name) || aliases.iter().any(|alias| text_matches(alias));
+            let matched = named
                 || (query_is_email
                     && !query_norm.is_empty()
                     && emails.iter().any(|email| {
@@ -1226,6 +1373,7 @@ fn classify_name_claim(
             }
             if matched {
                 matches.push(ClaimMatch {
+                    named,
                     entity_id: entity_id.to_owned(),
                     entity_dir: entity_dir.clone(),
                     identity: identity.value().clone(),
@@ -1236,6 +1384,14 @@ fn classify_name_claim(
         }
     }
 
+    // A person and a thing of one name are two, and the name says which.
+    let is_person = solstone_core_entity::entity_type_is_person;
+    let own_side = |found: &ClaimMatch| {
+        is_person(identity_type(&found.identity)) == is_person(Some(entity_type))
+    };
+    if matches.iter().any(|found| found.named && own_side(found)) {
+        matches.retain(own_side);
+    }
     if matches.len() > 1 {
         return Ok(NameClaim::Unavailable);
     }
@@ -1362,12 +1518,14 @@ fn attach_existing_identity(
         )?;
         return Ok(FacetEntityAttachResult {
             relationship: Value::Object(relationship),
+            identity: identity.value().clone(),
             reactivated: true,
         });
     }
     let (_, object) = link_new(journal_root, facet_dir, entity_id, name, description)?;
     Ok(FacetEntityAttachResult {
         relationship: Value::Object(object),
+        identity: identity.value().clone(),
         reactivated: false,
     })
 }
@@ -1587,28 +1745,33 @@ pub fn prepare_review_promotion_with_reserved_ids(
         !reserved_ids.contains(&entity.entity_id)
             && !types_apart(Some(entity_type), identity_type(&entity.identity))
     };
-    let several = |count: usize| {
+    let several = |ids: Vec<String>| {
         ReviewOwnerError::conflict_message(
             ReviewOwnerConflictKind::NameMatchesMultiple,
             solstone_core_cli_copy::MessageDetail::message(
                 "journal.cli.talent.daily.owner.name.matches.multiple",
-                [("name", &format!("{name:?}")), ("count", &count)],
+                [("name", &format!("{name:?}")), ("count", &ids.len())],
             ),
         )
     };
-    let named_here = nearest(
-        scoped
-            .iter()
-            .filter(|entity| could_be(entity) && identity_name(&entity.identity) == query)
-            .cloned(),
+    let named_here: Vec<ScopedFacetEntity> = scoped
+        .iter()
+        .filter(|entity| could_be(entity) && identity_name(&entity.identity) == query)
+        .cloned()
+        .collect();
+    let named_here = one_of_the_name(
+        named_here,
         entity_type,
-    );
+        &ids_for_name(name, Some(entity_type)),
+        |entity| (&entity.entity_id, &entity.identity),
+    )
+    .map_err(several)?;
     let ids = if named_here.is_some() {
         Vec::new()
     } else {
         ids_to_look_under(root, entity_type, name, reserved_ids)
             .map_err(|e| e.to_string())?
-            .map_err(|people| several(people.len()))?
+            .map_err(several)?
     };
     let existing = named_here.or_else(|| {
         ids.iter().find_map(|id| {
@@ -1680,24 +1843,14 @@ pub fn prepare_review_promotion_with_reserved_ids(
                 }
             }
         }
-        let found = if matches.len() > 1 {
-            // The id namespace disambiguates the name namespace too.  The store
-            // has minted `_2`/`_3` suffixes for same-named identities, so at
-            // most one of them holds the id this name derives, and that one is
-            // the identity every other reader resolves the name to.  Refusing
-            // on the count alone left whole duplicate families permanently
-            // unpromotable; refusing when no member holds the id keeps the
-            // ambiguity refusal where it is still the honest answer.
-            let Some(index) = ids
-                .iter()
-                .find_map(|own| matches.iter().position(|(id, _)| id == own))
-            else {
-                return Err(several(matches.len()));
-            };
-            Some(matches.swap_remove(index))
-        } else {
-            matches.pop()
-        };
+        // The id namespace disambiguates the name namespace too.  The store
+        // has minted `_2`/`_3` suffixes for same-named identities, so of those
+        // nearest in type at most one holds the id this name derives.  Refusing
+        // on the count alone left whole duplicate families permanently
+        // unpromotable; refusing when no member holds the id keeps the
+        // ambiguity refusal where it is still the honest answer.
+        let found = one_of_the_name(matches, entity_type, &ids, |(id, identity)| (id, identity))
+            .map_err(several)?;
         if let Some(found) = found {
             found
         } else if slug.is_empty() {
@@ -1709,8 +1862,7 @@ pub fn prepare_review_promotion_with_reserved_ids(
                 ),
             ));
         } else if let Some((id, directory)) =
-            live_by_name_id(root, entity_type, name, reserved_ids, false)
-                .map_err(|e| e.to_string())?
+            live_by_name_id(root, entity_type, name, reserved_ids).map_err(|e| e.to_string())?
         {
             // The id namespace already holds this promotion.  `entity_slug` is
             // the key the store's own identity map is keyed on, so an id match
@@ -1761,15 +1913,6 @@ pub fn prepare_review_promotion_with_reserved_ids(
                 [],
             ),
         ));
-    }
-    if before_link
-        .as_ref()
-        .is_some_and(|link| link.get("detached") == Some(&Value::Bool(true)))
-    {
-        identity
-            .as_object_mut()
-            .ok_or("malformed promotion identity")?
-            .insert("type".into(), Value::String(entity_type.into()));
     }
     let mut adopt_folder = None;
     if before_link.is_none() {
@@ -2147,7 +2290,7 @@ pub fn update_facet_entity_identity(
     let old_query = normalize_resolution_query(old_name);
     let mut named = entities.clone();
     named.retain(|entity| !entity.detached && identity_name(&entity.identity) == old_query);
-    // A person and a place can share the name: the id says which, and without
+    // A person and a thing can share the name: the id says which, and without
     // one neither is renamed.
     let target = match expected_entity_id {
         Some(expected) => named
@@ -2173,9 +2316,15 @@ pub fn update_facet_entity_identity(
         .filter(|kind| !kind.is_empty())
         .or_else(|| identity_type(&target.identity));
     let new_query = normalize_resolution_query(new_name);
+    let is_person = solstone_core_entity::entity_type_is_person;
     for entity in &entities {
+        // An edit that keeps a name a person and a thing already share takes it
+        // from neither.
+        let already_shared = new_query == old_query
+            && is_person(new_type) != is_person(identity_type(&entity.identity));
         if entity.entity_id != target.entity_id
             && !entity.detached
+            && !already_shared
             && !types_apart(new_type, identity_type(&entity.identity))
             && identity_name(&entity.identity) == new_query
         {

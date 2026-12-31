@@ -5,7 +5,8 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use jiff::Timestamp;
 use jiff::civil::Date;
@@ -14,12 +15,14 @@ use solstone_core_entity::hidden_names::{
     HiddenBy, HiddenName, HiddenNames, HideUndecidable, facet_hidden_keys, hidden_name_key,
     read_hidden_names,
 };
+use solstone_core_entity::{IdentityObservation, observe_contained_entity_identity};
 #[cfg(all(test, not(feature = "full-tests")))]
 use solstone_core_entity_matching::EntityNameMatchOutcome;
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_entity_matching::MatchTier;
 use solstone_core_entity_matching::{
     EntityNameCandidate, KindKeys, NameOf, NameSpelling, SpellingRelation,
+    normalize_resolution_query,
 };
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_entity_matching::{EntityNameMatchOutcome, find_matching_entity_detailed};
@@ -549,8 +552,9 @@ pub struct DetectedLinkRef<'a> {
     /// The entity's type: a person's days never count for a place of the same
     /// name, nor a place's for a person.
     pub entity_type: Option<&'a str>,
-    /// Its saved record. A person's days are only those of someone who can be
-    /// them, not of everyone whose name has their id.
+    /// Its saved record, for its names. Without a name the link answers to its
+    /// ids alone. A person's days are only those of someone who can be them, not
+    /// of everyone whose name has their id.
     pub identity: &'a Value,
     /// Best YYYYMMDD already known from last_seen and source_day.
     /// Caller has already dropped days later than today.
@@ -560,24 +564,18 @@ pub struct DetectedLinkRef<'a> {
 /// The slug a numbered id's rows are written under, when it's numbered because
 /// something it's apart from holds the id it would have had: the city saved as
 /// `austin__place_2` after the owner made `austin__place` a person.
-fn slug_behind_number(journal_root: &Path, link: &DetectedLinkRef<'_>) -> Option<String> {
+fn slug_behind_number(link: &DetectedLinkRef<'_>, namesakes: &mut Namesakes<'_>) -> Option<String> {
     let (first_id, number) = link.entity_id.rsplit_once('_')?;
     if number.is_empty() || !number.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
-    let identity = |dir: &str| {
-        solstone_core_entity::read_entity_identity(journal_root, dir)
-            .ok()
-            .flatten()
-    };
-    let holder = identity(first_id)?;
-    let holder_type = holder.value().get("type").and_then(Value::as_str);
-    if !solstone_core_entity_matching::types_apart(link.entity_type, holder_type) {
+    let holder = namesakes.in_folder(first_id)?;
+    if !solstone_core_entity_matching::types_apart(link.entity_type, holder.entity_type.as_deref())
+    {
         return None;
     }
     // "Studio 2" has a numbered id of its own.
-    let own = identity(link.entity_dir)?;
-    let name = own.value().get("name").and_then(Value::as_str)?;
+    let name = link.identity.get("name").and_then(Value::as_str)?;
     let slug = solstone_core_entity_matching::id_name_slug(first_id);
     (solstone_core_entity_matching::entity_slug(name) == slug).then(|| slug.to_owned())
 }
@@ -589,17 +587,21 @@ pub fn load_detected_link_days(
     links: &[DetectedLinkRef<'_>],
     today: &str,
 ) -> Result<HashMap<String, String>, FacetEntityWriteError> {
-    let mut found = load_detected_link_days_by_set(journal_root, facet_dir, &[links], today)?;
+    let mut namesakes = Namesakes::of(journal_root);
+    let mut found =
+        load_detected_link_days_by_set(journal_root, facet_dir, &[links], today, &mut namesakes)?;
     Ok(found.pop().unwrap_or_default())
 }
 
 /// [`load_detected_link_days`] for several sets of links in one facet, each
-/// answered as if it were asked for alone, reading a day's file at most once.
+/// answered as if it were asked for alone, reading a day's file at most once. A
+/// caller going through several facets passes them all the same `namesakes`.
 pub fn load_detected_link_days_by_set(
     journal_root: &Path,
     facet_dir: &str,
     sets: &[&[DetectedLinkRef<'_>]],
     today: &str,
+    namesakes: &mut Namesakes<'_>,
 ) -> Result<Vec<HashMap<String, String>>, FacetEntityWriteError> {
     if sets.iter().all(|links| links.is_empty()) {
         return Ok(vec![HashMap::new(); sets.len()]);
@@ -612,7 +614,7 @@ pub fn load_detected_link_days_by_set(
 
     let mut sets: Vec<_> = sets
         .iter()
-        .map(|links| DetectedLinkDays::new(journal_root, links))
+        .map(|links| DetectedLinkDays::new(links, namesakes))
         .collect();
     for stem in days.iter().rev() {
         if stem.as_str() > today {
@@ -637,26 +639,161 @@ pub fn load_detected_link_days_by_set(
         };
 
         for set in sets.iter_mut().filter(|set| !set.pending.is_empty()) {
-            set.count(&rows, stem);
+            set.count(&rows, stem, namesakes);
         }
     }
 
     Ok(sets.into_iter().map(|set| set.detected).collect())
 }
 
+/// Everybody in the journal by the name they have now, to tell whose a row is
+/// when its id doesn't: an id stays when its entity is renamed. They are read
+/// only once a link doesn't plainly answer to a row, and each at most once.
+pub struct Namesakes<'a> {
+    journal_root: &'a Path,
+    entities_dir: Option<PathBuf>,
+    by_folder: HashMap<String, Option<Rc<Namesake>>>,
+    by_name: Option<HashMap<String, Vec<Rc<Namesake>>>>,
+}
+
+struct Namesake {
+    entity_id: String,
+    name: String,
+    entity_type: Option<String>,
+}
+
+impl<'a> Namesakes<'a> {
+    pub fn of(journal_root: &'a Path) -> Self {
+        Self {
+            journal_root,
+            entities_dir: contained_path(journal_root, "entities").ok(),
+            by_folder: HashMap::new(),
+            by_name: None,
+        }
+    }
+
+    fn in_folder(&mut self, folder: &str) -> Option<Rc<Namesake>> {
+        if let Some(read) = self.by_folder.get(folder) {
+            return read.clone();
+        }
+        let read = match observe_contained_entity_identity(
+            self.journal_root,
+            self.entities_dir.as_deref()?,
+            folder,
+        ) {
+            Ok(IdentityObservation::Present(identity)) => {
+                let text = |key: &str| identity.value().get(key).and_then(Value::as_str);
+                Some(Rc::new(Namesake {
+                    entity_id: identity.entity_id().to_owned(),
+                    name: normalize_resolution_query(text("name").unwrap_or_default()),
+                    entity_type: text("type").map(str::to_owned),
+                }))
+            }
+            _ => None,
+        };
+        self.by_folder.insert(folder.to_owned(), read.clone());
+        read
+    }
+
+    fn called(&mut self, name: &str) -> &[Rc<Namesake>] {
+        if self.by_name.is_none() {
+            let folders = self
+                .entities_dir
+                .as_deref()
+                .and_then(|entities| list_dir_entries(entities).ok())
+                .unwrap_or_default();
+            let mut by_name: HashMap<_, Vec<_>> = HashMap::new();
+            for folder in folders {
+                if folder.kind == DirEntryKind::Directory
+                    && let Some(one) = self.in_folder(&folder.name.to_string_lossy())
+                {
+                    by_name.entry(one.name.clone()).or_default().push(one);
+                }
+            }
+            self.by_name = Some(by_name);
+        }
+        let named = self.by_name.as_ref().and_then(|names| names.get(name));
+        named.map_or(&[], Vec::as_slice)
+    }
+}
+
+/// A link under one of the ids its entity's rows can have.
+struct KeyedLink<'a> {
+    link: &'a DetectedLinkRef<'a>,
+    name: Option<Rc<str>>,
+    /// Whether the id is one of the link's own, not only its name's slug.
+    holds: bool,
+}
+
+impl KeyedLink<'_> {
+    /// Whether a row can be about this link's entity. A row's id is only its
+    /// name's slug, which an entity keeps after a rename and two names can
+    /// share. So a row belongs to whoever has its name, a person for a person's
+    /// row and anything else for the rest, and to whoever holds the id only
+    /// while nobody does, if they can be who it names. `person` is the name in a
+    /// person's row.
+    fn answers_to(
+        &self,
+        name: Option<&str>,
+        entity_type: Option<&str>,
+        person: Option<&NameSpelling>,
+        namesakes: &mut Namesakes<'_>,
+    ) -> bool {
+        use solstone_core_entity_matching::{entity_type_is_person, type_distance};
+
+        let (Some(name), Some(own_name)) = (name, self.name.as_deref()) else {
+            return self.holds;
+        };
+        let has_the_name = |own_name: &str, own_type: Option<&str>| {
+            own_name == name
+                && entity_type_is_person(own_type) == entity_type_is_person(entity_type)
+        };
+        let named = has_the_name(own_name, self.link.entity_type);
+        let can_be_them = || {
+            person.is_none_or(|person| {
+                !entity_type_is_person(self.link.entity_type)
+                    || person.to_id_holder(solstone_core_entity::identity_names(self.link.identity))
+                        == SpellingRelation::Same
+            })
+        };
+        if !named && !(self.holds && can_be_them()) {
+            return false;
+        }
+        let distance = type_distance(entity_type, self.link.entity_type);
+        if named && self.holds && distance == Some(0) {
+            return true;
+        }
+        let mut others = namesakes
+            .called(name)
+            .iter()
+            .filter(|other| {
+                other.entity_id != self.link.entity_id
+                    && has_the_name(&other.name, other.entity_type.as_deref())
+            })
+            .map(|other| type_distance(entity_type, other.entity_type.as_deref()));
+        if !named {
+            others.next().is_none()
+        } else if self.holds {
+            others.all(|other| other >= distance)
+        } else {
+            others.all(|other| other > distance)
+        }
+    }
+}
+
 /// One set of links while a facet's days are read, newest first.
 struct DetectedLinkDays<'a> {
-    by_id: HashMap<Cow<'a, str>, Vec<&'a DetectedLinkRef<'a>>>,
+    by_id: HashMap<Cow<'a, str>, Vec<KeyedLink<'a>>>,
     detected: HashMap<String, String>,
     pending: &'a [DetectedLinkRef<'a>],
 }
 
 impl<'a> DetectedLinkDays<'a> {
-    fn new(journal_root: &Path, links: &'a [DetectedLinkRef<'a>]) -> Self {
+    fn new(links: &'a [DetectedLinkRef<'a>], namesakes: &mut Namesakes<'_>) -> Self {
         // Any of the names can refer to more than one relationship. A row's id is
         // its name's slug, which a place's own id only starts with.
         // Visit each name's matches only on its newest day.
-        let mut by_id: HashMap<Cow<'a, str>, Vec<&'a DetectedLinkRef<'a>>> = HashMap::new();
+        let mut by_id: HashMap<Cow<'a, str>, Vec<KeyedLink<'a>>> = HashMap::new();
         for link in links {
             let mut keys = BTreeSet::from([
                 Cow::Borrowed(link.relationship_dir),
@@ -664,9 +801,20 @@ impl<'a> DetectedLinkDays<'a> {
                 Cow::Borrowed(link.entity_id),
                 Cow::Borrowed(solstone_core_entity_matching::id_name_slug(link.entity_id)),
             ]);
-            keys.extend(slug_behind_number(journal_root, link).map(Cow::Owned));
-            for key in keys {
-                by_id.entry(key).or_default().push(link);
+            keys.extend(slug_behind_number(link, namesakes).map(Cow::Owned));
+            let saved_name = link.identity.get("name").and_then(Value::as_str);
+            let name: Option<Rc<str>> =
+                saved_name.map(|name| normalize_resolution_query(name).into());
+            let slug = saved_name
+                .map(solstone_core_entity_matching::entity_slug)
+                .filter(|slug| !slug.is_empty() && !keys.contains(slug.as_str()))
+                .map(|slug| (Cow::Owned(slug), false));
+            for (key, holds) in keys.into_iter().map(|key| (key, true)).chain(slug) {
+                by_id.entry(key).or_default().push(KeyedLink {
+                    link,
+                    name: name.clone(),
+                    holds,
+                });
             }
         }
         Self {
@@ -689,7 +837,7 @@ impl<'a> DetectedLinkDays<'a> {
         }
     }
 
-    fn count(&mut self, rows: &[Value], stem: &str) {
+    fn count(&mut self, rows: &[Value], stem: &str, namesakes: &mut Namesakes<'_>) {
         for row in rows {
             let Some(id) = row.get("id").and_then(Value::as_str) else {
                 continue;
@@ -698,32 +846,33 @@ impl<'a> DetectedLinkDays<'a> {
                 continue;
             };
             let row_type = row.get("type").and_then(Value::as_str);
-            let person = row
-                .get("name")
-                .and_then(Value::as_str)
+            let written = row.get("name").and_then(Value::as_str);
+            let row_name = written
+                .map(normalize_resolution_query)
+                .filter(|name| !name.is_empty());
+            let person = written
                 .filter(|_| solstone_core_entity::entity_type_is_person(row_type))
                 .map(NameSpelling::new);
-            let distance = |link: &DetectedLinkRef<'_>| {
-                let theirs = person.as_ref().is_none_or(|person| {
-                    !solstone_core_entity::entity_type_is_person(link.entity_type)
-                        || person.to_id_holder(solstone_core_entity::identity_names(link.identity))
-                            == SpellingRelation::Same
-                });
-                solstone_core_entity_matching::type_distance(row_type, link.entity_type)
-                    .filter(|_| theirs)
+            let (named, mut left): (Vec<_>, Vec<_>) = named.into_iter().partition(|link| {
+                let name = row_name.as_deref();
+                link.answers_to(name, row_type, person.as_ref(), namesakes)
+            });
+            let distance = |keyed: &KeyedLink<'_>| {
+                solstone_core_entity_matching::type_distance(row_type, keyed.link.entity_type)
             };
             // With a place and a person of the name here, a company's row is
             // the place's.
             let nearest = named.iter().filter_map(|link| distance(link)).min();
-            let place_here = named
-                .iter()
-                .any(|link| solstone_core_entity_matching::entity_type_is_place(link.entity_type));
-            let (found, left): (Vec<_>, Vec<_>) = named.into_iter().partition(|link| {
+            let place_here = named.iter().any(|keyed| {
+                solstone_core_entity_matching::entity_type_is_place(keyed.link.entity_type)
+            });
+            let (found, passed): (Vec<_>, Vec<_>) = named.into_iter().partition(|link| {
                 distance(link).is_some_and(|d| !place_here || Some(d) == nearest)
             });
-            for link in found {
+            left.extend(passed);
+            for keyed in found {
                 self.detected
-                    .entry(link.relationship_dir.to_owned())
+                    .entry(keyed.link.relationship_dir.to_owned())
                     .or_insert_with(|| stem.to_owned());
             }
             if !left.is_empty() {
@@ -995,8 +1144,10 @@ mod suppression_tests {
         let place = link("austin__place", "Place", None);
         let ada = link("ada", "Person", Some("20260102"));
         let sets: [&[_]; 4] = [&person, &place, &ada, &[]];
+        let mut names = super::Namesakes::of(tmp.path());
         let together =
-            load_detected_link_days_by_set(tmp.path(), "team", &sets, "20260103").unwrap();
+            load_detected_link_days_by_set(tmp.path(), "team", &sets, "20260103", &mut names)
+                .unwrap();
         let alone: Vec<_> = sets
             .iter()
             .map(|links| load_detected_link_days(tmp.path(), "team", links, "20260103").unwrap())
@@ -1058,7 +1209,7 @@ mod suppression_tests {
             entity_dir: "ida",
             entity_id: "ida",
             entity_type: None,
-            identity: &serde_json::Value::Null,
+            identity: &serde_json::json!({"name": "Ida"}),
             established_day: None,
         }];
 
@@ -1080,7 +1231,9 @@ mod suppression_tests {
         // Several sets of links share one read of the file.
         WARN_MESSAGES.lock().unwrap().clear();
         let sets: [&[_]; 2] = [&links, &links];
-        let results = super::load_detected_link_days_by_set(root, facet, &sets, today).unwrap();
+        let mut names = super::Namesakes::of(root);
+        let results =
+            super::load_detected_link_days_by_set(root, facet, &sets, today, &mut names).unwrap();
         assert_eq!(results[0], result);
         assert_eq!(results[1], result);
         let msgs = WARN_MESSAGES.lock().unwrap();

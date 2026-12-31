@@ -87,7 +87,7 @@ solstone call entities attach TYPE ENTITY DESCRIPTION [-f FACET]
 Attach an entity permanently to a facet.
 
 - `TYPE`: entity type: `Person`, `Company`, `Project`, `Tool`, or `Place`.
-- `ENTITY`: id, name, or alias reference.
+- `ENTITY`: name, or exact id. An alias isn't looked up: it makes a new entity.
 - `DESCRIPTION`: persistent description.
 - `-f, --facet`: facet name (default: `SOL_FACET` env).
 
@@ -95,7 +95,9 @@ Behavior notes:
 
 - If already attached, command reports existing entity.
 - Hidden entities are rejected.
-- Previously detached entities are rejected.
+- An entity detached earlier is put back.
+- A person and anything else with the same name are two entities. `TYPE` says which is meant.
+- When the name still fits several entities, the command fails and lists their ids. Use one of them as `ENTITY`.
 
 Example:
 

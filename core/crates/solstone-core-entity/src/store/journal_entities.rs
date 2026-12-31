@@ -292,6 +292,8 @@ pub fn identity_names(identity: &Value) -> impl Iterator<Item = &str> {
 /// The live entities by id, to tell whose an id is.
 pub struct LiveTypes<'a> {
     by_id: std::collections::BTreeMap<&'a str, &'a JournalEntity>,
+    /// The same entities by their names as written, letter case aside.
+    named: std::collections::BTreeMap<String, Vec<&'a JournalEntity>>,
     entities: &'a [JournalEntity],
     people: solstone_core_entity_matching::PersonNames,
 }
@@ -316,8 +318,25 @@ impl<'a> LiveTypes<'a> {
                 people.add(aka, index, false);
             }
         }
+        let by_id: std::collections::BTreeMap<_, _> =
+            entities.iter().map(|e| (e.id.as_str(), e)).collect();
+        let mut named = std::collections::BTreeMap::<_, Vec<_>>::new();
+        for entity in by_id.values() {
+            if let Some(name) = entity.value["name"]
+                .as_str()
+                .filter(|name| !name.trim().is_empty())
+            {
+                named
+                    .entry(solstone_core_entity_matching::normalize_resolution_query(
+                        name,
+                    ))
+                    .or_default()
+                    .push(*entity);
+            }
+        }
         Self {
-            by_id: entities.iter().map(|e| (e.id.as_str(), e)).collect(),
+            by_id,
+            named,
             entities,
             people,
         }
@@ -362,9 +381,12 @@ impl<'a> LiveTypes<'a> {
     /// its name's slug, whatever the row is about: a place is saved under
     /// another id, and the slug can be the id of a person of the same name.
     ///
-    /// The saved entity the row can be about, else the id it would be saved
-    /// under. `None` when that id is taken by one it can't be about and no
-    /// single other entity has the name.
+    /// The entity with the row's name, a person for a person's row and anything
+    /// else for the rest, the nearest type first and then the one with an id the
+    /// name has. `None` when that leaves several. When nobody has the name, one
+    /// that holds an id it has, else the id it would be saved under. `None` when
+    /// that id is taken by one it can't be about and no single other entity has
+    /// the name.
     pub fn row_entity_id(
         &self,
         row_id: Option<&str>,
@@ -393,6 +415,27 @@ impl<'a> LiveTypes<'a> {
             ids.insert(0, row_id.to_owned());
         }
         let distance = |entity: &JournalEntity| type_distance(entity_type, entity.entity_type());
+        let named = self
+            .named
+            .get(&normalize_resolution_query(name))
+            .map_or(&[][..], Vec::as_slice);
+        // A row's id can be one that an entity kept from another name, so
+        // whoever has the name now comes first.
+        let mut own_side: Vec<_> = named
+            .iter()
+            .filter(|entity| {
+                entity_type_is_person(entity.entity_type()) == entity_type_is_person(entity_type)
+            })
+            .map(|entity| {
+                let order = ids.iter().position(|id| *id == entity.id);
+                ((distance(entity), order.unwrap_or(ids.len())), *entity)
+            })
+            .collect();
+        own_side.sort_by_key(|(near, _)| *near);
+        if let [(first, nearest), rest @ ..] = own_side.as_slice() {
+            let alone = rest.first().is_none_or(|(second, _)| first != second);
+            return alone.then(|| nearest.id.clone());
+        }
         // Two people's names can have one id. It is the row's only when its
         // holder can be the person named.
         let only_shares_id = |entity: &JournalEntity| {
@@ -416,15 +459,7 @@ impl<'a> LiveTypes<'a> {
         if !self.by_id.contains_key(own.as_str()) {
             return Some(own);
         }
-        let query = normalize_resolution_query(name);
-        let mut named = self.by_id.values().filter(|entity| {
-            distance(entity).is_some()
-                && entity
-                    .value
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .is_some_and(|name| normalize_resolution_query(name) == query)
-        });
+        let mut named = named.iter().filter(|entity| distance(entity).is_some());
         let first = named.next()?;
         named.next().is_none().then(|| first.id.clone())
     }

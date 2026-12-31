@@ -1019,4 +1019,71 @@ mod tests {
             assembled.served_ids
         );
     }
+
+    /// Who is offered for note-taking on a day "Atlas" came up as `heard`, where
+    /// the facet holds `saved`, each named Atlas.
+    fn offered(saved: &[(&str, &str)], heard: &str) -> BTreeSet<String> {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        for (id, kind) in saved {
+            let identity = serde_json::json!({"id": id, "name": "Atlas", "type": kind});
+            solstone_core_entity::save_entity_identity(root, id, &identity, None).unwrap();
+            let link = serde_json::Map::new();
+            solstone_core_facets::save_facet_entity_link(root, "work", id, id, &link).unwrap();
+        }
+        solstone_core_facets::upsert_detection_segment(
+            root,
+            "work",
+            "20260910",
+            "20260910/mic/100000_300",
+            &[solstone_core_facets::DetectedEntityInput {
+                entity_type: heard.to_owned(),
+                name: "Atlas".to_owned(),
+                description: "Came up in the morning".to_owned(),
+            }],
+        )
+        .unwrap();
+        let assembled = assemble_suggest_context_in("en", root, "work", "20260910").unwrap();
+        assert_eq!(
+            assembled
+                .context
+                .matches("- Came up in the morning")
+                .count(),
+            assembled.served_ids.len()
+        );
+        assembled.served_ids
+    }
+
+    #[test]
+    fn a_person_and_a_tool_of_one_name_are_each_offered_on_their_own_days() {
+        let two = [("atlas", "Person"), ("atlas_2", "Tool")];
+        let plain_id_on_the_tool = [("atlas", "Tool"), ("atlas_2", "Person")];
+        // Nothing says which of two people it was.
+        let three = [
+            ("atlas", "Person"),
+            ("atlas_2", "Tool"),
+            ("atlas_3", "Person"),
+        ];
+        let mut wrong = Vec::new();
+        for (saved, heard, expected) in [
+            (&two[..1], "Person", Some("atlas")),
+            (&two[..], "Person", Some("atlas")),
+            (&two[..], "Tool", Some("atlas_2")),
+            (&two[..], "Project", Some("atlas_2")),
+            (&plain_id_on_the_tool[..], "Person", Some("atlas_2")),
+            (&plain_id_on_the_tool[..], "Tool", Some("atlas")),
+            (&plain_id_on_the_tool[..], "Project", Some("atlas")),
+            (&three[..], "Tool", Some("atlas_2")),
+            (&three[..], "Person", None),
+        ] {
+            let offered = offered(saved, heard);
+            if offered != expected.into_iter().map(str::to_owned).collect() {
+                wrong.push(format!(
+                    "{heard} heard, {saved:?} saved: offered {offered:?}, not {expected:?}"
+                ));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
 }

@@ -1510,12 +1510,13 @@ pub fn resolve_observation_entity_dir_with_resolved_ids(
         (normalize_resolution_query(name) == wanted).then_some((id, entity_type.as_deref()))
     });
     if let Some((id, entity_type)) = named.next() {
-        // Neither a person nor a place that share the name is the obvious one.
+        // Neither a person nor a thing that share the name is the obvious one.
+        let is_person = solstone_core_entity_matching::entity_type_is_person;
         if let Some((other, _)) =
-            named.find(|(_, other)| solstone_core_entity_matching::types_apart(entity_type, *other))
+            named.find(|(_, other)| is_person(*other) != is_person(entity_type))
         {
             return Err(ObservationLookupError::Resolve(format!(
-                "{entity_query:?} is both a person and a place here: use an entity id, {id} or {other}"
+                "several share the name {entity_query:?}: use an entity id, {id} or {other}"
             )));
         }
         return resolved(preferred(id));

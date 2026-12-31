@@ -54,7 +54,8 @@ pub(crate) fn resolve_target(
                 candidate_index, ..
             } => candidate_index,
             EntityNameMatchOutcome::Ambiguous {
-                candidate_indices, ..
+                candidate_indices,
+                tier,
             } => 'found: {
                 // An id is one entity's, whoever else goes by it as a name.
                 if let Some(index) = candidate_indices
@@ -64,18 +65,20 @@ pub(crate) fn resolve_target(
                     break 'found *index;
                 }
                 let matched = candidate_indices.iter().map(|index| &entities[*index]);
-                let (places, people): (Vec<_>, Vec<_>) = matched
+                // A guess that a tool or a company is meant stays a guess.
+                let (people, things): (Vec<_>, Vec<_>) = matched
                     .filter(|entity| {
-                        entity_type_is_place(entity.entity_type())
+                        tier.is_high_confidence()
+                            || entity_type_is_place(entity.entity_type())
                             || entity_type_is_person(entity.entity_type())
                     })
-                    .partition(|entity| entity_type_is_place(entity.entity_type()));
-                if places.is_empty() || people.is_empty() {
+                    .partition(|entity| entity_type_is_person(entity.entity_type()));
+                if things.is_empty() || people.is_empty() {
                     return Ok(None);
                 }
                 let ids = people
                     .iter()
-                    .chain(&places)
+                    .chain(&things)
                     .map(|entity| entity.id.as_str());
                 return Err(ProfileError::name_unclear(name, &ids.collect::<Vec<_>>()));
             }
@@ -181,6 +184,31 @@ mod tests {
             assert_eq!(resolved.name, "Robert Johnson");
             assert_eq!(resolved.r#type, "Person");
             assert!(resolved.is_self);
+        }
+    }
+
+    #[test]
+    fn a_name_a_person_and_a_tool_share_asks_for_an_id() {
+        for (person, tool) in [("atlas", "atlas_2"), ("atlas_2", "atlas")] {
+            let temporary = journal();
+            for (id, kind) in [(person, "Person"), (tool, "Tool")] {
+                write_json(
+                    temporary.path(),
+                    &format!("entities/{id}/entity.json"),
+                    json!({"id":id,"name":"Atlas","type":kind}),
+                );
+            }
+            for id in [person, tool] {
+                let found = resolve_target(temporary.path(), id).unwrap().unwrap();
+                assert_eq!(found.entity_id, id);
+            }
+            let error = resolve_target(temporary.path(), "Atlas").unwrap_err();
+            assert!(error.name_unclear);
+            let said = error.to_string();
+            assert!(
+                said.contains(&format!("{person} or {tool}")),
+                "both are offered: {said}"
+            );
         }
     }
 

@@ -2085,6 +2085,8 @@ journal.window.entities.response.ids.count.invalid = invalid ids count: { $id_co
 
 journal.window.entities.response.label.too.long = keep the label to { $maximum } characters or fewer.
 
+journal.window.entities.response.name.shared = more than one entity has the name { $name }. open the one you mean, or use its id: { $ids }
+
 journal.window.entities.response.operation.already.undone = operation { $operation_id } has already been undone
 
 journal.window.entities.response.operation.id.invalid = invalid operation id: { $operation_id }
@@ -10256,6 +10258,8 @@ journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } is required
 
 journal.window.entities.response.merge.refusal.both.principal = can't merge these: both are marked as you.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } wasn't found. if you mean { $other }, use the id { $id }.
 
 journal.window.entities.response.merge.refusal.person.place = can't merge a person with a place.
 

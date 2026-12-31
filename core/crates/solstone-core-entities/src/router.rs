@@ -847,9 +847,9 @@ fn resolution_error_response(error: FacetResolutionError) -> Response {
     }
 }
 
-/// The entity whose id is exactly `id`, when that's also a name it shares with
-/// one that's apart from it: the friend with the id austin, beside the city.
-/// Such a name fits both, so the id is the only way to say which is meant.
+/// The entity whose id is exactly `id`, when that's also a name that a person
+/// and a thing share: the friend with the id austin, beside the city. Such a
+/// name fits both, so the id is the only way to say which is meant.
 fn named_by_shared_id(id: &str, entities: Vec<FacetResolutionEntity>) -> Option<Value> {
     use solstone_core_entity_matching::normalize_resolution_query;
 
@@ -864,9 +864,10 @@ fn named_by_shared_id(id: &str, entities: Vec<FacetResolutionEntity>) -> Option<
         .iter()
         .position(|entity| entity.resolution.id.as_deref() == Some(id))?;
     let own_type = type_of(&entities[index]);
+    let is_person = solstone_core_entity::entity_type_is_person;
     let query = normalize_resolution_query(id);
     let shared = entities.iter().any(|other| {
-        solstone_core_entity::types_apart(own_type.as_deref(), type_of(other).as_deref())
+        is_person(own_type.as_deref()) != is_person(type_of(other).as_deref())
             && std::iter::once(&other.resolution.name)
                 .chain(&other.resolution.aka)
                 .any(|name| normalize_resolution_query(name) == query)
@@ -1500,17 +1501,15 @@ async fn merge_candidates_route(
         ),
     }
 }
-/// The ids a suggestion to merge `source` into `target` is about, or the catalog
-/// id of why there is none: a name is unclear, or the two are a person and a
-/// place.
+/// The ids a suggestion to merge `source` into `target` is about, or why there
+/// is none: a name is unclear, or the two are a person and a place.
 fn merge_candidate_ids(
     source: &str,
     target: &str,
     saved: &[solstone_core_entity::JournalEntity],
-) -> Result<(String, String), &'static str> {
-    let unclear = "journal.window.entities.copy.conn.ambiguous";
-    let source = merge_candidate_id(source, saved).ok_or(unclear)?;
-    let target = merge_candidate_id(target, saved).ok_or(unclear)?;
+) -> Result<(String, String), RefusalDetail> {
+    let source = merge_candidate_id(source, saved)?;
+    let target = merge_candidate_id(target, saved)?;
     let type_of = |id: &str| {
         saved
             .iter()
@@ -1521,42 +1520,83 @@ fn merge_candidate_ids(
         .zip(type_of(&target))
         .is_some_and(|(source, target)| solstone_core_entity::types_apart(source, target));
     if apart {
-        return Err("journal.window.entities.response.merge.refusal.person.place");
+        return Err(RefusalDetail::Catalog(
+            "journal.window.entities.response.merge.refusal.person.place",
+        ));
     }
     Ok((source, target))
 }
 
-/// The id a suggestion to merge `name` is about: its slug, or the saved place's
-/// own id when the name is a place's. A saved entity's exact id is that one.
-/// `None` when a person has the name too, as nothing here says which is meant.
-fn merge_candidate_id(name: &str, saved: &[solstone_core_entity::JournalEntity]) -> Option<String> {
+/// The id a suggestion to merge `name` is about: the one saved entity with that
+/// name, or the name's slug when nobody saved has it. A saved entity's exact id
+/// is that one. Merges are permanent, so a name that could be either of two is
+/// refused, and so is one whose slug is only the id of somebody else's name.
+fn merge_candidate_id(
+    name: &str,
+    saved: &[solstone_core_entity::JournalEntity],
+) -> Result<String, RefusalDetail> {
+    use solstone_core_entity::{entity_type_is_person, entity_type_is_place};
+    use solstone_core_entity_matching::{
+        NameSpelling, SpellingRelation, normalize_resolution_query,
+    };
+
     let slug = solstone_core_entity_matching::written_entity_id(name);
-    if slug == name && saved.iter().any(|entity| entity.id == name) {
-        return Some(slug);
+    let holder = saved.iter().find(|entity| entity.id == slug);
+    if slug == name && holder.is_some() {
+        return Ok(slug);
     }
-    let query = solstone_core_entity_matching::normalize_resolution_query(name);
-    let named = |entity: &&solstone_core_entity::JournalEntity| {
-        !entity.is_blocked()
-            && entity
-                .value
-                .get("name")
-                .and_then(Value::as_str)
-                .is_some_and(|name| {
-                    solstone_core_entity_matching::normalize_resolution_query(name) == query
-                })
-    };
-    let mut places = saved
+    let query = normalize_resolution_query(name);
+    let named: Vec<_> = saved
         .iter()
-        .filter(named)
-        .filter(|entity| solstone_core_entity::entity_type_is_place(entity.entity_type()));
-    let Some(place) = places.next() else {
-        return Some(slug);
-    };
-    let person = saved
-        .iter()
-        .filter(named)
-        .any(|entity| solstone_core_entity::entity_type_is_person(entity.entity_type()));
-    (!person && places.next().is_none()).then(|| place.id.clone())
+        .filter(|entity| {
+            !entity.is_blocked()
+                && normalize_resolution_query(&entity.resolution_entity().name) == query
+        })
+        .collect();
+    match named.as_slice() {
+        [] => {
+            // Different names can make one slug. Only a name in plain letters
+            // can be an older one of whoever holds it now.
+            if let Some(holder) = holder
+                && NameSpelling::new(name)
+                    .to_id_holder(solstone_core_entity::identity_names(&holder.value))
+                    != SpellingRelation::Same
+            {
+                return Err(RefusalDetail::Formatted(
+                    "journal.window.entities.response.merge.refusal.name.missing",
+                    vec![
+                        ("name", name.to_owned()),
+                        ("id", slug),
+                        ("other", holder.resolution_entity().name),
+                    ],
+                ));
+            }
+            Ok(slug)
+        }
+        [one] => Ok(one.id.clone()),
+        several => {
+            let people = several
+                .iter()
+                .filter(|entity| entity_type_is_person(entity.entity_type()))
+                .count();
+            let places: Vec<_> = several
+                .iter()
+                .filter(|entity| entity_type_is_place(entity.entity_type()))
+                .collect();
+            if people == 0 || people == several.len() {
+                if let [place] = places[..] {
+                    return Ok(place.id.clone());
+                }
+                if places.is_empty() && several.iter().any(|entity| entity.id == slug) {
+                    return Ok(slug);
+                }
+            }
+            Err(RefusalDetail::NameShared {
+                name: name.to_owned(),
+                ids: several.iter().map(|entity| entity.id.clone()).collect(),
+            })
+        }
+    }
 }
 
 async fn record_merge_candidate_route(
@@ -1619,7 +1659,7 @@ async fn record_merge_candidate_route(
     {
         Ok(Ok(Ok(ids))) => ids,
         Ok(Ok(Err(why))) => {
-            return refusal(ReasonCode::InvalidRequestValue, RefusalDetail::Catalog(why));
+            return refusal(ReasonCode::InvalidRequestValue, why);
         }
         _ => {
             return refusal(
@@ -3117,6 +3157,7 @@ fn project_journal_entity_facets(
         solstone_core_facets::FacetEntityWriteError,
     >,
 ) -> Result<(), solstone_core_facets::FacetEntityWriteError> {
+    let mut namesakes = solstone_core_facets::Namesakes::of(ctx.root);
     for (index, facet_dir) in solstone_core_facets::list_facet_directories(ctx.root)?
         .into_iter()
         .enumerate()
@@ -3170,9 +3211,16 @@ fn project_journal_entity_facets(
             .zip(&summaries)
             .map(|(scoped, summary)| detected_link_ref(scoped, summary.as_ref(), &ctx.today))
             .collect();
-        let detected_days = solstone_core_facets::load_detected_link_days(
-            ctx.root, &facet_dir, &link_refs, &ctx.today,
-        )?;
+        let detected_days: HashMap<_, _> = solstone_core_facets::load_detected_link_days_by_set(
+            ctx.root,
+            &facet_dir,
+            &[&link_refs],
+            &ctx.today,
+            &mut namesakes,
+        )?
+        .into_iter()
+        .flatten()
+        .collect();
         for (scoped, summary) in scoped_entities.into_iter().zip(summaries) {
             let Some(record_index) = index_for(&scoped.entity_dir) else {
                 continue;
@@ -3281,6 +3329,7 @@ pub(crate) fn last_mentioned_days_at(
 
     let mut facet_activity_ts: HashMap<String, Option<i64>> = HashMap::new();
     if !linked.is_empty() {
+        let mut namesakes = solstone_core_facets::Namesakes::of(root);
         for facet_dir in
             solstone_core_facets::list_facet_directories(root).map_err(|error| error.to_string())?
         {
@@ -3317,7 +3366,11 @@ pub(crate) fn last_mentioned_days_at(
             }
             let sets: Vec<_> = sets.values().map(Vec::as_slice).collect();
             let detected: HashMap<_, _> = solstone_core_facets::load_detected_link_days_by_set(
-                root, &facet_dir, &sets, &today,
+                root,
+                &facet_dir,
+                &sets,
+                &today,
+                &mut namesakes,
             )
             .map_err(|error| error.to_string())?
             .into_iter()
@@ -6452,21 +6505,33 @@ async fn observations_route(
         order,
     };
     match solstone_core_serving::seam::run_blocking(move || {
+        let failed = |detail: String| {
+            (
+                ReasonCode::EntityOperationFailed,
+                RefusalDetail::from(detail),
+            )
+        };
         let entity_dir = match entity_id {
             Some(id) => solstone_core_facets::facet_links::LinkDirs::for_facet(&root, &facet)
                 .find(&id)
-                .map_err(|error| error.to_string())?
+                .map_err(|error| failed(error.to_string()))?
                 .map(|link| link.dir),
-            None => Some(
-                facet_observation_entity_dir(&root, &facet, &name.unwrap_or_default())
-                    .map_err(|error| error.to_string())?
-                    .0,
-            ),
+            None => {
+                let name = name.unwrap_or_default();
+                let found = facet_observation_entity_dir(&root, &facet, &name);
+                let (dir, _) = found.map_err(|error| match error {
+                    solstone_core_facets::FacetEntityWriteError::NameUnclear { .. } => {
+                        (ReasonCode::InvalidRequestValue, name_unclear(&error))
+                    }
+                    error => failed(error.to_string()),
+                })?;
+                Some(dir)
+            }
         };
         entity_dir
             .map(|dir| {
                 solstone_core_facets::read_live_observations(&root, &facet, &dir, read_query)
-                    .map_err(|error| error.to_string())
+                    .map_err(|error| failed(error.to_string()))
             })
             .transpose()
     })
@@ -6489,14 +6554,15 @@ async fn observations_route(
             "items": page.items,
         }))
         .into_response(),
-        Ok(Err(error)) => refusal(ReasonCode::EntityOperationFailed, error),
+        Ok(Err((code, detail))) => refusal(code, detail),
         Err(error) => refusal(ReasonCode::EntityOperationFailed, error.to_string()),
     }
 }
 
-/// Where a facet's notes about `name` live: the linked entity's own folder
-/// (preferring the one named by its id) with that entity's id, or, for a name
-/// the facet doesn't link, the folder named by its slug and no id.
+/// Where a facet's notes about `name`, or the entity whose exact id it is, live:
+/// the linked entity's own folder (preferring the one named by its id) with that
+/// entity's id, or, for a name the facet doesn't link, the folder named by its
+/// slug and no id.
 fn facet_observation_entity_dir(
     journal_root: &Path,
     facet: &str,
@@ -6506,11 +6572,16 @@ fn facet_observation_entity_dir(
         solstone_core_facets::list_scoped_facet_entities(journal_root, facet, false, false)?;
     let inclusive =
         || solstone_core_facets::list_scoped_facet_entities(journal_root, facet, true, true);
-    let named = |entity: &solstone_core_facets::ScopedFacetEntity| {
-        entity.identity.get("name").and_then(Value::as_str) == Some(name)
-    };
+    let normalized = solstone_core_entity_matching::normalize_resolution_query;
+    let wanted = normalized(name);
     let one = |mut entities: Vec<solstone_core_facets::ScopedFacetEntity>| {
-        entities.retain(|entity| named(entity));
+        if let Some(index) = entities.iter().position(|entity| entity.entity_id == name) {
+            return Ok(Some(entities.swap_remove(index)));
+        }
+        entities.retain(|entity| {
+            let name = entity.identity.get("name").and_then(Value::as_str);
+            name.is_some_and(|name| normalized(name) == wanted)
+        });
         solstone_core_facets::one_named(name, entities)
     };
     let linked = match one(attached)? {
@@ -6531,6 +6602,7 @@ fn facet_observation_entity_dir(
         if inclusive()?.iter().any(someone_elses) {
             return Err(solstone_core_facets::FacetEntityWriteError::NameUnclear {
                 name: name.to_owned(),
+                ids: Vec::new(),
             });
         }
         return Ok((slug, None));
@@ -6539,6 +6611,22 @@ fn facet_observation_entity_dir(
         .find(&entity.entity_id)?
         .map_or(entity.relationship_dir, |link| link.dir);
     Ok((dir, Some(entity.entity_id)))
+}
+
+/// What to say when a name alone doesn't say which entity is meant.
+fn name_unclear(error: &solstone_core_facets::FacetEntityWriteError) -> RefusalDetail {
+    match error {
+        solstone_core_facets::FacetEntityWriteError::NameUnclear { ids, .. } if ids.is_empty() => {
+            RefusalDetail::Catalog("journal.window.entities.copy.conn.ambiguous")
+        }
+        solstone_core_facets::FacetEntityWriteError::NameUnclear { name, ids } => {
+            RefusalDetail::NameShared {
+                name: name.clone(),
+                ids: ids.clone(),
+            }
+        }
+        error => error.to_string().into(),
+    }
 }
 
 fn facet_entity_write_error_is_busy(error: &solstone_core_facets::FacetEntityWriteError) -> bool {
@@ -6594,6 +6682,9 @@ pub(crate) fn attach_entity_write_error_response(
         return merged_entity_refusal(journal_root, &identity_id, &successor);
     }
     match error {
+        error @ solstone_core_facets::FacetEntityWriteError::NameUnclear { .. } => {
+            refusal(ReasonCode::InvalidRequestValue, name_unclear(&error))
+        }
         solstone_core_facets::FacetEntityWriteError::EntityExists { .. } => refusal(
             ReasonCode::EntityAlreadyExists,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.already.exists"),
@@ -6624,6 +6715,9 @@ pub(crate) fn create_entity_write_error_response(
         return merged_entity_refusal(journal_root, &identity_id, &successor);
     }
     match error {
+        error @ solstone_core_facets::FacetEntityWriteError::NameUnclear { .. } => {
+            refusal(ReasonCode::InvalidRequestValue, name_unclear(&error))
+        }
         solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
             EntityLifecycleError::InvalidEntityType,
         ) => invalid_entity_type(),
@@ -6723,8 +6817,6 @@ async fn attach_route(
         .to_owned();
     let kind = kind.to_owned();
     let name = name.to_owned();
-    let kind_for_response = kind.clone();
-    let name_for_response = name.clone();
     let refusal_root = root.clone();
     match solstone_core_serving::seam::run_blocking(move || {
         solstone_core_facets::attach_or_reactivate_entity_for_owner(
@@ -6741,8 +6833,8 @@ async fn attach_route(
             if result.reactivated {
                 return Json(json!({"success":true})).into_response();
             }
-            let relationship = result.relationship;
-            Json(json!({"id":relationship["entity_id"],"name":name_for_response,"type":kind_for_response,"description":relationship["description"],"attached_at":relationship["attached_at"],"updated_at":relationship["updated_at"]})).into_response()
+            let (relationship, saved) = (result.relationship, result.identity);
+            Json(json!({"id":relationship["entity_id"],"name":saved["name"],"type":saved["type"],"description":relationship["description"],"attached_at":relationship["attached_at"],"updated_at":relationship["updated_at"]})).into_response()
         }
         Ok(Err(error)) => attach_entity_write_error_response(&refusal_root, error),
         _ => refusal(
@@ -6820,8 +6912,6 @@ async fn create_entity_route(
         .get("folder")
         .and_then(Value::as_str)
         .map(str::to_owned);
-    let kind_for_response = kind.clone();
-    let name_for_response = name.clone();
     let refusal_root = root.clone();
     match solstone_core_serving::seam::run_blocking(move || match &entity_id {
         Some(id) => {
@@ -6852,13 +6942,13 @@ async fn create_entity_route(
             if result.reactivated {
                 return Json(json!({"success":true,"reattached":true})).into_response();
             }
-            let relationship = result.relationship;
+            let (relationship, saved) = (result.relationship, result.identity);
             (
                 axum::http::StatusCode::CREATED,
                 Json(json!({
                     "id":relationship["entity_id"],
-                    "name":name_for_response,
-                    "type":kind_for_response,
+                    "name":saved["name"],
+                    "type":saved["type"],
                     "description":relationship["description"],
                     "attached_at":relationship["attached_at"],
                     "updated_at":relationship["updated_at"],
@@ -7178,6 +7268,9 @@ async fn move_route(
         Ok(Err(error @ solstone_core_facets::FacetEntityWriteError::SameFacet { .. })) => {
             refusal(ReasonCode::InvalidRequestValue, error.to_string())
         }
+        Ok(Err(error @ solstone_core_facets::FacetEntityWriteError::NameUnclear { .. })) => {
+            refusal(ReasonCode::InvalidRequestValue, name_unclear(&error))
+        }
         Ok(Err(solstone_core_facets::FacetEntityWriteError::TrustLock(
             solstone_core_facets::FacetTrustLockError::Lock(
                 solstone_core_entity::LockError::Timeout(_),
@@ -7391,11 +7484,8 @@ async fn observe_route(
         Ok(Ok((_, Err(detail)))) => {
             return refusal(ReasonCode::EntityRecordDamaged, detail);
         }
-        Ok(Err(solstone_core_facets::FacetEntityWriteError::NameUnclear { .. })) => {
-            return refusal(
-                ReasonCode::InvalidRequestValue,
-                RefusalDetail::Catalog("journal.window.entities.copy.conn.ambiguous"),
-            );
+        Ok(Err(error @ solstone_core_facets::FacetEntityWriteError::NameUnclear { .. })) => {
+            return refusal(ReasonCode::InvalidRequestValue, name_unclear(&error));
         }
         _ => {
             return refusal(
@@ -7798,6 +7888,12 @@ async fn update_entity_route(
         .filter(|aka| !aka.is_empty())
         .map(str::to_owned)
         .collect::<Vec<_>>();
+    // Which one, when the old name is both a person's and a thing's.
+    let entity_id = match body.get("entity_id") {
+        None => None,
+        Some(Value::String(id)) if !id.is_empty() => Some(id.clone()),
+        Some(_) => return entity_changed(),
+    };
     let old_name = old_name.to_owned();
     let new_name = new_name.to_owned();
     let label = edited_label(&body);
@@ -7811,7 +7907,7 @@ async fn update_entity_route(
             &entity_type,
             &aka_list,
             label.as_deref(),
-            None,
+            entity_id.as_deref(),
             serde_json::json!({"owner_answer": true}),
             |_| Ok(()),
         )
@@ -7825,10 +7921,9 @@ async fn update_entity_route(
         Ok(Ok(entity)) => {
             Json(json!({"success":true,"entity":with_label_text(entity)})).into_response()
         }
-        Ok(Err(solstone_core_facets::FacetEntityWriteError::NameUnclear { .. })) => refusal(
-            ReasonCode::InvalidRequestValue,
-            RefusalDetail::Catalog("journal.window.entities.copy.conn.ambiguous"),
-        ),
+        Ok(Err(error @ solstone_core_facets::FacetEntityWriteError::NameUnclear { .. })) => {
+            refusal(ReasonCode::InvalidRequestValue, name_unclear(&error))
+        }
         Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityNotFound { .. })) => refusal(
             ReasonCode::EntityNotFound,
             RefusalDetail::Catalog(

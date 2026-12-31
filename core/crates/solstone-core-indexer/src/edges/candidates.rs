@@ -1475,6 +1475,73 @@ mod tests {
         fs::remove_dir_all(root).expect("cleanup messaging principal root");
     }
 
+    /// Saving a tool called what a person is called costs the person none of
+    /// what is said of them, and takes nothing of the tool's.
+    #[test]
+    fn a_tool_named_like_a_person_takes_none_of_their_connections() {
+        let context = EdgeContext {
+            path: "20260430/default/090000_300/screen.jsonl".to_owned(),
+            day: "20260430".to_owned(),
+            facet: "work".to_owned(),
+        };
+        let mut wrong = Vec::new();
+        for (person, tool) in [("atlas", "atlas_2"), ("atlas_2", "atlas")] {
+            for spelled in ["Atlas", "ATLAS"] {
+                let root = temp_root("person-and-tool");
+                for (id, name, kind) in [(person, spelled, "Person"), (tool, "Atlas", "Tool")] {
+                    let identity = json!({"id": id, "name": name, "type": kind});
+                    write_json(&root, &format!("entities/{id}/entity.json"), identity);
+                    let link = json!({"entity_id": id});
+                    write_json(
+                        &root,
+                        &format!("facets/work/entities/{id}/entity.json"),
+                        link,
+                    );
+                }
+                let mut resolver = EdgeResolver::new(&root);
+                let mut typed = |kind| {
+                    resolver
+                        .resolve_typed(&context, "Atlas", Some(kind))
+                        .unwrap()
+                };
+                let found = [
+                    ("a person's connection", typed("Person"), person),
+                    ("a tool's connection", typed("Tool"), tool),
+                    ("a project's connection", typed("Project"), tool),
+                    (
+                        "a name on a call",
+                        resolver.resolve_confident(&context, "Atlas").unwrap(),
+                        person,
+                    ),
+                    (
+                        "a message's sender",
+                        resolver
+                            .resolve_messaging_sender(&context, "Atlas")
+                            .unwrap(),
+                        person,
+                    ),
+                    (
+                        "a calendar guest",
+                        KnownPeople::load(&root)
+                            .unwrap()
+                            .invitee(Some("Atlas"), None)
+                            .and_then(|guest| guest.id.clone()),
+                        person,
+                    ),
+                ];
+                for (what, found, expected) in found {
+                    if found.as_deref() != Some(expected) {
+                        wrong.push(format!(
+                            "{what}, person {person} spelled {spelled}: {found:?}"
+                        ));
+                    }
+                }
+                fs::remove_dir_all(root).expect("cleanup person-and-tool root");
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
     #[test]
     fn edge_resolver_applies_person_only_title_and_principal_polite_guards() {
         let root = temp_root("polite-guards");

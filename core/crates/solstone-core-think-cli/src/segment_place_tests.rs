@@ -3,7 +3,7 @@
 
 //! Places found in older history, beside people and companies of the same name.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::json;
@@ -244,5 +244,134 @@ fn a_place_from_older_history_is_saved_without_what_happened_there() {
         assert_eq!(entity["description"], description, "{id}");
         let kept = std::fs::read_to_string(saved.join("observations.jsonl")).unwrap_or_default();
         assert_eq!(kept.lines().count(), notes, "{id}: {kept}");
+    }
+}
+
+/// The notes each entity in the facet has after older history is read in, when
+/// one more thing came up on each day.
+fn notes_after(
+    saved: &[(&str, &str, &str)],
+    said: &[(&str, &str)],
+) -> BTreeMap<String, BTreeSet<String>> {
+    let root = span_journal();
+    let journal = root.path();
+    for (id, name, kind) in saved {
+        let identity = json!({"id": id, "name": name, "type": kind});
+        span_write_entity(journal, id, identity);
+        span_write_link(journal, "work", id, json!({"entity_id": id}));
+    }
+    for (day, one) in DAYS.iter().zip(said) {
+        named(journal, day, &[*one]);
+    }
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    saved
+        .iter()
+        .map(|(id, _, _)| {
+            let path = journal.join(format!("facets/work/entities/{id}/observations.jsonl"));
+            let text = std::fs::read_to_string(path).unwrap_or_default();
+            let notes = text.lines().map(|line| {
+                let row: Value = serde_json::from_str(line).unwrap();
+                row["content"].as_str().unwrap().to_owned()
+            });
+            ((*id).to_owned(), notes.collect())
+        })
+        .collect()
+}
+
+fn own(id: &str, note: Option<String>) -> (String, BTreeSet<String>) {
+    (id.to_owned(), BTreeSet::from_iter(note))
+}
+
+#[test]
+fn each_of_two_alike_in_older_history_gets_the_notes_about_it() {
+    let mut wrong = Vec::new();
+    for two in [
+        [("atlas", "Atlas", "Person"), ("atlas_2", "Atlas", "Tool")],
+        [("atlas_2", "Atlas", "Person"), ("atlas", "Atlas", "Tool")],
+        [
+            ("tran_thuy", "Trần Thủy", "Person"),
+            ("tran_thuy_2", "Trần Thúy", "Person"),
+        ],
+        // The first was renamed and kept the id.
+        [
+            ("nadia_brook", "Nadia Brook-Hale", "Person"),
+            ("nadia_brook_2", "Nadia Brook", "Person"),
+        ],
+        [
+            ("nadia", "Nadia Brook", "Person"),
+            ("nadia_2", "Nadia", "Person"),
+        ],
+        [("atlas", "Compass", "Tool"), ("atlas_2", "Atlas", "Person")],
+        [("atlas", "Compass", "Person"), ("atlas_2", "Atlas", "Tool")],
+    ] {
+        let notes = notes_after(&two, &two.map(|(_, name, kind)| (kind, name)));
+        let expected: BTreeMap<_, _> = two
+            .iter()
+            .zip(DAYS)
+            .map(|((id, _, kind), day)| own(id, Some(format!("a {kind} on {day}"))))
+            .collect();
+        if notes != expected {
+            wrong.push(format!("{two:?}: {notes:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_name_two_people_have_in_older_history_is_neither_of_them() {
+    let notes = notes_after(
+        &[
+            ("atlas", "Atlas", "Person"),
+            ("atlas_2", "Atlas", "Tool"),
+            ("atlas_3", "Atlas", "Person"),
+        ],
+        &[("Person", "Atlas"), ("Tool", "Atlas")],
+    );
+    let of_the_tool = Some(format!("a Tool on {}", DAYS[1]));
+    assert_eq!(
+        notes,
+        BTreeMap::from([
+            own("atlas", None),
+            own("atlas_2", of_the_tool),
+            own("atlas_3", None)
+        ])
+    );
+}
+
+/// An id still finds a renamed person while nobody else has the name.
+#[test]
+fn a_person_renamed_since_older_history_keeps_the_notes_under_the_old_name() {
+    let notes = notes_after(
+        &[("nadia_brook", "Nadia Brook-Hale", "Person")],
+        &[("Person", "Nadia Brook")],
+    );
+    let note = Some(format!("a Person on {}", DAYS[0]));
+    assert_eq!(notes, BTreeMap::from([own("nadia_brook", note)]));
+}
+
+#[test]
+fn somebody_who_took_part_in_older_history_is_the_person_and_not_the_tool() {
+    for (person, tool) in [("atlas", "atlas_2"), ("atlas_2", "atlas")] {
+        let root = span_journal();
+        let journal = root.path();
+        for (id, kind) in [(person, "Person"), (tool, "Tool")] {
+            let identity = json!({"id": id, "name": "Atlas", "type": kind});
+            span_write_entity(journal, id, identity);
+            span_write_link(journal, "work", id, json!({"entity_id": id}));
+        }
+        let photo = journal.join(format!("chronicle/{}/photos/100000_0", DAYS[0]));
+        std::fs::create_dir_all(photo.join("talents")).unwrap();
+        std::fs::write(photo.join("image_transcript.md"), "At the lake.\n").unwrap();
+        std::fs::write(
+            photo.join("talents/sense.json"),
+            json!({"entities": [{"name": "Atlas", "type": "Person", "level": "high"}]}).to_string(),
+        )
+        .unwrap();
+        let mut record = json!({"segments": ["100000_0"], "description": "photo"})
+            .as_object()
+            .unwrap()
+            .clone();
+        populate_backfill_activity_defaults(journal, DAYS[0], "work", "photos", &mut record);
+        assert_eq!(record["participation"][0]["entity_id"], person);
     }
 }

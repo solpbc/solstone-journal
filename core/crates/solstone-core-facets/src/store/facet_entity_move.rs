@@ -72,26 +72,22 @@ fn linked_entity_for_name(
 }
 
 /// The first of the linked entities `named` by a name with no type. A person
-/// and a place that share it are refused: neither is the obvious one.
+/// and a thing that share it are refused: neither is the obvious one.
 pub fn one_named(
     name: &str,
     named: Vec<ScopedFacetEntity>,
 ) -> Result<Option<ScopedFacetEntity>, FacetEntityWriteError> {
-    let type_of = |entity: &ScopedFacetEntity| {
-        entity
-            .identity
-            .get("type")
-            .and_then(Value::as_str)
-            .map(str::to_owned)
+    let is_person = |entity: &ScopedFacetEntity| {
+        solstone_core_entity::entity_type_is_person(
+            entity.identity.get("type").and_then(Value::as_str),
+        )
     };
-    let first = named.first().map(type_of);
-    if let Some(first) = first
-        && named.iter().any(|entity| {
-            solstone_core_entity::types_apart(first.as_deref(), type_of(entity).as_deref())
-        })
-    {
+    if named.iter().any(is_person) && !named.iter().all(is_person) {
+        let ids: std::collections::BTreeSet<_> =
+            named.into_iter().map(|entity| entity.entity_id).collect();
         return Err(FacetEntityWriteError::NameUnclear {
             name: name.to_owned(),
+            ids: ids.into_iter().collect(),
         });
     }
     Ok(named.into_iter().next())

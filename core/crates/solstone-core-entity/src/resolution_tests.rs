@@ -1383,6 +1383,79 @@ fn an_answer_about_a_place_is_never_a_person_nor_the_reverse() {
     }
 }
 
+/// The owner once said "Atlas" in this facet is the tool Atlas Desk. That
+/// answers nothing about a person called Atlas, once there is one, and the
+/// reverse. While nobody has the name, the answer still stands.
+#[test]
+fn an_answer_about_a_thing_is_not_the_person_of_that_name_nor_the_reverse() {
+    let write = |root: &Path, id: &str, name: &str, kind: &str| {
+        let folder = root.join("entities").join(id);
+        fs::create_dir_all(&folder).unwrap();
+        let identity = json!({"id": id, "name": name, "type": kind});
+        fs::write(folder.join("entity.json"), identity.to_string()).unwrap();
+    };
+    let as_listed = |id: &str, name: &str, kind: &str| {
+        (
+            entity(Some(id), name, false),
+            PoliteCandidateMeta::typed(Some(kind), false),
+        )
+    };
+    for (answered, other) in [("Tool", "Person"), ("Person", "Tool")] {
+        let journal = TempDir::new();
+        let root = journal.path();
+        write(root, "atlas_desk", "Atlas Desk", answered);
+        let desk = entity(Some("atlas_desk"), "Atlas Desk", false);
+        answer_in_facet(root, "work", "Atlas", &[desk]);
+        let asked = NameOf::typed(Some(other));
+        let desk = as_listed("atlas_desk", "Atlas Desk", answered);
+        let named = as_listed("atlas", "Atlas", other);
+        // What a list with these on it makes of the name.
+        let found = |listed: &[(EntityResolutionEntity, PoliteCandidateMeta)], asked| {
+            let (entities, meta): (Vec<_>, Vec<_>) = listed.iter().cloned().unzip();
+            let scope = json!({"kind": "facet", "facet": "work"});
+            let result = record_entity_resolution_with_polite_meta(
+                root,
+                "Atlas",
+                &entities,
+                &meta,
+                None,
+                asked,
+                scope,
+                origin("speaker"),
+                90.0,
+                true,
+            )
+            .unwrap();
+            result
+                .entity_index
+                .and_then(|index| entities[index].id.clone())
+        };
+        let day = std::slice::from_ref(&desk);
+        let desk_id = Some("atlas_desk");
+        assert_eq!(found(day, asked).as_deref(), desk_id, "{other}");
+        assert_eq!(
+            named_in_activity(root, "Atlas", day, asked).as_deref(),
+            desk_id
+        );
+
+        write(root, "atlas", "Atlas", other);
+        let day = [desk, named];
+        assert_eq!(found(&day, asked).as_deref(), Some("atlas"), "{other}");
+        assert_eq!(
+            named_in_activity(root, "Atlas", &day, asked).as_deref(),
+            Some("atlas")
+        );
+        // It still answers for its own side, and where nothing says which.
+        for asked in [NameOf::typed(Some(answered)), NameOf::UNKNOWN] {
+            assert_eq!(found(&day, asked).as_deref(), desk_id, "{answered}");
+            assert_eq!(
+                named_in_activity(root, "Atlas", &day, asked).as_deref(),
+                desk_id
+            );
+        }
+    }
+}
+
 /// A day's row is stored under its name's slug, whatever it is about. Which
 /// entity it stands for comes from its type and what is saved.
 #[test]
@@ -1404,7 +1477,7 @@ fn a_days_row_stands_for_the_entity_of_its_own_kind() {
     let city = ("austin__place", "Austin", "Place");
     // (saved, the row's type, whose row it is)
     type Saved<'a> = &'a [(&'a str, &'a str, &'a str)];
-    let cases: [(Saved, &str, Option<&str>); 14] = [
+    let cases: [(Saved, &str, Option<&str>); 18] = [
         (&[], "Person", Some("austin")),
         (&[], "Place", Some("austin__place")),
         (&[], "Company", Some("austin")),
@@ -1429,17 +1502,52 @@ fn a_days_row_stands_for_the_entity_of_its_own_kind() {
             "Person",
             Some("austin__person"),
         ),
+        // Of two equally near, the one with an id of the name. With neither,
+        // it's nobody's, whoever holds the id.
+        (
+            &[("austin", "Austin", "Tool"), ("austin_2", "Austin", "Tool")],
+            "Tool",
+            Some("austin"),
+        ),
+        (
+            &[
+                ("austin_2", "Austin", "Tool"),
+                ("austin_3", "Austin", "Tool"),
+            ],
+            "Tool",
+            None,
+        ),
+        (
+            &[
+                ("austin", "Dallas", "Person"),
+                ("austin_2", "Austin", "Tool"),
+                ("austin_3", "Austin", "Tool"),
+            ],
+            "Tool",
+            None,
+        ),
+        (
+            &[
+                ("austin", "Austin", "Tool"),
+                ("austin_2", "Austin", "Project"),
+                ("austin_3", "Austin", "Project"),
+            ],
+            "Project",
+            None,
+        ),
     ];
+    let mut wrong = Vec::new();
     for (entities, kind, expected) in cases {
         let loaded = saved(entities);
         let live = crate::LiveTypes::of(&loaded);
-        assert_eq!(
-            live.row_entity_id(Some("austin"), "Austin", Some(kind))
-                .as_deref(),
-            expected,
-            "{entities:?} {kind}"
-        );
+        let found = live.row_entity_id(Some("austin"), "Austin", Some(kind));
+        if found.as_deref() != expected {
+            wrong.push(format!(
+                "{kind}, {entities:?} saved: {found:?}, not {expected:?}"
+            ));
+        }
     }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     let loaded = saved(&[friend, city]);
     let live = crate::LiveTypes::of(&loaded);
     assert!(live.is_place("austin__place") && !live.is_place("austin"));

@@ -8,7 +8,7 @@ use std::fmt;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ProfileError {
     detail: String,
-    /// The name asked for is both a person's and a place's.
+    /// The name asked for is both a person's and a thing's.
     pub(crate) name_unclear: bool,
 }
 
@@ -25,7 +25,7 @@ impl ProfileError {
     pub(crate) fn name_unclear(name: &str, ids: &[&str]) -> Self {
         Self {
             detail: format!(
-                "'{name}' is both a person and a place: use an entity id, {}",
+                "several share the name '{name}': use an entity id, {}",
                 ids.join(" or ")
             ),
             name_unclear: true,

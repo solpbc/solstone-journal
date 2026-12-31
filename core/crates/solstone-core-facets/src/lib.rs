@@ -99,16 +99,16 @@ pub use store::{
     FacetEntityMoveOptions, FacetEntityMoveResult, FacetEntityWriteError, FacetIdError,
     FacetIdResolveError, FacetIdentityError, FacetRelationshipPlan, FacetRelationshipRecord,
     FacetReviewCandidateError, FacetStoreError, FacetWriteError, FailedEntity, HistoryEntry,
-    IncomingObservationRow, MovedObservationResult, OWNER_LINES_ACTOR, ObservationChange,
-    ObservationEntityResolution, ObservationErrorSource, ObservationLookup, ObservationLookupError,
-    ObservationOperationCounts, ObservationPage, ObservationPageItem, ObservationParseSource,
-    ObservationReadOrder, ObservationReadQuery, ObservationRow, ObservationStoreError,
-    ObservationSummary, ObservationWriteError, ObservationWriteOutcome, ParsedObservations,
-    PlannedFacetRelationship, PreparedObservationBatch, PreparedReviewAttachment,
-    PreparedReviewPromotion, RETIRED_FACETS_FILE, RestoredEntity, Retired, RetiredFacet,
-    RetiredFacetState, RetiredFacets, RetiredFilesSnapshot, RetiredRecordError,
-    RetiredRepairOutcome, ScopedFacetEntity, SeedEntitiesError, SeedEntityBaseOutcome,
-    SeedEntityInput, SeedEntityItemResult, SeedEntityOutcome, StoppedReport,
+    IncomingObservationRow, MovedObservationResult, Namesakes, OWNER_LINES_ACTOR,
+    ObservationChange, ObservationEntityResolution, ObservationErrorSource, ObservationLookup,
+    ObservationLookupError, ObservationOperationCounts, ObservationPage, ObservationPageItem,
+    ObservationParseSource, ObservationReadOrder, ObservationReadQuery, ObservationRow,
+    ObservationStoreError, ObservationSummary, ObservationWriteError, ObservationWriteOutcome,
+    ParsedObservations, PlannedFacetRelationship, PreparedObservationBatch,
+    PreparedReviewAttachment, PreparedReviewPromotion, RETIRED_FACETS_FILE, RestoredEntity,
+    Retired, RetiredFacet, RetiredFacetState, RetiredFacets, RetiredFilesSnapshot,
+    RetiredRecordError, RetiredRepairOutcome, ScopedFacetEntity, SeedEntitiesError,
+    SeedEntityBaseOutcome, SeedEntityInput, SeedEntityItemResult, SeedEntityOutcome, StoppedReport,
     UnreadableEntityRecord, accept_candidate, activity_day_mentions, activity_field_held,
     activity_is_available, activity_value_or_empty, activity_value_string, activity_value_truthy,
     add_activity, add_activity_attaching, add_observation, add_observation_for_entity,
@@ -266,6 +266,8 @@ mod place_and_person_tests;
 mod relationship_scans_tests;
 #[cfg(all(test, feature = "full-tests"))]
 mod review_candidate_tests;
+#[cfg(test)]
+mod same_name_tests;
 #[cfg(all(test, feature = "full-tests"))]
 mod speculative_facets_tests;
 #[cfg(all(test, feature = "full-tests"))]

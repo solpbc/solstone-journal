@@ -58160,6 +58160,40 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.response.merge.refusal.name.missing",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6d657267652e7265667573616c2e6e616d652e6d697373696e67",
+      "namespace": "journal.window.entities.response.merge.refusal.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.response.merge.refusal.person.place",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6d657267652e7265667573616c2e706572736f6e2e706c616365",
       "namespace": "journal.window.entities.response.merge.refusal.person",
@@ -58292,6 +58326,33 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.response.name.shared",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6e616d652e736861726564",
+      "namespace": "journal.window.entities.response.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "ids",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },

@@ -195,19 +195,24 @@ fn move_entity_output(ctx: CommandContext<'_>) -> CommandOutput {
     let entity_name = string_field(&resolved, "name").unwrap_or_else(|| entity.clone());
     let merge = parsed.bool_value("--merge").unwrap_or(false);
     let consent = parsed.bool_value("--consent").unwrap_or(false);
+    let mut body = json!({
+        "entity": entity_name,
+        "from_facet": from_facet,
+        "to_facet": to_facet,
+        "merge": merge,
+        "consent": consent,
+    });
+    // The name again could be somebody else's too, so the one found is moved.
+    if let Some(id) = string_field(&resolved, "id") {
+        body["entity_id"] = json!(id);
+    }
     match request_json(
         locale,
         ctx,
         HttpMethod::Post,
         "/app/entities/api/move",
         vec![],
-        Some(json!({
-            "entity": entity_name,
-            "from_facet": from_facet,
-            "to_facet": to_facet,
-            "merge": merge,
-            "consent": consent,
-        })),
+        Some(body),
     ) {
         Ok(_body) => stdout_line(display_for(
             locale,
@@ -332,11 +337,21 @@ pub fn attach(ctx: CommandContext<'_>) -> CommandOutput {
         vec![],
         Some(json!({"type": type_, "name": entity, "description": description})),
     ) {
-        Ok(_body) => stdout_line(display_for(
-            locale,
-            "journal.cli.sol.entities.attach.entity.attached",
-            [("entity", &(entity))],
-        )),
+        Ok(body) => {
+            // Who was attached can be saved under another type than the one
+            // asked for. The answer for one put back doesn't say.
+            let kind = string_field(&body, "type").filter(|kind| !kind.is_empty());
+            let attached = match (string_field(&body, "name"), kind) {
+                (Some(name), Some(kind)) => format!("{name} ({kind})"),
+                (Some(name), None) => name,
+                (None, _) => entity.clone(),
+            };
+            stdout_line(display_for(
+                locale,
+                "journal.cli.sol.entities.attach.entity.attached",
+                [("entity", &(attached))],
+            ))
+        }
         Err(error) if error.reason_code() == Some("entity_already_exists") => {
             stdout_line(display_for(
                 locale,
@@ -3559,6 +3574,151 @@ mod tests {
             assert_eq!(output.exit, 0, "{args:?}: {}", output.stderr);
             assert_eq!(transport.recorded().len(), 2, "{args:?}");
         }
+    }
+
+    /// A request a command makes, then the status and body that answer it.
+    type Exchange<'a> = (
+        HttpMethod,
+        &'a str,
+        Vec<QueryParam>,
+        Option<Value>,
+        u16,
+        Value,
+    );
+
+    /// Run `entities <command>` against `calls`, which it must make in order.
+    fn run_scripted(command: &str, args: &[&str], calls: Vec<Exchange<'_>>) -> CommandOutput {
+        use crate::seam::{ExpectedHttpCall, ScriptedHttpTransport};
+        use crate::transport::HttpResponse;
+        let count = calls.len();
+        let calls = calls
+            .into_iter()
+            .map(
+                |(method, path, params, json, status, body)| ExpectedHttpCall::Request {
+                    expected: ApiRequest {
+                        method,
+                        path: format!("/app/entities/api/{path}"),
+                        params,
+                        json,
+                        headers: vec![],
+                        policy: TimeoutPolicy::Api,
+                    },
+                    result: Ok(HttpResponse {
+                        status,
+                        headers: vec![],
+                        body: body.to_string().into_bytes(),
+                        policy: TimeoutPolicy::Api,
+                    }),
+                },
+            )
+            .collect();
+        let transport = ScriptedHttpTransport::new(calls);
+        let (_, handler) =
+            crate::aggregate::handler_for(&["entities", command]).expect("registered");
+        let output = handler(CommandContext {
+            args: &args.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>(),
+            env: &BTreeMap::new(),
+            stdin: "".into(),
+            transport: &transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        });
+        assert_eq!(transport.recorded().len(), count, "{}", output.stderr);
+        output
+    }
+
+    /// An id says which of two with one name, so the one it found is what moves.
+    #[test]
+    fn move_sends_the_id_of_the_entity_it_found() {
+        let found = |facet: &'static str, resolved: Value| {
+            (
+                HttpMethod::Get,
+                facet,
+                vec![QueryParam::single("name", "atlas_2")],
+                None,
+                200,
+                json!({"facet_exists": true, "resolved": resolved}),
+            )
+        };
+        let output = run_scripted(
+            "move",
+            &["atlas_2", "--from", "work", "--to", "home"],
+            vec![
+                found("work/resolve", json!({"id": "atlas_2", "name": "Atlas"})),
+                found("home/resolve", Value::Null),
+                (
+                    HttpMethod::Post,
+                    "move",
+                    vec![],
+                    Some(
+                        json!({"entity": "Atlas", "entity_id": "atlas_2", "from_facet": "work",
+                        "to_facet": "home", "merge": false, "consent": false}),
+                    ),
+                    200,
+                    json!({"success": true}),
+                ),
+            ],
+        );
+        assert_eq!(output.exit, 0, "{}", output.stderr);
+        assert!(output.stdout.contains("Atlas"), "{}", output.stdout);
+    }
+
+    fn run_attach(status: u16, answer: Value) -> CommandOutput {
+        run_scripted(
+            "attach",
+            &["Project", "ATLAS", "draws maps", "--facet", "work"],
+            vec![(
+                HttpMethod::Post,
+                "work/attach",
+                vec![],
+                Some(json!({"type": "Project", "name": "ATLAS", "description": "draws maps"})),
+                status,
+                answer,
+            )],
+        )
+    }
+
+    #[test]
+    fn attach_says_what_is_saved_or_what_was_typed_when_the_answer_does_not() {
+        let new = run_attach(200, json!({"id": "atlas", "name": "Atlas", "type": "Tool"}));
+        assert_eq!(new.exit, 0, "{}", new.stderr);
+        assert!(new.stdout.contains("Atlas (Tool)"), "{}", new.stdout);
+
+        // An older entity can have no type.
+        let untyped = run_attach(200, json!({"id": "atlas", "name": "Atlas", "type": null}));
+        assert!(
+            untyped.stdout.contains("Atlas") && !untyped.stdout.contains('('),
+            "{}",
+            untyped.stdout
+        );
+
+        let put_back = run_attach(200, json!({"success": true}));
+        let already = run_attach(
+            409,
+            json!({"error": "refused", "reason_code": "entity_already_exists"}),
+        );
+        for output in [put_back, already] {
+            assert_eq!(output.exit, 0, "{}", output.stderr);
+            assert!(output.stdout.contains("ATLAS"), "{}", output.stdout);
+        }
+    }
+
+    #[test]
+    fn attach_fails_when_several_have_the_name() {
+        let detail = "more than one entity has the name Atlas. open the one you mean, or use its id: atlas_2, atlas_3";
+        let output = run_attach(
+            400,
+            json!({"error": "refused", "reason_code": "invalid_request_value", "detail": detail}),
+        );
+        assert_ne!(output.exit, 0);
+        assert_eq!(output.stdout, "");
+        assert!(output.stderr.contains(detail), "{}", output.stderr);
     }
 
     fn run_delete(args: &[&str], json: Value, answer: Value) -> CommandOutput {

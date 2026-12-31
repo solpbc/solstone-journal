@@ -363,9 +363,11 @@ pub enum FacetEntityWriteError {
     DetectedTypeNeeded {
         name: String,
     },
-    /// The same of a name the facet links.
+    /// Several entities share the name, and nothing says which is meant. With no
+    /// `ids`, nobody has it and it's only close to somebody's.
     NameUnclear {
         name: String,
+        ids: Vec<String>,
     },
     AkaConflict {
         alias: String,
@@ -418,9 +420,14 @@ impl fmt::Display for FacetEntityWriteError {
             Self::DetectedTypeNeeded { name } => {
                 write!(formatter, "{name:?} is both a person and a place that day")
             }
-            Self::NameUnclear { name } => {
-                write!(formatter, "{name:?} is both a person and a place here")
+            Self::NameUnclear { name, ids } if ids.is_empty() => {
+                write!(formatter, "it isn't clear who {name:?} is here")
             }
+            Self::NameUnclear { name, ids } => write!(
+                formatter,
+                "several share the name {name:?}: use an entity id, {}",
+                ids.join(" or ")
+            ),
             Self::AkaConflict {
                 alias,
                 conflict_name,

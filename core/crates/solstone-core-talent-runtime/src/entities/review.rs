@@ -430,7 +430,9 @@ const OWNER_BUCKET: &str = "";
 
 /// Whether an entity this facet knows is already the one the days name. `days`
 /// is what they say of it: a place's days are never covered by a person of the
-/// name, whichever type they come out as, nor a person's by a place.
+/// name, whichever type they come out as, nor a person's by a place. A person and
+/// a thing can share the name, so when the days' own side has it, only that side
+/// is asked: one the owner removed is known, whoever else has its name.
 fn known_covers_candidate(
     name: &str,
     entity_type: &str,
@@ -443,19 +445,31 @@ fn known_covers_candidate(
     if name.is_empty() {
         return false;
     }
+    let norm = solstone_core_entity_matching::normalize_resolution_query(name);
+    fn type_of(known: &solstone_core_facets::ScopedFacetEntity) -> Option<&str> {
+        known.identity.get("type").and_then(Value::as_str)
+    }
+    let own_side = |known: &solstone_core_facets::ScopedFacetEntity| {
+        let is_person = solstone_core_entity::entity_type_is_person;
+        is_person(type_of(known)) == is_person(days)
+    };
+    let own_side_has_it = known.iter().zip(candidates).any(|(known, candidate)| {
+        own_side(known)
+            && solstone_core_entity_matching::normalize_resolution_query(&candidate.name) == norm
+    });
     let (known, candidates): (Vec<_>, Vec<_>) = known
         .iter()
         .zip(candidates)
         .filter(|(known, _)| {
-            let known_type = known.identity.get("type").and_then(Value::as_str);
             // A name that is still here is none of the hidden people's, though
             // one of them may hold the id it would have.
             let hidden_person =
-                known.blocked && solstone_core_entity::entity_type_is_person(known_type);
-            !hidden_person && !solstone_core_entity_matching::types_apart(days, known_type)
+                known.blocked && solstone_core_entity::entity_type_is_person(type_of(known));
+            !hidden_person
+                && !solstone_core_entity_matching::types_apart(days, type_of(known))
+                && (!own_side_has_it || own_side(known))
         })
         .unzip();
-    let norm = solstone_core_entity_matching::normalize_resolution_query(name);
     let slug = solstone_core_entity_matching::entity_slug(name);
 
     // 1. Non-polite high-confidence tiers (Tier 1 Exact, Tier 2 CaseInsensitive,
@@ -3854,43 +3868,77 @@ mod tests {
 
     #[test]
     fn review_never_brings_back_an_entity_the_owner_detached() {
-        let root = owner_journal();
-        solstone_core_facets::attach_or_reactivate_entity_for_owner(
-            root.path(),
-            "work",
-            "Person",
-            "Ada Lovelace",
-            "Owner's note.",
-        )
-        .unwrap();
-        solstone_core_facets::detach_facet_entity(root.path(), "work", "ada_lovelace").unwrap();
-        for day in ["20260106", "20260107"] {
-            detect(root.path(), day, "Ada Lovelace");
-            detect(root.path(), day, "Grace Hopper");
-        }
-        let names = build_review_inputs(root.path(), "work", "20260108")
-            .unwrap()
-            .eligible
-            .iter()
-            .map(|candidate| candidate["name"].as_str().unwrap().to_owned())
-            .collect::<Vec<_>>();
-        assert_eq!(names, ["Grace Hopper"]);
+        let mut wrong = Vec::new();
+        // (what has the name, in the order it was added, and which was removed)
+        let cases: [(&[&str], &str); 5] = [
+            (&["Person"], "Person"),
+            (&["Person", "Tool"], "Person"),
+            (&["Tool", "Person"], "Person"),
+            (&["Person", "Tool"], "Tool"),
+            (&["Tool", "Person"], "Tool"),
+        ];
+        for (kinds, removed) in cases {
+            let root = owner_journal();
+            let ids: Vec<_> = kinds
+                .iter()
+                .map(|kind| {
+                    let added = solstone_core_facets::attach_or_reactivate_entity_for_owner(
+                        root.path(),
+                        "work",
+                        kind,
+                        "Ada Lovelace",
+                        "Owner's note.",
+                    )
+                    .unwrap();
+                    added.relationship["entity_id"].as_str().unwrap().to_owned()
+                })
+                .collect();
+            let gone = &ids[kinds.iter().position(|kind| *kind == removed).unwrap()];
+            solstone_core_facets::detach_facet_entity(root.path(), "work", gone).unwrap();
+            // A tool is offered once it came up on five days.
+            for day in 3..=7 {
+                let came_up = [("Ada Lovelace", removed), ("Grace Hopper", "Person")];
+                detect_typed(root.path(), &format!("2026010{day}"), &came_up);
+            }
+            let offered = build_review_inputs(root.path(), "work", "20260108")
+                .unwrap()
+                .eligible
+                .iter()
+                .map(|candidate| candidate["name"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>();
 
-        review_and_publish(
-            root.path(),
-            serde_json::json!([
-                {"name":"Ada Lovelace","description":"Model's note.","promote":true,"aliases":[]},
-                {"name":"Grace Hopper","description":"Writes compilers.","promote":true,"aliases":[]},
-            ]),
-        );
-        assert_eq!(work_entity_ids(root.path()), ["grace_hopper"]);
-        let ada = solstone_core_facets::list_scoped_facet_entities(root.path(), "work", true, true)
-            .unwrap()
-            .into_iter()
-            .find(|entity| entity.entity_id == "ada_lovelace")
-            .unwrap();
-        assert!(ada.detached);
-        assert_eq!(ada.relationship["description"], "Owner's note.");
+            review_and_publish(
+                root.path(),
+                serde_json::json!([
+                    {"name":"Ada Lovelace","description":"Model's note.","promote":true,"aliases":[]},
+                    {"name":"Grace Hopper","description":"Writes compilers.","promote":true,"aliases":[]},
+                ]),
+            );
+            let here: BTreeSet<_> = work_entity_ids(root.path()).into_iter().collect();
+            let expected: BTreeSet<_> = ids
+                .iter()
+                .filter(|id| *id != gone)
+                .cloned()
+                .chain(["grace_hopper".to_owned()])
+                .collect();
+            let ada =
+                solstone_core_facets::list_scoped_facet_entities(root.path(), "work", true, true)
+                    .unwrap()
+                    .into_iter()
+                    .find(|entity| entity.entity_id == *gone)
+                    .unwrap();
+            let note = &ada.relationship["description"];
+            if offered != ["Grace Hopper"]
+                || here != expected
+                || !ada.detached
+                || note != "Owner's note."
+            {
+                wrong.push(format!(
+                    "{removed} removed, {kinds:?} saved: offered {offered:?}, then in the facet {here:?}, {gone} noted {note}"
+                ));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     #[test]

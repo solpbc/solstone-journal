@@ -9,7 +9,7 @@ use serde_json::Value;
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::window_catalog::{
-    ENGLISH, Value as CatalogValue, render, resolve_table, strings, text,
+    ENGLISH, Value as CatalogValue, list, render, resolve_table, strings, text,
 };
 use solstone_core_entity::ChosenEntity;
 use std::sync::LazyLock;
@@ -193,6 +193,12 @@ pub(crate) enum RefusalDetail {
     Raw(String),
     Merge(solstone_core_entity::EntityMergeRefusal),
     EntityTypes,
+    /// More than one entity has the name. The ids are kept apart because how a
+    /// list is joined depends on the language.
+    NameShared {
+        name: String,
+        ids: Vec<String>,
+    },
     Catalog(&'static str),
     Formatted(&'static str, Vec<(&'static str, String)>),
 }
@@ -216,7 +222,7 @@ impl RefusalDetail {
             Self::Merge(reason) => reason.render(locale),
             Self::EntityTypes => {
                 let [others @ .., last] = solstone_core_entity::ENTITY_TYPES;
-                let choices = solstone_core_convey_http::window_catalog::list(locale, &others);
+                let choices = list(locale, &others);
                 render(
                     locale,
                     "journal.window.entities.response.type.choices",
@@ -226,6 +232,14 @@ impl RefusalDetail {
                     ],
                 )
             }
+            Self::NameShared { name, ids } => render(
+                locale,
+                "journal.window.entities.response.name.shared",
+                &[
+                    ("name", CatalogValue::String(name)),
+                    ("ids", CatalogValue::String(&list(locale, ids))),
+                ],
+            ),
             Self::Catalog(id) => text(locale, id),
             Self::Formatted(id, arguments) => render(
                 locale,
@@ -319,6 +333,21 @@ pub(crate) async fn localize_refusal(request: Request, next: Next) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shared_name_lists_its_ids_as_the_language_does() {
+        let refusal = RefusalDetail::NameShared {
+            name: "Atlas".to_owned(),
+            ids: vec!["atlas_2".to_owned(), "atlas_3".to_owned()],
+        };
+        for (locale, ids) in [(ENGLISH, "atlas_2, atlas_3"), ("ja", "atlas_2、atlas_3")] {
+            let said = refusal.render(locale);
+            assert!(
+                said.contains("Atlas") && said.contains(ids),
+                "{locale}: {said}"
+            );
+        }
+    }
 
     #[test]
     fn compose_selects_one_and_horizon_templates() {

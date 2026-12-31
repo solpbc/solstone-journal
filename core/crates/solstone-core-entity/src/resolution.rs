@@ -666,11 +666,11 @@ fn activity_name_impl(
     fuzzy_threshold: f64,
 ) -> Result<ActivityName, EntityResolutionError> {
     let scope = serde_json::json!({"kind":"facet","facet":facet});
-    if let Some(row) =
-        load_resolved_ambiguity_choice(journal_root, &scope, &normalize_resolution_query(query))?
+    let written = normalize_resolution_query(query);
+    if let Some(row) = load_resolved_ambiguity_choice(journal_root, &scope, &written)?
         && answer_applies(journal_root, &row, &origin)?
         && let Some(answer) = row["resolved_entity_id"].as_str()
-        && !answer_is_left_out(journal_root, answer, asked)?
+        && !answer_is_about_another(journal_root, answer, &written, asked, detected, polite_meta)?
     {
         return Ok(ActivityName {
             entity_id: answered_entity(journal_root, answer, detected)?,
@@ -712,26 +712,69 @@ fn activity_name_impl(
     })
 }
 
-/// Whether the entity an owner's answer names is one `asked` leaves out: an
-/// answer that "Austin" is the city isn't about a person called Austin.
-fn answer_is_left_out(
+/// Whether the owner's answer about the name `written` says nothing about what
+/// `asked` is. An answer that "Austin" is the city is never about a person. One
+/// that "Atlas" is the tool isn't either, once a person is called Atlas.
+///
+/// `entities` is the caller's own list, which the journal may not hold, and the
+/// answer may not be on it.
+fn answer_is_about_another(
     journal_root: &Path,
     entity_id: &str,
+    written: &str,
     asked: NameOf,
+    entities: &[EntityResolutionEntity],
+    polite_meta: Option<&[PoliteCandidateMeta]>,
 ) -> Result<bool, EntityResolutionError> {
-    if !asked.leaves_someone_out() {
+    if asked.is_unknown() {
         return Ok(false);
     }
-    let entities =
-        crate::load_all_journal_entities(journal_root).map_err(EntityResolutionError::Read)?;
-    Ok(answered_or_survivor(journal_root, entity_id, |id| {
-        entities.iter().find(|entity| entity.id == id)
+    let has_the_name = |entity: &EntityResolutionEntity, meta: PoliteCandidateMeta| {
+        !entity.blocked
+            && !asked.is_across(meta)
+            && std::iter::once(&entity.name)
+                .chain(&entity.aka)
+                .any(|name| normalize_resolution_query(name) == written)
+    };
+    let listed = answered_or_survivor(journal_root, entity_id, |id| {
+        entities
+            .iter()
+            .position(|entity| entity.id.as_deref() == Some(id))
     })
-    .is_some_and(|entity| {
-        asked.leaves_out(PoliteCandidateMeta::typed(
-            entity.entity_type(),
-            entity.is_principal(),
-        ))
+    .and_then(|index| polite_meta?.get(index).copied());
+    if let Some(answer) = listed {
+        if asked.leaves_out(answer) {
+            return Ok(true);
+        }
+        if !asked.is_across(answer) {
+            return Ok(false);
+        }
+    }
+    if listed.is_some()
+        && entities
+            .iter()
+            .zip(polite_meta.unwrap_or_default())
+            .any(|(entity, meta)| has_the_name(entity, *meta))
+    {
+        return Ok(true);
+    }
+    let saved =
+        crate::load_all_journal_entities(journal_root).map_err(EntityResolutionError::Read)?;
+    let meta_of = |entity: &crate::JournalEntity| {
+        PoliteCandidateMeta::typed(entity.entity_type(), entity.is_principal())
+    };
+    let answer = listed.or_else(|| {
+        answered_or_survivor(journal_root, entity_id, |id| {
+            saved.iter().find(|entity| entity.id == id)
+        })
+        .map(meta_of)
+    });
+    Ok(answer.is_some_and(|answer| {
+        asked.leaves_out(answer)
+            || (asked.is_across(answer)
+                && saved
+                    .iter()
+                    .any(|entity| has_the_name(&entity.resolution_entity(), meta_of(entity))))
     }))
 }
 
@@ -823,15 +866,15 @@ fn record_entity_resolution_impl(
                 .iter()
                 .position(|entity| entity.id.as_deref() == Some(id))
         });
-        // An answer about the other of a person and a place with one name says
-        // nothing about this one, whether or not the caller's list still has it.
-        let other_kind = match answered {
-            Some(index) => polite_meta
-                .and_then(|meta| meta.get(index))
-                .is_some_and(|meta| asked.leaves_out(*meta)),
-            None => answer_is_left_out(journal_root, &entity_id, asked)?,
-        };
-        if applies && !other_kind {
+        let about_another = answer_is_about_another(
+            journal_root,
+            &entity_id,
+            &normalized_query,
+            asked,
+            entities,
+            polite_meta,
+        )?;
+        if applies && !about_another {
             let Some(entity_index) = answered else {
                 return Err(EntityResolutionError::ResolvedChoiceEntityAbsent {
                     ambiguity_id,

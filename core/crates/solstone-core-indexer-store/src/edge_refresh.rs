@@ -32,7 +32,7 @@ pub(crate) const STALE_EDGE_MTIME: i64 = -1;
 
 /// Raise this when extraction changes what it produces from the same inputs.
 /// Every edge file is then refreshed once, progressively.
-pub(crate) const EDGE_EXTRACTOR_VERSION: i64 = 2;
+pub(crate) const EDGE_EXTRACTOR_VERSION: i64 = 3;
 
 const EXTRACTOR_PATH: &str = "edges:extractor";
 const TIMEZONE_PATH: &str = "edges:timezone";

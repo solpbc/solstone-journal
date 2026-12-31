@@ -13385,3 +13385,1266 @@ async fn a_note_never_lands_with_someone_who_only_shares_a_latin_spelling() {
         assert_eq!(notes.exists(), lands, "{name}: {status} {body}");
     }
 }
+
+/// Add an entity the way the page does (`""`) or the command line (`"/attach"`).
+async fn add_by_name(
+    root: &Path,
+    route: &str,
+    facet: &str,
+    kind: &str,
+    name: &str,
+) -> (u16, Value) {
+    post(
+        root,
+        &format!("/app/entities/api/{facet}{route}"),
+        json!({"type": kind, "name": name, "description": "added by hand"}),
+    )
+    .await
+}
+
+fn saved_entities(root: &Path) -> std::collections::BTreeMap<String, (String, String)> {
+    fs::read_dir(root.join("entities"))
+        .unwrap()
+        .filter_map(|entry| {
+            let entry = entry.unwrap();
+            let bytes = fs::read(entry.path().join("entity.json")).ok()?;
+            let identity: Value = serde_json::from_slice(&bytes).unwrap();
+            let text = |key: &str| identity[key].as_str().unwrap_or_default().to_owned();
+            Some((
+                entry.file_name().into_string().unwrap(),
+                (text("name"), text("type")),
+            ))
+        })
+        .collect()
+}
+
+fn attached_ids(root: &Path, facet: &str) -> BTreeSet<String> {
+    solstone_core_facets::list_scoped_facet_entities(root, facet, false, false)
+        .unwrap()
+        .into_iter()
+        .map(|entity| entity.entity_id)
+        .collect()
+}
+
+/// What is wrong when `(kind, name)` is added to `facet` while `held`, the only
+/// entity saved and in `home`, isn't what was meant.
+async fn wrong_when_added_beside(
+    root: &Path,
+    route: &str,
+    facet: &str,
+    held: &str,
+    kind: &str,
+    name: &str,
+) -> Option<String> {
+    let about = format!("{kind} {name:?} added to {facet} by {route:?}");
+    let held_file = root.join(format!("entities/{held}/entity.json"));
+    let before = fs::read(&held_file).unwrap();
+    let home = attached_ids(root, "home");
+    let (status, answer) = add_by_name(root, route, facet, kind, name).await;
+    if status != 200 && status != 201 {
+        return Some(format!("{about}: refused, {status} {answer}"));
+    }
+    let saved = saved_entities(root);
+    let made: Vec<_> = saved.iter().filter(|(id, _)| *id != held).collect();
+    if made.len() != 1 {
+        return Some(format!("{about}: answered {answer}, saved {saved:?}"));
+    }
+    let (id, (saved_name, saved_type)) = made[0];
+    let mut expected = if facet == "home" {
+        home
+    } else {
+        attached_ids(root, "work")
+    };
+    expected.insert(id.clone());
+    let right = answer["id"] == json!(id)
+        && answer["name"] == json!(name)
+        && answer["type"] == json!(kind)
+        && (saved_name.as_str(), saved_type.as_str()) == (name, kind)
+        && attached_ids(root, facet) == expected
+        && !(facet == "work" && expected.contains(held))
+        && fs::read(&held_file).unwrap() == before;
+    (!right).then(|| format!("{about}: answered {answer}, saved {saved:?}"))
+}
+
+#[tokio::test]
+async fn a_name_written_differently_is_somebody_else_even_with_the_same_slug() {
+    let mut wrong = Vec::new();
+    for (held, added) in [
+        ("Trần Thủy", "Trần Thúy"),
+        ("杉本", "山本"),
+        ("José Marsh", "Jose Marsh"),
+    ] {
+        for route in ["", "/attach"] {
+            for facet in ["work", "home"] {
+                let j = Journal::new();
+                let (_, first) = add_by_name(j.path(), route, "home", "Person", held).await;
+                let id = first["id"].as_str().unwrap();
+                wrong.extend(
+                    wrong_when_added_beside(j.path(), route, facet, id, "Person", added).await,
+                );
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn a_name_somebody_was_renamed_from_is_free_for_somebody_new() {
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for facet in ["work", "home"] {
+            let j = Journal::new();
+            add_by_name(j.path(), route, "home", "Person", "Nadia Brook").await;
+            let (status, renamed) = put(
+                j.path(),
+                "/app/entities/api/journal/entity/nadia_brook",
+                json!({"name": "Nadia Brook-Hale"}),
+            )
+            .await;
+            assert_eq!(status, 200, "{renamed}");
+            assert!(renamed["entity"].get("aka").is_none(), "{renamed}");
+            wrong.extend(
+                wrong_when_added_beside(
+                    j.path(),
+                    route,
+                    facet,
+                    "nadia_brook",
+                    "Person",
+                    "Nadia Brook",
+                )
+                .await,
+            );
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn one_name_added_as_a_person_and_as_a_thing_is_two_entities() {
+    let mut wrong = Vec::new();
+    for (held, added) in [
+        ("Person", "Tool"),
+        ("Person", "Project"),
+        ("Person", "Company"),
+        ("Person", "Place"),
+        ("Tool", "Person"),
+        ("Project", "Person"),
+        ("Company", "Person"),
+        ("Place", "Person"),
+    ] {
+        for route in ["", "/attach"] {
+            for facet in ["work", "home"] {
+                let j = Journal::new();
+                let (_, first) = add_by_name(j.path(), route, "home", held, "Atlas").await;
+                let id = first["id"].as_str().unwrap();
+                wrong.extend(
+                    wrong_when_added_beside(j.path(), route, facet, id, added, "Atlas")
+                        .await
+                        .map(|said| format!("{held} held, {said}")),
+                );
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// A detected name's type is often a model's reading, which can call one thing
+/// a tool on one day and a project on another.
+#[tokio::test]
+async fn one_thing_added_as_another_type_stays_one_entity_of_its_saved_type() {
+    let mut wrong = Vec::new();
+    for (saved, added) in [
+        ("Tool", "Project"),
+        ("Project", "Tool"),
+        ("Company", "Tool"),
+        ("Place", "Company"),
+        ("Organization", "Company"),
+    ] {
+        for route in ["", "/attach"] {
+            for (facet, removed) in [("work", false), ("home", true)] {
+                let about = format!("{saved} saved, {added} added to {facet} by {route:?}");
+                let j = Journal::new();
+                let identity = json!({"id": "atlas", "name": "Atlas", "type": saved});
+                write(j.path(), "entities/atlas/entity.json", identity);
+                seed_facet_entity(j.path(), "home", "atlas");
+                if removed {
+                    let (status, _) = delete(j.path(), "/app/entities/api/home/entity/atlas").await;
+                    assert_eq!(status, 200);
+                }
+                let file = j.path().join("entities/atlas/entity.json");
+                let before = fs::read(&file).unwrap();
+                let (status, answer) = add_by_name(j.path(), route, facet, added, "Atlas").await;
+                let right = (status == 200 || status == 201)
+                    && saved_entities(j.path()).len() == 1
+                    && attached_ids(j.path(), facet) == BTreeSet::from(["atlas".to_owned()])
+                    && fs::read(&file).unwrap() == before
+                    && (removed
+                        || (&answer["id"], &answer["type"]) == (&json!("atlas"), &json!(saved)));
+                if !right {
+                    let saved = saved_entities(j.path());
+                    wrong.push(format!("{about}: {status} {answer}, saved {saved:?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn a_project_of_a_name_a_person_and_a_tool_have_is_the_tool() {
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        let j = Journal::new();
+        for (id, kind) in [("atlas", "Person"), ("atlas_2", "Tool")] {
+            seed_search_entity(j.path(), id, "Atlas", kind, &[]);
+            seed_facet_entity(j.path(), "home", id);
+        }
+        let (status, answer) = add_by_name(j.path(), route, "work", "Project", "Atlas").await;
+        if attached_ids(j.path(), "work") != BTreeSet::from(["atlas_2".to_owned()])
+            || answer["type"] != "Tool"
+        {
+            wrong.push(format!("{route:?}: {status} {answer}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn a_removed_person_stays_a_person_when_a_tool_of_the_name_is_added() {
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        let j = Journal::new();
+        add_by_name(j.path(), route, "home", "Person", "Atlas").await;
+        let (status, _) = delete(j.path(), "/app/entities/api/home/entity/atlas").await;
+        assert_eq!(status, 200);
+        wrong.extend(
+            wrong_when_added_beside(j.path(), route, "home", "atlas", "Tool", "Atlas").await,
+        );
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn adding_somebody_again_attaches_them_and_says_who_was_attached() {
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (id, name, kind, added_name, added_kind) in [
+            // Written the same way but for case and spacing.
+            (
+                "sam_rivera",
+                "Sam Rivera",
+                json!("Person"),
+                "SAM  RIVERA",
+                "Person",
+            ),
+            (
+                "sam_rivera",
+                "Sam Rivera",
+                json!("Person"),
+                "Sam Rivera",
+                "Person",
+            ),
+            // One saved with no type is read as a person.
+            (
+                "sam_rivera",
+                "Sam Rivera",
+                Value::Null,
+                "Sam Rivera",
+                "Person",
+            ),
+            // A company and a place of one name are the same kind of thing.
+            (
+                "snooze__place",
+                "Snooze",
+                json!("Place"),
+                "Snooze",
+                "Company",
+            ),
+            // An id written as it is says who.
+            (
+                "sam_rivera",
+                "Sam Rivera-Lund",
+                json!("Person"),
+                "sam_rivera",
+                "Person",
+            ),
+        ] {
+            let j = Journal::new();
+            let mut identity = json!({"id": id, "name": name});
+            if !kind.is_null() {
+                identity["type"] = kind.clone();
+            }
+            write(j.path(), &format!("entities/{id}/entity.json"), identity);
+            seed_facet_entity(j.path(), "home", id);
+            let file = j.path().join(format!("entities/{id}/entity.json"));
+            let before = fs::read(&file).unwrap();
+            let (status, answer) =
+                add_by_name(j.path(), route, "work", added_kind, added_name).await;
+            let saved = saved_entities(j.path());
+            assert_eq!(
+                (status == 200 || status == 201, saved.len()),
+                (true, 1),
+                "{added_kind} {added_name:?} by {route:?} is {id}: {answer}, {saved:?}"
+            );
+            assert_eq!(
+                attached_ids(j.path(), "work"),
+                BTreeSet::from([id.to_owned()])
+            );
+            assert_eq!(fs::read(&file).unwrap(), before);
+            if (&answer["id"], &answer["name"], &answer["type"])
+                != (&json!(id), &json!(name), &kind)
+            {
+                wrong.push(format!(
+                    "{added_kind} {added_name:?} by {route:?} attached {name:?} ({kind}): {answer}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn attaching_the_one_the_page_shows_answers_with_what_is_saved() {
+    let j = Journal::new();
+    seed_entity(j.path(), "sam_rivera", "Sam Rivera");
+    seed_facet_entity(j.path(), "home", "sam_rivera");
+    let (status, answer) = post(
+        j.path(),
+        "/app/entities/api/work",
+        json!({"entity_id": "sam_rivera", "folder": "sam_rivera", "type": "Tool", "name": "Sammy"}),
+    )
+    .await;
+    assert_eq!(status, 201, "{answer}");
+    assert_eq!(
+        (&answer["id"], &answer["name"], &answer["type"]),
+        (&json!("sam_rivera"), &json!("Sam Rivera"), &json!("Person")),
+        "{answer}"
+    );
+}
+
+/// The files that say who is saved, attached and noted, to see that a refusal
+/// changed none of them.
+fn kept(root: &Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut kept = std::collections::BTreeMap::new();
+    let mut folders = vec![root.join("entities"), root.join("facets")];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).into_iter().flatten() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if path.extension().is_some_and(|ending| ending != "lock") {
+                kept.insert(path.clone(), fs::read(path).unwrap());
+            }
+        }
+    }
+    kept
+}
+
+/// Two entities, each `(id, name, type)`, both in the facet `work`, beside an
+/// empty facet `home`.
+fn two_in_one_facet(two: [(&str, &str, &str); 2]) -> Journal {
+    let j = Journal::new();
+    for facet in ["work", "home"] {
+        write(
+            j.path(),
+            &format!("facets/{facet}/facet.json"),
+            json!({"title": facet}),
+        );
+    }
+    for (id, name, kind) in two {
+        seed_search_entity(j.path(), id, name, kind, &[]);
+        seed_facet_entity(j.path(), "work", id);
+    }
+    j
+}
+
+/// Which of a person and a tool called Atlas has the plain id.
+const EITHER_WAY: [(&str, &str); 2] = [("atlas", "atlas_2"), ("atlas_2", "atlas")];
+
+fn both_called(name: &str, person: &str, tool: &str) -> Journal {
+    two_in_one_facet([(person, name, "Person"), (tool, name, "Tool")])
+}
+
+#[tokio::test]
+async fn a_name_a_person_and_a_tool_share_is_refused_with_both_ids() {
+    let mut wrong = Vec::new();
+    for (person, tool) in EITHER_WAY {
+        let j = both_called("Atlas", person, tool);
+        let before = kept(j.path());
+        let api = |rest: &str| format!("/app/entities/api/{rest}");
+        let answers = [
+            (
+                "reading notes",
+                call(j.path(), &api("work/observations?name=Atlas")).await,
+            ),
+            (
+                "adding a note",
+                post(
+                    j.path(),
+                    &api("work/observe"),
+                    json!({"name": "Atlas", "content": "is on the desk"}),
+                )
+                .await,
+            ),
+            (
+                "reading notes of ATLAS",
+                call(j.path(), &api("work/observations?name=ATLAS")).await,
+            ),
+            (
+                "adding a note to ATLAS",
+                post(
+                    j.path(),
+                    &api("work/observe"),
+                    json!({"name": "ATLAS", "content": "is on the desk"}),
+                )
+                .await,
+            ),
+            (
+                "renaming",
+                put(
+                    j.path(),
+                    &api("work/update"),
+                    json!({"old_name": "Atlas", "new_name": "Compass"}),
+                )
+                .await,
+            ),
+            (
+                "moving",
+                post(
+                    j.path(),
+                    &api("move"),
+                    json!({"entity": "Atlas", "from_facet": "work", "to_facet": "home"}),
+                )
+                .await,
+            ),
+            (
+                "suggesting a merge",
+                post(
+                    j.path(),
+                    &api("record-merge-candidate"),
+                    json!({"facet": "work", "day": "20260101", "source": "Atlas",
+                        "target": "Compass", "evidence": "same maps"}),
+                )
+                .await,
+            ),
+        ];
+        for (doing, (status, answer)) in answers {
+            let said = answer.to_string();
+            let both = said.contains("atlas_2") && said.replace("atlas_2", "").contains("atlas");
+            if status != 400 || !both {
+                wrong.push(format!("{doing}, tool {tool}: {status} {said}"));
+            }
+        }
+        if kept(j.path()) != before {
+            wrong.push(format!("tool {tool}: something was written"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Written in lower case, the name is also one of the two ids.
+#[tokio::test]
+async fn an_exact_id_says_which_of_a_person_and_a_tool_is_meant() {
+    let mut wrong = Vec::new();
+    for (name, (person, tool)) in ["Atlas", "atlas"]
+        .into_iter()
+        .flat_map(|name| EITHER_WAY.map(|ids| (name, ids)))
+    {
+        for (id, kind) in [(person, "Person"), (tool, "Tool")] {
+            let other = if id == person { tool } else { person };
+            let j = both_called(name, person, tool);
+            let about = format!("{kind} {id} called {name}");
+            let (_, found) = call(
+                j.path(),
+                &format!("/app/entities/api/work/resolve?name={id}"),
+            )
+            .await;
+            if found["resolved"]["type"] != kind {
+                wrong.push(format!("{about} found: {found}"));
+            }
+            let (status, noted) = post(
+                j.path(),
+                "/app/entities/api/work/observe",
+                json!({"name": name, "entity_id": id, "content": "is on the desk"}),
+            )
+            .await;
+            let notes = |id: &str| {
+                j.path()
+                    .join(format!("facets/work/entities/{id}/observations.jsonl"))
+                    .exists()
+            };
+            if status != 200 || !notes(id) || notes(other) {
+                wrong.push(format!("{about} noted: {status} {noted}"));
+            }
+            let (status, noted) = post(
+                j.path(),
+                "/app/entities/api/work/observe",
+                json!({"name": id, "content": "is by the window"}),
+            )
+            .await;
+            let (_, read) = call(
+                j.path(),
+                &format!("/app/entities/api/work/observations?name={id}"),
+            )
+            .await;
+            if status != 200 || read["total"] != 2 || notes(other) {
+                wrong.push(format!(
+                    "{about} noted by id alone: {status} {noted}, read {read}"
+                ));
+            }
+            let (status, made) = post(
+                j.path(),
+                "/app/entities/api/record-merge-candidate",
+                json!({"facet": "work", "day": "20260101", "source": id,
+                    "target": "Compass", "evidence": "same maps"}),
+            )
+            .await;
+            if status != 200 || made["row"]["source_slug"] != id {
+                wrong.push(format!("{about} suggested: {status} {made}"));
+            }
+            let (status, renamed) = put(
+                j.path(),
+                "/app/entities/api/work/update",
+                json!({"old_name": name, "new_name": "Compass", "entity_id": id}),
+            )
+            .await;
+            let names = saved_entities(j.path());
+            if status != 200 || names[id].0 != "Compass" || names[other].0 != name {
+                wrong.push(format!("{about} renamed: {status} {renamed}"));
+            }
+            let (status, moved) = post(
+                j.path(),
+                "/app/entities/api/move",
+                json!({"entity": "Compass", "entity_id": id, "from_facet": "work", "to_facet": "home"}),
+            )
+            .await;
+            if status != 200 || attached_ids(j.path(), "work") != BTreeSet::from([other.to_owned()])
+            {
+                wrong.push(format!("{about} moved: {status} {moved}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn a_suggestion_is_about_the_one_with_the_written_name() {
+    let suggested = |j: &Journal, source: &'static str| {
+        let root = j.path().to_owned();
+        async move {
+            let (status, made) = post(
+                &root,
+                "/app/entities/api/record-merge-candidate",
+                json!({"facet": "work", "day": "20260101", "source": source,
+                    "target": "Mai Lan", "evidence": "same address"}),
+            )
+            .await;
+            (status == 200).then(|| made["row"]["source_slug"].as_str().unwrap().to_owned())
+        }
+    };
+    let mut wrong = Vec::new();
+    let mut expect = |about: String, got: Option<String>, id: Option<&str>| {
+        if got.as_deref() != id {
+            wrong.push(format!("{about}: {got:?}, not {id:?}"));
+        }
+    };
+    for (first, second) in [("tran_thuy", "tran_thuy_2"), ("tran_thuy_2", "tran_thuy")] {
+        let j = two_in_one_facet([
+            (first, "Trần Thủy", "Person"),
+            (second, "Trần Thúy", "Person"),
+        ]);
+        expect(
+            format!("Trần Thủy is {first}"),
+            suggested(&j, "Trần Thủy").await,
+            Some(first),
+        );
+        expect(
+            format!("Trần Thúy is {second}"),
+            suggested(&j, "Trần Thúy").await,
+            Some(second),
+        );
+    }
+    // Only the other one is saved, under the id this name would have.
+    let j = Journal::new();
+    seed_entity(j.path(), "tran_thuy", "Trần Thủy");
+    seed_entity(j.path(), "shan_ben", "杉本");
+    seed_search_entity(j.path(), "acme_inc", "Acme Inc", "Company", &[]);
+    seed_entity(j.path(), "nadia_brook", "Nadia Brook-Hale");
+    seed_entity(j.path(), "sam_ito", "Sam Ito");
+    seed_entity(j.path(), "sam_ito_2", "Sam Ito");
+    for written in ["Trần Thúy", "山本"] {
+        expect(
+            format!("{written}, not saved"),
+            suggested(&j, written).await,
+            None,
+        );
+    }
+    // Punctuation, an old name and two of one name mean what they did.
+    for (written, id) in [
+        ("Acme, Inc.", "acme_inc"),
+        ("Nadia Brook", "nadia_brook"),
+        ("Sam Ito", "sam_ito"),
+        ("Somebody New", "somebody_new"),
+    ] {
+        expect(written.to_owned(), suggested(&j, written).await, Some(id));
+    }
+    // 田中 was renamed, and has kept an id that other names have too. Only one
+    // in plain letters can be the old name.
+    let j = Journal::new();
+    seed_entity(j.path(), "shan_ben", "田中");
+    for (written, id) in [("杉本", None), ("Shan Ben", Some("shan_ben"))] {
+        expect(
+            format!("{written}, beside 田中"),
+            suggested(&j, written).await,
+            id,
+        );
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Two names in one facet that a day's row could be about, and what each
+/// name's own row was read as.
+type Alike = [(&'static str, &'static str, &'static str); 2];
+
+const ALIKE: [Alike; 9] = [
+    [
+        ("tran_thuy", "Trần Thủy", "Person"),
+        ("tran_thuy_2", "Trần Thúy", "Person"),
+    ],
+    [
+        ("tran_thuy_2", "Trần Thủy", "Person"),
+        ("tran_thuy", "Trần Thúy", "Person"),
+    ],
+    // The first was renamed and kept the id.
+    [
+        ("nadia_brook", "Nadia Brook-Hale", "Person"),
+        ("nadia_brook_2", "Nadia Brook", "Person"),
+    ],
+    [("atlas", "Compass", "Tool"), ("atlas_2", "Atlas", "Person")],
+    [("atlas", "Atlas", "Person"), ("atlas_2", "Atlas", "Tool")],
+    [("atlas_2", "Atlas", "Person"), ("atlas", "Atlas", "Tool")],
+    // The first was renamed from Atlas and the second to it.
+    [("atlas", "Zephyr", "Tool"), ("compass", "Atlas", "Tool")],
+    [("atlas", "Zephyr", "Tool"), ("compass", "Atlas", "Person")],
+    // The first has the plain id, and the second is the project that came up.
+    [("atlas", "Atlas", "Tool"), ("compass", "Atlas", "Project")],
+];
+
+#[tokio::test]
+async fn each_of_two_alike_was_last_seen_on_the_day_of_its_own_name() {
+    let mut wrong = Vec::new();
+    for two in ALIKE {
+        let j = two_in_one_facet(two);
+        let mut expected = std::collections::BTreeMap::new();
+        for ((id, name, kind), day) in two.into_iter().zip(["20260105", "20260106"]) {
+            let heard = solstone_core_facets::DetectedEntityInput {
+                entity_type: kind.to_owned(),
+                name: name.to_owned(),
+                description: "came up".to_owned(),
+            };
+            let recording = format!("{day}/mic/090000_300");
+            solstone_core_facets::upsert_detection_segment(
+                j.path(),
+                "work",
+                day,
+                &recording,
+                &[heard],
+            )
+            .unwrap();
+            expected.insert(id.to_owned(), json!(day));
+        }
+        // The facet asks for both at once, an entity's page for one alone, and
+        // the list of everybody for each in a set of its own.
+        let (_, facet) = call(j.path(), "/app/entities/api/work").await;
+        let together: std::collections::BTreeMap<_, _> = facet["attached"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|one| {
+                (
+                    one["id"].as_str().unwrap().to_owned(),
+                    one["last_active_day"].clone(),
+                )
+            })
+            .collect();
+        let mut alone = std::collections::BTreeMap::new();
+        for (id, _, _) in two {
+            let (_, page) = call(j.path(), &format!("/app/entities/api/work/entity/{id}")).await;
+            alone.insert(id.to_owned(), page["entity"]["last_active_day"].clone());
+        }
+        let uri = format!(
+            "/app/entities/api/journal/last-mentioned?entity={}&entity={}",
+            two[0].0, two[1].0
+        );
+        let (_, listed) = call(j.path(), &uri).await;
+        if together != expected || alone != expected || listed["days"] != json!(expected) {
+            wrong.push(format!(
+                "{two:?}: together {together:?}, alone {alone:?}, listed {listed}"
+            ));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Whose a row is can depend on every name in the journal. Those are read once,
+/// however many facets ask, and not at all while each row is plainly somebody's.
+#[test]
+fn telling_whose_a_row_is_reads_each_entity_at_most_once_more() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let reads = |tools: &[&str], came_up_as: Option<&str>| {
+        let j = Journal::new();
+        for id in ["ada", "grace", "nadia"] {
+            seed_entity(j.path(), id, id);
+        }
+        for id in tools {
+            seed_search_entity(j.path(), id, "Atlas", "Tool", &[]);
+        }
+        for facet in ["work", "home", "club", "school"] {
+            write(
+                j.path(),
+                &format!("facets/{facet}/facet.json"),
+                json!({"title": facet}),
+            );
+            for id in tools {
+                seed_facet_entity(j.path(), facet, id);
+            }
+            if let Some(kind) = came_up_as {
+                let row = json!({"name": "Atlas", "type": kind});
+                seed_search_detected(j.path(), facet, "20260105", &[row]);
+            }
+        }
+        counters::reset_test_counters();
+        crate::router::assemble_journal_entity_records(j.path()).unwrap();
+        counters::identity_read_count()
+    };
+    let one = ["atlas"];
+    assert_eq!(reads(&one, Some("Tool")), reads(&one, None));
+    let several = ["atlas", "atlas_2", "atlas_3"];
+    let more = reads(&several, Some("Project")) - reads(&several, None);
+    assert!(more <= 3 + several.len(), "{more} more reads");
+}
+
+/// Entities, each `(id, name, type)`, with the facet each is in and whether it
+/// was removed from it.
+type Placed<'a> = &'a [(&'a str, &'a str, &'a str, &'a str, bool)];
+
+fn placed(entities: Placed<'_>) -> Journal {
+    let j = Journal::new();
+    for (id, name, kind, facet, removed) in entities {
+        seed_search_entity(j.path(), id, name, kind, &[]);
+        write(
+            j.path(),
+            &format!("facets/{facet}/entities/{id}/entity.json"),
+            json!({"entity_id": id, "detached": removed}),
+        );
+    }
+    j
+}
+
+#[tokio::test]
+async fn several_with_the_name_are_refused_with_their_ids() {
+    let cases: [(Placed<'_>, &str, &str, [&str; 2]); 4] = [
+        (
+            &[
+                ("sam_ito", "Sam Ito", "Person", "home", false),
+                ("sam_ito_2", "Sam Ito", "Person", "home", false),
+            ],
+            "Person",
+            "Sam Ito",
+            ["sam_ito", "sam_ito_2"],
+        ),
+        // Both were in this facet once.
+        (
+            &[
+                ("sam_ito", "Sam Ito", "Person", "work", true),
+                ("sam_ito_2", "Sam Ito", "Person", "work", true),
+            ],
+            "Person",
+            "Sam Ito",
+            ["sam_ito", "sam_ito_2"],
+        ),
+        // Neither is a project, and each is as near to one as the other.
+        (
+            &[
+                ("atlas", "Atlas", "Tool", "home", false),
+                ("atlas_2", "Atlas", "Company", "home", false),
+            ],
+            "Project",
+            "Atlas",
+            ["atlas", "atlas_2"],
+        ),
+        (
+            &[
+                ("atlas", "Atlas", "Tool", "work", true),
+                ("atlas_2", "Atlas", "Company", "work", true),
+            ],
+            "Project",
+            "Atlas",
+            ["atlas", "atlas_2"],
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (entities, kind, name, [first, second]) in cases {
+            let j = placed(entities);
+            let before = kept(j.path());
+            let (status, answer) = add_by_name(j.path(), route, "work", kind, name).await;
+            let said = answer["detail"].as_str().unwrap_or_default();
+            let right = status == 400
+                && answer["reason_code"] == "invalid_request_value"
+                && said.contains(second)
+                && said.replace(second, "").contains(first);
+            if !right || kept(j.path()) != before {
+                wrong.push(format!(
+                    "{route:?}, {kind} {name:?} with {entities:?}: {status} {answer}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// In lower case the name is also one of the ids the refusal says to use.
+#[tokio::test]
+async fn an_id_typed_as_a_name_says_which_of_several_is_meant() {
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        // In another facet, and removed from this one.
+        for (facet, removed) in [("home", false), ("work", true)] {
+            let two = [
+                ("atlas", "Atlas", "Tool", facet, removed),
+                ("atlas_2", "Atlas", "Tool", facet, removed),
+            ];
+            // The plain id is a project's, so it isn't one of the two tools.
+            let and_a_project = [
+                ("atlas", "Atlas", "Project", facet, removed),
+                ("atlas_2", "Atlas", "Tool", facet, removed),
+                ("atlas_3", "Atlas", "Tool", facet, removed),
+            ];
+            let cases: [(Placed<'_>, &str, Result<&str, [&str; 2]>); 5] = [
+                (&two, "atlas", Ok("atlas")),
+                (&two, "atlas_2", Ok("atlas_2")),
+                (&two, "Atlas", Err(["atlas", "atlas_2"])),
+                (&and_a_project, "atlas", Err(["atlas_2", "atlas_3"])),
+                (&and_a_project, "atlas_3", Ok("atlas_3")),
+            ];
+            for (entities, name, expected) in cases {
+                let j = placed(entities);
+                let (before, saved) = (kept(j.path()), saved_entities(j.path()));
+                let (status, answer) = add_by_name(j.path(), route, "work", "Tool", name).await;
+                let right = match expected {
+                    Ok(id) => {
+                        matches!(status, 200 | 201)
+                            && attached_ids(j.path(), "work") == BTreeSet::from([id.to_owned()])
+                            && saved_entities(j.path()) == saved
+                    }
+                    Err([first, second]) => {
+                        let said = answer["detail"].as_str().unwrap_or_default();
+                        status == 400
+                            && said.contains(second)
+                            && said.replace(second, "").contains(first)
+                            && kept(j.path()) == before
+                    }
+                };
+                if !right {
+                    wrong.push(format!(
+                        "{route:?}, {name:?} with {entities:?} isn't {expected:?}: {status} {answer}"
+                    ));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn one_of_several_with_the_name_is_this_facets_own_then_the_nearest_type() {
+    let cases: [(Placed<'_>, &str, &str, &str); 7] = [
+        // Put back here, not brought in from elsewhere.
+        (
+            &[
+                ("sam_ito", "Sam Ito", "Person", "home", false),
+                ("sam_ito_2", "Sam Ito", "Person", "work", true),
+            ],
+            "Person",
+            "Sam Ito",
+            "sam_ito_2",
+        ),
+        (
+            &[
+                ("sam_ito", "Sam Ito", "Person", "work", true),
+                ("sam_ito_2", "Sam Ito", "Person", "home", false),
+            ],
+            "Person",
+            "Sam Ito",
+            "sam_ito",
+        ),
+        // This facet's own comes before a nearer type.
+        (
+            &[
+                ("atlas", "Atlas", "Tool", "home", false),
+                ("atlas_2", "Atlas", "Project", "work", true),
+            ],
+            "Tool",
+            "Atlas",
+            "atlas_2",
+        ),
+        // A person here isn't the tool.
+        (
+            &[
+                ("atlas", "Atlas", "Tool", "home", false),
+                ("atlas_2", "Atlas", "Person", "work", true),
+            ],
+            "Tool",
+            "Atlas",
+            "atlas",
+        ),
+        (
+            &[
+                ("atlas", "Atlas", "Tool", "home", false),
+                ("atlas_2", "Atlas", "Project", "home", false),
+            ],
+            "Project",
+            "Atlas",
+            "atlas_2",
+        ),
+        (
+            &[
+                ("atlas", "Atlas", "Project", "home", false),
+                ("atlas_2", "Atlas", "Tool", "home", false),
+            ],
+            "Project",
+            "Atlas",
+            "atlas",
+        ),
+        (
+            &[
+                ("atlas", "Atlas", "Tool", "work", true),
+                ("atlas_2", "Atlas", "Project", "work", true),
+            ],
+            "Project",
+            "Atlas",
+            "atlas_2",
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (entities, kind, name, expected) in cases {
+            let j = placed(entities);
+            let saved = saved_entities(j.path());
+            let (status, answer) = add_by_name(j.path(), route, "work", kind, name).await;
+            if attached_ids(j.path(), "work") != BTreeSet::from([expected.to_owned()])
+                || saved_entities(j.path()) != saved
+            {
+                wrong.push(format!(
+                    "{route:?}, {kind} {name:?} with {entities:?} isn't {expected}: {status} {answer}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[tokio::test]
+async fn an_id_typed_as_a_name_is_that_entity_only_when_nobody_has_the_name() {
+    let nadia: Placed<'_> = &[("nadia", "Nadia Brook", "Person", "home", false)];
+    let and_her_namesake: Placed<'_> = &[
+        ("nadia", "Nadia Brook", "Person", "home", false),
+        ("nadia_2", "Nadia", "Person", "home", false),
+    ];
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (entities, kind, name, expected) in [
+            (nadia, "Person", "nadia", "nadia"),
+            // Not as the id is written, so it's a name.
+            (nadia, "Person", "Nadia", "nadia_2"),
+            (nadia, "Tool", "nadia", "nadia_2"),
+            (and_her_namesake, "Person", "nadia", "nadia_2"),
+        ] {
+            let j = placed(entities);
+            let before = saved_entities(j.path());
+            let (status, answer) = add_by_name(j.path(), route, "work", kind, name).await;
+            let mut after = saved_entities(j.path());
+            let expected_name = match before.get(expected) {
+                Some((name, _)) => name.clone(),
+                None => {
+                    assert_eq!(
+                        after.remove(expected),
+                        Some((name.to_owned(), kind.to_owned())),
+                        "{answer}"
+                    );
+                    name.to_owned()
+                }
+            };
+            if (&answer["id"], &answer["name"]) != (&json!(expected), &json!(expected_name))
+                || attached_ids(j.path(), "work") != BTreeSet::from([expected.to_owned()])
+                || after != before
+            {
+                wrong.push(format!(
+                    "{route:?}, {kind} {name:?} with {entities:?} isn't {expected}: {status} {answer}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Spacing, punctuation and which vowel carries a tone don't make another
+/// person. Whoever has the name exactly as typed still comes first.
+#[tokio::test]
+async fn a_person_is_found_by_another_spelling_of_the_same_name() {
+    let cases: [(Placed<'_>, &str, Result<&str, [&str; 2]>); 8] = [
+        (
+            &[("shan_ben", "山本", "Person", "home", false)],
+            "山 本",
+            Ok("shan_ben"),
+        ),
+        (
+            &[("shan_ben_2", "山本", "Person", "home", false)],
+            "山 本",
+            Ok("shan_ben_2"),
+        ),
+        // Put back where they were removed from.
+        (
+            &[("shan_ben", "山本", "Person", "work", true)],
+            "山 本",
+            Ok("shan_ben"),
+        ),
+        (
+            &[("tran_hoa", "Trần Hoà", "Person", "home", false)],
+            "Trần Hòa",
+            Ok("tran_hoa"),
+        ),
+        (
+            &[
+                ("shan_ben", "山本", "Person", "work", true),
+                ("shan_ben_2", "山 本", "Person", "home", false),
+            ],
+            "山 本",
+            Ok("shan_ben_2"),
+        ),
+        // One who only shares the id isn't either of them.
+        (
+            &[
+                ("shan_ben", "杉本", "Person", "home", false),
+                ("shan_ben_2", "山本", "Person", "home", false),
+            ],
+            "山 本",
+            Ok("shan_ben_2"),
+        ),
+        (
+            &[
+                ("shan_ben", "山本", "Person", "home", false),
+                ("shan_ben_2", "山本", "Person", "home", false),
+            ],
+            "山 本",
+            Err(["shan_ben", "shan_ben_2"]),
+        ),
+        (
+            &[
+                ("tran_hoa", "Trần Hoà", "Person", "work", true),
+                ("tran_hoa_2", "Trần Hoà", "Person", "work", true),
+            ],
+            "Trần Hòa",
+            Err(["tran_hoa", "tran_hoa_2"]),
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (entities, name, expected) in cases {
+            let j = placed(entities);
+            let (before, saved) = (kept(j.path()), saved_entities(j.path()));
+            let (status, answer) = add_by_name(j.path(), route, "work", "Person", name).await;
+            let right = match expected {
+                Ok(id) => {
+                    // The answer for one put back doesn't say who it is.
+                    let says_who = answer["id"] == id
+                        && answer["name"] == saved[id].0
+                        && answer["type"] == "Person";
+                    matches!(status, 200 | 201)
+                        && (answer["success"] == true || says_who)
+                        && attached_ids(j.path(), "work") == BTreeSet::from([id.to_owned()])
+                        && saved_entities(j.path()) == saved
+                }
+                Err([first, second]) => {
+                    let said = answer["detail"].as_str().unwrap_or_default();
+                    status == 400
+                        && said.contains(second)
+                        && said.replace(second, "").contains(first)
+                        && kept(j.path()) == before
+                }
+            };
+            if !right {
+                wrong.push(format!(
+                    "{route:?}, {name:?} with {entities:?} isn't {expected:?}: {status} {answer}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Another spelling of a person's name gets the answer the name itself gets.
+#[tokio::test]
+async fn somebody_hidden_merged_or_already_here_is_so_by_any_spelling() {
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (why, reason) in [
+            ("hidden", "entity_blocked"),
+            ("merged", "entity_merged"),
+            ("here", "entity_already_exists"),
+        ] {
+            for name in ["Trần Hoà", "Trần Hòa"] {
+                let j = placed(&[("mai_lan", "Mai Lan", "Person", "home", false)]);
+                let hoa = json!({"id": "tran_hoa", "name": "Trần Hoà", "type": "Person",
+                    "blocked": why == "hidden"});
+                if why == "merged" {
+                    let merged = json!({"state": "merged", "dir": "tran_hoa",
+                        "successor": "mai_lan", "name": "Trần Hoà"});
+                    write(
+                        j.path(),
+                        "entities/retired.json",
+                        json!({"ids": {"tran_hoa": merged}}),
+                    );
+                } else {
+                    write(j.path(), "entities/tran_hoa/entity.json", hoa);
+                    let facet = if why == "here" { "work" } else { "home" };
+                    seed_facet_entity(j.path(), facet, "tran_hoa");
+                }
+                let before = kept(j.path());
+                let (status, answer) = add_by_name(j.path(), route, "work", "Person", name).await;
+                if answer["reason_code"] != reason || kept(j.path()) != before {
+                    wrong.push(format!("{route:?}, {why} {name:?}: {status} {answer}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The entities left, what was merged, what is added, and the entity it's
+/// refused for or the id the new one has.
+type AfterAMerge<'a> = (
+    Placed<'a>,
+    Value,
+    (&'a str, &'a str),
+    Result<&'a str, &'a str>,
+);
+
+/// A merge can't be undone, so its name stays with the entity it went into, and
+/// only its name: another spelling, or something it can't be, is new.
+#[tokio::test]
+async fn a_name_merged_away_is_refused_and_one_like_it_is_new() {
+    let mai_lan = ("mai_lan", "Mai Lan", "Person", "home", false);
+    let thuy = ("tran_thuy", "Trần Thúy", "Person", "home", false);
+    let merged = |id: &str, into: &str, name: Option<&str>| {
+        let mut entry = json!({"state": "merged", "dir": id, "successor": into});
+        if let Some(name) = name {
+            entry["name"] = json!(name);
+        }
+        json!({"ids": {id: entry}})
+    };
+    let into_mai_lan = |id: &str| merged(id, "mai_lan", Some("Trần Thủy"));
+    let tool_merged = |id: &str| merged(id, "mai_lan", Some("Atlas"));
+    let cases: [AfterAMerge<'_>; 11] = [
+        (
+            &[mai_lan],
+            into_mai_lan("tran_thuy"),
+            ("Person", "Trần Thủy"),
+            Err("mai_lan"),
+        ),
+        (
+            &[mai_lan],
+            into_mai_lan("tran_thuy"),
+            ("Person", "TRẦN  THỦY"),
+            Err("mai_lan"),
+        ),
+        (
+            &[mai_lan],
+            into_mai_lan("tran_thuy"),
+            ("Person", "Trần Thúy"),
+            Ok("tran_thuy_2"),
+        ),
+        (
+            &[mai_lan],
+            into_mai_lan("tran_thuy"),
+            ("Tool", "Trần Thủy"),
+            Ok("tran_thuy_2"),
+        ),
+        // It had a numbered id, beside the one whose slug it shares.
+        (
+            &[mai_lan, thuy],
+            into_mai_lan("tran_thuy_2"),
+            ("Person", "Trần Thủy"),
+            Err("mai_lan"),
+        ),
+        // A tool was merged into a person, so the name is free for a tool.
+        (
+            &[mai_lan],
+            tool_merged("atlas"),
+            ("Tool", "Atlas"),
+            Ok("atlas_2"),
+        ),
+        (
+            &[mai_lan],
+            tool_merged("atlas_2"),
+            ("Person", "Atlas"),
+            Err("mai_lan"),
+        ),
+        (
+            &[mai_lan],
+            tool_merged("atlas_2"),
+            ("Tool", "Atlas"),
+            Ok("atlas"),
+        ),
+        // The one it went into is gone too.
+        (
+            &[thuy],
+            into_mai_lan("tran_thuy_2"),
+            ("Person", "Trần Thủy"),
+            Ok("tran_thuy_3"),
+        ),
+        // No name was kept with an older merge, so its id says it.
+        (
+            &[mai_lan],
+            merged("tran_thuy", "mai_lan", None),
+            ("Person", "Trần Thủy"),
+            Err("mai_lan"),
+        ),
+        (
+            &[mai_lan],
+            merged("tran_thuy_2", "mai_lan", None),
+            ("Person", "Trần Thủy"),
+            Ok("tran_thuy"),
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for route in ["", "/attach"] {
+        for (entities, record, (kind, name), expected) in &cases {
+            let j = placed(entities);
+            write(j.path(), "entities/retired.json", record.clone());
+            let before = kept(j.path());
+            let (status, answer) = add_by_name(j.path(), route, "work", kind, name).await;
+            let right = match expected {
+                Ok(id) => {
+                    (status == 200 || status == 201)
+                        && answer["id"] == *id
+                        && saved_entities(j.path()).get(*id)
+                            == Some(&((*name).to_owned(), (*kind).to_owned()))
+                }
+                Err(survivor) => {
+                    answer["reason_code"] == "entity_merged"
+                        && answer.to_string().contains(survivor)
+                        && kept(j.path()) == before
+                }
+            };
+            if !right {
+                wrong.push(format!(
+                    "{route:?}, {kind} {name:?} after {record}, not {expected:?}: {status} {answer}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

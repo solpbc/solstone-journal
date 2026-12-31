@@ -1,0 +1,29 @@
+{
+  "description": "Refusal of a suggestion to merge a name when no entity with that name was found and the id made from the name is already another entity's.",
+  "context": "Journal window, entities view. Shown to an agent or a script that suggests a merge by name. Say that the name wasn't found, not that it isn't saved: a hidden entity can have it. $name is as it was typed. $other is the name of another entity that may be the one meant: a person, place, company, project or tool. $id is that entity's id, such as atlas, to give in place of the name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "id",
+      "type": "string"
+    },
+    {
+      "name": "other",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "436874f382812e95276378fdcf4d2dcd2bc11266e280603b4fd45e31591e311a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

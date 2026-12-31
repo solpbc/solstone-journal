@@ -48,7 +48,7 @@ fn attach_reactivates_full_case_fold_name_match() {
     );
     let identity: serde_json::Value =
         serde_json::from_slice(&fs::read(&identity).unwrap()).unwrap();
-    assert_eq!(identity["type"], "new");
+    assert_eq!(identity["type"], "old");
 }
 
 #[test]
@@ -1094,7 +1094,7 @@ fn attaching_a_non_person_with_an_owner_name_does_not_take_the_principal() {
 }
 
 #[test]
-fn reactivating_the_principal_as_a_non_person_hands_the_principal_to_the_next_matching_person() {
+fn the_owner_put_back_after_being_read_as_a_project_is_still_the_owner_and_a_person() {
     let temporary = TempDir::new();
     create_test_facet(temporary.path(), "scope");
     fs::create_dir_all(temporary.path().join("config")).unwrap();
@@ -1130,17 +1130,14 @@ fn reactivating_the_principal_as_a_non_person_hands_the_principal_to_the_next_ma
         .unwrap(),
     )
     .unwrap();
-    assert_eq!(at_rest["type"], "Project");
-    assert!(at_rest.get("is_principal").is_none(), "{at_rest}");
-    assert!(!solstone_core_entity::has_journal_principal(temporary.path()).unwrap());
-
-    let person =
-        attach_or_reactivate_entity(temporary.path(), "scope", "Person", "Jo", "").unwrap();
-    let principal = solstone_core_entity::read_journal_principal(temporary.path())
-        .unwrap()
-        .unwrap();
-    assert_eq!(principal["id"], person.relationship["entity_id"]);
-    assert_eq!(principal["type"], "Person");
+    assert_eq!(at_rest["type"], "Person");
+    assert_eq!(at_rest["is_principal"], true, "{at_rest}");
+    assert_eq!(
+        solstone_core_entity::read_journal_principal(temporary.path())
+            .unwrap()
+            .unwrap()["id"],
+        owner_id.as_str()
+    );
 }
 
 #[test]

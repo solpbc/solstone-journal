@@ -236,7 +236,9 @@ fn an_unclear_name_reports_the_tier_it_was_found_at() {
 /// With no place in the pool, a name of any other kind finds what it found
 /// before there were places. The expected answers were read from the matcher as
 /// it was then, for a name that may match a polite form and for one matched
-/// only as it's written.
+/// only as it's written. One thing has changed since: a name a person and a
+/// company share is the person's when it's said of a person, and the company's
+/// when it's said of a thing. It's still a tie when nothing says which.
 #[test]
 fn with_no_place_every_kind_of_match_is_as_it_was() {
     use MatchTier::*;
@@ -343,15 +345,22 @@ fn with_no_place_every_kind_of_match_is_as_it_was() {
         } => Some((tier, candidate_indices)),
         EntityNameMatchOutcome::NoMatch => None,
     };
+    let unknown_as_written = NameOf::UNKNOWN.as_written();
     for (name, polite, written) in expected {
         for (asked, found) in [
             (NameOf::PERSON, polite),
             (NameOf::UNKNOWN, polite),
             (NameOf::PERSON.as_written(), written),
-            (NameOf::UNKNOWN.as_written(), written),
+            (unknown_as_written, written),
             (NameOf::THING, written),
         ] {
-            let found = found.map(|(tier, indices)| (tier, indices.to_vec()));
+            let found = found.map(|(tier, indices)| match indices {
+                [person, company] if asked != NameOf::UNKNOWN && asked != unknown_as_written => {
+                    let said_of_a_thing = asked == NameOf::THING;
+                    (tier, vec![if said_of_a_thing { *company } else { *person }])
+                }
+                _ => (tier, indices.to_vec()),
+            });
             assert_eq!(
                 read(matcher.find_detailed_for(name, 90.0, asked)),
                 found,
@@ -591,4 +600,143 @@ fn an_old_name_finds_a_renamed_person_only_in_plain_letters() {
     assert_eq!(tanaka.finds("Shan Ben", NameOf::PERSON), Some("shan_ben"));
     assert_eq!(tanaka.finds("田中", NameOf::PERSON), Some("shan_ben"));
     assert_eq!(tanaka.finds("杉本", NameOf::PERSON), None);
+}
+
+/// What `name` finds in both matchers, which have to agree: the positions of
+/// the entities it could be.
+fn found_in_both(
+    entities: &[(&str, &str, &str, Option<&str>)],
+    name: &str,
+    asked: NameOf,
+) -> Vec<usize> {
+    let candidates: Vec<_> = entities
+        .iter()
+        .map(|(id, name, _, aka)| EntityNameCandidate {
+            id: Some((*id).to_owned()),
+            name: (*name).to_owned(),
+            aka: aka.iter().map(ToString::to_string).collect(),
+            emails: Vec::new(),
+        })
+        .collect();
+    let meta: Vec<_> = entities
+        .iter()
+        .map(|(_, _, kind, _)| PoliteCandidateMeta::typed(Some(kind), false))
+        .collect();
+    let read = |outcome| match outcome {
+        EntityNameMatchOutcome::Matched {
+            candidate_index, ..
+        } => vec![candidate_index],
+        EntityNameMatchOutcome::Ambiguous {
+            candidate_indices, ..
+        } => candidate_indices,
+        EntityNameMatchOutcome::NoMatch => Vec::new(),
+    };
+    let found = read(
+        NameMatcher::with_polite_guards(&candidates, &meta).find_detailed_for(name, 90.0, asked),
+    );
+    let sure = ConfidentMatcher::with_polite_guards(&candidates, &meta)
+        .outcome_for(name, asked)
+        .map(read)
+        .unwrap_or_default();
+    assert_eq!(found, sure, "{name} {asked:?}");
+    found
+}
+
+#[test]
+fn a_name_a_person_and_a_thing_share_is_the_one_it_was_said_of() {
+    for kind in ["Tool", "Project", "Company", "Organization", "Place"] {
+        for (person_id, thing_id) in [("atlas", "atlas_2"), ("atlas_2", "atlas")] {
+            // Either can be the one spelled as it was said, or neither.
+            for (person, thing) in [("Atlas", "Atlas"), ("ATLAS", "Atlas"), ("Atlas", "ATLAS")] {
+                let pool = [
+                    (person_id, person, "Person", None),
+                    (thing_id, thing, kind, None),
+                ];
+                for name in ["Atlas", "ATLAS", "atlas", "aTLAS"] {
+                    let case = format!("{name}: {person_id} {person}, {thing_id} {thing} {kind}");
+                    assert_eq!(found_in_both(&pool, name, NameOf::PERSON), [0], "{case}");
+                    let asked = NameOf::typed(Some(kind));
+                    assert_eq!(found_in_both(&pool, name, asked), [1], "{case}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn an_id_kept_from_an_old_name_is_not_the_name() {
+    // The tool was renamed from Atlas and kept its id.
+    let pool = [
+        ("atlas", "Compass", "Tool", None),
+        ("atlas_2", "Atlas", "Person", None),
+    ];
+    for name in ["Atlas", "atlas", "ATLAS"] {
+        assert_eq!(found_in_both(&pool, name, NameOf::PERSON), [1], "{name}");
+    }
+    // Nothing on that side is called Atlas, so a thing's name finds what it did.
+    assert_eq!(found_in_both(&pool, "Atlas", NameOf::THING), [1]);
+    assert_eq!(found_in_both(&pool, "atlas", NameOf::THING), [0]);
+}
+
+#[test]
+fn another_name_counts_on_the_side_that_was_asked_for() {
+    let person_known_as = [
+        ("jordan_lee", "Jordan Lee", "Person", Some("Jordan")),
+        ("jordan", "Jordan", "Tool", None),
+    ];
+    for name in ["Jordan", "jordan"] {
+        assert_eq!(found_in_both(&person_known_as, name, NameOf::PERSON), [0]);
+        assert_eq!(found_in_both(&person_known_as, name, NameOf::THING), [1]);
+    }
+    let tool_known_as = [
+        ("jordan", "Jordan", "Person", None),
+        ("jordan_desk", "Jordan Desk", "Tool", Some("Jordan")),
+    ];
+    assert_eq!(found_in_both(&tool_known_as, "Jordan", NameOf::PERSON), [0]);
+    assert_eq!(found_in_both(&tool_known_as, "Jordan", NameOf::THING), [1]);
+}
+
+#[test]
+fn two_on_one_side_are_told_apart_only_as_they_were() {
+    // The exact spelling still decides between two things, with a person of
+    // the name there or not.
+    let things = [
+        ("atlas", "Atlas", "Project", None),
+        ("atlas_2", "ATLAS", "Tool", None),
+        ("atlas_3", "atlas", "Person", None),
+    ];
+    for pool in [&things[..2], &things[..]] {
+        assert_eq!(found_in_both(pool, "Atlas", NameOf::THING), [0]);
+        assert_eq!(found_in_both(pool, "ATLAS", NameOf::THING), [1]);
+        assert_eq!(found_in_both(pool, "aTLAS", NameOf::THING), [0, 1]);
+    }
+    let two_people = [
+        ("sam_ito", "Sam Ito", "Person", None),
+        ("sam_ito_2", "Sam Ito", "Person", None),
+        ("sam_ito_3", "Sam Ito", "Company", None),
+    ];
+    assert_eq!(
+        found_in_both(&two_people, "Sam Ito", NameOf::PERSON),
+        [0, 1]
+    );
+    assert_eq!(found_in_both(&two_people, "Sam Ito", NameOf::THING), [2]);
+    // Nothing says which kind, so it could be any of them.
+    assert_eq!(
+        found_in_both(&two_people, "Sam Ito", NameOf::UNKNOWN),
+        [0, 1, 2]
+    );
+}
+
+#[test]
+fn a_name_only_the_other_side_has_finds_what_it_did() {
+    let only_a_tool = [("atlas", "Atlas", "Tool", None)];
+    assert_eq!(found_in_both(&only_a_tool, "Atlas", NameOf::PERSON), [0]);
+    let only_a_person = [("nadia", "Nadia", "Person", None)];
+    assert_eq!(found_in_both(&only_a_person, "Nadia", NameOf::THING), [0]);
+    // A first name is a guess, so it doesn't count as the person's name.
+    let first_name = [
+        ("jordan_lee", "Jordan Lee", "Person", None),
+        ("jordan", "Jordan", "Company", None),
+    ];
+    assert_eq!(found_in_both(&first_name, "Jordan", NameOf::PERSON), [1]);
 }

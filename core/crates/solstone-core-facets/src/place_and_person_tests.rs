@@ -365,6 +365,7 @@ fn each_saved_one_has_the_days_of_its_own_rows() {
     );
     journal.heard("20260106", "090000_300", &[("Place", "Austin", "a city")]);
     journal.heard("20260107", "090000_300", &[("Company", "Austin", "a firm")]);
+    let (austin, numbered) = (json!({"name": "Austin"}), json!({"name": "Austin 2"}));
     let days = |links: &[(&str, &str)]| -> BTreeMap<String, String> {
         let links: Vec<_> = links
             .iter()
@@ -373,7 +374,11 @@ fn each_saved_one_has_the_days_of_its_own_rows() {
                 entity_dir: id,
                 entity_id: id,
                 entity_type: Some(kind),
-                identity: &Value::Null,
+                identity: if *id == "austin_2" {
+                    &numbered
+                } else {
+                    &austin
+                },
                 established_day: None,
             })
             .collect();
@@ -557,6 +562,11 @@ fn a_day_is_never_one_of_someone_who_only_shares_its_rows_id() {
     assert_eq!(last_day("shan_ben", "山本", "杉本"), None);
     assert_eq!(last_day("shan_ben", "田中", "杉本"), None);
     assert_eq!(last_day("hung", "Hùng", "Hưng"), None);
+    // Someone saved after another who has the plain id.
+    for (id, saved, other) in [("shan_ben_2", "杉本", "山本"), ("hung_2", "Hưng", "Hùng")] {
+        assert_eq!(last_day(id, saved, saved).as_deref(), Some(DAY), "{id}");
+        assert_eq!(last_day(id, saved, other), None, "{id}");
+    }
     assert_eq!(
         last_day("jane_smith", "Jane Doe", "Jane Smith").as_deref(),
         Some(DAY)

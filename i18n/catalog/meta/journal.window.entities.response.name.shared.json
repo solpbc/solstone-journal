@@ -1,0 +1,25 @@
+{
+  "description": "Refusal when a name was given and two or more entities have that name, or another spelling of it, so it doesn't say which one is meant.",
+  "context": "Journal window, entities view. Also shown to an agent or a script. Answers starring, adding, renaming or moving something by name, or reading or adding its notes. $name is as it was typed. $ids lists the entities' ids, such as atlas, atlas_2, already joined with your language's comma. 'open the one you mean' is for someone on the page, where there is nowhere to type an id. 'use its id' is for a command, where one of the ids replaces the name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "ids",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aa0dfab514712a2089a12b930135e31c8cccdffc2a5ec4afdaebc69f6dedad1d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

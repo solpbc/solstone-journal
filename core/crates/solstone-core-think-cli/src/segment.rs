@@ -4598,7 +4598,8 @@ fn consolidate_span_days(
     }
 
     /// Which entities answer to a name. A place's name never finds a person,
-    /// nor a person's a place, so each side has its own keys.
+    /// nor a person's a place, and one that a person and a thing share is each
+    /// one's own, so each side has its own keys.
     #[derive(Clone, Copy, PartialEq, Eq, Hash)]
     enum Side {
         Person,
@@ -4622,7 +4623,7 @@ fn consolidate_span_days(
 
     #[derive(Default)]
     struct ActiveFacetIndex {
-        by_norm: ActiveSlots,
+        by_name: ActiveSlots,
         by_id: ActiveSlots,
         /// Each person's names, by id. Two people's names can have one id.
         people: std::collections::HashMap<String, Vec<String>>,
@@ -4647,28 +4648,28 @@ fn consolidate_span_days(
             }
         }
 
-        fn insert_norm(&mut self, value: &str, target: &ActiveFacetTarget) {
+        fn insert_name(&mut self, value: &str, target: &ActiveFacetTarget) {
             let key = solstone_core_entity_matching::normalize_resolution_query(value);
-            Self::insert_slot(&mut self.by_norm, key, target);
+            Self::insert_slot(&mut self.by_name, key, target);
         }
 
         fn insert_email(&mut self, email: &str, target: &ActiveFacetTarget) {
             if email.contains('@') {
-                self.insert_norm(email, target);
+                self.insert_name(email, target);
             }
         }
 
         fn insert_entity(&mut self, target: &ActiveFacetTarget, identity: &Value) {
             Self::insert_slot(&mut self.by_id, target.entity_id.clone(), target);
+            let written = solstone_core_entity_matching::normalize_resolution_query;
+            Self::insert_slot(&mut self.by_id, written(&target.entity_id), target);
             if Side::of(&target.entity_type) == Side::Person {
                 let names = solstone_core_entity::identity_names(identity);
                 self.people
                     .insert(target.entity_id.clone(), names.map(str::to_owned).collect());
-            } else {
-                self.insert_norm(&target.entity_id, target);
             }
             if let Some(name) = identity.get("name").and_then(Value::as_str) {
-                self.insert_norm(name, target);
+                self.insert_name(name, target);
             }
             for aka in identity
                 .get("aka")
@@ -4677,7 +4678,7 @@ fn consolidate_span_days(
                 .flatten()
                 .filter_map(Value::as_str)
             {
-                self.insert_norm(aka, target);
+                self.insert_name(aka, target);
             }
             for email in identity
                 .get("emails")
@@ -4690,64 +4691,71 @@ fn consolidate_span_days(
             }
         }
 
+        /// Whoever has the name, and only when nobody does, whoever holds an id
+        /// it has: an entity keeps its id when it's renamed, and two names can
+        /// share one. A person who holds it also has to be one the name can be.
+        /// A name's own side comes before the other in each.
         fn lookup(&self, canonical_name: &str, entity_type: &str) -> ActiveLookup {
-            match Side::of(entity_type) {
-                side @ (Side::Person | Side::Place) => {
-                    self.lookup_among(canonical_name, entity_type, &[side, Side::Other])
-                }
-                // A company of a name both a person and a place have is the
-                // place's.
-                Side::Other => {
-                    let sides = [Side::Other, Side::Place];
-                    match self.lookup_among(canonical_name, entity_type, &[Side::Place]) {
-                        ActiveLookup::Absent => {
-                            let sides = [Side::Other, Side::Person];
-                            self.lookup_among(canonical_name, entity_type, &sides)
-                        }
-                        _ => self.lookup_among(canonical_name, entity_type, &sides),
-                    }
+            use solstone_core_entity_matching::{NameSpelling, SpellingRelation};
+
+            let written = solstone_core_entity_matching::normalize_resolution_query(canonical_name);
+            let mut ids =
+                solstone_core_entity_matching::ids_for_name(canonical_name, Some(entity_type));
+            let names = [written.clone()];
+            ids.push(written);
+            // A company of a name both a person and a place have is the place's.
+            let own_then_other: &[&[Side]] = match Side::of(entity_type) {
+                Side::Person => &[&[Side::Person], &[Side::Other]],
+                Side::Place => &[&[Side::Place, Side::Other]],
+                Side::Other => &[&[Side::Other, Side::Place], &[Side::Person]],
+            };
+            for sides in own_then_other {
+                match Self::lookup_among(&self.by_name, &names, sides, |_| true) {
+                    ActiveLookup::Absent => {}
+                    found => return found,
                 }
             }
+            let person =
+                (Side::of(entity_type) == Side::Person).then(|| NameSpelling::new(canonical_name));
+            let can_be = |target: &ActiveFacetTarget| {
+                let (Some(person), Some(names)) = (&person, self.people.get(&target.entity_id))
+                else {
+                    return true;
+                };
+                person.to_id_holder(names.iter().map(String::as_str)) == SpellingRelation::Same
+            };
+            for sides in own_then_other {
+                match Self::lookup_among(&self.by_id, &ids, sides, can_be) {
+                    ActiveLookup::Absent => {}
+                    found => return found,
+                }
+            }
+            ActiveLookup::Absent
         }
 
         fn lookup_among(
-            &self,
-            canonical_name: &str,
-            entity_type: &str,
+            slots: &ActiveSlots,
+            keys: &[String],
             sides: &[Side],
+            can_be: impl Fn(&ActiveFacetTarget) -> bool,
         ) -> ActiveLookup {
-            let norm = solstone_core_entity_matching::normalize_resolution_query(canonical_name);
-            let ids =
-                solstone_core_entity_matching::ids_for_name(canonical_name, Some(entity_type));
-            let person = (Side::of(entity_type) == Side::Person)
-                .then(|| solstone_core_entity_matching::NameSpelling::new(canonical_name));
-            let can_be = |slot: &Option<ActiveFacetTarget>| {
-                let (Some(person), Some(target)) = (&person, slot) else {
-                    return true;
-                };
-                self.people.get(&target.entity_id).is_none_or(|names| {
-                    person.to_id_holder(names.iter().map(String::as_str))
-                        == solstone_core_entity_matching::SpellingRelation::Same
-                })
-            };
             let mut found: Option<&ActiveFacetTarget> = None;
-            let entries = sides.iter().flat_map(|side| {
-                let named = self.by_norm.get(&(*side, norm.clone()));
-                let held = ids.iter().map(|id| {
-                    self.by_id
-                        .get(&(*side, id.clone()))
-                        .filter(|&slot| can_be(slot))
-                });
-                std::iter::once(named).chain(held).collect::<Vec<_>>()
-            });
-            for entry in entries.flatten() {
-                let Some(target) = entry.as_ref() else {
-                    return ActiveLookup::Ambiguous;
-                };
-                match found {
-                    None => found = Some(target),
-                    Some(prev) if prev.entity_id == target.entity_id => {}
-                    Some(_) => return ActiveLookup::Ambiguous,
+            for side in sides {
+                for key in keys {
+                    let Some(entry) = slots.get(&(*side, key.clone())) else {
+                        continue;
+                    };
+                    let Some(target) = entry else {
+                        return ActiveLookup::Ambiguous;
+                    };
+                    if !can_be(target) {
+                        continue;
+                    }
+                    match found {
+                        None => found = Some(target),
+                        Some(prev) if prev.entity_id == target.entity_id => {}
+                        Some(_) => return ActiveLookup::Ambiguous,
+                    }
                 }
             }
             match found {
@@ -5422,7 +5430,7 @@ fn consolidate_span_days(
                     ) {
                         Ok(aliases) => {
                             held_names.insert(alias_norm);
-                            active_index.insert_norm(alias, &target);
+                            active_index.insert_name(alias, &target);
                             if let Some((_, cached)) =
                                 resolved_identities.get_mut(&target.entity_id)
                                 && let Some(obj) = cached.as_object_mut()

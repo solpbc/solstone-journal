@@ -644,6 +644,8 @@ impl PersonNames {
 pub struct ConfidentMatcher {
     people: PersonNames,
     exact_case: BTreeMap<String, BTreeSet<usize>>,
+    /// Who has each name or other name. `lower` has their ids too.
+    named: BTreeMap<String, BTreeSet<usize>>,
     lower: BTreeMap<String, BTreeSet<usize>>,
     polite: BTreeMap<String, BTreeSet<usize>>,
     email: BTreeMap<String, BTreeSet<usize>>,
@@ -729,6 +731,7 @@ impl ConfidentMatcher {
         let mut matcher = Self {
             people: PersonNames::default(),
             exact_case: BTreeMap::new(),
+            named: BTreeMap::new(),
             lower: BTreeMap::new(),
             polite: BTreeMap::new(),
             email: BTreeMap::new(),
@@ -816,6 +819,7 @@ impl ConfidentMatcher {
                 );
             }
 
+            insert_candidate(&mut matcher.named, name_lower.clone(), candidate_index);
             insert_candidate(&mut matcher.lower, name_lower, candidate_index);
             for aka in &candidate.aka {
                 if !aka.is_empty() {
@@ -829,6 +833,7 @@ impl ConfidentMatcher {
                             candidate_index,
                         );
                     }
+                    insert_candidate(&mut matcher.named, aka_lower.clone(), candidate_index);
                     insert_candidate(&mut matcher.lower, aka_lower, candidate_index);
                 }
             }
@@ -881,13 +886,12 @@ impl ConfidentMatcher {
         detected_name: &str,
         asked: NameOf,
     ) -> Option<EntityNameMatchOutcome> {
-        let polite = asked.allows_polite();
         let Some(views) = &self.views else {
-            return self.outcome_in_pool(detected_name, polite);
+            return self.outcome_in_pool(detected_name, asked);
         };
         match views.view(asked) {
-            Some(view) => view.outcome_in_pool(detected_name, polite),
-            None => self.outcome_in_pool(detected_name, polite).map(|outcome| {
+            Some(view) => view.outcome_in_pool(detected_name, asked),
+            None => self.outcome_in_pool(detected_name, asked).map(|outcome| {
                 if asked.is_unknown() {
                     views.or_unclear(detected_name, outcome)
                 } else {
@@ -897,19 +901,52 @@ impl ConfidentMatcher {
         }
     }
 
+    /// Whoever answers to `written` on the other side of the line between
+    /// people and everything else, when one on the side that was asked for has
+    /// the name too. A name only the other side has still finds that one.
+    fn namesakes_across(&self, written: &str, asked: NameOf) -> BTreeSet<usize> {
+        let across = |index: &usize| {
+            self.polite_guards
+                .as_ref()
+                .and_then(|guards| guards.meta.get(*index))
+                .is_some_and(|meta| asked.is_across(*meta))
+        };
+        if !self
+            .named
+            .get(written)
+            .is_some_and(|named| named.iter().any(|index| !across(index)))
+        {
+            return BTreeSet::new();
+        }
+        self.lower
+            .get(written)
+            .into_iter()
+            .flatten()
+            .copied()
+            .filter(across)
+            .collect()
+    }
+
     fn outcome_in_pool(
         &self,
         detected_name: &str,
-        allow_polite: bool,
+        asked: NameOf,
     ) -> Option<EntityNameMatchOutcome> {
         if detected_name.is_empty() {
             return None;
         }
-        if let Some(outcome) = map_outcome(&self.exact_case, detected_name, MatchTier::Exact) {
+        let allow_polite = asked.allows_polite();
+        let detected_lower = normalize_resolution_query(detected_name);
+        // Set aside before letter case is compared, or a tool "ATLAS" would
+        // take what was said of a person "Atlas" written in capitals.
+        let aside = self.namesakes_across(&detected_lower, asked);
+        if let Some(outcome) = map_outcome(&self.exact_case, detected_name, MatchTier::Exact)
+            .and_then(|outcome| without(outcome, &aside))
+        {
             return Some(outcome);
         }
-        let detected_lower = normalize_resolution_query(detected_name);
         if let Some(outcome) = map_outcome(&self.lower, &detected_lower, MatchTier::CaseInsensitive)
+            .and_then(|outcome| without(outcome, &aside))
         {
             return Some(outcome);
         }
@@ -1179,14 +1216,13 @@ impl NameMatcher {
         fuzzy_threshold: f64,
         asked: NameOf,
     ) -> EntityNameMatchOutcome {
-        let polite = asked.allows_polite();
         let Some(views) = &self.views else {
-            return self.find_in_pool(detected_name, fuzzy_threshold, polite);
+            return self.find_in_pool(detected_name, fuzzy_threshold, asked);
         };
         match views.view(asked) {
-            Some(view) => view.find_in_pool(detected_name, fuzzy_threshold, polite),
+            Some(view) => view.find_in_pool(detected_name, fuzzy_threshold, asked),
             None => {
-                let outcome = self.find_in_pool(detected_name, fuzzy_threshold, polite);
+                let outcome = self.find_in_pool(detected_name, fuzzy_threshold, asked);
                 if asked.is_unknown() {
                     views.or_unclear(detected_name, outcome)
                 } else {
@@ -1200,14 +1236,15 @@ impl NameMatcher {
         &self,
         detected_name: &str,
         fuzzy_threshold: f64,
-        allow_polite: bool,
+        asked: NameOf,
     ) -> EntityNameMatchOutcome {
         if detected_name.is_empty() || self.names.is_empty() {
             return EntityNameMatchOutcome::NoMatch;
         }
 
+        let allow_polite = asked.allows_polite();
         let detected_lower = normalize_resolution_query(detected_name);
-        if let Some(outcome) = self.confident.outcome_in_pool(detected_name, allow_polite) {
+        if let Some(outcome) = self.confident.outcome_in_pool(detected_name, asked) {
             return outcome;
         }
 
@@ -1350,6 +1387,35 @@ fn outcome_among(
         EntityNameMatchOutcome::Ambiguous {
             tier,
             candidate_indices: candidate_indices.iter().copied().collect(),
+        }
+    })
+}
+
+/// `outcome` without the candidates set aside, or `None` when that's all of
+/// them.
+fn without(
+    outcome: EntityNameMatchOutcome,
+    aside: &BTreeSet<usize>,
+) -> Option<EntityNameMatchOutcome> {
+    let (tier, mut indices) = match outcome {
+        EntityNameMatchOutcome::Matched {
+            candidate_index,
+            tier,
+        } => (tier, vec![candidate_index]),
+        EntityNameMatchOutcome::Ambiguous {
+            tier,
+            candidate_indices,
+        } => (tier, candidate_indices),
+        EntityNameMatchOutcome::NoMatch => return None,
+    };
+    indices.retain(|index| !aside.contains(index));
+    let first = *indices.first()?;
+    Some(if indices.len() == 1 {
+        matched_outcome(first, tier)
+    } else {
+        EntityNameMatchOutcome::Ambiguous {
+            tier,
+            candidate_indices: indices,
         }
     })
 }

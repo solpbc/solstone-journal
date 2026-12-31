@@ -223,13 +223,9 @@ impl NameOf {
         self.polite
     }
 
-    pub(crate) fn is_unknown(self) -> bool {
+    /// Whether nothing says what the name is of.
+    pub fn is_unknown(self) -> bool {
         self.kind == Kind::Unknown
-    }
-
-    /// Whether any candidate could be left out for this name.
-    pub fn leaves_someone_out(self) -> bool {
-        matches!(self.kind, Kind::Person | Kind::Place)
     }
 
     /// Whether a candidate can't be what this name was said of, so it's left
@@ -237,6 +233,16 @@ impl NameOf {
     pub fn leaves_out(self, candidate: PoliteCandidateMeta) -> bool {
         (self.leaves_out_places() && candidate.is_place)
             || (self.leaves_out_people() && candidate.is_person)
+    }
+
+    /// Whether a candidate is on the other side of the line between people and
+    /// everything else. Nothing is, for a name of unknown kind.
+    pub fn is_across(self, candidate: PoliteCandidateMeta) -> bool {
+        match self.kind {
+            Kind::Person => !candidate.is_person,
+            Kind::Place | Kind::Thing => candidate.is_person,
+            Kind::Unknown => false,
+        }
     }
 
     pub(crate) fn leaves_out_places(self) -> bool {
