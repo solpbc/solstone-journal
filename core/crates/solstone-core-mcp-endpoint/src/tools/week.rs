@@ -835,18 +835,14 @@ fn project_sunday(
             .map(|date| solstone_core_time::day_key(*date))
             .filter(|day| day <= &today)
             .collect();
-        let mut day_keys = served_days.clone();
         let mut body_days = BTreeMap::new();
         let mut body_summary_note = None;
-        if !day_keys.is_empty()
+        if !served_days.is_empty()
             && include.contains(&AdmittedCategory::Body)
             && snapshot.categories.contains(&AdmittedCategory::Body)
         {
-            if let Ok(previous) = sunday.yesterday() {
-                day_keys.insert(0, solstone_core_time::day_key(previous));
-            }
             let mut unread = false;
-            match crate::body_source::week_totals(journal, snapshot, &day_keys, &mut unread) {
+            match crate::body_source::week_totals(journal, snapshot, &served_days, &mut unread) {
                 Ok((totals, targets)) => {
                     body_days = totals;
                     windows.extend(targets);
@@ -1791,11 +1787,12 @@ pub(crate) fn project_range(
                 Err(_) => unread = true,
             }
         } else {
-            let mut body_keys = candidate_day_keys.clone();
-            if let Ok(previous) = page_start.yesterday() {
-                body_keys.insert(0, solstone_core_time::day_key(previous));
-            }
-            match crate::body_source::week_totals(journal, snapshot, &body_keys, &mut unread) {
+            match crate::body_source::week_totals(
+                journal,
+                snapshot,
+                &candidate_day_keys,
+                &mut unread,
+            ) {
                 Ok((totals, targets)) => {
                     body_days = totals;
                     body_targets = targets;

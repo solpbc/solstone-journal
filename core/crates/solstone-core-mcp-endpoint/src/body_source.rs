@@ -1150,6 +1150,7 @@ pub(crate) fn range_totals(
 
 /// Daily movement totals, sleep and bounded reading measures from the same
 /// windows the transcript reader can serve. Keep different recorders separate.
+/// The day before `days` is read for the nights that ended in them, no more.
 pub(crate) fn week_totals(
     journal: &Path,
     snapshot: &ConnectionReadSnapshot,
@@ -1174,11 +1175,16 @@ pub(crate) fn week_totals_checked(
     let declarations =
         solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(journal)
             .ok();
+    let day_before = days
+        .first()
+        .and_then(|day| solstone_core_time::parse_day(day)?.yesterday().ok())
+        .map(solstone_core_time::day_key);
     for stream in BODY_RECORD_STREAMS {
         let mut sleep = SourceSleep::default();
         let mut seen = BTreeSet::new();
         let stream_label = source_label(&labels, stream);
-        for day in days {
+        for day in day_before.iter().chain(days) {
+            let asked_for = day_before.as_ref() != Some(day);
             if cancelled() {
                 return Err(DispatchError::Tool(ToolError::FileUnreadable));
             }
@@ -1244,7 +1250,7 @@ pub(crate) fn week_totals_checked(
                     {
                         continue;
                     }
-                    used |= count_row(row, &mut sleep, Some(&mut rows));
+                    used |= count_row(row, &mut sleep, asked_for.then_some(&mut rows));
                 }
                 if used {
                     targets.push(segment_path);

@@ -170,10 +170,7 @@ fn places(ctx: &Context<'_>, q: &Query, b: &mut Batch) -> Read<()> {
 }
 
 fn body(ctx: &Context<'_>, q: &Query, p: &Policy, b: &mut Batch) -> Read<()> {
-    let mut days = q.days()?;
-    if let Some(date) = solstone_core_time::parse_day(&q.from).and_then(|d| d.yesterday().ok()) {
-        days.insert(0, solstone_core_time::day_key(date))
-    }
+    let days = q.days()?;
     let mut unread = false;
     let (summaries, _) = crate::body_source::week_totals_checked(
         ctx.journal_root,

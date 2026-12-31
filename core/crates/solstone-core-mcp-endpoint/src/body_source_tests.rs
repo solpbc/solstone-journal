@@ -4903,19 +4903,15 @@ struct BodyReads {
 
 fn body_reads(root: &Path) -> BodyReads {
     let snapshot = body_snapshot(root);
-    let given = [EVE, FIRST, SECOND].map(str::to_owned);
-    let served = |mut days: DayBodies| {
-        days.remove(EVE);
-        days
-    };
+    let given = [FIRST, SECOND].map(str::to_owned);
     let mut unread = false;
     let range =
-        crate::body_source::range_totals(root, &snapshot, FIRST, SECOND, &given[1..], &mut unread)
+        crate::body_source::range_totals(root, &snapshot, FIRST, SECOND, &given, &mut unread)
             .map(|summary| (summary.days, summary.targets, unread))
             .map_err(|error| format!("{error:?}"));
     let mut unread = false;
     let week = crate::body_source::week_totals(root, &snapshot, &given, &mut unread)
-        .map(|(days, targets)| (served(days), targets, unread))
+        .map(|(days, targets)| (days, targets, unread))
         .map_err(|error| format!("{error:?}"));
     let (mut unread, mut damaged) = (false, false);
     let (days, targets) = crate::body_source::week_totals_checked(
@@ -4930,7 +4926,7 @@ fn body_reads(root: &Path) -> BodyReads {
     BodyReads {
         range,
         week,
-        tile: (served(days), targets, unread, damaged),
+        tile: (days, targets, unread, damaged),
     }
 }
 
@@ -5026,7 +5022,7 @@ fn a_day_has_one_body_summary_on_every_page_in_its_week_and_for_a_tile() {
     ] {
         let waking = format!("{EVE}/{waking}");
         assert!(!range_targets.contains(&waking), "{waking}");
-        assert!(week_targets.contains(&waking), "{waking}");
+        assert!(!week_targets.contains(&waking), "{waking}");
     }
     assert_eq!(week_targets, tile_targets);
 
@@ -5717,3 +5713,142 @@ fn a_reference_to_body_data_opens_nothing_while_hidden_days_cant_be_read() {
     let answer = run_mcp_probe(root, CONNECTION, "fetch", &json!({"reference": held}));
     assert!(answer.is_ok(), "{answer:?}");
 }
+
+/// The Saturday before a week and the day before a range's later page, each
+/// with the morning after it.
+const EVES: [(&str, &str, &str); 2] = [
+    ("20250503", "2025-05-03", "2025-05-04"),
+    ("20250506", "2025-05-06", "2025-05-07"),
+];
+
+fn write_night(root: &Path, day: &str, key: &str, start: &str, end: &str) {
+    let mut night = interval(
+        RowKind::Experience,
+        (&format!("{day}-{key}"), "sleep"),
+        start,
+        end,
+        "0",
+    );
+    night.value = None;
+    night.experience = Some("sleep".into());
+    night
+        .fields
+        .insert("total_sleep_duration".into(), json!(21_600));
+    window(root, day, key, &[night], None);
+}
+
+/// The windows an answer records as its sources on the day before it and on its
+/// last day: for one week, a range's first page and a later one. Each answer
+/// holds the night that ended on its first morning.
+fn sources_at_the_edges(root: &Path) -> [Vec<String>; 3] {
+    grant_kinds(
+        root,
+        &["transcripts", "facets", "body"],
+        ReadScope::WholeJournal,
+    );
+    let of_days = |targets: &[String], days: [&str; 2]| -> Vec<String> {
+        let mut windows: Vec<String> = targets
+            .iter()
+            .filter(|target| days.iter().any(|day| target.starts_with(day)))
+            .map(|target| target.replace(&format!("/{STREAM}/"), "/"))
+            .collect();
+        windows.sort();
+        windows
+    };
+    let slept = |answer: &Value, day: &str| {
+        let days = answer["days"].as_array().unwrap();
+        let row = days.iter().find(|row| row["day"] == day).unwrap();
+        row["summary"]["body"]["nights"][0]["asleep_seconds"].clone()
+    };
+
+    let week = call(
+        root,
+        "get_week",
+        json!({"week": "20250504", "include": ["body"]}),
+    );
+    assert_eq!(slept(&week, "20250504"), json!(21_600), "{week}");
+    let query = crate::activity::ActivityQuery {
+        limit: 1,
+        ..Default::default()
+    };
+    let recorded = crate::activity::read_activity(root, &query)
+        .unwrap()
+        .entries
+        .remove(0)
+        .result
+        .unwrap()
+        .targets;
+
+    let snapshot = body_snapshot(root);
+    let include = [solstone_core_indexer_query::AdmittedCategory::Body]
+        .into_iter()
+        .collect();
+    let page = |cursor: Option<&str>| {
+        crate::tools::week::project_range_with_limits(
+            root,
+            "20250504",
+            "20250509",
+            cursor,
+            crate::dispatch::DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            &snapshot,
+            &include,
+            3,
+            1_000_000,
+        )
+        .unwrap()
+    };
+    let first = page(None);
+    assert_eq!(slept(&first.value, "20250504"), json!(21_600));
+    let later = page(first.value["next_cursor"].as_str());
+    assert_eq!(slept(&later.value, "20250507"), json!(21_600));
+    [
+        of_days(&recorded, ["20250503", "20250510"]),
+        of_days(&first.targets, ["20250503", "20250509"]),
+        of_days(&later.targets, ["20250506", "20250509"]),
+    ]
+}
+
+/// The nights that ended on the first morning of each answer.
+const FIRST_NIGHTS: [[&str; 1]; 3] = [
+    ["20250503/230000_3600"],
+    ["20250503/230000_3600"],
+    ["20250506/230000_3600"],
+];
+
+/// The day before is read for the night that ended in the days asked for. What
+/// it holds of its own waking hours is in no answer, so it is no source of one.
+#[test]
+fn the_waking_hours_of_the_day_before_are_no_source_of_an_answer() {
+    let journal = journal();
+    let root = journal.path();
+    fix_zone(root, "America/Denver");
+    for (eve, dashed, morning) in EVES {
+        let mut steps = interval(
+            RowKind::Count,
+            (&format!("{eve}-steps"), "step count"),
+            &format!("{dashed} 09:00:00 -0600"),
+            &format!("{dashed} 10:00:00 -0600"),
+            "99999",
+        );
+        steps.unit = Some("count".into());
+        window(root, eve, "090000_3600", &[steps], None);
+        let pulse = reading(
+            &format!("{eve}-hr"),
+            &format!("{dashed} 10:00:00 -0600"),
+            "99",
+        );
+        window(root, eve, "100000_3600", &[pulse], None);
+        write_night(
+            root,
+            eve,
+            "230000_3600",
+            &format!("{dashed} 23:00:00 -0600"),
+            &format!("{morning} 06:00:00 -0600"),
+        );
+    }
+    assert_eq!(sources_at_the_edges(root), FIRST_NIGHTS);
+}
+
