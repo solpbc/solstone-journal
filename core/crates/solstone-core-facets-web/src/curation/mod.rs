@@ -735,8 +735,6 @@ fn prepare_candidates(root: &Path, groups: &mut Value) {
             let Some(dirs) = map.groups.get(id) else {
                 return false;
             };
-            // The route checks the resolved identity. The store also checks
-            // its census, which can pick another folder for a duplicate id.
             let Ok(Some(identity)) = read_entity_identity(root, &dirs[0]) else {
                 return true;
             };
@@ -747,16 +745,7 @@ fn prepare_candidates(root: &Path, groups: &mut Value) {
                 return false;
             }
             let kind = identity.value().get("type").and_then(Value::as_str);
-            let mut is_person = kind == Some("Person");
-            if dirs.len() > 1 {
-                let Some(other) = checked.and_then(|scan| scan.get_entity(id)) else {
-                    return true;
-                };
-                if other.blocked {
-                    return false;
-                }
-                is_person &= other.entity_type.as_deref() == Some("Person");
-            }
+            let is_person = kind == Some("Person");
             let excluded: Vec<_> = checks
                 .iter()
                 .filter_map(|(member, facet, person)| {
@@ -2680,7 +2669,7 @@ mod tests {
     }
 
     #[test]
-    fn a_speaker_choice_must_pass_both_identity_checks_when_folders_share_an_id() {
+    fn a_speaker_choice_is_checked_in_the_folder_its_id_resolves_to() {
         let root = crate::test_support::phase_root("populated");
         let person = json!({"id":"alex","type":"Person"});
         let company = json!({"id":"alex","type":"Company"});
@@ -2688,9 +2677,9 @@ mod tests {
         for (first, last, count) in [
             (&person, &person, 1),
             (&blocked, &person, 0),
-            (&person, &blocked, 0),
+            (&person, &blocked, 1),
             (&company, &person, 0),
-            (&person, &company, 0),
+            (&person, &company, 1),
         ] {
             for (dir, row) in [("a", first), ("z", last)] {
                 crate::test_support::write(

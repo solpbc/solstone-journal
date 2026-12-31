@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::path::Path;
 
 use serde_json::Value;
@@ -10,6 +11,7 @@ use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
 
 use super::error::EntityStoreError;
 use super::lifecycle::value_is_truthy;
+use super::map::id_claim;
 use super::paths::identity_path;
 
 /// One proved entity identity discovered during a census scan.
@@ -71,7 +73,7 @@ pub fn scan_identity_census(journal_root: &Path) -> Result<IdentityCensus, Entit
         Err(err) => return Err(err.into()),
     };
 
-    let mut entities = HashMap::new();
+    let mut entities = HashMap::<String, (bool, CensusEntity)>::new();
     let mut complete = true;
 
     for entry in entries {
@@ -96,12 +98,12 @@ pub fn scan_identity_census(journal_root: &Path) -> Result<IdentityCensus, Entit
                     complete = false;
                     continue;
                 };
-                let id = object
+                let written_id = object
                     .get("id")
                     .and_then(Value::as_str)
-                    .filter(|id| !id.is_empty())
-                    .map(str::to_owned)
-                    .unwrap_or_else(|| dir_name.clone());
+                    .filter(|id| !id.is_empty());
+                let was_written = written_id.is_some();
+                let id = written_id.unwrap_or(&dir_name).to_owned();
                 let entity_type = object
                     .get("type")
                     .and_then(Value::as_str)
@@ -136,22 +138,39 @@ pub fn scan_identity_census(journal_root: &Path) -> Result<IdentityCensus, Entit
                     })
                     .unwrap_or_default();
 
-                entities.insert(
-                    id.clone(),
-                    CensusEntity {
-                        id,
-                        dir_name,
-                        entity_type,
-                        blocked,
-                        is_principal,
-                        name,
-                        aka,
-                        emails,
-                    },
-                );
+                let found = CensusEntity {
+                    id: id.clone(),
+                    dir_name,
+                    entity_type,
+                    blocked,
+                    is_principal,
+                    name,
+                    aka,
+                    emails,
+                };
+                match entities.entry(id) {
+                    Entry::Vacant(slot) => {
+                        slot.insert((was_written, found));
+                    }
+                    // Two folders hold this id: keep the one it resolves to.
+                    Entry::Occupied(mut slot) => {
+                        let (held_written, held) = slot.get();
+                        if id_claim(was_written, &found.dir_name)
+                            < id_claim(*held_written, &held.dir_name)
+                        {
+                            slot.insert((was_written, found));
+                        }
+                    }
+                }
             }
         }
     }
 
-    Ok(IdentityCensus { entities, complete })
+    Ok(IdentityCensus {
+        entities: entities
+            .into_iter()
+            .map(|(id, (_, entity))| (id, entity))
+            .collect(),
+        complete,
+    })
 }

@@ -779,7 +779,11 @@ fn merged_evidence_ids(
         .iter()
         .map(|(dir, entity)| (dir.as_str(), entity.id.as_str()))
         .collect::<HashMap<_, _>>();
-    solstone_core_entity::entity_edge_aliases(root)
+    let folder_by_id = live
+        .iter()
+        .map(|(dir, entity)| (entity.id.as_str(), dir.as_str()))
+        .collect::<HashMap<_, _>>();
+    solstone_core_entity::entity_edge_aliases(root, |id| folder_by_id.get(id).copied())
         .into_iter()
         .filter_map(|alias| {
             let survivor = id_by_folder.get(alias.canonical.as_str())?;

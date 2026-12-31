@@ -40,6 +40,7 @@ use super::journal_entities::{
     polite_guards_from_identities, record_entity_value_into_polite_guards,
 };
 use super::lifecycle::{identity_is_principal, value_is_truthy};
+use super::map::{id_claim, resolved_identities};
 
 /// The file name of a facet's hidden names, in the facet's folder.
 pub const HIDDEN_NAMES_FILE: &str = "hidden-names.json";
@@ -594,8 +595,8 @@ pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, Hide
 }
 
 /// [`facet_hidden_keys`] for a caller that has already read the journal's
-/// complete `entities/` map by folder name. Any facet-linked entity absent from
-/// `given` is read on demand, while whole-journal Layer A polite guards are
+/// complete `entities/` map by folder name. An entity whose folder is absent
+/// from `given` is read on demand, while whole-journal Layer A polite guards are
 /// derived from `given` plus those on-demand reads without re-scanning
 /// `entities/`.
 pub fn facet_hidden_keys_given(
@@ -611,8 +612,6 @@ fn facet_hidden_keys_inner(
     facet: &str,
     given: Option<&HashMap<String, IdentitySnapshot>>,
 ) -> Result<HiddenKeys, HideUndecidable> {
-    let empty_given = HashMap::new();
-    let given_map = given.unwrap_or(&empty_given);
     let owner = match read_hidden_names(journal, facet) {
         HiddenNames::Absent => HashSet::new(),
         HiddenNames::Present(names) => names.iter().map(HiddenName::key).collect(),
@@ -626,7 +625,7 @@ fn facet_hidden_keys_inner(
         detail: error.to_string(),
     })?;
     let mut pending: Vec<(String, String, Value, bool)> = Vec::new();
-    let mut read: HashMap<String, Option<IdentitySnapshot>> = HashMap::new();
+    let mut identities = LinkedIdentities::new(journal, given);
     for (folder, link) in links {
         let link_path = || journal.join(dirs.link_rel(&folder));
         let link = match link {
@@ -648,7 +647,7 @@ fn facet_hidden_keys_inner(
             if !is_folder_name(&link.entity_id) {
                 continue;
             }
-            let Ok(identity) = identity_of(journal, &link.entity_id, given_map, &mut read) else {
+            let Ok(identity) = identities.of(&link.entity_id) else {
                 continue;
             };
             if identity.is_some_and(is_hidden_entity) {
@@ -665,7 +664,7 @@ fn facet_hidden_keys_inner(
         }
         let marked =
             link.value.get("detached_by").and_then(Value::as_str) == Some(HIDE_DETACHED_BY);
-        let identity = identity_of(journal, &link.entity_id, given_map, &mut read)?;
+        let identity = identities.of(&link.entity_id)?;
         // A detached link without the hide's mark hides only when its entity
         // is hidden: the owner detached it before the hide, the hide came
         // before the mark existed, or a block was interrupted after saving.
@@ -679,10 +678,7 @@ fn facet_hidden_keys_inner(
     let entities: Vec<HidingEntity> = pending
         .into_iter()
         .map(|(folder, entity_id, link, _)| {
-            let identity = given_map
-                .get(&entity_id)
-                .or_else(|| read.get(&entity_id).and_then(Option::as_ref));
-            hiding_entity(folder, &entity_id, &link, identity)
+            hiding_entity(folder, &entity_id, &link, identities.found(&entity_id))
         })
         .collect();
 
@@ -690,7 +686,7 @@ fn facet_hidden_keys_inner(
     let hides_a_person = entities.iter().any(|entity| entity.is_person);
     let mut linked = HashSet::new();
     if hides_a_person {
-        for person in (read.values().flatten()).filter(|read| is_shown_person(read.value())) {
+        for person in (identities.read()).filter(|read| is_shown_person(read.value())) {
             linked.extend(identity_names(person.value()).map(normalize_resolution_query));
         }
     }
@@ -700,7 +696,7 @@ fn facet_hidden_keys_inner(
         let owner_names = journal_identity_names(journal);
         let mut guards =
             polite_guards_from_identities(preloaded, owner_names.iter().map(String::as_str));
-        for snapshot in read.values().flatten() {
+        for snapshot in identities.read() {
             record_entity_value_into_polite_guards(&mut guards, snapshot.value());
         }
         for entity in &entities {
@@ -751,26 +747,112 @@ pub fn facet_hide_files(journal: &Path, facet: &str) -> Result<Vec<PathBuf>, Pat
     Ok(files)
 }
 
-/// The identity in the folder `entity_id`: `given`, or read once and kept in
-/// `read`. `None` when there is none.
-fn identity_of<'a>(
-    journal: &Path,
-    entity_id: &str,
-    given: &'a HashMap<String, IdentitySnapshot>,
-    read: &'a mut HashMap<String, Option<IdentitySnapshot>>,
-) -> Result<Option<&'a IdentitySnapshot>, HideUndecidable> {
-    if let Some(identity) = given.get(entity_id) {
-        return Ok(Some(identity));
-    }
-    if !read.contains_key(entity_id) {
-        let identity = read_identity_strict(journal, entity_id)?;
-        read.insert(entity_id.to_owned(), identity);
-    }
-    Ok(read[entity_id].as_ref())
+/// The entities a facet's links name, by the id each link holds. An entity's
+/// folder is nearly always named by its id, so that folder is read first and
+/// every folder only when it holds no one, or someone else.
+struct LinkedIdentities<'a> {
+    journal: &'a Path,
+    /// The journal's complete `entities/` map by folder name, when the caller
+    /// has read it.
+    given: Option<&'a HashMap<String, IdentitySnapshot>>,
+    /// `given` by effective id, once a link has needed it.
+    given_by_id: Option<HashMap<&'a str, &'a IdentitySnapshot>>,
+    /// Every entity by effective id, once a link has needed it.
+    by_id: Option<HashMap<String, IdentitySnapshot>>,
+    /// What was read for each id that `given` doesn't answer.
+    read: HashMap<String, Option<IdentitySnapshot>>,
 }
 
-/// An entity's identity, `None` when there is no file, an error when the file
-/// is there and can't be read.
+impl<'a> LinkedIdentities<'a> {
+    fn new(journal: &'a Path, given: Option<&'a HashMap<String, IdentitySnapshot>>) -> Self {
+        Self {
+            journal,
+            given,
+            given_by_id: None,
+            by_id: None,
+            read: HashMap::new(),
+        }
+    }
+
+    /// The entity whose id is `entity_id`, `None` when there is none, an error
+    /// when the folder of that name can't be read. A damaged folder of any
+    /// other name says nothing about whose it was, so it holds no one.
+    fn of(&mut self, entity_id: &str) -> Result<Option<&IdentitySnapshot>, HideUndecidable> {
+        if self.in_given(entity_id).is_none() && !self.read.contains_key(entity_id) {
+            let own_folder = match self.given.and_then(|given| given.get(entity_id)) {
+                // It holds someone else.
+                Some(_) => None,
+                None => read_identity_strict(self.journal, entity_id)?
+                    .filter(|identity| identity.entity_id() == entity_id),
+            };
+            if own_folder.is_none()
+                && let Some(given) = self.given
+            {
+                self.given_by_id
+                    .get_or_insert_with(|| by_effective_id(given));
+            }
+            if self.in_given(entity_id).is_none() {
+                let identity = match own_folder {
+                    None if self.given.is_none() => self.everyone()?.remove(entity_id),
+                    own_folder => own_folder,
+                };
+                self.read.insert(entity_id.to_owned(), identity);
+            }
+        }
+        Ok(self.found(entity_id))
+    }
+
+    /// The entity [`Self::of`] found for `entity_id`.
+    fn found(&self, entity_id: &str) -> Option<&IdentitySnapshot> {
+        self.in_given(entity_id)
+            .or_else(|| self.read.get(entity_id)?.as_ref())
+    }
+
+    /// The entities that were read, and not given.
+    fn read(&self) -> impl Iterator<Item = &IdentitySnapshot> {
+        self.read.values().flatten()
+    }
+
+    fn in_given(&self, entity_id: &str) -> Option<&'a IdentitySnapshot> {
+        self.given?
+            .get(entity_id)
+            .filter(|identity| identity.entity_id() == entity_id)
+            .or_else(|| self.given_by_id.as_ref()?.get(entity_id).copied())
+    }
+
+    fn everyone(&mut self) -> Result<&mut HashMap<String, IdentitySnapshot>, HideUndecidable> {
+        let everyone = match self.by_id.take() {
+            Some(everyone) => everyone,
+            None => resolved_identities(self.journal).map_err(|error| HideUndecidable::Entity {
+                path: self.journal.join("entities"),
+                detail: error.to_string(),
+            })?,
+        };
+        Ok(self.by_id.insert(everyone))
+    }
+}
+
+/// Folders' identities by effective id, each id's as the identity map has it.
+fn by_effective_id(
+    folders: &HashMap<String, IdentitySnapshot>,
+) -> HashMap<&str, &IdentitySnapshot> {
+    let mut held = HashMap::<&str, (&str, &IdentitySnapshot)>::new();
+    for (folder, identity) in folders {
+        let claim = id_claim(identity.was_written(), folder);
+        let kept = held
+            .entry(identity.entity_id())
+            .or_insert((folder, identity));
+        if claim < id_claim(kept.1.was_written(), kept.0) {
+            *kept = (folder, identity);
+        }
+    }
+    held.into_iter()
+        .map(|(id, (_, identity))| (id, identity))
+        .collect()
+}
+
+/// The identity in the folder `entity_id`, `None` when there is no file, an
+/// error when the file is there and can't be read.
 pub fn read_identity_strict(
     journal: &Path,
     entity_id: &str,
@@ -900,10 +982,8 @@ pub fn link_folder_hidden(
         // Hidden only when its entity is: see `facet_hidden_keys`. A damaged
         // entity file leaves an attached link visible.
         return Ok(is_folder_name(&link.entity_id)
-            && read_identity_strict(journal, &link.entity_id)
-                .ok()
-                .flatten()
-                .is_some_and(|identity| is_hidden_entity(&identity)));
+            && (LinkedIdentities::new(journal, None).of(&link.entity_id))
+                .is_ok_and(|identity| identity.is_some_and(is_hidden_entity)));
     }
     if link.value.get("detached_by").and_then(Value::as_str) == Some(HIDE_DETACHED_BY) {
         return Ok(true);
@@ -914,6 +994,7 @@ pub fn link_folder_hidden(
             detail: format!("'{}' can't be an entity id", link.entity_id),
         });
     }
-    Ok(read_identity_strict(journal, &link.entity_id)?
-        .is_some_and(|identity| is_hidden_entity(&identity)))
+    Ok(LinkedIdentities::new(journal, None)
+        .of(&link.entity_id)?
+        .is_some_and(is_hidden_entity))
 }

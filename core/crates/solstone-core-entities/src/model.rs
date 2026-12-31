@@ -48,7 +48,8 @@ pub fn edge_aliases(
 ) -> Result<solstone_core_indexer_query::EdgeAliases, solstone_core_entity::EntityStoreError> {
     let named = solstone_core_entity::read_named_identity_groups(journal_root)?;
     let mut aliases = solstone_core_indexer_query::EdgeAliases::default();
-    for alias in solstone_core_entity::entity_edge_aliases(journal_root) {
+    let directory_of = |id: &str| named.groups.groups.get(id)?.first().map(String::as_str);
+    for alias in solstone_core_entity::entity_edge_aliases(journal_root, directory_of) {
         aliases.insert(&alias.raw, &alias.canonical, alias.name);
     }
     aliases.set_live_entities(

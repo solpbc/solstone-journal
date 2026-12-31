@@ -212,7 +212,6 @@ pub struct EntityEdgeAlias {
 }
 
 static DAMAGED_RECORD_WARNED: AtomicBool = AtomicBool::new(false);
-static IDENTITY_MAP_WARNED: AtomicBool = AtomicBool::new(false);
 
 fn warn_once(flag: &AtomicBool, detail: &str) {
     if !flag.swap(true, Ordering::Relaxed) {
@@ -232,10 +231,12 @@ fn warn_once(flag: &AtomicBool, detail: &str) {
 /// connections. A damaged record contributes nothing and the log still
 /// does; that is warned once per process.
 ///
-/// Every connection read calls this, so it reads only what the merges name:
-/// a survivor is looked for in the directory named by its id, and the whole
-/// identity map is read only when it isn't there.
-pub fn entity_edge_aliases(journal_root: &Path) -> Vec<EntityEdgeAlias> {
+/// `directory_of` names the directory a live id resolves to, as in the
+/// identity map. Every caller has already read the entities.
+pub fn entity_edge_aliases<'a>(
+    journal_root: &Path,
+    directory_of: impl Fn(&str) -> Option<&'a str>,
+) -> Vec<EntityEdgeAlias> {
     let recorded = match read_retired_entities(journal_root) {
         RetiredEntities::Loaded(entries) => entries,
         RetiredEntities::Absent => BTreeMap::new(),
@@ -265,31 +266,6 @@ pub fn entity_edge_aliases(journal_root: &Path) -> Vec<EntityEdgeAlias> {
             .map(|entry| entry.successor.as_str())
             .or_else(|| logged.get(id).map(String::as_str))
     };
-    let mut identity_map = None;
-    // The directory an id lives in, when it is live. An entity that wrote its
-    // own id into the directory of that name owns it, as in the identity
-    // map. Anything else falls back to reading the whole map once.
-    let mut live_directory_of = |id: &str| -> Option<String> {
-        if let Ok(Some(identity)) = super::identity::read_entity_identity(journal_root, id)
-            && identity.was_written()
-            && identity.entity_id() == id
-        {
-            return Some(id.to_owned());
-        }
-        let map = identity_map.get_or_insert_with(|| {
-            super::map::read_identity_map(journal_root)
-                .map_err(|error| {
-                    warn_once(
-                        &IDENTITY_MAP_WARNED,
-                        &format!(
-                            "entity identities could not be read ({error}); some merged entities show separately"
-                        ),
-                    )
-                })
-                .ok()
-        });
-        map.as_ref()?.resolved.get(id).cloned()
-    };
     let mut names = BTreeMap::<String, Option<String>>::new();
     let mut aliases = BTreeMap::<String, String>::new();
     let sources: BTreeSet<&str> = recorded
@@ -314,8 +290,8 @@ pub fn entity_edge_aliases(journal_root: &Path) -> Vec<EntityEdgeAlias> {
                 current = Some(next);
                 continue;
             }
-            if let Some(dir) = live_directory_of(id) {
-                canonical = Some(dir);
+            if let Some(dir) = directory_of(id) {
+                canonical = Some(dir.to_owned());
                 break;
             }
             current = successor(id);
@@ -1409,8 +1385,13 @@ mod tests {
         fs::write(root.join("logs/entity-merges.jsonl"), lines).unwrap();
     }
 
+    fn aliases(root: &Path) -> Vec<EntityEdgeAlias> {
+        let resolved = super::super::read_identity_map(root).unwrap().resolved;
+        entity_edge_aliases(root, |id| resolved.get(id).map(String::as_str))
+    }
+
     fn pairs(root: &Path) -> Vec<(String, String)> {
-        entity_edge_aliases(root)
+        aliases(root)
             .into_iter()
             .map(|alias| (alias.raw, alias.canonical))
             .collect()
@@ -1429,7 +1410,7 @@ mod tests {
             r#"{"ids":{"sunstone":{"state":"merged","dir":"sun_stone","successor":"solstone"}}}"#,
         );
         assert_eq!(
-            entity_edge_aliases(&root),
+            aliases(&root),
             vec![
                 EntityEdgeAlias {
                     raw: "sun_stone".to_owned(),
@@ -1450,7 +1431,7 @@ mod tests {
     fn nothing_merged_gives_no_aliases() {
         let root = journal();
         person(&root, "solstone", "Solstone");
-        assert!(entity_edge_aliases(&root).is_empty());
+        assert!(aliases(&root).is_empty());
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -1474,6 +1455,18 @@ mod tests {
         live(&root, "loser", r#"{"id":"target","name":"Loser"}"#);
         log(&root, &[("broken", "target"), ("loser", "target")]);
         assert!(pairs(&root).is_empty());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_survivor_whose_id_two_folders_hold_is_the_one_the_id_resolves_to() {
+        let root = journal();
+        person(&root, "target", "Target");
+        live(&root, "earlier", r#"{"id":"target","name":"Earlier"}"#);
+        log(&root, &[("old", "target")]);
+        let resolved = super::super::read_identity_map(&root).unwrap().resolved;
+        assert_eq!(resolved["target"], "earlier");
+        assert_eq!(pairs(&root), vec![pair("old", "earlier")]);
         fs::remove_dir_all(root).unwrap();
     }
 

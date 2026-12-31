@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- someone you'd hidden could still show in search and in their facet if you'd renamed their folder by hand, and someone else could be hidden with them. now only the one you hid is hidden.
 - if you restored an earlier version of your own entity, your journal could forget it was you. now it doesn't, and your own entity is always a person.
 - names in scripts such as Greek or Japanese could be mismatched when your journal matched faces from your meetings, so a photo could be hidden or a match missed. they're now matched properly.
 - an entity with no type, or saved as an organization by an older version, could show as one thing in one view and something else in another. now the year view, the entity list and merge suggestions agree.

@@ -193,6 +193,37 @@ fn identity_group_map_retains_every_collision_candidate_in_precedence_order() {
 }
 
 #[test]
+fn the_census_picks_the_folder_an_id_resolves_to() {
+    let temporary = TempDir::new();
+    for (folder, identity) in [
+        ("written_a", json!({"id": "shared", "name": "A"})),
+        (
+            "written_z",
+            json!({"id": "shared", "name": "Z", "blocked": true}),
+        ),
+        ("shared", json!({"name": "Fallback"})),
+        ("only", json!({"name": "Only"})),
+    ] {
+        write_json(
+            temporary.path(),
+            &format!("entities/{folder}/entity.json"),
+            &identity,
+        );
+    }
+    let resolved = read_identity_map(temporary.path()).unwrap().resolved;
+    let census = crate::scan_identity_census(temporary.path()).unwrap();
+    assert!(census.complete);
+    let folders: std::collections::HashMap<_, _> = census
+        .entities
+        .iter()
+        .map(|(id, entity)| (id.clone(), entity.dir_name.clone()))
+        .collect();
+    assert_eq!(folders, resolved);
+    let shared = census.get_entity("shared").unwrap();
+    assert_eq!((shared.name.as_str(), shared.blocked), ("A", false));
+}
+
+#[test]
 fn read_named_identity_groups_keys_winner_by_id_and_folder_and_isolates_loser_names() {
     let temporary = TempDir::new();
     write_json(

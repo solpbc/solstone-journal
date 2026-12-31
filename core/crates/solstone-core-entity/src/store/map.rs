@@ -83,7 +83,7 @@ pub enum IdentityMapLoserReason {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum IdentitySource {
+pub(super) enum IdentitySource {
     Written,
     DirectoryFallback,
 }
@@ -267,9 +267,7 @@ pub(super) fn observe_identity_groups(
     }
     for members in groups.values_mut() {
         members.sort_by(|(left_dir, left), (right_dir, right)| {
-            source(left)
-                .cmp(&source(right))
-                .then_with(|| left_dir.cmp(right_dir))
+            id_claim(left.was_written(), left_dir).cmp(&id_claim(right.was_written(), right_dir))
         });
     }
     Ok((groups, has_malformed))
@@ -323,21 +321,34 @@ pub(super) fn identity_groups_in(
     }
     for members in groups.values_mut() {
         members.sort_by(|(left_dir, left), (right_dir, right)| {
-            source(left)
-                .cmp(&source(right))
-                .then_with(|| left_dir.cmp(right_dir))
+            id_claim(left.was_written(), left_dir).cmp(&id_claim(right.was_written(), right_dir))
         });
     }
     losers.sort_by(|left, right| left.entity_dir.cmp(&right.entity_dir));
     Ok((groups, losers))
 }
 
-fn source(identity: &IdentitySnapshot) -> IdentitySource {
-    if identity.was_written() {
+/// How strong a folder's claim to its effective id is. When several folders
+/// hold one id, it resolves to the lowest: a written id before a folder
+/// fallback, then folders by name.
+pub(super) fn id_claim(was_written: bool, entity_dir: &str) -> (IdentitySource, &str) {
+    let source = if was_written {
         IdentitySource::Written
     } else {
         IdentitySource::DirectoryFallback
-    }
+    };
+    (source, entity_dir)
+}
+
+/// The entity each id resolves to. A folder that can't be read holds none.
+pub(super) fn resolved_identities(
+    journal_root: &Path,
+) -> Result<HashMap<String, IdentitySnapshot>, EntityStoreError> {
+    let (groups, _) = observe_identity_groups(journal_root)?;
+    Ok(groups
+        .into_iter()
+        .filter_map(|(id, members)| Some((id, members.into_iter().next()?.1)))
+        .collect())
 }
 
 #[cfg(test)]

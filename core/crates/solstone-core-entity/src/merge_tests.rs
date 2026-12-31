@@ -1904,8 +1904,9 @@ fn a_crash_after_commit_keeps_the_merge_and_recovery_removes_the_discovery_cache
     assert!(!journal.join("health/entity-merge-recovery").exists());
     assert!(!discovery.exists());
     // Connections recorded under the merged id read as the survivor's.
+    let resolved = crate::read_identity_map(&journal).unwrap().resolved;
     assert_eq!(
-        crate::entity_edge_aliases(&journal),
+        crate::entity_edge_aliases(&journal, |id| resolved.get(id).map(String::as_str)),
         vec![crate::EntityEdgeAlias {
             raw: "source".to_owned(),
             canonical: "target".to_owned(),
