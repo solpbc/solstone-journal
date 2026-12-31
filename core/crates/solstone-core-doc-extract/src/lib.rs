@@ -405,7 +405,7 @@ impl FormatBackend for DefaultBackend {
                 };
                 if !fits(&wide) {
                     let old = render(true);
-                    if fits(&old) {
+                    if fits(&old) || (wide.is_err() && old.is_ok()) {
                         return old;
                     }
                 }

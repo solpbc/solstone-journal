@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a long page with a wide table could fail to import. your journal now keeps as much text as fits and tells you when it cut the page short.
 - after you rename a device, `solstone journal doctor` now shows the same name as your journal.
 - on some IPv6 networks, signing in could fail. you can now sign in on those networks.
 - a proxy could keep your journal from reaching a model on the same computer. your journal now connects to it directly.

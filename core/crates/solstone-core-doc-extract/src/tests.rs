@@ -2313,3 +2313,30 @@ fn extracts_rtf_charsets_surrogates_tables_shapes_and_defeats_hostile_inputs() {
         }
     );
 }
+
+#[test]
+fn oversized_table_keeps_the_shorter_layout_when_the_wide_one_hits_the_limit() {
+    let html = format!(
+        "<html><body><table><tr><td>{}</td><td>tail</td></tr></table></body></html>",
+        "wide ".repeat(100)
+    );
+    let mut limits = ExtractLimits::desktop();
+    limits.max_output_chars = 100;
+    let old = crate::html_render::render_html_bytes(html.as_bytes(), &limits, true).unwrap();
+    limits.max_expanded_text_chars = old
+        .markdown
+        .chars()
+        .count()
+        .max(old.plain_text.chars().count());
+    assert!(limits.max_expanded_text_chars > limits.max_output_chars);
+    assert!(matches!(
+        crate::html_render::render_html_bytes(html.as_bytes(), &limits, false),
+        Err(ExtractError::LimitExceeded(_))
+    ));
+    let ExtractOutcome::Extracted(doc) =
+        extract_bytes(html.as_bytes(), Some("table.html"), &limits).unwrap()
+    else {
+        panic!("expected text")
+    };
+    assert!(doc.truncated && !doc.plain_text.is_empty());
+}
