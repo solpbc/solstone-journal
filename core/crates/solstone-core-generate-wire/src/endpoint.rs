@@ -965,7 +965,7 @@ fn endpoint_request(
     credential: Option<&str>,
     timeout: Duration,
 ) -> Result<HttpResponse, EndpointTransportError> {
-    let agent = crate::transport::agent(timeout);
+    let agent = crate::transport::agent(base_url, timeout);
     let url = format!("{base_url}{path}");
     let response = match (method, body) {
         ("get", None) => {

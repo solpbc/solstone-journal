@@ -204,6 +204,7 @@ impl ConnectTransport for UreqConnectTransport {
             .ok_or("local connect deadline exceeded")?;
         let timeout = TIMEOUT.min(remaining);
         let config = solstone_core_https::agent_config()
+            .proxy(None)
             .http_status_as_error(false)
             .timeout_connect(Some(timeout))
             .timeout_recv_response(Some(timeout))

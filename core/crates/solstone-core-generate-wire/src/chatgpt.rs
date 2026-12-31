@@ -63,7 +63,7 @@ impl ResponsesTransport for UreqResponsesTransport {
         bearer: &str,
         timeout: Duration,
     ) -> Result<ChatGptPost, EndpointTransportError> {
-        let agent = crate::transport::agent(timeout);
+        let agent = crate::transport::agent(base_url, timeout);
         let response = agent
             .post(&format!("{base_url}{path}"))
             .header("Content-Type", "application/json")

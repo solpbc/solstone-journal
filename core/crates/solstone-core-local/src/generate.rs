@@ -1935,6 +1935,7 @@ fn request(
     auth_token: Option<&str>,
 ) -> Result<HttpResponse, String> {
     let config = solstone_core_https::agent_config()
+        .proxy(None)
         .http_status_as_error(false)
         .timeout_connect(Some(timeout))
         .timeout_recv_response(Some(timeout))

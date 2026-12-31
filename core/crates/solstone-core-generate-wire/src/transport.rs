@@ -22,8 +22,12 @@ pub(crate) fn request_timeout(timeout_s: Option<f64>, thinking_room: u64) -> Dur
         .unwrap_or(DEFAULT_TIMEOUT + crate::thinking::thinking_time(thinking_room))
 }
 
-pub(crate) fn agent(timeout: Duration) -> ureq::Agent {
-    let config = solstone_core_https::agent_config()
+pub(crate) fn agent(base_url: &str, timeout: Duration) -> ureq::Agent {
+    let mut config = solstone_core_https::agent_config();
+    if solstone_core_chatgpt_auth::overrides::is_loopback_base_url(base_url) {
+        config = config.proxy(None);
+    }
+    let config = config
         .http_status_as_error(false)
         .timeout_connect(Some(timeout))
         .timeout_recv_response(Some(timeout))
@@ -40,7 +44,7 @@ pub(crate) fn post_json(
     headers: &[(&str, &str)],
     timeout: Duration,
 ) -> Result<HttpResponse, EndpointTransportError> {
-    let mut request = agent(timeout)
+    let mut request = agent(base_url, timeout)
         .post(&format!("{base_url}{path}"))
         .header("Content-Type", "application/json");
     for &(name, value) in headers {
@@ -97,10 +101,45 @@ pub(crate) fn capture_provider_detail(body: &str, secret: &str) -> Option<String
 mod tests {
     use super::*;
 
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn proxy_is_bypassed_only_for_a_model_on_this_computer() {
+        const CHILD: &str = "TEST_MODEL_PROXY_CHILD";
+        if std::env::var_os(CHILD).is_none() {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "transport::tests::proxy_is_bypassed_only_for_a_model_on_this_computer",
+                ])
+                .env(CHILD, "1")
+                .env("ALL_PROXY", "http://127.0.0.1:1")
+                .env("HTTP_PROXY", "http://127.0.0.1:1")
+                .env_remove("NO_PROXY")
+                .env_remove("no_proxy")
+                .status()
+                .unwrap();
+            assert!(status.success());
+            return;
+        }
+        for (url, proxied) in [
+            ("http://127.0.0.1:8000", false),
+            ("http://[::1]", false),
+            ("http://localhost", false),
+            ("http://192.168.1.2", true),
+            ("https://model.invalid", true),
+        ] {
+            assert_eq!(
+                agent(url, DEFAULT_TIMEOUT).config().proxy().is_some(),
+                proxied,
+                "{url}"
+            );
+        }
+    }
+
     #[test]
     fn agent_preserves_status_as_data_and_all_transport_timeouts() {
         let timeout = Duration::from_millis(250);
-        let agent = agent(timeout);
+        let agent = agent("https://model.invalid", timeout);
         assert!(!agent.config().http_status_as_error());
         let timeouts = agent.config().timeouts();
         assert_eq!(timeouts.connect, Some(timeout));

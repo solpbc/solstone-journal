@@ -4,6 +4,7 @@
 //! Process-local overrides used only by native generate validation probes.
 
 use serde_json::{Map, Value};
+use solstone_core_chatgpt_auth::overrides::is_loopback_base_url;
 
 pub const API_KEY_OVERRIDE_ENV: &str = solstone_core_journal_config::GENERATE_API_KEY_OVERRIDE_ENV;
 pub const BASE_URL_OVERRIDE_ENV: &str = "SOLSTONE_GENERATE_BASE_URL_OVERRIDE";
@@ -61,36 +62,6 @@ pub(crate) fn configured_base_url_with(
     take_env(&env, BASE_URL_OVERRIDE_ENV)
         .filter(|url| is_loopback_base_url(url))
         .unwrap_or_else(|| default.to_owned())
-}
-
-/// True only for an http/https URL whose host is a loopback address.
-///
-/// Rejects userinfo (`http://127.0.0.1@elsewhere`), non-http schemes, and any
-/// host that merely mentions a loopback literal elsewhere in the string.
-fn is_loopback_base_url(url: &str) -> bool {
-    let Some(rest) = url
-        .strip_prefix("http://")
-        .or_else(|| url.strip_prefix("https://"))
-    else {
-        return false;
-    };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.contains('@') {
-        return false;
-    }
-    let host = if let Some(after_bracket) = authority.strip_prefix('[') {
-        match after_bracket.split_once(']') {
-            Some((inner, tail)) if tail.is_empty() || tail.starts_with(':') => inner,
-            _ => return false,
-        }
-    } else {
-        authority.split(':').next().unwrap_or_default()
-    };
-    host == "localhost"
-        || host == "::1"
-        || host
-            .parse::<std::net::Ipv4Addr>()
-            .is_ok_and(|address| address.is_loopback())
 }
 
 pub fn configured_provider(config: &Map<String, Value>) -> String {
