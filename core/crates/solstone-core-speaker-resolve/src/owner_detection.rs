@@ -32,7 +32,8 @@ use crate::owner_candidate::{
 };
 use crate::owner_centroid::load_owner_centroid;
 use crate::owner_voice::{
-    cooldown_days_remaining, update_voiceprint_state_checked, voiceprint_state,
+    cooldown_days_remaining, read_voiceprint_state, update_voiceprint_state_checked,
+    voiceprint_state,
 };
 use crate::segment_catalog::{SegmentLookup, decode_stream_layout_value, lookup_segment};
 
@@ -87,12 +88,14 @@ pub fn detect_owner_candidate_checked(
             json!({"status":"confirmed","recommendation":"confirmed","cluster_size":centroid.cluster_size,"streams_represented":streams_represented,"samples":[],"evidence_tier":centroid.evidence_tier.unwrap_or_else(|| "standard".to_owned())}),
         );
     }
+    // Read before a waiting voice is cleared or replaced: a state that can't be
+    // read could not record the new one, or say which voices were rejected.
+    let state = read_voiceprint_state(root)?;
     if force {
         clear_owner_candidate_in_lock_checked(root, checkpoint)
             .map_err(|error| error.to_string())?;
         update_voiceprint_state_checked(root, json!({"rejected_at":Value::Null}), checkpoint)?;
     }
-    let state = voiceprint_state(root);
     if !force && let Some(days_remaining) = cooldown_days_remaining(&state) {
         return Ok(
             json!({"status":"no_cluster","reason":"cooldown","segments_checked":0,"segments_available":0,"embeddings_available":0,"recommendation":"no_cluster","days_remaining":days_remaining,"next_step":"wait_for_cooldown","guidance":"Wait for the owner voice rejection cooldown before running detection again, or run solstone call speakers detect --force to look now."}),

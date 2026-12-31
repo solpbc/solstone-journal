@@ -163,9 +163,9 @@ pub use store::{
     set_observation_hidden_by_owner, settle_imported_facet_id, snapshot_retired_files,
     strip_incoming_facet_id, unblock_journal_entity, unblock_journal_operation, update_activity,
     update_activity_attaching, update_activity_record, update_activity_record_checked,
-    update_activity_record_with, update_detected_entity, update_facet, upsert_detection_segment,
-    validate_observation_operations, write_activity_file, write_facet_entity_observations,
-    write_log_file,
+    update_activity_record_with, update_current, update_detected_entity, update_facet,
+    upsert_detection_segment, validate_observation_operations, write_activity_file,
+    write_facet_entity_observations, write_log_file,
 };
 pub use store::{
     BodyMoveOutcome, BodyRecordPlace, LineRemoval, OpenBodyMove, body_record_key,

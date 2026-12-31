@@ -26,8 +26,15 @@ pub enum AwarenessStoreError {
     },
     Lock(LockError),
     Read(ReadError),
+    /// A damaged state file couldn't be moved aside, so nothing was written.
+    SetAside {
+        path: PathBuf,
+        source: std::io::Error,
+    },
     Write(AtomicWriteError),
     Append(AppendError),
+    /// The caller's change was refused, so nothing was written.
+    Refused(String),
 }
 
 impl fmt::Display for AwarenessStoreError {
@@ -43,8 +50,16 @@ impl fmt::Display for AwarenessStoreError {
             }
             Self::Lock(error) => error.fmt(formatter),
             Self::Read(error) => error.fmt(formatter),
+            Self::SetAside { path, source } => {
+                write!(
+                    formatter,
+                    "damaged awareness state could not be set aside at {}: {source}",
+                    path.display()
+                )
+            }
             Self::Write(error) => error.fmt(formatter),
             Self::Append(error) => error.fmt(formatter),
+            Self::Refused(detail) => formatter.write_str(detail),
         }
     }
 }
@@ -53,31 +68,80 @@ impl Error for AwarenessStoreError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::TrustLock(error) => Some(error),
-            Self::Directory { source, .. } => Some(source),
+            Self::Directory { source, .. } | Self::SetAside { source, .. } => Some(source),
             Self::Lock(error) => Some(error),
             Self::Read(error) => Some(error),
             Self::Write(error) => Some(error),
             Self::Append(error) => Some(error),
+            Self::Refused(_) => None,
         }
     }
 }
 
-/// Read materialized awareness state without creating the awareness directory.
+/// What `awareness/current.json` holds.
+enum CurrentState {
+    Object(Map<String, Value>),
+    Absent,
+    /// Not JSON, or not an object.
+    Damaged,
+}
+
+fn observe_current(path: &Path) -> Result<CurrentState, AwarenessStoreError> {
+    use solstone_core_journal_io::durability::{
+        ArtifactId, DurableObservation, observe_json_durable,
+    };
+    match observe_json_durable::<Value>(ArtifactId::AwarenessCurrent, path) {
+        DurableObservation::Present(Value::Object(state)) => Ok(CurrentState::Object(state)),
+        DurableObservation::Present(_) | DurableObservation::Malformed { .. } => {
+            Ok(CurrentState::Damaged)
+        }
+        DurableObservation::Absent => Ok(CurrentState::Absent),
+        DurableObservation::Unreadable { path, source } => {
+            Err(AwarenessStoreError::Read(ReadError::Io { path, source }))
+        }
+    }
+}
+
+/// Read materialized awareness state without changing the disk. A missing or
+/// damaged file reads as empty, and one that can't be read is an error.
 ///
 /// Python's `get_journal()` creates this directory as a side effect. Native GET
 /// paths deliberately do not reproduce that mutation.
 pub fn load_current(journal_root: &Path) -> Result<Value, AwarenessStoreError> {
-    use solstone_core_journal_io::durability::{ArtifactId, DurableRead, read_json_durable};
+    Ok(match observe_current(&current_path(journal_root))? {
+        CurrentState::Object(state) => Value::Object(state),
+        CurrentState::Absent | CurrentState::Damaged => json!({}),
+    })
+}
+
+/// Change the awareness state under its lock. Every writer goes through here,
+/// because each keeps what the others saved in the one file.
+///
+/// Nothing is written over a file that can't be read, or when `update` refuses.
+/// A damaged file is moved aside, never written over, and a fresh one started.
+pub fn update_current<T>(
+    journal_root: &Path,
+    update: impl FnOnce(&mut Map<String, Value>) -> Result<T, AwarenessStoreError>,
+) -> Result<T, AwarenessStoreError> {
     let path = current_path(journal_root);
-    match read_json_durable::<Value>(ArtifactId::AwarenessCurrent, &path) {
-        Ok(DurableRead::Present(val)) => Ok(val),
-        Ok(DurableRead::Absent | DurableRead::SetAside(_) | DurableRead::Unreadable { .. }) => {
-            Ok(json!({}))
-        }
-        Err(e) => Err(AwarenessStoreError::Read(
-            solstone_core_journal_io::ReadError::Io { path, source: e },
-        )),
+    create_parent(&path)?;
+    let _lock = hold_lock(&path, LockOptions::default()).map_err(AwarenessStoreError::Lock)?;
+    let (mut state, damaged) = match observe_current(&path)? {
+        CurrentState::Object(state) => (state, false),
+        CurrentState::Absent => (Map::new(), false),
+        CurrentState::Damaged => (Map::new(), true),
+    };
+    let updated = update(&mut state)?;
+    if damaged {
+        solstone_core_journal_io::durability::set_aside(&path).map_err(|source| {
+            AwarenessStoreError::SetAside {
+                path: path.clone(),
+                source,
+            }
+        })?;
     }
+    write_json(&path, &Value::Object(state), json_options()).map_err(AwarenessStoreError::Write)?;
+    Ok(updated)
 }
 
 /// Return the current import-tracking section or its Python-compatible default.
@@ -245,27 +309,20 @@ fn update_imports(
     journal_root: &Path,
     update: impl FnOnce(&mut Map<String, Value>),
 ) -> Result<Value, AwarenessStoreError> {
-    let path = current_path(journal_root);
-    create_parent(&path)?;
-    let _lock = hold_lock(&path, LockOptions::default()).map_err(AwarenessStoreError::Lock)?;
-    let mut state = load_current(journal_root)?;
-    let state = state
-        .as_object_mut()
-        .expect("awareness current reader returns an object default");
-    let imports = state
-        .entry("imports".to_owned())
-        .or_insert_with(default_imports);
-    if !imports.is_object() {
-        *imports = default_imports();
-    }
-    let imports = imports
-        .as_object_mut()
-        .expect("imports was normalized to an object");
-    update(imports);
-    let updated = Value::Object(imports.clone());
-    write_json(&path, &Value::Object(state.clone()), json_options())
-        .map_err(AwarenessStoreError::Write)?;
-    Ok(updated)
+    update_current(journal_root, |state| {
+        let imports = state
+            .entry("imports".to_owned())
+            .or_insert_with(default_imports);
+        if !imports.is_object() {
+            *imports = default_imports();
+        }
+        update(
+            imports
+                .as_object_mut()
+                .expect("imports was normalized to an object"),
+        );
+        Ok(imports.clone())
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -449,5 +506,92 @@ mod tests {
         assert!(read_log(&journal, "20260515").unwrap().is_empty());
         assert!(!journal.join("awareness").exists());
         fs::remove_dir_all(journal).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod current_state_tests {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    use serde_json::{Value, json};
+
+    use super::{AwarenessStoreError, load_current, record_import};
+
+    /// A journal whose `awareness/current.json` holds `bytes`.
+    fn journal_with(bytes: &[u8]) -> (tempfile::TempDir, PathBuf) {
+        let journal = tempfile::tempdir().unwrap();
+        let folder = journal.path().join("awareness");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("current.json"), bytes).unwrap();
+        (journal, folder)
+    }
+
+    fn record(root: &Path) -> Result<Value, AwarenessStoreError> {
+        let at = "20260515T12:00:00";
+        record_import(root, "chatgpt", None, 0, at, "20260515", 1_778_846_400_000)
+    }
+
+    /// The bytes of every file in the folder that is neither the state nor its lock.
+    fn set_aside(folder: &Path) -> Vec<Vec<u8>> {
+        fs::read_dir(folder)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| {
+                let name = path.file_name().unwrap().to_string_lossy();
+                name.starts_with("current.") && name != "current.json" && name.ends_with(".json")
+            })
+            .map(|path| fs::read(path).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn a_read_leaves_a_damaged_file_where_it_is() {
+        for damaged in [&b"{ damaged"[..], &[0xff, 0xfe, 0x00, 0xff], b"[]"] {
+            let (journal, folder) = journal_with(damaged);
+            assert_eq!(load_current(journal.path()).unwrap(), json!({}));
+            assert_eq!(fs::read(folder.join("current.json")).unwrap(), damaged);
+            assert!(set_aside(&folder).is_empty());
+        }
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_beside_the_fresh_one_an_import_starts() {
+        for damaged in [&b"{ damaged"[..], &[0xff, 0xfe, 0x00, 0xff], b"[]"] {
+            let (journal, folder) = journal_with(damaged);
+            assert_eq!(record(journal.path()).unwrap()["import_count"], 1);
+            assert_eq!(set_aside(&folder), [damaged]);
+            let state = load_current(journal.path()).unwrap();
+            assert_eq!(state["imports"]["import_count"], 1);
+        }
+    }
+
+    #[test]
+    fn a_file_that_cant_be_read_is_an_error_and_is_left_alone() {
+        let journal = tempfile::tempdir().unwrap();
+        let file = journal.path().join("awareness").join("current.json");
+        fs::create_dir_all(&file).unwrap();
+        fs::write(file.join("inside"), "kept").unwrap();
+        assert!(load_current(journal.path()).is_err());
+        assert!(record(journal.path()).is_err());
+        assert_eq!(fs::read(file.join("inside")).unwrap(), b"kept");
+        let left = fs::read_dir(journal.path().join("awareness")).unwrap();
+        let left: Vec<_> = left.map(|entry| entry.unwrap().file_name()).collect();
+        assert!(
+            left.iter()
+                .all(|name| name == "current.json" || name.to_string_lossy().contains("lock")),
+            "{left:?}"
+        );
+    }
+
+    #[test]
+    fn an_import_keeps_what_else_the_file_holds() {
+        let voices = json!({"voiceprint": {"rejected_candidates": [{"centroid": [0.5]}]}});
+        let (journal, folder) = journal_with(voices.to_string().as_bytes());
+        record(journal.path()).unwrap();
+        let state = load_current(journal.path()).unwrap();
+        assert_eq!(state["voiceprint"], voices["voiceprint"]);
+        assert_eq!(state["imports"]["import_count"], 1);
+        assert!(set_aside(&folder).is_empty());
     }
 }

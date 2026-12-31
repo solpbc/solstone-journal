@@ -73,7 +73,7 @@ pub use activity_records::{
 };
 pub use awareness::{
     AwarenessStoreError, append_log, load_current, load_imports, read_log, record_import,
-    record_import_nudge, record_import_offer_declined,
+    record_import_nudge, record_import_offer_declined, update_current,
 };
 pub use body_moves::{
     BodyMoveOutcome, BodyRecordPlace, LineRemoval, OpenBodyMove, body_record_key,

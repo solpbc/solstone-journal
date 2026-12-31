@@ -14,13 +14,11 @@
 //! labels the owner set by hand stay.
 
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Map, Value, json};
-use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
 use solstone_core_time::utc_rfc3339;
 
 use crate::backfill_coordinator::{
@@ -40,20 +38,23 @@ use crate::owner_detection::detect_owner_candidate_checked;
 pub const COOLDOWN_DAYS: i64 = 14;
 /// How many rejected voices are remembered so they are not offered again.
 const REJECTED_VOICES_KEPT: usize = 8;
+const STATE_NOT_AN_OBJECT: &str = "awareness voiceprint state is not an object";
 
-/// The owner-voice setup state recorded in `awareness/current.json`.
+/// The owner-voice setup state recorded in `awareness/current.json`, for a page
+/// to show. One that can't be read shows as none.
 pub fn voiceprint_state(root: &Path) -> BTreeMap<String, Value> {
-    fs::read(root.join("awareness/current.json"))
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        .and_then(|current| {
-            current
-                .get("voiceprint")
-                .and_then(Value::as_object)
-                .cloned()
-        })
-        .map(|voiceprint| voiceprint.into_iter().collect())
-        .unwrap_or_default()
+    read_voiceprint_state(root).unwrap_or_default()
+}
+
+/// The same state for a step that writes it back or removes a voice: one that
+/// can't be read is an error, because it holds the voices the owner rejected.
+pub(crate) fn read_voiceprint_state(root: &Path) -> Result<BTreeMap<String, Value>, String> {
+    let current = solstone_core_facets::load_current(root).map_err(|error| error.to_string())?;
+    match current.get("voiceprint") {
+        None => Ok(BTreeMap::new()),
+        Some(Value::Object(state)) => Ok(state.clone().into_iter().collect()),
+        Some(_) => Err(STATE_NOT_AN_OBJECT.to_owned()),
+    }
 }
 
 /// Merge `update` into the recorded setup state. A null value removes its key.
@@ -66,29 +67,23 @@ pub fn update_voiceprint_state_checked(
     update: Value,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), String> {
-    let path = root.join("awareness/current.json");
-    let _lock = hold_lock(&path, LockOptions::default()).map_err(|error| error.to_string())?;
-    let mut state = fs::read(&path)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        .and_then(|value| value.as_object().cloned())
-        .unwrap_or_default();
-    let voiceprint = state
-        .entry("voiceprint".to_owned())
-        .or_insert_with(|| Value::Object(Map::new()));
-    let object = voiceprint
-        .as_object_mut()
-        .ok_or_else(|| "awareness voiceprint state is not an object".to_owned())?;
-    for (key, value) in update.as_object().cloned().unwrap_or_default() {
-        if value.is_null() {
-            object.remove(&key);
-        } else {
-            object.insert(key, value);
+    use solstone_core_facets::AwarenessStoreError::Refused;
+    solstone_core_facets::update_current(root, |state| {
+        let object = state
+            .entry("voiceprint".to_owned())
+            .or_insert_with(|| Value::Object(Map::new()))
+            .as_object_mut()
+            .ok_or_else(|| Refused(STATE_NOT_AN_OBJECT.to_owned()))?;
+        for (key, value) in update.as_object().cloned().unwrap_or_default() {
+            if value.is_null() {
+                object.remove(&key);
+            } else {
+                object.insert(key, value);
+            }
         }
-    }
-    checkpoint()?;
-    write_json(path, &Value::Object(state), JsonWriteOptions::default())
-        .map_err(|error| error.to_string())
+        checkpoint().map_err(Refused)
+    })
+    .map_err(|error| error.to_string())
 }
 
 /// Days left before a rejected voice's cooldown ends, if one is running.
@@ -226,7 +221,7 @@ pub fn reject_owner_candidate(root: &Path, version: &str) -> Result<Value, Owner
     let candidate = load_owner_candidate(root)
         .map_err(failed)?
         .ok_or(OwnerVoiceError::NoCandidate)?;
-    let state = voiceprint_state(root);
+    let state = read_voiceprint_state(root).map_err(OwnerVoiceError::Failed)?;
     if version != candidate.version
         || state.get("detected_at").and_then(Value::as_str) != Some(candidate.version.as_str())
     {
@@ -267,8 +262,9 @@ pub fn undo_owner_voice(root: &Path) -> Result<Value, OwnerVoiceError> {
     // A saved voice that can't be read is removed too: undo is how the owner
     // recovers from it. Only a readable one can be remembered.
     let centroid = load_owner_centroid(root, &principal).ok().flatten();
+    // Read before the voice goes, so undo can be tried again when it can't be.
+    let state = read_voiceprint_state(root).map_err(OwnerVoiceError::Failed)?;
     remove_owner_centroid(root, &principal).map_err(failed)?;
-    let state = voiceprint_state(root);
     let rejected = match &centroid {
         Some(centroid) => {
             remember_rejected_voice(&state, None, &centroid.centroid, Timestamp::now())
@@ -503,7 +499,10 @@ pub fn owner_voice_setup(root: &Path) -> OwnerVoiceSetup {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
     use std::path::PathBuf;
+
+    use solstone_core_journal_io::LockOptions;
 
     use super::*;
     use crate::candidate_tracker::CandidateTracker;
@@ -820,5 +819,120 @@ mod tests {
         let undone = undo_owner_voice(root.path()).unwrap();
         assert_eq!(undone["status"], "none");
         assert!(!path.exists());
+    }
+
+    /// Put something that can't be read where the setup state is kept.
+    fn make_state_unreadable(root: &Path) -> PathBuf {
+        let state = root.join("awareness").join("current.json");
+        if state.exists() {
+            fs::remove_file(&state).unwrap();
+        }
+        fs::create_dir_all(&state).unwrap();
+        fs::write(state.join("inside"), "kept").unwrap();
+        state.join("inside")
+    }
+
+    #[test]
+    fn undo_waits_when_the_rejected_voices_cant_be_read() {
+        let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let root = journal();
+        save_voice(root.path(), 0);
+        let voice = owner_centroid_file(root.path(), "owner").unwrap();
+        let saved = fs::read(&voice).unwrap();
+        let state = make_state_unreadable(root.path());
+        let undone = undo_owner_voice(root.path());
+        assert!(
+            matches!(undone, Err(OwnerVoiceError::Failed(_))),
+            "{undone:?}"
+        );
+        assert_eq!(fs::read(&voice).ok(), Some(saved));
+        assert_eq!(fs::read(&state).unwrap(), b"kept");
+    }
+
+    /// A voice waiting for review, and the bytes it is saved as.
+    fn waiting_voice(root: &Path) -> (PathBuf, Vec<u8>) {
+        heard_voice(root, 0);
+        refresh_owner_voice(root).unwrap();
+        let candidate = root.join("awareness").join("owner_candidate.npz");
+        let waiting = fs::read(&candidate).unwrap();
+        (candidate, waiting)
+    }
+
+    #[test]
+    fn rejecting_a_voice_waits_when_the_rejected_ones_cant_be_read() {
+        let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let root = journal();
+        let (candidate, waiting) = waiting_voice(root.path());
+        let version = load_owner_candidate(root.path()).unwrap().unwrap().version;
+        let state = make_state_unreadable(root.path());
+        let rejected = reject_owner_candidate(root.path(), &version);
+        assert!(
+            matches!(rejected, Err(OwnerVoiceError::Failed(_))),
+            "{rejected:?}"
+        );
+        assert_eq!(fs::read(&candidate).ok(), Some(waiting));
+        assert_eq!(fs::read(&state).unwrap(), b"kept");
+    }
+
+    #[test]
+    fn a_look_keeps_the_waiting_voice_when_the_rejected_ones_cant_be_read() {
+        let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        for force in [false, true] {
+            let root = journal();
+            let (candidate, waiting) = waiting_voice(root.path());
+            let state = make_state_unreadable(root.path());
+            let looked = detect_owner_candidate(root.path(), force);
+            assert!(looked.is_err(), "force {force}: {looked:?}");
+            assert!(
+                fs::read(&candidate).ok() == Some(waiting),
+                "force {force}: the waiting voice changed"
+            );
+            assert_eq!(fs::read(&state).unwrap(), b"kept");
+        }
+    }
+
+    #[test]
+    fn a_damaged_state_is_kept_beside_the_fresh_one_an_undo_starts() {
+        let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        for damaged in [&b"{ damaged"[..], &[0xff, 0xfe, 0x00, 0xff], b"[]"] {
+            let root = journal();
+            save_voice(root.path(), 0);
+            let folder = root.path().join("awareness");
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(folder.join("current.json"), damaged).unwrap();
+            undo_owner_voice(root.path()).unwrap();
+            let state = voiceprint_state(root.path());
+            assert_eq!(state["rejected_candidates"].as_array().unwrap().len(), 1);
+            let aside: Vec<_> = fs::read_dir(&folder)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|path| {
+                    let name = path.file_name().unwrap().to_string_lossy();
+                    name.starts_with("current.wedged-")
+                })
+                .map(|path| fs::read(path).unwrap())
+                .collect();
+            assert_eq!(aside, [damaged]);
+        }
+    }
+
+    #[test]
+    fn the_setup_state_keeps_what_else_the_file_holds() {
+        let root = journal();
+        let file = root.path().join("awareness").join("current.json");
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, r#"{"imports":{"import_count":3}}"#).unwrap();
+        update_voiceprint_state(root.path(), json!({"status": "none"})).unwrap();
+        let state: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        assert_eq!(state["imports"]["import_count"], 3);
+        assert_eq!(state["voiceprint"]["status"], "none");
     }
 }
