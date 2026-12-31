@@ -69,6 +69,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you asked your journal to think about a day, the rest of that day could end up behind other work. your request now lasts until the day's activities are done.
 - if your journal couldn't read one transcript, search kept reading everything again. now it does that once.
 - in the terminal, `solstone journal share` could put everyone's messages in a group chat under one person's name. now each message goes under whoever wrote it.
+- checking a large import or looking up your journal's first day could delay status updates and keep you waiting when you tried to stop the journal. both checks now run in the background.
+- on a large journal, a daily summary that needed another try could wait over an hour for the next check. your journal now looks again sooner when a retry is due.
 - if your journal couldn't open one day's folder, for example because its permissions had changed, your journal wouldn't start. now it starts anyway.
 - if a day's recordings weren't on disk, for example on a drive that wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back with the day. now they stay, and any already missing come back the next time that day's activities change.
 - when your AI provider's usage limit was reached, the status view said the provider was unreachable. it now says the limit was reached, and to check your plan, or your key on the thinking view.
