@@ -3569,13 +3569,10 @@ const JOURNAL_OTHER_BUCKET: &str = "other";
 /// How many entities share a label before it is offered as a filter.
 const JOURNAL_LABEL_FILTER_MINIMUM: usize = 3;
 
-/// An older entry can say "Organization", the word a company is shown as, so
-/// it's in that folder.
+/// The folder an entity of this stored type is listed in, by the type it means.
 pub(crate) fn journal_type_bucket(stored: &str) -> &'static str {
-    let normalized = stored.trim().to_lowercase();
-    if normalized == "organization" {
-        return "company";
-    }
+    let normalized =
+        solstone_core_entity_matching::canonical_entity_type(Some(stored)).to_lowercase();
     JOURNAL_TYPE_BUCKETS
         .into_iter()
         .find(|bucket| *bucket == normalized)
@@ -8996,10 +8993,10 @@ fn entity_search_records_for_request(records: &[Value], params: &EntitySearchPar
         .iter()
         .filter(|record| {
             params.entity_type.as_deref().is_none_or(|entity_type| {
-                record
-                    .get("type")
-                    .and_then(Value::as_str)
-                    .is_some_and(|current_type| current_type.eq_ignore_ascii_case(entity_type))
+                use solstone_core_entity_matching::canonical_entity_type;
+                let stored = record.get("type").and_then(Value::as_str);
+                canonical_entity_type(stored)
+                    .eq_ignore_ascii_case(canonical_entity_type(Some(entity_type)))
             })
         })
         .filter_map(|record| {
@@ -9428,5 +9425,41 @@ mod access_tests {
             })
             .is_some()
         );
+    }
+}
+
+#[cfg(test)]
+mod entity_search_type_tests {
+    use super::*;
+
+    #[test]
+    fn entity_search_by_type_finds_older_entries() {
+        let records = [
+            json!({"entity_id": "acme", "name": "Acme", "type": "Organization"}),
+            json!({"entity_id": "blue", "name": "Blue", "type": "Company"}),
+            json!({"entity_id": "ada", "name": "Ada"}),
+            json!({"entity_id": "bo", "name": "Bo", "type": ""}),
+            json!({"entity_id": "cy", "name": "Cy", "type": "person"}),
+            json!({"entity_id": "solder", "name": "Solder", "type": "Tool"}),
+        ];
+        for (asked, found) in [
+            ("Company", &["acme", "blue"][..]),
+            ("organization", &["acme", "blue"][..]),
+            ("Person", &["ada", "bo", "cy"][..]),
+            ("tool", &["solder"][..]),
+        ] {
+            let params = EntitySearchParams {
+                query: None,
+                entity_type: Some(asked.to_owned()),
+                facet: None,
+                since: None,
+                limit: 20,
+            };
+            let ids: Vec<_> = entity_search_records_for_request(&records, &params)
+                .iter()
+                .map(|record| record["entity_id"].as_str().unwrap().to_owned())
+                .collect();
+            assert_eq!(ids, found, "{asked}");
+        }
     }
 }

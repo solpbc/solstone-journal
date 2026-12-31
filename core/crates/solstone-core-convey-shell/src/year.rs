@@ -186,10 +186,14 @@ fn merge_name_rows(
     // the most days (tie-breaking alphabetically) so the same name does not
     // fragment into duplicate rows across sections. A person and a place that
     // share a name are two things, so each keeps its own days.
-    let is = |entity_type: &str, kind: &str| entity_type.trim().eq_ignore_ascii_case(kind);
+    use solstone_core_entity_matching::{
+        canonical_entity_type, entity_type_is_person, entity_type_is_place,
+    };
     let people: std::collections::BTreeSet<String> = names
         .iter()
-        .filter(|(entity_type, _, days)| is(entity_type, "person") && !days.is_empty())
+        .filter(|(entity_type, _, days)| {
+            entity_type_is_person(Some(entity_type)) && !days.is_empty()
+        })
         .map(|(_, name, _)| name.trim().to_lowercase())
         .collect();
     let mut by_name: BTreeMap<(String, bool), MergedName> = BTreeMap::new();
@@ -198,7 +202,8 @@ fn merge_name_rows(
             continue;
         }
         let name_key = name.trim().to_lowercase();
-        let beside_a_person = is(&entity_type, "place") && people.contains(&name_key);
+        let beside_a_person =
+            entity_type_is_place(Some(&entity_type)) && people.contains(&name_key);
         let key = (name_key, beside_a_person);
         let count = days.len();
         let entry = by_name.entry(key).or_insert_with(|| MergedName {
@@ -206,7 +211,8 @@ fn merge_name_rows(
             type_counts: BTreeMap::new(),
             days: std::collections::BTreeSet::new(),
         });
-        *entry.type_counts.entry(entity_type).or_insert(0) += count;
+        let kind = canonical_entity_type(Some(&entity_type)).to_owned();
+        *entry.type_counts.entry(kind).or_insert(0) += count;
         entry.days.extend(days);
     }
     let mut rows: Vec<(String, String, Vec<String>)> = by_name
@@ -890,6 +896,38 @@ pub(crate) mod tests {
         assert_eq!(
             names[0].2,
             vec!["20250102", "20250103", "20250104", "20250105"]
+        );
+    }
+
+    #[test]
+    fn an_older_type_counts_with_the_type_it_means() {
+        let row = |kind: &str, name: &str, days: &[&str]| {
+            (
+                kind.to_owned(),
+                name.to_owned(),
+                days.iter().map(|day| (*day).to_owned()).collect::<Vec<_>>(),
+            )
+        };
+        let names = super::merge_name_rows(vec![
+            // Three days as a company, however it was saved, beat two as a tool.
+            row("Tool", "Harbor", &["20250101", "20250102"]),
+            row("Organization", "Harbor", &["20250103", "20250104"]),
+            row("Company", "Harbor", &["20250105"]),
+            // No type is a person, so the city keeps its own days.
+            row("", "Austin", &["20250201", "20250202"]),
+            row("Place", "Austin", &["20250203"]),
+        ]);
+        assert_eq!(
+            names,
+            vec![
+                row(
+                    "Company",
+                    "Harbor",
+                    &["20250101", "20250102", "20250103", "20250104", "20250105"]
+                ),
+                row("Person", "Austin", &["20250201", "20250202"]),
+                row("Place", "Austin", &["20250203"]),
+            ]
         );
     }
 

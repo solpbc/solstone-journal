@@ -3222,6 +3222,22 @@ fn seed_residue_typed_journal(root: &Path) {
 }
 
 #[tokio::test]
+async fn an_entity_with_no_type_is_listed_with_people() {
+    let j = Journal::new();
+    write(
+        j.path(),
+        "entities/ada/entity.json",
+        json!({"id": "ada", "name": "Ada"}),
+    );
+    seed_typed_entity(j.path(), "acme", "Acme", "Organization");
+    let (status, people) = call(j.path(), "/app/entities/api/journal/summary?type=person").await;
+    assert_eq!(status, 200);
+    assert_eq!(summary_ids(&people), ["ada"]);
+    assert_eq!(people["folder_counts"]["people"], 1);
+    assert_eq!(people["folder_counts"]["other"], 0);
+}
+
+#[tokio::test]
 async fn journal_summary_buckets_residue_types_and_keeps_the_stored_value() {
     let j = Journal::new();
     seed_residue_typed_journal(j.path());

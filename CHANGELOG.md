@@ -22,6 +22,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- an entity with no type, or saved as an organization by an older version, could show as one thing in one view and something else in another. now the year view, the entity list and merge suggestions agree.
 - an agent you hadn't given your body data could be told a search had matches there when something else had matched. now it's told only when that's so.
 - when two facets had the same id, for example if you'd copied a facet's folder by hand, an agent that can read your whole journal could be given links that didn't open. now no agent sees either facet until one of them has its own id.
 - on the status view, the line at the top now tells you about a device problem even while a model downloads. a quiet device no longer hides a failed backup or a problem with search. the connection details below no longer give a second answer about your devices.

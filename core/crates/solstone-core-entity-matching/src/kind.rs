@@ -17,6 +17,29 @@ use crate::slug::entity_slug;
 /// The type of a place that came up in the journal.
 pub const PLACE_TYPE: &str = "Place";
 
+const PERSON_TYPE: &str = "Person";
+const COMPANY_TYPE: &str = "Company";
+
+/// The type a stored or detected entity `"type"` means. An older entry can have
+/// none, which is a person, or say "Organization", the word a company is shown
+/// as. Anything the journal doesn't know is left as written.
+///
+/// For comparing, listing and counting only: it doesn't say who can have a
+/// voice or who the owner is, which need a saved `"Person"`.
+pub fn canonical_entity_type(entity_type: Option<&str>) -> &str {
+    let written = entity_type.map(str::trim).unwrap_or_default();
+    if written.is_empty() {
+        PERSON_TYPE
+    } else if written.eq_ignore_ascii_case("Organization") {
+        COMPANY_TYPE
+    } else {
+        [PERSON_TYPE, COMPANY_TYPE, PLACE_TYPE, "Project", "Tool"]
+            .into_iter()
+            .find(|known| known.eq_ignore_ascii_case(written))
+            .unwrap_or(written)
+    }
+}
+
 /// How the id of a new place ends. No name's slug ends this way: a slug joins
 /// its words with one underscore, and one cut to length ends in a digest.
 const PLACE_ID_ENDING: &str = "__place";
@@ -115,15 +138,12 @@ pub fn id_name_slug(entity_id: &str) -> &str {
 /// absent or blank legacy `"type"` values as `Person` consistently across
 /// polite guards, hide/exclusion sets, and [`PoliteCandidateMeta`].
 pub fn entity_type_is_person(entity_type: Option<&str>) -> bool {
-    entity_type.is_none_or(|t| {
-        let trimmed = t.trim();
-        trimmed.is_empty() || trimmed.eq_ignore_ascii_case("Person")
-    })
+    canonical_entity_type(entity_type) == PERSON_TYPE
 }
 
 /// Whether a stored or detected entity `"type"` denotes a place.
 pub fn entity_type_is_place(entity_type: Option<&str>) -> bool {
-    entity_type.is_some_and(|t| t.trim().eq_ignore_ascii_case(PLACE_TYPE))
+    canonical_entity_type(entity_type) == PLACE_TYPE
 }
 
 /// Whether one type is a person's and the other a place's, so one name shared
@@ -133,24 +153,25 @@ pub fn types_apart(a: Option<&str>, b: Option<&str>) -> bool {
         || (entity_type_is_place(a) && entity_type_is_person(b))
 }
 
-/// Whether one thing could be saved as either type: the same type, neither
-/// typed, or a company and a place, which a business with an address is both
-/// of.
+/// Whether one thing could be saved as either type: the same type, or a
+/// company and a place, which a business with an address is both of.
 pub fn same_kind(a: Option<&str>, b: Option<&str>) -> bool {
-    let text = |t: Option<&str>| t.map(str::trim).unwrap_or_default().to_lowercase();
-    let (a, b) = (text(a), text(b));
-    let company_or_place = |t: &str| matches!(t, "company" | "place");
-    a == b || (company_or_place(&a) && company_or_place(&b))
+    let company_or_place =
+        |t: Option<&str>| matches!(canonical_entity_type(t), COMPANY_TYPE | PLACE_TYPE);
+    same_type(a, b) || (company_or_place(a) && company_or_place(b))
+}
+
+fn same_type(a: Option<&str>, b: Option<&str>) -> bool {
+    canonical_entity_type(a).to_lowercase() == canonical_entity_type(b).to_lowercase()
 }
 
 /// How far something of type `found` is from a name said of `asked`, where
 /// several share the name: the same type, then two that are neither a
 /// person's, then the rest. `None` when they're apart.
 pub fn type_distance(asked: Option<&str>, found: Option<&str>) -> Option<u8> {
-    let text = |t: Option<&str>| t.map(str::trim).unwrap_or_default().to_lowercase();
     if types_apart(asked, found) {
         None
-    } else if text(asked) == text(found) {
+    } else if same_type(asked, found) {
         Some(0)
     } else if !entity_type_is_person(asked) && !entity_type_is_person(found) {
         Some(1)
@@ -360,6 +381,46 @@ mod tests {
             assert!(!ids_for_name("Austin", Some(other)).contains(&beside));
         }
         assert_eq!(id_beside("", Some("Person")), "");
+    }
+
+    #[test]
+    fn an_older_entry_reads_as_the_type_it_means() {
+        for (stored, meant) in [
+            (None, "Person"),
+            (Some(" "), "Person"),
+            (Some("ORGANIZATION"), "Company"),
+            (Some("tool"), "Tool"),
+            (Some(" Book "), "Book"),
+        ] {
+            assert_eq!(canonical_entity_type(stored), meant, "{stored:?}");
+        }
+        let person = [None, Some(""), Some("  "), Some("person"), Some("Person")];
+        let company = [
+            Some("Organization"),
+            Some(" organization "),
+            Some("Company"),
+        ];
+        for group in [&person[..], &company[..]] {
+            for a in group {
+                for b in group {
+                    assert!(same_kind(*a, *b), "{a:?} {b:?}");
+                    assert_eq!(type_distance(*a, *b), Some(0), "{a:?} {b:?}");
+                }
+            }
+        }
+        for blank in person {
+            for other in [
+                Some("Organization"),
+                Some("Company"),
+                Some("Tool"),
+                Some("Place"),
+            ] {
+                assert!(!same_kind(blank, other), "{blank:?} {other:?}");
+            }
+        }
+        // A business with an address is still read as either.
+        assert!(same_kind(Some("Organization"), Some("Place")));
+        assert_eq!(type_distance(Some("Organization"), Some("Tool")), Some(1));
     }
 
     #[test]

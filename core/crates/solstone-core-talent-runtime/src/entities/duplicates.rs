@@ -449,7 +449,7 @@ fn holder_pairs<'a>(holders: &[(usize, &'a str)]) -> Vec<(usize, usize, &'a str)
     pairs
 }
 
-/// Both of one type, neither typed, or a company and a place.
+/// Both of one type, or a company and a place. No type is a person's.
 fn same_kind(a: &Saved, b: &Saved) -> bool {
     solstone_core_entity_matching::same_kind(Some(&a.entity_type), Some(&b.entity_type))
 }

@@ -94,9 +94,12 @@ pub fn journal_label_text(identity: &Value, text: &str) -> Option<String> {
         return None;
     }
     let query = normalize_resolution_query(&text);
+    let kind = normalize_resolution_query(solstone_core_entity_matching::canonical_entity_type(
+        Some(&text),
+    ));
     let repeats_type = crate::ENTITY_TYPES
         .iter()
-        .any(|kind| normalize_resolution_query(kind) == query);
+        .any(|known| normalize_resolution_query(known) == kind);
     let repeats_name = identity
         .get("name")
         .into_iter()
