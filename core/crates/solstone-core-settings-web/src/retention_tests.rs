@@ -1028,6 +1028,69 @@ fn ac8_prune_unavailable_is_generic_while_purge_carries_the_tool_detail() {
     );
 }
 
+#[cfg(all(test, unix, feature = "full-tests"))]
+#[test]
+fn preview_and_cleanup_take_the_journals_day() {
+    use solstone_core_retention::logs::{LogPolicy, plan};
+    let now = "2026-03-02T01:00:00Z".parse().unwrap();
+    for preview in [true, false] {
+        let harness = Harness::new(&json!({}));
+        write_json(
+            harness.root.path(),
+            "config/journal.json",
+            &json!({
+                "setup":{"completed_at":1}, "identity":{"timezone":"America/Denver"}
+            }),
+        );
+        for day in ["20260129", "20260130"] {
+            write_json(
+                harness.root.path(),
+                &format!("chronicle/{day}/health/test.jsonl"),
+                &json!({}),
+            );
+        }
+        let body = ExecutorEnvironment::install(
+            Some(&harness.stub),
+            harness.root.path(),
+            &harness.log,
+            None,
+            || {
+                run_async(async {
+                    let response = crate::retention::prune_logs_at(
+                        ENGLISH,
+                        harness.root.path().to_owned(),
+                        axum::body::Bytes::from(json!({"dry_run":preview,"days":30}).to_string()),
+                        now,
+                    )
+                    .await;
+                    serde_json::from_slice::<Value>(
+                        &axum::body::to_bytes(response.into_body(), usize::MAX)
+                            .await
+                            .unwrap(),
+                    )
+                    .unwrap()
+                })
+            },
+        );
+        let calls = harness.sent_invocations();
+        let args = &calls[0];
+        let today = &args[args.iter().position(|arg| arg == "--today").unwrap() + 1];
+        assert_eq!(today, "2026-03-01");
+        assert_eq!(args.iter().any(|arg| arg == "--execute"), !preview);
+        assert_eq!(body["cutoff_day"], "20260130");
+        let nightly = plan(
+            harness.root.path(),
+            &LogPolicy {
+                days: 30,
+                enabled: true,
+            },
+            today.parse().unwrap(),
+        );
+        let targets = nightly.prunable.iter().map(|t| t.rel()).collect::<Vec<_>>();
+        assert_eq!(targets, ["chronicle/20260129/health/test.jsonl"]);
+    }
+}
+
 #[test]
 fn prune_logs_disabled_is_a_noop_without_an_executor() {
     let harness = Harness::new(&json!({
@@ -1043,7 +1106,10 @@ fn prune_logs_disabled_is_a_noop_without_an_executor() {
                 Some(&json!({"dry_run": false})),
             ))
         });
-    let cutoff_day = ZonedDateTime::now()
+    let cutoff_day = jiff::Timestamp::now()
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(
+            harness.root.path(),
+        ))
         .date()
         .checked_sub(Span::new().days(14))
         .expect("cutoff date")

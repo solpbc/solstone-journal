@@ -9,11 +9,12 @@ use std::{
 };
 
 use axum::{body::Bytes, response::Response};
-use jiff::{Span, Timestamp, ZonedDateTime};
+use jiff::{Timestamp, civil::Date};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config_write::{
     JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
 };
+use solstone_core_retention::logs::{self, LogPolicy};
 use solstone_core_retention::policy::{policy_from_journal_config, policy_would_release};
 
 use crate::{
@@ -78,18 +79,6 @@ fn log_retention_config(config: &Map<String, Value>) -> Result<LogRetentionConfi
         .ok_or(())
 }
 
-fn cutoff_day(days: i64) -> Option<String> {
-    if days < 0 {
-        return None;
-    }
-    let days = Span::new().try_days(days).ok()?;
-    ZonedDateTime::now()
-        .date()
-        .checked_sub(days)
-        .ok()
-        .map(solstone_core_time::day_key)
-}
-
 fn count(value: Option<&Value>) -> i64 {
     value.and_then(Value::as_i64).unwrap_or(0)
 }
@@ -144,12 +133,12 @@ fn compaction_result(locale: &str, stats: Option<&Map<String, Value>>, dry_run: 
     })
 }
 
-fn empty_prune_result(enabled: bool, dry_run: Value, days: i64) -> Option<Value> {
-    Some(json!({
-        "enabled": enabled,
+fn empty_prune_result(dry_run: Value, days: i64, cutoff: &str) -> Value {
+    json!({
+        "enabled": false,
         "dry_run": dry_run,
         "days": days,
-        "cutoff_day": cutoff_day(days)?,
+        "cutoff_day": cutoff,
         "files_deleted": 0,
         "dirs_deleted": 0,
         "bytes_freed": 0,
@@ -160,7 +149,7 @@ fn empty_prune_result(enabled: bool, dry_run: Value, days: i64) -> Option<Value>
         "errors": [],
         "audit_written": false,
         "partial_error": false,
-    }))
+    })
 }
 
 fn prune_result_from_receipt(
@@ -168,6 +157,7 @@ fn prune_result_from_receipt(
     receipt: &Value,
     dry_run: Value,
     days: i64,
+    cutoff: &str,
 ) -> Option<Value> {
     let plan = receipt
         .get("detail")
@@ -312,7 +302,7 @@ fn prune_result_from_receipt(
         "enabled": true,
         "dry_run": dry_run,
         "days": days,
-        "cutoff_day": cutoff_day(days)?,
+        "cutoff_day": cutoff,
         "files_deleted": files_deleted,
         "dirs_deleted": dirs_deleted,
         "bytes_freed": bytes_freed,
@@ -708,10 +698,13 @@ pub async fn update(
 
 /// The journal's day at `now`, as the retention tool takes it: the day
 /// maintenance lists originals on, and the one an approval checks again.
-pub(crate) fn listing_day(journal_root: &Path, now: Timestamp) -> String {
+fn owner_day(journal_root: &Path, now: Timestamp) -> Date {
     now.to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
-        .strftime("%Y-%m-%d")
-        .to_string()
+        .date()
+}
+
+pub(crate) fn listing_day(journal_root: &Path, now: Timestamp) -> String {
+    owner_day(journal_root, now).to_string()
 }
 
 pub async fn purge(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
@@ -800,6 +793,15 @@ fn mark_error(locale: &str, error: ExecutorError) -> Response {
 }
 
 pub async fn prune_logs(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
+    prune_logs_at(locale, journal_root, body, Timestamp::now()).await
+}
+
+pub(crate) async fn prune_logs_at(
+    locale: &'static str,
+    journal_root: PathBuf,
+    body: Bytes,
+    now: Timestamp,
+) -> Response {
     let request = match json_body(body) {
         JsonBody::Value(Value::Object(value)) => value,
         JsonBody::Value(_) => {
@@ -838,28 +840,46 @@ pub async fn prune_logs(locale: &'static str, journal_root: PathBuf, body: Bytes
         .cloned()
         .unwrap_or_else(|| json!(true));
     let dry_run_truthy = python_truthy(&dry_run);
+    let today = owner_day(&journal_root, now);
+    // Even a disabled policy reports the cutoff its window would use.
+    let Some(cutoff) = u32::try_from(effective)
+        .ok()
+        .and_then(|days| {
+            logs::cutoff(
+                &LogPolicy {
+                    days,
+                    enabled: true,
+                },
+                today,
+            )
+        })
+        .map(logs::day_key)
+    else {
+        return settings_operation_failed(locale);
+    };
     if !log_retention.enabled {
-        return empty_prune_result(false, dry_run, effective)
-            .map_or_else(|| settings_operation_failed(locale), json_response);
+        return json_response(empty_prune_result(dry_run, effective, &cutoff));
     }
     match retention_executor::prune_logs(
         locale,
         journal_root.clone(),
-        ZonedDateTime::now().strftime("%Y-%m-%d").to_string(),
+        today.to_string(),
         effective.to_string(),
         dry_run_truthy,
     )
     .await
     {
-        Ok(receipt) => prune_result_from_receipt(locale, &receipt, dry_run.clone(), effective)
-            .map_or_else(
-                || settings_operation_failed(locale),
-                |result| prune_response(locale, &journal_root, result, dry_run_truthy),
-            ),
+        Ok(receipt) => {
+            prune_result_from_receipt(locale, &receipt, dry_run.clone(), effective, &cutoff)
+                .map_or_else(
+                    || settings_operation_failed(locale),
+                    |result| prune_response(locale, &journal_root, result, dry_run_truthy),
+                )
+        }
         // Reference contract: a refusal still carries a useful prune result.
         // Do not unify this with executor unavailability below.
         Err(ExecutorError::Refused(refused)) => {
-            prune_result_from_receipt(locale, &refused.0, dry_run, effective).map_or_else(
+            prune_result_from_receipt(locale, &refused.0, dry_run, effective, &cutoff).map_or_else(
                 || settings_operation_failed(locale),
                 |result| prune_response(locale, &journal_root, result, dry_run_truthy),
             )
@@ -903,6 +923,7 @@ mod tests {
             &receipt,
             json!(true),
             7,
+            "20260101",
         )
         .expect("preview");
         assert_eq!(preview["files_deleted"], 1);
@@ -947,6 +968,7 @@ mod tests {
             &executed_receipt,
             json!(false),
             7,
+            "20260101",
         )
         .expect("execution");
         assert_eq!(executed["files_deleted"], 1);

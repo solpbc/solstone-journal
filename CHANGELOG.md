@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you clear logs in settings, the preview and the cleanup now use your journal's time zone, just as the nightly cleanup does.
 - if your journal refuses to list originals for removal and gives a reason, settings now shows you why.
 - settings now counts the disk space you can use, just as the status view does. on linux and mac, your disk warning may appear a little sooner.
 - when your journal was busy finding faces, a camera photo in a glow could be left without a description. your journal now tries again later.
