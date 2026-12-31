@@ -3,7 +3,6 @@
 
 //! Thinking-provider read projections.
 
-use std::env;
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::Path;
 use std::sync::Arc;
@@ -53,8 +52,7 @@ pub fn keys(config: &Map<String, Value>) -> Value {
             Value::Bool(
                 env.and_then(|values| values.get(key))
                     .and_then(Value::as_str)
-                    .is_some_and(|value| !value.trim().is_empty())
-                    || env::var(key).is_ok_and(|value| !value.trim().is_empty()),
+                    .is_some_and(|value| !value.trim().is_empty()),
             ),
         )
     }));
@@ -5469,43 +5467,39 @@ mod tests {
 
     #[cfg(all(test, feature = "full-tests"))]
     #[test]
-    fn a_key_in_the_environment_counts_like_one_in_settings() {
-        for (value, expected) in [("synthetic", "true"), (" ", "false")] {
-            let journal = temporary_journal(&format!("key-rows-env-{expected}"), json!({}));
-            let receipt = journal.join("receipt");
-            let mut child = std::process::Command::new(std::env::current_exe().unwrap());
-            child
-                .args([
-                    "--exact",
-                    "providers::tests::key_in_the_environment_child",
-                    "--ignored",
-                ])
-                .env("KEY_ROWS_JOURNAL", &journal)
-                .env("KEY_ROWS_EXPECTED", expected);
-            for (_, env_key) in super::CLOUD {
-                child.env(env_key, value);
-            }
-            let output = child.output().unwrap();
-            assert!(
-                output.status.success(),
-                "{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            );
-            // A test name that matches nothing also exits zero.
-            assert_eq!(fs::read_to_string(receipt).unwrap(), expected);
-            let _ = fs::remove_dir_all(journal);
+    fn a_key_in_the_environment_is_not_a_saved_one() {
+        let journal = temporary_journal("key-rows-env", json!({}));
+        let receipt = journal.join("receipt");
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+        child
+            .args([
+                "--exact",
+                "providers::tests::key_in_the_environment_child",
+                "--ignored",
+            ])
+            .env("KEY_ROWS_JOURNAL", &journal);
+        for (_, env_key) in super::CLOUD {
+            child.env(env_key, "synthetic");
         }
+        let output = child.output().unwrap();
+        assert!(
+            output.status.success(),
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        // A test name that matches nothing also exits zero.
+        assert_eq!(fs::read_to_string(receipt).unwrap(), "checked");
+        let _ = fs::remove_dir_all(journal);
     }
 
     #[cfg(all(test, feature = "full-tests"))]
     #[test]
-    #[ignore = "run by a_key_in_the_environment_counts_like_one_in_settings in its own process"]
+    #[ignore = "run by a_key_in_the_environment_is_not_a_saved_one in its own process"]
     fn key_in_the_environment_child() {
         let journal = std::path::PathBuf::from(std::env::var_os("KEY_ROWS_JOURNAL").unwrap());
-        let expected = std::env::var("KEY_ROWS_EXPECTED").unwrap();
-        assert_key_rows(&journal, json!({}), expected == "true");
-        fs::write(journal.join("receipt"), expected).unwrap();
+        assert_key_rows(&journal, json!({}), false);
+        fs::write(journal.join("receipt"), "checked").unwrap();
     }
 
     #[test]
