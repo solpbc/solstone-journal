@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `solstone journal grab` now lists screenshots and can save a screenshot as frame 1.
 - your journal now turns sideways photos and screenshots the right way up before describing them when the file says which way is up.
 - when two devices were active at once, a link to an activity could lead nowhere or open the wrong memory. the link now uses the device the activity names.
 - when an activity left out the device name, photos and summaries could be missing from an experience. they now appear when just one device matches. you can also save who spoke, even when your journal has recordings of the conversation from two devices.

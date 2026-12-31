@@ -69,6 +69,30 @@ pub(crate) fn decode_frames_in(
     if ids.is_empty() {
         return Ok(Vec::new());
     }
+    if crate::reader::screen_still(path) {
+        use image::ImageDecoder;
+        let decode = || -> image::ImageResult<_> {
+            let mut decoder = image::ImageReader::open(path)?
+                .with_guessed_format()?
+                .into_decoder()?;
+            let turn = decoder
+                .orientation()
+                .unwrap_or(image::metadata::Orientation::NoTransforms);
+            let mut picture = image::DynamicImage::from_decoder(decoder)?;
+            picture.apply_orientation(turn);
+            Ok(picture.into_rgb8())
+        };
+        let rgb = decode().map_err(|error| decode_error(locale, error))?;
+        let frame = RgbFrame {
+            width: rgb.width(),
+            height: rgb.height(),
+            pixels: rgb.into_raw(),
+        };
+        return Ok(ids
+            .iter()
+            .map(|id| (*id == 1).then(|| frame.clone()))
+            .collect());
+    }
     ffmpeg::init().map_err(|error| {
         GrabFailure::runtime(solstone_core_cli_copy::display_for(
             locale,
@@ -345,7 +369,7 @@ fn copy_rgb(frame: &ffmpeg::frame::Video) -> Option<RgbFrame> {
     })
 }
 
-fn decode_error(locale: &str, error: ffmpeg::Error) -> GrabFailure {
+fn decode_error(locale: &str, error: impl std::fmt::Display) -> GrabFailure {
     GrabFailure::runtime(solstone_core_cli_copy::display_for(
         locale,
         "journal.cli.grab.error.decode.video",

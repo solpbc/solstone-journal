@@ -348,7 +348,23 @@ fn save_frame_images(
     force: bool,
     diagnostics: &mut dyn GrabDiagnostics,
 ) -> Result<Value, GrabFailure> {
-    let bundle = load_analyzed_bundle(locale, journal, day, stream, segment, screen, diagnostics)?;
+    let bundle = load_bundle(
+        locale,
+        journal,
+        day,
+        stream,
+        segment,
+        screen,
+        true,
+        diagnostics,
+    )?;
+    let still = bundle
+        .video_path
+        .as_deref()
+        .is_some_and(crate::reader::screen_still);
+    if !still {
+        require_analysis(locale, &bundle, screen, segment)?;
+    }
     let video = bundle.video_path.as_ref().ok_or_else(|| {
         GrabFailure::runtime(match bundle.missing_video_cause {
             Some(cause) => {
@@ -382,13 +398,18 @@ fn save_frame_images(
     let selected: Vec<_> = ids
         .iter()
         .map(|id| {
-            bundle.frame_index.get(id).cloned().ok_or_else(|| {
-                GrabFailure::runtime(solstone_core_cli_copy::display_for(
-                    locale,
-                    "journal.cli.grab.error.frame.not.found",
-                    [("frame_id", id), ("screen", &screen), ("segment", &segment)],
-                ))
-            })
+            bundle
+                .frame_index
+                .get(id)
+                .cloned()
+                .or_else(|| (still && *id == 1).then(|| json!({"frame_id":1})))
+                .ok_or_else(|| {
+                    GrabFailure::runtime(solstone_core_cli_copy::display_for(
+                        locale,
+                        "journal.cli.grab.error.frame.not.found",
+                        [("frame_id", id), ("screen", &screen), ("segment", &segment)],
+                    ))
+                })
         })
         .collect::<Result<_, _>>()?;
     let targets = resolve_output_paths_in(locale, out, ids)?;
@@ -454,6 +475,16 @@ fn load_analyzed_bundle(
         true,
         diagnostics,
     )?;
+    require_analysis(locale, &bundle, screen, segment)?;
+    Ok(bundle)
+}
+
+fn require_analysis(
+    locale: &str,
+    bundle: &ScreenBundle,
+    screen: &str,
+    segment: &str,
+) -> Result<(), GrabFailure> {
     if bundle.status == ScreenStatus::CapturedNotAnalyzed {
         return Err(GrabFailure::runtime(solstone_core_cli_copy::render_for(
             locale,
@@ -471,7 +502,7 @@ fn load_analyzed_bundle(
             &[],
         )));
     }
-    Ok(bundle)
+    Ok(())
 }
 
 fn frame_view(locale: &str, bundle: &ScreenBundle, frame: &Value) -> Result<Value, GrabFailure> {
@@ -578,6 +609,66 @@ mod tests {
         assert_eq!(screen["screen"], "120000_300_display_1");
         let frames = browse(&["20260809", "work", "120000_300", "120000_300_display_1"]);
         assert!(frames["data"]["summary"].is_object(), "{frames}");
+    }
+
+    #[test]
+    fn screenshot_frames() {
+        for ext in ["png", "jpg", "jpeg", "webp"] {
+            let temp = tempdir().unwrap();
+            let dir = temp.path().join("chronicle/20260809/work/120000_300");
+            fs::create_dir_all(&dir).unwrap();
+            let token = if ext == "webp" {
+                "screenshot_abc"
+            } else {
+                "screenshot"
+            };
+            let name = format!("{token}_screen.{ext}");
+            let raw = dir.join(&name);
+            image::RgbImage::from_pixel(13, 7, image::Rgb([32, 21, 120]))
+                .save(&raw)
+                .unwrap();
+            let browse = |id: Option<&str>| {
+                let mut tokens = vec!["20260809".into(), "work".into(), "120000_300".into()];
+                if let Some(id) = id {
+                    tokens.extend([token.into(), id.into()]);
+                }
+                run(
+                    temp.path(),
+                    GrabRequest {
+                        tokens,
+                        out: id.map(|_| temp.path().join("saved.png")),
+                        ..Default::default()
+                    },
+                    &mut RecordingDiagnostics::default(),
+                )
+            };
+            for analyzed in [false, true] {
+                let log = dir.join(format!("{token}_screen.jsonl"));
+                if analyzed {
+                    fs::write(
+                        &log,
+                        format!("{{\"raw\":\"{name}\"}}\n{{\"frame_id\":1,\"timestamp\":0}}\n"),
+                    )
+                    .unwrap();
+                }
+                let listed = browse(None).unwrap().payload;
+                let screen = &listed["data"]["screens"][0];
+                assert_eq!(screen["screen"], token, "{listed}");
+                assert!(
+                    screen["video"].as_str().is_some_and(|v| v.ends_with(&name)),
+                    "{listed}"
+                );
+                assert_eq!(screen["frames_analyzed"], usize::from(analyzed));
+                assert!(browse(Some("2")).is_err());
+                browse(Some("1")).unwrap();
+                let saved = temp.path().join("saved.png");
+                assert_eq!(
+                    image::open(&saved).unwrap().into_rgb8(),
+                    image::open(&raw).unwrap().into_rgb8()
+                );
+                fs::remove_file(saved).unwrap();
+            }
+        }
     }
 
     #[test]

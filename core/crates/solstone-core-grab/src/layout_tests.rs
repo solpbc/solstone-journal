@@ -480,3 +480,40 @@ mod links_and_permissions {
         assert_eq!(journal.list(&[DAY, "_default", "080000_300"]), ["early"]);
     }
 }
+
+#[test]
+fn screenshot_in_trash_is_unavailable() {
+    let journal = Journal::new();
+    let dir = journal.screen(AT, "screenshot");
+    let name = "screenshot_screen.png";
+    fs::write(
+        dir.join("screenshot_screen.jsonl"),
+        format!("{{\"raw\":\"{name}\"}}\n{{\"frame_id\":1,\"timestamp\":0}}\n"),
+    )
+    .unwrap();
+    fs::write(dir.join(name), b"image").unwrap();
+    solstone_core_trash::detach(
+        journal.0.path(),
+        &AnyOriginal,
+        Unit::Originals {
+            day: DAY.into(),
+            stream: "_default".into(),
+            segment: AT.into(),
+            files: vec![name.into()],
+        },
+        Action::OriginalsRelease,
+        Surface::Cli,
+        vec![format!("chronicle/{DAY}/{AT}/{name}")],
+    )
+    .unwrap();
+    let listed = journal.grab(&[DAY, "_default", AT]).unwrap();
+    let screen = &listed["data"]["screens"][0];
+    assert!(screen["video"].is_null());
+    assert_eq!(
+        screen["status"],
+        crate::reader::ScreenStatus::AnalyzedMissingVideo(
+            crate::reader::MissingVideoCause::InTrash
+        )
+        .json_label()
+    );
+}

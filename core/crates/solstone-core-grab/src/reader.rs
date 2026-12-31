@@ -7,6 +7,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+use solstone_core_format::screenshots::{SCREENSHOT_EXTENSIONS, is_screen_still_file_name};
 use solstone_core_journal_io::paths::{
     DEFAULT_STREAM, SegmentLayout, is_not_there, is_segment_key, segment_key_os,
 };
@@ -414,6 +415,12 @@ pub(crate) fn truncate_segments(segments: &[String]) -> Vec<String> {
     result
 }
 
+pub(crate) fn screen_still(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(is_screen_still_file_name)
+}
+
 pub(crate) fn available_screen_tokens(segment_path: &Path) -> Result<Vec<String>, GrabFailure> {
     let mut tokens = BTreeSet::new();
     for entry in list_dir_entries(segment_path).map_err(path_error)? {
@@ -429,7 +436,8 @@ pub(crate) fn available_screen_tokens(segment_path: &Path) -> Result<Vec<String>
             .file_stem()
             .and_then(|value| value.to_str())
             .unwrap_or_default();
-        if (suffix.as_deref() == Some("jsonl")
+        if (screen_still(&path)
+            || suffix.as_deref() == Some("jsonl")
             || suffix
                 .as_deref()
                 .is_some_and(|value| VIDEO_EXTENSIONS.contains(&format!(".{value}").as_str())))
@@ -523,17 +531,31 @@ pub(crate) fn load_bundle_at(
         .and_then(|record| record.get("raw"))
         .and_then(Value::as_str)
         .filter(|raw| {
-            VIDEO_EXTENSIONS
-                .iter()
-                .any(|extension| raw.ends_with(extension))
+            is_screen_still_file_name(raw)
+                || VIDEO_EXTENSIONS
+                    .iter()
+                    .any(|extension| raw.ends_with(extension))
         })
         .map(|raw| segment_path.join(raw))
         .filter(|path| path.is_file());
-    if video_path.is_none() {
+    if video_path.is_none()
+        && !header
+            .and_then(|h| h.get("raw"))
+            .and_then(Value::as_str)
+            .is_some_and(is_screen_still_file_name)
+    {
         video_path = VIDEO_EXTENSIONS
             .iter()
             .map(|extension| segment_path.join(format!("{stem}{extension}")))
-            .find(|path| path.is_file());
+            .find(|path| path.is_file())
+            .or_else(|| {
+                SCREENSHOT_EXTENSIONS
+                    .iter()
+                    .map(|ext| format!("{stem}.{ext}"))
+                    .filter(|name| is_screen_still_file_name(name))
+                    .map(|name| segment_path.join(name))
+                    .find(|path| path.is_file())
+            });
     }
     let mut frame_records: Vec<_> = records
         .iter()
