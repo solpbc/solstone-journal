@@ -403,6 +403,8 @@ pub(crate) struct ProjectedActivityCursor {
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub(crate) struct WeekRangeCursor {
+    /// Preserve the calendar grouping across pages, but never cache visibility.
+    pub calendar_start: jiff::civil::Date,
     pub day_from: String,
     pub day_to: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

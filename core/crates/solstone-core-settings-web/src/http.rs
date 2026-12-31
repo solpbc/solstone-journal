@@ -129,7 +129,15 @@ pub fn owner_voice_consent_required(locale: &str) -> Response {
 }
 
 pub fn invalid_config_value(locale: &str, detail: impl Into<String>) -> Response {
-    error_envelope(
+    invalid_config_field(locale, None, detail)
+}
+
+pub fn invalid_config_field(
+    locale: &str,
+    field: Option<&str>,
+    detail: impl Into<String>,
+) -> Response {
+    let (status, Json(error)) = error_envelope(
         "invalid_config_value",
         text(
             locale,
@@ -137,8 +145,12 @@ pub fn invalid_config_value(locale: &str, detail: impl Into<String>) -> Response
         ),
         detail.into(),
         StatusCode::BAD_REQUEST,
-    )
-    .into_response()
+    );
+    let mut body = json!(error);
+    if let Some(field) = field {
+        body["field"] = json!(field);
+    }
+    (status, Json(body)).into_response()
 }
 
 pub fn invalid_request_value(locale: &str, detail: impl Into<String>) -> Response {

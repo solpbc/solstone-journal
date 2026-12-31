@@ -5,7 +5,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::time::Duration;
 
-use jiff::civil::Date;
 use jiff::{Span, Timestamp};
 use serde_json::{Map, Value};
 use solstone_core_cortex_client::{CortexRequest, TimedOutUse, UseEndState, read_use_events};
@@ -385,34 +384,25 @@ pub(crate) struct DispatchSettings<'a> {
     pub extra: Map<String, Value>,
 }
 
-/// The first day of the Sunday–Saturday week a weekly reflection covers: the
-/// week ending on the last Saturday on or before the think day, unless that
-/// Saturday has not ended when the run starts, in which case the week before.
-///
-/// The scheduled Sunday run thinks about yesterday, a Saturday that has ended,
-/// so it covers the week that just ended. A run started on a Saturday for that
-/// same Saturday takes the previous week, which the reflection runtime accepts
-/// only once its last day is before today.
+/// A manual day is a reference. A queued job already names an exact page.
 pub(crate) fn snap_weekly_reflection_start(context: &ThinkContext) -> String {
+    use crate::args::WeekTarget;
+    use solstone_core_time::{day_key, week_start};
+    if let Some(WeekTarget::Scheduled(start) | WeekTarget::Repair(start)) = context.week_target {
+        return day_key(start);
+    }
     let day = solstone_core_time::parse_day(&context.day).expect("validated day");
-    let now = Timestamp::from_millisecond(context.now_ms).unwrap_or_else(|_| Timestamp::now());
-    let today = now
+    let today = Timestamp::from_millisecond(context.now_ms)
+        .unwrap_or_else(|_| Timestamp::now())
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(&context.journal))
         .date();
-    solstone_core_time::day_key(weekly_reflection_start(day, today))
-}
-
-fn weekly_reflection_start(day: Date, today: Date) -> Date {
-    let days_back = |date: Date, days: i64| {
-        date.checked_sub(Span::new().days(days))
-            .expect("a week start is a real date")
-    };
-    let days_since_saturday = (day.weekday().to_sunday_zero_offset() + 1) % 7;
-    let mut end = days_back(day, i64::from(days_since_saturday));
-    if end >= today {
-        end = days_back(end, 7);
-    }
-    days_back(end, 6)
+    let after = day.tomorrow().unwrap_or(today).min(today);
+    day_key(
+        week_start(
+            after,
+            solstone_core_journal_config::owner_week_start(&context.journal),
+        ) - Span::new().days(7),
+    )
 }
 
 pub(crate) fn dispatch_prepared(
@@ -448,6 +438,13 @@ pub(crate) fn dispatch_prepared(
     apply_output_persistence(config, &mut request, force);
     if schedule == "weekly" && config.key == "weekly_reflection" {
         let week_start = snap_weekly_reflection_start(context);
+        if let Some(target) = context.week_target {
+            let kind = match target {
+                crate::args::WeekTarget::Scheduled(_) => "scheduled",
+                crate::args::WeekTarget::Repair(_) => "repair",
+            };
+            request.insert("week_target".to_owned(), Value::from(kind));
+        }
         request.insert("day".to_owned(), Value::String(week_start.clone()));
         request.insert("output".to_owned(), Value::String("md".to_owned()));
         request.insert(

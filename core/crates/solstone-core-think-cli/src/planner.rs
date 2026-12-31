@@ -84,35 +84,32 @@ fn next_rest(
 /// the end of an owner's requested work, and for a used-up ranking.
 const QUEUE_POLL: Duration = Duration::from_secs(1);
 
-/// Days the owner asked to redo, or asked to think again after a correction,
-/// whose discovered work is still in the queue. An asked day carries its
-/// week page run's reference, since that run is also the owner's work.
+/// Watch ordinary day work together and each weekly repair separately.
 fn owner_days_in_queue(
     journal: &Path,
     queue: &TaskQueue,
     automatic: bool,
-) -> BTreeMap<String, Option<String>> {
+) -> BTreeSet<(String, Option<String>)> {
     let mut days = work_intent::read(journal)
-        .map(|intents| {
-            intents
-                .into_keys()
-                .map(|day| (day, None))
-                .collect::<BTreeMap<_, _>>()
-        })
-        .unwrap_or_default();
-    for (day, week) in crate::owner_asks::asked_days(journal, automatic) {
-        days.insert(day, Some(week));
+        .unwrap_or_default()
+        .into_keys()
+        .map(|day| (day, None))
+        .collect::<BTreeSet<_>>();
+    for (day, weeks) in crate::owner_asks::asked_days(journal, automatic) {
+        days.insert((day.clone(), None));
+        days.extend(weeks.into_iter().map(|week| (day.clone(), Some(week))));
     }
-    days.retain(|day, week| owner_work_in_queue(queue, day, week.as_deref()));
+    days.retain(|(day, week)| owner_work_in_queue(queue, day, week.as_deref()));
     days
 }
 
 fn owner_work_in_queue(queue: &TaskQueue, day: &str, week: Option<&str>) -> bool {
+    if let Some(reference) = week {
+        return queue.contains_reference(reference);
+    }
     let day = format!("-{day}-");
-    queue.any_reference(|reference| {
-        reference.starts_with("supervisor-")
-            && (reference.contains(&day) || Some(reference) == week)
-    })
+    queue
+        .any_reference(|reference| reference.starts_with("supervisor-") && reference.contains(&day))
 }
 
 /// Rest until a wake, the next automatic pass, or an early reason to look
@@ -2459,7 +2456,12 @@ fn still_owed(
         );
     }
     if argv.iter().any(|arg| arg == "--weekly") {
-        return crate::owner_asks::week_still_owed(journal, day);
+        // Older queued commands lack an exact target. Leave the ask in
+        // place for discovery to reissue it with the saved page's dates.
+        let Some(start) = argument("--repair-week") else {
+            return Ok(false);
+        };
+        return crate::owner_asks::week_still_owed(journal, day, start);
     }
     if let Some(segment) = argument("--segment") {
         let stream = argument("--stream").ok_or("work has no stream")?;
@@ -7005,7 +7007,7 @@ mod tests {
         assert!(queue.contains_reference("supervisor-work-19990102-notes-120000_60"));
         assert_eq!(
             owner_days_in_queue(root.path(), &queue, true),
-            BTreeMap::from([("19990101".to_owned(), None)])
+            BTreeSet::from([("19990101".to_owned(), None)])
         );
         queue.replace_discovered(Vec::new());
         assert!(owner_days_in_queue(root.path(), &queue, true).is_empty());

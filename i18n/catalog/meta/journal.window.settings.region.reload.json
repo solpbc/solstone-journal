@@ -1,0 +1,16 @@
+{
+  "description": "The calendar needs a reload after a history warning or while other edits are unfinished.",
+  "context": "Journal settings. The calendar needs a reload after a history warning or while other edits are unfinished.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "050e9ccf59cc4cdc888986f42d806f01e6d36e88072864005e4145cf5e27c8e6",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

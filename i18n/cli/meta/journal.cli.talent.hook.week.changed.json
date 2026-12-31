@@ -1,0 +1,16 @@
+{
+  "description": "A scheduled page or a correction changed while the task was waiting.",
+  "context": "A scheduled page or a correction changed while the task was waiting.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aa289872e946c826d06410859060ebf54336debd0deff4bc596c17bd98d559a7",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

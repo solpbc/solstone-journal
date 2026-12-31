@@ -6,7 +6,7 @@ use solstone_core_indexer_store::word_search;
 use unicode_normalization::char::is_combining_mark;
 
 use crate::atomize::relaxation_terms;
-use crate::compile::compile_query;
+use crate::compile::journal_query;
 use crate::execute::{PlanOptions, QueryConnection, SqlPlan, plan_with_options};
 use crate::vietnamese::marked_syllable;
 use crate::{IndexAccessError, QueryCompilation, SearchRequest};
@@ -61,6 +61,7 @@ pub(super) fn relaxed_candidate_plans(
     compilation: &QueryCompilation,
     request: &SearchRequest,
     reference_date: Date,
+    journal: Option<&std::path::Path>,
     options: PlanOptions<'_>,
 ) -> Vec<(String, SqlPlan)> {
     let Some(words) = relaxation_terms(&compilation.temporal.remaining_text) else {
@@ -69,7 +70,7 @@ pub(super) fn relaxed_candidate_plans(
     let content: Vec<&String> = words.iter().filter(|word| !is_common(word)).collect();
     let mut plans = Vec::new();
     let mut candidate = |text: &str| {
-        let candidate = compile_query(text, reference_date);
+        let candidate = journal_query(text, reference_date, journal);
         let plan = plan_with_options(candidate.outcome, &compilation.temporal, request, options);
         plans.push((candidate.temporal.remaining_text, plan));
     };
@@ -130,7 +131,13 @@ pub(super) fn relaxed_plan(
     reference_date: Date,
     options: PlanOptions<'_>,
 ) -> Result<Option<(String, SqlPlan)>, IndexAccessError> {
-    for (words, plan) in relaxed_candidate_plans(compilation, request, reference_date, options) {
+    for (words, plan) in relaxed_candidate_plans(
+        compilation,
+        request,
+        reference_date,
+        connection.journal_root(),
+        options,
+    ) {
         if connection.any_row(&plan)? {
             return Ok(Some((words, plan)));
         }

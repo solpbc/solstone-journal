@@ -1,0 +1,33 @@
+{
+  "description": "API validation detail. The last value is the JSON null literal.",
+  "context": "Journal settings. API validation detail. The last value is the JSON null literal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "384a3862dea6f8f3e14475f727a8a23ada38346de54cc05de1fcdfd7b60bca9b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "example",
+      "kind": "accepted-input",
+      "value": "US"
+    },
+    {
+      "name": "kosovo",
+      "kind": "accepted-input",
+      "value": "XK"
+    },
+    {
+      "name": "reset",
+      "kind": "accepted-input",
+      "value": "null"
+    }
+  ]
+}

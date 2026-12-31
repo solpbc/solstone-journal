@@ -35,13 +35,13 @@
 
 #[cfg(test)]
 use std::cell::Cell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 use std::sync::OnceLock;
 
 use jiff::Timestamp;
-use jiff::civil::{Date, Weekday};
+use jiff::civil::Date;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -143,6 +143,7 @@ const SAID_PER_DAY: usize = 3;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct WeeklyReflectionState {
+    pub publication: Publication,
     pub start_day: String,
     pub end_day: String,
     pub today: Date,
@@ -183,34 +184,237 @@ struct ExistingDay {
     memory: Option<(String, String)>,
 }
 
-/// Each day of a week's existing page, and the selection it recorded. A page
-/// that cannot be trusted keeps nothing.
-fn existing_page(journal: &Path, start_day: &str) -> Option<(Vec<ExistingDay>, KeptSelection)> {
-    let solstone_core_home::weekly::WeekJudgment::Page(page) =
-        solstone_core_home::weekly::judge(journal, start_day)
-    else {
-        return None;
+/// The inputs that must still agree when the model returns.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Publication {
+    target: String,
+    locale: String,
+    repair: BTreeMap<String, u64>,
+    silent: bool,
+    finish_only: bool,
+    sources: BTreeMap<String, String>,
+    left_out: BTreeSet<String>,
+}
+
+type ExistingPage = (Vec<ExistingDay>, KeptSelection);
+
+fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+// A retry may fail before its first rename. Record the pair at admission
+// as well as the intended pair so either Markdown file remains identifiable.
+#[derive(Serialize, Deserialize)]
+struct PublicationMarker {
+    markdown: String,
+    document: String,
+    previous_markdown: Option<String>,
+    previous_document: Option<String>,
+}
+
+impl PublicationMarker {
+    fn read(journal: &Path, start: &str) -> Option<Self> {
+        let bytes = fs::read(solstone_core_journal_io::week_publication_path(
+            journal, start,
+        ))
+        .ok()?;
+        serde_json::from_slice(&bytes).ok()
+    }
+    fn recovery(&self, markdown: Option<&String>, document: Option<&String>) -> Option<Recovery> {
+        if markdown == Some(&self.markdown) && document == Some(&self.document) {
+            Some(Recovery::Finish)
+        } else if document == self.previous_document.as_ref()
+            && (markdown == Some(&self.markdown) || markdown == self.previous_markdown.as_ref())
+        {
+            Some(Recovery::Resume)
+        } else {
+            None
+        }
+    }
+}
+
+enum Recovery {
+    Finish,
+    Resume,
+}
+
+fn finish_publication(journal: &Path, start: &str) -> std::io::Result<()> {
+    fs::remove_file(solstone_core_journal_io::week_publication_path(
+        journal, start,
+    ))?;
+    let md_path = journal
+        .join("reflections/weekly")
+        .join(format!("{start}.md"));
+    if let Err(error) = solstone_core_indexer_store::todo::enqueue_path(journal, &md_path) {
+        index_warning(&format!(
+            "weekly reflection search update could not be queued: {error}"
+        ));
+    }
+    Ok(())
+}
+
+fn inspect_week(
+    journal: &Path,
+    start: Date,
+    today: Date,
+    target: &str,
+    locale: &str,
+) -> Result<(Publication, Option<ExistingPage>), String> {
+    use solstone_core_cli_copy::{display_for, render_for};
+    use solstone_core_format::content::week_left_out::{self, LeftOut};
+    use solstone_core_home::weekly::{self, WeekJudgment};
+    use solstone_core_system::owner_ask;
+    let day = solstone_core_time::day_key(start);
+    let unreadable = || {
+        display_for(
+            locale,
+            "journal.cli.talent.hook.week.unreadable",
+            [("day", &day)],
+        )
     };
-    let selection = fs::read(
-        journal
-            .join("reflections/weekly")
-            .join(format!("{start_day}.json")),
-    )
-    .ok()
-    .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-    .and_then(|value| value.get("selection").cloned())
-    .unwrap_or(Value::Null);
-    let kept = KeptSelection {
-        status: selection
-            .get("status")
-            .and_then(Value::as_str)
-            .unwrap_or("model")
-            .to_owned(),
-        model: selection
-            .get("model")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
+    let end = start
+        .checked_add(jiff::Span::new().days(6))
+        .map_err(|_| unreadable())?;
+    if end >= today {
+        return Err(display_for(
+            locale,
+            "journal.cli.talent.hook.week.incomplete",
+            [("end", &end), ("today", &today)],
+        ));
+    }
+    let first = solstone_core_journal_config::read_owner_week_start(journal).map_err(|error| {
+        display_for(
+            locale,
+            "journal.cli.talent.compose.settings",
+            [("detail", &error)],
+        )
+    })?;
+    let mut plan = Publication {
+        target: target.to_owned(),
+        locale: locale.to_owned(),
+        ..Publication::default()
     };
+    if target == "repair" {
+        plan.repair = owner_ask::pending_week_days(journal, &day)?;
+        if plan.repair.is_empty() {
+            return Err(render_for(
+                locale,
+                "journal.cli.talent.hook.week.repair",
+                &[],
+            ));
+        }
+    } else if start.weekday() != first {
+        let aligned = solstone_core_time::day_key(solstone_core_time::week_start(start, first));
+        return Err(display_for(
+            locale,
+            "journal.cli.talent.hook.week.start",
+            [("day", &day), ("start", &aligned)],
+        ));
+    }
+    let waiting = || display_for(locale, "journal.cli.talent.hook.week.wait", [("day", &day)]);
+    let dir = journal.join("reflections/weekly");
+    let marked = solstone_core_journal_io::week_publication_pending(journal, &day);
+    let exact = weekly::judge_page(journal, &day).map_err(|_| unreadable())?;
+    let interrupted =
+        matches!(exact, WeekJudgment::CantShow) && marked && can_resume_week(journal, &day);
+    let saved = matches!(exact, WeekJudgment::Page(_));
+    if target == "repair" && !saved && !interrupted {
+        return Err(unreadable());
+    }
+    // A new interval must never certify a pending correction as built
+    // just because the copy's generation time is newer than the request.
+    let end_day = solstone_core_time::day_key(end);
+    for ask in owner_ask::read(journal)?.values() {
+        if ask.week.ended.is_none()
+            && ask.day >= day
+            && ask.day <= end_day
+            && (ask.from_trash() || !saved || target == "scheduled")
+            && (!ask.week_requested(&day)
+                || !plan.repair.contains_key(&ask.day)
+                || (ask.thaw && !ask.thaw_done))
+        {
+            return Err(waiting());
+        }
+    }
+    plan.silent = target == "repair";
+    plan.left_out = match week_left_out::read_left_out(journal) {
+        LeftOut::None => BTreeSet::new(),
+        LeftOut::Keys(keys) => keys,
+        _ => return Err(waiting()),
+    };
+    let md = dir.join(format!("{day}.md"));
+    if solstone_core_journal_io::path_lexists(&md).map_err(|_| unreadable())? {
+        if !fs::symlink_metadata(&md).is_ok_and(|meta| meta.is_file()) {
+            return Err(unreadable());
+        }
+        let bytes = fs::read_to_string(&md).map_err(|_| unreadable())?;
+        plan.sources
+            .insert("markdown".into(), digest(bytes.as_bytes()));
+    }
+    let page = match exact {
+        WeekJudgment::Page(page) => WeekJudgment::Page(page),
+        WeekJudgment::Absent => weekly::calendar_week(journal, start),
+        WeekJudgment::CantShow if interrupted => {
+            weekly::calendar_week_without_exact(journal, start)
+        }
+        _ => return Err(unreadable()),
+    };
+    let page = match page {
+        WeekJudgment::Absent => return Ok((plan, None)),
+        WeekJudgment::Page(page) if page.unavailable_days.is_empty() => page,
+        _ => return Err(unreadable()),
+    };
+
+    let mut selection = None;
+    for source in page
+        .days
+        .iter()
+        .map(|d| &d.page_start)
+        .collect::<BTreeSet<_>>()
+    {
+        if source != &day && solstone_core_journal_io::week_publication_pending(journal, source) {
+            return Err(waiting());
+        }
+        let bytes = fs::read(dir.join(format!("{source}.json"))).map_err(|_| unreadable())?;
+        let value: Value = serde_json::from_slice(&bytes).map_err(|_| unreadable())?;
+        plan.sources.insert(source.clone(), digest(&bytes));
+        plan.silent |= source != &day || value["silent"] == true;
+        let current = KeptSelection {
+            status: value["selection"]["status"]
+                .as_str()
+                .unwrap_or("direct")
+                .to_owned(),
+            model: value["selection"]["model"].as_str().map(str::to_owned),
+        };
+        if selection
+            .as_ref()
+            .is_some_and(|previous| previous != &current)
+        {
+            selection = Some(KeptSelection {
+                status: "direct".into(),
+                model: None,
+            });
+        } else {
+            selection = Some(current);
+        }
+    }
+    if saved && marked {
+        let marker = PublicationMarker::read(journal, &day).ok_or_else(unreadable)?;
+        // Recover through the normal talent completion so Cortex records
+        // the finish for live notifications and the next startup scan.
+        match marker.recovery(plan.sources.get("markdown"), plan.sources.get(&day)) {
+            Some(Recovery::Finish) => {
+                plan.finish_only = true;
+                return Ok((plan, None));
+            }
+            Some(Recovery::Resume) => {}
+            None => return Err(unreadable()),
+        }
+    }
+    if target == "scheduled" && page.days.len() == 7 && (saved || !marked) {
+        return Err(waiting());
+    }
+    let kept = selection.ok_or_else(unreadable)?;
     let days = page
         .days
         .iter()
@@ -224,7 +428,7 @@ fn existing_page(journal: &Path, start_day: &str) -> Option<(Vec<ExistingDay>, K
                 .map(|memory| (memory.key.clone(), memory.text.clone())),
         })
         .collect();
-    Some((days, kept))
+    Ok((plan, Some((days, kept))))
 }
 
 /// The days of a week the owner's open corrections ask to re-make. `None`
@@ -261,6 +465,35 @@ fn successor<'a>(shown: &str, candidates: &'a [Candidate]) -> Option<&'a Candida
         one_event,
     )
     .map(|at| &candidates[*at])
+}
+
+/// A marker alone cannot authorize replacing an original. Use the same
+/// receipt check at discovery, queue preflight and publication.
+pub fn can_resume_week(journal: &Path, start: &str) -> bool {
+    use solstone_core_home::weekly::{self, WeekJudgment};
+    let has_json = match weekly::judge_page(journal, start) {
+        Ok(WeekJudgment::Page(_)) => true,
+        Ok(WeekJudgment::CantShow) => false,
+        _ => return false,
+    };
+    let Some(marker) = PublicationMarker::read(journal, start) else {
+        return false;
+    };
+    let dir = journal.join("reflections/weekly");
+    let hash = |suffix: &str| -> std::io::Result<Option<String>> {
+        let path = dir.join(format!("{start}.{suffix}"));
+        match fs::symlink_metadata(&path) {
+            Ok(meta) if meta.is_file() => Ok(Some(digest(&fs::read(path)?))),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            _ => Err(std::io::ErrorKind::InvalidData.into()),
+        }
+    };
+    let (Ok(md), Ok(json)) = (hash("md"), hash("json")) else {
+        return false;
+    };
+    has_json == json.is_some()
+        && (has_json || md.is_some())
+        && marker.recovery(md.as_ref(), json.as_ref()).is_some()
 }
 
 pub fn build(
@@ -302,19 +535,6 @@ pub fn build(
         }
     };
 
-    if start_date.weekday() != Weekday::Sunday {
-        return Err(RuntimeOutcome::StageFailed(stage_error(
-            "build",
-            "weekly_reflection",
-            prepared,
-            solstone_core_cli_copy::display_for(
-                prepared.stage_locale(),
-                "journal.cli.talent.hook.sunday",
-                [("day", &(day_str))],
-            ),
-        )));
-    }
-
     let Ok(end_date) = start_date.checked_add(jiff::Span::new().days(6)) else {
         return Err(RuntimeOutcome::StageFailed(stage_error(
             "build",
@@ -327,19 +547,6 @@ pub fn build(
             ),
         )));
     };
-    if end_date >= today {
-        return Err(RuntimeOutcome::StageFailed(stage_error(
-            "build",
-            "weekly_reflection",
-            prepared,
-            solstone_core_cli_copy::display_for(
-                prepared.stage_locale(),
-                "journal.cli.talent.hook.week.incomplete",
-                [("end", &(end_date)), ("today", &(today))],
-            ),
-        )));
-    }
-
     let start_day = solstone_core_time::day_key(start_date);
     let end_day = solstone_core_time::day_key(end_date);
 
@@ -358,14 +565,32 @@ pub fn build(
     // changed shows that memory told again, when one candidate clearly is.
     // When the owner's corrections ask for the remake, a day they don't name
     // stays as the page had it; only the days they name are picked again.
-    let existing = existing_page(&context.journal, &start_day);
-    let asked = existing
-        .as_ref()
-        .and_then(|_| asked_days(&context.journal, &start_day, &end_day));
+    let target = prepared
+        .config
+        .get("week_target")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let (publication, existing) = inspect_week(
+        &context.journal,
+        start_date,
+        today,
+        target,
+        prepared.stage_locale(),
+    )
+    .map_err(|detail| {
+        RuntimeOutcome::StageFailed(stage_error("build", "weekly_reflection", prepared, detail))
+    })?;
+    let asked = if !publication.repair.is_empty() {
+        Some(publication.repair.keys().cloned().collect())
+    } else {
+        existing
+            .as_ref()
+            .and_then(|_| asked_days(&context.journal, &start_day, &end_day))
+    };
     let mut kept_slots = 0usize;
 
     let mut curr = start_date;
-    while curr <= end_date {
+    while !publication.finish_only && curr <= end_date {
         let curr_str = solstone_core_time::day_key(curr);
         said.extend(said_on_day(
             &context.journal,
@@ -407,12 +632,21 @@ pub fn build(
             .as_ref()
             .and_then(|(days, _)| days.iter().find(|day| day.day == curr_str));
         let untouched = asked.as_ref().is_some_and(|days| !days.contains(&curr_str));
+        let omitted = prior
+            .and_then(|p| p.memory.as_ref())
+            .is_some_and(|(key, _)| publication.left_out.contains(key));
         let kept = prior.and_then(|prior| {
             let (key, shown) = prior.memory.as_ref()?;
             candidates
                 .iter()
                 .find(|c| compute_memory_key(&c.day, c.position, &c.text) == *key)
-                .or_else(|| successor(shown, &candidates))
+                .or_else(|| {
+                    if omitted {
+                        None
+                    } else {
+                        successor(shown, &candidates)
+                    }
+                })
                 .cloned()
         });
         let candidates = match (kept, prior) {
@@ -420,6 +654,7 @@ pub fn build(
                 kept_slots += 1;
                 vec![candidate]
             }
+            (None, _) if omitted => Vec::new(),
             (None, Some(prior)) if untouched && prior.memory.is_none() => {
                 if let Ok(state) =
                     serde_json::from_value::<DayClassification>(Value::String(prior.state.clone()))
@@ -470,6 +705,7 @@ pub fn build(
         .filter(|_| !slots.is_empty() && kept_slots == slots.len())
         .map(|(_, selection)| selection);
     let state = WeeklyReflectionState {
+        publication,
         start_day,
         end_day,
         today,
@@ -487,6 +723,7 @@ pub fn build(
 
 pub fn unavailable_before_generate(state: &PrePostState) -> Option<&'static str> {
     match state {
+        PrePostState::WeeklyReflection(state) if state.publication.finish_only => Some(ALL_KEPT),
         PrePostState::WeeklyReflection(state) if state.slots.is_empty() => Some("zero_slots"),
         PrePostState::WeeklyReflection(state) if state.kept.is_some() => Some(ALL_KEPT),
         PrePostState::WeeklyReflection(state)
@@ -730,6 +967,7 @@ pub fn commit(
         assemble_page(state, "model", Some(&model_str), &selected_candidates)?;
 
     Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+        publication: Box::new(state.publication.clone()),
         start: state.start_day.clone(),
         markdown,
         document,
@@ -750,6 +988,15 @@ pub fn unavailable_commit(
         ));
     };
 
+    if state.publication.finish_only {
+        // No new content. The writer verifies both existing files under lock.
+        return Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+            publication: Box::new(state.publication.clone()),
+            start: state.start_day.clone(),
+            markdown: Document::plain(String::new()),
+            document: String::new(),
+        }));
+    }
     if let Some(kept) = state.kept.as_ref().filter(|_| reason == ALL_KEPT) {
         let candidates = state
             .slots
@@ -759,6 +1006,7 @@ pub fn unavailable_commit(
         let (markdown, document) =
             assemble_page(state, &kept.status, kept.model.as_deref(), &candidates)?;
         return Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+            publication: Box::new(state.publication.clone()),
             start: state.start_day.clone(),
             markdown,
             document,
@@ -768,6 +1016,7 @@ pub fn unavailable_commit(
     if reason == "zero_slots" {
         let (markdown, document) = assemble_page(state, "none", None, &[])?;
         return Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+            publication: Box::new(state.publication.clone()),
             start: state.start_day.clone(),
             markdown,
             document,
@@ -782,6 +1031,7 @@ pub fn unavailable_commit(
             .collect::<Vec<_>>();
         let (markdown, document) = assemble_page(state, "direct", None, &candidates)?;
         return Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+            publication: Box::new(state.publication.clone()),
             start: state.start_day.clone(),
             markdown,
             document,
@@ -800,6 +1050,7 @@ pub fn unavailable_commit(
         assemble_page(state, "fallback", Some(&model_str), &fallback_candidates)?;
 
     Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+        publication: Box::new(state.publication.clone()),
         start: state.start_day.clone(),
         markdown,
         document,
@@ -912,6 +1163,8 @@ struct JsonSaidItem<'a> {
 
 #[derive(Serialize)]
 struct JsonDocument<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    silent: Option<bool>,
     version: u64,
     week: JsonWeek<'a>,
     generated_at: &'a str,
@@ -1289,6 +1542,7 @@ fn assemble_page(
     }
 
     let doc = JsonDocument {
+        silent: state.publication.silent.then_some(true),
         version: 1,
         week: JsonWeek {
             start: &state.start_day,
@@ -1383,6 +1637,7 @@ pub fn write_page(
     write_page_with_sources(
         journal,
         start,
+        None,
         &Document::plain(markdown.to_owned()),
         document,
         &[],
@@ -1393,6 +1648,7 @@ pub fn write_page(
 pub(crate) fn write_page_with_sources(
     journal: &Path,
     start: &str,
+    expected: Option<&Publication>,
     markdown: &Document,
     document: &str,
     sources: &[solstone_core_format::content::ConsumedOriginal],
@@ -1401,6 +1657,40 @@ pub(crate) fn write_page_with_sources(
     crate::writers::check_cancellation(cancellation).map_err(|detail| {
         StageError::new("cancel", "weekly_reflection", "weekly_reflection", detail)
     })?;
+    let fail =
+        |detail: String| StageError::new("write", "weekly_reflection", "weekly_reflection", detail);
+    let locale = expected.map_or(solstone_core_cli_copy::ENGLISH, |p| p.locale.as_str());
+    let date = solstone_core_time::parse_day(start).ok_or_else(|| {
+        fail(solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.talent.hook.day.invalid",
+            [("day", &start)],
+        ))
+    })?;
+    let marker = solstone_core_journal_io::week_publication_path(journal, start);
+    let _lock = solstone_core_journal_io::hold_lock(&marker, Default::default())
+        .map_err(|e| fail(e.to_string()))?;
+    let today = pinned_or_utc_now()
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+        .date();
+    let (current, _) = inspect_week(
+        journal,
+        date,
+        today,
+        expected.map_or("", |p| &p.target),
+        locale,
+    )
+    .map_err(fail)?;
+    if expected.is_some_and(|p| *p != current) {
+        return Err(fail(solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.talent.hook.week.wait",
+            [("day", &start)],
+        )));
+    }
+    if current.finish_only {
+        return finish_publication(journal, start).map_err(|e| fail(e.to_string()));
+    }
     let target_dir = journal.join("reflections/weekly");
     fs::create_dir_all(&target_dir).map_err(|e| {
         StageError::new(
@@ -1414,6 +1704,16 @@ pub(crate) fn write_page_with_sources(
     let md_path = target_dir.join(format!("{start}.md"));
     let json_path = target_dir.join(format!("{start}.json"));
 
+    // A prior finish log can be scanned while either file is being replaced.
+    // Only our own interrupted first write can authorize a Markdown-only retry.
+    let receipt = PublicationMarker {
+        markdown: digest(markdown.as_bytes()),
+        document: digest(document.as_bytes()),
+        previous_markdown: current.sources.get("markdown").cloned(),
+        previous_document: current.sources.get(start).cloned(),
+    };
+    let receipt = serde_json::to_string(&receipt).map_err(|e| fail(e.to_string()))?;
+    crate::writers::write_output(marker, &receipt).map_err(|e| fail(e.to_string()))?;
     crate::writers::write_markdown_with_sources_cancellable(
         journal,
         md_path.clone(),
@@ -1450,13 +1750,7 @@ pub(crate) fn write_page_with_sources(
         )
     })?;
 
-    if let Err(error) = solstone_core_indexer_store::todo::enqueue_path(journal, &md_path) {
-        index_warning(&format!(
-            "weekly reflection search update could not be queued: {error}"
-        ));
-    }
-
-    Ok(())
+    finish_publication(journal, start).map_err(|e| fail(e.to_string()))
 }
 
 fn assess_day(journal: &Path, day: &str) -> (DayClassification, Vec<Candidate>) {
@@ -1629,7 +1923,7 @@ mod tests {
         fs::create_dir_all(&cfg_dir).unwrap();
         fs::write(
             cfg_dir.join("journal.json"),
-            r#"{"identity":{"timezone":"America/Denver"},"providers":{"active":{"provider":"google","model":"gemini"}}}"#,
+            r#"{"identity":{"timezone":"America/Denver","region":"US"},"providers":{"active":{"provider":"google","model":"gemini"}}}"#,
         )
         .unwrap();
     }
@@ -2034,17 +2328,312 @@ mod tests {
         (prepared, state)
     }
 
+    fn region(root: &Path, country: &str) {
+        fs::write(
+            root.join("config/journal.json"),
+            json!({"identity":{"region":country,"timezone":"America/Denver"}}).to_string(),
+        )
+        .unwrap();
+    }
+
+    fn target_plan(root: &Path, start: &str, target: &str) -> Result<CommitPlan, RuntimeOutcome> {
+        let mut prepared = weekly_prepared();
+        prepared.config.insert("day".into(), json!(start));
+        prepared.config.insert("week_target".into(), json!(target));
+        let state = build(
+            &mut prepared,
+            &ExecutionContext {
+                journal: root.to_owned(),
+            },
+        )?;
+        let reason = unavailable_before_generate(&state).expect("no model is needed");
+        Ok(unavailable_commit(reason, &prepared, &state).unwrap())
+    }
+
+    #[test]
+    fn january_fourth_fills_only_the_gap_silently_and_resumes_its_own_markdown() {
+        let _guard = pin_stage_now("2027-01-04T18:00:00Z");
+        let journal = tempdir().unwrap();
+        let root = journal.path();
+        write_denver_journal_config(root);
+        for (day, bullets) in [
+            (
+                "20261228",
+                vec!["Read the book.", "Mended the garden fence."],
+            ),
+            ("20270103", vec!["Shovelled the snow."]),
+        ] {
+            let dir = root.join("chronicle").join(day);
+            fs::create_dir_all(dir.join("default/120000_60")).unwrap();
+            fs::create_dir_all(dir.join("talents")).unwrap();
+            fs::write(
+                dir.join("talents/morning_briefing.json"),
+                json!({"yesterday":bullets}).to_string(),
+            )
+            .unwrap();
+        }
+        let mut prepared = weekly_prepared();
+        prepared.config.insert("day".into(), json!("20261227"));
+        let state = build(
+            &mut prepared,
+            &ExecutionContext {
+                journal: root.to_owned(),
+            },
+        )
+        .unwrap();
+        let original = publish(
+            root,
+            commit(ParsedOutput::Json(json!({"S00":"M001"})), &prepared, &state).unwrap(),
+        );
+        assert!(original.get("silent").is_none());
+        let pages = root.join("reflections/weekly");
+        let before =
+            || ["20261227.json", "20261227.md"].map(|file| fs::read(pages.join(file)).unwrap());
+        let bytes = before();
+        let key = &original["memories"][0]["key"];
+        fs::write(
+            solstone_core_format::content::week_left_out::left_out_path(root),
+            json!({"keys":[key]}).to_string(),
+        )
+        .unwrap();
+        region(root, "ES");
+        let plan = || target_plan(root, "20261228", "scheduled");
+        assert!(target_plan(root, "20261227", "").is_err());
+        let md = pages.join("20261228.md");
+        let json = pages.join("20261228.json");
+        fs::write(&json, "{").unwrap();
+        assert!(plan().is_err());
+        fs::remove_file(&json).unwrap();
+        fs::write(&md, "a saved page").unwrap();
+        assert!(plan().is_err());
+        assert_eq!(fs::read_to_string(&md).unwrap(), "a saved page");
+        fs::remove_file(&md).unwrap();
+        let damaged = pages.join("20270102.md");
+        fs::write(&damaged, "unreadable overlap").unwrap();
+        assert!(plan().is_err());
+        fs::remove_file(damaged).unwrap();
+
+        let marker = solstone_core_journal_io::week_publication_path(root, "20261227");
+        fs::write(&marker, "pending").unwrap();
+        assert!(plan().is_err());
+        fs::remove_file(marker).unwrap();
+        let in_flight = plan().unwrap();
+        let ask = solstone_core_system::owner_ask::record(root, "20261228", &[], true, 1).unwrap();
+        assert!(plan().is_err());
+        assert!(try_publish(root, in_flight).is_err());
+        solstone_core_system::owner_ask::update(root, &ask.id, |_| Some(None)).unwrap();
+        let in_flight = plan().unwrap();
+        region(root, "US");
+        assert!(try_publish(root, in_flight).is_err());
+        region(root, "ES");
+        let in_flight = plan().unwrap();
+        fs::write(root.join("config/journal.json"), "{").unwrap();
+        assert!(try_publish(root, in_flight).is_err());
+        assert!(!md.exists());
+        region(root, "ES");
+        let block = pages.join("20261228.json.sources.json");
+        fs::create_dir(&block).unwrap();
+        assert!(try_publish(root, plan().unwrap()).is_err());
+        assert!(!json.exists());
+        assert!(solstone_core_journal_io::week_publication_pending(
+            root, "20261228"
+        ));
+        fs::remove_dir(block).unwrap();
+        let interrupted = fs::read(&md).unwrap();
+        fs::write(&md, "different").unwrap();
+        assert!(plan().is_err());
+        fs::write(&md, interrupted).unwrap();
+        let saved = publish(root, plan().unwrap());
+        assert!(!solstone_core_journal_io::week_publication_pending(
+            root, "20261228"
+        ));
+        assert_eq!(saved["silent"], true);
+        assert_eq!(saved["selection"]["status"], "direct");
+        assert_eq!(&saved["memories"][0]["key"], key);
+        assert_eq!(saved["memories"][1]["day"], "20270103");
+        assert!(plan().is_err());
+        let rerun = publish(root, target_plan(root, "20261228", "").unwrap());
+        assert_eq!(rerun["silent"], true);
+        region(root, "US");
+        assert!(target_plan(root, "20261227", "scheduled").is_err());
+        assert_eq!(before(), bytes);
+    }
+
+    #[test]
+    fn trash_can_finish_a_verified_interruption_but_not_an_unrelated_page() {
+        use solstone_core_system::owner_ask;
+        let _guard = pin_stage_now("2026-03-17T18:00:00Z");
+        let journal = tempdir().unwrap();
+        let root = journal.path();
+        write_denver_journal_config(root);
+        let pages = root.join("reflections/weekly");
+        let blocker = pages.join("20260308.json.sources.json");
+        fs::create_dir_all(&blocker).unwrap();
+        let scheduled = target_plan(root, "20260308", "scheduled").unwrap();
+        assert!(try_publish(root, scheduled).is_err());
+        fs::remove_dir(&blocker).unwrap();
+        let md = pages.join("20260308.md");
+        let ours = fs::read(&md).unwrap();
+        let ask = owner_ask::record_for_trash(root, "20260309", "op", "item", &[], 3).unwrap();
+        owner_ask::update(root, &ask.id, |current| {
+            let mut next = current.clone();
+            next.thaw_done = true;
+            next.week_pages.insert(
+                "20260308".into(),
+                owner_ask::WeekStep {
+                    attempts: 1,
+                    ..Default::default()
+                },
+            );
+            Some(Some(next))
+        })
+        .unwrap();
+        region(root, "ES");
+        let repair = || target_plan(root, "20260308", "repair");
+        fs::write(&md, "a different page").unwrap();
+        assert!(repair().is_err());
+        fs::write(&md, &ours).unwrap();
+        // A second failure must leave proof of the Markdown already on disk.
+        let before_md = pages.join("20260308.md.sources.json");
+        fs::create_dir(&before_md).unwrap();
+        let mut changed = repair().unwrap();
+        if let CommitPlan::Write(WriteIntent::WeeklyReflection { markdown, .. }) = &mut changed {
+            *markdown = Document::plain("new words".to_owned());
+        }
+        assert!(try_publish(root, changed).is_err());
+        assert_eq!(fs::read(&md).unwrap(), ours);
+        fs::remove_dir(before_md).unwrap();
+        assert!(can_resume_week(root, "20260308"));
+        assert_eq!(publish(root, repair().unwrap())["silent"], true);
+        assert!(!solstone_core_journal_io::week_publication_pending(
+            root, "20260308"
+        ));
+    }
+
+    #[test]
+    fn a_completed_pair_finishes_without_rewriting_and_a_stale_marker_never_authorizes_it() {
+        let journal = keep_stable_week(&FIRST, &SECOND);
+        let root = journal.path();
+        first_page(root);
+        let _guard = pin_stage_now("2026-03-17T18:00:00Z");
+        let start = "20260308";
+        let marker = solstone_core_journal_io::week_publication_path(root, start);
+        let pair = || {
+            ["md", "json"].map(|suffix| {
+                fs::read(root.join(format!("reflections/weekly/{start}.{suffix}"))).unwrap()
+            })
+        };
+        let original = pair();
+        let mut receipt = PublicationMarker {
+            markdown: digest(&original[0]),
+            document: digest(&original[1]),
+            previous_document: None,
+            previous_markdown: None,
+        };
+        fs::write(&marker, serde_json::to_vec(&receipt).unwrap()).unwrap();
+        let plan = target_plan(root, start, "scheduled").unwrap();
+        let CommitPlan::Write(WriteIntent::WeeklyReflection { publication, .. }) = plan else {
+            panic!("weekly completion")
+        };
+        assert!(publication.finish_only);
+        write_page_with_sources(
+            root,
+            start,
+            Some(&publication),
+            &Document::plain(String::new()),
+            "",
+            &[],
+            &solstone_core_generate::Cancellation::never(),
+        )
+        .unwrap();
+        assert!(!marker.exists());
+        receipt.markdown = digest(b"something else");
+        fs::write(&marker, serde_json::to_vec(&receipt).unwrap()).unwrap();
+        assert!(target_plan(root, start, "scheduled").is_err());
+        assert!(target_plan(root, start, "").is_err());
+        assert_eq!(pair(), original);
+    }
+
+    #[test]
+    fn historical_replacement_requires_the_same_open_ask_and_readable_original() {
+        use solstone_core_system::owner_ask;
+        let journal = keep_stable_week(&FIRST, &SECOND);
+        let root = journal.path();
+        first_page(root);
+        let _guard = pin_stage_now("2026-03-17T18:00:00Z");
+        region(root, "ES");
+        let repair = || target_plan(root, "20260308", "repair");
+        let open = |at| {
+            let ask = owner_ask::record(root, "20260308", &[], true, at).unwrap();
+            owner_ask::update(root, &ask.id, |current| {
+                let mut next = current.clone();
+                next.thaw_done = true;
+                next.week_pages.insert(
+                    "20260308".into(),
+                    owner_ask::WeekStep {
+                        attempts: 1,
+                        ..Default::default()
+                    },
+                );
+                Some(Some(next))
+            })
+            .unwrap();
+            ask.id
+        };
+        assert!(repair().is_err());
+        let id = open(1);
+        let in_flight = repair().unwrap();
+        let pages = root.join("reflections/weekly");
+        let path = pages.join("20260308.json");
+        let old = fs::read(&path).unwrap();
+        owner_ask::update(root, &id, |_| Some(None)).unwrap();
+        assert!(try_publish(root, in_flight).is_err());
+        open(2);
+        let in_flight = repair().unwrap();
+        fs::write(&path, "{").unwrap();
+        assert!(try_publish(root, in_flight).is_err());
+        assert!(repair().is_err());
+        fs::write(&path, &old).unwrap();
+        let block = pages.join("20260308.json.sources.json");
+        fs::create_dir(&block).unwrap();
+        assert!(try_publish(root, repair().unwrap()).is_err());
+        assert_eq!(fs::read(&path).unwrap(), old);
+        assert!(solstone_core_journal_io::week_publication_pending(
+            root, "20260308"
+        ));
+        fs::remove_dir(block).unwrap();
+        assert_eq!(publish(root, repair().unwrap())["silent"], true);
+        assert!(!solstone_core_journal_io::week_publication_pending(
+            root, "20260308"
+        ));
+        owner_ask::record_for_trash(root, "20260309", "op", "item", &[], 3).unwrap();
+        assert!(target_plan(root, "20260309", "scheduled").is_err());
+    }
+
     fn publish(journal: &Path, plan: CommitPlan) -> Value {
+        try_publish(journal, plan).unwrap()
+    }
+
+    fn try_publish(journal: &Path, plan: CommitPlan) -> Result<Value, StageError> {
         let CommitPlan::Write(WriteIntent::WeeklyReflection {
             start,
             markdown,
             document,
+            publication,
         }) = plan
         else {
             panic!("expected a weekly page");
         };
-        write_page(journal, &start, &markdown, &document).unwrap();
-        serde_json::from_str(&document).unwrap()
+        write_page_with_sources(
+            journal,
+            &start,
+            Some(&publication),
+            &markdown,
+            &document,
+            &[],
+            &solstone_core_generate::Cancellation::never(),
+        )?;
+        Ok(serde_json::from_str(&document).unwrap())
     }
 
     fn memory_keys(document: &Value) -> Vec<(String, String, String)> {
@@ -2354,16 +2943,20 @@ mod tests {
     }
 
     #[test]
-    fn a_page_with_malformed_content_picks_every_day_again() {
+    fn a_page_with_malformed_content_stays_untouched() {
         let journal = keep_stable_week(&FIRST, &SECOND);
         first_page(journal.path());
         fs::write(journal.path().join("reflections/weekly/20260308.json"), "{").unwrap();
         let _guard = pin_stage_now("2026-03-17T18:00:00Z");
-        let (_, state) = weekly_state(journal.path());
-        let PrePostState::WeeklyReflection(weekly) = &state else {
-            unreachable!()
-        };
-        assert!(weekly.slots.iter().all(|slot| slot.memory_ids.len() == 2));
+        assert!(
+            build(
+                &mut weekly_prepared(),
+                &ExecutionContext {
+                    journal: journal.path().to_owned()
+                }
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -2461,6 +3054,7 @@ mod tests {
     #[test]
     fn test_intro() {
         let state = WeeklyReflectionState {
+            publication: Default::default(),
             start_day: "20260308".to_owned(),
             end_day: "20260314".to_owned(),
             today: jiff::civil::date(2026, 3, 16),
@@ -2539,7 +3133,7 @@ mod tests {
         };
         write(
             "config/journal.json",
-            json!({"identity":{"name":"Jordan Rivers"}}).to_string(),
+            json!({"identity":{"name":"Jordan Rivers","region":"US"}}).to_string(),
         );
         write(
             "entities/jordan/entity.json",
@@ -2609,7 +3203,7 @@ mod tests {
         };
         write(
             "config/journal.json",
-            json!({"identity":{"name":"Jordan Rivers"}}).to_string(),
+            json!({"identity":{"name":"Jordan Rivers","region":"US"}}).to_string(),
         );
         write(
             "entities/jordan/entity.json",
@@ -2663,7 +3257,7 @@ mod tests {
         };
         write(
             "config/journal.json",
-            json!({"identity":{"name":"Jordan Rivers"}}).to_string(),
+            json!({"identity":{"name":"Jordan Rivers","region":"US"}}).to_string(),
         );
         write(
             "entities/jordan/entity.json",
@@ -2890,6 +3484,7 @@ mod tests {
     #[test]
     fn said_renders_the_quote_and_never_the_action() {
         let mut state = WeeklyReflectionState {
+            publication: Default::default(),
             start_day: "20260308".to_owned(),
             end_day: "20260314".to_owned(),
             today: jiff::civil::date(2026, 3, 16),
@@ -2973,6 +3568,7 @@ mod tests {
     #[test]
     fn test_write_page() {
         let journal = tempdir().unwrap();
+        write_denver_journal_config(journal.path());
         let target_dir = journal.path().join("reflections/weekly");
         fs::create_dir_all(&target_dir).unwrap();
 
@@ -2992,10 +3588,7 @@ mod tests {
 
         let err2 = write_page(journal.path(), "20260308", "new md content\n", "new json");
         assert!(err2.is_err());
-        assert_eq!(
-            fs::read_to_string(target_dir.join("20260308.md")).unwrap(),
-            "new md content\n"
-        );
+        assert!(!target_dir.join("20260308.md").exists());
     }
 
     #[test]
@@ -3007,8 +3600,28 @@ mod tests {
             .expect("workspace root")
             .join("tests/fixtures/journal");
 
+        fn copy_tree(src: &Path, dst: &Path) {
+            fs::create_dir_all(dst).unwrap();
+            for item in fs::read_dir(src).unwrap() {
+                let item = item.unwrap();
+                let path = dst.join(item.file_name());
+                if item.file_type().unwrap().is_dir() {
+                    copy_tree(&item.path(), &path);
+                } else {
+                    fs::copy(item.path(), path).unwrap();
+                }
+            }
+        }
+        let local = tempdir().unwrap();
+        write_denver_journal_config(local.path());
+        for day in 20260308..=20260314 {
+            let rel = format!("chronicle/{day}");
+            if fixture_journal.join(&rel).exists() {
+                copy_tree(&fixture_journal.join(&rel), &local.path().join(rel));
+            }
+        }
         let context = ExecutionContext {
-            journal: fixture_journal.clone(),
+            journal: local.path().to_owned(),
         };
         let mut prepared = PreparedTalent::new(
             "weekly_reflection".to_owned(),
@@ -3043,6 +3656,7 @@ mod tests {
             start,
             markdown,
             document,
+            ..
         }) = plan
         else {
             panic!("expected Write plan");
@@ -4314,6 +4928,49 @@ Weekly prompt
                     .keys,
                 ["reflections/weekly/20260308.md"]
             );
+            // A crash after the pair landed but before the finish event
+            // must still return Finished without calling the model again.
+            let pair = || {
+                ["md", "json"].map(|suffix| {
+                    fs::read(
+                        context
+                            .journal
+                            .join(format!("reflections/weekly/20260308.{suffix}")),
+                    )
+                    .unwrap()
+                })
+            };
+            let before = pair();
+            let marker =
+                solstone_core_journal_io::week_publication_path(&context.journal, "20260308");
+            fs::write(
+                &marker,
+                serde_json::to_vec(&PublicationMarker {
+                    markdown: digest(&before[0]),
+                    document: digest(&before[1]),
+                    previous_markdown: None,
+                    previous_document: None,
+                })
+                .unwrap(),
+            )
+            .unwrap();
+            let resumed = execute_request(
+                json!({"name":"weekly_reflection","day":"20260308","week_target":"scheduled"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                &paths,
+                &context,
+                &generate,
+                &mut output,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert!(
+                matches!(resumed, RuntimeOutcome::Finished { usage: None, .. }),
+                "{resumed:?}"
+            );
+            assert!(!marker.exists());
+            assert_eq!(pair(), before);
             drop(lease);
             solstone_core_indexer_store::todo::drain(&context.journal, Default::default()).unwrap();
             let conn = solstone_core_indexer_store::db::open_index(&context.journal).unwrap();

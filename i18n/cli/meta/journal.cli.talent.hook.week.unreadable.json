@@ -1,0 +1,21 @@
+{
+  "description": "A weekly page is incomplete or unreadable. The date is YYYYMMDD. Keep the directory path unchanged.",
+  "context": "A weekly page is incomplete or unreadable. The date is YYYYMMDD. Keep the directory path unchanged.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a9a4501ff61c89c39103cc2cb33bf35fae4487368b6980f9d119324f57811cfd",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

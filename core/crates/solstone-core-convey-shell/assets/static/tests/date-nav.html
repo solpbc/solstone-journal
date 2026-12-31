@@ -13,6 +13,8 @@
   <div data-date-nav></div>
   <h2 data-date-nav-heading>stale heading</h2>
 </div>
+<script src="../journal_clock.js"></script>
+<script>window.JournalClock.seed({ week_start: 0 });</script>
 <script src="../date_format.js"></script>
 <script src="../date-nav.js"></script>
 <script>
@@ -116,7 +118,7 @@
     equal('week heading older week', window.DateNav.weekHeadingLabel('20260628', now), 'week of Jun 28');
     equal('stepDay day step', window.DateNav.stepDay('20260308', 1, {}), '20260309');
     equal('stepDay week step', window.DateNav.stepDay('20260308', 1, { step: 'week' }), '20260315');
-    equal('sundayOf mid-week', window.DateNav.sundayOf('20260310'), '20260308');
+    equal('US week start mid-week', window.DateNav.weekStart('20260310'), '20260308');
 
     let steppedSunday = '20260308';
     const steppedSundays = new Set();

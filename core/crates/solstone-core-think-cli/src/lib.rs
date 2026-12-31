@@ -651,6 +651,14 @@ fn execute_parsed_command(
     default_segment_workers: usize,
     sense_child_environment: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<CliRun, CliError> {
+    let mut targeted;
+    let context = if parsed.week_target.is_some() {
+        targeted = context.clone();
+        targeted.week_target = parsed.week_target;
+        &targeted
+    } else {
+        context
+    };
     if parsed.dry_run {
         return Ok(CliRun {
             stdout: dry_run::run(context, parsed, default_segment_workers)
@@ -2149,6 +2157,12 @@ mod tests {
     #[test]
     fn weekly_reflection_uses_the_week_start_output_and_prompt_only_for_that_key() {
         let journal = tempdir().unwrap();
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config/journal.json"),
+            r#"{"identity":{"region":"US"}}"#,
+        )
+        .unwrap();
         // The run starts the next day, as a scheduled run does.
         let started = jiff::civil::date(2026, 8, 14)
             .at(12, 0, 0, 0)
@@ -2219,13 +2233,53 @@ mod tests {
     /// `started` (`YYYYMMDD HH:MM`) in the owner's zone, America/Denver, and
     /// returns the week start the request carries after checking that its
     /// day, `SOL_DAY` and output path agree.
+    #[test]
+    fn weekly_dispatch_follows_the_country_and_rejects_stale_targets() {
+        for (region, start) in [("ES", "20261228"), ("EG", "20261226"), ("MV", "20261225")] {
+            assert_eq!(
+                dispatch_in_region("20270201", "20270104 03:15", region),
+                start
+            );
+        }
+        let journal = tempdir().unwrap();
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(journal.path().join("config/journal.json"),r#"{"identity":{"region":"ES"},"providers":{"active":{"provider":"openai","model":"test-model"}}}"#).unwrap();
+        let (mut context, recorder) = recorder_context(journal.path(), "20270102", 9);
+        let date = solstone_core_time::parse_day("20261227").unwrap();
+        let mut log = crate::run_log::RunLogWriter::open(journal.path(), "20270102", "weekly");
+        for target in [
+            crate::args::WeekTarget::Scheduled(date),
+            crate::args::WeekTarget::Repair(date),
+        ] {
+            context.week_target = Some(target);
+            assert!(crate::weekly::run(&context, &mut log, false, None, 1).is_err());
+        }
+        assert!(recorder.requests.lock().unwrap().is_empty());
+        let parse = |line: &str| {
+            crate::args::parse(
+                &line
+                    .split_whitespace()
+                    .map(String::from)
+                    .collect::<Vec<_>>(),
+            )
+        };
+        assert!(parse("--weekly --scheduled-week 20261227").is_ok());
+        assert!(parse("--weekly --day 20270102 --repair-week 20261227").is_ok());
+        assert!(parse("--weekly --day 20270103 --repair-week 20261227").is_err());
+        assert!(parse("--weekly --day 20270102 --scheduled-week 20261227").is_err());
+    }
+
     fn dispatched_weekly_reflection_start(day: &str, started: &str) -> String {
+        dispatch_in_region(day, started, "US")
+    }
+
+    fn dispatch_in_region(day: &str, started: &str, region: &str) -> String {
         let journal = tempdir().unwrap();
         let config_path = journal.path().join("config/journal.json");
         fs::create_dir_all(config_path.parent().unwrap()).unwrap();
         fs::write(
             &config_path,
-            r#"{"identity":{"timezone":"America/Denver"},"providers":{"active":{"provider":"openai","model":"test-model"}}}"#,
+            r#"{"identity":{"timezone":"America/Denver","region":"US"},"providers":{"active":{"provider":"openai","model":"test-model"}}}"#.replace("US",region),
         )
         .unwrap();
         let started = jiff::civil::DateTime::strptime("%Y%m%d %H:%M", started).unwrap();
@@ -7176,6 +7230,12 @@ mod tests {
             )],
         );
         let day_dir = day::create_day(journal.path(), "20260813").unwrap();
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config/journal.json"),
+            r#"{"identity":{"region":"US"}}"#,
+        )
+        .unwrap();
         // The run starts the next day, as a scheduled run does.
         let started = jiff::civil::date(2026, 8, 14)
             .at(12, 0, 0, 0)

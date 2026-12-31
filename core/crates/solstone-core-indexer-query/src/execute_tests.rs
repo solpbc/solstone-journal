@@ -432,6 +432,62 @@ fn untokenizable_query_succeeds_without_an_index() {
     assert!(!root.join("indexer").exists());
 }
 
+mod country_week {
+    use super::*;
+
+    #[test]
+    fn week_search_and_counts_follow_the_country_without_moving_explicit_dates() {
+        let (root, connection) = seeded_root("week-search");
+        for day in ["20260103", "20260104", "20260105"] {
+            insert(
+                &connection,
+                "meeting",
+                &format!("notes/{day}.md"),
+                day,
+                "work",
+                "flow",
+                "default",
+                0,
+            );
+        }
+        drop(connection);
+        fs::create_dir_all(root.join("config")).unwrap();
+        for (country, expected) in [("US", 2), ("ES", 1), ("EG", 3)] {
+            fs::write(
+                root.join("config/journal.json"),
+                serde_json::json!({"identity":{"region":country}}).to_string(),
+            )
+            .unwrap();
+            let mut req = request("meeting this week");
+            let hits = search(&root, &req, reference_date()).unwrap();
+            assert_eq!(hits.results.len(), expected, "{country}");
+            let counts = search_counts(&root, &req, reference_date()).unwrap();
+            assert_eq!(counts.total, expected as u64);
+            assert!(
+                hits.results
+                    .iter()
+                    .all(|hit| counts.days.contains_key(&hit.metadata.day))
+            );
+            let last = search(&root, &request("meeting last week"), reference_date()).unwrap();
+            assert_eq!(last.results.len(), 3 - expected);
+            req.day_from = Some("20260103".into());
+            req.day_to = Some("20260104".into());
+            assert_eq!(
+                search(&root, &req, reference_date()).unwrap().results.len(),
+                2
+            );
+            req.day = Some("20260104".into());
+            assert_eq!(
+                search(&root, &req, reference_date()).unwrap().results[0]
+                    .metadata
+                    .day,
+                "20260104"
+            );
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+}
+
 #[test]
 fn search_response_reports_temporal_stripped_cleaned_query() {
     let (root, connection) = seeded_root("cleaned-query");
@@ -461,7 +517,9 @@ fn search_response_reports_temporal_stripped_cleaned_query() {
     assert_eq!(plain.cleaned_query, "meeting");
 
     let temporal_request = request("meeting yesterday");
-    let compilation = compile_query(&temporal_request.query, reference_date());
+    let compilation = compile_query(&temporal_request.query, reference_date(), || {
+        jiff::civil::Weekday::Sunday
+    });
     assert_eq!(compilation.temporal.remaining_text, "meeting");
     assert_eq!(compilation.temporal.day_from.as_deref(), Some("20260106"));
     assert_eq!(compilation.temporal.day_to.as_deref(), Some("20260106"));
@@ -1014,7 +1072,9 @@ fn final_plan_order_is_falsifiable_against_compile_outcome_and_request_intent() 
     drop(connection);
 
     let filter_only = request("yesterday");
-    let filter_only_compilation = compile_query(&filter_only.query, reference_date());
+    let filter_only_compilation = compile_query(&filter_only.query, reference_date(), || {
+        jiff::civil::Weekday::Sunday
+    });
     let filter_only_response = search(&root, &filter_only, reference_date()).expect("filter-only");
     assert_eq!(filter_only_response.order, Order::Recency);
     assert_eq!(
@@ -1025,7 +1085,9 @@ fn final_plan_order_is_falsifiable_against_compile_outcome_and_request_intent() 
 
     let mut rung_three = request("what did i do yesterday");
     rung_three.relax = true;
-    let compilation = compile_query(&rung_three.query, reference_date());
+    let compilation = compile_query(&rung_three.query, reference_date(), || {
+        jiff::civil::Weekday::Sunday
+    });
     assert!(matches!(
         compilation.outcome,
         CompileOutcome::Compiled { .. }
@@ -4656,6 +4718,110 @@ fn reindex(root: &Path, rel: &str, text: &str) {
 }
 
 #[test]
+fn overlapping_weeks_drop_deleted_memories_before_search_catches_up() {
+    let root = temp_root("week-trash");
+    let sunday = "reflections/weekly/20251228.md";
+    let monday = "reflections/weekly/20251229.md";
+    let neighbour = "reflections/weekly/20260104.md";
+    for path in [sunday, monday] {
+        write_rel(
+            &root,
+            path,
+            "kestrelgarden 20260103/talents/morning_briefing\n",
+        );
+    }
+    write_rel(
+        &root,
+        neighbour,
+        "kestrelgarden 20260105/talents/morning_briefing\n",
+    );
+    scan_journal(&root, true).unwrap();
+    let days = |word| {
+        search(&root, &request(word), reference_date())
+            .unwrap()
+            .results
+            .into_iter()
+            .map(|hit| hit.metadata.day)
+            .collect::<BTreeSet<_>>()
+    };
+    let all = BTreeSet::from(["20251228".into(), "20251229".into(), "20260104".into()]);
+    assert_eq!(days("kestrelgarden"), all);
+    let store = "health/owner-asks.json";
+    // No scan, rewriting or fallback to a different copy while uncertain.
+    write_rel(&root, store, "{");
+    assert!(days("kestrelgarden").is_empty());
+    for rel in [sunday, monday, neighbour] {
+        assert!(
+            !solstone_core_indexer_store::SearchVisibility::default().admits_whole_week(&root, rel)
+        );
+        assert!(root.join(rel).is_file());
+    }
+    write_rel(&root, store, r#"{"version":1,"asks":{}}"#);
+    assert_eq!(days("kestrelgarden"), all);
+    write_rel(
+        &root,
+        store,
+        r#"{"version":1,"asks":{"a":{"day":"20260103","cause":"trash:t","week":{}}}}"#,
+    );
+    let kept = BTreeSet::from(["20260104".to_owned()]);
+    assert_eq!(days("kestrelgarden"), kept);
+    assert!(
+        !solstone_core_indexer_store::SearchVisibility::default().admits_whole_week(&root, monday)
+    );
+
+    // The deletion finished, but the writer hasn't refreshed the old rows yet.
+    fs::remove_file(root.join(sunday)).unwrap();
+    write_rel(
+        &root,
+        monday,
+        "orchardgate 20260103/talents/morning_briefing\n",
+    );
+    fs::remove_file(root.join(store)).unwrap();
+    assert_eq!(days("kestrelgarden"), kept);
+    solstone_core_indexer_store::todo::refresh_now(
+        &root,
+        &[sunday.to_owned(), monday.to_owned()],
+        solstone_core_indexer_store::todo::REFRESH_NOW_WAIT,
+    )
+    .unwrap();
+    assert_eq!(days("orchardgate"), BTreeSet::from(["20251229".into()]));
+    assert_eq!(days("kestrelgarden"), kept);
+    let whole = |rel| {
+        solstone_core_indexer_store::SearchVisibility::default().admits_whole_week(&root, rel)
+    };
+    let marker = "health/weekly-publication/20251229";
+    write_rel(&root, marker, "pending");
+    assert!(!whole(monday));
+    assert!(days("orchardgate").is_empty());
+    assert_eq!(days("kestrelgarden"), kept);
+    fs::remove_file(root.join(marker)).unwrap();
+    assert!(whole(monday));
+    write_rel(
+        &root,
+        "reflections/weekly/20251229.json",
+        r#"{"memories":[{"key":"orchard"}]}"#,
+    );
+    write_rel(
+        &root,
+        "reflections/weekly/20260104.json",
+        r#"{"memories":[{"key":"garden"}]}"#,
+    );
+    write_rel(
+        &root,
+        "health/week-left-out.json",
+        r#"{"keys":["orchard"]}"#,
+    );
+    assert!(!whole(monday));
+    assert!(whole(neighbour));
+    assert!(days("orchardgate").is_empty());
+    assert_eq!(days("kestrelgarden"), kept);
+    fs::remove_file(root.join("health/week-left-out.json")).unwrap();
+    assert!(whole(monday));
+    assert_eq!(days("orchardgate"), BTreeSet::from(["20251229".into()]));
+    fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
 fn an_entry_opened_after_its_file_was_indexed_again_reads_and_says_so() {
     use crate::IndexedEntry;
     let note = "chronicle/20260107/talents/note.md";
@@ -8247,7 +8413,9 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
     // Rung-3 ladder skips pure-Hangul atoms (including punctuated forms):
     // a pure-Hangul 2-term query gets only rung-2 OR (no rung-3 plan), and a
     // mixed Hangul+English query adds a prefix only to the English term.
-    let compilation = compile_query("회의에서? 없는단어", reference_date());
+    let compilation = compile_query("회의에서? 없는단어", reference_date(), || {
+        jiff::civil::Weekday::Sunday
+    });
     let req = SearchRequest {
         query: "회의에서? 없는단어".into(),
         relax: true,
@@ -8257,6 +8425,7 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
         &compilation,
         &req,
         reference_date(),
+        None,
         crate::execute::PlanOptions::default(),
     );
     assert_eq!(
@@ -8269,7 +8438,9 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
             .collect::<Vec<_>>()
     );
 
-    let mixed_compilation = compile_query("회의에서? project", reference_date());
+    let mixed_compilation = compile_query("회의에서? project", reference_date(), || {
+        jiff::civil::Weekday::Sunday
+    });
     let mixed_req = SearchRequest {
         query: "회의에서? project".into(),
         relax: true,
@@ -8279,6 +8450,7 @@ fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
         &mixed_compilation,
         &mixed_req,
         reference_date(),
+        None,
         crate::execute::PlanOptions::default(),
     );
     assert_eq!(

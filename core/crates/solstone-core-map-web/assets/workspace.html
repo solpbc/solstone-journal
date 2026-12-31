@@ -2620,8 +2620,7 @@ button.map-month-row:hover { background: var(--cream); }
     return [window.JournalI18n.render('journal.window.map.link.label.places'), mapTabsNav("places")];
   }
 
-  function weekHead(day, today) {
-    const start = dayAfter(day, -dayDate(day).getDay());
+  function weekHead(day, today, start = window.DateNav.weekStart(day)) {
     const end = dayAfter(start, 6);
     const dates = start.slice(0, 4) === end.slice(0, 4)
       ? longDay(start, !start.startsWith(today.slice(0, 4)))
@@ -2974,7 +2973,7 @@ button.map-month-row:hover { background: var(--cream); }
         ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : day.unread && !day.readings ? "" : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
       </section>`;
     }).join("");
-    const [title, nav, opts] = weekHead(requestedDay, now?.day || journalToday());
+    const [title, nav, opts] = weekHead(requestedDay, now?.day || journalToday(), data.start);
     pageShell(
       title,
       `<section class="map-card">${sections || `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.calendar.location.none')}</p>`}</section>
@@ -4118,8 +4117,8 @@ button.map-month-row:hover { background: var(--cream); }
       const calEl = root.querySelector("[data-map-month-cal]");
       const activeCellObj = activeChoice?.areas.find((c) => c.id === activeCell);
       const m1Date = new Date(m.year, parseInt(m.month.slice(4, 6), 10) - 1, 1);
-      const lead = m1Date.getDay();
-      const heads = SHORT_WEEKDAYS.map((w) => `<span class="wd" aria-hidden="true">${escapeHtml(w)}</span>`).join("");
+      const lead = window.DateNav.weekOffset(m1Date.getDay());
+      const heads = window.DateNav.weekOrder().map((d) => `<span class="wd" aria-hidden="true">${escapeHtml(SHORT_WEEKDAYS[d])}</span>`).join("");
       const blanks = Array.from({ length: lead }, () => "<span></span>").join("");
       const btns = [];
 

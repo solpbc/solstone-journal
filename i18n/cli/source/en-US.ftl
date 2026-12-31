@@ -3213,6 +3213,18 @@ journal.cli.talent.hook.transcript.read = transcript { $file } could not be read
 
 journal.cli.talent.hook.transcript.utf8 = transcript { $file } is not UTF-8: { $error }
 
+journal.cli.talent.hook.week.start = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+
+journal.cli.talent.hook.week.changed = the first day of the week changed. check the country in settings before running the weekly task again.
+
+journal.cli.talent.hook.week.unreadable = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+
+journal.cli.talent.hook.week.wait = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
+
+journal.cli.talent.hook.week.repair = this weekly correction is no longer pending. check the saved page before requesting another correction.
+
+journal.cli.talent.hook.week.arguments = use think --weekly with a single --day date.
+
 journal.cli.talent.hook.week.incomplete = week ending { $end } has not completed before today { $today }
 
 journal.cli.talent.hook.facet.read = facet { $facet } could not be read: { $error }
@@ -14625,3 +14637,7 @@ journal.cli.journal.archive.space.short = this copy may not fit on the disk you 
 journal.cli.journal.archive.space.floor = this copy may leave too little room for your journal. the export will still run.
 
 journal.cli.importer.body.apple.space.estimate = this import may need about { $need } free. the disk has { $free } free. the import will still run.
+
+journal.cli.sol.settings.region.help = use { $flag } with a two-letter ISO country code such as { $example }, or { $kosovo }. use { $reset } to follow the journal computer's setting again.
+
+journal.cli.sol.settings.region.unconfirmed = couldn't confirm the country. check with { $command }. if the country didn't change, update your journal and retry just the country change.

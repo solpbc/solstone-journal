@@ -11346,6 +11346,10 @@ m6a6f75726e616c2e636c692e736f6c2e726f6f742e696e7370656374 = 네이티브 { "sols
 
 m6a6f75726e616c2e636c692e736f6c2e726f6f742e7061636b616765 = 네이티브 { "solstone" } 프로젝트 루트 확인 실패: { $path } 경로에서 소스 체크아웃이나 설치된 { "solstone" } 패키지를 찾지 못했습니다
 
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = use { "--region" } with a two-letter ISO country code such as { "US" }, or { "XK" }. use { "--region auto" } to follow the journal computer's setting again.
+
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = couldn't confirm the country. check with { "solstone call settings identity show" }. if the country didn't change, update your journal and retry just the country change.
+
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964 = { "solstone skills" }: 오류: 지원하지 않는 { "--agent" } 값 { $agent }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e7265717569726564 = { "solstone skills" }: 오류: { "--agent" } 옵션에는 값이 필요합니다
@@ -12790,7 +12794,19 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e72656164 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e75746638 = 전사문 { $file } 파일이 올바른 UTF-8 형식이 아닙니다: { $error }
 
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = use think --weekly with a single --day date.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = the first day of the week changed. check the country in settings before running the weekly task again.
+
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 = { $end }에 끝나는 주가 오늘 { $today } 이전까지 완료되지 않았습니다
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = this weekly correction is no longer pending. check the saved page before requesting another correction.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = { $age } 전
 

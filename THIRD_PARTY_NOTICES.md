@@ -276,7 +276,7 @@ Frontier Foundation
 License notice: Creative Commons Attribution 3.0 United States
 (CC BY 3.0 US), https://creativecommons.org/licenses/by/3.0/us/
 
-## Windows time zone names (Unicode CLDR)
+## Windows time zone names and the first day of the week (Unicode CLDR)
 
 Calendar files exported from Outlook name time zones the Windows way, such as
 "Pacific Standard Time". The journal reads them through the world mappings of
@@ -291,6 +291,9 @@ https://github.com/unicode-org/cldr at revision
 Changes: only the world ("001") mappings are kept, one Windows name and its
 IANA zone per line, each zone written as its current IANA name from CLDR's
 `common/bcp47/timezone.xml` at the same revision.
+
+The journal also uses the `firstDay` table from [CLDR 49](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/weekData.json).
+`core/crates/solstone-core-journal-config/src/region.rs` groups countries by first day and uses the world default of Monday for the rest.
 
 License notice: Unicode License v3 (Unicode-3.0), Copyright © Unicode, Inc.
 The full copyright and permission notice is in `licenses/Unicode-3.0.txt`.

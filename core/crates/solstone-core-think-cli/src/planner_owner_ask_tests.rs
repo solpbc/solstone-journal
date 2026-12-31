@@ -412,10 +412,8 @@ fn an_asked_day_with_its_activity_work_queued_is_owner_work_until_it_leaves() {
     plan(root.path(), &queue);
     assert!(queue.contains_reference(&activity_reference(&day, &asked)));
     assert_eq!(
-        owner_days_in_queue(root.path(), &queue, true)
-            .keys()
-            .collect::<Vec<_>>(),
-        [&day]
+        owner_days_in_queue(root.path(), &queue, true),
+        BTreeSet::from([(day, None)])
     );
     queue.replace_discovered(Vec::new());
     assert!(owner_days_in_queue(root.path(), &queue, true).is_empty());
@@ -1012,12 +1010,16 @@ const WEEK: [&str; 3] = ["20260809", "20260812", "20260815"];
 const WEEK_TASK: &str = "supervisor-owner-week-20260809";
 
 fn page(root: &Path, generated_at_ms: Option<i64>) {
-    let days = (9..=15)
+    august_page(root, 9, generated_at_ms);
+}
+
+fn august_page(root: &Path, first: u8, generated_at_ms: Option<i64>) {
+    let days = (first..=first + 6)
         .map(|d| serde_json::json!({"day": format!("202608{d:02}"), "state": "nothing_shared"}))
         .collect::<Vec<_>>();
     let mut body = serde_json::json!({
         "version": 1,
-        "week": {"start": "20260809", "end": "20260815"},
+        "week": {"start": format!("202608{first:02}"), "end": format!("202608{:02}", first+6)},
         "selection": {"status": "none", "model": null},
         "intro": [], "memories": [], "days": days, "said": []
     });
@@ -1027,7 +1029,7 @@ fn page(root: &Path, generated_at_ms: Option<i64>) {
             solstone_core_time::Precision::Millis,
         ));
     }
-    let path = root.join("reflections/weekly/20260809.json");
+    let path = root.join(format!("reflections/weekly/202608{first:02}.json"));
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, body.to_string()).unwrap();
 }
@@ -1058,7 +1060,327 @@ fn week_task(plan: &[(String, WorkBand)]) -> Vec<WorkBand> {
 }
 
 fn week_steps(root: &Path) -> Vec<owner_ask::WeekStep> {
-    asks(root).into_iter().map(|ask| ask.week).collect()
+    asks(root)
+        .into_iter()
+        .map(|ask| ask.week_pages["20260809"].clone())
+        .collect()
+}
+
+fn mark_week(root: &Path, key: &str, content: &str) {
+    use sha2::{Digest, Sha256};
+    let dir = root.join("reflections/weekly");
+    let hash = |bytes: &[u8]| format!("{:x}", Sha256::digest(bytes));
+    let marker = solstone_core_journal_io::week_publication_path(root, key);
+    std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+    std::fs::write(dir.join(format!("{key}.md")), content).unwrap();
+    let document = std::fs::read(dir.join(format!("{key}.json"))).unwrap();
+    let receipt = serde_json::json!({
+        "markdown": hash(content.as_bytes()),
+        "document": hash(&document),
+    });
+    std::fs::write(marker, receipt.to_string()).unwrap();
+}
+
+#[test]
+fn overlapping_weeks_follow_each_job_and_recheck_after_a_second_delete() {
+    let root = journal();
+    let root = root.path();
+    let day = "20260812";
+    let monday = "supervisor-owner-week-20260810";
+    thought(root, day, &["090000_300"]);
+    let _ = solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None);
+    accept_briefing(
+        root,
+        day,
+        &briefing(root, day).evidence_revision,
+        30,
+        solstone_core_journal_io::DailyUnitStatus::CommittedNoOutput,
+    );
+    for first in [5, 9, 10, 13] {
+        august_page(root, first, Some(20));
+    }
+    august_page(root, 8, Some(40));
+    let trash = |item, at| owner_ask::record_for_trash(root, day, "op", item, &[], at).unwrap();
+    let ask = trash("one", 10);
+    let queue = queue(root);
+    let hold = work_intent::register(root, day, false).unwrap();
+    work_intent::stop_rebuilds(root).unwrap();
+    assert!(week_task(&plan(root, &queue)).is_empty());
+    assert!(asks(root)[0].week_pages.is_empty());
+    work_intent::retire_current(root, day, &hold.id).unwrap();
+    let backlog = reconcile_pass(root, &queue, &AtomicBool::new(false), false).unwrap();
+    let runs = backlog
+        .offered
+        .iter()
+        .filter(|task| task.request.reference.starts_with("supervisor-owner-week-"))
+        .map(|task| (task.request.reference.as_str(), task.request.day.as_deref()))
+        .collect::<Vec<_>>();
+    assert_eq!(runs.len(), 2);
+    assert!(runs.contains(&(WEEK_TASK, Some("20260815"))));
+    assert!(runs.contains(&(monday, Some("20260816"))));
+    let watched = owner_days_in_queue(root, &queue, true);
+    assert!(watched.contains(&(day.into(), Some(WEEK_TASK.into()))));
+    assert!(watched.contains(&(day.into(), Some(monday.into()))));
+    let repair = backlog
+        .offered
+        .iter()
+        .find(|task| task.request.reference == monday)
+        .unwrap();
+    let owed = |task| still_owed(root, task, None, &|| Ok(())).unwrap();
+    assert!(owed(repair));
+    let mut legacy = repair.clone();
+    let mut argv = legacy.request.cmd.as_wire().to_vec();
+    argv.truncate(argv.len() - 2);
+    legacy.request.cmd = solstone_core_system::request::TaskArgv::from_wire(argv).unwrap();
+    assert!(!owed(&legacy));
+    assert!(!crate::owner_asks::week_still_owed(root, "20260816", "20260809").unwrap());
+    let hold = work_intent::register(root, day, false).unwrap();
+    work_intent::stop_rebuilds(root).unwrap();
+    assert!(!owed(repair));
+    assert!(
+        owner_ask::pending_week_days(root, "20260810")
+            .unwrap()
+            .is_empty()
+    );
+    work_intent::retire_current(root, day, &hold.id).unwrap();
+    assert_eq!(
+        owner_ask::pending_week_days(root, "20260810").unwrap(),
+        BTreeMap::from([(day.into(), 10)])
+    );
+    assert!(owner_ask::week_pending(root, "20260810").unwrap());
+    assert!(!owner_ask::week_pending(root, "20260808").unwrap());
+    assert!(!owner_ask::week_pending(root, "20260807").unwrap());
+    assert!(crate::owner_asks::week_still_owed(root, "20260816", "20260810").unwrap());
+    assert_eq!(trash("two", 25).id, ask.id);
+    assert!(!crate::owner_asks::week_still_owed(root, "20260816", "20260810").unwrap());
+    plan(root, &queue);
+    assert!(queue.contains_reference(monday));
+
+    std::fs::write(root.join("reflections/weekly/20260809.md"), "updated").unwrap();
+    page(root, Some(50));
+    let next = plan(root, &queue);
+    assert!(week_task(&next).is_empty());
+    assert!(owner_work_in_queue(&queue, day, Some(monday)));
+    assert!(!owner_work_in_queue(&queue, day, Some(WEEK_TASK)));
+    let pending = owner_ask::trash_pending(root).unwrap();
+    assert!(!pending.weeks.contains("20260809"));
+    assert!(
+        std::fs::read_dir(root.join("indexer/todo"))
+            .unwrap()
+            .flatten()
+            .any(|entry| {
+                std::fs::read_to_string(entry.path())
+                    .is_ok_and(|hint| hint.contains("reflections/weekly/20260809.md"))
+            })
+    );
+    assert!(pending.weeks.contains("20260810"));
+    assert!(!crate::owner_asks::week_still_owed(root, "20260815", "20260809").unwrap());
+    assert!(crate::owner_asks::week_still_owed(root, "20260816", "20260810").unwrap());
+    owner_ask::update(root, &ask.id, |current| {
+        let mut next = current.clone();
+        let step = next.week_pages.get_mut("20260810").unwrap();
+        step.attempts = crate::owner_asks::WEEK_ATTEMPTS;
+        step.counted_at_ms = None;
+        Some(Some(next))
+    })
+    .unwrap();
+    plan(root, &queue);
+    assert_eq!(
+        asks(root)[0].week_pages["20260810"].attempts,
+        crate::owner_asks::WEEK_ATTEMPTS + 1
+    );
+    let path = root.join("reflections/weekly/20260810.json");
+    std::fs::remove_file(&path).unwrap();
+    std::fs::create_dir(&path).unwrap();
+    assert!(!owed(repair));
+    plan(root, &queue);
+    assert!(!queue.contains_reference(monday));
+    assert!(!owner_ask::week_pending(root, "20260810").unwrap());
+    assert!(
+        owner_ask::trash_pending(root)
+            .unwrap()
+            .weeks
+            .contains("20260810")
+    );
+    assert_eq!(
+        inventory(root).owner_asks.unwrap().pending[0].waiting_on,
+        "page_unreadable"
+    );
+    std::fs::remove_dir(&path).unwrap();
+    let markdown = path.with_extension("md");
+    std::fs::write(&markdown, "original").unwrap();
+    for damaged in [None, Some("{"), Some(r#"{"version":2}"#)] {
+        if let Some(bytes) = damaged {
+            std::fs::write(&path, bytes).unwrap();
+        }
+        plan(root, &queue);
+        assert!(!queue.contains_reference(monday));
+        assert!(!crate::owner_asks::repairable(root, "20260810"));
+        assert!(
+            owner_ask::trash_pending(root)
+                .unwrap()
+                .weeks
+                .contains("20260810")
+        );
+        assert_eq!(std::fs::read_to_string(&markdown).unwrap(), "original");
+    }
+    august_page(root, 10, Some(60));
+    let marker = solstone_core_journal_io::week_publication_path(root, "20260810");
+    std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+    std::fs::write(&marker, "pending").unwrap();
+    plan(root, &queue);
+    assert!(!queue.contains_reference(monday));
+    mark_week(root, "20260810", "corrected");
+    plan(root, &queue);
+    assert!(queue.contains_reference(monday));
+    assert!(owed(repair));
+    assert!(
+        owner_ask::trash_pending(root)
+            .unwrap()
+            .weeks
+            .contains("20260810")
+    );
+    std::fs::remove_file(marker).unwrap();
+    plan(root, &queue);
+    assert!(!root.join("reflections/weekly/20260807.json").exists());
+    assert!(!root.join("reflections/weekly/20260807.md").exists());
+    assert!(asks(root).is_empty());
+    assert!(!crate::owner_asks::week_still_owed(root, "20260816", "20260810").unwrap());
+}
+
+#[test]
+fn overlapping_week_correction_waits_for_publication_and_only_resumes_its_own_markdown() {
+    let root = journal();
+    let root = root.path();
+    let queue = queue(root);
+    settled_week(root, 1, 10);
+    page(root, Some(20));
+    let start = "20260809";
+    let marker = solstone_core_journal_io::week_publication_path(root, start);
+    std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+    let markdown = root.join("reflections/weekly/20260809.md");
+    let json = root.join("reflections/weekly/20260809.json");
+    let content = "partial week";
+    mark_week(root, start, content);
+    let owed = || crate::owner_asks::week_still_owed(root, "20260815", start).unwrap();
+
+    // JSON was replaced but publication did not finish.
+    assert_eq!(week_task(&plan(root, &queue)), [WorkBand::Waiting]);
+    assert!(owed());
+    // Restart well after the final ordinary attempt. The writer still
+    // needs the ask to finish publication and make the page visible.
+    for ask in asks(root) {
+        owner_ask::update(root, &ask.id, |current| {
+            let mut next = current.clone();
+            let step = next.week_pages.get_mut(start).unwrap();
+            step.attempts = crate::owner_asks::WEEK_ATTEMPTS;
+            step.counted_at_ms = Some(1);
+            Some(Some(next))
+        })
+        .unwrap();
+    }
+    assert_eq!(week_task(&plan(root, &queue)), [WorkBand::Waiting]);
+    assert!(owed());
+    std::fs::remove_file(&json).unwrap();
+    assert_eq!(week_task(&plan(root, &queue)), [WorkBand::Waiting]);
+    assert!(owed());
+
+    // A changed file cannot use the previous offer, even before another pass.
+    std::fs::write(&markdown, "different").unwrap();
+    assert!(!owed());
+    assert!(week_task(&plan(root, &queue)).is_empty());
+    assert!(!asks(root).is_empty());
+    std::fs::write(&markdown, content).unwrap();
+    std::fs::write(&json, r#"{"version":2}"#).unwrap();
+    assert!(week_task(&plan(root, &queue)).is_empty());
+    assert!(!asks(root).is_empty());
+    assert!(!owner_ask::week_pending(root, start).unwrap());
+
+    page(root, Some(30));
+    assert!(!crate::owner_asks::repairable(root, start));
+    mark_week(root, start, content);
+    assert_eq!(week_task(&plan(root, &queue)), [WorkBand::Waiting]);
+    std::fs::remove_file(marker).unwrap();
+    assert!(week_task(&plan(root, &queue)).is_empty());
+    assert!(asks(root).is_empty());
+}
+
+#[test]
+fn overlapping_week_offer_waits_for_every_reopened_day() {
+    let root = journal();
+    let root = root.path();
+    settled_week(root, 1, 10);
+    page(root, Some(2));
+    august_page(root, 6, Some(2));
+    for day in ["20260812", "20260815"] {
+        owner_ask::record_for_trash(root, day, "op", "first", &[], 10).unwrap();
+    }
+    let queue = queue(root);
+    let days = || owner_ask::pending_week_days(root, "20260809").unwrap();
+    plan(root, &queue);
+    assert_eq!(days().len(), 3);
+    let day = "20260815";
+    let asked = activity(root, day, "reading_100000_300", "100000_300");
+    owner_ask::record_for_trash(root, day, "op", "second", std::slice::from_ref(&asked), 20)
+        .unwrap();
+    assert!(days().is_empty());
+    assert!(owner_ask::week_pending(root, "20260806").unwrap());
+    assert!(week_task(&plan(root, &queue)).is_empty());
+    assert!(days().is_empty());
+    assert!(owner_ask::week_pending(root, "20260806").unwrap());
+    std::fs::remove_file(work_record(root, day, &asked)).unwrap();
+    plan(root, &queue);
+    accept_briefing(
+        root,
+        day,
+        &briefing(root, day).evidence_revision,
+        30,
+        solstone_core_journal_io::DailyUnitStatus::CommittedNoOutput,
+    );
+    assert_eq!(week_task(&plan(root, &queue)), [WorkBand::Waiting]);
+    assert_eq!(
+        days(),
+        BTreeMap::from([
+            ("20260809".into(), 10),
+            ("20260812".into(), 10),
+            ("20260815".into(), 20)
+        ])
+    );
+}
+
+#[test]
+fn overlapping_week_corrections_keep_independent_limits_and_report_the_failed_copy() {
+    let root = journal();
+    let root = root.path();
+    let queue = queue(root);
+    settled_week(root, 1, 10);
+    // An old open ask has already tried Sunday three times.
+    for ask in asks(root) {
+        owner_ask::update(root, &ask.id, |current| {
+            let mut next = current.clone();
+            next.week.attempts = 3;
+            Some(Some(next))
+        })
+        .unwrap();
+    }
+    page(root, Some(1));
+    august_page(root, 10, Some(1));
+    std::fs::create_dir(root.join("reflections/weekly/20260811.json")).unwrap();
+    let pass = plan(root, &queue);
+    assert!(week_task(&pass).is_empty());
+    assert!(queue.contains_reference("supervisor-owner-week-20260810"));
+    assert_eq!(asks(root).len(), 2);
+    august_page(root, 10, Some(100));
+    plan(root, &queue);
+    assert!(asks(root).is_empty());
+    let progress = inventory(root).owner_asks.unwrap();
+    assert_eq!(
+        progress.week_unfinished,
+        BTreeMap::from([
+            ("attempts_exhausted".into(), 2),
+            ("page_unreadable".into(), 2)
+        ])
+    );
 }
 
 #[test]
@@ -1118,20 +1440,27 @@ fn asks_across_an_ended_week_remake_its_page_once_every_day_is_settled() {
         .collect::<Vec<_>>();
     assert_eq!(tasks.len(), 1);
     assert_eq!(
-        tasks[0].request.cmd.as_wire()[tasks[0].request.cmd.as_wire().len() - 4..],
-        ["think", "--day", "20260815", "--weekly"]
+        tasks[0].request.cmd.as_wire()[tasks[0].request.cmd.as_wire().len() - 6..],
+        [
+            "think",
+            "--day",
+            "20260815",
+            "--weekly",
+            "--repair-week",
+            "20260809"
+        ]
     );
     assert_eq!(tasks[0].request.priority.unwrap().band, WorkBand::Waiting);
     assert!(queue.contains_reference(WEEK_TASK));
     // The page run is the owner's work on every asked day of the week, so
     // its end starts the pass that sees the page.
     let owner_days = owner_days_in_queue(root.path(), &queue, true);
-    assert!(owner_days.contains_key("20260815"), "{owner_days:?}");
-    assert!(
-        owner_days
-            .values()
-            .all(|week| week.as_deref() == Some(WEEK_TASK))
-    );
+    for day in WEEK {
+        assert!(
+            owner_days.contains(&(day.into(), Some(WEEK_TASK.into()))),
+            "{owner_days:?}"
+        );
+    }
     assert!(
         week_steps(root.path())
             .iter()
@@ -1168,6 +1497,7 @@ fn a_page_made_from_a_briefing_older_than_the_last_one_is_made_again() {
 fn a_page_that_cannot_be_trusted_or_read_ends_the_step_without_a_run() {
     for (case, reason) in [
         ("absent", "page_absent"),
+        ("malformed", "page_malformed"),
         ("unshowable", "page_unshowable"),
         ("untrusted", "page_untrusted"),
         ("unreadable", "page_unreadable"),
@@ -1179,6 +1509,7 @@ fn a_page_that_cannot_be_trusted_or_read_ends_the_step_without_a_run() {
         std::fs::create_dir_all(&weekly).unwrap();
         match case {
             "absent" => {}
+            "malformed" => std::fs::write(weekly.join("20260809.json"), "{").unwrap(),
             "unshowable" => std::fs::write(weekly.join("20260809.md"), "a page").unwrap(),
             "untrusted" => {
                 std::fs::write(weekly.join("20260809.json"), r#"{"version":2}"#).unwrap()
@@ -1191,26 +1522,6 @@ fn a_page_that_cannot_be_trusted_or_read_ends_the_step_without_a_run() {
         let progress = inventory(root.path()).owner_asks.unwrap();
         assert_eq!(progress.week_unfinished.get(reason), Some(&3), "{case}");
     }
-}
-
-#[test]
-fn a_page_with_malformed_content_is_made_again_and_counted() {
-    let root = journal();
-    let now = jiff::Timestamp::now().as_millisecond();
-    settled_week(root.path(), 1, now - 60_000);
-    let weekly = root.path().join("reflections/weekly");
-    std::fs::create_dir_all(&weekly).unwrap();
-    std::fs::write(weekly.join("20260809.json"), "{").unwrap();
-    let queue = queue(root.path());
-    assert_eq!(
-        week_task(&plan(root.path(), &queue)),
-        vec![WorkBand::Waiting]
-    );
-    assert!(
-        week_steps(root.path())
-            .iter()
-            .all(|step| step.attempts == 1 && step.ended.is_none())
-    );
 }
 
 #[test]
@@ -1281,7 +1592,8 @@ fn a_page_run_is_offered_every_pass_and_counted_at_most_once_an_hour_up_to_three
         for ask in asks(root.path()) {
             owner_ask::update(root.path(), &ask.id, |current| {
                 let mut next = current.clone();
-                next.week.counted_at_ms = Some(now - crate::owner_asks::WEEK_ATTEMPT_SPACING_MS);
+                next.week_pages.get_mut("20260809").unwrap().counted_at_ms =
+                    Some(now - crate::owner_asks::WEEK_ATTEMPT_SPACING_MS);
                 Some(Some(next))
             })
             .unwrap();
@@ -1299,7 +1611,8 @@ fn a_page_run_is_offered_every_pass_and_counted_at_most_once_an_hour_up_to_three
     for ask in asks(root.path()) {
         owner_ask::update(root.path(), &ask.id, |current| {
             let mut next = current.clone();
-            next.week.counted_at_ms = Some(now - crate::owner_asks::WEEK_ATTEMPT_SPACING_MS);
+            next.week_pages.get_mut("20260809").unwrap().counted_at_ms =
+                Some(now - crate::owner_asks::WEEK_ATTEMPT_SPACING_MS);
             Some(Some(next))
         })
         .unwrap();

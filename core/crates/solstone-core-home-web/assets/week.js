@@ -4,7 +4,6 @@
 (function () {
   // The week page is part of home. Home's mount hands it its context, and
   // what the page adds goes with home.
-  const WEEK_URL = '/app/home/api/week/';
 
   function esc(s) {
     return String(s ?? '')
@@ -320,6 +319,13 @@
     const titleClass = embedded ? 'week-title' : 'page-title week-title';
     html += '<div class="week-header">';
     html += '<' + titleTag + ' class="' + titleClass + '">' + esc(model.title) + '</' + titleTag + '>';
+    if (model.links?.length) {
+      html += '<div class="week-nav"><div class="week-nav-steps">';
+      for (const link of model.links) {
+        html += '<a ' + linkTo(link.href) + '>' + esc(link.label) + '</a>';
+      }
+      html += '</div></div>';
+    }
     if (model.intro !== null) {
       html += '<p class="week-intro">' + esc(model.intro) + '</p>';
     }
@@ -458,10 +464,10 @@
 
   // One week on the page: what it shows, and what became of each change made
   // to it here. `given` is a week another surface has read and keeps current.
-  const weekUrl = (stem) => WEEK_URL + encodeURIComponent(stem);
+  const weekUrl = (stem, route = 'week') => '/app/home/api/' + route + '/' + encodeURIComponent(stem);
 
-  function weekPage(ctx, container, stem, given) {
-    const url = weekUrl(stem);
+  function weekPage(ctx, container, stem, given, route) {
+    const url = weekUrl(stem, route);
     let model = null;
     // Rises with each drawing, so an answer asked for before one is known to
     // be older than what the page shows.
@@ -498,6 +504,15 @@
         line.className = 'week-row-error';
         line.setAttribute('role', 'alert');
         line.textContent = text;
+        const note = notes.get(key);
+        if (note?.retry) {
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'week-undo-btn';
+          retry.textContent = window.JournalI18n.render('journal.window.home.visible.text.try.again');
+          retry.addEventListener('click', () => change(key, !note.out));
+          line.appendChild(retry);
+        }
         row.appendChild(line);
       });
     }
@@ -517,8 +532,18 @@
       drawings += 1;
       still(function () {
         drawWeek(container, model, given?.opts, change);
+        const notice = container.querySelector('.week-left-out-notice');
+        if (notice) {
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'week-undo-btn';
+          retry.textContent = window.JournalI18n.render('journal.window.home.visible.text.try.again');
+          retry.addEventListener('click', readAgain);
+          notice.appendChild(retry);
+        }
         notes.forEach(function (note, key) {
-          if (rowForKey(model, key)?.left_out === note.out) notes.delete(key);
+          const matches = rowForKey(model, key)?.left_out === note.out;
+          if (note.retry ? !matches : matches) notes.delete(key);
         });
         mark();
         container.querySelectorAll('[data-week-day-entry]').forEach(function (day) {
@@ -635,7 +660,7 @@
       if (waiting.has(key)) return;
       const out = !undo;
       const sent = ++changes;
-      const subject = 'week ' + stem + ' ' + key;
+      const subject = 'week ' + key;
       let seen = null;
       notes.delete(key);
       waiting.add(key);
@@ -646,7 +671,16 @@
         const active = document.activeElement;
         const stayed = !active || active === document.body || Boolean(rowOf(key)?.contains(active));
         if (result.state === 'saved') {
-          draw(await latest(result.value || seen, key, out, sent), key);
+          // Another visit can join this key's write from a different week.
+          // Its response belongs to the URL that sent it.
+          const answer = result.value ? (result.value.url === url ? result.value.model : null) : seen;
+          const next = await latest(answer, key, out, sent);
+          if (ctx.disposed) return;
+          draw(next, key);
+          if (result.value?.model?.search_queued === false && rowForKey(model, key)?.left_out === out) {
+            notes.set(key, { text: window.JournalI18n.render('journal.window.home.week.search.pending'), out, retry: true });
+            mark();
+          }
         } else {
           const text = result.state === 'refused'
             ? window.JournalI18n.render(out ? 'journal.window.home.week.leave.out.apply.failed' : 'journal.window.home.week.leave.out.undo.failed')
@@ -661,13 +695,14 @@
         intent: out ? 'out' : 'in',
         repeatable: true,
         refused: [400],
-        send: function () {
-          return ctx.write(url + '/leave-out', {
+        send: async function () {
+          const model = await ctx.write(url + '/leave-out', {
             method: 'POST',
             noAuthRedirect: true,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ key, undo })
           });
+          return { url, model };
         },
         check: async function () {
           seen = await ctx.read(url, { fresh: true });
@@ -682,7 +717,7 @@
     // week read again shows both, unless another was drawn while it was read.
     // Then, or with no answer, only this line is shown as saved.
     async function latest(answer, key, out, sent) {
-      if (sent === changes && !waiting.size) return answer;
+      if (answer && sent === changes && !waiting.size) return answer;
       const from = drawings;
       const read = await ctx.read(url, { fresh: true }).catch(() => null);
       if (read && from === drawings) return read;
@@ -698,12 +733,12 @@
     load();
   }
 
-  function mount(ctx, stem) {
+  function mount(ctx, stem, route) {
     ctx.on(document, 'click', onDocumentClick);
     ctx.on(document, 'keydown', onDocumentKeydown);
     ctx.onDispose(function () { activeMenu = null; });
     const surface = document.querySelector('[data-pulse-surface]') || document.querySelector('[data-home-root]');
-    if (surface) weekPage(ctx, surface, stem);
+    if (surface) weekPage(ctx, surface, stem, null, route);
   }
 
   // Document listeners for the open menu. Home's mount uses them, and another
@@ -731,7 +766,7 @@
     return dispose;
   }
 
-  window.HomeWeek = { mount, bindDocument, needs: (stem, read) => read(weekUrl(stem)) };
+  window.HomeWeek = { mount, bindDocument, needs: (stem, read, route) => read(weekUrl(stem, route)) };
   window.renderWeekPage = renderWeekPage;
   window.renderWeekHtml = renderWeekHtml;
 })();

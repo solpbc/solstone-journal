@@ -173,18 +173,16 @@ fn parse_compare_query(raw: &CompareQuery) -> Result<ParsedCompareQuery, String>
     })
 }
 
-/// The days of the week `anchor_day` is in, Sunday first, through today.
-fn default_week_days(anchor_day: &str, owner_today: &str) -> Vec<String> {
+/// The days of the week `anchor_day` is in, through today plus the selected day.
+fn default_week_days(root: &Path, anchor_day: &str, owner_today: &str) -> Vec<String> {
     let Some(anchor) = solstone_core_time::parse_day(anchor_day) else {
         return vec![anchor_day.to_owned()];
     };
-    let into_week = i64::from(anchor.weekday().to_sunday_zero_offset());
-    let Ok(sunday) = anchor.checked_sub(Span::new().days(into_week)) else {
-        return vec![anchor_day.to_owned()];
-    };
+    let first = solstone_core_journal_config::owner_week_start(root);
+    let start = solstone_core_time::week_start(anchor, first);
     let mut days = Vec::with_capacity(7);
     for offset in 0i64..7 {
-        if let Ok(date) = sunday.checked_add(Span::new().days(offset)) {
+        if let Ok(date) = start.checked_add(Span::new().days(offset)) {
             let key = solstone_core_time::day_key(date);
             if key.as_str() <= owner_today || key == anchor_day {
                 days.push(key);
@@ -204,7 +202,7 @@ fn build_compare_response(
     let owner_today = solstone_core_journal_config::owner_day(journal_root, now);
     let target_days = query
         .explicit_days
-        .unwrap_or_else(|| default_week_days(anchor_day, &owner_today));
+        .unwrap_or_else(|| default_week_days(journal_root, anchor_day, &owner_today));
     let from_sec = query.from_min * 60;
     let to_sec = query.to_min * 60;
     let owner_tz = solstone_core_journal_config::owner_zone(journal_root);

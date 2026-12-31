@@ -763,7 +763,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     day: (key) => `day ${key}`, duration: (s) => `${s} s`, timestamp: () => 'at a time', processingLane: (lane) => String(lane || ''),
     stream: (s) => String(s), compactTokens: (n) => String(n), segmentTime: () => 'a time',
   };
-  window.JournalClock = { today: () => TODAY, dayKey: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), formatInstant: (at, options) => options?.year ? new Date(at).toLocaleDateString('en-US', options) : 'nov 14', placeNote() {} };
+  window.JournalClock = { today: () => TODAY, firstWeekday: () => 0, dayKey: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), formatInstant: (at, options) => options?.year ? new Date(at).toLocaleDateString('en-US', options) : 'nov 14', placeNote() {} };
   window.SurfaceState = {
     loading: ({ text }) => `<div class="surface-state" role="status"><span>${text}</span></div>`,
     error: ({ heading, retry }) => `<div class="surface-state"><h2>${heading}</h2>${retry ? '<button type="button" class="surface-state-retry">try again</button>' : ''}</div>`,

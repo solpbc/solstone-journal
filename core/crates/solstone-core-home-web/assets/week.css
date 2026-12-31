@@ -252,6 +252,9 @@ h2.week-title {
   font-size: 0.75rem;
   color: var(--ink-soft);
 }
+.week-left-out-notice .week-undo-btn {
+  margin-inline-start: 0.5em;
+}
 .week-undo-btn {
   display: inline-flex;
   align-items: center;

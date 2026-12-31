@@ -723,7 +723,7 @@ pub fn load_live_experiences_on_day(
 }
 
 /// Load all live (non-hidden, unmuted-facet) Experiences anchored on any day
-/// in the 7-day Sunday-to-Saturday week starting at `start_day` (`YYYYMMDD`).
+/// in the seven days beginning on `start_day` (`YYYYMMDD`).
 pub fn load_live_experiences_in_week(
     root: &Path,
     start_day: &str,

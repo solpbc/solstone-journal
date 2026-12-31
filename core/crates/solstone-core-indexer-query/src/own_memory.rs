@@ -109,8 +109,9 @@ pub fn compile_own_memory_query(
     query: Option<&str>,
     filters: OwnMemoryDateFilters,
     reference_date: Date,
+    first: impl FnOnce() -> jiff::civil::Weekday,
 ) -> OwnMemoryQuery {
-    let compilation = compile_query(query.unwrap_or_default(), reference_date);
+    let compilation = compile_query(query.unwrap_or_default(), reference_date, first);
     let mode = match query {
         None => OwnMemoryQueryMode::Browse,
         Some(_) => match &compilation.outcome {
@@ -593,7 +594,13 @@ mod tests {
     #[test]
     fn own_memory_query_distinguishes_browse_from_supplied_empty_queries() {
         assert_eq!(
-            compile_own_memory_query(None, OwnMemoryDateFilters::default(), reference_date()).mode,
+            compile_own_memory_query(
+                None,
+                OwnMemoryDateFilters::default(),
+                reference_date(),
+                || jiff::civil::Weekday::Monday
+            )
+            .mode,
             OwnMemoryQueryMode::Browse
         );
         for supplied in ["", "  \t", "📅📆"] {
@@ -601,6 +608,7 @@ mod tests {
                 Some(supplied),
                 OwnMemoryDateFilters::default(),
                 reference_date(),
+                || jiff::civil::Weekday::Monday,
             );
             assert_eq!(compiled.mode, OwnMemoryQueryMode::NoSearchTerms);
             assert_eq!(compiled.reason, Some("query_has_no_search_terms"));
@@ -613,6 +621,7 @@ mod tests {
             Some("yesterday"),
             OwnMemoryDateFilters::default(),
             reference_date(),
+            || jiff::civil::Weekday::Monday,
         );
         assert_eq!(compiled.mode, OwnMemoryQueryMode::Browse);
         assert!(matches!(
@@ -626,8 +635,12 @@ mod tests {
         let boundary = QueryBoundary::OwnMemory {
             source_key: format!("sha256:{}", "a".repeat(64)),
         };
-        let query =
-            compile_own_memory_query(None, OwnMemoryDateFilters::default(), reference_date());
+        let query = compile_own_memory_query(
+            None,
+            OwnMemoryDateFilters::default(),
+            reference_date(),
+            || jiff::civil::Weekday::Monday,
+        );
         let (inclusive, _) = own_memory_candidate_statement(
             &boundary,
             &query,

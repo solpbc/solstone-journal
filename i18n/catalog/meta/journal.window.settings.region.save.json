@@ -1,0 +1,16 @@
+{
+  "description": "Button to save a country or return to automatic selection.",
+  "context": "Journal settings. Button to save a country or return to automatic selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "160fe7c31bdf1b64e965499c3fb4787c831d6329c269bf9412459aabb9b7d9f3",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

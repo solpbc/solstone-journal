@@ -12116,9 +12116,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = from your devices 
 
 journal.window.home.visible.text.it.appears.here.as.text = it appears here as text.
 
-journal.window.home.visible.text.leave.out.of.this.week = leave out of this week
+journal.window.home.visible.text.leave.out.of.this.week = leave out of weekly pages
 
-journal.window.home.visible.text.left.out.of.this.week = left out of this week ·
+journal.window.home.visible.text.left.out.of.this.week = left out of weekly pages ·
 
 journal.window.home.visible.text.loading.your.week = loading your week…
 
@@ -12136,7 +12136,7 @@ journal.window.home.visible.text.often.around.events.only = often around, events
 
 journal.window.home.visible.text.on.your.calendar.only = on your calendar only
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = only this week changes. the memory stays in your journal.
+journal.window.home.visible.text.only.this.week.changes.the.memory = the memory stays in your journal.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = opens where it came from, so you can check it.
 
@@ -12208,7 +12208,7 @@ journal.window.home.week.leave.out.apply.failed = couldn't leave this out. nothi
 
 journal.window.home.week.leave.out.undo.failed = couldn't bring this back. nothing changed.
 
-journal.window.home.week.left.out.unreadable = your left-out memories couldn't be checked, so everything is showing.
+journal.window.home.week.left.out.unreadable = your journal can't check what you left out. saved memories and quotes are hidden for now.
 
 journal.window.home.week.load.failed = couldn't load this week. reload to try again.
 
@@ -12250,7 +12250,7 @@ journal.window.home.week.peek.thinking = open it in thinking →
 
 journal.window.home.week.said.heading = said by you
 
-journal.window.home.week.said.leave.out.scope = only this week changes. what you said stays in your journal.
+journal.window.home.week.said.leave.out.scope = what you said stays in your journal.
 
 journal.window.home.week.said.open = open where you said it →
 
@@ -32807,6 +32807,16 @@ journal.window.map.time.until.day = until { $end }
 
 journal.window.home.week.navigation.today = today
 
+journal.window.home.week.trash.pending = some saved memories and quotes are hidden until your journal can check what changed in the trash.
+
+journal.window.home.week.search.pending = your change was saved, but search may still show the old results. try again or get help.
+
+journal.window.home.week.calendar.empty = no memories to show for this week.
+
+journal.window.home.week.navigation.saved = open saved page for { $week }
+
+journal.window.home.week.navigation.calendar = browse by calendar week
+
 journal.window.export.days.formatted = { $quantity ->
         [one] { $count } day
        *[other] { $count } days
@@ -34316,3 +34326,21 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
 journal.window.signin.store.unavailable = your journal can't open the key store on the computer running your journal right now. try again in a moment.
 
 journal.window.signin.store.locked = the keyring on the computer running your journal is locked. unlock it and try again.
+
+journal.window.settings.region.label = country or region
+
+journal.window.settings.region.save = save country
+
+journal.window.settings.region.device = use the journal computer's setting ({ $country })
+
+journal.window.settings.region.unknown = automatic (country unknown)
+
+journal.window.settings.region.current = weeks start on { $day }.
+
+journal.window.settings.region.preview = with this choice, weeks will start on { $day }.
+
+journal.window.settings.region.unavailable = couldn't load countries. reload to try again.
+
+journal.window.settings.region.reload = country saved. save any other edits, then reload.
+
+journal.window.settings.region.invalid = use a two-letter ISO country code such as { $example }, or { $kosovo }. send { $reset } to use the journal computer's setting.

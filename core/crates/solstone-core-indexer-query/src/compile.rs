@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use jiff::civil::Date;
+use jiff::civil::{Date, Weekday};
 
 use crate::atomize::compile_expression;
 use crate::temporal::{TemporalExtraction, extract_temporal_references};
@@ -22,9 +22,28 @@ pub struct QueryCompilation {
     pub temporal: TemporalExtraction,
 }
 
-/// Compile a query against an explicit date used to resolve relative language.
-pub fn compile_query(query: &str, reference_date: Date) -> QueryCompilation {
-    let temporal = extract_temporal_references(query, reference_date);
+/// Resolve the country only for week phrases. Ordinary text searches and
+/// each retry must not have to read settings.
+pub(crate) fn journal_query(
+    query: &str,
+    reference_date: Date,
+    journal: Option<&std::path::Path>,
+) -> QueryCompilation {
+    compile_query(query, reference_date, || {
+        journal.map_or(
+            Weekday::Monday,
+            solstone_core_journal_config::owner_week_start,
+        )
+    })
+}
+
+/// Compile against an explicit date and first weekday.
+pub fn compile_query(
+    query: &str,
+    reference_date: Date,
+    first: impl FnOnce() -> Weekday,
+) -> QueryCompilation {
+    let temporal = extract_temporal_references(query, reference_date, first);
     let outcome = if query.trim().is_empty() {
         CompileOutcome::NoInput
     } else if temporal.remaining_text.trim().is_empty()

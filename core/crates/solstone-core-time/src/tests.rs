@@ -3046,3 +3046,42 @@ fn a_unicode_minus_reads_as_minus() {
     assert_eq!(fixed("2026-11-17 20:00:00 +24:00"), None);
     assert_eq!(fixed("2026-11-17 20:00:00 -07:00:00"), None);
 }
+
+#[test]
+fn week_starts_and_overlapping_pages_cross_the_year() {
+    use Weekday::*;
+
+    let day = date(2027, 1, 2);
+    let starts = [
+        (Saturday, day),
+        (Friday, date(2027, 1, 1)),
+        (Thursday, date(2026, 12, 31)),
+        (Wednesday, date(2026, 12, 30)),
+        (Tuesday, date(2026, 12, 29)),
+        (Monday, date(2026, 12, 28)),
+        (Sunday, date(2026, 12, 27)),
+    ];
+    for (first, expected) in starts {
+        assert_eq!(week_start(day, first), expected);
+    }
+    assert!(covering_week_starts(day).eq(starts.map(|(_, start)| start)));
+    assert!(covering_week_starts(Date::MIN).eq([Date::MIN]));
+    assert_eq!(
+        week_start(Date::MIN, Date::MIN.weekday().previous()),
+        Date::MIN
+    );
+}
+
+#[test]
+fn week_uses_denver_dates_across_short_and_long_sundays() {
+    let zone = TimeZone::get("America/Denver").unwrap();
+    for (instant, monday) in [
+        ("2026-03-09T05:59:59Z", date(2026, 3, 2)),
+        ("2026-03-09T06:00:00Z", date(2026, 3, 9)),
+        ("2026-11-02T06:59:59Z", date(2026, 10, 26)),
+        ("2026-11-02T07:00:00Z", date(2026, 11, 2)),
+    ] {
+        let local = zone.to_datetime(instant.parse().unwrap()).date();
+        assert_eq!(week_start(local, Weekday::Monday), monday);
+    }
+}

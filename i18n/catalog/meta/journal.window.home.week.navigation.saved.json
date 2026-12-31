@@ -1,0 +1,21 @@
+{
+  "description": "Link to the original saved page. The week is a localized week title.",
+  "context": "Journal window, weekly page. Link to the original saved page. The week is a localized week title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "week",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0206c276905f016ead20ce6806045ea26b2b1abdbc4f6a6d853eeea6ca07d1e4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

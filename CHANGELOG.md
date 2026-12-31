@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- weeks in your journal now start on the day your country uses. if your journal can't tell which country to use, weeks start on monday. you can change the country in settings. links to saved weeks still open the same dates.
 - in search, a result about a person, project or other entity now puts the name on its own line, with what your journal says about them below it. a result for a name your journal found on one day now links to that person or thing too, if only one in your journal has that name.
 - on the entities view, the number on each card now says what it counts, such as "7 notes".
 - on the today view, the "updated at" line under your summary now shows only the time if the summary was updated today.

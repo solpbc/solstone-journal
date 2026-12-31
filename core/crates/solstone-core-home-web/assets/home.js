@@ -7,7 +7,7 @@
   // on the stream's reconnect by itself (connectionRecovery).
   window.SolViews.register('home', { rereadsOnReconnect: true, needs, mount: mountHome });
 
-  const WEEK_PAGE = '/app/home/week/';
+  const weekRoute = (path) => path.match(/^\/app\/home\/(weeks?)\/([^/]+)/);
   const ORIGINALS_PAGE = '/app/home/originals/';
 
   function accountTimeFromFragment(hash = window.location.hash) {
@@ -16,12 +16,11 @@
 
   const accountQueryAt = (time) => (time ? '?today=' + time : '');
   const pulseUrl = (time) => '/app/home/api/pulse' + accountQueryAt(time);
-  const weekStem = (pathname) => (pathname.startsWith(WEEK_PAGE) ? pathname.slice(WEEK_PAGE.length).split('/')[0] : '');
 
   // A week and the originals are pages of home that read only their own.
   async function needs(route, read) {
-    const stem = weekStem(route.pathname);
-    if (stem) await window.HomeWeek.needs(stem, read);
+    const week = weekRoute(route.pathname);
+    if (week) await window.HomeWeek.needs(week[2], read, week[1]);
     else if (route.pathname.startsWith(ORIGINALS_PAGE)) await window.HomeOriginals.needs(read, route.place);
     else await read(pulseUrl(accountTimeFromFragment(route.hash)));
   }
@@ -4426,11 +4425,9 @@
       if (!root || !surface) return;
       homeInitialized = true;
       const pathname = window.location.pathname || '';
-      if (pathname.startsWith(WEEK_PAGE)) {
-        const stem = weekStem(pathname);
-        if (stem && window.HomeWeek) {
-          window.HomeWeek.mount(ctx, stem);
-        }
+      const week = weekRoute(pathname);
+      if (week) {
+        window.HomeWeek.mount(ctx, week[2], week[1]);
         return;
       }
       // The originals page is the originals list alone; it reads nothing else

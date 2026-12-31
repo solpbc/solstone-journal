@@ -1,0 +1,21 @@
+{
+  "description": "First option in the country picker. The argument is a localized country name.",
+  "context": "Journal settings. First option in the country picker. The argument is a localized country name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "country",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "be8b0b78c402160f555913baa76743f50b5bcd72394a59a70710d71678b8bc91",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

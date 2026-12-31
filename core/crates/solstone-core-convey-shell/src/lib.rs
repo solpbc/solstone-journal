@@ -3856,6 +3856,12 @@ async fn shell_api(
     clock.insert("tz".to_string(), serde_json::json!(zone_name(&zone)));
     clock.insert("label".to_string(), Value::String(label));
     clock.insert(
+        "week_start".to_string(),
+        serde_json::json!(
+            solstone_core_journal_config::owner_week_start(&journal.0).to_sunday_zero_offset()
+        ),
+    );
+    clock.insert(
         "today".to_string(),
         Value::String(solstone_core_time::day_key(now.date())),
     );

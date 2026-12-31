@@ -24,7 +24,7 @@ use solstone_core_journal_io::durability::{ArtifactId, artifact};
 use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock};
 
 /// The store version this journal reads and writes.
-pub const STORE_VERSION: u32 = 1;
+pub use solstone_core_journal_io::trash_asks::STORE_VERSION;
 
 /// One activity an ask runs again.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -49,13 +49,16 @@ pub struct WeekStep {
     pub attempts: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub counted_at_ms: Option<i64>,
+    /// A hold suspends an earlier offer without spending or losing retries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blocked: Option<String>,
     /// Why the step ended, once it has.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ended: Option<String>,
 }
 
 /// The reason a week step ends when the page was made after the ask.
-pub const WEEK_BUILT: &str = "built";
+pub use solstone_core_journal_io::trash_asks::WEEK_BUILT;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OwnerAsk {
@@ -82,6 +85,9 @@ pub struct OwnerAsk {
     pub dropped: BTreeMap<String, u64>,
     #[serde(default)]
     pub week: WeekStep,
+    /// Progress on saved copies, keyed by their original start dates.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub week_pages: BTreeMap<String, WeekStep>,
     /// Why the journal asked rather than the owner correcting something:
     /// `trash:<operation>` when recordings on the day went to the trash or
     /// came back. Such an ask merges per cause and day, keeps what was made
@@ -119,6 +125,21 @@ impl OwnerAsk {
         self.cause
             .as_deref()
             .is_some_and(|cause| cause.starts_with(TRASH_CAUSE))
+    }
+
+    fn covers(&self, start: &str) -> bool {
+        solstone_core_time::parse_day(&self.day).is_some_and(|day| {
+            solstone_core_time::covering_week_starts(day)
+                .any(|date| solstone_core_time::day_key(date) == start)
+        })
+    }
+
+    /// Discovery has offered this exact saved page for repair.
+    pub fn week_requested(&self, start: &str) -> bool {
+        self.week.ended.is_none()
+            && self.week_pages.get(start).is_some_and(|step| {
+                step.ended.is_none() && step.blocked.is_none() && step.attempts > 0
+            })
     }
 
     /// Every step this ask asked for has finished. An ask holding a field
@@ -208,6 +229,7 @@ fn read_store(journal: &Path) -> Result<Store, String> {
             || id.len() != 32
             || !id.bytes().all(|c| c.is_ascii_hexdigit())
             || !valid_day(&ask.day)
+            || ask.week_pages.keys().any(|key| !ask.covers(key))
             || ask
                 .to_seed
                 .iter()
@@ -218,6 +240,42 @@ fn read_store(journal: &Path) -> Result<Store, String> {
         }
     }
     Ok(store)
+}
+
+/// Whether work on this exact original is still authorized, even after
+/// a country change. Reopening an ask clears its prior authorizations.
+pub fn week_pending(journal: &Path, start: &str) -> Result<bool, String> {
+    Ok(!pending_week_days(journal, start)?.is_empty())
+}
+
+/// The latest request for each day that needs this particular page rebuilt.
+pub fn pending_week_days(journal: &Path, start: &str) -> Result<BTreeMap<String, u64>, String> {
+    let asks = read(journal)?;
+    let intents = crate::work_intent::read(journal)?;
+    let mut days = BTreeMap::<String, u64>::new();
+    for ask in asks.values() {
+        if ask.week.ended.is_some()
+            || !ask.covers(start)
+            || intents
+                .get(&ask.day)
+                .is_some_and(|intent| intent.owner_stopped || intent.from_scratch)
+            || ask
+                .week_pages
+                .get(start)
+                .is_some_and(|step| step.ended.is_some())
+        {
+            continue;
+        }
+        // A second change on another day of the same page invalidates
+        // the whole offer until discovery has settled it too.
+        if !ask.week_requested(start) {
+            return Ok(BTreeMap::new());
+        }
+        let at = u64::try_from(ask.created_at_ms).unwrap_or_default();
+        let day = days.entry(ask.day.clone()).or_default();
+        *day = (*day).max(at);
+    }
+    Ok(days)
 }
 
 /// Whether some ask on `day` still lets its past briefing regenerate. An
@@ -355,6 +413,7 @@ fn record_ask(
         thaw_done: false,
         thaw_capped: false,
         dropped: BTreeMap::new(),
+        week_pages: BTreeMap::new(),
         week: WeekStep::default(),
         cause: None,
         items: BTreeSet::new(),
@@ -412,6 +471,7 @@ pub fn record_for_trash(
                 thaw_done: false,
                 thaw_capped: false,
                 dropped: BTreeMap::new(),
+                week_pages: BTreeMap::new(),
                 week: WeekStep::default(),
                 cause: Some(cause.clone()),
                 items: BTreeSet::from([item.to_owned()]),
@@ -434,6 +494,7 @@ pub fn record_for_trash(
             next.thaw_done = false;
             next.thaw_capped = false;
             next.week = WeekStep::default();
+            next.week_pages.clear();
             for asked in std::mem::take(&mut next.seeded) {
                 next.to_seed.insert(asked);
             }
@@ -542,10 +603,10 @@ pub fn record_experiences(
             thaw_done: false,
             thaw_capped: false,
             dropped: BTreeMap::new(),
+            week_pages: BTreeMap::new(),
             week: WeekStep {
-                attempts: 0,
-                counted_at_ms: None,
                 ended: Some(WEEK_BUILT.to_owned()),
+                ..WeekStep::default()
             },
             cause: cause.map(str::to_owned),
             items: BTreeSet::new(),
@@ -831,6 +892,7 @@ fn record_for_cause(
                 thaw_done: false,
                 thaw_capped: false,
                 dropped: BTreeMap::new(),
+                week_pages: BTreeMap::new(),
                 week: WeekStep {
                     ended: Some(WEEK_BUILT.to_owned()),
                     ..WeekStep::default()

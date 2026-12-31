@@ -558,7 +558,7 @@ async function run() {
 
   // Seed Tokyo before date-nav load
   context.window.JournalClock.setNow(() => fixedInstant);
-  context.window.JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo' });
+  context.window.JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo', week_start: 0 });
 
   vm.runInContext(dateNavSrc, context, { filename: 'date-nav.js' });
 
@@ -665,6 +665,51 @@ async function run() {
     assert.strictEqual(triggerBtn.getAttribute('aria-expanded'), 'false', `Escape from ${where} closes the calendar`);
     assert.strictEqual(escape(target), false, `Escape from ${where} is left alone once it is closed`);
   }
+
+  const { DateNav, JournalClock, JournalI18n } = windowObj;
+  for (const [first, column, start, next] of [
+    [1, 3, '20260928', '20261005'], [6, 5, '20260926', '20261003'],
+    [5, 6, '20260925', '20261002'], [0, 4, '20260927', '20261004'],
+  ]) {
+    JournalClock.seed({ tz: 'Asia/Tokyo', week_start: first, label: 'Tokyo' });
+    assert.strictEqual(DateNav.weekStart('20261001'), start);
+    assert.strictEqual(DateNav.stepDay(start, 1, { step: 'week' }), next);
+    assert.strictEqual(DateNav.weekHeadingLabel(start), JournalI18n.render('journal.window.shared.date.nav.week.current'));
+    assert.strictEqual(DateNav.weekHeadingLabel(start, next), JournalI18n.render('journal.window.shared.date.nav.week.previous'));
+    triggerBtn.click();
+    await new Promise(resolve => setImmediate(resolve));
+    const [headers, row] = dayGrid.children;
+    const cell = row.children[column].querySelector('[data-date-nav-cell]');
+    assert.strictEqual(cell.dataset.value, '20261001');
+    assert.strictEqual(headers.children[column].getAttribute('aria-label'), JournalI18n.render('journal.window.date.weekdays.thursday'));
+    escape(triggerBtn);
+  }
+  JournalClock.seed({ tz: 'Invalid/Zone', today: '20270104', week_start: 1 });
+  assert.strictEqual(DateNav.weekHeadingLabel('20270104'), JournalI18n.render('journal.window.shared.date.nav.week.current'));
+  assert.strictEqual(DateNav.weekStart('20270103'), '20261228');
+  assert.strictEqual(DateNav.weekStart('20260308'), '20260302');
+  assert.strictEqual(DateNav.stepDay('20261026', 1, { step: 'week' }), '20261102');
+  JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo', week_start: 0 });
+  assert.strictEqual(DateNav.weekStart('20270103'), '20270103');
+  JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo' });
+  assert.strictEqual(DateNav.weekStart('20270103'), '20261228', 'missing week start resets Sunday to Monday');
+
+  const config = windowObj.solShellData.apps[0].date_nav;
+  config.step = 'week';
+  JournalClock.seed({ tz: 'Asia/Tokyo', week_start: 1, label: 'Tokyo' });
+  documentObj.dispatchEvent({ type: 'workspace:mounted', detail: { appName: 'records' } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.strictEqual(DateNav.day(), '20260928');
+  documentObj.querySelector('[data-date-nav-trigger]').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepStrictEqual(documentObj.querySelectorAll('[data-date-nav-cell="week"]').map(c => c.dataset.value),
+    ['20260907', '20260914', '20260921', '20260928']);
+  documentObj.querySelector('[data-date-nav-today]').click();
+  assert.ok(locationObj.href.endsWith('20260928'));
+  delete config.step;
+  JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo', week_start: 0 });
+  documentObj.dispatchEvent({ type: 'workspace:mounted', detail: { appName: 'records' } });
+  await new Promise(resolve => setImmediate(resolve));
 
   // 3. Heading element contains one [data-zone-note]
   const headingNote = headingEl.querySelector('[data-zone-note]');
@@ -1017,7 +1062,7 @@ async function run() {
   }
 
   // 6. DayGrid.mount
-  context.window.JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo' });
+  context.window.JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo', week_start: 0 });
   const gridHost = new MockElement('div', documentObj);
   body.appendChild(gridHost);
 
@@ -1036,6 +1081,28 @@ async function run() {
     '20261001',
     'daygrid today cell is 20261001'
   );
+
+  {
+    // Arrow keys stay in the column at its first and last day.
+    JournalClock.seed({ tz: 'Asia/Tokyo', week_start: 1 });
+    const coverage = { start: '20261227', end: '20270105' };
+    const days = { 20261227: 1, 20261228: 1, 20261229: 1, 20270102: 1, 20270103: 1, 20270104: 1 };
+    for (const [today, key, other] of [['20261228', 'ArrowUp', 'ArrowDown'], ['20270103', 'ArrowDown', 'ArrowUp']]) {
+      windowObj.DayGrid.mount(gridHost, { data: { coverage, days }, today, mode: 'select' });
+      const grid = gridHost.querySelector('.daygrid');
+      const cell = grid.querySelector('.daygrid-cell--today');
+      const press = key => grid.dispatchEvent({ type: 'keydown', key, target: cell, preventDefault() {} });
+      assert.strictEqual(grid.querySelectorAll('.daygrid-weekday-label')[1].textContent, JournalI18n.render('journal.window.date.weekdays.short.tue'));
+      press(key);
+      assert.strictEqual(cell.tabIndex, 0);
+      press(other);
+      assert.strictEqual(cell.tabIndex, -1);
+    }
+    windowObj.DayGrid.mount(gridHost, { data: { coverage, days }, today: '20270102', mode: 'select', granularity: 'week' });
+    assert.deepStrictEqual(gridHost.querySelectorAll('[data-daygrid-date]').map(c => c.dataset.daygridDate).sort(), ['20261228', '20270104']);
+    assert.strictEqual(gridHost.querySelector('.daygrid-cell--today').dataset.daygridDate, '20261228');
+    JournalClock.seed({ tz: 'Asia/Tokyo', label: 'Tokyo', week_start: 0 });
+  }
 
   // Drawn again, a calendar shows the days that were chosen before.
   const chosenDays = { data: { coverage: { start: '20260901', end: '20261031' }, days: { 20260915: 3 } }, mode: 'select', range: { from: '20260914', to: '20260916' } };

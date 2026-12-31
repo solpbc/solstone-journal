@@ -61,7 +61,7 @@ fn lock_path(journal: &Path) -> PathBuf {
 
 const EXPERIENCE_ONLY_RECENCY_DAYS: i64 = 14;
 
-/// Whether the Sunday-to-Saturday week starting at `day` ended within
+/// Whether the week starting at `day` ended within
 /// `EXPERIENCE_ONLY_RECENCY_DAYS` of `now` in the owner's timezone. Keeps
 /// startup/reconnect scans from sending retroactive notifications for old
 /// pre-upgrade weeks whose JSON held `memories: []`.
@@ -92,6 +92,12 @@ fn qualifies(journal: &Path, day: &str, now: OffsetDateTime) -> bool {
     let Ok(json_val) = serde_json::from_str::<Value>(&content) else {
         return false;
     };
+    // Both live completions and scans can see an older finish during replacement.
+    if json_val["silent"] == true
+        || solstone_core_journal_io::week_publication_pending(journal, day)
+    {
+        return false;
+    }
     let Some(memories) = json_val.get("memories").and_then(Value::as_array) else {
         return false;
     };
@@ -369,7 +375,9 @@ fn deliver_due_record(
     let Some(preview) = read_weekly_record(path) else {
         return;
     };
-    if preview.state == OnceState::Done {
+    if preview.state == OnceState::Done
+        || solstone_core_journal_io::week_publication_pending(journal, &preview.week)
+    {
         return;
     }
     let Some(due_dt) = parse_notification_at(&preview.due) else {
@@ -582,7 +590,9 @@ fn weekly_next_due(journal: &Path, now: OffsetDateTime) -> Option<OffsetDateTime
         let Some(file_due) = parse_notification_at(&record.due) else {
             continue;
         };
-        let wake = if record.reselect {
+        let wake = if solstone_core_journal_io::week_publication_pending(journal, &record.week) {
+            Some(file_due.max(retry_due(journal, now)))
+        } else if record.reselect {
             Some(file_due)
         } else {
             match history::week_choice(journal, &record.week, now) {
@@ -992,6 +1002,18 @@ mod tests {
             &transport,
         );
 
+        let calls = transport.calls.load(Ordering::SeqCst);
+        let logs = root.path().join("talents/weekly_reflection");
+        fs::create_dir_all(&logs).unwrap();
+        fs::write(
+            logs.join("1786800000000.jsonl"),
+            r#"{"name":"weekly_reflection","day":"20260809"}
+{"event":"finish"}
+"#,
+        )
+        .unwrap();
+        scan_with_transport(root.path(), "https://portal.test", now, &transport);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), calls);
         let rec_path = record_path(root.path(), "20260809");
         assert!(rec_path.exists());
         let rec_content = fs::read_to_string(&rec_path).unwrap();
@@ -1808,8 +1830,29 @@ mod tests {
         // Now at 14:00 MST = 21:00 UTC
         let now = utc_dt(2026, 8, 16, 21, 0, 0);
 
-        scan_with_transport(root.path(), "https://portal.test", now, &transport);
+        let marker = solstone_core_journal_io::week_publication_path(root.path(), "20260809");
+        fs::create_dir_all(marker.parent().unwrap()).unwrap();
+        fs::write(&marker, "in progress").unwrap();
+        let check_silent = || {
+            observe_with_transport(
+                root.path(),
+                "https://portal.test",
+                "weekly_reflection",
+                "20260809",
+                now,
+                &transport,
+            );
+            scan_with_transport(root.path(), "https://portal.test", now, &transport);
+            assert!(!record_path(root.path(), "20260809").exists());
+        };
+        check_silent();
+        fs::remove_file(marker).unwrap();
+        let page = root.path().join("reflections/weekly/20260809.json");
+        fs::write(&page, r#"{"silent":true,"memories":[{}]}"#).unwrap();
+        check_silent();
 
+        write_week_file(root.path(), "20260809", 1, None);
+        scan_with_transport(root.path(), "https://portal.test", now, &transport);
         assert!(record_path(root.path(), "20260809").exists());
     }
 
@@ -1844,6 +1887,27 @@ mod tests {
                     .count()
             })
             .unwrap_or(0)
+    }
+
+    #[test]
+    fn pending_week_waits_during_replacement() {
+        let root = setup_test_journal();
+        let day = "20260809";
+        let now = utc_dt(2026, 8, 16, 21, 0, 0);
+        let marker = solstone_core_journal_io::week_publication_path(root.path(), day);
+        fs::create_dir_all(marker.parent().unwrap()).unwrap();
+        fs::write(marker, "publishing").unwrap();
+        write_pending(root.path(), day, "2026-08-16T20:00:00Z", OnceState::Pending);
+        let path = record_path(root.path(), day);
+        deliver_due_record(
+            root.path(),
+            "https://portal.test",
+            &path,
+            now,
+            &MockTransport::new(200, vec![]),
+        );
+        assert_eq!(read_weekly_record(&path).unwrap().state, OnceState::Pending);
+        assert!(weekly_next_due(root.path(), now).unwrap() > now);
     }
 
     #[test]
@@ -2344,6 +2408,12 @@ mod tests {
 
         // Malformed weekly json never qualifies.
         write("reflections/weekly/20260308.json", "{bad");
+        assert!(!qualifies(root.path(), "20260308", recent));
+
+        write(
+            "reflections/weekly/20260308.json",
+            r#"{"memories":[],"silent":true}"#,
+        );
         assert!(!qualifies(root.path(), "20260308", recent));
 
         // Valid experiences-only weekly json qualifies when recent, not when stale (>14d).

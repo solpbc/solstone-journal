@@ -679,7 +679,7 @@ const settleMicrotasks = () => new Promise((resolve) => setImmediate(resolve));
 // A week open on the page. `journal` holds what is saved; `answer` may change
 // what the page is told about a request, after the journal has acted on it.
 // `embedded` is a week another surface has read and draws in its own page.
-async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded = false, answer = null, place = null } = {}) {
+async function openWeek({ writes, route = 'week', saved = primaryModel, hidden = leftOutModel, embedded = false, answer = null, place = null } = {}) {
   const shown = saved === leftOutModel ? primaryModel : saved;
   const { doc, win, sandbox } = createEnvironment();
   let now = 0;
@@ -689,7 +689,8 @@ async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded 
   win.solContinuity = { resting: () => false, onReturn: () => () => {} };
   win.SolStore = { createAbort: () => new AbortController() };
   win.writeOutcome = (error, { refused = [] } = {}) => (refused.includes(error.status) ? 'refused' : 'unknown');
-  vm.runInContext(writesJsCode, sandbox, { filename: 'writes.js' });
+  if (writes) win.SolWrites = writes;
+  else vm.runInContext(writesJsCode, sandbox, { filename: 'writes.js' });
   win.readOutcome = (error) => error.outcome || 'failed';
   const surface = doc.createElement('div');
   surface.setAttribute('data-pulse-surface', '');
@@ -708,7 +709,7 @@ async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded 
       return page.saved;
     };
     if (post) page.posts.push(JSON.parse(options.body)); else page.reads += 1;
-    return page.answer ? page.answer({ post, act, body: options.body && JSON.parse(options.body) }) : act();
+    return page.answer ? page.answer({ url, post, act, body: options.body && JSON.parse(options.body) }) : act();
   }
   const asFetch = (url, options) => request(url, options).then(
     (body) => ({ ok: true, status: 200, json: async () => body }),
@@ -756,7 +757,7 @@ async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded 
   if (embedded) {
     win.HomeWeek.bindDocument(doc, ctx);
     win.renderWeekPage(surface, saved, { embedded: true });
-  } else win.HomeWeek.mount(ctx, '20260308');
+  } else win.HomeWeek.mount(ctx, '20260308', route);
   await settleMicrotasks();
   return page;
 }
@@ -1148,6 +1149,52 @@ const weekCases = {
 let caseCount = 0;
 
 async function runTests() {
+  {
+    const page = await openWeek({ route: 'weeks', saved: { ...primaryModel, rows: [], left_out_notice: 'Hidden' } });
+    assert.ok(!page.row());
+    page.saved = primaryModel;
+    await page.press('.week-left-out-notice button');
+    assert.ok(page.row());
+    assert.ok(!page.surface.querySelector('.week-left-out-notice'));
+    assert.strictEqual(page.posts.length, 0);
+  }
+  {
+    let finish;
+    let leftOut = false;
+    const saved = await openWeek({ answer: ({ post, act }) => post
+      ? new Promise(resolve => { finish = () => { leftOut = true; resolve(act()); }; })
+      : act() });
+    await saved.press(LEAVE);
+    saved.leave();
+    const calendar = await openWeek({ route: 'weeks', writes: saved.win.SolWrites,
+      answer: () => ({ ...(leftOut ? leftOutModel : primaryModel), title: 'Calendar dates' }) });
+    await calendar.press(LEAVE);
+    assert.strictEqual(calendar.posts.length, 0);
+    finish();
+    await settleMicrotasks();
+    assert.ok(calendar.isOut());
+    assert.strictEqual(calendar.surface.querySelector('.week-title').textContent, 'Calendar dates');
+  }
+  {
+    const urls = [];
+    let pending = true;
+    const page = await openWeek({ route: 'weeks', answer: ({ url, post, act }) => {
+      urls.push(url);
+      return post ? { ...act(), search_queued: !pending } : act();
+    } });
+    await page.press(LEAVE);
+    assert.ok(page.isOut());
+    assert.ok(page.says());
+    pending = false;
+    await page.press('.week-row-error button');
+    assert.ok(page.isOut());
+    assert.strictEqual(page.says(), '');
+    await page.back();
+    assert.ok(page.posts.length === 2 && page.posts.every(body => !body.undo));
+    assert.ok(urls.includes('/app/home/api/weeks/20260308/leave-out'));
+    assert.ok(urls.every(url => url.startsWith('/app/home/api/weeks/20260308')));
+  }
+
   // 1. Test real primary page model assertions & markdown rendering
   {
     caseCount++;
@@ -1399,6 +1446,27 @@ async function runTests() {
     const title = doc.querySelector('.week-title');
     assert.ok(title, 'week view rendered');
     assert.strictEqual(title.textContent, primaryModel.title);
+
+    const calendar = primaryModel.links[0].href;
+    assert.ok(doc.querySelectorAll('.week-nav a').some(a => a.getAttribute('href') === calendar));
+    const calendarApi = calendar.replace('/app/home/', '/app/home/api/');
+    assert.deepStrictEqual(await firstReads(needs, calendar), [calendarApi]);
+    const cold = createEnvironment(calendar, false);
+    const root = cold.doc.createElement('div');
+    root.setAttribute('data-home-root', '');
+    const surface = cold.doc.createElement('div');
+    surface.setAttribute('data-pulse-surface', '');
+    root.appendChild(surface);
+    cold.doc.body.appendChild(root);
+    const reads = [];
+    cold.win.apiJson = async url => { reads.push(url); return primaryModel; };
+    vm.runInContext(viewRuntime, cold.sandbox);
+    vm.runInContext(homeJsCode, cold.sandbox);
+    vm.runInContext(weekJsCode, cold.sandbox);
+    vm.runInContext("window.SolViews.mount('home');", cold.sandbox);
+    await settleMicrotasks();
+    assert.deepStrictEqual(reads, [calendarApi]);
+    assert.ok(surface.querySelector('.week-title'));
 
     // 8b: Twin test on /app/home/
     caseCount++;

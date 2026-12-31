@@ -4,7 +4,15 @@
 const assert = require('assert');
 const path = require('path');
 const { journalContext } = require('./journal_catalog_dom.js');
-globalThis.JournalI18n = journalContext({}).JournalI18n;
+const context = journalContext({ document: { addEventListener() {} } });
+const fs = require('fs');
+const vm = require('vm');
+for (const file of ['journal_clock.js', 'date-nav.js']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/static', file), 'utf8'), context);
+}
+globalThis.JournalI18n = context.JournalI18n;
+globalThis.DateNav = context.DateNav;
+context.JournalClock.seed({ week_start: 0 });
 const { addMoves } = require('./view_moves.js');
 const { firstReads } = require('./view_needs.js');
 const year = require(path.join(__dirname, '../assets/year/year.js'));
@@ -218,7 +226,29 @@ function mounted(search, answers, place) {
   return { root, asked, entries, ready, grids, listeners, disposers, ctx, settle, answer, left };
 }
 
+test('thread columns break on the journal weekday and clip at the year', () => {
+  for (const [first, end, next] of [[1, '20270103', '20270104'], [6, '20270101', '20270102'], [5, '20270107', '20270108'], [0, '20270102', '20270103']]) {
+    context.JournalClock.seed({ week_start: first });
+    assert.deepStrictEqual(year.weekSpan('2027', 0), { from: '20270101', to: end });
+    assert.strictEqual(year.weekIndex(end), 0);
+    assert.strictEqual(year.weekIndex(next), 1);
+    assert.strictEqual(year.weekSpan('2027', 1).from, next);
+  }
+});
+
+test('February starts on Monday in the same column as its first day', () => {
+  context.JournalClock.seed({ week_start: 1 });
+  const { root } = draw(ok({
+    year: '2027', years: ['2027'], today: '20270202', names: [],
+    places: [{ id: 'aa', label: 'the bakery', days: ['20270131', '20270201'] }],
+  }), '?year=2027&view=threads');
+  const february = root.querySelector('.year-th-head').children[1];
+  assert.strictEqual(february.getAttribute('style'), '--year-w:5');
+  assert.deepStrictEqual(root.querySelectorAll('.year-th-cell').map(cell => cell.getAttribute('data-week')), ['4', '5']);
+});
+
 test('week columns start on sunday and january 1 is in the first', () => {
+  context.JournalClock.seed({ week_start: 0 });
   // 2025 starts on a Wednesday.
   assert.strictEqual(year.weekIndex('20250101'), 0);
   assert.strictEqual(year.weekIndex('20250104'), 0);

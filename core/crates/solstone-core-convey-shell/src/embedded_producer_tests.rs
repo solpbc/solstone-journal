@@ -937,22 +937,35 @@ async fn a_retried_stop_waits_for_a_cancelled_stops_calendar_join() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn embedded_experiences_only_weekly_reflection_qualifies_and_delivers_push() {
+    use jiff::civil::Weekday;
+    for (region, first) in [("US", Weekday::Sunday), ("MV", Weekday::Friday)] {
+        check_week_delivery(region, first).await;
+    }
+}
+
+async fn check_week_delivery(region: &str, first: jiff::civil::Weekday) {
     use jiff::ToSpan;
     use solstone_core_cortex::{CallableCortex, CallableRoots};
     use solstone_core_generate::{ClientError, GenerateRequest, GenerateResponse};
+    use solstone_core_home::weekly::{WeekJudgment, judge, page_model_in};
 
     let (root, portal, receiver, server) = weekly_fixture().await;
+    let config = "config/journal.json";
+    let mut settings: Value =
+        serde_json::from_slice(&std::fs::read(root.path().join(config)).unwrap()).unwrap();
+    settings["identity"]["region"] = json!(region);
+    write(root.path(), config, settings.to_string());
     let now_ts = jiff::Timestamp::now();
     let offset = 12_i32 - i32::from(now_ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).hour());
     let zone = jiff::tz::TimeZone::get(&format!("Etc/GMT{:+}", -offset)).unwrap();
     let local_today = now_ts.to_zoned_datetime(zone).date();
-    let days_since_sunday = i64::from(local_today.weekday().to_sunday_zero_offset());
-    let sunday_date = local_today
-        .checked_sub((days_since_sunday + 7).days())
+    let start = (7..14)
+        .map(|days: i64| local_today.checked_sub(days.days()).unwrap())
+        .find(|day| day.weekday() == first)
         .unwrap();
-    let sunday = solstone_core_time::day_key(sunday_date);
+    let key = solstone_core_time::day_key(start);
     let today_str = solstone_core_time::day_key(local_today);
-    let iso_sun = format!("{}-{}-{}", &sunday[0..4], &sunday[4..6], &sunday[6..8]);
+    let iso_start = start.to_string();
 
     write(
         root.path(),
@@ -961,13 +974,13 @@ async fn embedded_experiences_only_weekly_reflection_qualifies_and_delivers_push
     );
     write(
         root.path(),
-        &format!("facets/personal/experiences/{sunday}.jsonl"),
+        &format!("facets/personal/experiences/{key}.jsonl"),
         json!({
             "id": "exp_real",
             "primary_facet": "personal",
-            "anchor_day": sunday,
-            "started_at": format!("{iso_sun}T10:00:00"),
-            "ended_at": format!("{iso_sun}T12:00:00"),
+            "anchor_day": key,
+            "started_at": format!("{iso_start}T10:00:00"),
+            "ended_at": format!("{iso_start}T12:00:00"),
             "hidden": false,
             "title": "Park walk",
             "summary": "Walked the south loop.",
@@ -997,7 +1010,7 @@ async fn embedded_experiences_only_weekly_reflection_qualifies_and_delivers_push
             },
             serde_json::Map::from_iter([
                 ("name".into(), json!("weekly_reflection")),
-                ("day".into(), json!(sunday)),
+                ("day".into(), json!(key)),
                 ("today".into(), json!(today_str)),
             ]),
             &generate,
@@ -1008,32 +1021,71 @@ async fn embedded_experiences_only_weekly_reflection_qualifies_and_delivers_push
     assert!(completed.completed);
 
     let doc: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            root.path()
-                .join(format!("reflections/weekly/{sunday}.json")),
-        )
-        .unwrap(),
+        &std::fs::read_to_string(root.path().join(format!("reflections/weekly/{key}.json")))
+            .unwrap_or_else(|err| panic!("missing {region} page for {key}: {err}")),
     )
     .unwrap();
     assert_eq!(doc["selection"]["status"], "none");
     assert!(doc["memories"].as_array().unwrap().is_empty());
 
-    let journal_path = root.path().to_path_buf();
-    let portal_clone = portal.clone();
-    let sunday_clone = sunday.clone();
-    tokio::task::spawn_blocking(move || {
-        solstone_core_push::weekly::observe(
-            &journal_path,
-            &portal_clone,
-            "weekly_reflection",
-            &sunday_clone,
-            time::OffsetDateTime::now_utc(),
-        );
-    })
-    .await
-    .unwrap();
-
-    assert_eq!(state(root.path(), &sunday).as_deref(), Some("done"));
+    let scan = || {
+        let journal = root.path().to_path_buf();
+        let portal = portal.clone();
+        tokio::task::spawn_blocking(move || {
+            solstone_core_push::weekly::scan(&journal, &portal, time::OffsetDateTime::now_utc());
+        })
+    };
+    let target = format!("/app/home/week/{key}");
+    scan().await.unwrap();
+    assert_eq!(state(root.path(), &key).as_deref(), Some("done"));
     assert_eq!(receiver.count.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        weekly_targets(root.path()).as_slice(),
+        std::slice::from_ref(&target)
+    );
+
+    let saved = || {
+        ["json", "md"].map(|suffix| {
+            std::fs::read(
+                root.path()
+                    .join(format!("reflections/weekly/{key}.{suffix}")),
+            )
+            .unwrap()
+        })
+    };
+    let original = saved();
+    settings["identity"]["region"] = json!("ES");
+    write(root.path(), config, settings.to_string());
+    scan().await.unwrap();
+    assert_eq!(receiver.count.load(Ordering::SeqCst), 1);
+    let targets = weekly_targets(root.path());
+    assert_eq!(targets, [target]);
+
+    let linked = targets[0].strip_prefix("/app/home/week/").unwrap();
+    let WeekJudgment::Page(page) = judge(root.path(), linked) else {
+        panic!("saved week {linked} should still open")
+    };
+    assert_eq!(page.start_day, key);
+    let dates: Vec<_> = (0..7)
+        .map(|n: i64| solstone_core_time::day_key(start.checked_add(n.days()).unwrap()))
+        .collect();
+    assert_eq!(page.end_day, dates[6]);
+    assert_eq!(
+        page.days.into_iter().map(|d| d.day).collect::<Vec<_>>(),
+        dates
+    );
+    let model = page_model_in(root.path(), linked, local_today, &|_| false, "en-US").unwrap();
+    let days = model["week_days"].as_array().unwrap();
+    assert_eq!(days.len(), 1);
+    assert_eq!(days[0]["day"], key);
+    let experiences = days[0]["experiences"].as_array().unwrap();
+    assert_eq!(experiences.len(), 1);
+    assert_eq!(experiences[0]["id"], "exp_real");
+    assert_eq!(experiences[0]["anchor_day"], key);
+    assert_eq!(
+        experiences[0]["href"],
+        format!("/app/experiences/{key}#personal/exp_real")
+    );
+    assert_eq!(saved(), original);
     server.abort();
 }

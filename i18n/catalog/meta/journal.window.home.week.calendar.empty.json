@@ -1,0 +1,16 @@
+{
+  "description": "Calendar week with no page and no visible activity.",
+  "context": "Journal window, weekly page. Calendar week with no page and no visible activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "134052fdfd2300ffd245bbdb587de4eafb5fec420949b48c3b5c246239abb7e2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

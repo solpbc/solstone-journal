@@ -135,7 +135,11 @@ fn period_mark(
             now,
         )),
         "weekly" => {
-            let (day, _) = effective_weekly_spec(config);
+            let day = if entry.is_reflection() {
+                config.reflection_day()
+            } else {
+                effective_weekly_spec(config).0
+            };
             Some(at_latest_period(
                 weekly_mark(now.local, day, config.weekly_time.as_deref()),
                 7,
@@ -152,7 +156,9 @@ pub(crate) fn period_key(
     now: &ScheduleNow,
 ) -> Option<String> {
     let date = period_mark(entry, config, now)?.date();
-    if entry.every == "weekly" {
+    if entry.is_reflection() {
+        Some(reflection_start(config, date))
+    } else if entry.every == "weekly" {
         let week = date.iso_week_date();
         Some(format!("{:04}-W{:02}", week.year(), week.week()))
     } else {
@@ -160,13 +166,30 @@ pub(crate) fn period_key(
     }
 }
 
+fn reflection_start(config: &ScheduleConfig, run_day: jiff::civil::Date) -> String {
+    let first = config
+        .reflection_first
+        .unwrap_or(jiff::civil::Weekday::Sunday);
+    solstone_core_time::day_key(
+        solstone_core_time::week_start(run_day, first) - Span::new().days(7),
+    )
+}
+
 fn recorded_period_satisfies(
+    config: &ScheduleConfig,
     entry: &ScheduleEntry,
     state: Option<&Value>,
     mark: DateTime,
 ) -> Option<bool> {
     let recorded = state?.get("last_period")?.as_str()?;
-    if entry.every == "weekly" {
+    // A later start can cover only part of the new week. Old ISO stamps
+    // identified Sunday pages, even when the owner ran them another day.
+    if entry.is_reflection()
+        && (solstone_core_time::parse_day(recorded).is_some()
+            || config.reflection_first != Some(jiff::civil::Weekday::Sunday))
+    {
+        Some(recorded == reflection_start(config, mark.date()))
+    } else if entry.every == "weekly" {
         let current = mark.date().iso_week_date();
         Some(parse_iso_week_key(recorded)? >= (current.year(), current.week()))
     } else {
@@ -227,7 +250,7 @@ fn is_mark_due(
                 return false;
             };
             !started_after_mark(entry, state_entry, mark_ms)
-                && !recorded_period_satisfies(entry, state_entry, mark)
+                && !recorded_period_satisfies(config, entry, state_entry, mark)
                     .unwrap_or(last_run * 1000.0 >= mark_ms as f64)
         }
         every => minute_interval(every).is_some_and(|minutes| {
@@ -265,7 +288,7 @@ pub(crate) fn compute_next_run(
                 mark
             } else {
                 let next = mark + Span::new().days(days);
-                if recorded_period_satisfies(entry, state_entry, next).unwrap_or(false) {
+                if recorded_period_satisfies(config, entry, state_entry, next).unwrap_or(false) {
                     next + Span::new().days(days)
                 } else {
                     next
@@ -314,13 +337,22 @@ pub(crate) fn effective_weekly_spec(config: &ScheduleConfig) -> (u32, (i8, i8)) 
 pub(crate) fn current_marks(
     config: &ScheduleConfig,
     now: &ScheduleNow,
-) -> (DateTime, DateTime, DateTime) {
+) -> (DateTime, DateTime, DateTime, DateTime) {
     let (day, _) = effective_weekly_spec(config);
     (
         hour_mark(now.local),
         at_latest_period(daily_mark(now.local, config.daily_time.as_deref()), 1, now),
         at_latest_period(
             weekly_mark(now.local, day, config.weekly_time.as_deref()),
+            7,
+            now,
+        ),
+        at_latest_period(
+            weekly_mark(
+                now.local,
+                config.reflection_day(),
+                config.weekly_time.as_deref(),
+            ),
             7,
             now,
         ),

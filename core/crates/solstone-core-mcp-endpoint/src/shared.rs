@@ -251,6 +251,7 @@ fn matching(
     filter: &Filter<'_>,
 ) -> Result<Vec<(String, String, ReceivedExperience)>, ToolError> {
     let zone = solstone_core_journal_config::owner_zone(journal);
+    let today = solstone_core_indexer_query::today_anywhere(jiff::Timestamp::now());
     let query = filter.query.to_lowercase();
     let words: Vec<_> = query.split_whitespace().collect();
     let mut found = Vec::new();
@@ -265,6 +266,9 @@ fn matching(
             continue;
         };
         let day = solstone_core_time::day_key(start.to_zoned_datetime(zone.clone()).date());
+        if day > today {
+            continue;
+        }
         let id = item.id();
         if filter.from.is_some_and(|s| day.as_str() < s)
             || filter.to.is_some_and(|s| day.as_str() > s)
@@ -438,7 +442,7 @@ pub(crate) fn count(
     let filter = Filter {
         from: request.day.as_deref().or(request.day_from.as_deref()),
         to: request.day.as_deref().or(request.day_to.as_deref()),
-        query: &request.query,
+        query: request.terms(),
         limit: usize::MAX,
         after: None,
         compact: true,
@@ -488,7 +492,7 @@ pub(crate) fn search(
                 to: end,
                 day,
                 id,
-            }) if query_hash == crate::dispatch::digest(&request.query)
+            }) if query_hash == crate::dispatch::digest(request.terms())
                 && start.as_deref() == from
                 && end.as_deref() == to =>
             {
@@ -508,7 +512,7 @@ pub(crate) fn search(
         Filter {
             from,
             to,
-            query: &request.query,
+            query: request.terms(),
             limit: request.limit,
             after,
             compact: request.compact,
@@ -685,10 +689,20 @@ mod tests {
     use crate::permissions::{PermissionStore, ReadPermission, ReadScope};
     use received::{Author, ReceivedExperience};
 
+    fn region(journal: &Path, country: &str) {
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::write(
+            journal.join("config/journal.json"),
+            json!({"identity":{"region":country,"timezone":"UTC"}}).to_string(),
+        )
+        .unwrap();
+    }
+
     #[test]
     fn only_granted_agents_read_live_attributed_peer_records_even_when_facet_scoped() {
         let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
         let journal = temp.path();
+        region(journal, "MV");
         let connection = "bearer:shared-test";
         let item = ReceivedExperience {
             author: Author {
@@ -796,6 +810,7 @@ mod tests {
             assert_eq!(fetched["record"]["title"], "hike");
             assert_eq!(fetched["shared_by"]["handle"], "sender.test");
             let listed = week().unwrap();
+            assert_eq!(listed["week"], json!({"start":"20261120","end":"20261126"}));
             assert_eq!(listed["shared_experiences"][0]["space"]["id"], "link1");
             assert!(listed.get("memories").is_none());
             received::set_hidden(journal, &item.id(), true).unwrap();
@@ -865,6 +880,7 @@ mod tests {
     fn a_shared_page_link_is_not_recorded_as_changed_content() {
         let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
         let journal = temp.path();
+        region(journal, "ES");
         let connection = "bearer:shared-digest-test";
         let space = "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n";
         let store = |n: usize, start: &str, title: &str, name: Option<&str>| {
@@ -940,6 +956,11 @@ mod tests {
         let range = json!({"day_from": "20261101", "day_to": "20261130"});
         let mixed = json!({"query": "hike", "limit": 1});
         let only_shared = json!({"query": "hike", "limit": 1, "kind": "shared"});
+        let (shared, _) = read("get_week", &week);
+        assert_eq!(shared["week"], json!({"start":"20261116","end":"20261122"}));
+        let more = run_mcp_probe(journal,connection,"search",&json!({"day_from":"20261116","day_to":"20261122","kind":"shared","cursor":shared["shared_next_cursor"]})).unwrap();
+        assert_eq!(more["results"].as_array().unwrap().len(), 1);
+
         let paged = [
             ("search", &mixed, "shared_next_cursor"),
             ("get_week", &week, "shared_next_cursor"),
@@ -981,6 +1002,63 @@ mod tests {
         let (one, _) = read("get_week", &day);
         assert_eq!(one["shared_experiences"].as_array().unwrap().len(), 1);
         assert!(one.get("shared_next_cursor").is_none());
+
+        // With both grants the owner week is projected first. Shared
+        // continuation still uses its full bounds, even midweek.
+        use jiff::civil::Weekday;
+        use solstone_core_time::{day_key, week_start};
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+            .date();
+        let (country, first) = match today.weekday() {
+            Weekday::Friday | Weekday::Saturday => ("MV", Weekday::Friday),
+            Weekday::Sunday => ("US", Weekday::Sunday),
+            _ => ("ES", Weekday::Monday),
+        };
+        region(journal, country);
+        let start = week_start(today, first);
+        let end = start + jiff::Span::new().days(6);
+        for n in 51..=101 {
+            store(n, &format!("{today}T00:00:00Z"), "walk", None);
+        }
+        store(102, &format!("{end}T00:00:00Z"), "future walk", None);
+        let facet = journal.join("facets/trail");
+        std::fs::create_dir_all(facet.join("activities")).unwrap();
+        std::fs::write(facet.join("facet.json"),r#"{"id":"123e4567-e89b-42d3-a456-426614174000","title":"Trail","description":"Trail"}"#).unwrap();
+        std::fs::write(
+            facet.join(format!("activities/{}.jsonl", day_key(today))),
+            json!({"id":"a1","title":"Owner walk","created_at":100,"segments":["080000_600"]})
+                .to_string(),
+        )
+        .unwrap();
+        PermissionStore::open(journal)
+            .set_permission(
+                connection,
+                ReadPermission {
+                    categories: vec!["shared".into(), "transcripts".into(), "facets".into()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        let mixed = run_mcp_probe(journal, connection, "get_week", &json!({})).unwrap();
+        assert_eq!(mixed["activities_total"], 1);
+        assert_eq!(
+            mixed["week"],
+            json!({"start":day_key(start),"end":day_key(end)})
+        );
+        assert_eq!(mixed["shared_experiences"].as_array().unwrap().len(), 50);
+        assert!(!mixed.to_string().contains("future walk"));
+        let more = run_mcp_probe(
+            journal,
+            connection,
+            "search",
+            &json!({
+                "kind":"shared","day_from":day_key(start),"day_to":day_key(end),
+                "cursor":mixed["shared_next_cursor"]
+            }),
+        )
+        .unwrap();
+        assert_eq!(more["results"].as_array().unwrap().len(), 1);
     }
 
     #[test]
@@ -1054,10 +1132,21 @@ mod tests {
     /// Stores one shared hike on each of these days of November.
     fn store_hikes(journal: &Path, days: &[u8]) {
         let space = "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n";
-        for day in days {
+        store_hike_dates(
+            journal,
+            space,
+            &days
+                .iter()
+                .map(|day| format!("2026-11-{day:02}"))
+                .collect::<Vec<_>>(),
+        );
+    }
+
+    fn store_hike_dates(journal: &Path, space: &str, dates: &[String]) {
+        for (index, day) in dates.iter().enumerate() {
             let record = json!({
                 "$type": "app.solstone.memory.experience",
-                "startedAt": format!("2026-11-{day:02}T12:00:00Z"),
+                "startedAt": format!("{day}T12:00:00Z"),
                 "createdAt": "2026-11-22T12:00:00Z",
                 "title": "ridge hike",
                 "summary": "we saw a heron",
@@ -1072,7 +1161,7 @@ mod tests {
                 space: space.into(),
                 link_id: "link1".into(),
                 cid: received::experience_cid(&record).unwrap(),
-                rkey: format!("3n2wamhgx6k2{}", letters[usize::from(*day)] as char),
+                rkey: format!("3n2wamhgx6k2{}", letters[index] as char),
                 hidden: false,
                 record,
             };
@@ -1087,9 +1176,13 @@ mod tests {
 
     /// The owner's own recording of a hike, on November 20, and its index.
     fn record_own_hike(journal: &Path) {
+        record_hike_on(journal, "20261120");
+    }
+
+    fn record_hike_on(journal: &Path, day: &str) {
         let segment = journal
             .join("chronicle")
-            .join("20261120")
+            .join(day)
             .join("desk")
             .join("090000_300");
         std::fs::create_dir_all(&segment).unwrap();
@@ -1120,6 +1213,108 @@ mod tests {
         }
         run_mcp_probe(journal, HIKER, "search", &arguments)
             .unwrap_or_else(|error| panic!("{arguments}: {error:?}"))
+    }
+
+    #[test]
+    fn indexed_week_search_cursor_binds_the_resolved_dates_even_when_both_hits_still_match() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        region(journal, "ES");
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+            .date();
+        let monday = solstone_core_time::week_start(today, jiff::civil::Weekday::Monday);
+        let start = monday - jiff::Span::new().days(7);
+        let query = "hike last week";
+        // Friday and Saturday are common to both ranges. On Sunday, use
+        // Friday-start for the second calendar so the ranges still overlap.
+        let other = if today.weekday() == jiff::civil::Weekday::Sunday {
+            "MV"
+        } else {
+            "US"
+        };
+        for offset in [4, 5] {
+            record_hike_on(
+                journal,
+                &solstone_core_time::day_key(start + jiff::Span::new().days(offset)),
+            );
+        }
+        grant_hiker(journal, &["transcripts"]);
+        let first = search_hikes(journal, json!({"query":query,"limit":1}));
+        assert!(first["next_cursor"].is_string(), "{first}");
+        let mut next = json!({"query":query,"limit":1,"cursor":first["next_cursor"]});
+        assert_eq!(
+            search_hikes(journal, next.clone())["results"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        region(journal, other);
+        assert!(run_mcp_probe(journal, HIKER, "search", &next).is_err());
+        next["day_from"] = json!(solstone_core_time::day_key(start));
+        next["day_to"] = json!(solstone_core_time::day_key(
+            start + jiff::Span::new().days(6)
+        ));
+        assert_eq!(
+            search_hikes(journal, next)["results"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn relative_week_shared_search_count_and_continuation_follow_the_calendar() {
+        let temp = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let journal = temp.path();
+        region(journal, "ES");
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+            .date();
+        let monday = solstone_core_time::week_start(today, jiff::civil::Weekday::Monday);
+        let dates = [
+            monday - jiff::Span::new().days(7),
+            monday - jiff::Span::new().days(1),
+            today,
+            today + jiff::Span::new().days(2),
+        ];
+        store_hike_dates(
+            journal,
+            "at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n",
+            &dates.map(|date| date.to_string()),
+        );
+        grant_hiker(journal, &["shared"]);
+        let query = "hike last week";
+        let first = search_hikes(journal, json!({"query":query,"limit":1}));
+        assert!(first["next_cursor"].is_string(), "{first}");
+        assert_eq!(
+            search_hikes(journal, json!({"query":query,"summary":true}))["total_matches"],
+            2
+        );
+        assert_eq!(
+            search_hikes(journal, json!({"summary":true}))["total_matches"],
+            3
+        );
+        let current = run_mcp_probe(journal, HIKER, "get_week", &json!({})).unwrap();
+        assert_eq!(
+            current["week"]["start"],
+            solstone_core_time::day_key(monday)
+        );
+        assert_eq!(current["shared_experiences"].as_array().unwrap().len(), 1);
+        region(journal, "US");
+        let mut next = json!({"query":query,"limit":1,"cursor":first["next_cursor"]});
+        assert!(run_mcp_probe(journal, HIKER, "search", &next).is_err());
+        next["day_from"] = json!(solstone_core_time::day_key(dates[0]));
+        next["day_to"] = json!(solstone_core_time::day_key(dates[1]));
+        assert_eq!(
+            search_hikes(journal, next)["results"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
     }
 
     #[test]

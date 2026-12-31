@@ -18,7 +18,7 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
-use jiff::{SignedDuration, Span};
+use jiff::SignedDuration;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_convey_http::gate::require_access;
@@ -2856,12 +2856,13 @@ fn activity_this_week_at(
     root: &std::path::Path,
     now: jiff::Timestamp,
 ) -> Result<(ConnectionActivity, bool), String> {
-    // Audit records are filed under owner-zone days, so the week starts on the owner-zone Sunday.
     let zone = solstone_core_journal_config::owner_zone(root);
     let today = now.to_zoned_datetime(zone).date();
-    let sunday = today - Span::new().days(i64::from(today.weekday().to_sunday_zero_offset()));
+    let start =
+        solstone_core_time::week_start(today, solstone_core_journal_config::owner_week_start(root));
     let mut query = ActivityQuery {
-        day_from: Some(solstone_core_time::day_key(sunday)),
+        day_from: Some(solstone_core_time::day_key(start)),
+        day_to: Some(solstone_core_time::day_key(today)),
         limit: usize::MAX,
         ..ActivityQuery::default()
     };
@@ -4252,7 +4253,7 @@ mod tests {
     }
 
     #[test]
-    fn activity_this_week_starts_on_the_owner_zone_sunday() {
+    fn activity_this_week_uses_the_country_in_the_owner_zone() {
         use solstone_core_journal_config::owner_zone;
         use solstone_core_mcp_audit::{Admission, ToolName, write_interaction_record};
 
@@ -4262,7 +4263,7 @@ mod tests {
             std::fs::create_dir_all(root.join("config")).unwrap();
             std::fs::write(
                 root.join("config/journal.json"),
-                json!({ "identity": { "timezone": tz_name } }).to_string(),
+                json!({ "identity": { "timezone": tz_name, "region":"US" } }).to_string(),
             )
             .unwrap();
 
@@ -4296,6 +4297,22 @@ mod tests {
                     >= 1,
                 "connection count for operator must be at least 1 in {tz_name}"
             );
+
+            for hours in [24, 48] {
+                let time = (sunday_utc + SignedDuration::from_hours(hours))
+                    .to_zoned_datetime(zone.clone());
+                write_interaction_record(root, &time, &admission).unwrap();
+            }
+            let monday = query_utc + SignedDuration::from_hours(24);
+            let read = || activity_this_week_at(root, monday).unwrap().0["operator"];
+            let (count, latest) = read();
+            assert_eq!(count, 2);
+            std::fs::write(
+                root.join("config/journal.json"),
+                json!({"identity":{"timezone":tz_name,"region":"ES"}}).to_string(),
+            )
+            .unwrap();
+            assert_eq!(read(), (1, latest));
         }
 
         let temp_host = TempDir::new_in(crate::test_scratch()).unwrap();

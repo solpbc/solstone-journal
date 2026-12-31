@@ -582,7 +582,7 @@ function journal(overrides = {}) {
 
 // ---- one page with stats in it
 
-function makePage(env, address = '/app/stats/', { answers, language = '' } = {}) {
+function makePage(env, address = '/app/stats/', { answers, language = '', firstWeekday = 0 } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -643,7 +643,7 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.requestAnimationFrame = (fn) => clock.setTimeout(fn, 16);
   window.matchMedia = () => ({ matches: false });
   window.JournalFormat = { day: (key) => `day ${key}`, duration: (s) => `${s} s` };
-  window.JournalClock = { today: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), dayKey: () => TODAY, placeNote() {} };
+  window.JournalClock = { firstWeekday: () => firstWeekday, today: () => TODAY, now: () => new Date('2026-11-14T12:00:00Z'), dayKey: () => TODAY, placeNote() {} };
   window.ConveyIcons = { svg: (name) => `<i>${name}</i>` };
   window.SurfaceState = { empty: ({ heading }) => `<p class="empty">${heading}</p>` };
   window.relativeTime = (ms) => `${Math.round(ms / 60000)} min`;
@@ -1753,6 +1753,24 @@ module.exports = async function statsContractCases(crateDir) {
     await settle();
     const status = p.q('.stats-freshness-status');
     assert.ok(status && status.textContent.trim().length > 0, 'unchanged manual refresh announces check status');
+  });
+
+  await test('the heatmap starts keyboard navigation on the first displayed day with its own figures', async () => {
+    const heatmap = Array.from({ length: 7 }, (_, d) => Array(24).fill(d + 1));
+    const answers = journal({ 'GET /app/stats/api/stats': statsAnswer({ heatmap }) });
+    for (const [firstWeekday, name, seconds, next] of [[1, 'mon', 60, 120], [0, 'sun', 420, 60], [5, 'fri', 300, 360], [6, 'sat', 360, 420]]) {
+      const p = await boot(env, '/app/stats/', { firstWeekday, answers });
+      const cells = p.qa('.heatmap-cell');
+      assert.strictEqual(cells.length, 7 * 24);
+      assert.strictEqual(p.qa('.heatmap-label')[0].textContent, p.window.JournalI18n.render('journal.window.date.weekdays.short.' + name));
+      assert.strictEqual(cells.filter(cell => cell.tabIndex === 0).length, 1);
+      assert.strictEqual(cells[0].tabIndex, 0);
+      const check = (cell, value) => assert.ok(cell.getAttribute('aria-label').includes(value + ' s'), cell.getAttribute('aria-label'));
+      check(cells[0], seconds);
+      p.q('.heatmap').fire({ type: 'keydown', target: cells[0], key: 'ArrowDown', preventDefault() {} });
+      assert.strictEqual(p.doc.activeElement, cells[24]);
+      check(cells[24], next);
+    }
   });
 
   await test('the hour labels follow the reader\'s clock', async () => {

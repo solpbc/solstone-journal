@@ -1,0 +1,16 @@
+{
+  "description": "Search could not be queued after leaving a memory out or restoring it.",
+  "context": "Journal window, weekly page. Search could not be queued after leaving a memory out or restoring it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9850680ee18bdaaaaa73e3b3d0d6c51196319cae5738d93b5e5f9e456274f883",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

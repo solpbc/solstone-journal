@@ -591,7 +591,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers, place, looks
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
   window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (s) => s, knownStream: (s) => s, timestamp: (ts) => String(ts) };
-  window.JournalClock = { today: () => TODAY, dayKey: () => TODAY, placeNote() {} };
+  window.JournalClock = { today: () => TODAY, firstWeekday: () => 0, dayKey: () => TODAY, placeNote() {} };
   window.ConveyIcons = { svg: () => '<svg></svg>' };
   window.formatDateShort = (v) => String(v);
   window.RelativeTime = { format: () => 'just now' };

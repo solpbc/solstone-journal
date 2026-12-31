@@ -1,0 +1,23 @@
+{
+  "description": "The reply did not confirm the requested country. Other settings may have been saved.",
+  "context": "Command line. The reply did not confirm the requested country. Other settings may have been saved.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "68dc39e7a3167460f896ae9059cf2d97f6411eeb866201146376cc8f34bbeec5",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone call settings identity show"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Preview for an unsaved selection. The argument is a localized weekday name.",
+  "context": "Journal settings. Preview for an unsaved selection. The argument is a localized weekday name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "045f1d0eb454a607850f415fa759fe51e8cdea8e29d65ae86ead583da420ece9",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

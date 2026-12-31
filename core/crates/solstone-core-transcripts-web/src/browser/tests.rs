@@ -2557,12 +2557,49 @@ async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
 }
 
 #[tokio::test]
+async fn browser_compare_week_changes_at_the_journal_boundary() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let now = "2027-01-03T18:00:00Z".parse::<Timestamp>().unwrap();
+    for (region, expected) in [
+        ("ES", vec!["20270104"]),
+        ("US", vec!["20270103", "20270104"]),
+        ("EG", vec!["20270102", "20270103", "20270104"]),
+        ("MV", vec!["20270101", "20270102", "20270103", "20270104"]),
+    ] {
+        write_file(
+            &root.join("config/journal.json"),
+            json!({"identity":{"timezone":"Asia/Tokyo","region":region}}).to_string(),
+        );
+        let (status, body, _) = get_json(
+            test_router(root, now),
+            "/app/transcripts/api/browser/compare/20270104?from_min=600&to_min=660",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            body["days"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| row["day"].as_str().unwrap())
+                .collect::<Vec<_>>(),
+            expected,
+            "{region}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn browser_compare_week_clamping_fallback_and_bounds() {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path();
     // Pacific/Honolulu (UTC-10): at 2026-03-05T03:00:00Z, UTC is Mar 5,
     // but owner_today in Honolulu is still 2026-03-04 (Wednesday)!
-    write_journal_config(root, "Pacific/Honolulu");
+    write_file(
+        &root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"Pacific/Honolulu","region":"US"}}"#,
+    );
     let now: Timestamp = "2026-03-05T03:00:00Z".parse().unwrap();
     let anchor = "20260304"; // Wed of Sun 20260301..Sat 20260307
     let jpg = make_image_bytes(32, 24, ImageFormat::Jpeg);

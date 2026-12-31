@@ -3,6 +3,7 @@
 
 (function () {
   let _zone = null;
+  let _firstWeekday = 1;
   let _label = '';
   let _nowFn = null;
   let _hasLoggedError = false;
@@ -31,6 +32,8 @@
       const fixedMs = payload.now_ms;
       setNow(() => fixedMs);
     }
+    // The journal's first weekday (Sunday = 0) is independent of zone support.
+    _firstWeekday = payload?.week_start ?? 1;
     const tz = payload && payload.tz;
     const lbl = payload && payload.label;
     const sent = payload && payload.today;
@@ -408,6 +411,7 @@
 
   window.JournalClock = {
     seed,
+    firstWeekday: () => _firstWeekday,
     setNow,
     now,
     zone,

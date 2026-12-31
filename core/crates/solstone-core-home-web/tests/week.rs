@@ -737,6 +737,163 @@ async fn every_leave_out_call_queues_the_week_page_even_when_nothing_changes() {
     assert_eq!(after["keys"], json!([]));
 }
 
+#[tokio::test]
+async fn country_changes_regroup_dates_but_saved_links_and_files_stay_exact() {
+    let journal = TempDir::new().unwrap();
+    let root = journal.path();
+    let dir = root.join("reflections/weekly");
+    fs::create_dir_all(&dir).unwrap();
+    fs::create_dir_all(root.join("config")).unwrap();
+    let days = [
+        "20261227", "20261228", "20261229", "20261230", "20261231", "20270101", "20270102",
+    ];
+    let original = json!({
+        "version":1, "week":{"start":days[0],"end":days[6]},
+        "days":days.map(|d|json!({"day":d,"state":"nothing_shared"}))
+    })
+    .to_string();
+    fs::write(dir.join("20261227.json"), &original).unwrap();
+    fs::write(dir.join("20261227.md"), "saved").unwrap();
+    let clock = solstone_core_home_web::Clock::fixed("2027-01-10T12:00:00Z".parse().unwrap());
+    let router = solstone_core_home_web::routes(root.to_owned(), clock, |_| false);
+    for (region, start, end, prev, next) in [
+        ("ES", "20261228", "20270103", "20261221", "20270104"),
+        ("EG", "20270102", "20270108", "20261226", "20270109"),
+        ("US", "20261227", "20270102", "20261220", "20270103"),
+    ] {
+        fs::write(
+            root.join("config/journal.json"),
+            json!({"identity":{"region":region}}).to_string(),
+        )
+        .unwrap();
+        for route in ["week/20261227", "weeks/20270102"] {
+            assert_eq!(
+                get(router.clone(), &format!("/app/home/{route}")).await.0,
+                StatusCode::OK
+            );
+            let (status, _, _, body) = get(router.clone(), &format!("/app/home/api/{route}")).await;
+            assert_eq!(status, StatusCode::OK);
+            let model: Value = serde_json::from_slice(&body).unwrap();
+            if route.starts_with("weeks/") {
+                assert_eq!(model["day"], start);
+                assert_eq!(model["cells"][6]["day"], end);
+                assert_eq!(model["prev_href"], format!("/app/home/weeks/{prev}"));
+                assert_eq!(model["next_href"], format!("/app/home/weeks/{next}"));
+                assert_eq!(model["links"][0]["href"], "/app/home/week/20261227");
+            } else {
+                assert_eq!(model["day"], days[0]);
+                assert_eq!(model["cells"][6]["day"], days[6]);
+                assert_eq!(model["links"][0]["href"], "/app/home/weeks/20261230");
+            }
+        }
+    }
+    let (_, _, _, body) = get(router.clone(), "/app/home/api/weeks/20270110").await;
+    let model: Value = serde_json::from_slice(&body).unwrap();
+    assert!(model["next_href"].is_null());
+    assert_eq!(model["cells"].as_array().unwrap().len(), 1);
+    assert_eq!(model["cells"][0]["state"], "uncovered");
+    assert_eq!(model["cells"][0]["accessible_name"], "sunday 10");
+    assert_eq!(
+        get(router, "/app/home/api/weeks/20270117").await.0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("20261227.json")).unwrap(),
+        original
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("20261227.md")).unwrap(),
+        "saved"
+    );
+    assert_eq!(fs::read_dir(dir).unwrap().count(), 2);
+    assert!(queued_keys(root).is_empty());
+}
+
+fn overlapping_week(root: &Path) -> Value {
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"region":"EG"}}"#,
+    )
+    .unwrap();
+    let older = root.join("reflections/weekly/20260809.json");
+    let mut copy: Value = serde_json::from_slice(&fs::read(older).unwrap()).unwrap();
+    copy["week"] = json!({"start":"20260810","end":"20260816"});
+    let days = copy["days"].as_array_mut().unwrap();
+    days.remove(0);
+    days.push(json!({"day":"20260816","state":"nothing_shared"}));
+    copy
+}
+
+#[tokio::test]
+async fn unselected_memories_cannot_change_the_omission_store() {
+    use solstone_core_home::weekly::{WeekJudgment, calendar_week};
+    let journal = seeded_root();
+    let root = journal.path();
+    let path = root.join("reflections/weekly/20260809.json");
+    let mut page: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let mut extra = page["memories"][0].clone();
+    extra["id"] = json!("extra");
+    extra["key"] = json!("unselected");
+    extra["day"] = json!("20260801");
+    page["memories"].as_array_mut().unwrap().push(extra);
+    fs::write(path, page.to_string()).unwrap();
+    let WeekJudgment::Page(selected) = calendar_week(root, jiff::civil::date(2026, 8, 9)) else {
+        panic!("the selected days are valid");
+    };
+    assert!(!selected.memories.iter().any(|m| m.key == "unselected"));
+    let router = test_router(root);
+    let store = root.join("health/week-left-out.json");
+    let before = fs::read(&store).ok();
+    for route in ["week", "weeks"] {
+        let (status, _, _) = post(
+            router.clone(),
+            &format!("/app/home/api/{route}/20260809/leave-out"),
+            json!({"key":"unselected"}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(fs::read(&store).ok(), before);
+    }
+}
+
+#[tokio::test]
+async fn hidden_selection_is_not_replaced_and_a_retry_repairs_search() {
+    let journal = seeded_root();
+    let root = journal.path();
+    let mut copy = overlapping_week(root);
+    copy["memories"][0]["key"] = json!("selected");
+    copy["memories"][0]["text"] = json!("New selection");
+    fs::write(
+        root.join("reflections/weekly/20260810.json"),
+        copy.to_string(),
+    )
+    .unwrap();
+    let router = test_router(root);
+    let todo = root.join("indexer/todo");
+    fs::create_dir_all(todo.parent().unwrap()).unwrap();
+    fs::write(&todo, "blocked").unwrap();
+    for retry in [false, true] {
+        if retry {
+            fs::remove_file(&todo).unwrap();
+        }
+        let (status, _, body) = post(
+            router.clone(),
+            "/app/home/api/weeks/20260810/leave-out",
+            json!({"key":"selected"}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let saved: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(saved["search_queued"], retry);
+        assert_eq!(saved["rows"].as_array().unwrap().len(), 1);
+        assert_eq!(saved["rows"][0]["key"], "selected");
+        assert_eq!(saved["rows"][0]["left_out"], true);
+        assert!(saved["rows"][0]["text"].is_null());
+    }
+    assert_eq!(queued_keys(root), ["reflections/weekly/20260810.md"]);
+}
+
 /// The files search finds `word` in.
 fn found_in(root: &Path, word: &str) -> Vec<String> {
     rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root))
@@ -754,29 +911,38 @@ async fn a_week_with_something_left_out_leaves_search_until_the_undo() {
     let journal = seeded_root();
     let root = journal.path();
     let page = "reflections/weekly/20260809.md";
+    let other = "reflections/weekly/20260810.md";
     let memory = "20260810/default/090000_300/talents/audio.md";
-    for file in [page.to_owned(), format!("chronicle/{memory}")] {
+    let copy = overlapping_week(root);
+    fs::write(root.join(other).with_extension("json"), copy.to_string()).unwrap();
+    for file in [
+        page.to_owned(),
+        other.to_owned(),
+        format!("chronicle/{memory}"),
+    ] {
         let path = root.join(file);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, "kestrelmemory came back on monday.\n").unwrap();
     }
     solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
-    assert_eq!(found_in(root, "kestrelmemory"), [memory, page]);
+    assert_eq!(found_in(root, "kestrelmemory"), [memory, page, other]);
 
     let router = test_router(root);
     let (_, _, _, body) = get(router.clone(), "/app/home/api/week/20260809").await;
     let model: Value = serde_json::from_slice(&body).unwrap();
     let key = model["rows"][0]["key"].as_str().unwrap().to_owned();
-    for (undo, left) in [(false, vec![memory]), (true, vec![memory, page])] {
+    for (undo, left) in [(false, vec![memory]), (true, vec![memory, page, other])] {
         let (status, _, body) = post(
             router.clone(),
-            "/app/home/api/week/20260809/leave-out",
+            "/app/home/api/weeks/20260810/leave-out",
             json!({ "key": key, "undo": undo }),
         )
         .await;
         assert_eq!(status, StatusCode::OK);
         let saved: Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(saved["search_queued"], true);
+        assert_eq!(saved["rows"][0]["left_out"], !undo);
+        assert_eq!(queued_keys(root), [page, other]);
         let now = solstone_core_indexer_store::todo::DrainOptions {
             force: true,
             ..Default::default()

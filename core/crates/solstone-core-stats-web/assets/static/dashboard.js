@@ -461,8 +461,9 @@
     }
     heatmap.appendChild(header);
 
-    // Days with cells. The figures count from Monday; the week is drawn from Sunday.
-    for (const d of [6, 0, 1, 2, 3, 4, 5]) {
+    // Weekdays are Sunday-zero in the window and Monday-zero in the figures.
+    for (const [position, weekday] of window.DateNav.weekOrder().entries()) {
+      const d = (weekday + 6) % 7;
       const row = el('div', {className: 'heatmap-row', role: 'row'});
       row.appendChild(el('div', {className: 'heatmap-label', role: 'rowheader'}, [days[d]]));
 
@@ -485,7 +486,7 @@
           'data-tip': cellTitle,
           'aria-label': cellTitle,
           role: 'gridcell',
-          tabindex: d === 6 && h === 0 ? '0' : '-1'
+          tabindex: position === 0 && h === 0 ? '0' : '-1'
         }));
       }
       heatmap.appendChild(row);

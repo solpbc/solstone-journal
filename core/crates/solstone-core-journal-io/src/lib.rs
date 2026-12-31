@@ -347,3 +347,16 @@ pub use windows_sync_dir::{
     open_windows_flat_directory_bound, open_windows_regular_file_from_bound_parent,
     read_windows_observed_file_bounded, remove_windows_observed_file_bounded,
 };
+
+/// Digest of the Markdown being published, held until its matching weekly
+/// JSON is committed. Search and notifications wait for the pair.
+pub fn week_publication_path(journal: &std::path::Path, start: &str) -> std::path::PathBuf {
+    journal.join("health/weekly-publication").join(start)
+}
+
+pub fn week_publication_pending(journal: &std::path::Path, start: &str) -> bool {
+    !matches!(
+        path_lexists(&week_publication_path(journal, start)),
+        Ok(false)
+    )
+}

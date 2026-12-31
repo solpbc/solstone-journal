@@ -31,6 +31,7 @@ params = [
   { name = "preferred", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--preferred"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "bio", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--bio"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "timezone_name", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--timezone"], secondary = [], hidden = false, is_flag = false, count = false },
+  { name = "region", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--region"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "pronouns", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--pronouns"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "add_email", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--add-email"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "remove_email", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--remove-email"], secondary = [], hidden = false, is_flag = false, count = false },

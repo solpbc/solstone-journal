@@ -1118,10 +1118,10 @@
           }
         }
       }
-      const sunday = window.DateNav.sundayOf(displayDay);
+      const start = window.DateNav.weekStart(displayDay);
       const today = host.todayKey();
       for (let i = 0; i < 7; i++) {
-        const day = window.DateNav.stepDay(sunday, i);
+        const day = window.DateNav.stepDay(start, i);
         if (day > today && day !== displayDay) continue;
         const row = { day, title: window.DateNav.controlLabel(day) };
         row.b = button('', () => {

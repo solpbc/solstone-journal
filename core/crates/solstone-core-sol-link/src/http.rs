@@ -4230,6 +4230,7 @@ mod setup_owner_name_tests {
         assert!(stamp_setup_completion(&mut english, None, ENGLISH));
         assert!(english["setup"]["completed_at"].as_i64().unwrap() > 0);
         assert!(english["identity"].get("timezone").is_none());
+        assert!(english["identity"].get("region").is_none());
         assert!(english["identity"].get("language").is_none());
 
         let mut localized = map(json!({"identity": {"name": "Ada"}}));
@@ -4241,9 +4242,12 @@ mod setup_owner_name_tests {
         assert!(localized["setup"]["completed_at"].as_i64().unwrap() > 0);
         assert_eq!(localized["identity"]["timezone"], "America/Denver");
         assert_eq!(localized["identity"]["language"], "th");
+        assert!(localized["identity"].get("region").is_none());
 
-        let mut preserved = map(json!({"identity": {"name": "Ada", "language": "hi"}}));
+        let mut preserved =
+            map(json!({"identity": {"name": "Ada", "language": "hi", "region": "EG"}}));
         assert!(stamp_setup_completion(&mut preserved, None, "th"));
         assert_eq!(preserved["identity"]["language"], "hi");
+        assert_eq!(preserved["identity"]["region"], "EG");
     }
 }

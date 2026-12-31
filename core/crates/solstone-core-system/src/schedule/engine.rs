@@ -47,6 +47,7 @@ pub struct ScheduleEngine {
     last_hour: DateTime,
     last_daily_mark: DateTime,
     last_weekly_mark: DateTime,
+    last_reflection_mark: DateTime,
     pending_retry: BTreeSet<String>,
     /// The failed `last_run` each entry's retry was submitted for, so a retry
     /// still running is not submitted again on the next minute.
@@ -65,7 +66,8 @@ impl ScheduleEngine {
         let state_path = state_path.as_ref().to_path_buf();
         let loaded = load_runtime(&config_path)?;
         let state = load_runtime_state(&state_path)?;
-        let (last_hour, last_daily_mark, last_weekly_mark) = current_marks(&loaded.config, &now);
+        let (last_hour, last_daily_mark, last_weekly_mark, last_reflection_mark) =
+            current_marks(&loaded.config, &now);
         let last_minute = minute_mark(now.local);
         Ok((
             Self {
@@ -78,6 +80,7 @@ impl ScheduleEngine {
                 last_hour,
                 last_daily_mark,
                 last_weekly_mark,
+                last_reflection_mark,
                 pending_retry: BTreeSet::new(),
                 failure_retried: BTreeMap::new(),
                 completion_lock: Mutex::new(()),
@@ -115,7 +118,7 @@ impl ScheduleEngine {
         let zone_changed = self.zone != now.zone;
         let diagnostics = loaded.diagnostics;
         let current_minute = minute_mark(now.local);
-        let (current_hour, current_daily_mark, current_weekly_mark) =
+        let (current_hour, current_daily_mark, current_weekly_mark, current_reflection_mark) =
             current_marks(&loaded.config, &now);
         // Changing daily_time or weekly_day/weekly_time shifts the configured
         // window; it is not the wall clock crossing a boundary, so rebase the
@@ -143,6 +146,7 @@ impl ScheduleEngine {
             )?;
             self.state = load_runtime_state(&self.state_path)?;
         }
+        let country_changed = self.config.reflection_first != loaded.config.reflection_first;
         self.config = loaded.config;
         self.zone = now.zone.clone();
         self.pending_retry
@@ -153,11 +157,19 @@ impl ScheduleEngine {
         if weekly_edited {
             self.last_weekly_mark = current_weekly_mark;
         }
+        let reflection_changed = country_changed
+            || (!weekly_edited && current_reflection_mark > self.last_reflection_mark);
+        self.last_reflection_mark = current_reflection_mark;
         let hour_changed = current_hour != self.last_hour;
         let daily_changed = current_daily_mark > self.last_daily_mark;
         let weekly_changed = current_weekly_mark > self.last_weekly_mark;
         let minute_changed = current_minute != self.last_minute;
-        if !hour_changed && !daily_changed && !weekly_changed && !minute_changed {
+        if !hour_changed
+            && !daily_changed
+            && !weekly_changed
+            && !reflection_changed
+            && !minute_changed
+        {
             return Ok(CheckReport {
                 diagnostics,
                 ..CheckReport::default()
@@ -209,7 +221,11 @@ impl ScheduleEngine {
                 &entry.every,
                 hour_changed,
                 daily_changed,
-                weekly_changed,
+                if entry.is_reflection() {
+                    reflection_changed
+                } else {
+                    weekly_changed
+                },
                 minute_changed,
             ) {
                 if minute_changed && self.failure_retry_due(&name, &entry, &now) {
@@ -343,7 +359,16 @@ impl ScheduleEngine {
                         format!("{hour:02}:{minute:02}")
                     }),
                     weekly_day: (entry.every == "weekly")
-                        .then(|| self.config.weekly_day.clone())
+                        .then(|| {
+                            if entry.is_reflection() {
+                                Some(
+                                    super::config::weekday_name(self.config.reflection_day())
+                                        .to_owned(),
+                                )
+                            } else {
+                                self.config.weekly_day.clone()
+                            }
+                        })
                         .flatten(),
                     weekly_time: (entry.every == "weekly")
                         .then(|| {
@@ -423,12 +448,15 @@ impl ScheduleEngine {
         }
         // Carry the admitted period through queued work, host restarts and clock edits.
         let mut reference = format!("sched:{name}:{}", now.unix_millis);
+        let mut cmd = entry.cmd.clone();
         if let Some(period) = period_key(entry, &self.config, now) {
+            if entry.is_reflection() {
+                cmd.extend(["--scheduled-week".to_owned(), period.clone()]);
+            }
             reference.push('@');
             reference.push_str(&period);
         }
-        let command =
-            ScheduledArgv::from_wire(entry.cmd.clone()).expect("validated non-empty command");
+        let command = ScheduledArgv::from_wire(cmd).expect("validated non-empty command");
         let reference_for_log = reference.clone();
         let mut request = ScheduledRequest::new(command, reference, name);
         request.max_runtime = entry.max_runtime;

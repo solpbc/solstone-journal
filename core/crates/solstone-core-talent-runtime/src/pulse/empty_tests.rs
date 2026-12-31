@@ -264,7 +264,11 @@ fn empty_previews_report_no_generation_without_publishing() {
     let root = tempfile::tempdir().unwrap();
     let journal = root.path().join("journal");
     fs::create_dir_all(journal.join("config")).unwrap();
-    fs::write(journal.join("config/journal.json"), "{}").unwrap();
+    fs::write(
+        journal.join("config/journal.json"),
+        r#"{"identity":{"region":"US"}}"#,
+    )
+    .unwrap();
     let packaged = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
     let paths = crate::prepare::RuntimePaths {
         talent_root: packaged.join("talent"),
@@ -295,7 +299,7 @@ fn empty_previews_report_no_generation_without_publishing() {
         assert!(!journal.join("chronicle").exists());
         assert_eq!(
             fs::read_to_string(journal.join("config/journal.json")).unwrap(),
-            "{}"
+            r#"{"identity":{"region":"US"}}"#
         );
         assert_eq!(fs::read_dir(&journal).unwrap().count(), 1);
     }

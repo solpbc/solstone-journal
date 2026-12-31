@@ -41,7 +41,7 @@ pub(crate) fn run(
         log_skip(log, context, "weekly", "no_thinking_engine", None);
         return Ok(ModeResult::default());
     }
-    let configs = solstone_core_talent_config::load_talent_configs_in(
+    let mut configs = solstone_core_talent_config::load_talent_configs_in(
         context.locale(),
         &context.talent_root,
         &context.apps_root,
@@ -52,6 +52,54 @@ pub(crate) fn run(
             include_disabled: false,
         },
     )?;
+    if let Some(target) = context.week_target {
+        use crate::args::WeekTarget;
+        use solstone_core_home::weekly::{self, WeekJudgment};
+        let start = crate::dispatch::snap_weekly_reflection_start(context);
+        let journal = &context.journal;
+        let changed = || {
+            solstone_core_cli_copy::render_for(
+                context.locale(),
+                "journal.cli.talent.hook.week.changed",
+                &[],
+            )
+        };
+        match target {
+            WeekTarget::Repair(_) => {
+                if !solstone_core_system::owner_ask::week_pending(journal, &start)? {
+                    return Err(solstone_core_cli_copy::render_for(
+                        context.locale(),
+                        "journal.cli.talent.hook.week.repair",
+                        &[],
+                    ));
+                }
+                if !crate::owner_asks::repairable(journal, &start) {
+                    return Err(solstone_core_cli_copy::display_for(
+                        context.locale(),
+                        "journal.cli.talent.hook.week.unreadable",
+                        [("day", &start)],
+                    ));
+                }
+                configs.retain(|config| config.key == "weekly_reflection");
+            }
+            WeekTarget::Scheduled(date) => {
+                let first = solstone_core_journal_config::read_owner_week_start(journal)
+                    .map_err(|error| error.to_string())?;
+                if date.weekday() != first {
+                    return Err(changed());
+                }
+                if !solstone_core_journal_io::week_publication_pending(journal, &start)
+                    && matches!(
+                        weekly::judge(journal, &start),
+                        WeekJudgment::Page(_) | WeekJudgment::Absent
+                    )
+                    && matches!(weekly::calendar_week(journal,date),WeekJudgment::Page(page) if page.days.len()==7)
+                {
+                    configs.retain(|config| config.key != "weekly_reflection");
+                }
+            }
+        }
+    }
     if configs.is_empty() {
         return Ok(ModeResult::default());
     }

@@ -806,6 +806,33 @@ const LEDGER: &[LedgerEntry] = &[
     ),
 ];
 
+fn sunday() -> jiff::civil::Weekday {
+    jiff::civil::Weekday::Sunday
+}
+
+#[test]
+fn relative_weeks_cross_years_without_changing_weekdays_weekends_or_quotes() {
+    use jiff::civil::Weekday::*;
+    let reference = jiff::civil::date(2027, 1, 3);
+    for (first, start, end, prior) in [
+        (Sunday, "20270103", "20270109", "20261227"),
+        (Monday, "20261228", "20270103", "20261221"),
+        (Friday, "20270101", "20270107", "20261225"),
+        (Saturday, "20270102", "20270108", "20261226"),
+    ] {
+        let range = |query| compile_query(query, reference, || first).temporal;
+        let this = range("meeting this week");
+        assert_eq!(this.day_from.as_deref(), Some(start));
+        assert_eq!(this.day_to.as_deref(), Some(end));
+        assert_eq!(range("last week").day_from.as_deref(), Some(prior));
+        assert_eq!(range("last sunday").day_from.as_deref(), Some("20261227"));
+        let weekend = range("on the weekend");
+        assert_eq!(weekend.day_from.as_deref(), Some("20270102"));
+        assert_eq!(weekend.day_to.as_deref(), Some("20270103"));
+        assert_eq!(range(r#""this week""#).day_from, None);
+    }
+}
+
 fn reference_date() -> Date {
     Date::strptime("%Y-%m-%d", REFERENCE_DATE).expect("reference date parses")
 }
@@ -820,7 +847,7 @@ fn expression(compiled: &CompileOutcome) -> &str {
 }
 
 fn actual_output(input: &str) -> (crate::QueryCompilation, ActualOutput) {
-    let compiled = compile_query(input, reference_date());
+    let compiled = compile_query(input, reference_date(), sunday);
     let output = ActualOutput {
         expression: expression(&compiled.outcome).to_string(),
         compiled_day_from: compiled.temporal.day_from.clone(),
@@ -925,23 +952,23 @@ fn outstanding_defects_are_declared() {
 #[test]
 fn compile_outcomes_are_distinct() {
     assert!(matches!(
-        compile_query("", reference_date()).outcome,
+        compile_query("", reference_date(), sunday).outcome,
         CompileOutcome::NoInput
     ));
     assert!(matches!(
-        compile_query("   ", reference_date()).outcome,
+        compile_query("   ", reference_date(), sunday).outcome,
         CompileOutcome::NoInput
     ));
     assert!(matches!(
-        compile_query("yesterday", reference_date()).outcome,
+        compile_query("yesterday", reference_date(), sunday).outcome,
         CompileOutcome::FiltersOnly
     ));
     assert!(matches!(
-        compile_query("standup", reference_date()).outcome,
+        compile_query("standup", reference_date(), sunday).outcome,
         CompileOutcome::Compiled { .. }
     ));
     assert!(matches!(
-        compile_query("📅📆", reference_date()).outcome,
+        compile_query("📅📆", reference_date(), sunday).outcome,
         CompileOutcome::NoTokenizableTerm
     ));
 }
@@ -949,8 +976,8 @@ fn compile_outcomes_are_distinct() {
 #[test]
 fn normalization_forms_compile_to_equivalent_fts_queries() {
     assert_eq!(
-        expression(&compile_query("café", reference_date()).outcome),
-        expression(&compile_query("cafe\u{301}", reference_date()).outcome)
+        expression(&compile_query("café", reference_date(), sunday).outcome),
+        expression(&compile_query("cafe\u{301}", reference_date(), sunday).outcome)
     );
 }
 
@@ -970,7 +997,7 @@ fn a_number_finds_every_way_it_was_written() {
             .expect("insert chunk");
     }
     let found = |query: &str| -> BTreeSet<String> {
-        let compiled = compile_query(query, reference_date());
+        let compiled = compile_query(query, reference_date(), sunday);
         let mut statement = connection
             .prepare("SELECT content FROM chunks WHERE chunks MATCH ?")
             .expect("prepare");
@@ -1007,7 +1034,7 @@ fn a_number_finds_every_way_it_was_written() {
 fn malformed_operators_become_fts_literals() {
     let connection = test_db();
     for query in ["AND", "NOT alpha"] {
-        let compiled = compile_query(query, reference_date());
+        let compiled = compile_query(query, reference_date(), sunday);
         let expression = expression(&compiled.outcome);
         let _ = match_count(&connection, expression);
     }
@@ -1015,7 +1042,7 @@ fn malformed_operators_become_fts_literals() {
 
 #[test]
 fn predicate_date_precedence_and_normalization_match_python() {
-    let compiled = compile_query("yesterday", reference_date());
+    let compiled = compile_query("yesterday", reference_date(), sunday);
     let exact = QueryPredicate::new(
         compiled.outcome.clone(),
         &compiled.temporal,
@@ -1069,7 +1096,11 @@ fn all_compiled_corpus_expressions_are_valid_without_near() {
     let connection = test_db();
     for case in fixture()["cases"].as_array().expect("fixture cases") {
         let id = case["case"].as_str().expect("case id");
-        let compiled = compile_query(case["input"].as_str().expect("input"), reference_date());
+        let compiled = compile_query(
+            case["input"].as_str().expect("input"),
+            reference_date(),
+            sunday,
+        );
         if let CompileOutcome::Compiled { expression } = compiled.outcome {
             assert!(!expression.contains("NEAR"), "{id}: D12 forbids NEAR");
             match_count(&connection, &expression);
@@ -1085,7 +1116,7 @@ fn non_ascii_differential_retrieval_preserves_indexable_terms() {
         let id = case["case"].as_str().expect("case id");
         let input = case["input"].as_str().expect("input");
         if !input.is_ascii() && !excluded.contains(&id) {
-            let compiled = compile_query(input, reference_date());
+            let compiled = compile_query(input, reference_date(), sunday);
             let expression = expression(&compiled.outcome);
             let connection = test_db();
             connection
@@ -1120,7 +1151,7 @@ fn mixed_emoji_query_retains_its_indexable_word() {
     connection
         .execute("INSERT INTO chunks(content) VALUES (?)", ["meeting 📅"])
         .expect("insert mixed emoji input");
-    let compiled = compile_query("meeting 📅", reference_date());
+    let compiled = compile_query("meeting 📅", reference_date(), sunday);
     assert_eq!(expression(&compiled.outcome), "\"meeting\"");
     assert_eq!(match_count(&connection, expression(&compiled.outcome)), 1);
 }
@@ -1134,10 +1165,10 @@ fn or_and_interior_quotes_remain_valid_fts() {
     connection
         .execute("INSERT INTO chunks(content) VALUES ('bar')", [])
         .expect("insert bar");
-    let or_compiled = compile_query("foo OR bar", reference_date());
+    let or_compiled = compile_query("foo OR bar", reference_date(), sunday);
     let or_expression = expression(&or_compiled.outcome);
     assert_eq!(match_count(&connection, or_expression), 2);
-    let quote_compiled = compile_query("foo\"bar", reference_date());
+    let quote_compiled = compile_query("foo\"bar", reference_date(), sunday);
     let quote_expression = expression(&quote_compiled.outcome);
     assert!(quote_expression.contains("\"\""));
     let _ = match_count(&connection, quote_expression);
@@ -1160,7 +1191,7 @@ fn only_a_word_that_could_be_vietnamese_is_searched_in_more_than_one_spelling() 
         ("meeting di", r#""meeting" AND ("di" OR "đi")"#),
         ("re-di", r#""re-di""#),
     ] {
-        let compiled = compile_query(query, reference_date());
+        let compiled = compile_query(query, reference_date(), sunday);
         assert_eq!(expression(&compiled.outcome), expected, "query={query}");
     }
 }
@@ -1199,23 +1230,23 @@ fn korean_queries_strip_particles_respect_batchim_and_preserve_quoted_and_explic
         ("테헤란로는", "\"테헤란로\"*"),
         ("테헤란로도", "\"테헤란로\"*"),
     ] {
-        let compiled = compile_query(query, reference_date());
+        let compiled = compile_query(query, reference_date(), sunday);
         assert_eq!(expression(&compiled.outcome), expected, "query={query}");
     }
 
     // 1-syllable batchim-aware OR expansion.
-    let cha = expression(&compile_query("차", reference_date()).outcome).to_owned();
+    let cha = expression(&compile_query("차", reference_date(), sunday).outcome).to_owned();
     assert!(cha.contains("\"차\""), "{cha}");
     assert!(cha.contains("\"차를\""), "{cha}");
     assert!(!cha.contains("\"차이\""), "{cha}");
     assert!(!cha.contains("\"차은\""), "{cha}");
 
-    let mul = expression(&compile_query("물", reference_date()).outcome).to_owned();
+    let mul = expression(&compile_query("물", reference_date(), sunday).outcome).to_owned();
     assert!(mul.contains("\"물을\""), "{mul}");
     assert!(mul.contains("\"물로\""), "{mul}");
     assert!(!mul.contains("\"물으로\""), "{mul}");
 
-    let chaek = expression(&compile_query("책", reference_date()).outcome).to_owned();
+    let chaek = expression(&compile_query("책", reference_date(), sunday).outcome).to_owned();
     assert!(chaek.contains("\"책을\""), "{chaek}");
     assert!(!chaek.contains("\"책를\""), "{chaek}");
 
@@ -1239,7 +1270,7 @@ fn korean_queries_strip_particles_respect_batchim_and_preserve_quoted_and_explic
     assert_eq!(
         match_count(
             &connection,
-            expression(&compile_query("비", reference_date()).outcome)
+            expression(&compile_query("비", reference_date(), sunday).outcome)
         ),
         1
     );

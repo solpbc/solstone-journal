@@ -632,6 +632,85 @@ async function testCase(name, fn) {
     assert.strictEqual(h.requests.filter((request) => request.method === 'PUT').length, 0);
   });
 
+  await testCase('country follows the journal computer until a choice is saved, including across navigation', async () => {
+    const h = createHarness();
+    const byId = id => h.document.getElementById(id);
+    h.window.JournalI18n = { ...h.window.JournalI18n, formatLocale: 'es-ES' };
+    const select = byId('field-region');
+    const button = byId('saveRegionBtn');
+    const note = byId('regionWeekStart');
+    const writes = [];
+    let reloads = 0;
+    h.window.location.reload = () => reloads++;
+    h.window.logError = err => { throw err; };
+    let answer;
+    const region = { device: 'EG', selected: null, automatic: 6, days: { EG: 6, US: 0, ES: 1, MV: 5 } };
+    h.context.fetch = async (url, options = {}) => {
+      if (String(url).endsWith('/journal-language')) return response({ options: [], region });
+      writes.push(JSON.parse(options.body));
+      return new Promise(resolve => { answer = resolve; });
+    };
+    await run(h, 'loadJournalLanguage()');
+    assert.strictEqual(byId('journalLanguageField').hidden, true);
+    assert.strictEqual(byId('regionField').hidden, false);
+    assert.strictEqual(select.value, '');
+    assert.ok(button.disabled);
+    const weekday = n => new Intl.DateTimeFormat(h.window.JournalI18n.formatLocale, {weekday: 'long', timeZone: 'UTC'}).format(Date.UTC(2024, 8, 1 + n));
+    assert.ok(note.textContent.includes(weekday(6)));
+    assert.ok(select.children.some(option => option.value === 'EG'));
+    for (const code of ['EG', 'US', 'ES', 'MV']) {
+      select.value = code;
+      select.dispatchEvent(event('change'));
+      assert.ok(!button.disabled);
+      assert.ok(note.textContent.includes(weekday(region.days[code])));
+    }
+    assert.deepStrictEqual(writes, []);
+    await click(button);
+    assert.deepStrictEqual(writes, [{ section: 'identity', data: { region: 'MV' } }]);
+    assert.strictEqual(reloads, 0);
+    h.ctx.disposed = true;
+    answer(response({ success: true, config: { identity: { region: 'MV' } } }));
+    await settle();
+    assert.strictEqual(reloads, 1);
+  });
+
+  await testCase('country reset reloads only after confirmation and keeps other drafts safe', async () => {
+    for (const mode of ['refused', 'draft', 'lost']) {
+      const h = createHarness();
+      const select = h.document.getElementById('field-region');
+      const button = h.document.getElementById('saveRegionBtn');
+      let reloads = 0;
+      let reads = 0;
+      h.window.location.reload = () => reloads++;
+      h.window.solPlaces = { risk: ({ whole }) => whole && mode === 'draft', holdPage: () => () => {} };
+      const writes = [];
+      h.context.fetch = async (url, options = {}) => {
+        if (!options.body) {
+          reads++;
+          return response({ identity: {} });
+        }
+        writes.push(JSON.parse(options.body));
+        if (mode === 'refused') return response({error: 'invalid', reason_code: 'invalid_config_value'}, 400);
+        if (mode === 'lost') return response({error: 'interrupted'}, 500);
+        return response({ success: true, config: { identity: {} } });
+      };
+      await run(h, 'populateRegion(null)');
+      assert.ok(select.hidden);
+      assert.ok(h.document.getElementById('regionWeekStart').textContent);
+      await run(h, "populateRegion({ device: null, automatic: 1, selected: 'US', days: { US: 0 } })");
+      assert.ok(!select.hidden);
+      assert.strictEqual(select.value, 'US');
+      select.value = '';
+      select.dispatchEvent(event('change'));
+      await click(button);
+      assert.deepStrictEqual(writes, [{ section: 'identity', data: { region: null } }]);
+      assert.strictEqual(reloads, mode === 'lost' ? 1 : 0, mode);
+      if (mode === 'lost') assert.strictEqual(reads, 1);
+      assert.strictEqual(select.__lastKnownValue, mode === 'refused' ? 'US' : '', mode);
+      if (mode === 'refused') assert.ok(!button.disabled);
+    }
+  });
+
   await testCase('journal language picker stays hidden with one language and saves only an explicit pick', async () => {
     const h = createHarness();
     const writes = [];

@@ -16,7 +16,7 @@ use rusqlite::{
 };
 use solstone_core_indexer_store::db::AUTHORED_CHAT_PATH_PREDICATE;
 
-use crate::compile::{CompileOutcome, QueryCompilation, compile_query};
+use crate::compile::{CompileOutcome, QueryCompilation, journal_query};
 use crate::ladder::{relaxed_candidate_plans, relaxed_plan};
 use crate::matching::{self, BASE_MATCH as MATCH_CLAUSE, WordClause, WordCoverage};
 use crate::predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
@@ -39,7 +39,7 @@ pub fn search(
     request: &SearchRequest,
     reference_date: Date,
 ) -> Result<SearchResponse, IndexAccessError> {
-    let compilation = compile_query(&request.query, reference_date);
+    let compilation = journal_query(&request.query, reference_date, Some(journal));
     if let Some(response) = untokenizable_response(&compilation) {
         return Ok(response);
     }
@@ -156,7 +156,7 @@ pub fn connection_search_withheld_body(
     possible_names: Option<PossibleNameAdmission>,
     activity_text: Option<crate::ActivityTextReader>,
 ) -> Result<bool, IndexAccessError> {
-    let compilation = compile_query(&request.query, reference_date);
+    let compilation = journal_query(&request.query, reference_date, Some(journal));
     let day_bounded =
         request.day.is_some() || request.day_from.is_some() || request.day_to.is_some();
     if matches!(compilation.outcome, CompileOutcome::NoTokenizableTerm) && !day_bounded {
@@ -301,7 +301,7 @@ impl ConnectionIndexReader {
         reference_date: Date,
         body_entries: BodyEntryAdmission,
     ) -> Result<ConnectionSearchResponse, IndexAccessError> {
-        let compilation = compile_query(&request.query, reference_date);
+        let compilation = journal_query(&request.query, reference_date, Some(&self.journal));
         let boundary = self.boundary.clone();
         let speech_lines_only = self.speech_lines.is_some();
         let cached_coverage = self.coverage_complete;
@@ -363,7 +363,7 @@ fn search_connection_admitting(
     admission: Option<(PossibleNameAdmission, BodyEntryAdmission)>,
     speech_lines: Option<SpeechLineAdmission>,
 ) -> Result<ConnectionSearchResponse, IndexAccessError> {
-    let compilation = compile_query(&request.query, reference_date);
+    let compilation = journal_query(&request.query, reference_date, Some(journal));
     let query_boundary = QueryBoundary::Connection(boundary.clone());
     let mut connection = match open_index_reader(journal, &query_boundary) {
         Ok(connection) => connection,
@@ -1889,7 +1889,11 @@ impl OwnerIndex {
         request: &SearchRequest,
         reference_date: Date,
     ) -> Result<SearchResponse, IndexAccessError> {
-        let compilation = compile_query(&request.query, reference_date);
+        let compilation = journal_query(
+            &request.query,
+            reference_date,
+            self.connection.journal_root(),
+        );
         if let Some(response) = untokenizable_response(&compilation) {
             return Ok(response);
         }
@@ -1901,7 +1905,7 @@ impl OwnerIndex {
         request: &SearchRequest,
         reference: Date,
     ) -> Result<ResolvedCounts, IndexAccessError> {
-        let compilation = compile_query(&request.query, reference);
+        let compilation = journal_query(&request.query, reference, self.connection.journal_root());
         if matches!(compilation.outcome, CompileOutcome::NoTokenizableTerm) {
             let plan = plan_from_outcome(compilation.outcome, &compilation.temporal, request);
             return Ok(ResolvedCounts {
@@ -2198,7 +2202,7 @@ fn body_data_open(journal: Option<&Path>) -> bool {
 const NOT_AFTER_TODAY: &str = "(day IS NULL OR day <= solstone_today_anywhere())";
 
 /// The latest calendar day anywhere right now, at UTC+14, as `YYYYMMDD`.
-pub(crate) fn today_anywhere(now: Timestamp) -> String {
+pub fn today_anywhere(now: Timestamp) -> String {
     solstone_core_time::day_key(
         Offset::UTC
             .to_datetime(now + SignedDuration::from_hours(14))
@@ -4501,8 +4505,13 @@ impl QueryConnection {
                 if !owner_request.relax {
                     return Ok(Some(false));
                 }
-                let relaxed_plans =
-                    relaxed_candidate_plans(compilation, owner_request, reference_date, options);
+                let relaxed_plans = relaxed_candidate_plans(
+                    compilation,
+                    owner_request,
+                    reference_date,
+                    self.journal_root(),
+                    options,
+                );
                 if relaxed_plans.is_empty() {
                     return Ok(Some(false));
                 }
@@ -4572,8 +4581,13 @@ impl QueryConnection {
         if !owner_request.relax {
             return Ok(Some(false));
         }
-        let relaxed_plans =
-            relaxed_candidate_plans(compilation, owner_request, reference_date, options);
+        let relaxed_plans = relaxed_candidate_plans(
+            compilation,
+            owner_request,
+            reference_date,
+            self.journal_root(),
+            options,
+        );
         if relaxed_plans.is_empty() {
             return Ok(Some(false));
         }
@@ -5617,7 +5631,7 @@ pub(crate) fn search_with_connection_for_test(
     reference_date: Date,
 ) -> Result<(SearchResponse, QueryCounters), IndexAccessError> {
     let mut connection = QueryConnection::new(connection, path)?;
-    let compilation = compile_query(&request.query, reference_date);
+    let compilation = journal_query(&request.query, reference_date, connection.journal_root());
     let response = search_on_connection(&mut connection, request, reference_date, compilation)?;
     Ok((
         response,
@@ -5654,7 +5668,7 @@ fn without_a_word_index_a_telugu_search_reads_the_base_index_for_the_typed_word_
         crate::ConnectionScope::WholeJournal,
     )
     .unwrap();
-    let compilation = compile_query("నీళ్ళు meet*", jiff::civil::date(2025, 6, 18));
+    let compilation = journal_query("నీళ్ళు meet*", jiff::civil::date(2025, 6, 18), None);
     let typed = "(\"నీళ్ళు\") AND \"meet\"*";
     for boundary in [None, Some(&boundary)] {
         for words_available in [false, true] {

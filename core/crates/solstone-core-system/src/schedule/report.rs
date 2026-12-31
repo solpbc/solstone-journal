@@ -172,7 +172,8 @@ pub fn build_schedule_report_in(
 
     let (state, state_diagnostic) = load_report_state(locale, state_path);
     let state_trusted = state_diagnostic.is_none();
-    let config = metadata_from_raw(&raw);
+    let mut config = metadata_from_raw(&raw);
+    config.resolve_week(config_path);
     let mut diagnostics = state_diagnostic.into_iter().collect::<Vec<_>>();
     let mut rows = Vec::new();
     for (name, value) in raw {
@@ -265,7 +266,8 @@ pub fn read_next_due(
     if unreadable.is_some() {
         return None;
     }
-    let config = metadata_from_raw(&raw);
+    let mut config = metadata_from_raw(&raw);
+    config.resolve_week(config_path.as_ref());
     Some(compute_next_run(
         &entry,
         state_entry(&state, name),

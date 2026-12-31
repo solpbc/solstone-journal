@@ -116975,6 +116975,57 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.settings.region.help",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70",
+      "namespace": "journal.cli.sol.settings.region",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "flag",
+          "kind": "flag",
+          "value": "--region"
+        },
+        {
+          "name": "example",
+          "kind": "accepted-input",
+          "value": "US"
+        },
+        {
+          "name": "kosovo",
+          "kind": "accepted-input",
+          "value": "XK"
+        },
+        {
+          "name": "reset",
+          "kind": "command",
+          "value": "--region auto"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.settings.region.unconfirmed",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564",
+      "namespace": "journal.cli.sol.settings.region",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command",
+          "kind": "command",
+          "value": "solstone call settings identity show"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.skills.agent.invalid",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964",
       "namespace": "journal.cli.sol.skills.agent",
@@ -131049,6 +131100,30 @@
       "selector": null
     },
     {
+      "id": "journal.cli.talent.hook.week.arguments",
+      "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473",
+      "namespace": "journal.cli.talent.hook.week",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.talent.hook.week.changed",
+      "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564",
+      "namespace": "journal.cli.talent.hook.week",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.talent.hook.week.incomplete",
       "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465",
       "namespace": "journal.cli.talent.hook.week",
@@ -131066,6 +131141,85 @@
         },
         {
           "name": "today",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.talent.hook.week.repair",
+      "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972",
+      "namespace": "journal.cli.talent.hook.week",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.talent.hook.week.start",
+      "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274",
+      "namespace": "journal.cli.talent.hook.week",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.talent.hook.week.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65",
+      "namespace": "journal.cli.talent.hook.week",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.talent.hook.week.wait",
+      "resource": "m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974",
+      "namespace": "journal.cli.talent.hook.week",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day",
           "type": "string",
           "numeric_style": null,
           "min": null,

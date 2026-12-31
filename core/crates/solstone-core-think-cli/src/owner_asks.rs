@@ -14,16 +14,18 @@ use std::path::Path;
 use std::sync::Arc;
 
 use jiff::Span;
-use jiff::civil::Date;
+use jiff::civil::{Date, Weekday};
+use solstone_core_home::weekly::{WeekJudgment, WeekPageUnreadable, judge_page};
 use solstone_core_journal_config::work_priority::{WorkBand, WorkPriority};
 use solstone_core_system::daily_coverage::{self, CoverageState};
-use solstone_core_system::owner_ask::{self, AskedExperience, OwnerAsk, WEEK_BUILT};
+use solstone_core_system::owner_ask::{self, AskedExperience, OwnerAsk, WEEK_BUILT, WeekStep};
 use solstone_core_system::partition::canonical_journal_command;
 use solstone_core_system::queue::DiscoveredTask;
 use solstone_core_system::request::{BusTaskRequest, TaskArgv};
 use solstone_core_system::work_intent::OwnerIntent;
 use solstone_core_system::work_inventory::{OwnerAskProgress, PendingOwnerAsk};
 use solstone_core_system::work_policy::WorkPolicy;
+use solstone_core_time::{covering_week_starts, day_key};
 
 use crate::activity::Seeded;
 use crate::activity_work::ActivityRetry;
@@ -413,23 +415,6 @@ impl AskPass {
                 }
             }
         }
-        let settled = |ask: &OwnerAsk, days: &BTreeMap<String, DayAsk>| {
-            !days.get(&ask.day).is_some_and(|day| day.holds)
-                && (!ask.thaw || ask.thaw_done)
-                && !briefings[&ask.day].owed
-        };
-        let mut weeks = BTreeMap::<Date, Vec<String>>::new();
-        for id in &ids {
-            let Some(ask) = self.asks.get(id) else {
-                continue;
-            };
-            if ask.week.ended.is_none() {
-                weeks
-                    .entry(week_start(&ask.day)?)
-                    .or_default()
-                    .push(id.clone());
-            }
-        }
         let mut tasks = Vec::new();
         for id in &ids {
             checkpoint()?;
@@ -481,23 +466,46 @@ impl AskPass {
                 });
             }
         }
-        for (sunday, members) in weeks {
+        let mut weeks = BTreeMap::<Date, Vec<String>>::new();
+        for id in &ids {
+            let ask = &self.asks[id];
+            if ask.week.ended.is_none() {
+                for start in covering_week_starts(parse_day(&ask.day)?) {
+                    weeks.entry(start).or_default().push(id.clone());
+                }
+            }
+        }
+        // Judge each original once, but commit all of a day's decisions
+        // together. A later delete may have reopened the ask in the meantime.
+        let mut changes = BTreeMap::<String, OwnerAsk>::new();
+        let mut waiting = BTreeSet::new();
+        let mut offers = BTreeMap::new();
+        let mut first = None;
+        for (date, members) in weeks {
             checkpoint()?;
-            let saturday = sunday
+            let start = day_key(date);
+            let end = date
                 .checked_add(Span::new().days(6))
                 .map_err(|error| error.to_string())?;
-            if saturday >= today {
-                for id in &members {
-                    self.waiting_on.insert(id.clone(), "week_not_ended");
+            if end >= today {
+                if date.weekday()
+                    == *first.get_or_insert_with(|| {
+                        solstone_core_journal_config::owner_week_start(journal)
+                    })
+                {
+                    for id in members {
+                        self.waiting_on.insert(id.clone(), "week_not_ended");
+                        waiting.insert(id);
+                    }
                 }
                 continue;
             }
-            if members
-                .iter()
-                .any(|id| !settled(&self.asks[id], &self.days))
-            {
-                continue;
-            }
+            let settled = |ask: &OwnerAsk| {
+                !self.days.get(&ask.day).is_some_and(|day| day.holds)
+                    && (!ask.thaw || ask.thaw_done)
+                    && !briefings[&ask.day].owed
+            };
+            let all_settled = members.iter().all(|id| settled(&self.asks[id]));
             let reference = members
                 .iter()
                 .map(|id| {
@@ -507,80 +515,88 @@ impl AskPass {
                 })
                 .max()
                 .expect("a week has an ask");
-            let start = solstone_core_time::day_key(sunday);
             let trash = members.iter().any(|id| self.asks[id].from_trash());
-            let owed = match week_page(journal, &start, reference, trash) {
-                Page::Ended(reason) => {
-                    for id in &members {
-                        let read_at = self.asks[id].created_at_ms;
-                        let ended = self.apply(journal, id, |current| {
-                            (current.week.ended.is_none() && current.created_at_ms == read_at).then(
-                                || {
-                                    let mut next = current.clone();
-                                    next.week.ended = Some(reason.to_owned());
-                                    Some(next)
-                                },
-                            )
-                        });
-                        if ended && self.asks.get(id).is_some_and(OwnerAsk::from_trash) {
-                            requeue(journal, &format!("reflections/weekly/{start}.md"));
+            let page = week_page(journal, &start, reference, trash);
+            for id in members {
+                let ask = &self.asks[&id];
+                let next = changes.entry(id.clone()).or_insert_with(|| ask.clone());
+                // Only a real shared page needs to wait for other days.
+                if !settled(ask) || (!all_settled && !matches!(page, Page::Absent)) {
+                    if let Some(step) = next.week_pages.get_mut(&start) {
+                        step.blocked = Some("briefing".into());
+                    }
+                    waiting.insert(id);
+                    continue;
+                }
+                if matches!(page, Page::Absent) {
+                    next.week_pages.remove(&start);
+                    continue;
+                }
+                // Before pages had separate counters, only Sunday could have run.
+                let step = next.week_pages.entry(start.clone()).or_insert_with(|| {
+                    if date.weekday() == Weekday::Sunday {
+                        ask.week.clone()
+                    } else {
+                        WeekStep::default()
+                    }
+                });
+                step.blocked = None;
+                match page {
+                    Page::Ended(reason) => step.ended = Some(reason.into()),
+                    Page::Absent => unreachable!(),
+                    Page::Blocked => {
+                        step.ended = None;
+                        step.blocked = Some("page_unreadable".into());
+                        self.waiting_on.insert(id.clone(), "page_unreadable");
+                        waiting.insert(id);
+                    }
+                    Page::Owed | Page::Interrupted => {
+                        let keep_trying = ask.from_trash() || matches!(page, Page::Interrupted);
+                        if offer_page(step, keep_trying, policy, now_ms) {
+                            offers.insert(start.clone(), day_key(end));
                         }
                     }
-                    false
                 }
-                Page::Owed => {
-                    let mut owed = false;
-                    for id in &members {
-                        let read = self.asks[id].week.clone();
-                        let from_trash = self.asks[id].from_trash();
-                        let due = read
-                            .counted_at_ms
-                            .is_none_or(|at| now_ms - at >= week_spacing(&read, from_trash));
-                        if !due {
-                            owed = true;
-                            continue;
-                        }
-                        // An attempt counts only when the lane can make the page.
-                        if !policy.permits(WorkBand::Waiting) {
-                            owed = true;
-                            continue;
-                        }
-                        // A delete's ask never gives up: it backs off instead.
-                        let exhausted = !from_trash && read.attempts >= WEEK_ATTEMPTS;
-                        self.apply(journal, id, |current| {
-                            (current.week == read).then(|| {
-                                let mut next = current.clone();
-                                if exhausted {
-                                    next.week.ended = Some("attempts_exhausted".into());
-                                } else {
-                                    next.week.attempts += 1;
-                                    next.week.counted_at_ms = Some(now_ms);
-                                }
-                                Some(next)
-                            })
-                        });
-                        owed |= !exhausted;
+            }
+        }
+        for (id, mut next) in changes {
+            let read = self.asks[&id].clone();
+            if !waiting.contains(&id) && next.week_pages.values().all(|step| step.ended.is_some()) {
+                let reason = next
+                    .week_pages
+                    .values()
+                    .filter_map(|step| step.ended.as_deref())
+                    .find(|reason| *reason != WEEK_BUILT)
+                    .unwrap_or(if next.week_pages.is_empty() {
+                        "page_absent"
+                    } else {
+                        WEEK_BUILT
+                    });
+                next.week.ended = Some(reason.to_owned());
+            }
+            if next == read {
+                continue;
+            }
+            let applied = self.apply(journal, &id, |current| {
+                (current == &read).then_some(Some(next))
+            });
+            if applied && read.from_trash() {
+                for (start, step) in &self.asks[&id].week_pages {
+                    if step.ended.as_deref() == Some(WEEK_BUILT)
+                        && read.week_pages.get(start) != Some(step)
+                    {
+                        requeue(journal, &format!("reflections/weekly/{start}.md"));
                     }
-                    owed
                 }
-            };
-            if !owed {
-                continue;
             }
-            for id in &members {
-                self.waiting_on.insert(id.clone(), "week");
-            }
-            let band = WorkBand::Waiting;
-            if !policy.permits(band) {
-                continue;
-            }
-            let saturday = solstone_core_time::day_key(saturday);
+        }
+        for (start, end) in offers {
             let mut priority = solstone_core_system::priority::classify(
-                &canonical_journal_command(["think", "--day", &saturday, "--weekly"]),
+                &canonical_journal_command(["think", "--day", &end, "--weekly"]),
                 today,
             );
-            priority.band = band;
-            tasks.push(week_task(&start, &saturday, priority));
+            priority.band = WorkBand::Waiting;
+            tasks.push(week_task(&start, &end, priority));
         }
         for id in &ids {
             let Some(ask) = self.asks.get(id).cloned() else {
@@ -671,7 +687,14 @@ impl AskPass {
             for (reason, count) in &ask.dropped {
                 *progress.dropped.entry(reason.clone()).or_default() += count;
             }
-            if let Some(reason) = ask.week.ended.as_ref().filter(|r| *r != WEEK_BUILT) {
+            let steps = ask
+                .week_pages
+                .values()
+                .chain(ask.week_pages.is_empty().then_some(&ask.week));
+            for reason in steps
+                .filter_map(|step| step.ended.as_ref())
+                .filter(|r| *r != WEEK_BUILT)
+            {
                 *progress.week_unfinished.entry(reason.clone()).or_default() += 1;
             }
             progress.thaw_capped += u64::from(ask.thaw_capped);
@@ -680,10 +703,35 @@ impl AskPass {
     }
 }
 
+/// Count retries per original. Deletion and interrupted publication
+/// must remain recoverable even after the last ordinary attempt.
+fn offer_page(step: &mut WeekStep, keep_trying: bool, policy: WorkPolicy, now_ms: i64) -> bool {
+    if !keep_trying && step.ended.as_deref() == Some("attempts_exhausted") {
+        return false;
+    }
+    step.ended = None;
+    if !policy.permits(WorkBand::Waiting) {
+        return false;
+    }
+    if step
+        .counted_at_ms
+        .is_some_and(|at| now_ms.saturating_sub(at) < week_spacing(step, keep_trying))
+    {
+        return true;
+    }
+    if !keep_trying && step.attempts >= WEEK_ATTEMPTS {
+        step.ended = Some("attempts_exhausted".into());
+        return false;
+    }
+    step.attempts = step.attempts.saturating_add(1);
+    step.counted_at_ms = Some(now_ms);
+    true
+}
+
 /// How long after one counted week page attempt the next may count: an hour,
-/// and for a delete's ask, which never gives up, doubling up to a day.
-fn week_spacing(step: &solstone_core_system::owner_ask::WeekStep, from_trash: bool) -> i64 {
-    if !from_trash {
+/// doubling up to a day for work that cannot be abandoned.
+fn week_spacing(step: &solstone_core_system::owner_ask::WeekStep, keep_trying: bool) -> i64 {
+    if !keep_trying {
         return WEEK_ATTEMPT_SPACING_MS;
     }
     let doublings = step.attempts.saturating_sub(1).min(5);
@@ -699,13 +747,6 @@ fn requeue(journal: &Path, rel: &str) {
     {
         log::warn!("owner ask: search update for {rel} could not be queued: {error}");
     }
-}
-
-/// The Sunday that starts the week holding `day`.
-fn week_start(day: &str) -> Result<Date, String> {
-    let day = parse_day(day)?;
-    day.checked_sub(Span::new().days(day.weekday().to_sunday_zero_offset()))
-        .map_err(|error| error.to_string())
 }
 
 fn parse_day(day: &str) -> Result<Date, String> {
@@ -764,25 +805,61 @@ fn briefing(journal: &Path, day: &str, roots: Option<(&Path, &Path)>) -> Result<
 }
 
 enum Page {
+    Absent,
     Owed,
+    Interrupted,
+    Blocked,
     Ended(&'static str),
 }
 
-/// Whether the week's page, starting `start`, must be made again after
-/// `reference`. A page that cannot be shown or trusted is not re-made by an
-/// ask; one whose content is malformed is.
-///
-/// For a delete's ask (`trash`), a page that is there but can't be judged is
-/// made again rather than left: it may still hold what was deleted.
+/// The files can look current before the writer clears its marker.
+/// Only a trusted original or the writer's own partial Markdown can resume.
+fn interrupted_page(
+    journal: &Path,
+    start: &str,
+    saved: &Result<WeekJudgment, WeekPageUnreadable>,
+) -> Option<Page> {
+    use solstone_core_talent_runtime::weekly_reflection::can_resume_week;
+
+    if matches!(saved, Ok(WeekJudgment::Absent))
+        || !solstone_core_journal_io::week_publication_pending(journal, start)
+    {
+        return None;
+    }
+    Some(if can_resume_week(journal, start) {
+        Page::Interrupted
+    } else {
+        Page::Blocked
+    })
+}
+
+pub(crate) fn repairable(journal: &Path, start: &str) -> bool {
+    let saved = judge_page(journal, start);
+    match interrupted_page(journal, start, &saved) {
+        Some(page) => matches!(page, Page::Interrupted),
+        None => matches!(saved, Ok(WeekJudgment::Page(_))),
+    }
+}
+
+/// Whether the page starting at this exact date still needs a repair.
+/// Unreadable originals stay hidden for a deletion until they can be checked.
 fn week_page(journal: &Path, start: &str, reference: i64, trash: bool) -> Page {
-    use solstone_core_home::weekly::WeekJudgment;
-    match solstone_core_home::weekly::judge_page(journal, start) {
-        Ok(WeekJudgment::Absent) => Page::Ended("page_absent"),
-        Err(_) | Ok(WeekJudgment::CantShow | WeekJudgment::Untrusted) if trash => Page::Owed,
+    let saved = judge_page(journal, start);
+    if let Some(page) = interrupted_page(journal, start, &saved) {
+        return page;
+    }
+    match saved {
+        Ok(WeekJudgment::Absent) => Page::Absent,
+        Err(_)
+        | Ok(WeekJudgment::CantShow | WeekJudgment::Untrusted | WeekJudgment::CouldntCheck)
+            if trash =>
+        {
+            Page::Blocked
+        }
         Err(_) => Page::Ended("page_unreadable"),
         Ok(WeekJudgment::CantShow) => Page::Ended("page_unshowable"),
         Ok(WeekJudgment::Untrusted) => Page::Ended("page_untrusted"),
-        Ok(WeekJudgment::CouldntCheck) => Page::Owed,
+        Ok(WeekJudgment::CouldntCheck) => Page::Ended("page_malformed"),
         Ok(WeekJudgment::Page(page)) => {
             if page.generated_at_ms.is_some_and(|built| built >= reference) {
                 Page::Ended(WEEK_BUILT)
@@ -797,18 +874,22 @@ fn week_reference(start: &str) -> String {
     format!("supervisor-owner-week-{start}")
 }
 
-/// Days whose queued work should trigger a follow-up pass, with the reference that
-/// re-makes that day's week page. An unreadable store names no day.
-pub(crate) fn asked_days(journal: &Path, automatic: bool) -> BTreeMap<String, String> {
-    read_asks(journal)
+/// Follow up on each queued repair independently of the day's other work.
+pub(crate) fn asked_days(journal: &Path, automatic: bool) -> BTreeMap<String, BTreeSet<String>> {
+    let mut days = BTreeMap::<String, BTreeSet<String>>::new();
+    for ask in read_asks(journal)
         .unwrap_or_default()
         .into_values()
         .filter(|ask| !automatic || ask.cause.as_deref() != Some(owner_ask::DETECT_CAUSE))
-        .filter_map(|ask| {
-            let start = solstone_core_time::day_key(week_start(&ask.day).ok()?);
-            Some((ask.day, week_reference(&start)))
-        })
-        .collect()
+    {
+        days.entry(ask.day.clone()).or_default().extend(
+            ask.week_pages
+                .keys()
+                .filter(|key| ask.week_requested(key))
+                .map(|key| week_reference(key)),
+        );
+    }
+    days
 }
 
 fn experience_owed(journal: &Path, exp: &AskedExperience, asked_at: i64) -> Result<bool, String> {
@@ -862,16 +943,21 @@ fn experience_task(exp: &AskedExperience, priority: WorkPriority) -> DiscoveredT
     }
 }
 
-fn week_task(start: &str, saturday: &str, priority: WorkPriority) -> DiscoveredTask {
+fn week_task(start: &str, end: &str, priority: WorkPriority) -> DiscoveredTask {
     DiscoveredTask {
         day_request: None,
         request: BusTaskRequest {
             cmd: TaskArgv::from_wire(canonical_journal_command([
-                "think", "--day", saturday, "--weekly",
+                "think",
+                "--day",
+                end,
+                "--weekly",
+                "--repair-week",
+                start,
             ]))
             .expect("weekly command"),
             reference: week_reference(start),
-            day: Some(saturday.to_owned()),
+            day: Some(end.to_owned()),
             scheduler_name: None,
             queue_if_active_cmd_differs: false,
             priority: Some(priority),
@@ -880,16 +966,16 @@ fn week_task(start: &str, saturday: &str, priority: WorkPriority) -> DiscoveredT
     }
 }
 
-/// Whether a queued week page run for the week ending `saturday` is still
-/// asked for. The pass that offered it judged the page.
-pub(crate) fn week_still_owed(journal: &Path, saturday: &str) -> Result<bool, String> {
-    let saturday = parse_day(saturday)?;
-    let sunday = saturday
+/// A queued repair names the original interval's last civil day.
+pub(crate) fn week_still_owed(journal: &Path, end: &str, requested: &str) -> Result<bool, String> {
+    let start = parse_day(end)?
         .checked_sub(Span::new().days(6))
         .map_err(|error| error.to_string())?;
-    Ok(read_asks(journal)?.values().any(|ask| {
-        ask.week.ended.is_none() && week_start(&ask.day).is_ok_and(|start| start == sunday)
-    }))
+    let key = day_key(start);
+    if key != requested || !owner_ask::week_pending(journal, &key)? {
+        return Ok(false);
+    }
+    Ok(repairable(journal, &key))
 }
 
 #[cfg(test)]

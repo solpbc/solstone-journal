@@ -35,8 +35,40 @@ pub struct ScheduleEntry {
 pub struct ScheduleConfig {
     pub entries: BTreeMap<String, ScheduleEntry>,
     pub daily_time: Option<String>,
+    /// First day of the journal week, independent of explicit run times.
+    pub reflection_first: Option<jiff::civil::Weekday>,
     pub weekly_day: Option<String>,
     pub weekly_time: Option<String>,
+}
+
+impl ScheduleEntry {
+    pub(super) fn is_reflection(&self) -> bool {
+        self.every == "weekly"
+            && matches!(crate::partition::journal_alias_form(&self.cmd).as_ref(),
+                [journal, think, args @ ..] if journal == "journal" && think == "think"
+                    && args.iter().any(|arg| arg == "--weekly")
+                    && !args.iter().any(|arg| arg == "--day"))
+    }
+}
+
+impl ScheduleConfig {
+    pub(super) fn resolve_week(&mut self, path: &Path) {
+        self.reflection_first = path
+            .parent()
+            .and_then(Path::parent)
+            .map(solstone_core_journal_config::owner_week_start);
+    }
+
+    pub(super) fn reflection_day(&self) -> u32 {
+        self.weekly_day
+            .as_deref()
+            .and_then(parse_weekly_day)
+            .or_else(|| {
+                self.reflection_first
+                    .map(|day| day.to_monday_zero_offset() as u32)
+            })
+            .unwrap_or(6)
+    }
 }
 
 /// A non-fatal runtime configuration problem.
@@ -87,10 +119,17 @@ fn validate_runtime(_path: &Path, raw: Option<Map<String, Value>>) -> ConfigLoad
         && !raw
             .as_ref()
             .is_some_and(|map| map.contains_key("experience-sharing"));
-    let config = raw.map(validate).unwrap_or_default();
+    let mut config = raw.map(validate).unwrap_or_default();
+    if config
+        .config
+        .entries
+        .values()
+        .any(ScheduleEntry::is_reflection)
+    {
+        config.config.resolve_week(_path);
+    }
     #[cfg(feature = "social-memory-dev")]
     {
-        let mut config = config;
         if add_sharing {
             config.config.entries.insert(
                 "experience-sharing".into(),
@@ -383,6 +422,7 @@ fn validate(raw: Map<String, Value>) -> ConfigLoad {
 pub(crate) fn metadata_from_raw(raw: &Map<String, Value>) -> ScheduleConfig {
     ScheduleConfig {
         entries: BTreeMap::new(),
+        reflection_first: None,
         daily_time: Some(effective_maintenance_time(raw).to_owned()),
         weekly_time: raw
             .get("weekly_time")
@@ -594,22 +634,22 @@ fn io_error(error: impl std::fmt::Display) -> ScheduleError {
 
 pub fn configured_weekly_day_name(journal: &Path) -> String {
     let path = journal.join("config/schedules.json");
-    let day_num = match load_runtime(&path) {
-        Ok(config_load) => config_load
-            .config
-            .weekly_day
-            .as_deref()
-            .and_then(parse_weekly_day),
-        Err(_) => None,
-    };
-    match day_num {
-        Some(0) => "monday".to_string(),
-        Some(1) => "tuesday".to_string(),
-        Some(2) => "wednesday".to_string(),
-        Some(3) => "thursday".to_string(),
-        Some(4) => "friday".to_string(),
-        Some(5) => "saturday".to_string(),
-        _ => "sunday".to_string(),
+    let mut config = load_runtime(&path).unwrap_or_default().config;
+    if config.reflection_first.is_none() {
+        config.resolve_week(&path);
+    }
+    weekday_name(config.reflection_day()).to_owned()
+}
+
+pub(super) fn weekday_name(day: u32) -> &'static str {
+    match day {
+        0 => "monday",
+        1 => "tuesday",
+        2 => "wednesday",
+        3 => "thursday",
+        4 => "friday",
+        5 => "saturday",
+        _ => "sunday",
     }
 }
 
@@ -668,13 +708,18 @@ mod tests {
     }
 
     #[test]
-    fn configured_weekly_day_name_maps_spelling_and_defaults_to_sunday() {
+    fn configured_weekly_day_name_uses_explicit_day_then_country() {
         let root = tempfile::tempdir().unwrap();
         let config_dir = root.path().join("config");
         std::fs::create_dir_all(&config_dir).unwrap();
         let config_path = config_dir.join("schedules.json");
 
-        // missing file -> sunday
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"region":"US"}}"#,
+        )
+        .unwrap();
+        // missing schedule -> country
         assert_eq!(configured_weekly_day_name(root.path()), "sunday");
 
         // Mon -> monday
@@ -685,9 +730,14 @@ mod tests {
         std::fs::write(&config_path, r#"{"weekly_day":"monday"}"#).unwrap();
         assert_eq!(configured_weekly_day_name(root.path()), "monday");
 
-        // Funday -> sunday
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"region":"MV"}}"#,
+        )
+        .unwrap();
+        // invalid weekday -> country
         std::fs::write(&config_path, r#"{"weekly_day":"Funday"}"#).unwrap();
-        assert_eq!(configured_weekly_day_name(root.path()), "sunday");
+        assert_eq!(configured_weekly_day_name(root.path()), "friday");
     }
 
     #[test]

@@ -897,7 +897,7 @@ const FRAGMENTS = {
   '/app/search/workspace': '<section id="journal-search"><h1>search your journal</h1><div id="search-root"></div>'
     + '<a href="/app/search/?q=alpha">alpha</a><a href="/app/search/?q=alpha&offset=20">older</a>'
     + '<a href="/app/memories/20260102?stream=ja1r#090000_300">segment</a><a href="/app/map/20261003">place</a>'
-    + '<a href="/app/home/week/20260102">week</a><a href="/app/entities/#ada">entity</a></section>'
+    + '<a href="/app/home/week/20260102">week</a><a href="/app/home/weeks/20261228">calendar</a><a href="/app/entities/#ada">entity</a></section>'
     + '<script>' + SEARCH_CODE + '</script>',
   '/app/entities/workspace': '<section style="display: none"><h2>nothing in this facet yet</h2></section><div id="entities-root"></div>'
     + '<a href="/app/entities/?folder=hidden">hidden</a><a href="/app/entities/#ada">ada</a><a href="/app/search/">search</a>'
@@ -2437,6 +2437,12 @@ asyncCase('router: search stays in the page with every contract view, and its ow
   page.click('/app/home/week/20260102');
   await page.clock.advance(400);
   assert.ok(page.view('home'), 'a reflection result opens its week in the page');
+  page.history.back();
+  await page.clock.advance(400);
+  page.click('/app/home/weeks/20261228');
+  await page.clock.advance(400);
+  assert.ok(page.view('home'), 'a calendar link opens Home in the page');
+  assert.strictEqual(page.location.pathname, '/app/home/weeks/20261228');
   page.history.back();
   await page.clock.advance(400);
   assert.deepStrictEqual(page.record.assigned, []);

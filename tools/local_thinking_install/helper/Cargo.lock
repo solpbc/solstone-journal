@@ -1336,7 +1336,9 @@ name = "solstone-core-journal-config"
 version = "2.0.128"
 dependencies = [
  "base64",
+ "core-foundation-sys",
  "iana-time-zone",
+ "icu_locale_core",
  "jiff",
  "log",
  "serde",
@@ -1348,6 +1350,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-window-catalog",
  "whoami",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

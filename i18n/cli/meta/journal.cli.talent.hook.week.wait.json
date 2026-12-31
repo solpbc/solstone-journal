@@ -1,0 +1,21 @@
+{
+  "description": "A weekly page or its sources may still be changing. The date is YYYYMMDD.",
+  "context": "A weekly page or its sources may still be changing. The date is YYYYMMDD.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "259654f91de4466c04fe9009eb96fad227b74063f8ef27768e4796f6806d5959",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

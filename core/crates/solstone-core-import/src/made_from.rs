@@ -192,22 +192,14 @@ impl MadeFromIt {
             format!("chronicle/{day}/talents/morning_briefing.json"),
         );
         self.touch(journal, format!("chronicle/{day}/talents/pulse.jsonl"));
-        if let Some(week) = week_page(day) {
-            self.touch(journal, week);
+        // Reconcile even missing paths: the old page can still be indexed.
+        if let Some(day) = solstone_core_time::parse_day(day) {
+            for start in solstone_core_time::covering_week_starts(day) {
+                let key = solstone_core_time::day_key(start);
+                self.touch(journal, format!("reflections/weekly/{key}.md"));
+            }
         }
     }
-}
-
-/// The week page holding `day`: `reflections/weekly/<sunday>.md`.
-fn week_page(day: &str) -> Option<String> {
-    let date = solstone_core_time::parse_day(day)?;
-    let sunday = date
-        .checked_sub(jiff::Span::new().days(date.weekday().to_sunday_zero_offset()))
-        .ok()?;
-    Some(format!(
-        "reflections/weekly/{}.md",
-        solstone_core_time::day_key(sunday)
-    ))
 }
 
 /// The segments, by day, as `(stream, key)`: a record names segments by key,

@@ -158,12 +158,13 @@ fn day_grid(root: &Path, days: &BodyDays, locale: &str) -> Vec<Value> {
         root,
         empty.iter().map(String::as_str),
     );
+    let first_weekday = solstone_core_journal_config::owner_week_start(root);
     (first.year()..=last.year())
         .map(|year| {
             let start = first.max(jiff::civil::date(year, 1, 1));
             let end = last.min(jiff::civil::date(year, 12, 31));
             let mut weeks = Vec::<Vec<Value>>::new();
-            let lead = start.weekday().to_sunday_zero_offset().unsigned_abs();
+            let lead = start.weekday().since(first_weekday).unsigned_abs();
             let mut week = vec![Value::Null; usize::from(lead)];
             for current in days_through(start, end) {
                 let key = solstone_core_time::day_key(current);
@@ -556,6 +557,32 @@ mod tests {
                 empty["title"],
                 strings(locale, "journal.window.body.grid.empty", [("date", &date)])
             );
+        }
+    }
+
+    #[test]
+    fn day_grid_places_hidden_days_by_country_across_years() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        std::fs::create_dir(root.join("config")).unwrap();
+        let mut days = BodyDays::default();
+        days.hidden
+            .extend(["20261231".to_owned(), "20270101".to_owned()]);
+        for (region, thursday, friday) in [
+            ("US", 4usize, 5usize),
+            ("ES", 3, 4),
+            ("EG", 5, 6),
+            ("MV", 6, 0),
+        ] {
+            std::fs::write(
+                root.join("config/journal.json"),
+                json!({"identity": {"region": region}}).to_string(),
+            )
+            .unwrap();
+            let grid = day_grid(root, &days, ENGLISH);
+            assert_eq!(grid[0]["weeks"][0][thursday]["day"], "20261231");
+            assert_eq!(grid[1]["weeks"][0][friday]["day"], "20270101");
+            assert_eq!(grid[1]["weeks"][0][friday]["hidden"], true);
         }
     }
 

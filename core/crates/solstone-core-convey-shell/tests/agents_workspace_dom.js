@@ -1006,7 +1006,7 @@ async function test(name, body) {
   await test('the enable notice can be dismissed and the activity filter asks for activity', async () => {
     const activity = {entries: [
       {agent_identity: 'test-agent', timestamp: '2026-09-24T12:01:30Z', tool: 'get_transcript', outcome: 'served', request: {arguments: {}}, result: {targets: ['20260308/room/120000_1']}},
-      {agent_identity: 'test-agent', timestamp: '2026-09-24T12:02:30Z', tool: 'get_week', outcome: 'served', request: {arguments: {}}, result: {targets: ['week:20260308']}},
+      {agent_identity: 'test-agent', timestamp: '2026-09-24T12:02:30Z', tool: 'get_week', outcome: 'served', request: {arguments: {}}, result: {targets: ['week:20260308', 'calendar_week:20260309']}},
     ], counts: {served: 2}, examination_complete: true};
     const {view, click, calls, fields} = await boot(baseState({enabled: false, ...door({listening: true})}), {enable: {phase: 'error'}, activity});
     await click({lane: 'me'});
@@ -1024,6 +1024,7 @@ async function test(name, body) {
     has(view, 'href="/app/memories/20260308?stream=room#120000_1"');
     await click({activityIndex: '1'});
     has(view, 'href="/app/home/week/20260308"');
+    has(view, 'href="/app/home/weeks/20260309"');
   });
 
   await test('activity says what was asked, lists released items once, and keeps the raw record under technical details', async () => {

@@ -11346,6 +11346,10 @@ m6a6f75726e616c2e636c692e736f6c2e726f6f742e696e7370656374 = ネイティブ{ "so
 
 m6a6f75726e616c2e636c692e736f6c2e726f6f742e7061636b616765 = ネイティブ{ "solstone" }のプロジェクトルート解決に失敗しました: { $path }からGitのチェックアウトまたはインストール済みの{ "solstone" }パッケージを見つけられませんでした
 
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = use { "--region" } with a two-letter ISO country code such as { "US" }, or { "XK" }. use { "--region auto" } to follow the journal computer's setting again.
+
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = couldn't confirm the country. check with { "solstone call settings identity show" }. if the country didn't change, update your journal and retry just the country change.
+
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964 = { "solstone skills" }: エラー: 対応していない{ "--agent" }です: { $agent }
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e7265717569726564 = { "solstone skills" }: エラー: { "--agent" }には値が必要です
@@ -12790,7 +12794,19 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e72656164 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e75746638 = 文字起こし{ $file }がUTF-8ではありません: { $error }
 
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = use think --weekly with a single --day date.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = the first day of the week changed. check the country in settings before running the weekly task again.
+
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 = { $end }で終わる週は、今日{ $today }より前に完了していません
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = this weekly correction is no longer pending. check the saved page before requesting another correction.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = { $age }前
 

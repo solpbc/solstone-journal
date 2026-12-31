@@ -105,12 +105,15 @@
     return new Date(utc(day)).getUTCDay();
   }
 
-  // Weeks start on Sunday, as the day grid's columns do. Column 0 holds
-  // January 1.
+  function weekOffset(day) {
+    return global.DateNav.weekOffset(weekday(day));
+  }
+
+  // Column 0 holds January 1, even when the week started in December.
   function weekIndex(day) {
     const first = `${day.slice(0, 4)}0101`;
     const offset = Math.round((utc(day) - utc(first)) / 86400000);
-    return Math.floor((offset + weekday(first)) / 7);
+    return Math.floor((offset + weekOffset(first)) / 7);
   }
 
   function weekCount(year) {
@@ -120,7 +123,7 @@
   // The first and last day of a week column that fall inside the year.
   function weekSpan(year, week) {
     const first = `${year}0101`;
-    const start = utc(first) + (week * 7 - weekday(first)) * 86400000;
+    const start = utc(first) + (week * 7 - weekOffset(first)) * 86400000;
     const from = Math.max(start, utc(first));
     const to = Math.min(start + 6 * 86400000, utc(`${year}1231`));
     return { from: dayKey(from), to: dayKey(to) };
@@ -434,7 +437,7 @@
       const mark = el(doc, 'span', null, month);
       // A month is marked at the first week that starts inside it.
       const first = `${payload.year}${String(index + 1).padStart(2, '0')}01`;
-      const week = weekIndex(first) + (index > 0 && weekday(first) > 0 ? 1 : 0);
+      const week = weekIndex(first) + (index > 0 && weekOffset(first) > 0 ? 1 : 0);
       mark.setAttribute('style', `--year-w:${week}`);
       months.appendChild(mark);
     });

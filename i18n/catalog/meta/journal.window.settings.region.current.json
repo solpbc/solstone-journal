@@ -1,0 +1,21 @@
+{
+  "description": "First weekday for the saved selection. The argument is a localized weekday name.",
+  "context": "Journal settings. First weekday for the saved selection. The argument is a localized weekday name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "24c9297d996ed6152547a03b5393b9eb2b655126e20b5619b41f620f474d776b",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

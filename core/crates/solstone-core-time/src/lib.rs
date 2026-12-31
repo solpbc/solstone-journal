@@ -18,7 +18,7 @@ use std::fmt::Write as _;
 
 pub use jiff;
 
-use jiff::civil::{Date, DateTime, Time};
+use jiff::civil::{Date, DateTime, Time, Weekday};
 use jiff::tz::{AmbiguousOffset, Offset, TimeZone};
 use jiff::{Timestamp, ZonedDateTime};
 
@@ -174,6 +174,18 @@ pub fn abbreviation(zoned: &ZonedDateTime) -> String {
         .to_offset_info(zoned.timestamp())
         .abbreviation()
         .to_owned()
+}
+
+/// First date of the week containing an owner-local date, clamped at Date::MIN.
+#[must_use]
+pub fn week_start(date: Date, first: Weekday) -> Date {
+    date.saturating_sub(jiff::Span::new().days(i64::from(date.weekday().since(first))))
+}
+
+/// All possible saved seven-day pages covering this date, newest start first.
+/// A change of country can leave several originals covering the same day.
+pub fn covering_week_starts(day: Date) -> impl Iterator<Item = Date> {
+    std::iter::successors(Some(day), |date| date.yesterday().ok()).take(7)
 }
 
 /// A compact day key, `YYYYMMDD`.

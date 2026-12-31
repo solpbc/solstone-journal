@@ -150,10 +150,6 @@
     );
   }
 
-  function currentNow() {
-    return window.JournalClock ? window.JournalClock.now() : new Date();
-  }
-
   function nowDayKey(now) {
     if (!now) {
       return window.JournalClock ? window.JournalClock.today() : dayString(new Date());
@@ -217,9 +213,19 @@
     return state.config?.step === 'week';
   }
 
-  function sundayOf(day) {
+  // Absolute weekday indexes name days. Offsets place them in the journal's week.
+  function weekOffset(weekday) {
+    return (weekday - window.JournalClock.firstWeekday() + 7) % 7;
+  }
+
+  function weekOrder() {
+    const first = window.JournalClock.firstWeekday();
+    return Array.from({ length: 7 }, (_, offset) => (first + offset) % 7);
+  }
+
+  function weekStart(day) {
     const date = dateFromDay(day);
-    return date ? addDays(day, -date.getDay()) : null;
+    return date ? addDays(day, -weekOffset(date.getDay())) : null;
   }
 
   function stepDay(day, delta, config) {
@@ -234,7 +240,7 @@
   }
 
   function headingLabel(day, now) {
-    const activeNow = now !== undefined ? now : currentNow();
+    const activeNow = nowDayKey(now);
     const target = dateFromDay(day);
     if (!target) return '';
     const delta = dayDelta(day, activeNow);
@@ -249,10 +255,9 @@
   // Always a date ("Tuesday, July 14"), for a sentence that "today" or a bare
   // weekday would break.
   function dateLabel(day, now) {
-    const activeNow = now !== undefined ? now : currentNow();
     const target = dateFromDay(day);
     if (!target) return '';
-    const otherYear = target.getFullYear() !== nowYear(activeNow);
+    const otherYear = target.getFullYear() !== nowYear(now);
     const local = window.JournalI18n.formatDate(target, {
       weekday: 'long', month: 'long', day: 'numeric', year: otherYear ? 'numeric' : undefined,
     });
@@ -265,10 +270,9 @@
   }
 
   function controlLabel(day, now, compact = false) {
-    const activeNow = now !== undefined ? now : currentNow();
     const target = dateFromDay(day);
     if (!target) return '';
-    const otherYear = target.getFullYear() !== nowYear(activeNow);
+    const otherYear = target.getFullYear() !== nowYear(now);
     const local = window.JournalI18n.formatDate(target, {
       month: 'short', day: 'numeric',
       ...(compact ? {} : { weekday: 'short', year: otherYear ? 'numeric' : undefined }),
@@ -284,25 +288,24 @@
   }
 
   function weekControlLabel(day, now) {
-    const activeNow = now !== undefined ? now : currentNow();
     const target = dateFromDay(day);
     if (!target) return '';
     let label = window.JournalI18n.render('journal.window.shared.date.nav.week.headline.month.day', [['month', String(MONTHS_SHORT[target.getMonth()])], ['day', String(target.getDate())]]);
-    if (target.getFullYear() !== nowYear(activeNow)) {
+    if (target.getFullYear() !== nowYear(now)) {
       label += ` '${String(target.getFullYear()).slice(-2)}`;
     }
     return label;
   }
 
   function weekHeadingLabel(day, now) {
-    const activeNow = now !== undefined ? now : currentNow();
+    const activeNow = nowDayKey(now);
     const target = dateFromDay(day);
     if (!target) return '';
     const normalized = dayString(target);
-    const thisSunday = sundayOf(nowDayKey(activeNow));
-    const lastSunday = thisSunday ? addDays(thisSunday, -7) : null;
-    if (normalized === thisSunday) return window.JournalI18n.render('journal.window.shared.date.nav.week.current');
-    if (normalized === lastSunday) return window.JournalI18n.render('journal.window.shared.date.nav.week.previous');
+    const thisWeek = weekStart(activeNow);
+    const lastWeek = thisWeek ? addDays(thisWeek, -7) : null;
+    if (normalized === thisWeek) return window.JournalI18n.render('journal.window.shared.date.nav.week.current');
+    if (normalized === lastWeek) return window.JournalI18n.render('journal.window.shared.date.nav.week.previous');
     let label = window.JournalI18n.render('journal.window.shared.date.nav.week.headline.month.day', [['month', String(MONTHS_SHORT[target.getMonth()])], ['day', String(target.getDate())]]);
     if (target.getFullYear() !== nowYear(activeNow)) {
       label += `, ${target.getFullYear()}`;
@@ -354,9 +357,8 @@
   }
 
   function openingMonth(indexPayload, now) {
-    const activeNow = now !== undefined ? now : currentNow();
     const end = indexPayload?.coverage?.end;
-    const thisMonth = nowMonthKey(activeNow);
+    const thisMonth = nowMonthKey(now);
     if (parseDayString(end) && end.slice(0, 6) < thisMonth) return end.slice(0, 6);
     return thisMonth;
   }
@@ -644,25 +646,21 @@
   }
 
   function isFutureDay(day, now) {
-    const activeNow = now !== undefined ? now : currentNow();
-    const delta = dayDelta(day, activeNow);
+    const delta = dayDelta(day, now);
     return delta !== null && delta > 0;
   }
 
   function isSelectableFutureDay(day, config = {}, now) {
-    const activeNow = now !== undefined ? now : currentNow();
-    return Boolean(config?.allow_future) && isFutureDay(day, activeNow);
+    return Boolean(config?.allow_future) && isFutureDay(day, now);
   }
 
   function isSelectableFutureMonth(month, now) {
-    const activeNow = now !== undefined ? now : currentNow();
     if (!/^\d{6}$/.test(String(month || ''))) return false;
-    return compareMonth(month, nowMonthKey(activeNow)) >= 0;
+    return compareMonth(month, nowMonthKey(now)) >= 0;
   }
 
   function isSelectableFutureYear(year, now) {
-    const activeNow = now !== undefined ? now : currentNow();
-    return Number(year) >= nowYear(activeNow);
+    return Number(year) >= nowYear(now);
   }
 
   function resetMountState() {
@@ -818,7 +816,7 @@
   // A record can carry a date that hasn't come yet, so coverage alone would
   // open a tomorrow with nothing in it. Unless a view plans ahead, it ends today.
   function lastDay() {
-    const today = nowDayKey(currentNow());
+    const today = nowDayKey();
     if (allowFutureDates()) return state.coverage?.end || today;
     return state.coverage && state.coverage.end < today ? state.coverage.end : today;
   }
@@ -826,7 +824,7 @@
   function canNavigateDay(delta) {
     if (!state.day) return false;
     // Recording coverage is a hint. Photos and locations can exist outside it.
-    if (state.appName === 'memories') return delta < 0 || state.day < nowDayKey(currentNow());
+    if (state.appName === 'memories') return delta < 0 || state.day < nowDayKey();
     if (delta < 0) {
       if (!state.coverage) return false;
       return compareDay(state.day, state.coverage.start) > 0;
@@ -842,7 +840,7 @@
   function canNavigatePanel(delta) {
     if (state.appName === 'memories' && state.zoom !== 'years') {
       if (delta < 0) return true;
-      return state.zoom === 'days' ? state.month < nowMonthKey(currentNow()) : state.year < nowYear(currentNow());
+      return state.zoom === 'days' ? state.month < nowMonthKey() : state.year < nowYear();
     }
     if (state.zoom === 'days' || state.zoom === 'weeks') {
       if (delta > 0 && allowFutureDates()) return true;
@@ -914,7 +912,7 @@
   }
 
   function navigateTo(day, picked = false) {
-    const normalized = parseDayString(day);
+    const normalized = isWeekStep() ? weekStart(day) : parseDayString(day);
     if (!normalized || !state.appName) return;
     const search = daySearch(picked);
     const href = `/app/${state.appName}/${normalized}${search}`;
@@ -940,7 +938,7 @@
     const normalized = parseDayString(day);
     if (!normalized || !state.config) return;
     const before = state.day;
-    state.day = isWeekStep() ? (sundayOf(normalized) || normalized) : normalized;
+    state.day = isWeekStep() ? (weekStart(normalized) || normalized) : normalized;
     state.month = state.day.slice(0, 6);
     state.year = Number(state.month.slice(0, 4));
     // A day picked in the calendar closes it, and focus goes back to the date
@@ -1093,7 +1091,7 @@
       ['day_label', said], ['quantity_label', quantityLabel]
     ]));
     button.style.setProperty('--intensity', String(heatIntensity(normalized, state.currentMax || 0)));
-    const ahead = String(value) > nowDayKey(currentNow()).slice(0, String(value).length);
+    const ahead = String(value) > nowDayKey().slice(0, String(value).length);
     if (state.appName === 'memories' && !normalized) {
       disabled = ahead;
       button.setAttribute('aria-label', said);
@@ -1147,7 +1145,7 @@
     if (renderIndexPending()) return;
     const totals = yearTotals(state.months);
     const years = Object.keys(totals).sort();
-    if (years.length === 0) years.push(String(nowYear(currentNow())));
+    if (years.length === 0) years.push(String(nowYear()));
     const max = maxPositive(years.map((year) => totals[year] || 0));
     state.currentMax = max;
     appendRows(
@@ -1234,9 +1232,9 @@
     }
     state.currentMax = maxPositive(values);
 
-    // Sunday-first, like the weeks zoom: the 1st sits under its own weekday.
+    // Place the first date under its weekday.
     const cells = [];
-    const leading = new Date(year, monthIndex, 1).getDay();
+    const leading = weekOffset(new Date(year, monthIndex, 1).getDay());
     for (let index = 0; index < leading; index += 1) cells.push(padCell());
     for (let day = 1; day <= daysInMonth; day += 1) {
       const key = `${month}${String(day).padStart(2, '0')}`;
@@ -1263,11 +1261,11 @@
     row.setAttribute('role', 'row');
     // Each day's name says its weekday, so a reader isn't told it twice.
     row.setAttribute('aria-hidden', 'true');
-    WEEKDAYS.forEach((name, index) => {
+    weekOrder().forEach((index) => {
       const heading = document.createElement('span');
       heading.className = 'date-nav-content__weekday';
       heading.setAttribute('role', 'columnheader');
-      heading.setAttribute('aria-label', name);
+      heading.setAttribute('aria-label', WEEKDAYS[index]);
       heading.textContent = WEEKDAYS_NARROW[index];
       row.appendChild(heading);
     });
@@ -1302,21 +1300,21 @@
     const year = Number(month.slice(0, 4));
     const monthIndex = Number(month.slice(4, 6)) - 1;
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-    const sundays = [];
+    const starts = [];
     for (let day = 1; day <= daysInMonth; day += 1) {
       const date = new Date(year, monthIndex, day);
-      if (date.getDay() === 0) sundays.push(dayString(date));
+      if (weekOffset(date.getDay()) === 0) starts.push(dayString(date));
     }
 
     state.currentMax = 1;
-    const cells = sundays.map((sundayKey) => {
-      const date = dateFromDay(sundayKey);
-      const present = coerceCount(data[sundayKey]) > 0;
+    const cells = starts.map((startKey) => {
+      const date = dateFromDay(startKey);
+      const present = coerceCount(data[startKey]) > 0;
       return renderCell({
-        value: sundayKey,
+        value: startKey,
         label: window.JournalI18n.render('journal.window.shared.date.nav.week.option.month.day', [['month', String(MONTHS_SHORT[date.getMonth()])], ['day', String(date.getDate())]]),
         count: present ? 1 : 0,
-        selected: sundayKey === state.day,
+        selected: startKey === state.day,
         disabled: !present,
         kind: 'week'
       });
@@ -1591,7 +1589,7 @@
     state.appName = appName;
     state.config = config;
     state.day = parseDayFromPath(window.location.pathname);
-    if (isWeekStep() && state.day) state.day = sundayOf(state.day) || state.day;
+    if (isWeekStep() && state.day) state.day = weekStart(state.day) || state.day;
     parsedDayInitialized = true;
     state.host = host;
     state.heading = heading;
@@ -1670,7 +1668,7 @@
       label.textContent = controlLabel(local.day);
       if (field) {
         field.value = fieldDay(local.day);
-        field.max = local.allowFuture ? '' : fieldDay(nowDayKey(currentNow()));
+        field.max = local.allowFuture ? '' : fieldDay(nowDayKey());
       }
       setArrows(prevButton, nextButton, false, nextIsBlocked(), field);
       if (window.JournalClock) {
@@ -1758,7 +1756,9 @@
     weekControlLabel,
     weekHeadingLabel,
     stepDay,
-    sundayOf,
+    weekStart,
+    weekOffset,
+    weekOrder,
     mountScoped,
     setDay
   };

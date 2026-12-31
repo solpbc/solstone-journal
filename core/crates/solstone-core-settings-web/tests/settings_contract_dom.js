@@ -6275,7 +6275,7 @@ module.exports = async function settingsContractCases(crateDir) {
       if (path === '/app/settings/api/vision') return kept.vision;
       if (path === '/app/settings/api/local-access') return kept.local;
       if (path === '/api/dashboard-lock') return kept.pin;
-      if (path === '/app/settings/api/journal-language') return { options: [{ tag: 'en-US', name: 'English' }, { tag: 'my', name: 'my', portal_language: 'my' }], selected: kept.config.identity.language || 'en-US' };
+      if (path === '/app/settings/api/journal-language') return { options: [{ tag: 'en-US', name: 'English' }, { tag: 'my', name: 'my', portal_language: 'my' }], selected: kept.config.identity.language || 'en-US', region: { device: 'US', automatic: 0, selected: kept.config.identity.region, days: { US: 0, EG: 6 } } };
       return readMore(kept, path);
     };
     const commit = (call) => {
@@ -6579,6 +6579,20 @@ module.exports = async function settingsContractCases(crateDir) {
       p.leave();
     });
   }
+
+  await test('a confirmed country change leaves the history warning and help visible', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'commit-history';
+    picked(p, p.byId('field-region'), 'EG');
+    p.press(p.byId('saveRegionBtn'));
+    await settle();
+    await waited(p);
+    assert.strictEqual(p.journal.kept.config.identity.region, 'EG');
+    assert.strictEqual(p.byId('regionWeekStart').textContent, p.window.JournalI18n.render('journal.window.settings.region.reload'));
+    checkHistory(p);
+    assert.deepStrictEqual(p.loads, []);
+    p.leave();
+  });
 
   // ---- text that saves itself, and what comes after it
 

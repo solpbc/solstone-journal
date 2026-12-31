@@ -494,7 +494,9 @@ pub(crate) fn routes_with_services(
         )
         .route(
             "/app/settings/api/journal-language",
-            get(move || config::journal_language(journal_language_root.clone())),
+            get(move |locale: Option<Extension<ResponseLocale>>| {
+                config::journal_language(response_locale(locale), journal_language_root.clone())
+            }),
         )
         .route(
             "/app/settings/api/convey/status",

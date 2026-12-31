@@ -9,14 +9,17 @@
 //! briefing and week page out of search meanwhile). It reads only what an ask
 //! the trash filed says about itself.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use jiff::Span;
-use serde_json::Value;
-use solstone_core_time::{day_key, parse_day};
+use serde::Deserialize;
+use solstone_core_time::{covering_week_starts, day_key, parse_day};
 
 use crate::durability::{ArtifactId, artifact};
+
+/// The owner ask format shared by discovery and readers.
+pub const STORE_VERSION: u32 = 1;
+pub const WEEK_BUILT: &str = "built";
 
 /// The cause prefix an ask the trash files carries.
 pub const TRASH_CAUSE: &str = "trash:";
@@ -26,17 +29,35 @@ pub const TRASH_CAUSE: &str = "trash:";
 pub struct TrashPending {
     /// Days (`YYYYMMDD`) whose briefing is being made again.
     pub briefings: BTreeSet<String>,
-    /// Week starts (the Sunday, `YYYYMMDD`) whose page is being made again.
+    /// Week starts (`YYYYMMDD`) whose page is being made again.
     pub weeks: BTreeSet<String>,
 }
 
-/// The Sunday starting the week that holds `day`.
-pub fn week_start(day: &str) -> Option<String> {
-    let date = parse_day(day)?;
-    let sunday = date
-        .checked_sub(Span::new().days(date.weekday().to_sunday_zero_offset()))
-        .ok()?;
-    Some(day_key(sunday))
+// Read just the fields that decide visibility. Older asks have no
+// per-page steps and a correction need not have a cause.
+#[derive(Deserialize)]
+struct Store {
+    version: u32,
+    asks: BTreeMap<String, Ask>,
+}
+
+#[derive(Deserialize)]
+struct Ask {
+    day: String,
+    cause: Option<String>,
+    #[serde(default)]
+    thaw: bool,
+    #[serde(default)]
+    thaw_done: bool,
+    #[serde(default)]
+    week: Step,
+    #[serde(default)]
+    week_pages: BTreeMap<String, Step>,
+}
+
+#[derive(Default, Deserialize)]
+struct Step {
+    ended: Option<String>,
 }
 
 /// Read the trash's pending asks. No store is none pending; a store that can't
@@ -51,34 +72,36 @@ pub fn trash_pending(journal: &Path) -> Result<TrashPending, String> {
         }
         Err(error) => return Err(error.to_string()),
     };
-    let store: Value = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
-    let asks = store
-        .get("asks")
-        .and_then(Value::as_object)
-        .ok_or("owner asks hold no asks")?;
+    let store: Store = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+    if store.version != STORE_VERSION {
+        return Err(format!("unsupported owner ask version {}", store.version));
+    }
     let mut pending = TrashPending::default();
-    for ask in asks.values() {
-        let from_trash = ask
-            .get("cause")
-            .and_then(Value::as_str)
-            .is_some_and(|cause| cause.starts_with(TRASH_CAUSE));
-        if !from_trash {
+    for ask in store.asks.into_values() {
+        if !ask
+            .cause
+            .as_deref()
+            .is_some_and(|cause| cause.starts_with(TRASH_CAUSE))
+        {
             continue;
         }
-        let day = ask
-            .get("day")
-            .and_then(Value::as_str)
-            .ok_or("an owner ask names no day")?;
-        let flag = |name: &str| ask.get(name).and_then(Value::as_bool).unwrap_or(false);
-        if flag("thaw") && !flag("thaw_done") {
-            pending.briefings.insert(day.to_owned());
+        let day = parse_day(&ask.day).ok_or("invalid work day")?;
+        if ask.thaw && !ask.thaw_done {
+            pending.briefings.insert(ask.day);
         }
-        let week_ended = ask
-            .get("week")
-            .and_then(|week| week.get("ended"))
-            .is_some_and(|ended| !ended.is_null());
-        if !week_ended && let Some(sunday) = week_start(day) {
-            pending.weeks.insert(sunday);
+        if ask.week.ended.is_some() {
+            continue;
+        }
+        for start in covering_week_starts(day).map(day_key) {
+            // Until discovery has checked a copy, keep it out too.
+            if ask
+                .week_pages
+                .get(&start)
+                .and_then(|step| step.ended.as_deref())
+                != Some(WEEK_BUILT)
+            {
+                pending.weeks.insert(start);
+            }
         }
     }
     Ok(pending)
@@ -87,6 +110,31 @@ pub fn trash_pending(journal: &Path) -> Result<TrashPending, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_week_steps_and_unreadable_deletion_lists() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join(artifact(ArtifactId::OwnerAsks).path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let read = |content| {
+            std::fs::write(&path, content).unwrap();
+            trash_pending(root.path())
+        };
+        let legacy = r#"{"version":1,"asks":{"a":{"day":"20260103","cause":"trash:op","items":["a"]},"b":{"day":"20260104","later":true}}}"#;
+        let pending = read(legacy).unwrap();
+        assert_eq!(pending.weeks.len(), 7);
+        assert!(pending.weeks.contains("20251228"));
+        assert!(pending.weeks.contains("20251229"));
+        for broken in [
+            r#"{"version":2,"asks":{}}"#,
+            r#"{"version":1,"asks":{"a":null}}"#,
+            r#"{"version":1,"asks":{"a":{"day":"20260103","cause":42}}}"#,
+            r#"{"version":1,"asks":{"a":{"day":"20260103","cause":"trash:a","week":{"ended":true}}}}"#,
+        ] {
+            assert!(read(broken).is_err());
+        }
+        assert_eq!(read(legacy).unwrap(), pending);
+    }
 
     #[test]
     fn only_the_trashs_pending_steps_are_read() {
@@ -109,7 +157,14 @@ mod tests {
         assert_eq!(pending.briefings, BTreeSet::from(["20261111".to_owned()]));
         assert_eq!(
             pending.weeks,
-            BTreeSet::from(["20261108".to_owned(), "20260927".to_owned()])
+            BTreeSet::from(
+                [
+                    "20261105", "20261106", "20261107", "20261108", "20261109", "20261110",
+                    "20261111", "20260927", "20260928", "20260929", "20260930", "20261001",
+                    "20261002", "20261003",
+                ]
+                .map(str::to_owned)
+            )
         );
         std::fs::write(&path, b"{").unwrap();
         assert!(trash_pending(root.path()).is_err());

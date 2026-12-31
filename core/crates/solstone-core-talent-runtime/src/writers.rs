@@ -73,6 +73,7 @@ pub enum WriteIntent {
         shown_observation_ids: std::collections::BTreeMap<String, std::collections::BTreeSet<u64>>,
     },
     WeeklyReflection {
+        publication: Box<crate::weekly_reflection::Publication>,
         start: String,
         markdown: solstone_core_format::stored_markdown::Document,
         document: String,
@@ -544,6 +545,7 @@ fn apply_with_sources(
             Ok(CommitDisposition::CommittedNoOutput)
         }
         CommitPlan::Write(WriteIntent::WeeklyReflection {
+            publication,
             start,
             markdown,
             document,
@@ -551,6 +553,7 @@ fn apply_with_sources(
             crate::weekly_reflection::write_page_with_sources(
                 &context.journal,
                 &start,
+                Some(&publication),
                 &markdown,
                 &document,
                 sources,

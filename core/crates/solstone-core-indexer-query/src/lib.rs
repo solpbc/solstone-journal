@@ -48,7 +48,7 @@ pub use execute::{
     open_owner_index, read_activity_observation, read_indexed_entry, read_indexed_path_entries,
     read_owner_entry_for_display, scan_indexed_observation_entries, search, search_connection,
     search_connection_with_admissions, search_connection_with_possible_names, search_counts,
-    search_counts_connection,
+    search_counts_connection, today_anywhere,
 };
 pub use own_memory::{
     MemoryOriginalRow, OwnMemoryDateFilters, OwnMemoryOpenError, OwnMemoryQuery,

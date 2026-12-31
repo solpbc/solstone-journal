@@ -21,6 +21,7 @@ pub mod parakeet_coreml;
 mod path;
 pub mod processing;
 mod read;
+mod region;
 pub mod speech_language;
 pub mod work_priority;
 mod zone;
@@ -75,6 +76,10 @@ pub use read::{
 };
 #[cfg(any(unix, windows))]
 pub use read::{read_journal_config_in_directory, read_journal_config_observed_in_directory};
+pub use region::{
+    IDENTITY_REGION_KEY, REGIONS, configured_region_from_config, host_region, owner_week_start,
+    parse_region, read_owner_week_start, week_start_for_region,
+};
 pub use solstone_core_window_catalog::{
     LANGUAGES, Language, current_language_subtag, language, negotiate_locale, packaged_locales,
 };

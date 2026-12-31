@@ -1,0 +1,16 @@
+{
+  "description": "Link from a saved page to the calendar week with the most days in common.",
+  "context": "Journal window, weekly page. Link from a saved page to the calendar week with the most days in common.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eb33cc0c408fcbc4a9fa239c17ead353a2c086cff7a4a6da47125ebff7e71792",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

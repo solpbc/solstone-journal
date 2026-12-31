@@ -1,0 +1,38 @@
+{
+  "description": "Help for setting or clearing a country in the terminal. Also shown on invalid input.",
+  "context": "Command line. Help for setting or clearing a country in the terminal. Also shown on invalid input.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "845d5182989a0fee79823cbb8d5d866af3d3107beeb7f53d1b8e08221908a3bb",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag",
+      "kind": "flag",
+      "value": "--region"
+    },
+    {
+      "name": "example",
+      "kind": "accepted-input",
+      "value": "US"
+    },
+    {
+      "name": "kosovo",
+      "kind": "accepted-input",
+      "value": "XK"
+    },
+    {
+      "name": "reset",
+      "kind": "command",
+      "value": "--region auto"
+    }
+  ]
+}

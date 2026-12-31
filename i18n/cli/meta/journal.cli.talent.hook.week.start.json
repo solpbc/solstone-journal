@@ -1,0 +1,25 @@
+{
+  "description": "The weekly page needs its first date. Both dates are YYYYMMDD.",
+  "context": "The weekly page needs its first date. Both dates are YYYYMMDD.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "start",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "de01bca5589cb5ea35cd2cddd325ad62cfe231cbdc8f41b5a40006b1ea7a8fcb",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -125,7 +125,7 @@ pub(crate) fn typer_missing_for(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::aggregate::handler_for;
     use crate::command::{CommandContext, CommandOutput};
@@ -188,7 +188,7 @@ mod tests {
         }
     }
 
-    fn ok_get(path: &str, body: Value) -> ExpectedHttpCall {
+    pub(crate) fn ok_get(path: &str, body: Value) -> ExpectedHttpCall {
         ExpectedHttpCall::Request {
             expected: ApiRequest {
                 method: HttpMethod::Get,
@@ -232,7 +232,11 @@ mod tests {
         }
     }
 
-    fn run(path: &[&str], args: &[&str], transport: &ScriptedHttpTransport) -> CommandOutput {
+    pub(crate) fn run(
+        path: &[&str],
+        args: &[&str],
+        transport: &ScriptedHttpTransport,
+    ) -> CommandOutput {
         let (_, handler) = handler_for(path).expect("registered command");
         handler(CommandContext {
             args: &argv(args),

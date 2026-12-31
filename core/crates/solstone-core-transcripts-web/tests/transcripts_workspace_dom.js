@@ -1356,7 +1356,7 @@ async function createEnvironment(
   vm.runInContext(apiSource, context);
   vm.runInContext(`{ ${shellFunction('reportingEnabled')} ${shellObject('EraseOriginals')} }`, context);
   vm.runInContext(drawerSource, context);
-  const dateContext = { window: { JournalI18n: windowObj.JournalI18n }, document: { addEventListener() {} } };
+  const dateContext = { window: { JournalI18n: windowObj.JournalI18n, JournalClock: windowObj.JournalClock || seededJournalClock('UTC') }, document: { addEventListener() {} } };
   vm.runInNewContext(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date-nav.js'), 'utf8'), dateContext);
   windowObj.DateNav = { ...dateContext.window.DateNav, controlLabel: day => day };
   vm.runInContext(viewRuntimeSource, context);
@@ -6029,6 +6029,7 @@ const audioAt = (stream, key, start, end, types = ['audio']) => (
 // The journal's clock with 2020-01-15 12:30 as its now, so the harness day is today.
 function clockAt(day = 15) {
   const clock = seededJournalClock('UTC');
+  clock.seed({ tz: 'UTC', week_start: 0 });
   clock.setNow(() => Date.UTC(2020, 0, day, 12, 30));
   return clock;
 }
@@ -6254,6 +6255,26 @@ test('browser keeps a 90 minute range through a round trip to previews', async (
   const query = new URL(env.window.location.href).searchParams;
   assert.strictEqual(query.get('from'), '630');
   assert.strictEqual(query.get('span'), '90');
+});
+
+test('comparison asks only for the journal week through Monday in Tokyo', async () => {
+  for (const [first, days] of [[1, ['20270104']], [0, ['20270103', '20270104']]]) {
+    const journalClock = seededJournalClock('Asia/Tokyo');
+    journalClock.seed({ tz: 'Asia/Tokyo', week_start: first, now_ms: Date.parse('2027-01-03T18:00:00Z') });
+    const requested = [];
+    const env = await createEnvironment('https://journal.example/app/memories/20270104?view=list&from=540&span=60', 'analyzed', false, null, {
+      journalClock,
+      compareAnswer: async (_, day) => {
+        requested.push(day);
+        return { ok: true, status: 200, json: async () => ({ days: [{ day, count: 0 }] }) };
+      },
+    });
+    env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepStrictEqual(requested, days);
+    const buttons = env.doc.querySelector('.tr-b-dialog').querySelectorAll('button.tr-b-option');
+    assert.deepStrictEqual(Array.from(buttons, b => b.querySelector('b').textContent), days);
+  }
 });
 
 test('a week opens available days in order while Sunday waits and retries only the failed date', async () => {

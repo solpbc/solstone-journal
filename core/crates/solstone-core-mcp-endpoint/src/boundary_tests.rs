@@ -11603,7 +11603,7 @@ fn base_activity_journal() -> tempfile::TempDir {
     fs::create_dir_all(&config_dir).unwrap();
     fs::write(
         config_dir.join("journal.json"),
-        json!({"identity":{"timezone":"America/New_York"}}).to_string(),
+        json!({"identity":{"timezone":"America/New_York","region":"US"}}).to_string(),
     )
     .unwrap();
     for (name, id, title) in [("alpha", FACET_A, "Alpha"), ("beta", FACET_B, "Beta")] {
@@ -18271,7 +18271,14 @@ fn quoted_week_journal() -> tempfile::TempDir {
         record_id: id.to_owned(),
         quote,
     };
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"region":"US"}}"#,
+    )
+    .unwrap();
     let state = week::WeeklyReflectionState {
+        publication: Default::default(),
         start_day: "20260301".to_owned(),
         end_day: "20260307".to_owned(),
         today: jiff::civil::date(2026, 3, 8),

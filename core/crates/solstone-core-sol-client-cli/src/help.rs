@@ -197,6 +197,12 @@ pub fn render_leaf_help_for(locale: &str, invocation: &str, entry: &InventoryEnt
     );
     output.push('\n');
     push_line(&mut output, &inventory::description(locale, entry));
+    if entry.operation_id == "settings.identity.set" {
+        push_line(
+            &mut output,
+            &render_for(locale, "journal.cli.sol.settings.region.help", &[]),
+        );
+    }
     output.push('\n');
     push_line(
         &mut output,

@@ -1,0 +1,16 @@
+{
+  "description": "Weekly memories withheld during trash cleanup or when its status is unreadable.",
+  "context": "Journal window, weekly page. The notice has an adjacent retry button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26718ff88447319f736a3c4ef1b76cfa686214da6ce7e4801294eca6ac3ca16b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -74,11 +74,6 @@ pub fn routes_with_speech(
     let first_minutes_clock = clock.clone();
     let briefing_root = journal_root.clone();
     let removal_clock = clock.clone();
-    let week_shell_root = journal_root.clone();
-    let week_api_root = journal_root.clone();
-    let week_api_clock = clock.clone();
-    let week_leave_out_root = journal_root.clone();
-    let week_leave_out_clock = clock.clone();
     Router::new()
         .route("/app/home/", get(assets::shell))
         .route("/app/home", get(shell_redirect))
@@ -88,39 +83,7 @@ pub fn routes_with_speech(
         .route("/app/home/static/removals.js", get(assets::removals_js))
         .route("/app/home/static/week.js", get(assets::week_js))
         .route("/app/home/static/week.css", get(assets::week_css))
-        .route(
-            "/app/home/week/{week}",
-            get(move |week: axum::extract::Path<String>, locale: Option<Extension<ResponseLocale>>| {
-                week::week_shell(week, week_shell_root.clone(), response_locale(locale))
-            }),
-        )
-        .route(
-            "/app/home/api/week/{week}",
-            get(move |week: axum::extract::Path<String>, locale: Option<Extension<ResponseLocale>>| {
-                week::week_api(
-                    week,
-                    week_api_root.clone(),
-                    week_api_clock.clone(),
-                    is_moment,
-                    response_locale(locale),
-                )
-            }),
-        )
-        .route(
-            "/app/home/api/week/{week}/leave-out",
-            post(
-                move |week: axum::extract::Path<String>, locale: Option<Extension<ResponseLocale>>, req: Json<week::LeaveOutRequest>| {
-                    week::week_leave_out(
-                        week,
-                        week_leave_out_root.clone(),
-                        week_leave_out_clock.clone(),
-                        is_moment,
-                        response_locale(locale),
-                        req,
-                    )
-                },
-            ),
-        )
+        .merge(week::routes(&clock, is_moment))
         .route("/app/home/api/language-note", axum::routing::put(language_note::dismiss))
         .route("/app/home/api/removals", get(removals::list))
         .route("/app/home/api/removals/group", get(removals::group))

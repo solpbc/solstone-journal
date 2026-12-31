@@ -2,12 +2,13 @@
 // Copyright (c) 2026 sol pbc
 
 use jiff::Span;
-use jiff::civil::Date;
+use jiff::civil::{Date, Weekday};
 
 /// The temporal portion removed from a raw query before FTS compilation.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TemporalExtraction {
     pub remaining_text: String,
+    pub relative_week: bool,
     pub day_from: Option<String>,
     pub day_to: Option<String>,
 }
@@ -31,10 +32,15 @@ struct Match {
 }
 
 /// Extract the first unquoted temporal phrase using a caller-supplied date.
-pub fn extract_temporal_references(query: &str, reference_date: Date) -> TemporalExtraction {
+pub fn extract_temporal_references(
+    query: &str,
+    reference_date: Date,
+    first: impl FnOnce() -> Weekday,
+) -> TemporalExtraction {
     if query.is_empty() {
         return TemporalExtraction {
             remaining_text: String::new(),
+            relative_week: false,
             day_from: None,
             day_to: None,
         };
@@ -59,6 +65,7 @@ pub fn extract_temporal_references(query: &str, reference_date: Date) -> Tempora
     let Some((index, matched)) = best else {
         return TemporalExtraction {
             remaining_text: query.to_string(),
+            relative_week: false,
             day_from: None,
             day_to: None,
         };
@@ -71,9 +78,10 @@ pub fn extract_temporal_references(query: &str, reference_date: Date) -> Tempora
         .map(|segment| segment.text.as_str())
         .collect();
     let remaining_text = collapse_whitespace_runs(&joined);
-    let (day_from, day_to) = resolve(matched.handler, reference_date);
+    let (day_from, day_to) = resolve(matched.handler, reference_date, first);
     TemporalExtraction {
         remaining_text,
+        relative_week: matches!(matched.handler, Handler::ThisWeek | Handler::LastWeek),
         day_from: Some(day_from),
         day_to: Some(day_to),
     }
@@ -223,7 +231,7 @@ fn collapse_whitespace_runs(text: &str) -> String {
     output
 }
 
-fn resolve(handler: Handler, reference: Date) -> (String, String) {
+fn resolve(handler: Handler, reference: Date, first: impl FnOnce() -> Weekday) -> (String, String) {
     let format = solstone_core_time::day_key;
     let days = |n: i8| Span::new().days(n);
     let range = match handler {
@@ -232,14 +240,12 @@ fn resolve(handler: Handler, reference: Date) -> (String, String) {
             (day, day)
         }
         Handler::Today => (reference, reference),
-        Handler::LastWeek => {
-            let sunday_this = reference - days(reference.weekday().to_sunday_zero_offset());
-            let sunday_last = sunday_this - days(7);
-            (sunday_last, sunday_last + days(6))
-        }
-        Handler::ThisWeek => {
-            let sunday = reference - days(reference.weekday().to_sunday_zero_offset());
-            (sunday, sunday + days(6))
+        Handler::ThisWeek | Handler::LastWeek => {
+            let mut start = solstone_core_time::week_start(reference, first());
+            if matches!(handler, Handler::LastWeek) {
+                start -= days(7);
+            }
+            (start, start + days(6))
         }
         Handler::LastMonth => {
             let last_previous = reference.first_of_month() - days(1);

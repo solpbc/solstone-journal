@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use solstone_core_time::day_key;
 use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, list, render, strings, text};
 use std::collections::BTreeSet;
 use std::fs;
@@ -13,6 +14,7 @@ use serde_json::{Value, json};
 use solstone_core_format::content::activity_reference;
 use solstone_core_format::content::week_left_out::{LeftOut, read_left_out};
 use solstone_core_format::stored_markdown::week::{month_name, weekday_name};
+use solstone_core_journal_io::file_stamp::FileStamp;
 use solstone_core_journal_io::observation::FlatDirectoryEntry;
 use solstone_core_journal_io::read_relative_file_bounded;
 use solstone_core_journal_io::{JournalEntryKind, JournalRoot, path_lexists};
@@ -33,11 +35,15 @@ pub struct TrustedWeek {
     pub start_day: String,
     pub end_day: String,
     pub days: Vec<TrustedDay>,
+    /// Dates covered only by pages we could not use. Missing dates have no entry.
+    pub unavailable_days: BTreeSet<String>,
     pub memories: Vec<TrustedMemory>,
     pub said: Said,
     /// When the page was built, as the page records it; `None` when absent
     /// or not a readable time.
     pub generated_at_ms: Option<i64>,
+    // Match a clearance to the version selected before checking pending work.
+    page_stamps: std::collections::BTreeMap<String, Option<FileStamp>>,
 }
 
 /// Voice-backed quotes the page may show. A malformed list is unreadable and
@@ -69,6 +75,7 @@ pub enum SaidEvidence {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TrustedDay {
+    pub page_start: String,
     pub day: String,
     pub state: String,
     pub memory_id: Option<String>,
@@ -209,7 +216,7 @@ pub fn newest_week_candidate(journal: &Path) -> WeeklyDirectoryCandidate {
 }
 
 pub fn judge(journal: &Path, day: &str) -> WeekJudgment {
-    read_and_judge(journal, day, false).unwrap_or(WeekJudgment::CouldntCheck)
+    read_and_judge(journal, day).unwrap_or(WeekJudgment::CouldntCheck)
 }
 
 /// The week's page could not be read from disk.
@@ -220,10 +227,10 @@ pub struct WeekPageUnreadable;
 /// content could not be checked: the error is a read failure, and
 /// `Ok(CouldntCheck)` is malformed content.
 pub fn judge_page(journal: &Path, day: &str) -> Result<WeekJudgment, WeekPageUnreadable> {
-    read_and_judge(journal, day, false).map_err(|()| WeekPageUnreadable)
+    read_and_judge(journal, day).map_err(|()| WeekPageUnreadable)
 }
 
-fn read_and_judge(journal: &Path, day: &str, listed_json: bool) -> Result<WeekJudgment, ()> {
+fn read_and_judge(journal: &Path, day: &str) -> Result<WeekJudgment, ()> {
     let Some(start_date) = week_day(day) else {
         return Ok(WeekJudgment::CouldntCheck);
     };
@@ -234,6 +241,15 @@ fn read_and_judge(journal: &Path, day: &str, listed_json: bool) -> Result<WeekJu
         WeeklyDirResult::Entries(entries) => entries,
     };
 
+    judge_entry(journal, &entries, day, start_date)
+}
+
+fn judge_entry(
+    journal: &Path,
+    entries: &[FlatDirectoryEntry],
+    day: &str,
+    start_date: Date,
+) -> Result<WeekJudgment, ()> {
     let json_filename = format!("{day}.json");
     let md_filename = format!("{day}.md");
 
@@ -250,7 +266,6 @@ fn read_and_judge(journal: &Path, day: &str, listed_json: bool) -> Result<WeekJu
             };
             read_week_json(&root, day, start_date, None)
         }
-        None if listed_json => Err(()),
         None => Ok(match md_entry {
             Some(entry) if entry.kind == JournalEntryKind::RegularFile => WeekJudgment::CantShow,
             Some(entry) if entry.kind == JournalEntryKind::Directory => WeekJudgment::Absent,
@@ -260,6 +275,167 @@ fn read_and_judge(journal: &Path, day: &str, listed_json: bool) -> Result<WeekJu
     }
 }
 
+/// Choose saved days for an already aligned calendar week. Resolve overlaps
+/// before any caller checks omissions, live sources or permissions. A missing
+/// day has no saved state, even when other days in the week have one.
+pub fn calendar_week(journal: &Path, start: Date) -> WeekJudgment {
+    select_week(journal, start, true)
+}
+
+/// For a writer resuming a verified incomplete publication. Never read the
+/// destination as an input while reconstructing its unfinished selection.
+pub fn calendar_week_without_exact(journal: &Path, start: Date) -> WeekJudgment {
+    select_week(journal, start, false)
+}
+
+fn select_week(journal: &Path, start: Date, include_exact: bool) -> WeekJudgment {
+    use solstone_core_time::covering_week_starts;
+
+    let entries = match weekly_dir_entries(journal) {
+        WeeklyDirResult::Absent => return WeekJudgment::Absent,
+        WeeklyDirResult::Unreadable => return WeekJudgment::CouldntCheck,
+        WeeklyDirResult::Entries(entries) => entries,
+    };
+    let Ok(end) = start.checked_add(jiff::Span::new().days(6)) else {
+        return WeekJudgment::CouldntCheck;
+    };
+    let start_day = day_key(start);
+    let mut pages = std::collections::BTreeMap::new();
+    let mut selected = TrustedWeek::empty(start, end);
+    let mut failure = if !include_exact {
+        WeekJudgment::Absent
+    } else {
+        match judge_entry(journal, &entries, &start_day, start)
+            .unwrap_or(WeekJudgment::CouldntCheck)
+        {
+            exact @ WeekJudgment::Page(_) => return exact,
+            other => other,
+        }
+    };
+    let exact_unavailable = failure != WeekJudgment::Absent;
+    for date in week_dates(start) {
+        let day = day_key(date);
+        let mut unavailable = exact_unavailable;
+        for candidate in covering_week_starts(date).filter(|d| *d != start) {
+            let result = pages.entry(candidate).or_insert_with(|| {
+                judge_entry(journal, &entries, &day_key(candidate), candidate)
+                    .unwrap_or(WeekJudgment::CouldntCheck)
+            });
+            match result {
+                WeekJudgment::Absent => continue,
+                WeekJudgment::Page(page) => {
+                    selected.take_day(page, &day);
+                    unavailable = false;
+                    break;
+                }
+                other => {
+                    if failure == WeekJudgment::Absent {
+                        failure = other.clone();
+                    }
+                    unavailable = true;
+                }
+            }
+        }
+        if unavailable {
+            selected.unavailable_days.insert(day);
+        }
+    }
+    if selected.days.is_empty() {
+        failure
+    } else {
+        WeekJudgment::Page(selected)
+    }
+}
+
+impl TrustedWeek {
+    fn empty(start: Date, end: Date) -> Self {
+        Self {
+            start_day: day_key(start),
+            end_day: day_key(end),
+            days: Vec::new(),
+            unavailable_days: BTreeSet::new(),
+            memories: Vec::new(),
+            said: Said::Entries(Vec::new()),
+            generated_at_ms: None,
+            page_stamps: Default::default(),
+        }
+    }
+
+    fn take_day(&mut self, page: &Self, day: &str) {
+        let mut cell = page
+            .days
+            .iter()
+            .find(|d| d.day == day)
+            .expect("validated covering week")
+            .clone();
+        // IDs are local to a page. Keys are shared across originals.
+        if cell.state == "memory"
+            && let Some(memory) = page
+                .memories
+                .iter()
+                .find(|m| Some(&m.id) == cell.memory_id.as_ref())
+        {
+            let mut memory = memory.clone();
+            memory.id = format!("{day}/{}", memory.id);
+            cell.memory_id = Some(memory.id.clone());
+            self.memories.push(memory);
+        }
+        self.page_stamps.extend(page.page_stamps.clone());
+        self.days.push(cell);
+        match (&mut self.said, &page.said) {
+            (Said::Entries(entries), Said::Entries(source)) => {
+                for entry in source.iter().filter(|q| q.day == day) {
+                    let mut quote = entry.clone();
+                    quote.id = format!("{day}/{}", quote.id);
+                    entries.push(quote);
+                }
+            }
+            (_, Said::Unreadable) => self.said = Said::Unreadable,
+            _ => {}
+        }
+    }
+}
+
+/// Apply trash visibility after selecting saved days. Keep covered dates so
+/// another original or a live highlight cannot fill a withheld slot.
+/// Returns whether any part of this selection was withheld.
+pub fn hide_pending_pages(journal: &Path, week: &mut TrustedWeek) -> bool {
+    if week.days.is_empty() {
+        return false;
+    }
+    let Ok(pending) = solstone_core_journal_io::trash_asks::trash_pending(journal) else {
+        return hide_pages(week, |_| true);
+    };
+    // A repair can replace the selected bytes and clear its ask between
+    // the two reads. Only the replacement can use that clearance.
+    let mut withheld = pending.weeks;
+    for (start, stamp) in &week.page_stamps {
+        let path = journal
+            .join("reflections/weekly")
+            .join(format!("{start}.json"));
+        if stamp.is_none() || FileStamp::at(&path).ok().flatten() != *stamp {
+            withheld.insert(start.clone());
+        }
+    }
+    hide_pages(week, |start| withheld.contains(start))
+}
+
+fn hide_pages(week: &mut TrustedWeek, hide: impl Fn(&str) -> bool) -> bool {
+    let mut hidden = BTreeSet::new();
+    for day in &mut week.days {
+        if hide(&day.page_start) {
+            day.state = "unreadable".into();
+            day.memory_id = None;
+            hidden.insert(day.day.clone());
+        }
+    }
+    week.memories.retain(|m| !hidden.contains(&m.day));
+    if let Said::Entries(entries) = &mut week.said {
+        entries.retain(|q| !hidden.contains(&q.day));
+    }
+    !hidden.is_empty()
+}
+
 fn read_week_json(
     root: &JournalRoot,
     day: &str,
@@ -267,8 +443,17 @@ fn read_week_json(
     as_of: Option<Timestamp>,
 ) -> Result<WeekJudgment, ()> {
     let rel = Path::new("reflections/weekly").join(format!("{day}.json"));
+    let stamp = FileStamp::at(&root.canonical_path().join(&rel))
+        .ok()
+        .flatten();
     match read_relative_file_bounded(root, &rel, MAX_WEEK_FILE_BYTES) {
-        Ok(Some(observation)) => Ok(judge_contents(day, start_date, &observation.bytes, as_of)),
+        Ok(Some(observation)) => {
+            let mut result = judge_contents(day, start_date, &observation.bytes, as_of);
+            if let WeekJudgment::Page(week) = &mut result {
+                week.page_stamps.insert(day.to_owned(), stamp);
+            }
+            Ok(result)
+        }
         _ => Err(()),
     }
 }
@@ -279,10 +464,6 @@ fn judge_contents(
     content_bytes: &[u8],
     as_of: Option<Timestamp>,
 ) -> WeekJudgment {
-    if start_date.weekday() != Weekday::Sunday {
-        return WeekJudgment::CouldntCheck;
-    }
-
     let value: Value = match serde_json::from_slice(content_bytes) {
         Ok(Value::Object(map)) => Value::Object(map),
         _ => return WeekJudgment::CouldntCheck,
@@ -431,34 +612,35 @@ fn judge_contents(
         }
 
         trusted_days.push(TrustedDay {
+            page_start: day.to_owned(),
             day: day_str.to_string(),
             state: state.to_string(),
             memory_id: memory_id.map(String::from),
         });
     }
 
-    let start_day = value
-        .get("week")
-        .and_then(|w| w.get("start"))
-        .and_then(Value::as_str)
-        .unwrap_or(day)
-        .to_string();
-    let end_day = value
-        .get("week")
-        .and_then(|w| w.get("end"))
-        .and_then(Value::as_str)
-        .unwrap_or(day)
-        .to_string();
+    let end_day = trusted_days[6].day.clone();
+    if let Some(bounds) = value.get("week")
+        && (!bounds.is_object()
+            || bounds.get("start").is_some_and(|v| v != day)
+            || bounds.get("end").is_some_and(|v| v != &end_day))
+    {
+        return WeekJudgment::CouldntCheck;
+    }
 
     let said = read_said(&value, &trusted_days, &trusted_memories);
+    // Only a memory selected by a matching day can authorize a leave-out.
+    trusted_memories.retain(|memory| referenced_memory_ids.contains(memory.id.as_str()));
 
     WeekJudgment::Page(TrustedWeek {
-        start_day,
+        start_day: day.to_owned(),
         end_day,
         days: trusted_days,
+        unavailable_days: BTreeSet::new(),
         memories: trusted_memories,
         said,
         generated_at_ms: generated_at.map(|at| at.as_millisecond()),
+        page_stamps: Default::default(),
     })
 }
 
@@ -629,15 +811,31 @@ pub struct WeekNavigation {
 }
 
 pub fn trusted_neighbors(journal: &Path, day: &str) -> WeekNavigation {
-    neighbors(journal, day, false)
+    neighbors(journal, day, false, None)
 }
 
 /// Neighbor projection for a caller that must distinguish absence from failed reads.
 pub fn checked_neighbors(journal: &Path, day: &str) -> WeekNavigation {
-    neighbors(journal, day, true)
+    neighbors(journal, day, true, None)
 }
 
-fn neighbors(journal: &Path, day: &str, require_readable_candidates: bool) -> WeekNavigation {
+/// Nearest calendar weeks with a saved date, including dates spilling
+/// across a new boundary. Used by readers that skip gaps in saved history.
+pub fn checked_calendar_neighbors(journal: &Path, start: Date) -> WeekNavigation {
+    neighbors(
+        journal,
+        &solstone_core_time::day_key(start),
+        true,
+        Some(start.weekday()),
+    )
+}
+
+fn neighbors(
+    journal: &Path,
+    day: &str,
+    require_readable_candidates: bool,
+    first: Option<Weekday>,
+) -> WeekNavigation {
     let entries = match weekly_dir_entries(journal) {
         WeeklyDirResult::Absent | WeeklyDirResult::Unreadable => {
             return WeekNavigation {
@@ -650,6 +848,7 @@ fn neighbors(journal: &Path, day: &str, require_readable_candidates: bool) -> We
     };
 
     let mut valid_stems = Vec::new();
+    let root = JournalRoot::open(journal).ok();
     for entry in entries {
         let Some(name_str) = entry.name.to_str() else {
             continue;
@@ -660,11 +859,24 @@ fn neighbors(journal: &Path, day: &str, require_readable_candidates: bool) -> We
         let Some(date) = week_day(stem) else {
             continue;
         };
-        if date.weekday() != Weekday::Sunday {
-            continue;
-        }
-        match read_and_judge(journal, stem, true) {
-            Ok(WeekJudgment::Page(_)) => valid_stems.push(stem.to_string()),
+        let result = match &root {
+            Some(root) if entry.kind == JournalEntryKind::RegularFile => {
+                read_week_json(root, stem, date, None)
+            }
+            _ => Err(()),
+        };
+        match result {
+            Ok(WeekJudgment::Page(_)) => {
+                if let Some(first) = first {
+                    for edge in [date, date.saturating_add(jiff::Span::new().days(6))] {
+                        valid_stems.push(solstone_core_time::day_key(
+                            solstone_core_time::week_start(edge, first),
+                        ));
+                    }
+                } else {
+                    valid_stems.push(stem.to_string());
+                }
+            }
             Err(()) | Ok(WeekJudgment::Absent | WeekJudgment::CantShow)
                 if require_readable_candidates =>
             {
@@ -1188,28 +1400,129 @@ pub fn page_model_in(
     is_moment: &dyn Fn(&str) -> bool,
     locale: &str,
 ) -> Result<Value, WeekJudgment> {
-    let mut trusted = match judge(journal, day) {
-        WeekJudgment::Page(t) => t,
-        WeekJudgment::Absent => {
-            return factual_page_model_in(journal, day, today, locale);
-        }
-        other => return Err(other),
-    };
+    let date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
+    WeekView::Saved(date).model(journal, today, is_moment, locale)
+}
 
-    recheck_said(journal, &mut trusted.said);
+#[derive(Clone, Copy)]
+pub enum WeekView {
+    Saved(Date),
+    Calendar(Date),
+}
+
+impl WeekView {
+    pub fn start(self) -> Date {
+        match self {
+            Self::Saved(date) | Self::Calendar(date) => date,
+        }
+    }
+
+    pub fn read(self, journal: &Path) -> WeekJudgment {
+        match self {
+            Self::Saved(date) => judge(journal, &day_key(date)),
+            Self::Calendar(start) => calendar_week(journal, start),
+        }
+    }
+
+    #[allow(clippy::result_large_err)]
+    pub fn model(
+        self,
+        journal: &Path,
+        today: Date,
+        is_moment: &dyn Fn(&str) -> bool,
+        locale: &str,
+    ) -> Result<Value, WeekJudgment> {
+        let start_date = self.start();
+        let day = day_key(start_date);
+        let calendar = matches!(self, Self::Calendar(_));
+        let trusted = match self.read(journal) {
+            WeekJudgment::Page(t) => t,
+            WeekJudgment::Absent if calendar => TrustedWeek::empty(
+                start_date,
+                start_date.saturating_add(jiff::Span::new().days(6)),
+            ),
+            WeekJudgment::Absent => return factual_page_model_in(journal, &day, today, locale),
+            other => return Err(other),
+        };
+        Ok(render_week(
+            journal, self, trusted, today, is_moment, locale,
+        ))
+    }
+}
+
+fn render_week(
+    journal: &Path,
+    view: WeekView,
+    mut trusted: TrustedWeek,
+    today: Date,
+    is_moment: &dyn Fn(&str) -> bool,
+    locale: &str,
+) -> Value {
+    let start_date = view.start();
+    let day = day_key(start_date);
+    let calendar = matches!(view, WeekView::Calendar(_));
     let current_year = i32::from(today.year());
-    let start_date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
+    let mut links = Vec::new();
+    if calendar {
+        let cutoff = day_key(today);
+        trusted.days.retain(|d| d.day <= cutoff);
+        if let Said::Entries(entries) = &mut trusted.said {
+            entries.retain(|e| e.day <= cutoff);
+        }
+        for original in trusted
+            .days
+            .iter()
+            .map(|d| &d.page_start)
+            .collect::<BTreeSet<_>>()
+        {
+            if let Some(date) = week_day(original) {
+                links.push(json!({
+                    "href": format!("/app/home/week/{original}"),
+                    "label": strings(locale, "journal.window.home.week.navigation.saved", [("week", &format_week_title(date, current_year, locale))]),
+                }));
+            }
+        }
+    } else {
+        // The middle day picks the calendar week with the largest overlap.
+        let anchor = start_date
+            .saturating_add(jiff::Span::new().days(3))
+            .min(today);
+        links.push(json!({
+            "href": format!("/app/home/weeks/{}", day_key(anchor)),
+            "label": text(locale, "journal.window.home.week.navigation.calendar"),
+        }));
+    }
     let title = format_week_title(start_date, current_year, locale);
 
     let left_out = read_left_out(journal);
     let left_out_notice = match &left_out {
-        LeftOut::Unreadable => Some(text(locale, "journal.window.home.week.left.out.unreadable")),
+        LeftOut::Unreadable if !trusted.days.is_empty() => {
+            hide_pages(&mut trusted, |_| true);
+            Some(text(locale, "journal.window.home.week.left.out.unreadable"))
+        }
+        _ if hide_pending_pages(journal, &mut trusted) => {
+            Some(text(locale, "journal.window.home.week.trash.pending"))
+        }
         _ => None,
     };
+    recheck_said(journal, &mut trusted.said);
     let empty_set = BTreeSet::new();
     let left_out_keys = left_out.known_keys().unwrap_or(&empty_set);
 
-    let walk = walk_week_activities(journal, start_date, locale, false);
+    let mut walk = walk_week_activities(
+        journal,
+        start_date,
+        locale,
+        calendar,
+        if calendar { today } else { Date::MAX },
+    );
+    if calendar {
+        let covered = |day: &str| {
+            trusted.days.iter().any(|d| d.day == day) || trusted.unavailable_days.contains(day)
+        };
+        walk.rows
+            .retain(|row| row["day"].as_str().is_some_and(|day| !covered(day)));
+    }
     let days_with_experiences = &walk.displayable_experience_days;
 
     let mut rows = Vec::new();
@@ -1315,6 +1628,31 @@ pub fn page_model_in(
         }
     }
 
+    let empty_calendar = calendar && trusted.days.is_empty() && walk.shown.is_empty();
+    if calendar {
+        for date in week_dates(start_date).take_while(|date| *date <= today) {
+            let key = day_key(date);
+            if trusted.days.iter().any(|d| d.day == key) {
+                continue;
+            }
+            let state = if trusted.unavailable_days.contains(&key) {
+                "unreadable"
+            } else if walk.shown.contains(&date) {
+                "memory"
+            } else {
+                "uncovered"
+            };
+            trusted.days.push(TrustedDay {
+                day: key,
+                state: state.into(),
+                memory_id: None,
+                page_start: String::new(),
+            });
+        }
+        trusted.days.sort_by(|a, b| a.day.cmp(&b.day));
+        rows.extend(walk.rows);
+        rows.sort_by(|a, b| a["day"].as_str().cmp(&b["day"].as_str()));
+    }
     let shown_quotes = shown_quote_count(&trusted.said, left_out_keys);
     let said_model = said_model(&trusted.said, left_out_keys, start_date, locale);
 
@@ -1364,18 +1702,27 @@ pub fn page_model_in(
             }
             _ => "unknown",
         };
+        let name = if cell_state == "uncovered" {
+            "journal.window.home.week.day.short.with.number".to_owned()
+        } else {
+            format!("journal.window.home.week.cell.accessible.{accessible_status}")
+        };
         cells.push(json!({
             "day": d.day,
             "state": cell_state,
             "day_number": day_num.to_string(),
             "weekday": short_weekday(date, locale),
-            "accessible_name": strings(locale, &format!("journal.window.home.week.cell.accessible.{accessible_status}"), [("weekday", &weekday), ("day", &day_num.to_string())]),
+            "accessible_name": strings(locale, &name, [("weekday", &weekday), ("day", &day_num.to_string())]),
         }));
     }
 
-    let intro = format_week_intro_in(shown_days, shown_quotes, locale)
-        .map(Value::String)
-        .unwrap_or(Value::Null);
+    let intro = if empty_calendar {
+        Value::String(text(locale, "journal.window.home.week.calendar.empty"))
+    } else {
+        format_week_intro_in(shown_days, shown_quotes, locale)
+            .map(Value::String)
+            .unwrap_or(Value::Null)
+    };
 
     // Only the days without a memory are named: the dots and the rows below
     // already show the others. An empty week says so in its intro, so there
@@ -1432,7 +1779,25 @@ pub fn page_model_in(
         Value::String(missing_parts.join(" "))
     };
 
-    let nav = trusted_neighbors(journal, day);
+    let (nav, route) = if calendar {
+        let step = |days| {
+            start_date
+                .checked_add(jiff::Span::new().days(days))
+                .ok()
+                .filter(|date| date.year() >= 0 && *date <= today)
+                .map(day_key)
+        };
+        (
+            WeekNavigation {
+                previous: step(-7),
+                next: step(7),
+                failed: false,
+            },
+            "weeks",
+        )
+    } else {
+        (trusted_neighbors(journal, &day), "week")
+    };
     let (prev_label, prev_href) = if !nav.failed
         && let Some(p_stem) = nav.previous.as_deref()
         && let Some(p_date) = week_day(p_stem)
@@ -1443,7 +1808,7 @@ pub fn page_model_in(
                 "journal.window.home.week.navigation.previous",
                 [("week", &format_week_title(p_date, current_year, locale))],
             )),
-            Value::String(format!("/app/home/week/{p_stem}")),
+            Value::String(format!("/app/home/{route}/{p_stem}")),
         )
     } else {
         (Value::Null, Value::Null)
@@ -1458,16 +1823,17 @@ pub fn page_model_in(
                 "journal.window.home.week.navigation.next",
                 [("week", &format_week_title(n_date, current_year, locale))],
             )),
-            Value::String(format!("/app/home/week/{n_stem}")),
+            Value::String(format!("/app/home/{route}/{n_stem}")),
         )
     } else {
         (Value::Null, Value::Null)
     };
 
-    Ok(json!({
+    json!({
         "title": title,
         "day": day,
         "intro": intro,
+        "links": links,
         "cells": cells,
         "missing_line": missing_line,
         "rows": rows,
@@ -1479,7 +1845,7 @@ pub fn page_model_in(
         "next_label": next_label,
         "next_href": next_href,
         "end_line": text(locale, "journal.window.home.week.end"),
-    }))
+    })
 }
 
 fn week_dates(start_date: Date) -> impl Iterator<Item = Date> {
@@ -1590,6 +1956,7 @@ fn walk_week_activities(
     start_date: Date,
     locale: &str,
     include_highlights: bool,
+    through: Date,
 ) -> FactualWeekWalk {
     let Some(inputs) = WeekInputs::load(journal) else {
         return FactualWeekWalk::default();
@@ -1599,7 +1966,10 @@ fn walk_week_activities(
     let mut facet_meta = std::collections::BTreeMap::new();
     let mut walk = FactualWeekWalk::default();
 
-    for (date, d, body_hidden) in inputs.days(start_date) {
+    for (date, d, body_hidden) in inputs
+        .days(start_date)
+        .take_while(|(date, _, _)| *date <= through)
+    {
         let mut day_experiences = Vec::new();
         let mut day_has_displayable_experience = false;
         let mut day_activities = Vec::new();
@@ -1751,11 +2121,11 @@ fn walk_week_activities(
     walk
 }
 
-/// Whether the Sunday-to-Saturday week starting at `sunday` (`YYYYMMDD`) holds
-/// any renderable factual journal activities when `reflections/weekly/{sunday}.json`
+/// Whether the seven days starting at `start` (`YYYYMMDD`) hold
+/// any renderable factual journal activities when `reflections/weekly/{start}.json`
 /// is absent.
-pub fn has_factual_week_data(journal: &Path, sunday: &str) -> bool {
-    let Some(start_date) = week_day(sunday) else {
+pub fn has_factual_week_data(journal: &Path, start: &str) -> bool {
+    let Some(start_date) = week_day(start) else {
         return false;
     };
     let Some(inputs) = WeekInputs::load(journal) else {
@@ -1836,7 +2206,7 @@ fn factual_page_model_in(
     locale: &str,
 ) -> Result<Value, WeekJudgment> {
     let start_date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
-    let walk = walk_week_activities(journal, start_date, locale, true);
+    let walk = walk_week_activities(journal, start_date, locale, true, Date::MAX);
     if !walk.admitted || (walk.rows.is_empty() && walk.week_days.is_empty()) {
         return Err(WeekJudgment::Absent);
     }
@@ -2034,13 +2404,13 @@ fn format_experience_card_text(exp: &solstone_core_facets::ExperienceRecord) -> 
 
 fn leading_week_experience(
     journal: &Path,
-    sunday: &str,
+    start: &str,
     as_of: Option<Timestamp>,
 ) -> Option<solstone_core_facets::ExperienceRecord> {
-    let experiences = match solstone_core_facets::load_live_experiences_in_week(journal, sunday) {
+    let experiences = match solstone_core_facets::load_live_experiences_in_week(journal, start) {
         Ok(rows) => rows,
         Err(error) => {
-            log::warn!("week card experience lookup failed for {sunday}: {error}");
+            log::warn!("week card experience lookup failed for {start}: {error}");
             return None;
         }
     };
@@ -2092,6 +2462,7 @@ fn week_card(
         });
     }
 
+    let pending = hide_pending_pages(context.journal_root(), &mut trusted);
     recheck_said(context.journal_root(), &mut trusted.said);
 
     let left_out = read_left_out(context.journal_root());
@@ -2117,7 +2488,16 @@ fn week_card(
     }
     let quote_showing = shown_quote_count(&trusted.said, left_out_keys) > 0;
     let (memory, memory_day, empty) = match left_out {
-        LeftOut::Unreadable => (Value::Null, Value::Null, Value::Null),
+        LeftOut::Unreadable => (
+            Value::Null,
+            Value::Null,
+            Value::String(text(locale, "journal.window.home.week.left.out.unreadable")),
+        ),
+        _ if pending => (
+            Value::Null,
+            Value::Null,
+            Value::String(text(locale, "journal.window.home.week.trash.pending")),
+        ),
         _ => match first_shown {
             Some((text, day)) => (Value::String(text), json!(day), Value::Null),
             None if quote_showing => (Value::Null, Value::Null, Value::Null),
@@ -2279,6 +2659,99 @@ mod tests {
             }}"#,
             end = solstone_core_time::day_key(date + jiff::Span::new().days(6))
         )
+    }
+
+    #[test]
+    fn a_repair_clearing_its_ask_cannot_release_the_old_selection() {
+        let root = TempDir::new().unwrap();
+        let path = "reflections/weekly/20260308.json";
+        let asks = "health/owner-asks.json";
+        let saved = valid_week_json("20260308");
+        write(root.path(), path, &saved);
+        write(
+            root.path(),
+            asks,
+            r#"{"version":1,"asks":{"a":{"day":"20260309","cause":"trash:op","week":{}}}}"#,
+        );
+        let view = WeekView::Calendar(jiff::civil::date(2026, 3, 7));
+        let WeekJudgment::Page(mut old) = view.read(root.path()) else {
+            panic!("stored selection")
+        };
+        write(
+            root.path(),
+            path,
+            &saved.replace("Memory for sunday.", "Repaired."),
+        );
+        write(root.path(), asks, r#"{"version":1,"asks":{}}"#);
+        assert!(hide_pending_pages(root.path(), &mut old));
+        assert!(old.memories.is_empty());
+        let WeekJudgment::Page(mut new) = view.read(root.path()) else {
+            panic!("replacement")
+        };
+        assert!(!hide_pending_pages(root.path(), &mut new));
+        assert_eq!(new.memories[0].text, "Repaired.");
+    }
+
+    #[test]
+    fn pending_trash_or_an_unreadable_store_withholds_saved_text_until_a_successful_read() {
+        let root = TempDir::new().unwrap();
+        let saved = valid_week_json("20260308");
+        write(root.path(), "reflections/weekly/20260308.json", &saved);
+        let mut older: Value = serde_json::from_str(&valid_week_json("20260306")).unwrap();
+        older["days"][0] = json!({"day":"20260306","state":"nothing_shared"});
+        older["days"][2] = json!({"day":"20260308","state":"memory","memory_id":"m0"});
+        older["memories"][0]["day"] = json!("20260308");
+        older["memories"][0]["text"] = json!("Earlier copy.");
+        write(
+            root.path(),
+            "reflections/weekly/20260306.json",
+            &older.to_string(),
+        );
+        let now = crate::test_time::utc_at(2026, 3, 16, 12, 0, 0);
+        let ctx = HomeContext::with_zone(root.path(), now, jiff::tz::TimeZone::UTC);
+        let asks = "health/owner-asks.json";
+        let omissions = "health/week-left-out.json";
+        for (path, content, hidden) in [
+            (
+                asks,
+                r#"{"version":1,"asks":{"a":{"day":"20260309","cause":"trash:op","week":{}}}}"#,
+                true,
+            ),
+            (asks, "{", true),
+            (asks, r#"{"version":1,"asks":{}}"#, false),
+            (omissions, "{", true),
+            (omissions, r#"{"version":1,"keys":[]}"#, false),
+        ] {
+            write(root.path(), path, content);
+            let preview = card(&ctx);
+            assert_eq!(preview["memory"].is_null(), hidden);
+            assert_eq!(preview["empty"].is_string(), hidden);
+            for view in [
+                WeekView::Saved(jiff::civil::date(2026, 3, 8)),
+                WeekView::Calendar(jiff::civil::date(2026, 3, 7)),
+            ] {
+                let model = view
+                    .model(
+                        root.path(),
+                        jiff::civil::date(2026, 3, 16),
+                        &|_| false,
+                        ENGLISH,
+                    )
+                    .unwrap();
+                assert_eq!(model["left_out_notice"].is_string(), hidden);
+                assert_eq!(model["rows"].as_array().unwrap().is_empty(), hidden);
+                assert_eq!(model.to_string().contains("Memory for sunday."), !hidden);
+                assert!(!model.to_string().contains("Earlier copy."));
+            }
+            assert!(matches!(
+                judge_page(root.path(), "20260308"),
+                Ok(WeekJudgment::Page(_))
+            ));
+        }
+        assert_eq!(
+            fs::read_to_string(root.path().join("reflections/weekly/20260308.json")).unwrap(),
+            saved
+        );
     }
 
     #[test]
@@ -2591,13 +3064,12 @@ mod tests {
         let model_unreadable = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
         assert_eq!(
             model_unreadable["left_out_notice"],
-            "your left-out memories couldn't be checked, so everything is showing."
+            "your journal can't check what you left out. saved memories and quotes are hidden for now."
         );
-        assert_eq!(model_unreadable["rows"].as_array().unwrap().len(), 3);
-        assert_eq!(model_unreadable["rows"][0]["left_out"], false);
+        assert!(model_unreadable["rows"].as_array().unwrap().is_empty());
+        assert!(model_unreadable["said"].is_null());
 
-        // A later version's store: the key this version reads stays left out
-        // of the owner's page, with no notice that everything is showing.
+        // A later version's store: the key this version reads stays left out.
         write(
             root.path(),
             "health/week-left-out.json",
@@ -2867,19 +3339,113 @@ mod tests {
     }
 
     #[test]
+    fn saved_bounds_follow_the_key_and_seven_dates() {
+        let root = TempDir::new().unwrap();
+        for (start, end) in [
+            ("20261227", "20270102"),
+            ("20261228", "20270103"),
+            ("20270101", "20270107"),
+            ("20270102", "20270108"),
+        ] {
+            let file = format!("reflections/weekly/{start}.json");
+            let mut page: Value = serde_json::from_str(&valid_week_json(start)).unwrap();
+            page.as_object_mut().unwrap().remove("week");
+            write(root.path(), &file, &page.to_string());
+            let WeekJudgment::Page(saved) = judge_page(root.path(), start).unwrap() else {
+                panic!("missing page {start}");
+            };
+            assert_eq!(saved.start_day, start);
+            assert_eq!(saved.end_day, end);
+            for wrong in [json!({"start":end}), json!({"end":start})] {
+                page["week"] = wrong;
+                write(root.path(), &file, &page.to_string());
+                assert_eq!(judge(root.path(), start), WeekJudgment::CouldntCheck);
+            }
+        }
+    }
+
+    #[test]
+    fn calendar_keeps_one_selection_per_date_and_distinguishes_gaps() {
+        let root = TempDir::new().unwrap();
+        let view = |stem| calendar_week(root.path(), week_day(stem).unwrap());
+        let save = |stem: &str, text: &str| {
+            write(
+                root.path(),
+                &format!("reflections/weekly/{stem}.json"),
+                text,
+            )
+        };
+        let start = "20261228";
+        assert_eq!(view(start), WeekJudgment::Absent);
+        save("20261227", &valid_week_json("20261227"));
+        let WeekJudgment::Page(part) = view(start) else {
+            panic!()
+        };
+        assert_eq!(part.days.len(), 6);
+        assert_eq!(part.days[0].state, "nothing_shared");
+        assert!(part.memories.is_empty());
+        assert!(part.unavailable_days.is_empty());
+
+        let nav = checked_calendar_neighbors(root.path(), week_day(start).unwrap());
+        assert_eq!(nav.previous.as_deref(), Some("20261221"));
+        assert_eq!(nav.next, None);
+        let interrupted = "reflections/weekly/20261228.md";
+        write(root.path(), interrupted, "incomplete");
+        assert_eq!(
+            calendar_week_without_exact(root.path(), week_day(start).unwrap()),
+            WeekJudgment::Page(part)
+        );
+        assert_eq!(judge(root.path(), start), WeekJudgment::CantShow);
+        fs::remove_file(root.path().join(interrupted)).unwrap();
+
+        save("20270103", "{");
+        let WeekJudgment::Page(part) = view(start) else {
+            panic!()
+        };
+        assert_eq!(part.days.len(), 6);
+        assert_eq!(
+            part.unavailable_days,
+            BTreeSet::from(["20270103".to_owned()])
+        );
+
+        for key in ["20270101", "20270102"] {
+            save(key, &valid_week_json(key).replace("k0", key));
+        }
+        let WeekJudgment::Page(week) = view(start) else {
+            panic!()
+        };
+        assert_eq!(
+            week.days.iter().map(|d| d.day.as_str()).collect::<Vec<_>>(),
+            [
+                "20261228", "20261229", "20261230", "20261231", "20270101", "20270102", "20270103"
+            ]
+        );
+        assert_eq!(week.days[6].page_start, "20270102");
+        assert!(week.unavailable_days.is_empty());
+        assert_eq!(week.memories.len(), 2);
+        assert_ne!(week.memories[0].id, week.memories[1].id);
+        assert_eq!(week.memories[1].key, "20270102");
+        assert_eq!(week.days[5].memory_id.as_ref(), Some(&week.memories[1].id));
+
+        save(start, &valid_week_json(start));
+        assert_eq!(view(start), judge(root.path(), start));
+        assert_eq!(view("20261227"), judge(root.path(), "20261227"));
+    }
+
+    #[test]
     fn trust_cases_comprehensive() {
         let root = TempDir::new().unwrap();
         let sun = "20260308";
         // Missing non-Sunday stem is Absent when neither json nor md exists
         assert_eq!(judge(root.path(), "20260309"), WeekJudgment::Absent);
 
-        // Present non-Sunday JSON is CouldntCheck
+        // Saved starts are independent of the current calendar.
         write(
             root.path(),
             "reflections/weekly/20260309.json",
             &valid_week_json("20260309"),
         );
-        assert_eq!(judge(root.path(), "20260309"), WeekJudgment::CouldntCheck);
+        assert!(has_page(root.path(), "20260309"));
         fs::remove_file(root.path().join("reflections/weekly/20260309.json")).unwrap();
 
         // Both json and md missing -> Absent
@@ -3485,8 +4051,24 @@ mod tests {
             );
             let page = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
             assert_eq!(page["said"].is_null(), hidden);
+            let calendar = WeekView::Calendar(week_day("20260309").unwrap())
+                .model(root.path(), ctx.local_date(), &|_| false, ENGLISH)
+                .unwrap();
+            assert_eq!(calendar["said"].is_null(), hidden);
             // The card says so when the week has nothing left to show.
             assert_eq!(card(&ctx)["empty"].is_null(), !hidden);
+        }
+        for store in ["health/owner-asks.json", "health/week-left-out.json"] {
+            write(root.path(), store, "{");
+            let calendar = WeekView::Calendar(week_day("20260309").unwrap())
+                .model(root.path(), ctx.local_date(), &|_| false, ENGLISH)
+                .unwrap();
+            assert!(calendar["said"].is_null());
+            assert!(!calendar.to_string().contains(quote));
+            fs::remove_file(root.path().join(store)).unwrap();
+            assert!(
+                page_model(root.path(), "20260308", 2026, &|_| false).unwrap()["said"].is_object()
+            );
         }
     }
 
@@ -3701,7 +4283,7 @@ mod tests {
         write(root.path(), "health/week-left-out.json", "garbage bytes");
         let card_unreadable = card(&ctx);
         assert!(card_unreadable["memory"].is_null());
-        assert!(card_unreadable["empty"].is_null());
+        assert!(card_unreadable["empty"].is_string());
     }
 
     #[test]
@@ -3825,7 +4407,7 @@ mod tests {
 
         let nav = trusted_neighbors(root.path(), sun2);
         assert!(!nav.failed);
-        assert_eq!(nav.previous.as_deref(), Some(sun1));
+        assert_eq!(nav.previous.as_deref(), Some("20260310"));
         assert_eq!(nav.next.as_deref(), Some(sun3));
 
         // Missing weekly dir -> failed: true, neighbors None
@@ -3835,10 +4417,10 @@ mod tests {
         assert_eq!(nav_missing.previous, None);
         assert_eq!(nav_missing.next, None);
 
-        // page_model on sun1 has null prev_href and sun2 as next_href
+        // The nearest original starts on Tuesday.
         let model = page_model(root.path(), sun1, 2026, &|_| false).unwrap();
         assert!(model["prev_href"].is_null());
-        assert_eq!(model["next_href"], format!("/app/home/week/{sun2}"));
+        assert_eq!(model["next_href"], "/app/home/week/20260310");
     }
 
     #[test]
@@ -4588,7 +5170,52 @@ mod tests {
         fs::remove_dir_all(root.path().join("facets")).unwrap();
         let summary_only_unreadable = card(&ctx_live);
         assert!(summary_only_unreadable["memory"].is_null());
-        assert!(summary_only_unreadable["empty"].is_null());
+        assert!(summary_only_unreadable["empty"].is_string());
+    }
+
+    #[test]
+    fn regrouping_keeps_experiences_and_fills_only_uncovered_highlights() {
+        let root = TempDir::new().unwrap();
+        write(root.path(), "facets/work/facet.json", r#"{"title":"Work"}"#);
+        write(
+            root.path(),
+            "reflections/weekly/20261227.json",
+            &valid_week_json("20261227"),
+        );
+        write(
+            root.path(),
+            "facets/work/experiences/20270102.jsonl",
+            &exp_line(
+                "exp",
+                "work",
+                "20270102",
+                "2027-01-02T10:00:00",
+                "Saturday walk",
+                false,
+            ),
+        );
+        for day in ["20261231", "20270103"] {
+            write(
+                root.path(),
+                &format!("facets/work/activities/{day}.jsonl"),
+                r#"{"id":"act","title":"A walk","source":"user"}"#,
+            );
+        }
+        let page = page_model(root.path(), "20261227", 2027, &|_| false).unwrap();
+        let calendar = WeekView::Calendar(week_day("20261228").unwrap())
+            .model(
+                root.path(),
+                week_day("20270105").unwrap(),
+                &|_| false,
+                ENGLISH,
+            )
+            .unwrap();
+        let exp = &calendar["week_days"][1]["experiences"][0];
+        assert_eq!(exp["id"], "exp");
+        assert_eq!(exp["href"], page["week_days"][1]["experiences"][0]["href"]);
+        assert_eq!(calendar["rows"].as_array().unwrap().len(), 1);
+        assert_eq!(calendar["rows"][0]["day"], "20270103");
+        assert!(calendar["rows"][0]["key"].is_null());
     }
 
     #[test]

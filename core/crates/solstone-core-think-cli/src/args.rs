@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WeekTarget {
+    Scheduled(jiff::civil::Date),
+    Repair(jiff::civil::Date),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ThinkArgs {
     pub terminal_locale: Option<&'static str>,
@@ -31,6 +37,7 @@ pub(crate) struct ThinkArgs {
     pub live: bool,
     pub updated: bool,
     pub weekly: bool,
+    pub week_target: Option<WeekTarget>,
     pub cadence: bool,
     pub dry_run: bool,
     pub sense_batch: bool,
@@ -70,6 +77,7 @@ impl Default for ThinkArgs {
             live: false,
             updated: false,
             weekly: false,
+            week_target: None,
             cadence: false,
             dry_run: false,
             sense_batch: false,
@@ -170,6 +178,23 @@ pub(crate) fn parse_in(
             "--live" => parsed.live = true,
             "--updated" => parsed.updated = true,
             "--weekly" => parsed.weekly = true,
+            "--scheduled-week" | "--repair-week" => {
+                let raw = value(argument)?;
+                let start = solstone_core_time::parse_day(&raw)
+                    .filter(|_| parsed.week_target.is_none())
+                    .ok_or_else(|| {
+                        solstone_core_cli_copy::display_for(
+                            locale,
+                            "journal.cli.talent.hook.day.invalid",
+                            [("day", &raw)],
+                        )
+                    })?;
+                parsed.week_target = Some(if argument == "--repair-week" {
+                    WeekTarget::Repair(start)
+                } else {
+                    WeekTarget::Scheduled(start)
+                });
+            }
             "--cadence" => parsed.cadence = true,
             "--dry-run" => parsed.dry_run = true,
             "--sense-batch" => parsed.sense_batch = true,
@@ -185,6 +210,21 @@ pub(crate) fn parse_in(
             }
         }
         index += 1;
+    }
+    if let Some(target) = parsed.week_target {
+        let valid = match target {
+            WeekTarget::Repair(start) => start
+                .checked_add(jiff::Span::new().days(6))
+                .is_ok_and(|end| parsed.day.as_ref() == Some(&solstone_core_time::day_key(end))),
+            WeekTarget::Scheduled(_) => parsed.day.is_none(),
+        };
+        if !parsed.weekly || !valid {
+            return Err(solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.talent.hook.week.arguments",
+                &[],
+            ));
+        }
     }
     Ok(ParseOutcome::Args(Box::new(parsed)))
 }

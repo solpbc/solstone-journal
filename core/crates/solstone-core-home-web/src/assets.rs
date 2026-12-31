@@ -15,6 +15,10 @@ const WEEK_CSS: &[u8] = include_bytes!("../assets/week.css");
 const REMOVALS_JS: &[u8] = include_bytes!("../assets/removals.js");
 
 pub async fn shell() -> Response<Body> {
+    shell_page()
+}
+
+pub fn shell_page() -> Response<Body> {
     asset(SHELL, "text/html; charset=utf-8")
 }
 

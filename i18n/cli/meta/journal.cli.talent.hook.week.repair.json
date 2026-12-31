@@ -1,0 +1,16 @@
+{
+  "description": "The correction ended, paused, or changed while the weekly task was waiting.",
+  "context": "The correction ended, paused, or changed while the weekly task was waiting.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "820a0c99d3b89d20fd099f2f025a1a000cd2a836ede5797b5d0b958f9e592835",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

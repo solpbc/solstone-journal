@@ -1,0 +1,16 @@
+{
+  "description": "First option when the journal computer has no country setting.",
+  "context": "Journal settings. First option when the journal computer has no country setting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c720d72f87289df4094127ab07fa8bcc05f2741f1b4aa6ba857e113c84bc65f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

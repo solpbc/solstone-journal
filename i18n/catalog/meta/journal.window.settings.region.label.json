@@ -1,0 +1,16 @@
+{
+  "description": "Field in Profile that sets the first day of the week.",
+  "context": "Journal settings. Field in Profile that sets the first day of the week.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18cb5f06bc1e9021d00290c511f6333d38dd0ae4bcaf2602250a15612f50b640",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

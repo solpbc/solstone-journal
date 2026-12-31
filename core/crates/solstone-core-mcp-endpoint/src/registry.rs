@@ -304,7 +304,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetWeek,
         wire_name: "get_week",
         title: "read a week",
-        description: "read one week (sunday to saturday, via week or omit dates for current: memories, up to 7 activities, body) or a range up to 366 days (day_from and day_to: one row per day with link, top memory, activity count, stored-week state, and owner said quotes; up to 100 days per page, or 366 with compact). single-week and page 1 include third-person experiences (references for fetch). on single-week rows, in_photo is separate from on_screen; mentioned, on_screen, and scheduled alone do not prove attendance. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. use list_activities for individual activities.",
+        description: "read a week or a date range. the first day of the week follows the journal's country setting. for fixed dates, pass day_from and day_to. with whole-journal access, a week can include memories, up to 7 activities and body data. a regular range returns up to 100 days per page and can include daily memories, activity counts and quotes. compact requires a range and exactly one of entities, body or places in include. a week or the first page of a regular range can include experiences with references for fetch. in_photo is separate from on_screen. mentioned, on_screen and scheduled alone do not prove attendance. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. use list_activities for individual activities.",
         input_schema: week_input_schema,
         requires: WEEK,
         audit_name: solstone_core_mcp_audit::ToolName::GetWeek,

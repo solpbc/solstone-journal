@@ -65,6 +65,13 @@ pub fn identity_show(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn identity_set(ctx: CommandContext<'_>) -> CommandOutput {
+    let region_help = || {
+        solstone_core_cli_copy::render_for(
+            ctx.human_locale(),
+            "journal.cli.sol.settings.region.help",
+            &[],
+        )
+    };
     let parsed = match parse_args(
         ctx.args,
         &[
@@ -72,6 +79,7 @@ pub fn identity_set(ctx: CommandContext<'_>) -> CommandOutput {
             "--preferred",
             "--bio",
             "--timezone",
+            "--region",
             "--pronouns",
             "--add-email",
             "--remove-email",
@@ -81,8 +89,18 @@ pub fn identity_set(ctx: CommandContext<'_>) -> CommandOutput {
         &[],
     ) {
         Ok(parsed) => parsed,
+        Err(_) if ctx.args.last().is_some_and(|arg| arg == "--region") => {
+            return stderr(region_help());
+        }
         Err(error) => return stderr(error),
     };
+    let region = parsed.value("--region").map(|code| {
+        if code.trim().eq_ignore_ascii_case("auto") {
+            Value::Null
+        } else {
+            Value::String(code.trim().to_ascii_uppercase())
+        }
+    });
     let config = match get_config(ctx) {
         Ok(config) => config,
         Err(error) => return settings_error(error),
@@ -93,6 +111,9 @@ pub fn identity_set(ctx: CommandContext<'_>) -> CommandOutput {
     push_string_value(&mut data, "preferred", parsed.value("--preferred"));
     push_string_value(&mut data, "bio", parsed.value("--bio"));
     push_string_value(&mut data, "timezone", parsed.value("--timezone"));
+    if let Some(value) = &region {
+        data.insert("region".to_owned(), value.clone());
+    }
     if let Some(pronouns) = parsed.value("--pronouns") {
         match serde_json::from_str::<Value>(pronouns) {
             Ok(value) => {
@@ -138,12 +159,37 @@ pub fn identity_set(ctx: CommandContext<'_>) -> CommandOutput {
         None,
         Value::Null,
     ) {
-        Ok(response) => stdout_json(
-            &response
+        Ok(response) => {
+            let saved = response
                 .get("config")
-                .and_then(|config| object_field(config, "identity"))
-                .unwrap_or_else(empty_object),
-        ),
+                .and_then(|config| object_field(config, "identity"));
+            // Older journals can accept the patch but ignore a field they do not know.
+            if let Some(code) = region
+                && !saved.as_ref().is_some_and(|identity| {
+                    if code.is_null() {
+                        identity.get("region").is_none()
+                    } else {
+                        identity.get("region") == Some(&code)
+                    }
+                })
+            {
+                return stderr(solstone_core_cli_copy::render_for(
+                    ctx.human_locale(),
+                    "journal.cli.sol.settings.region.unconfirmed",
+                    &[],
+                ));
+            }
+            stdout_json(&saved.unwrap_or_else(empty_object))
+        }
+        Err(error)
+            if region.is_some()
+                && error.reason_code() == Some("invalid_config_value")
+                && error
+                    .payload()
+                    .is_some_and(|body| body["field"] == "region") =>
+        {
+            stderr(region_help())
+        }
         Err(error) => settings_error(error),
     }
 }
@@ -618,5 +664,112 @@ fn python_truthy(value: &Value) -> bool {
         Value::String(value) => !value.is_empty(),
         Value::Array(value) => !value.is_empty(),
         Value::Object(value) => !value.is_empty(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::args::tests::{ok_get, run};
+    use crate::seam::{ExpectedHttpCall, ScriptedHttpTransport};
+    use crate::transport::HttpResponse;
+
+    #[test]
+    fn region_option_checks_what_the_journal_actually_saved() {
+        let route = "/app/settings/api/config";
+        for (args, data, identity, success) in [
+            (
+                vec!["--region", "eg"],
+                json!({"region":"EG"}),
+                json!({"region":"EG"}),
+                true,
+            ),
+            (
+                vec!["--region=auto"],
+                json!({"region":null}),
+                json!({}),
+                true,
+            ),
+            (
+                vec!["--name", "Ada"],
+                json!({"name":"Ada"}),
+                json!({"name":"Ada","region":"MV"}),
+                true,
+            ),
+            (
+                vec!["--region", "ES"],
+                json!({"region":"ES"}),
+                json!({}),
+                false,
+            ),
+            (
+                vec!["--region", "auto"],
+                json!({"region":null}),
+                json!({"region":"EG"}),
+                false,
+            ),
+            (
+                vec!["--region", "ZZ"],
+                json!({"region":"ZZ"}),
+                json!(null),
+                false,
+            ),
+            (
+                vec!["--region", "US", "--timezone", "Bogus"],
+                json!({"region":"US","timezone":"Bogus"}),
+                json!(null),
+                false,
+            ),
+        ] {
+            let (status, response) = if identity.is_null() {
+                let mut problem = json!({"error":"invalid", "reason_code":"invalid_config_value"});
+                if data["region"] == "ZZ" {
+                    problem["field"] = json!("region");
+                    problem["detail"] = json!("null");
+                }
+                (400, problem)
+            } else {
+                (
+                    200,
+                    json!({"success": true, "config": {"identity": identity}}),
+                )
+            };
+            let transport = ScriptedHttpTransport::new(vec![
+                ok_get(route, json!({"identity":{"region":"MV"}})),
+                ExpectedHttpCall::Request {
+                    expected: ApiRequest {
+                        method: HttpMethod::Post,
+                        path: route.into(),
+                        params: vec![],
+                        json: Some(json!({"section":"identity","data":data})),
+                        headers: vec![],
+                        policy: TimeoutPolicy::Api,
+                    },
+                    result: Ok(HttpResponse {
+                        status,
+                        headers: vec![],
+                        body: response.to_string().into_bytes(),
+                        policy: TimeoutPolicy::Api,
+                    }),
+                },
+            ]);
+            let output = run(&["settings", "identity", "set"], &args, &transport);
+            transport.assert_done();
+            assert_eq!(output.exit == 0, success, "{args:?}");
+            if success {
+                assert_eq!(
+                    serde_json::from_str::<Value>(&output.stdout).unwrap(),
+                    identity
+                );
+            } else if status == 400 {
+                assert_eq!(
+                    output.stderr.contains("--region auto"),
+                    data["region"] == "ZZ"
+                );
+                assert!(!output.stderr.contains("null"));
+            } else {
+                assert!(output.stderr.contains("settings identity show"));
+            }
+        }
     }
 }

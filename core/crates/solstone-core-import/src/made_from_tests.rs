@@ -112,6 +112,29 @@ fn delete(root: &Path, key: &str, made: &MadeFromIt) -> solstone_core_trash::Ite
 }
 
 #[test]
+fn overlapping_week_paths_are_refreshed_on_delete_and_recovery_even_when_missing() {
+    let root = journal();
+    let made = MadeFromIt::new();
+    let weeks = || {
+        fs::read_dir(root.path().join("indexer/todo"))
+            .unwrap()
+            .filter_map(|file| {
+                let path = file.unwrap().path();
+                let hint: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+                let week = hint["key"].as_str()?.strip_prefix("reflections/weekly/")?;
+                fs::remove_file(path).unwrap();
+                Some(week.to_owned())
+            })
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    let expected = (4..=10).map(|d| format!("202611{d:02}.md")).collect();
+    let item = delete(root.path(), B, &made);
+    assert_eq!(weeks(), expected);
+    recover(root.path(), &item);
+    assert_eq!(weeks(), expected);
+}
+
+#[test]
 fn a_deleted_recordings_activities_are_made_again_from_what_remains_and_asked_for() {
     let root = journal();
     let made = MadeFromIt::new();

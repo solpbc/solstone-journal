@@ -85,6 +85,7 @@ fn producer_week_opens_in_the_reader() {
         ];
         let start_day = reports[0].day.clone();
         let state = WeeklyReflectionState {
+            publication: Default::default(),
             start_day: start_day.clone(),
             end_day: reports[6].day.clone(),
             today: start,
@@ -171,6 +172,7 @@ fn producer_experiences_only_and_direct_weeks_open_in_home_reader() {
         })
         .collect();
     let exp_state = WeeklyReflectionState {
+        publication: Default::default(),
         start_day: exp_week.to_owned(),
         end_day: "20260314".to_owned(),
         today: jiff::civil::date(2026, 3, 16),
@@ -229,6 +231,7 @@ fn producer_experiences_only_and_direct_weeks_open_in_home_reader() {
         })
         .collect();
     let direct_state = WeeklyReflectionState {
+        publication: Default::default(),
         start_day: direct_week.to_owned(),
         end_day: "20260321".to_owned(),
         today: jiff::civil::date(2026, 3, 23),

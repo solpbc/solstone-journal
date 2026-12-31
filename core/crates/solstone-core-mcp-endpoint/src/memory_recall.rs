@@ -243,6 +243,7 @@ pub(crate) fn recall_until(
             day_to: args.day_to.clone(),
         },
         reference_date,
+        || solstone_core_journal_config::owner_week_start(journal),
     );
     if cursor_predicate
         .is_some_and(|(mode, date)| mode != query.mode || date != query.predicate.effective_date)
@@ -1101,6 +1102,7 @@ mod tests {
                                 ..OwnMemoryDateFilters::default()
                             },
                             jiff::civil::date(2026, 9, 14),
+                            || jiff::civil::Weekday::Monday,
                         )
                         .mode,
                         effective_date: solstone_core_indexer_query::EffectiveDateConstraint::Exact(
@@ -1941,11 +1943,13 @@ mod tests {
             None,
             OwnMemoryDateFilters::default(),
             jiff::civil::date(2026, 9, 1),
+            || jiff::civil::Weekday::Monday,
         );
         let terms = compile_own_memory_query(
             Some("needle"),
             OwnMemoryDateFilters::default(),
             jiff::civil::date(2026, 9, 1),
+            || jiff::civil::Weekday::Monday,
         );
         let plans = [
             own_memory_candidate_statement(&boundary, &browse, None, true, 5).unwrap(),

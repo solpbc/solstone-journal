@@ -78,13 +78,6 @@
     return dayString(date);
   }
 
-  function sundayOf(day) {
-    const date = dateFromDay(day);
-    if (!date) return null;
-    date.setDate(date.getDate() - date.getDay());
-    return dayString(date);
-  }
-
   function daysInSpan(start, end) {
     if (!validDay(start) || !validDay(end) || start > end) return 0;
     let count = 1;
@@ -179,7 +172,7 @@
   // they get the shared human ladder (Today / Yesterday / Last Saturday /
   // Saturday, July 11), never a hand-rolled ISO string a screen reader spells out.
   // The ladder is anchored to the mount's own `today`; week mode keeps that prose
-  // anchor separate from the Sunday cell that wears the today ring.
+  // anchor separate from the week cell that wears the today ring.
   function displayDay(day, today) {
     // Pass the key itself: a Date built from it would be read as an instant
     // and shifted into the journal's zone.
@@ -230,12 +223,7 @@
     return `${String(year).padStart(4, '0')}${suffix}`;
   }
 
-  function saturdayOf(day) {
-    const sunday = sundayOf(day);
-    return sunday ? addDays(sunday, 6) : null;
-  }
-
-  // A week column belongs to exactly one month: the month of its Saturday. Placing
+  // A week column belongs to exactly one month: the month of its last day. Placing
   // labels by the month's own first/last day instead lets consecutive months claim
   // the same straddling column, and grid resolves that overlap by wrapping the
   // label row onto a second line.
@@ -245,12 +233,12 @@
     let cursor = block.gridStart;
     let index = 1;
     while (cursor && cursor <= block.gridEnd) {
-      const saturday = addDays(cursor, 6);
-      if (!saturday) break;
+      const lastDay = addDays(cursor, 6);
+      if (!lastDay) break;
       // the block's trailing column can end in January of the next year — keep it
       // with December so the last week of the year still carries a label
-      const key = saturday.slice(0, 4) === String(block.year).padStart(4, '0')
-        ? saturday.slice(0, 6)
+      const key = lastDay.slice(0, 4) === String(block.year).padStart(4, '0')
+        ? lastDay.slice(0, 6)
         : december;
       const range = ranges.get(key);
       if (range) range.end = index;
@@ -387,8 +375,8 @@
     const focusable = [];
 
     for (let year = endYear; year >= startYear; year -= 1) {
-      const gridStart = sundayOf(yearDay(year, '0101'));
-      const gridEnd = saturdayOf(yearDay(year, '1231'));
+      const gridStart = nav.weekStart(yearDay(year, '0101'));
+      const gridEnd = addDays(nav.weekStart(yearDay(year, '1231')), 6);
       if (!gridStart || !gridEnd) return null;
 
       const block = {
@@ -409,7 +397,7 @@
         const count = nav.coerceCount(rawCount);
         const date = dateFromDay(cursor);
         if (!date) return null;
-        const weekday = config.granularity === 'week' ? 0 : date.getDay();
+        const weekday = config.granularity === 'week' ? 0 : nav.weekOffset(date.getDay());
         let cell;
         if (!inCoverage) {
           cell = document.createElement('span');
@@ -512,7 +500,7 @@
       scale: options?.scale === 'rank' ? 'rank' : 'count',
     };
     config.todayCell = config.granularity === 'week'
-      ? sundayOf(config.today) || config.today
+      ? dateNav().weekStart(config.today) || config.today
       : config.today;
     if (!['navigate', 'select'].includes(config.mode)) {
       throw new Error('DayGrid.mount supports mode "navigate" or "select"');
@@ -541,10 +529,10 @@
 
     const weekdays = document.createElement('div');
     weekdays.className = 'daygrid-weekdays';
-    WEEKDAY_SHORT.forEach((label, index) => {
+    dateNav().weekOrder().forEach((weekday, index) => {
       const item = document.createElement('span');
       item.className = 'daygrid-weekday-label';
-      item.textContent = [1, 3, 5].includes(index) ? label : '';
+      item.textContent = [1, 3, 5].includes(index) ? WEEKDAY_SHORT[weekday] : '';
       weekdays.appendChild(item);
     });
 
@@ -652,12 +640,11 @@
     }
 
     function dayForMove(currentDay, key) {
-      const date = dateFromDay(currentDay);
-      if (!date) return currentDay;
+      const row = byDay.get(currentDay).weekday;
       if (key === 'ArrowLeft') return addDays(currentDay, -7) || currentDay;
       if (key === 'ArrowRight') return addDays(currentDay, 7) || currentDay;
-      if (key === 'ArrowUp') return date.getDay() === 0 ? currentDay : addDays(currentDay, -1) || currentDay;
-      if (key === 'ArrowDown') return date.getDay() === 6 ? currentDay : addDays(currentDay, 1) || currentDay;
+      if (key === 'ArrowUp') return row === 0 ? currentDay : addDays(currentDay, -1) || currentDay;
+      if (key === 'ArrowDown') return row === 6 ? currentDay : addDays(currentDay, 1) || currentDay;
       return currentDay;
     }
 

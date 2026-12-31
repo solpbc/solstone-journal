@@ -1442,6 +1442,7 @@ impl WeekKindSummaries {
             let mut cursor: Option<String> = None;
             for page_idx in 0..MAX_WEEK_KIND_PAGES {
                 let request = ValidatedSearch {
+                    week_terms: None,
                     query: String::new(),
                     limit: 100,
                     cursor: cursor.clone(),
@@ -1558,6 +1559,7 @@ pub(crate) fn week_kind_summaries_range(
 
     for page_idx in 0..MAX_WEEK_KIND_PAGES {
         let request = ValidatedSearch {
+            week_terms: None,
             query: String::new(),
             limit: 100,
             cursor: cursor.clone(),
@@ -1720,7 +1722,13 @@ fn execute_validated(
                 request,
             )
         }
-        ValidatedTool::Search(request) => {
+        ValidatedTool::Search(mut request) => {
+            if request.query.to_ascii_lowercase().contains("week") {
+                let today = Timestamp::now()
+                    .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
+                    .date();
+                request.resolve_week(journal_root, today);
+            }
             #[cfg(feature = "social-memory-dev")]
             if request.summary {
                 let shared = crate::shared::count(journal_root, snapshot, &request)
@@ -4192,7 +4200,7 @@ fn search_beside(
             Some(day) => (Some(day), Some(day)),
             None => (request.day_from.as_deref(), request.day_to.as_deref()),
         };
-        let query_filter = (!request.query.trim().is_empty()).then_some(request.query.as_str());
+        let query_filter = (!request.terms().trim().is_empty()).then_some(request.terms());
         if let Some(roster) = crate::places_view::build_places_roster(
             journal_root,
             roster_from,

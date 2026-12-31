@@ -3478,6 +3478,7 @@ const homeScriptTags = (() => {
 for (const [pathname, expected] of [
   ['/app/home/', []],
   ['/app/home/week/202611W2', ['/app/home/static/week.js']],
+  ['/app/home/weeks/20261228', ['/app/home/static/week.js']],
   ['/app/home/originals/', ['/app/home/static/removals.js']],
 ]) {
   asyncCase('home at ' + pathname + ' loads only its own route\'s scripts', async () => {

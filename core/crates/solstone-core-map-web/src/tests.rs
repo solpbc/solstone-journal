@@ -137,7 +137,7 @@ async fn a_photo_keeps_its_local_date_and_clock_on_the_day_and_week() {
     fs::create_dir(root.join("config")).unwrap();
     fs::write(
         root.join("config/journal.json"),
-        r#"{"identity":{"timezone":"UTC"}}"#,
+        r#"{"identity":{"region":"US","timezone":"UTC"}}"#,
     )
     .unwrap();
     let instant = "2026-10-01T00:30:00+00:00";
@@ -520,8 +520,18 @@ async fn post(root: &Path, uri: &str, body: &str) -> (StatusCode, Value) {
 }
 
 /// Visits a few metres apart on two dates: one place.
+fn set_region(root: &Path, region: &str) {
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        serde_json::json!({"identity": {"region": region}}).to_string(),
+    )
+    .unwrap();
+}
+
 fn journal_with_a_place() -> tempfile::TempDir {
     let root = tempfile::tempdir().unwrap();
+    set_region(root.path(), "US");
     for (day, iso) in [("20261001", "2026-10-01"), ("20261002", "2026-10-02")] {
         write(
             root.path(),
@@ -691,7 +701,7 @@ async fn a_place_is_listed_described_renamed_and_hidden() {
 }
 
 #[tokio::test]
-async fn a_week_runs_sunday_to_saturday_with_its_visits() {
+async fn a_week_follows_the_country_with_its_visits() {
     let journal = journal_with_a_place();
     let (status, _, week) = get(journal.path(), "/app/map/api/week/20261002").await;
     assert_eq!(status, StatusCode::OK);
@@ -717,6 +727,23 @@ async fn a_week_runs_sunday_to_saturday_with_its_visits() {
         assert_eq!(days[6]["day"], end, "{day}");
         assert_eq!(week["previous"], previous, "{day}");
         assert_eq!(week["next"], next, "{day}");
+    }
+    for (region, start, previous, next, thursday) in [
+        ("ES", "20260928", "20260921", "20261005", 3usize),
+        ("EG", "20260926", "20260919", "20261003", 5),
+        ("MV", "20260925", "20260918", "20261002", 6),
+        ("US", "20260927", "20260920", "20261004", 4),
+    ] {
+        set_region(journal.path(), region);
+        let (_, _, week) = get(journal.path(), "/app/map/api/week/20261001").await;
+        assert_eq!(week["start"], start, "{region}");
+        assert_eq!(week["previous"], previous);
+        assert_eq!(week["next"], next);
+        let days = week["days"].as_array().unwrap();
+        assert_eq!(days.len(), 7);
+        assert_eq!(days[0]["day"], start);
+        assert_eq!(days[thursday]["day"], "20261001");
+        assert_eq!(days[thursday]["items"].as_array().unwrap().len(), 1);
     }
     let (status, _, _) = get(journal.path(), "/app/map/api/week/2026100").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -918,7 +945,7 @@ async fn the_day_and_week_list_each_visit_once_when_its_complete_report_lands_th
     fs::create_dir_all(root.path().join("config")).unwrap();
     fs::write(
         root.path().join("config/journal.json"),
-        r#"{"identity":{"timezone":"America/Denver"}}"#,
+        r#"{"identity":{"region":"US","timezone":"America/Denver"}}"#,
     )
     .unwrap();
     let report = |day: &str, segment: &str, line: String| {
@@ -1656,7 +1683,7 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
     fs::create_dir_all(root.path().join("config")).unwrap();
     fs::write(
         root.path().join("config/journal.json"),
-        r#"{"identity":{"timezone":"America/Denver"}}"#,
+        r#"{"identity":{"region":"US","timezone":"America/Denver"}}"#,
     )
     .unwrap();
 

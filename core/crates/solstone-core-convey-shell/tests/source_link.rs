@@ -895,6 +895,22 @@ async fn weekly_reflection_source_links() {
     let json_path = root.join("reflections/weekly/20260308.json");
     fs::create_dir_all(json_path.parent().unwrap()).unwrap();
     fs::write(&json_path, fixture_json).unwrap();
+    let days = [
+        "20261228", "20261229", "20261230", "20261231", "20270101", "20270102", "20270103",
+    ];
+    let saved = serde_json::json!({
+        "version":1, "week":{"start":days[0],"end":days[6]},
+        "days":days.map(|day|serde_json::json!({"day":day,"state":"not_on_page"}))
+    });
+    fs::write(
+        root.join("reflections/weekly/20261228.json"),
+        saved.to_string(),
+    )
+    .unwrap();
+    let (status, _, loc) = get_source(app.clone(), "sol://reflections/weekly/20261228").await;
+    assert_eq!(status, StatusCode::FOUND);
+    assert_eq!(loc.as_deref(), Some("/app/home/week/20261228"));
+
     let (status, _, loc) = get_source(app, "sol://reflections/weekly/20260308").await;
     assert_eq!(status, StatusCode::FOUND);
     assert_eq!(loc.as_deref(), Some("/app/home/week/20260308"));

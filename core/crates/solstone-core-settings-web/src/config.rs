@@ -7,6 +7,10 @@ use std::path::PathBuf;
 
 use axum::{body::Bytes, response::Response};
 use serde_json::{Map, Value, json};
+use solstone_core_journal_config::{
+    IDENTITY_REGION_KEY, REGIONS, configured_region_from_config, host_region, parse_region,
+    week_start_for_region,
+};
 use solstone_core_journal_config_write::{
     BoundConfigRefusal, JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
     mutate_journal_config_at_root_checked,
@@ -47,15 +51,35 @@ pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
 }
 
 /// `GET /app/settings/api/journal-language`: what the language picker offers.
-pub async fn journal_language(journal_root: PathBuf) -> Response {
-    let config = solstone_core_journal_config::read_journal_config(&journal_root)
-        .ok()
-        .and_then(|read| read.config)
-        .unwrap_or_default();
-    json_response(journal_language_choice(
-        &config,
+pub async fn journal_language(locale: &str, journal_root: PathBuf) -> Response {
+    let Ok(read) = solstone_core_journal_config::read_journal_config(&journal_root) else {
+        return settings_operation_failed(locale);
+    };
+    json_response(profile_choices(
+        &read.config.unwrap_or_default(),
         solstone_core_journal_config::packaged_locales(),
+        host_region(),
     ))
+}
+
+fn profile_choices(
+    config: &Map<String, Value>,
+    packaged: &[&'static str],
+    device: Option<&str>,
+) -> Value {
+    let mut choices = journal_language_choice(config, packaged);
+    let first = |code: &str| week_start_for_region(code).to_sunday_zero_offset();
+    let days: Map<_, _> = REGIONS
+        .iter()
+        .map(|code| (code.to_string(), json!(first(code))))
+        .collect();
+    choices["region"] = json!({
+        "selected": configured_region_from_config(config),
+        "device": device,
+        "automatic": first(device.unwrap_or_default()),
+        "days": days,
+    });
+    choices
 }
 
 /// Use the configured language for recognition even when generated text stays
@@ -389,6 +413,7 @@ async fn update_inner(
             "aliases",
             "email_addresses",
             "timezone",
+            IDENTITY_REGION_KEY,
             solstone_core_journal_config::IDENTITY_LANGUAGE_KEY,
         ],
         "transcribe" => &[
@@ -665,6 +690,19 @@ async fn update_inner(
         );
     }
     let mut data_for_write = data.clone();
+    if section == "identity"
+        && let Some(value) = data_for_write.get_mut(IDENTITY_REGION_KEY)
+        && !value.is_null()
+    {
+        let Some(code) = value.as_str().and_then(parse_region) else {
+            return crate::http::invalid_config_field(
+                locale,
+                Some(IDENTITY_REGION_KEY),
+                text(locale, "journal.window.settings.region.invalid"),
+            );
+        };
+        *value = code.into();
+    }
     if let Some(canonical) = normalized_language {
         data_for_write.insert(
             solstone_core_journal_config::IDENTITY_LANGUAGE_KEY.to_owned(),
@@ -1170,6 +1208,14 @@ fn apply_settings_config_mutation(
                 continue;
             }
             if let Some(value) = data_for_write.get(*key) {
+                if section_for_write == "identity" && *key == IDENTITY_REGION_KEY && value.is_null()
+                {
+                    if let Some(old) = target.remove(*key) {
+                        changed_fields.insert((*key).to_owned(), json!({"old": old, "new": null}));
+                        changed = true;
+                    }
+                    continue;
+                }
                 let old = target.get(*key).cloned();
                 if old.as_ref() != Some(value) {
                     changed_fields.insert((*key).to_owned(), json!({"old": old, "new": value}));
@@ -2296,6 +2342,71 @@ mod tests {
             serde_json::from_slice(&std::fs::read(&config_path).expect("after JSON"))
                 .expect("JSON");
         assert_eq!(after["agent"], leftover);
+    }
+
+    #[test]
+    fn region_choices_keep_the_device_separate_from_a_saved_country_and_language() {
+        let empty = serde_json::Map::new();
+        let automatic = super::profile_choices(&empty, &["en-US"], None);
+        assert_eq!(automatic["region"]["automatic"], 1);
+        assert!(automatic["region"]["selected"].is_null());
+        assert!(automatic["region"]["device"].is_null());
+        let config = json!({"identity": {"language": "es-419", "region": "EG"}});
+        let choices = super::profile_choices(config.as_object().unwrap(), &["en-US"], Some("US"));
+        let region = &choices["region"];
+        assert_eq!(region["device"], "US");
+        assert_eq!(region["selected"], "EG");
+        assert_eq!(region["automatic"], 0);
+        for (code, day) in [("US", 0), ("ES", 1), ("EG", 6), ("MV", 5)] {
+            assert_eq!(region["days"][code], day);
+        }
+    }
+
+    #[tokio::test]
+    async fn region_writes_are_explicit_validated_atomic_and_resettable() {
+        for method in ["POST", "PUT"] {
+            let root = crate::test_support::established_root();
+            let path = root.path().join("config/journal.json");
+            let patch = |region| json!({"section": "identity", "data": {"region": region}});
+            let (status, saved) = send(
+                root.path(),
+                method,
+                json!({
+                    "identity": {"region": " eg ", "timezone": "Europe/Madrid"}
+                }),
+            )
+            .await;
+            assert_eq!(status, 200, "{saved}");
+            assert_eq!(saved["config"]["identity"]["region"], "EG");
+            let before = std::fs::read(&path).unwrap();
+            for bad in [
+                json!("ZZ"),
+                json!(""),
+                json!("es-419"),
+                json!(1),
+                json!(false),
+            ] {
+                let mut body = patch(bad);
+                body["data"]["timezone"] = json!("UTC");
+                let (status, error) = send(root.path(), method, body).await;
+                assert_eq!(status, 400, "{error}");
+                assert_eq!(error["reason_code"], "invalid_config_value");
+                assert_eq!(error["field"], "region");
+                assert_eq!(std::fs::read(&path).unwrap(), before);
+            }
+            let (_, read) = send(root.path(), "GET", json!({})).await;
+            assert_eq!(read["identity"]["region"], "EG");
+            for _ in 0..2 {
+                let (status, saved) =
+                    send(root.path(), method, patch(serde_json::Value::Null)).await;
+                assert_eq!(status, 200, "{saved}");
+                let disk: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+                assert!(disk["identity"].get("region").is_none());
+                assert_eq!(disk["identity"]["timezone"], "Europe/Madrid");
+                assert!(saved["config"]["identity"].get("region").is_none());
+            }
+        }
     }
 
     #[tokio::test]

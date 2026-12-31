@@ -761,6 +761,7 @@ fn scheduled_caps_follow_each_loaded_entry_without_changing_partition_baselines(
 fn a_failed_weekly_run_is_retried_once_an_hour_later_and_then_waits_for_its_mark() {
     // Sunday 2026-03-22 is a weekly mark day; the default weekly time is 03:15.
     let bed = Bed::new("failed-weekly");
+    set_country(&bed, "US");
     bed.write_config(json!({
         "weekly_time": "03:15",
         "weekly-agents": {"cmd": ["journal", "think", "--weekly"], "every": "weekly"},
@@ -1425,5 +1426,129 @@ fn set_maintenance_time_rebases_daily_start_after_immediately_for_stopped_or_res
         daily_status.next_run,
         now(2026, 4, 5, 6, 0).unix_millis,
         "daily_job must wait for the next 06:00 window instead of reporting now"
+    );
+}
+
+fn set_country(bed: &Bed, region: &str) {
+    fs::write(
+        bed.root.join("config/journal.json"),
+        json!({"identity":{"region":region}}).to_string(),
+    )
+    .unwrap();
+}
+
+#[test]
+fn weekly_reflections_reconcile_in_both_directions_without_moving_other_jobs() {
+    for (region, start) in [("ES", "20261228"), ("EG", "20261226"), ("MV", "20261225")] {
+        let bed = Bed::new("weekly-country");
+        set_country(&bed, "US");
+        bed.write_config(json!({
+            "weekly_time":"03:15",
+            "weekly-agents":{"cmd":["solstone","journal","think","--weekly","-v"],"every":"weekly"},
+            "edges":{"cmd":["journal","indexer","--rebuild-edges"],"every":"weekly"}
+        }));
+        let sunday = now(2027, 1, 3, 4, 0);
+        let monday = now(2027, 1, 4, 4, 0);
+        let legacy =
+            json!({"last_run":local_epoch(&sunday),"last_period":"2026-W53","last_status":"ok"});
+        fs::write(
+            bed.state(),
+            json!({"weekly-agents":legacy,"edges":legacy}).to_string(),
+        )
+        .unwrap();
+        let (mut engine, _) =
+            ScheduleEngine::init(bed.config(), bed.state(), monday.clone()).unwrap();
+        let sink = Sink {
+            accepted: true,
+            ..Sink::default()
+        };
+        assert!(
+            engine
+                .catch_up(monday.clone(), &sink, &BTreeSet::new())
+                .submitted
+                .is_empty()
+        );
+        set_country(&bed, region);
+        let (mut offline, _) =
+            ScheduleEngine::init(bed.config(), bed.state(), monday.clone()).unwrap();
+        let offline_sink = Sink {
+            accepted: true,
+            ..Sink::default()
+        };
+        assert_eq!(
+            offline
+                .catch_up(monday.clone(), &offline_sink, &BTreeSet::new())
+                .submitted,
+            ["weekly-agents"]
+        );
+        assert_eq!(
+            engine.check(monday.clone(), &sink).unwrap().submitted,
+            ["weekly-agents"]
+        );
+        let requests = sink.requests.lock().unwrap();
+        let job = &requests[0];
+        assert_eq!(
+            job.cmd.as_wire(),
+            offline_sink.requests.lock().unwrap()[0].cmd.as_wire()
+        );
+        assert!(
+            job.cmd
+                .as_wire()
+                .ends_with(&["--scheduled-week".into(), start.into()])
+        );
+        assert!(job.reference.ends_with(&format!("@{start}")));
+        engine
+            .record_completion("weekly-agents", local_epoch(&monday), "ok", &job.reference)
+            .unwrap();
+        let (mut reopened, _) =
+            ScheduleEngine::init(bed.config(), bed.state(), monday.clone()).unwrap();
+        assert!(
+            reopened
+                .catch_up(monday.clone(), &offline_sink, &BTreeSet::new())
+                .submitted
+                .is_empty()
+        );
+        let status = reopened.collect_status(monday);
+        assert_eq!(
+            status.iter().find(|r| r.name == "edges").unwrap().next_run,
+            now(2027, 1, 10, 3, 15).unix_millis
+        );
+    }
+}
+
+#[test]
+fn weekly_explicit_mark_changes_run_time_but_not_page_dates() {
+    let bed = Bed::new("weekly-explicit");
+    set_country(&bed, "EG");
+    bed.write_config(json!({"weekly_day":"tuesday","weekly_time":"08:30",
+        "weekly-agents":{"cmd":["journal","think","--weekly"],"every":"weekly"}}));
+    let before = now(2027, 1, 5, 8, 29);
+    let (mut engine, _) = ScheduleEngine::init(bed.config(), bed.state(), before.clone()).unwrap();
+    let sink = Sink {
+        accepted: true,
+        ..Sink::default()
+    };
+    assert!(
+        engine
+            .catch_up(before, &sink, &BTreeSet::from(["weekly-agents".into()]))
+            .submitted
+            .is_empty()
+    );
+    let at = now(2027, 1, 5, 8, 30);
+    assert_eq!(
+        engine.collect_status(now(2027, 1, 5, 8, 29))[0].next_run,
+        at.unix_millis
+    );
+    assert_eq!(
+        engine.check(at, &sink).unwrap().submitted,
+        ["weekly-agents"]
+    );
+    assert_eq!(
+        sink.requests.lock().unwrap()[0]
+            .cmd
+            .as_wire()
+            .last()
+            .unwrap(),
+        "20261226"
     );
 }

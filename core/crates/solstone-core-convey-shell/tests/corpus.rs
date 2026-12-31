@@ -1383,6 +1383,18 @@ async fn shell_api_clock_is_fresh_per_request_without_rebuilding_router() {
         .into_inner()
         .layer(Extension(AccessBasis::Localhost));
 
+    for (region, first) in [("ES", 1), ("EG", 6), ("MV", 5), ("US", 0)] {
+        let config = json!({
+            "setup": {"completed_at": 1767225600},
+            "identity": {"timezone": "Asia/Tokyo", "region": region}
+        });
+        journal.write_config(config.to_string().as_bytes());
+        let (status, _, _, body) = get(app.clone(), "/api/shell").await;
+        assert_eq!(status, StatusCode::OK);
+        let shell: Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(shell["clock"]["week_start"], first, "{region}");
+    }
+
     // 1. Asia/Tokyo -> Tokyo
     journal.write_config(
         br#"{"setup":{"completed_at":1767225600},"identity":{"timezone":"Asia/Tokyo"}}"#,

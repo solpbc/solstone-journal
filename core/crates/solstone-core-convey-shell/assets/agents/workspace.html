@@ -2215,7 +2215,11 @@
         // An older record of an activity kept no day to open it by, so it names only the facet.
         return { href: `/app/settings/?facet=${encodeURIComponent(name)}`, label: text('facet', args) };
       }
-      if (coordinate.startsWith('week:')) return { href: `/app/home/week/${encodeURIComponent(coordinate.slice(5))}`, label: text('week', [['day', askedDay(coordinate.slice(5))]]) };
+      const week = coordinate.match(/^(calendar_week|week):(\d{8})$/);
+      if (week) {
+        const route = week[1] === 'week' ? 'week' : 'weeks';
+        return { href: `/app/home/${route}/${week[2]}`, label: text('week', [['day', askedDay(week[2])]]) };
+      }
       const memory = coordinate.match(/^(\d{8})\/agent-memory-([0-9a-f]{64})\/([^/]+)\/note\.txt$/);
       if (memory) return { href: `/app/agents/#memories/${memory[2]}/${memory[1]}/${encodeURIComponent(memory[3])}`, order: memory[1] + memory[3], label: `${askedDay(memory[1])} · ${text('memory')}` };
       const moment = coordinate.match(/^(\d{8})\/([^/]+)\/(\d{6}_\d+)(?:\/(.+))?$/);

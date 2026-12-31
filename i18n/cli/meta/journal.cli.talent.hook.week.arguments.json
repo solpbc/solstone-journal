@@ -1,0 +1,16 @@
+{
+  "description": "The internal weekly dates or options conflict. Keep the command and flags unchanged.",
+  "context": "The internal weekly dates or options conflict. Keep the command and flags unchanged.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "014363f214bedeb8e078902eea6675e37d9cac0b0c25c3cbb5bc6a2f30ec6adb",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

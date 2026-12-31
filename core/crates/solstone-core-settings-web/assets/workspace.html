@@ -289,6 +289,7 @@
   gap: 0.5em;
 }
 
+.maintenance-time-controls select,
 .maintenance-time-controls input[type="text"] {
   flex: 1 1 16rem;
   min-width: 0;
@@ -3699,6 +3700,15 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <small id="timezoneSavedReceipt" role="status" style="display:none; margin-top: 0.35em;"></small>
       </div>
 
+      <div class="settings-field" id="regionField" hidden>
+        <label for="field-region">{{journal.window.settings.region.label}}</label>
+        <div class="maintenance-time-controls">
+          <select id="field-region" aria-describedby="regionWeekStart"></select>
+          <button type="button" class="btn-secondary" id="saveRegionBtn">{{journal.window.settings.region.save}}</button>
+        </div>
+        <small id="regionWeekStart" role="status"></small>
+      </div>
+
       <div class="settings-field" id="journalLanguageField" hidden>
         <label for="field-journal-language">{{journal.window.settings.field.label.journal.language}}</label>
         <select id="field-journal-language" data-explicit-save="true" data-section="identity" data-key="language" aria-describedby="journalLanguageHelp journalLanguageSpeechWaits"></select>
@@ -5119,6 +5129,7 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = pageGoes,
         if (!history) return reply;
         return reply.catch(error => {
           acknowledged = historyWarning(error, history, where);
+          if (acknowledged && history.notice) history.notice.warned = true;
           // Once the view is gone there is no readback. The receipt settles
           // the write, so the shell needn't also say the save is uncertain.
           if (acknowledged && on.disposed) return;
@@ -7248,10 +7259,97 @@ function applySavedConfigResult(config) {
 // English and writes nothing until the owner picks.
 async function loadJournalLanguage() {
   try {
-    populateJournalLanguage(await settingsApi('/app/settings/api/journal-language'));
+    const choices = await settingsApi('/app/settings/api/journal-language', { fresh: true });
+    populateJournalLanguage(choices);
+    populateRegion(choices.region);
   } catch (err) {
-    window.logError(err, { context: 'settings: journal language options failed' });
+    window.logError(err, { context: 'settings: profile options failed' });
+    populateRegion(null);
   }
+}
+
+// The browser names and sorts the countries. Only the journal supplies the
+// automatic choice and the first weekday for each country.
+function populateRegion(region) {
+  const field = document.getElementById('regionField');
+  const select = document.getElementById('field-region');
+  const button = document.getElementById('saveRegionBtn');
+  const note = document.getElementById('regionWeekStart');
+  if (!field || select.disabled) return;
+  field.hidden = false;
+  if (!region) {
+    select.hidden = button.hidden = true;
+    note.textContent = window.JournalI18n.render('journal.window.settings.region.unavailable');
+    return;
+  }
+  select.hidden = button.hidden = false;
+  const locale = window.JournalI18n.formatLocale;
+  const names = Intl.DisplayNames && new Intl.DisplayNames(locale, { type: 'region' });
+  const country = code => names?.of(code) || code;
+  const option = (code, label) => {
+    const el = document.createElement('option');
+    el.value = code;
+    el.textContent = label;
+    return el;
+  };
+  const automatic = region.device
+    ? window.JournalI18n.render('journal.window.settings.region.device', [['country', country(region.device)]])
+    : window.JournalI18n.render('journal.window.settings.region.unknown');
+  const sorted = new Intl.Collator(locale);
+  const options = Object.keys(region.days).map(code => option(code, country(code)));
+  options.sort((a, b) => sorted.compare(a.textContent, b.textContent));
+  const draft = select.__lastKnownValue !== undefined && select.value !== select.__lastKnownValue;
+  const picked = draft ? select.value : region.selected || '';
+  select.replaceChildren(option('', automatic), ...options);
+  select.__lastKnownValue = region.selected || '';
+  select.value = picked;
+  const update = () => {
+    const current = select.value === select.__lastKnownValue;
+    button.disabled = current;
+    const first = select.value ? region.days[select.value] : region.automatic;
+    // Sunday is zero. Format a civil weekday without the browser's time zone.
+    const day = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+      .format(Date.UTC(2023, 0, 1 + first));
+    note.textContent = window.JournalI18n.render(current
+      ? 'journal.window.settings.region.current'
+      : 'journal.window.settings.region.preview', [['day', day]]);
+  };
+  update();
+  select.onchange = update;
+  button.onclick = async () => {
+    if (button.disabled) return;
+    const value = select.value;
+    select.disabled = button.disabled = true;
+    showSaveError(field, '');
+    // Keep the receipt alive if the owner opens the calendar during the save.
+    const on = window.SolWrites.page();
+    const draw = result => {
+      if (result.state === 'dropped') return;
+      select.disabled = false;
+      if (result.state !== 'saved') {
+        if (!saveLeft(result, 'profile')) {
+          update();
+          showSaveError(field, settingsUnsaved(result), result);
+        }
+        return;
+      }
+      select.__lastKnownValue = value;
+      update();
+      showSaveError(field, '');
+      // A matching readback can confirm the country alongside a history warning.
+      if (!saveHistory.get(select)?.warned && !window.solPlaces?.risk({ whole: true })) {
+        window.location.reload();
+        return;
+      }
+      const message = window.JournalI18n.render('journal.window.settings.region.reload');
+      note.textContent = message;
+      tellIfLeft(note, message, result);
+    };
+    draw(await changeConfig('identity', { region: value || null }, {
+      on, control: select, late: draw,
+      check: () => on.read(CONFIG_URL, { fresh: true }),
+    }));
+  };
 }
 
 function populateJournalLanguage(choice) {

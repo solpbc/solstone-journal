@@ -190,6 +190,7 @@ impl CortexBoundary for NativeCortexBoundary {
 #[derive(Clone)]
 pub struct ThinkContext {
     pub(crate) terminal_locale: Option<&'static str>,
+    pub(crate) week_target: Option<crate::args::WeekTarget>,
     pub(crate) rebuild_recovery: bool,
     pub(crate) rebuild: Option<Arc<solstone_core_system::work_intent::RebuildLease>>,
     pub(crate) journal: PathBuf,
@@ -255,6 +256,7 @@ impl ThinkContext {
         });
         Self {
             terminal_locale: None,
+            week_target: None,
             rebuild_recovery: false,
             rebuild: None,
             journal: journal.to_path_buf(),
@@ -354,6 +356,7 @@ impl ThinkContext {
         let allocator_now = now_ms;
         Ok(Self {
             terminal_locale,
+            week_target: None,
             rebuild_recovery: false,
             rebuild: None,
             journal: journal.to_path_buf(),

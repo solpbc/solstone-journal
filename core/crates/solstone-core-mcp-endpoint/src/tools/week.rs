@@ -11,10 +11,12 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::week_left_out::{LeftOut, read_left_out};
 use solstone_core_home::weekly::{
-    Said, SaidEvidence, TrustedSaid, WeekJudgment, checked_neighbors, format_week_intro, judge,
-    resolve_day_cell_state, week_day,
+    Said, SaidEvidence, TrustedSaid, WeekJudgment, calendar_week, checked_calendar_neighbors,
+    format_week_intro, hide_pending_pages, resolve_day_cell_state, week_day,
 };
 use solstone_core_indexer_query::AdmittedCategory;
+use solstone_core_journal_config::owner_week_start;
+use solstone_core_time::{day_key, week_start};
 
 use super::ToolError;
 use crate::dispatch::{DispatchPrincipal, available_facets, codec};
@@ -197,8 +199,18 @@ pub(crate) struct WeekRead {
     pub(crate) targets: Vec<String>,
 }
 
-fn sunday_of(date: Date) -> Date {
-    date - Span::new().days(date.weekday().to_sunday_zero_offset())
+fn single_week(journal: &Path, day: Option<&str>) -> Result<(Date, Date), ToolError> {
+    let date = match day {
+        Some(key) => week_day(key).ok_or(ToolError::InvalidInput)?,
+        None => jiff::Timestamp::now()
+            .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+            .date(),
+    };
+    let start = week_start(date, owner_week_start(journal));
+    let end = start
+        .checked_add(Span::new().days(6))
+        .map_err(|_| ToolError::InvalidInput)?;
+    Ok((start, end))
 }
 
 fn agent_day_state<'a>(stored: &'a str, memory_key: Option<&str>, left_out: &LeftOut) -> &'a str {
@@ -235,23 +247,10 @@ pub(crate) fn read_week(
             if !request.include.is_empty() {
                 return Err(ToolError::InvalidInput);
             }
-            let today = jiff::Timestamp::now()
-                .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
-                .date();
             let (key, from, to) = match &request.query {
                 WeekQuery::Single(day) => {
-                    let sunday = sunday_of(match day.as_deref() {
-                        Some(day) => week_day(day).ok_or(ToolError::InvalidInput)?,
-                        None => today,
-                    });
-                    let end = sunday
-                        .checked_add(Span::new().days(6))
-                        .map_err(|_| ToolError::InvalidInput)?;
-                    (
-                        "week",
-                        solstone_core_time::day_key(sunday),
-                        solstone_core_time::day_key(end),
-                    )
+                    let (start, end) = single_week(journal, day.as_deref())?;
+                    ("week", day_key(start), day_key(end))
                 }
                 WeekQuery::Range {
                     day_from,
@@ -271,18 +270,8 @@ pub(crate) fn read_week(
     }
     match &request.query {
         WeekQuery::Single(week) => {
-            let sunday_date = if let Some(day) = week.as_deref() {
-                let Some(date) = week_day(day) else {
-                    return Err(ToolError::InvalidInput);
-                };
-                // The week a day falls in starts on the Sunday on or before it.
-                sunday_of(date)
-            } else {
-                let owner_zone = solstone_core_journal_config::owner_zone(journal);
-                let today = jiff::Timestamp::now().to_zoned_datetime(owner_zone).date();
-                sunday_of(today)
-            };
-            project_sunday(journal, sunday_date, principal, snapshot, &request.include)
+            let (start, end) = single_week(journal, week.as_deref())?;
+            project_week(journal, start, end, principal, snapshot, &request.include)
         }
         WeekQuery::Range {
             day_from,
@@ -309,22 +298,28 @@ pub(crate) fn read_week(
     }
 }
 
-fn project_sunday(
+fn project_week(
     journal: &Path,
-    sunday: Date,
+    start: Date,
+    end: Date,
     principal: DispatchPrincipal<'_>,
     snapshot: &ConnectionReadSnapshot,
     include: &BTreeSet<AdmittedCategory>,
 ) -> Result<WeekRead, ToolError> {
-    let start_day = solstone_core_time::day_key(sunday);
-    // A week ending past the last representable day is not one that can be read.
-    let saturday = sunday
-        .checked_add(Span::new().days(6))
-        .map_err(|_| ToolError::InvalidInput)?;
-    let end_day = solstone_core_time::day_key(saturday);
-
-    let week_dates: Vec<Date> = (0..7).map(|d| sunday + Span::new().days(d)).collect();
-    let prev_dates: Vec<Date> = (1..=7).map(|d| sunday - Span::new().days(8 - d)).collect();
+    let start_day = day_key(start);
+    let end_day = day_key(end);
+    let owner_zone = solstone_core_journal_config::owner_zone(journal);
+    let now = jiff::Timestamp::now().to_zoned_datetime(owner_zone.clone());
+    // The owner's zone chooses the week. A traveler can already have
+    // recorded an activity on a day ahead of the journal's local date.
+    let latest = solstone_core_indexer_query::today_anywhere(now.timestamp());
+    let week_dates: Vec<Date> = (0..7)
+        .map(|d| start + Span::new().days(d))
+        .take_while(|d| day_key(*d) <= latest)
+        .collect();
+    let prev_dates = (1..=7)
+        .filter_map(|d| start.checked_sub(Span::new().days(8 - d)).ok())
+        .filter(|d| day_key(*d) <= latest);
 
     let available = available_facets(journal, snapshot).map_err(|_| ToolError::FileUnreadable)?;
     let facets: Vec<(String, String, String)> = available
@@ -345,8 +340,8 @@ fn project_sunday(
         .collect();
 
     let mut prior_keys = BTreeSet::new();
-    for date in &prev_dates {
-        let day_str = solstone_core_time::day_key(*date);
+    for date in prev_dates {
+        let day_str = day_key(date);
         for (_, dir, _) in &facets {
             let rows = solstone_core_facets::read_activity_records_strict(journal, dir, &day_str)
                 .map_err(|_| ToolError::FileUnreadable)?;
@@ -642,8 +637,6 @@ fn project_sunday(
     }
     let ranked = spread;
 
-    let owner_zone = solstone_core_journal_config::owner_zone(journal);
-    let now = jiff::Timestamp::now().to_zoned_datetime(owner_zone.clone());
     let zone_str =
         solstone_core_journal_config::zone_label(Some(&owner_zone), now.offset().seconds());
 
@@ -760,72 +753,41 @@ fn project_sunday(
         }));
     }
 
-    let stem = &start_day;
+    let local_days = &week_dates[..week_dates.partition_point(|day| *day <= now.date())];
+    let saved = saved_days(journal, snapshot, local_days, start.weekday());
     let mut days = Vec::new();
     let mut said = Vec::new();
     let mut previous = None;
     let mut next = None;
-
-    // Day states, quotes and navigation exist only on the week's page. A week
-    // with no page it can read leaves all three empty rather than inventing
-    // states, because on a page `nothing_shared` means the day held nothing.
-    if let WeekJudgment::Page(trusted) = judge(journal, stem) {
-        let left_out = read_left_out(journal);
-
-        let navigation = checked_neighbors(journal, stem);
+    let mut targets = BTreeSet::new();
+    if !saved.sources.is_empty() {
+        let navigation = checked_calendar_neighbors(journal, start);
         if !navigation.failed {
             previous = navigation.previous;
-            next = navigation.next;
+            next = navigation.next.filter(|day| day <= &day_key(now.date()));
         }
-
-        let memory_by_id = trusted
-            .memories
-            .iter()
-            .map(|m| (m.id.as_str(), m))
-            .collect::<BTreeMap<_, _>>();
-
-        for day in &trusted.days {
-            let memory = day
-                .memory_id
-                .as_deref()
-                .and_then(|id| memory_by_id.get(id).copied());
-            let memory_key = memory.map(|m| m.key.as_str());
-            let state = agent_day_state(day.state.as_str(), memory_key, &left_out);
-            let mut cell = json!({"day": day.day, "state": state});
-            // A calendar cell is already admitted. Mint from its day alone:
-            // testing source existence here would reveal withheld body days.
-            crate::journal_links::attach(
-                journal,
-                &mut cell,
-                solstone_core_journal_link::Place::Day {
-                    day: day.day.clone(),
-                },
-            );
-            days.push(cell);
+        for source in saved.sources.values() {
+            targets.insert(format!("week:{source}"));
         }
-
-        if let Said::Entries(said_entries) = &trusted.said {
-            let mut speech = None;
-            for entry in said_entries {
-                if !week_entry_visible(&entry.key, &left_out)
-                    || !speech
-                        .get_or_insert_with(|| WeekSpeech::new(journal, snapshot))
-                        .shows(entry)
-                {
-                    continue;
-                }
-                let mut quote = json!({
-                    "day": entry.day,
-                    "quote": entry.quote,
-                    "uri": entry.uri,
-                });
-                // The weekly reader already validated this activity URI.
-                if let Some((facet, day, id)) = parse_said_uri(&entry.uri) {
-                    crate::journal_links::activity(journal, &mut quote, facet, day, id);
-                }
-                said.push(quote);
-            }
+    }
+    if !targets.contains(&format!("week:{start_day}")) {
+        targets.insert(format!("calendar_week:{start_day}"));
+    }
+    for (day, state) in saved.states {
+        let mut cell = json!({"day": day, "state": state});
+        crate::journal_links::attach(
+            journal,
+            &mut cell,
+            solstone_core_journal_link::Place::Day { day },
+        );
+        days.push(cell);
+    }
+    for entry in saved.said.into_values().flatten() {
+        let mut quote = json!({"day": entry.day, "quote": entry.quote, "uri": entry.uri});
+        if let Some((facet, day, id)) = parse_said_uri(&entry.uri) {
+            crate::journal_links::activity(journal, &mut quote, facet, day, id);
         }
+        said.push(quote);
     }
 
     let mut photos_roster: Option<crate::dispatch::WeekPhotoRoster> = None;
@@ -969,6 +931,9 @@ fn project_sunday(
     // Only a week with body faces carries the key, so a journal without body
     // data answers exactly as before.
     let mut value = value;
+    if !saved.failed.is_empty() {
+        value["week_note"] = json!(ToolError::FileUnreadable.agent_message());
+    }
     let today_day = solstone_core_time::day_key(now.date());
     let clamped_exp_end = if end_day < today_day {
         &end_day
@@ -1047,10 +1012,75 @@ fn project_sunday(
     Ok(WeekRead {
         value,
         count: 1,
-        targets: std::iter::once(format!("week:{start_day}"))
-            .chain(windows)
-            .collect(),
+        targets: targets.into_iter().chain(windows).collect(),
     })
+}
+
+#[derive(Default)]
+struct SavedDays {
+    states: BTreeMap<String, String>,
+    sources: BTreeMap<String, String>,
+    said: BTreeMap<String, Vec<TrustedSaid>>,
+    failed: BTreeSet<Date>,
+}
+
+/// Select a single original per date before applying live omissions and
+/// speech access. A hidden entry never causes another original to be tried.
+fn saved_days(
+    journal: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    dates: &[Date],
+    first: jiff::civil::Weekday,
+) -> SavedDays {
+    let mut saved = SavedDays::default();
+    let (Some(from), Some(to)) = (dates.first(), dates.last()) else {
+        return saved;
+    };
+    let (from, to) = (day_key(*from), day_key(*to));
+    let includes = |key: &String| key >= &from && key <= &to;
+    let left_out = read_left_out(journal);
+    let mut speech = None;
+    for start in dates
+        .iter()
+        .map(|&date| week_start(date, first))
+        .collect::<BTreeSet<_>>()
+    {
+        let mut page = match calendar_week(journal, start) {
+            WeekJudgment::Page(page) => page,
+            WeekJudgment::Absent => continue,
+            _ => {
+                saved.failed.insert(start);
+                continue;
+            }
+        };
+        hide_pending_pages(journal, &mut page);
+        for day in page.unavailable_days.into_iter().filter(includes) {
+            saved.states.insert(day, "unreadable".into());
+        }
+        for cell in page.days.into_iter().filter(|cell| includes(&cell.day)) {
+            let key = cell
+                .memory_id
+                .as_ref()
+                .and_then(|id| page.memories.iter().find(|m| &m.id == id))
+                .map(|m| m.key.as_str());
+            let state = agent_day_state(&cell.state, key, &left_out);
+            saved.sources.insert(cell.day.clone(), cell.page_start);
+            saved.states.insert(cell.day, state.to_owned());
+        }
+        if let Said::Entries(entries) = page.said {
+            for entry in entries {
+                if includes(&entry.day)
+                    && week_entry_visible(&entry.key, &left_out)
+                    && speech
+                        .get_or_insert_with(|| WeekSpeech::new(journal, snapshot))
+                        .shows(&entry)
+                {
+                    saved.said.entry(entry.day.clone()).or_default().push(entry);
+                }
+            }
+        }
+    }
+    saved
 }
 
 /// Recheck a weekly quote against the admitted activity and its live speech.
@@ -1609,7 +1639,7 @@ pub(crate) fn project_range(
 
     // Validate the cursor before clamping against today so a tampered,
     // foreign or mismatched cursor is always refused.
-    let cursor_next_date = if let Some(token) = cursor {
+    let (cursor_next_date, calendar_start) = if let Some(token) = cursor {
         let ReferenceTarget::WeekRange(c) = codec()
             .resolve(
                 token,
@@ -1634,9 +1664,11 @@ pub(crate) fn project_range(
         if next_date < start_date || next_date > end_date {
             return Err(ToolError::ReferenceNotFound);
         }
-        Some(next_date)
+        (Some(next_date), c.calendar_start)
+    } else if compact {
+        (None, start_date)
     } else {
-        None
+        (None, week_start(start_date, owner_week_start(journal)))
     };
 
     let owner_zone = solstone_core_journal_config::owner_zone(journal);
@@ -1690,56 +1722,13 @@ pub(crate) fn project_range(
         current = next;
     }
 
-    // Read weekly reflection pages once per Sunday touched by this page.
-    let left_out = read_left_out(journal);
-    let mut day_states: BTreeMap<String, String> = BTreeMap::new();
-    let candidate_day_keys: Vec<String> = candidate_dates
-        .iter()
-        .map(|date| solstone_core_time::day_key(*date))
-        .collect();
-    let mut said_by_day: BTreeMap<String, Vec<TrustedSaid>> = BTreeMap::new();
-    let mut sundays = BTreeSet::new();
-    for &date in &candidate_dates {
-        sundays.insert(solstone_core_time::day_key(sunday_of(date)));
-    }
-    let mut speech = None;
-    if compact {
-        sundays.clear();
-    }
-    for stem in sundays {
-        if let WeekJudgment::Page(trusted) = judge(journal, &stem) {
-            let memory_by_id = trusted
-                .memories
-                .iter()
-                .map(|m| (m.id.as_str(), m))
-                .collect::<BTreeMap<_, _>>();
-            for day in &trusted.days {
-                let memory = day
-                    .memory_id
-                    .as_deref()
-                    .and_then(|id| memory_by_id.get(id).copied());
-                let memory_key = memory.map(|m| m.key.as_str());
-                let state = agent_day_state(day.state.as_str(), memory_key, &left_out);
-                day_states.insert(day.day.clone(), state.to_owned());
-            }
-            if let Said::Entries(said_entries) = trusted.said {
-                for entry in said_entries {
-                    if candidate_day_keys.binary_search(&entry.day).is_err()
-                        || !week_entry_visible(&entry.key, &left_out)
-                        || !speech
-                            .get_or_insert_with(|| WeekSpeech::new(journal, snapshot))
-                            .shows(&entry)
-                    {
-                        continue;
-                    }
-                    said_by_day
-                        .entry(entry.day.clone())
-                        .or_default()
-                        .push(entry);
-                }
-            }
-        }
-    }
+    let candidate_day_keys: Vec<String> = candidate_dates.iter().copied().map(day_key).collect();
+    let first = calendar_start.weekday();
+    let saved = if compact {
+        SavedDays::default()
+    } else {
+        saved_days(journal, snapshot, &candidate_dates, first)
+    };
 
     let available_range =
         available_facets(journal, snapshot).map_err(|_| ToolError::FileUnreadable)?;
@@ -1878,6 +1867,7 @@ pub(crate) fn project_range(
 
     let mut days = Vec::new();
     let mut served_weeks = BTreeSet::new();
+    let mut week_failed = false;
     let mut extra_targets = Vec::new();
     let existing_roster_bytes: usize = places_roster
         .as_ref()
@@ -2017,7 +2007,7 @@ pub(crate) fn project_range(
         )?;
 
         let mut cell = json!({"day": day_str});
-        if let Some(state) = day_states.get(&day_str) {
+        if let Some(state) = saved.states.get(&day_str) {
             cell["state"] = json!(state);
         }
         // A calendar cell is already admitted. Mint from its day alone:
@@ -2034,7 +2024,7 @@ pub(crate) fn project_range(
         }
         cell["activities_total"] = json!(summary_activities.activities_total);
 
-        if let Some(entries) = said_by_day.get(&day_str)
+        if let Some(entries) = saved.said.get(&day_str)
             && !entries.is_empty()
         {
             let mut quotes = Vec::with_capacity(entries.len());
@@ -2078,8 +2068,17 @@ pub(crate) fn project_range(
             break;
         }
         page_bytes = page_bytes.saturating_add(row_bytes);
+        let aligned = week_start(date, first);
+        let key = day_key(aligned);
+        let source = saved.sources.get(&day_str);
+        if source != Some(&key) {
+            served_weeks.insert(format!("calendar_week:{key}"));
+        }
+        if let Some(source) = source {
+            served_weeks.insert(format!("week:{source}"));
+        }
+        week_failed |= saved.failed.contains(&aligned);
         last_served_day = Some(day_str);
-        served_weeks.insert(solstone_core_time::day_key(sunday_of(date)));
         extra_targets.extend(day_targets);
         days.push(cell);
     }
@@ -2109,6 +2108,7 @@ pub(crate) fn project_range(
                     principal.connection,
                     snapshot.generation,
                     ReferenceTarget::WeekRange(WeekRangeCursor {
+                        calendar_start,
                         day_from: day_from.to_owned(),
                         day_to: day_to.to_owned(),
                         include: include_tokens,
@@ -2144,7 +2144,6 @@ pub(crate) fn project_range(
     }
     let targets = served_weeks
         .into_iter()
-        .map(|stem| format!("week:{stem}"))
         .chain(extra_targets)
         .chain(people_targets)
         .collect();
@@ -2166,6 +2165,9 @@ pub(crate) fn project_range(
         "days": days,
         "next_cursor": next_cursor,
     });
+    if week_failed {
+        value["week_note"] = json!(ToolError::FileUnreadable.agent_message());
+    }
     if !range_experiences.is_empty() {
         value["experiences"] = Value::Array(range_experiences);
     }
@@ -2381,10 +2383,20 @@ mod tests {
         "this connection can read a week or date range only with access to the whole journal.";
 
     fn journal(prefix: &str) -> tempfile::TempDir {
-        tempfile::Builder::new()
+        let root = tempfile::Builder::new()
             .prefix(prefix)
             .tempdir_in(crate::test_scratch())
-            .unwrap()
+            .unwrap();
+        region(root.path(), "US");
+        root
+    }
+
+    fn region(root: &Path, region: &str) {
+        write_raw(
+            root,
+            "config/journal.json",
+            &json!({"identity":{"region":region,"timezone":"UTC"}}).to_string(),
+        );
     }
 
     fn grant(root: &Path, categories: &[&str], scope: ReadScope) {
@@ -2560,6 +2572,15 @@ mod tests {
             "health/week-left-out.json",
             &String::from_utf8(left_out_bytes(&keys)).unwrap(),
         );
+    }
+
+    fn assert_unreadable(value: &Value) {
+        let mut value = value.clone();
+        assert_eq!(
+            value.as_object_mut().unwrap().remove("week_note"),
+            Some(json!(super::ToolError::FileUnreadable.agent_message()))
+        );
+        assert_closed(&value);
     }
 
     fn assert_closed(value: &Value) {
@@ -3329,7 +3350,7 @@ mod tests {
     }
 
     #[test]
-    fn a_day_inside_a_week_never_reads_a_file_named_for_that_day() {
+    fn an_invalid_covering_page_cannot_supply_a_day() {
         let root = journal("solstone-week-monday-");
         whole(root.path());
         write_raw(
@@ -3362,11 +3383,215 @@ mod tests {
             r#"{"version":2,"days":[]}"#,
         );
         let value = probe(root.path(), json!({"week": "20260315"})).unwrap();
-        assert_closed(&value);
+        assert_unreadable(&value);
         assert_eq!(value["said"], json!([]));
         assert!(value["previous"].is_null());
         assert!(value["next"].is_null());
         assert_eq!(value["days"], json!([]));
+    }
+
+    #[test]
+    fn single_week_uses_the_owner_calendar_and_leaves_future_cells_out() {
+        let temp = journal("solstone-week-country-");
+        let root = temp.path();
+        whole(root);
+        for (country, start) in [
+            ("US", "20251228"),
+            ("ES", "20251229"),
+            ("MV", "20260102"),
+            ("EG", "20260103"),
+        ] {
+            region(root, country);
+            let value = probe(root, json!({"week": "20260103"})).unwrap();
+            assert_eq!(
+                value["week"],
+                json!({"start": start, "end": shift(start,6)})
+            );
+            let today = jiff::Timestamp::now()
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                .date();
+            let current = solstone_core_time::day_key(solstone_core_time::week_start(
+                today,
+                super::week_day(start).unwrap().weekday(),
+            ));
+            write_raw(
+                root,
+                &format!("reflections/weekly/{current}.json"),
+                &document(&current, &[], "[]"),
+            );
+            let omitted = probe(root, json!({})).unwrap();
+            assert_eq!(
+                omitted["week"],
+                json!({"start":current,"end":shift(&current,6)})
+            );
+            assert_eq!(
+                omitted["days"].as_array().unwrap().last().unwrap()["day"],
+                solstone_core_time::day_key(today)
+            );
+        }
+    }
+
+    #[test]
+    fn a_live_activity_can_be_ahead_of_the_journal_but_not_of_every_zone() {
+        let temp = journal("solstone-week-travel-");
+        let root = temp.path();
+        whole(root);
+        let latest = jiff::Timestamp::now()
+            .to_zoned_datetime(jiff::tz::TimeZone::get("Pacific/Kiritimati").unwrap())
+            .date();
+        // Keep both days in the same week.
+        let country = if latest.weekday() == jiff::civil::Weekday::Sunday {
+            "US"
+        } else {
+            "ES"
+        };
+        write_raw(
+            root,
+            "config/journal.json",
+            &json!({"identity":{"region":country,"timezone":"Etc/GMT+12"}}).to_string(),
+        );
+        write_raw(
+            root,
+            "facets/work/facet.json",
+            r#"{"id":"123e4567-e89b-42d3-a456-426614174000","title":"Work","description":"Work"}"#,
+        );
+        let day = solstone_core_time::day_key(latest);
+        for (key, title) in [(&day, "Travel"), (&shift(&day, 1), "Future")] {
+            write_raw(
+                root,
+                &format!("facets/work/activities/{key}.jsonl"),
+                &json!({"id":"a1","title":title,"created_at":100,"segments":["080000_600"]})
+                    .to_string(),
+            );
+        }
+        let value = probe(root, json!({"week":day})).unwrap();
+        assert_eq!(value["activities_total"], 1);
+        assert_eq!(value["activities"][0]["day"], day);
+        assert!(!value.to_string().contains("Future"));
+    }
+
+    #[test]
+    fn regrouped_week_has_sparse_days_and_distinct_calendar_neighbors() {
+        let temp = journal("solstone-week-spill-");
+        let root = temp.path();
+        whole(root);
+        region(root, "ES");
+        let read = || probe(root, json!({"week":"20260103"})).unwrap();
+        for start in ["20251228", "20260118"] {
+            write_raw(
+                root,
+                &format!("reflections/weekly/{start}.json"),
+                &document(start, &[], "[]"),
+            );
+        }
+        let value = read();
+        assert_eq!(value["previous"], "20251222");
+        assert_eq!(value["next"], "20260112");
+        let days = value["days"].as_array().unwrap();
+        assert_eq!(days.len(), 6);
+        for (offset, day) in days.iter().enumerate() {
+            assert_eq!(day["day"], shift("20251229", offset as i64));
+        }
+        let range = probe(root, json!({"day_from":"20260103","day_to":"20260104"})).unwrap();
+        assert!(range["days"][1].get("state").is_none());
+        write_raw(root, "reflections/weekly/20260104.json", "{");
+        let damaged = read();
+        assert_eq!(damaged["days"][5]["state"], "nothing_shared");
+        assert_eq!(damaged["days"][6]["state"], "unreadable");
+        let range = probe(root, json!({"day_from":"20260104","day_to":"20260104"})).unwrap();
+        assert_eq!(range["days"][0]["state"], "unreadable");
+    }
+
+    #[test]
+    fn range_week_cursor_keeps_calendar_but_rechecks_omissions_after_a_byte_cut() {
+        let temp = journal("solstone-week-switch-");
+        let root = temp.path();
+        whole(root);
+        region(root, "ES");
+        write_raw(
+            root,
+            "reflections/weekly/20251228.json",
+            &document(
+                "20251228",
+                &[Memory {
+                    day_offset: 5,
+                    ..one_memory("older", "sol://older")
+                }],
+                "[]",
+            ),
+        );
+        write_raw(
+            root,
+            "reflections/weekly/20260102.json",
+            &document(
+                "20260102",
+                &[Memory {
+                    key: "winner",
+                    ..one_memory("newer", "sol://newer")
+                }],
+                "[]",
+            ),
+        );
+        let crate::permissions::PermissionDecision::Snapshot(snapshot) =
+            evaluate_connection_read(root, CONNECTION)
+        else {
+            panic!("expected snapshot")
+        };
+        let read = |cursor: Option<&str>| {
+            super::project_range_with_limits(
+                root,
+                "20260101",
+                "20260102",
+                cursor,
+                DispatchPrincipal {
+                    connection: CONNECTION,
+                    agent_identity: CONNECTION,
+                },
+                &snapshot,
+                &BTreeSet::new(),
+                10,
+                1,
+            )
+            .unwrap()
+        };
+        let first = read(None);
+        assert_eq!(first.targets, ["calendar_week:20251229", "week:20251228"]);
+        let cursor = first.value["next_cursor"].as_str().unwrap();
+        assert_eq!(read(Some(cursor)).value["days"][0]["state"], "memory");
+        write_left_out(root, &["winner"]);
+        let single = probe(root, json!({"week":"20260102"})).unwrap();
+        assert_eq!(single["days"][4]["state"], "not_on_page");
+        region(root, "US");
+        let second = read(Some(cursor));
+        assert_eq!(second.targets, ["calendar_week:20251229", "week:20260102"]);
+        assert_eq!(second.value["days"][0]["day"], "20260102");
+        assert_eq!(second.value["days"][0]["state"], "not_on_page");
+        assert!(second.value["next_cursor"].is_null());
+        let fresh = probe(root, json!({"day_from":"20260102","day_to":"20260102"})).unwrap();
+        assert_eq!(fresh["days"][0]["state"], "memory");
+
+        // The correction covers the newer original, but not the older one.
+        // Even after the switch a continuation may not refill its slot.
+        write_left_out(root, &[]);
+        let asks = "health/owner-asks.json";
+        write_raw(
+            root,
+            asks,
+            r#"{"version":1,"asks":{"a":{"cause":"trash:op","day":"20260107","week":{}}}}"#,
+        );
+        assert_eq!(read(Some(cursor)).value["days"][0]["state"], "unreadable");
+        assert_eq!(
+            probe(root, json!({"week":"20260102"})).unwrap()["days"][5]["state"],
+            "memory"
+        );
+        write_raw(root, asks, "{");
+        assert_eq!(read(Some(cursor)).value["days"][0]["state"], "unreadable");
+        assert_eq!(
+            probe(root, json!({"week":"20260102"})).unwrap()["days"][5]["state"],
+            "unreadable"
+        );
+        write_raw(root, asks, r#"{"version":1,"asks":{}}"#);
+        assert_eq!(read(Some(cursor)).value["days"][0]["state"], "memory");
     }
 
     #[test]
@@ -3724,6 +3949,24 @@ mod tests {
         check(Some(words));
         write_quote(Some(&speech_file), 1);
         check(Some(words));
+        region(root, "ES");
+        check(Some(words));
+        // A quote on the Sunday spill belongs only to that date.
+        let earlier = probe(root, json!({"day_from":"20260302","day_to":"20260307"})).unwrap();
+        assert!(!earlier.to_string().contains(words));
+        let asks = "health/owner-asks.json";
+        write_raw(
+            root,
+            asks,
+            r#"{"version":1,"asks":{"a":{"cause":"trash:op","day":"20260314","week":{}}}}"#,
+        );
+        check(None);
+        write_raw(root, asks, r#"{"version":1,"asks":{}}"#);
+        check(Some(words));
+        write_raw(root, "health/week-left-out.json", "{");
+        check(None);
+        write_left_out(root, &[]);
+        check(Some(words));
         write_quote(Some(&speech_file), 2);
         check(None);
         write_quote(Some("../imports/unrelated.jsonl"), 1);
@@ -3923,7 +4166,11 @@ mod tests {
         );
         for arguments in [json!({"week": "20260308"}), json!({})] {
             let res = probe(linked_file.path(), arguments).unwrap();
-            assert_closed(&res);
+            if res["week"]["start"] == "20260308" {
+                assert_unreadable(&res);
+            } else {
+                assert_closed(&res);
+            }
             assert_eq!(res["days"], json!([]));
             assert_eq!(res["said"], json!([]));
             assert!(!res.to_string().contains(sentinel));
@@ -3960,13 +4207,13 @@ mod tests {
         )
         .unwrap();
         let res = probe(linked_ancestor.path(), json!({"week": "20260315"})).unwrap();
-        assert_closed(&res);
+        assert_unreadable(&res);
         assert_eq!(res["said"], json!([]));
         assert_eq!(res["days"], json!([]));
         assert!(!res.to_string().contains(sentinel));
 
         let res_default = probe(linked_ancestor.path(), json!({})).unwrap();
-        assert_closed(&res_default);
+        assert_unreadable(&res_default);
         assert_eq!(res_default["said"], json!([]));
         assert_eq!(res_default["days"], json!([]));
         assert!(!res_default.to_string().contains(sentinel));
@@ -4252,7 +4499,10 @@ mod tests {
         let targets = &entry.result.as_ref().unwrap().targets;
         assert_eq!(
             targets,
-            &vec!["week:20251019".to_owned(), "week:20251026".to_owned()]
+            &vec![
+                "calendar_week:20251026".to_owned(),
+                "week:20251019".to_owned()
+            ]
         );
     }
 

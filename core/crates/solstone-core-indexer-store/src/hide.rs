@@ -145,6 +145,7 @@ pub struct SearchVisibility {
     folders: HashMap<String, bool>,
     last: Option<(String, Vec<IndexChunk>)>,
     days: HashMap<(String, String), DayRows>,
+    week_hides: WeekHides,
     /// Week pages: whether one can be shown whole.
     weeks: HashMap<String, bool>,
 }
@@ -234,6 +235,14 @@ impl SearchVisibility {
     /// anything the page quotes is hidden, or once the page no longer has it.
     /// A row of an older page stands on its own.
     fn admits_week_row(&mut self, journal: &Path, rel: &str, text: &str) -> bool {
+        // A queued index refresh can lag behind both deletion and repair.
+        if !self.week_hides.visible(journal, rel)
+            || !current(&mut self.last, journal, rel, Family::Markdown)
+                .iter()
+                .any(|row| row.content.trim() == text)
+        {
+            return false;
+        }
         if is_week_memory(text) {
             return true;
         }
@@ -243,16 +252,16 @@ impl SearchVisibility {
         if is_week_quote(text) {
             return true;
         }
-        let kept = current(&mut self.last, journal, rel, Family::Markdown)
-            .iter()
-            .any(|row| row.content.trim() == text);
-        kept && (is_older_week_row(text) || self.admits_whole_week(journal, rel))
+        is_older_week_row(text) || self.admits_whole_week(journal, rel)
     }
 
     /// Whether the week page at `rel` can be read, and quotes nothing hidden.
     pub fn admits_whole_week(&mut self, journal: &Path, rel: &str) -> bool {
         if let Some(whole) = self.weeks.get(rel) {
             return *whole;
+        }
+        if !self.week_hides.visible(journal, rel) {
+            return false;
         }
         let quotes: Vec<String> = current(&mut self.last, journal, rel, Family::Markdown)
             .iter()
@@ -360,9 +369,8 @@ pub(crate) struct HideCache {
     facets: HashMap<String, Result<Rc<HiddenKeys>, String>>,
     folders: HashMap<(String, String), Result<bool, String>>,
     days: HashMap<(String, String), Rc<DayRows>>,
-    left_out: Option<LeftOut>,
+    week_hides: WeekHides,
     hidden_days: Option<HiddenDays>,
-    trash_asks: Option<Result<TrashPending, solstone_core_cli_copy::MessageDetail>>,
     tombstoned: HashMap<String, bool>,
 }
 
@@ -430,7 +438,7 @@ impl HideCache {
             }
             [day, BODY_DOCUMENT] if is_day(day) => self.body_day(journal, day),
             [day, "talents", "morning_briefing.json"] if is_day(day) => {
-                match self.trash_asks(journal) {
+                match self.week_hides.trash_asks(journal) {
                     Ok(pending) if pending.briefings.contains(*day) => FileHide::Skip,
                     Ok(_) => FileHide::Index,
                     Err(error) => FileHide::Undecidable(error),
@@ -447,7 +455,7 @@ impl HideCache {
                 }
             }
             ["reflections", "weekly", file] => match file.strip_suffix(".md") {
-                Some(start) => self.week_page(journal, start),
+                Some(start) => self.week_hides.week_page(journal, start),
                 None => FileHide::Index,
             },
             _ => FileHide::Index,
@@ -524,6 +532,28 @@ impl HideCache {
         }
     }
 
+    /// Whether `day` holds a recording that went to the trash.
+    fn tombstoned(&mut self, journal: &Path, day: &str) -> bool {
+        *self
+            .tombstoned
+            .entry(day.to_owned())
+            .or_insert_with(|| solstone_core_segment::day_has_tombstone(journal, day))
+    }
+}
+
+#[derive(Default)]
+struct WeekHides {
+    left_out: Option<LeftOut>,
+    trash_asks: Option<Result<TrashPending, solstone_core_cli_copy::MessageDetail>>,
+}
+
+impl WeekHides {
+    fn visible(&mut self, journal: &Path, rel: &str) -> bool {
+        rel.strip_prefix("reflections/weekly/")
+            .and_then(|file| file.strip_suffix(".md"))
+            .is_some_and(|start| matches!(self.week_page(journal, start), FileHide::Index))
+    }
+
     /// The trash's pending asks, read once a pass.
     fn trash_asks(
         &mut self,
@@ -542,15 +572,10 @@ impl HideCache {
             .map_err(Clone::clone)
     }
 
-    /// Whether `day` holds a recording that went to the trash.
-    fn tombstoned(&mut self, journal: &Path, day: &str) -> bool {
-        *self
-            .tombstoned
-            .entry(day.to_owned())
-            .or_insert_with(|| solstone_core_segment::day_has_tombstone(journal, day))
-    }
-
     fn week_page(&mut self, journal: &Path, start: &str) -> FileHide {
+        if solstone_core_journal_io::week_publication_pending(journal, start) {
+            return FileHide::Skip;
+        }
         match self.trash_asks(journal) {
             Ok(pending) if pending.weeks.contains(start) => return FileHide::Skip,
             Ok(_) => {}

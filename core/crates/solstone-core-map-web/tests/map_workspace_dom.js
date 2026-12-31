@@ -24,6 +24,7 @@ const { addMoves } = require('../../solstone-core-convey-shell/tests/view_moves.
 const { firstReads } = require('../../solstone-core-convey-shell/tests/view_needs.js');
 const { writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
 const clockScript = new vm.Script(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/journal_clock.js'), 'utf8'));
+const dateNav = new vm.Script(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date-nav.js'), 'utf8'));
 const dateFormat = new vm.Script(fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8'));
 
 let focusDocument = null;
@@ -689,6 +690,10 @@ async function run({ pathname, place = null, hash = '', arrival = 'push', respon
   });
   loadWindowCatalog(context);
   dateFormat.runInContext(context);
+  const dates = { window: { JournalI18n: window.JournalI18n, JournalClock: journalClock || {} }, document: { addEventListener() {} } };
+  dates.window.JournalClock.firstWeekday ??= () => 0;
+  dateNav.runInNewContext(dates);
+  window.DateNav = dates.window.DateNav;
   const { clockSpan, duration } = window.JournalFormat;
   window.JournalFormat = { clockSpan, duration, month: (key) => `month ${key}`, ...journalFormat };
   vm.runInContext(writesSource, context);
@@ -1817,6 +1822,28 @@ test('a week and a month of days start on sunday', async () => {
   assert.strictEqual(heads[0], month.page.JournalI18n.render('journal.window.date.weekdays.short.sun'));
   const column = (key) => cells.findIndex((cell) => cell.getAttribute('data-day') === key) % 7;
   assert.deepStrictEqual(['20261001', '20261003', '20261004'].map(column), [4, 6, 0], 'thursday, saturday, sunday');
+});
+
+test('month headers rotate with their days and the loaded week owns its links', async () => {
+  for (const [first, name, thursday] of [[1, 'mon', 3], [6, 'sat', 5], [5, 'fri', 6]]) {
+    const journalClock = clockIn('UTC');
+    journalClock.seed({ week_start: first, today: '20261015' });
+    const month = await run({ pathname: '/app/map/month/202610', journalClock,
+      responses: { '/app/map/api/month/202610': makeMonth({ '20261001': { items: [] } }) } });
+    const cells = month.elements['map-view-root'].querySelector('[data-map-month-cal]').children.filter((node) => node.nodeType !== 3);
+    assert.strictEqual(cells[0].textContent, month.page.JournalI18n.render('journal.window.date.weekdays.short.' + name));
+    assert.strictEqual(cells.findIndex((cell) => cell.getAttribute('data-day') === '20261001') % 7, thursday);
+  }
+  // A second window changed the country between shell and week requests.
+  const { elements } = await run({ pathname: '/app/map/week/20270102', journalClock: { today: () => '20270103' },
+    responses: { '/app/map/api/week/20270102': {
+      start: '20261228', now: { day: '20270103' }, days: [{ day: '20270102', readings: 0, items: [] }],
+    } } });
+  const root = elements['map-view-root'];
+  const links = root.querySelectorAll('.map-page-head a').map((link) => link.getAttribute('href'));
+  assert.deepStrictEqual(links.filter((href) => href.includes('/week/')), ['/app/map/week/20261221']);
+  assert.ok(links.includes('/app/map/month/202701'));
+  assert.ok(root.querySelector('h1').textContent.includes('28'));
 });
 
 test('focus inside a page moves to its heading when its content is replaced', async () => {

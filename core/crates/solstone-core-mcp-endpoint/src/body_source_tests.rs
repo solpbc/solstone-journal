@@ -100,7 +100,7 @@ fn journal() -> tempfile::TempDir {
     fs::create_dir_all(root.join("config")).unwrap();
     fs::write(
         root.join("config/journal.json"),
-        json!({"identity": {"timezone": "America/Denver"}}).to_string(),
+        json!({"identity": {"timezone": "America/Denver", "region":"US"}}).to_string(),
     )
     .unwrap();
     for (name, id) in [("health", HEALTH), ("work", WORK)] {

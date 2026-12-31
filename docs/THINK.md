@@ -38,7 +38,7 @@ Each talent's frontmatter `schedule` decides when it runs. Within one trigger, l
 | `activity` | when an activity ends | `participation`; `work` or `conversation`, whichever the activity record selects | the story (its first sentence becomes the title), topics, participation |
 | `cadence` | every `cadence_minutes` (5), only if a segment or activity finished since its last run | `pulse` | Home's pulse, including `needs_you` |
 | `daily` | once a day at the scheduler's daily time (02:00 in the journal’s time zone by default) | `morning_briefing`; `entities_review`; `entity_suggest`; `entity_observer` | the daily summary (`morning_briefing`) and entity notes |
-| `weekly` | once a week (Sunday `03:15` for a new configuration), for the week that just ended | `weekly_reflection` | the weekly reflection on Home, a weekly notification, and in search |
+| `weekly` | once a week, for the week that just ended | `weekly_reflection` | the weekly reflection on Home, a weekly notification, and in search |
 | none | when a feature asks | `entity_describe`; `linked_presence`, `linked_share`, `linked_share_activity` | entity descriptions, the sharing flow |
 
 The `cadence` entry in `config/schedules.json` runs `solstone journal think --cadence` every
@@ -444,7 +444,11 @@ Priority is required on every scheduled prompt. See [CORTEX.md](CORTEX.md).
 
 ## Schedules
 
-`config/schedules.json` stores scheduler metadata and named entries. Daily maintenance defaults to 02:00 in the journal’s time zone. Settings → storage saves the owner's choice in `maintenance_time`. Earlier versions stored a model-selected time in `daily_time`, which the scheduler ignores. The weekly default on new installations is Sunday at 03:15. The other timing keys are `weekly_day` and `weekly_time`. Named entries contain `cmd` and `every`, plus optional `enabled` and `max_runtime`. Writes go through `solstone-core-system`.
+`config/schedules.json` stores scheduler metadata and named entries. Daily maintenance defaults to 02:00 in the journal’s time zone. Settings → storage saves the owner's choice in `maintenance_time`. Earlier versions stored a model-selected time in `daily_time`, which the scheduler ignores. On new installations the weekly reflection runs at 03:15 on the first day of the week in the journal’s country. Other weekly jobs default to Sunday. Set `weekly_day` and `weekly_time` to change when weekly jobs run. This leaves the dates on the page unchanged. Named entries contain `cmd` and `every`, plus optional `enabled` and `max_runtime`. Writes go through `solstone-core-system`.
+
+`solstone journal think --weekly --day YYYYMMDD` uses the date as a reference. It chooses the last completed week that ended on or before that date. Without `--day`, the reference is yesterday in the journal’s time zone. For example, with Spain selected, January 4, 2027 gives December 28 through January 3.
+
+A direct `weekly_reflection` request takes the **first** date of a completed week. The writer checks that date again before saving. A pending correction can update its original page after a country change. Saved links still open the original dates. If the change leaves a gap in the last completed week, the journal fills it without another notification.
 
 At every start, before the scheduler loads, the supervisor brings the file up
 to date with what the journal ships: the built-in entries (`heartbeat`,

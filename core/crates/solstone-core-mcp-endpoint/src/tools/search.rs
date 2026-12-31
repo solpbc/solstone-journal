@@ -44,6 +44,7 @@ impl SearchDedup {
 
 /// Closed, validated agent search arguments.
 pub(crate) struct ValidatedSearch {
+    pub(crate) week_terms: Option<String>,
     pub(crate) query: String,
     pub(crate) limit: usize,
     pub(crate) cursor: Option<String>,
@@ -62,6 +63,29 @@ pub(crate) struct ValidatedSearch {
     pub(crate) facet_id: Option<String>,
     pub(crate) summary: bool,
     pub(crate) compact: bool,
+}
+
+impl ValidatedSearch {
+    // Resolve once before choosing between indexed, shared and place reads.
+    // The index parses the original query, but explicit dates take priority
+    // and also bind its cursor. Other readers need the remaining words.
+    pub(crate) fn resolve_week(&mut self, journal: &std::path::Path, today: jiff::civil::Date) {
+        let temporal =
+            solstone_core_indexer_query::extract_temporal_references(&self.query, today, || {
+                solstone_core_journal_config::owner_week_start(journal)
+            });
+        if temporal.relative_week {
+            if self.day.is_none() && self.day_from.is_none() && self.day_to.is_none() {
+                self.day_from = temporal.day_from;
+                self.day_to = temporal.day_to;
+            }
+            self.week_terms = Some(temporal.remaining_text);
+        }
+    }
+
+    pub(crate) fn terms(&self) -> &str {
+        self.week_terms.as_deref().unwrap_or(&self.query)
+    }
 }
 
 #[derive(Deserialize)]
@@ -248,6 +272,7 @@ pub(crate) fn validate(params: Option<&Value>) -> Result<ValidatedSearch, ToolEr
     let day_from = normalize_day(params.day_from)?;
     let day_to = normalize_day(params.day_to)?;
     Ok(ValidatedSearch {
+        week_terms: None,
         query: params.query,
         limit,
         cursor: params.cursor,
