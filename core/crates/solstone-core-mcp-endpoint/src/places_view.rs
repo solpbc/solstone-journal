@@ -13,6 +13,7 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 use solstone_core_format::content::kinds::PlacesPrecision;
+use solstone_core_indexer_query::SearchedWords;
 use solstone_core_journal_io::{
     DEFAULT_STREAM, PathOrDay, StreamLocation, iter_segments, path_lexists,
 };
@@ -610,6 +611,13 @@ fn roster_skips_missing_sources_and_rechecks_live_candidates_after_sampling() {
     }
 }
 
+/// Whether `text` shows a place as it was typed: any part of its name finds it,
+/// and so does what search would find it by.
+pub(crate) fn shows_place(text: &str, typed: &str) -> bool {
+    fold_literal(text).contains(&fold_literal(typed))
+        || SearchedWords::of_name(typed).all_show_in(text)
+}
+
 fn place_matches_filters(
     place: &Place,
     area_label: Option<&str>,
@@ -628,20 +636,19 @@ fn place_matches_filters(
     if let Some(area) = area_label {
         hay.push_str(area);
     }
-    let folded = fold_literal(&hay);
+    let shows = |typed: &str| shows_place(&hay, typed);
     if let Some(place_filter) = filter_place.map(str::trim).filter(|s| !s.is_empty())
-        && !folded.contains(&fold_literal(place_filter))
+        && !shows(place_filter)
     {
         return false;
     }
     if let Some(query_filter) = filter_query.map(str::trim).filter(|s| !s.is_empty()) {
-        let folded_query = fold_literal(query_filter);
-        if folded.contains(&folded_query) {
+        if shows(query_filter) {
             return true;
         }
         // Uppercase AND, OR and NOT join search keywords rather than being
         // words, and a word after NOT is one the place should not need.
-        let mut tokens: Vec<String> = Vec::new();
+        let mut tokens: Vec<&str> = Vec::new();
         let mut negated = false;
         for word in query_filter
             .split(|c: char| !c.is_alphanumeric())
@@ -656,13 +663,10 @@ fn place_matches_filters(
                 _ => {}
             }
             if !std::mem::take(&mut negated) && word.chars().count() >= 2 {
-                tokens.push(fold_literal(word));
+                tokens.push(word);
             }
         }
-        if tokens.is_empty() {
-            return false;
-        }
-        return tokens.iter().any(|token| folded.contains(token));
+        return tokens.into_iter().any(shows);
     }
     true
 }
@@ -992,5 +996,26 @@ mod tests {
         assert!(matches("Tooth Hall", "tooth NOT jaw"));
         // Lowercase or is an ordinary word.
         assert!(matches("Work", "work or play"));
+    }
+
+    #[test]
+    fn a_place_is_found_by_its_name_typed_without_its_marks() {
+        let by_place =
+            |name: &str, typed: &str| place_matches_filters(&place(name), None, None, Some(typed));
+        let by_query =
+            |name: &str, typed: &str| place_matches_filters(&place(name), None, Some(typed), None);
+        for (name, typed) in [
+            ("Phở Thìn", "Pho Thin"),
+            ("Phở Thìn", "phở thìn"),
+            ("Café Olive", "cafe olive"),
+            ("Phở Thìn", "Thìn"),
+        ] {
+            assert!(by_place(name, typed), "{name} {typed}");
+            assert!(by_query(name, typed), "{name} {typed}");
+        }
+        assert!(by_query("Café Olive", "cafe OR museum"));
+        assert!(!by_query("Café Olive", "museum NOT cafe"));
+        assert!(!by_place("Phở Thìn", "museum"));
+        assert!(!by_query("Phở Thìn", "museum"));
     }
 }

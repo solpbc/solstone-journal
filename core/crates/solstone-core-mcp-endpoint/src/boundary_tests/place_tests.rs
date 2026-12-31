@@ -61,6 +61,34 @@ fn journal_with(saved: &[(&str, &str)], activities: &[(&str, Value)]) -> tempfil
     journal
 }
 
+#[test]
+fn a_search_names_who_was_typed_without_the_marks() {
+    let journal = journal_with(
+        &[
+            ("Person", "Nguyễn Văn Đức"),
+            ("Person", "田中"),
+            ("Person", "Daniel"),
+        ],
+        &[],
+    );
+    for (typed, name) in [
+        ("Nguyen Van Duc", Some("Nguyễn Văn Đức")),
+        ("nguyễn văn đức", Some("Nguyễn Văn Đức")),
+        ("田中さん", Some("田中")),
+        ("Daniel", Some("Daniel")),
+        // A card is for the whole name.
+        ("Nguyen Van", None),
+        ("Dan", None),
+    ] {
+        let found = probe(&journal, "search", json!({"query": typed})).unwrap();
+        let named = found["entity_matches"]
+            .as_array()
+            .and_then(|cards| cards.first())
+            .and_then(|card| card["name"].as_str());
+        assert_eq!(named, name, "{typed}: {found}");
+    }
+}
+
 fn activity(id: &str, names: &[&str], participation: Value) -> Value {
     json!({
         "id": id,

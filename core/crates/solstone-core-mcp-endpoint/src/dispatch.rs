@@ -13,6 +13,7 @@ use std::sync::{Arc, OnceLock};
 use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
+use solstone_core_entity_matching::{name_filter_key, polite_base_normalized};
 use solstone_core_format::agent_memory::{Coordinate, Origin, SourceKey};
 use solstone_core_format::content::topics::{
     TopicDocument, kind_words, segment_path as topic_segment,
@@ -2307,7 +2308,10 @@ fn resolve_search_entities(
     }
 
     let mut matches = Vec::new();
-    let query_folded = fold_literal(&request.query);
+    // Plainly typed or with a polite ending, it is still the name.
+    let key = |name: &str| polite_base_normalized(&name_filter_key(name)).to_owned();
+    let wanted = key(&request.query);
+    let is_wanted = |name: &str| !wanted.is_empty() && key(name) == wanted;
     let allow_aka = allows_global_aka(snapshot);
 
     for (facet_id, facet_dir, _) in facets {
@@ -2348,10 +2352,9 @@ fn resolve_search_entities(
                 .map(str::trim)
                 .filter(|t| !t.is_empty())
                 .map(str::to_owned);
-            let name_matched = fold_literal(&name) == query_folded;
-            let aka_matched = !name_matched
-                && allow_aka
-                && entity_aka_matches_exact(&item.identity, &query_folded);
+            let name_matched = is_wanted(&name);
+            let aka_matched =
+                !name_matched && allow_aka && any_entity_aka(&item.identity, is_wanted);
             drop(item.identity);
 
             if name_matched || aka_matched {
@@ -3338,9 +3341,8 @@ fn search_beside(
                 if !may_read_locations {
                     continue;
                 }
-                let place = fold_literal(place);
                 let matched = if category == Some(AdmittedCategory::Places) {
-                    fold_literal(&served_text).contains(&place)
+                    crate::places_view::shows_place(&served_text, place)
                 } else {
                     record
                         .as_ref()
@@ -3362,7 +3364,9 @@ fn search_beside(
                                     )
                                 })
                         })
-                        .is_some_and(|location| fold_literal(&location.words).contains(&place))
+                        .is_some_and(|location| {
+                            crate::places_view::shows_place(&location.words, place)
+                        })
                 };
                 if !matched {
                     continue;

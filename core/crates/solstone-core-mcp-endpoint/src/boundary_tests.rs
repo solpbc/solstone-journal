@@ -34839,6 +34839,31 @@ fn an_answer_listing_places_records_the_days_of_those_places_alone() {
 }
 
 #[test]
+fn an_entry_is_found_by_its_place_typed_without_the_marks() {
+    let journal = places_on_their_own_days();
+    let root = journal.path();
+    solstone_core_location::places::PlaceStore::update(root, |store| {
+        store.places[1].name = Some("Phở Thìn".to_owned());
+    })
+    .unwrap();
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    for typed in ["Phở Thìn", "Pho Thin"] {
+        let asked = json!({"kind": "places", "place": typed});
+        let answer = probe(&journal, "search", asked).unwrap();
+        let days: Vec<_> = (answer["results"].as_array().unwrap().iter())
+            .map(|entry| entry["date"].as_str().unwrap())
+            .collect();
+        assert_eq!(days, ["20260309"], "{typed}: {answer}");
+        assert_eq!(answer["places"][0]["name"], "Phở Thìn", "{typed}: {answer}");
+    }
+}
+
+#[test]
 fn a_range_listing_places_records_the_days_of_those_places_alone() {
     let journal = places_on_their_own_days();
     let root = journal.path();
