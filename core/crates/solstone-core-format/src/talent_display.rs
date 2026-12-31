@@ -558,20 +558,10 @@ pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<Localiz
         return None;
     }
     let family = family(rel)?;
-    let relative = Path::new(rel);
-    if relative
-        .components()
-        .any(|p| !matches!(p, std::path::Component::Normal(_)))
-    {
-        return None;
-    }
-    let path = if family == Family::Activity || relative.starts_with("chronicle") {
-        relative.to_owned()
-    } else {
-        Path::new("chronicle").join(relative)
-    };
+    let path = crate::paths::resolve_journal_path(root, rel).ok()?;
     let journal = JournalRoot::open(root).ok()?;
-    let bytes = read_relative_file_bounded(&journal, &path, 32 * 1024 * 1024)
+    let relative = path.strip_prefix(root).ok()?;
+    let bytes = read_relative_file_bounded(&journal, relative, 32 * 1024 * 1024)
         .ok()??
         .bytes;
     if family == Family::MorningBriefing {
@@ -584,7 +574,7 @@ pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<Localiz
             produce_chunks_for_locale(family, rel, text, locale).chunks,
         );
     }
-    let receipts = match read(root, &root.join(&path)) {
+    let receipts = match read(root, &path) {
         Some(receipts) if combined_stamp(&bytes, &receipts) == stamp => Some(receipts),
         _ if family == Family::Activity && hash(&bytes) == stamp => None,
         _ => return None,
@@ -653,6 +643,54 @@ mod tests {
             );
             assert_eq!(std::fs::read_dir(folder).unwrap().count(), 3);
         }
+    }
+
+    /// Whether `rel` is loaded when `bytes` are stored at each of `places`.
+    fn loads(places: &[&[&str]], bytes: &[u8], rel: &str) -> bool {
+        let dir = tempfile::tempdir().unwrap();
+        for place in places {
+            let path = place
+                .iter()
+                .fold(dir.path().to_owned(), |path, part| path.join(part));
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, bytes).unwrap();
+        }
+        assert!(indexed_path(rel), "{rel}");
+        load(dir.path(), rel, &hash(bytes), "fr").is_some()
+    }
+
+    #[test]
+    fn a_path_in_the_trash_is_never_loaded() {
+        let briefing = br#"{"yesterday":["A quiet day."]}"#;
+        assert!(loads(
+            &[&["chronicle", "20260202", "talents", "morning_briefing.json"]],
+            briefing,
+            "20260202/talents/morning_briefing.json"
+        ));
+        assert!(!loads(
+            &[
+                &[".trash", "talents", "morning_briefing.json"],
+                &["chronicle", ".trash", "talents", "morning_briefing.json"],
+            ],
+            briefing,
+            ".trash/talents/morning_briefing.json"
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_path_with_a_backslash_is_never_loaded() {
+        let bytes = b"{\"id\":\"a1\",\"title\":\"Porch\",\"activity\":\"chores\"}\n";
+        assert!(loads(
+            &[&["facets", "a-b", "activities", "20260202.jsonl"]],
+            bytes,
+            "facets/a-b/activities/20260202.jsonl"
+        ));
+        assert!(!loads(
+            &[&["facets", "a\\b", "activities", "20260202.jsonl"]],
+            bytes,
+            "facets/a\\b/activities/20260202.jsonl"
+        ));
     }
 
     #[test]

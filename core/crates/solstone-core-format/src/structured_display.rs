@@ -65,26 +65,10 @@ pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<Localiz
         return None;
     }
     let family = family(rel)?;
-    let rel_path = Path::new(rel);
-    if rel_path
-        .components()
-        .any(|part| !matches!(part, std::path::Component::Normal(_)))
-    {
-        return None;
-    }
-    let disk_rel = if rel_path
-        .components()
-        .next()?
-        .as_os_str()
-        .to_str()
-        .is_some_and(crate::segment::is_date_key)
-    {
-        Path::new("chronicle").join(rel_path)
-    } else {
-        rel_path.to_owned()
-    };
+    let path = crate::paths::resolve_journal_path(root, rel).ok()?;
     let journal = JournalRoot::open(root).ok()?;
-    let bytes = read_relative_file_bounded(&journal, &disk_rel, MAX_STRUCTURED_FILE_BYTES)
+    let disk_rel = path.strip_prefix(root).ok()?;
+    let bytes = read_relative_file_bounded(&journal, disk_rel, MAX_STRUCTURED_FILE_BYTES)
         .ok()??
         .bytes;
     if hash(&bytes) != stamp {
@@ -134,6 +118,54 @@ mod tests {
             assert!(shown.contains("Morning Run"));
             assert!(loaded.get(0, "wrong english").is_none());
         }
+    }
+
+    /// Whether `rel` is loaded when it is stored at `place`.
+    fn loads(place: &[&str], rel: &str) -> bool {
+        let dir = tempfile::tempdir().unwrap();
+        let bytes = br#"{"narrative":"Reviewed the porch plan.","content_type":"planning"}"#;
+        let path = place
+            .iter()
+            .fold(dir.path().to_owned(), |path, part| path.join(part));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, bytes).unwrap();
+        let stamp = index_stamp(rel, bytes).expect("an indexed path");
+        load(dir.path(), rel, &stamp, "fr").is_some()
+    }
+
+    #[test]
+    fn a_path_in_the_trash_is_never_loaded() {
+        assert!(loads(
+            &[
+                "chronicle",
+                "20260202",
+                "desk",
+                "080000_60",
+                "talents",
+                "screen.json"
+            ],
+            "20260202/desk/080000_60/talents/screen.json"
+        ));
+        assert!(!loads(
+            &[".trash", "x", "files", "talents", "screen.json"],
+            ".trash/x/files/talents/screen.json"
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_path_with_a_backslash_is_never_loaded() {
+        assert!(!loads(
+            &[
+                "chronicle",
+                "20260202",
+                "a\\b",
+                "080000_60",
+                "talents",
+                "screen.json"
+            ],
+            "20260202/a\\b/080000_60/talents/screen.json"
+        ));
     }
 
     #[test]

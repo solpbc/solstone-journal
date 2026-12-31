@@ -1416,25 +1416,10 @@ impl IndexedDisplay {
         if locale == ENGLISH {
             return None;
         }
-        let rel = Path::new(rel);
-        if !is_display_document(rel)
-            || rel
-                .components()
-                .any(|part| !matches!(part, std::path::Component::Normal(_)))
-        {
+        if !is_display_document(Path::new(rel)) {
             return None;
         }
-        let path = if rel
-            .components()
-            .next()?
-            .as_os_str()
-            .to_str()
-            .is_some_and(crate::segment::is_date_key)
-        {
-            root.join("chronicle").join(rel)
-        } else {
-            root.join(rel)
-        };
+        let path = crate::paths::resolve_journal_path(root, rel).ok()?;
         let retained = directory(root, &path)?;
         if path.file_name().is_some_and(|name| name == "sense.json") {
             let bytes = retained
@@ -1459,7 +1444,6 @@ impl IndexedDisplay {
         if !receipt.valid(source) {
             return None;
         }
-        let rel = rel.to_str()?;
         if crate::content::screen_text::is_screen_text_path(rel) {
             let segment = crate::content::screen_text::screen_text_segment(rel);
             let mut start = 0;
@@ -1771,6 +1755,61 @@ mod tests {
         std::fs::write(&path, doc.as_bytes()).unwrap();
         doc.save_display_receipt(&path).unwrap();
         path
+    }
+
+    /// Whether `rel` is loaded when it is stored, with its receipt, at `place`.
+    fn loads(place: &[&str], rel: &str) -> bool {
+        let root = tempfile::tempdir().unwrap();
+        let mut doc = Document::plain("## ".into());
+        doc.push_message(Message::Topics);
+        doc.push_str("\n- porch\n");
+        let path = place
+            .iter()
+            .fold(root.path().to_owned(), |path, part| path.join(part));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, doc.as_bytes()).unwrap();
+        doc.save_display_receipt(&path).unwrap();
+        let stamp = index_stamp(root.path(), &path, &doc).unwrap();
+        IndexedDisplay::load(root.path(), rel, &stamp, "fr", DisplayUse::Record).is_some()
+    }
+
+    #[test]
+    fn a_path_in_the_trash_is_never_loaded() {
+        assert!(loads(
+            &[
+                "chronicle",
+                "20260202",
+                "desk",
+                "080000_60",
+                "talents",
+                "topics.md"
+            ],
+            "20260202/desk/080000_60/talents/topics.md"
+        ));
+        assert!(!loads(
+            &[".trash", "x", "files", "talents", "topics.md"],
+            ".trash/x/files/talents/topics.md"
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_path_with_a_backslash_is_never_loaded() {
+        let sense = r#"{"content_type":"meeting","activity_summary":"Reviewed the porch plan."}"#;
+        let loads = |stream: &str| {
+            let root = tempfile::tempdir().unwrap();
+            let talents = ["chronicle", "20260202", stream, "080000_60", "talents"]
+                .iter()
+                .fold(root.path().to_owned(), |path, part| path.join(part));
+            std::fs::create_dir_all(&talents).unwrap();
+            let path = talents.join("sense.json");
+            std::fs::write(&path, sense).unwrap();
+            let stamp = index_stamp(root.path(), &path, sense).unwrap();
+            let rel = format!("20260202/{stream}/080000_60/talents/sense.json");
+            IndexedDisplay::load(root.path(), &rel, &stamp, "fr", DisplayUse::Record).is_some()
+        };
+        assert!(loads("a-b"));
+        assert!(!loads("a\\b"));
     }
 
     #[test]
