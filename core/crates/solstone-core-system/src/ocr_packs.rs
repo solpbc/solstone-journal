@@ -855,6 +855,7 @@ mod desktop {
                 "read_only": self.read_only,
                 "pack_id": snap.pack_id,
                 "language_tag": language_tag,
+                "language_name": language_name(language_tag),
                 "unit": snap.unit,
                 "revision": snap.revision,
                 "size_bytes": snap.total_bytes,
@@ -875,6 +876,11 @@ mod desktop {
                 "reason_code": snap.reason_code,
             })
         }
+    }
+
+    /// The language's own name, for the pages.
+    fn language_name(tag: &str) -> &str {
+        solstone_core_journal_config::language(tag).map_or(tag, |language| language.native_name)
     }
 
     impl HostOcrPackBackend for LiveHostOcrPackService {
@@ -917,6 +923,7 @@ mod desktop {
                         "read_only": self.read_only,
                         "pack_id": pack.pack_id,
                         "language_tag": language_tag,
+                        "language_name": language_name(language_tag),
                         "unit": pack.unit,
                         "revision": pack.revision,
                         "size_bytes": pack.total_bytes(),
@@ -944,6 +951,7 @@ mod desktop {
                     "read_only": self.read_only,
                     "pack_id": pack.pack_id,
                     "language_tag": language_tag,
+                    "language_name": language_name(language_tag),
                     "size_bytes": pack.total_bytes(),
                     "state": "unavailable",
                     "reason_code": "unavailable",
@@ -956,6 +964,7 @@ mod desktop {
                     "read_only": self.read_only,
                     "pack_id": pack.pack_id,
                     "language_tag": language_tag,
+                    "language_name": language_name(language_tag),
                     "size_bytes": pack.total_bytes(),
                     "state": "unavailable",
                     "journal_binding_id": scope.journal_binding_id,
@@ -984,6 +993,7 @@ mod desktop {
                         "visible": true,
                         "pack_id": pack.pack_id,
                         "language_tag": language_tag,
+                        "language_name": language_name(language_tag),
                         "size_bytes": pack.total_bytes(),
                         "state": "unavailable",
                         "reason_code": "corrupt_config",
@@ -997,6 +1007,7 @@ mod desktop {
                     "visible": true,
                     "pack_id": pack.pack_id,
                     "language_tag": language_tag,
+                    "language_name": language_name(language_tag),
                     "size_bytes": pack.total_bytes(),
                     "state": "unavailable",
                     "reason_code": "unavailable",
@@ -1009,6 +1020,7 @@ mod desktop {
                     "visible": snap.state.is_health_visible(),
                     "pack_id": snap.pack_id,
                     "language_tag": language_tag,
+                    "language_name": language_name(language_tag),
                     "size_bytes": snap.total_bytes,
                     "state": snap.state.as_str(),
                     "auto_download": policy.auto_download,
@@ -1025,6 +1037,7 @@ mod desktop {
                     "visible": true,
                     "pack_id": pack.pack_id,
                     "language_tag": language_tag,
+                    "language_name": language_name(language_tag),
                     "size_bytes": pack.total_bytes(),
                     "state": "unavailable",
                     "reason_code": err.reason_code(),
@@ -1714,6 +1727,9 @@ origin_key = "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt"
             let status = svc.probe_settings(&journal, cfg_map.as_ref());
             assert_eq!(status["state"], "failed");
             assert_eq!(status["reason_code"], "hash_mismatch");
+            assert_eq!(status["language_name"], "తెలుగు");
+            let health = svc.probe_health(&journal, cfg_map.as_ref());
+            assert_eq!(health["language_name"], "తెలుగు");
             // Non-transient integrity fault must NOT return TransientOffline to coordinator!
             assert_eq!(
                 svc.reconcile_active_pack_step(),

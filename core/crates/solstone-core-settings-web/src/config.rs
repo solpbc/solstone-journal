@@ -58,47 +58,28 @@ pub async fn journal_language(journal_root: PathBuf) -> Response {
     ))
 }
 
-/// Languages the "your journal's language" picker offers, each in its own name
-/// and script. They aren't translated: an owner finds their language by the
-/// name they read it in.
-const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 16] = [
-    ("en-US", "English"),
-    ("id", "Bahasa Indonesia"),
-    ("de", "Deutsch"),
-    ("es-419", "español (Latinoamérica)"),
-    ("fr", "français"),
-    ("it", "italiano"),
-    ("pt-BR", "português (Brasil)"),
-    ("vi", "tiếng Việt"),
-    ("mr", "मराठी"),
-    ("hi", "हिन्दी"),
-    ("te", "తెలుగు"),
-    ("th", "ไทย"),
-    ("my", "မြန်မာ"),
-    ("zh-Hans", "中文（简体）"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-];
-
 /// Use the configured language for recognition even when generated text stays
 /// in English. Keep the picker hidden on English-only builds.
 fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str]) -> Value {
-    let others: Vec<Value> = JOURNAL_LANGUAGE_NAMES
+    // Each is named in its own language, never translated: an owner finds theirs
+    // by the name they read it in.
+    let options: Vec<Value> = solstone_core_journal_config::LANGUAGES
         .iter()
-        .filter(|(tag, _)| *tag != "en-US" && packaged.contains(tag))
-        .map(|(tag, name)| {
-            let mut option = json!({ "tag": tag, "name": name });
-            if speech_would_wait(tag) {
+        .filter(|language| packaged.contains(&language.tag))
+        .map(|language| {
+            let mut option = json!({ "tag": language.tag, "name": language.native_name });
+            if let Some(portal) = solstone_core_journal_config::portal_language(language.tag) {
+                option["portal_language"] = portal.into();
+            }
+            if speech_would_wait(language.tag) {
                 option["speech_waits"] = true.into();
             }
             option
         })
         .collect();
-    if others.is_empty() {
+    if options.len() < 2 {
         return json!({ "options": [], "selected": "en-US" });
     }
-    let mut options = vec![json!({ "tag": "en-US", "name": "English" })];
-    options.extend(others);
     let selected =
         solstone_core_journal_config::configured_language_from_config_for(config, packaged)
             .unwrap_or("en-US");
@@ -2413,15 +2394,17 @@ mod tests {
     }
 
     #[test]
-    fn the_language_picker_names_every_packaged_language() {
-        for tag in solstone_core_journal_config::packaged_locales() {
-            assert!(
-                super::JOURNAL_LANGUAGE_NAMES
-                    .iter()
-                    .any(|(named, _)| named == tag),
-                "{tag}"
-            );
-        }
+    fn the_language_picker_gives_the_portal_its_own_name_for_a_language() {
+        let choice =
+            super::journal_language_choice(&serde_json::Map::new(), &["en-US", "vi", "zh-Hans"]);
+        assert_eq!(
+            choice["options"],
+            json!([
+                { "tag": "en-US", "name": "English" },
+                { "tag": "vi", "name": "tiếng Việt" },
+                { "tag": "zh-Hans", "name": "中文（简体）", "portal_language": "zh-hans" },
+            ])
+        );
     }
 
     #[test]

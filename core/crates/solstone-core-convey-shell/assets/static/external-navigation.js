@@ -79,22 +79,6 @@
   }
 
   const PORTAL_BASE_ATTR = 'data-solstone-portal-base-href';
-  const SUPPORTED_PORTAL_LANGUAGES = new Set([
-    'de',
-    'es-419',
-    'fr',
-    'hi',
-    'id',
-    'it',
-    'ja',
-    'ko',
-    'mr',
-    'my',
-    'pt-br',
-    'te',
-    'th',
-    'zh-hans',
-  ]);
   const PORTAL_API_FIRST_SEGMENTS = new Set([
     'handoff',
     'spp',
@@ -105,13 +89,9 @@
     'admin',
     'push',
   ]);
+  // The portal's own name for the journal's language, as the server sends it. It
+  // sends none where the portal has no pages in that language.
   let configuredPortalLanguage = null;
-
-  function normalizePortalLanguage(value) {
-    if (typeof value !== 'string') return null;
-    const trimmed = value.trim().toLowerCase().replace(/_/g, '-');
-    return SUPPORTED_PORTAL_LANGUAGES.has(trimmed) ? trimmed : null;
-  }
 
   function isOwnerPortalUrl(value) {
     if (typeof value !== 'string' || !value.startsWith('https://')) return false;
@@ -153,10 +133,8 @@
     return false;
   }
 
-  function portalUrl(value, overrideLanguage) {
-    const lang = overrideLanguage === undefined
-      ? configuredPortalLanguage
-      : normalizePortalLanguage(overrideLanguage);
+  function portalUrl(value) {
+    const lang = configuredPortalLanguage;
     if (!lang || !isOwnerPortalUrl(value)) return value;
     const hashIdx = value.indexOf('#');
     const beforeHash = hashIdx === -1 ? value : value.slice(0, hashIdx);
@@ -229,7 +207,7 @@
   }
 
   function setPortalLanguage(language) {
-    configuredPortalLanguage = normalizePortalLanguage(language);
+    configuredPortalLanguage = language || null;
     rewritePortalLinks();
     return configuredPortalLanguage;
   }

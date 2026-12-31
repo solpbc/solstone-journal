@@ -38,9 +38,10 @@ fn filter_bare_zh_after_non_hans(requested: &[LanguageIdentifier]) -> Vec<Langua
 }
 
 fn canonical(mut tag: LanguageIdentifier) -> LanguageIdentifier {
-    // Indonesian is `in` in older Java, Android and system settings.
-    if tag.language.as_str() == "in" {
-        tag.language = "id".parse().expect("Indonesian language");
+    if let Ok(current) =
+        solstone_core_journal_config::current_language_subtag(tag.language.as_str()).parse()
+    {
+        tag.language = current;
     }
     tag
 }

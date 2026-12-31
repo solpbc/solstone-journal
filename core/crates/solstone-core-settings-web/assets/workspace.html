@@ -7264,12 +7264,13 @@ function populateJournalLanguage(choice) {
     return;
   }
   const picked = fieldSending.has(select.id) ? select.value : null;
-  select.replaceChildren(...options.map(({ tag, name, speech_waits }) => {
+  select.replaceChildren(...options.map(({ tag, name, speech_waits, portal_language }) => {
     const option = document.createElement('option');
     option.value = tag;
     option.lang = tag;
     option.textContent = name;
     if (speech_waits) option.dataset.speechWaits = 'true';
+    if (portal_language) option.dataset.portalLanguage = portal_language;
     return option;
   }));
   select.__lastKnownValue = choice.selected || 'en-US';
@@ -7567,7 +7568,10 @@ function fieldSaved(save, result) {
     if (result.value?.config || !configData) applySavedConfigResult(result.value?.config || save.read);
     // A read can be from before another field was saved, so it speaks for this one only.
     else if (save.read) applySavedConfigResult({ ...configData, [section]: { ...configData[section], [key]: save.read[section]?.[key] } });
-    if (language) window.solstoneOutside?.setPortalLanguage?.(value);
+    if (language) {
+      const saved = Array.from(el.querySelectorAll('option')).find(option => option.value === value);
+      window.solstoneOutside?.setPortalLanguage?.(saved?.dataset.portalLanguage ?? null);
+    }
   } else if (result.error) {
     window.logError(result.error, { context: `settings: saveField(${section}.${key}) failed` });
   }
@@ -11005,27 +11009,6 @@ function renderTranscribeResourceNotice(resource) {
   notice.style.display = 'flex';
 }
 
-const FIXED_SPEECH_AUTONYMS = Object.freeze({
-  'en': 'English',
-  'en-US': 'English',
-  'de': 'Deutsch',
-  'es-419': 'español (Latinoamérica)',
-  'es': 'español (Latinoamérica)',
-  'fr': 'français',
-  'it': 'italiano',
-  'pt': 'Português',
-  'te': 'తెలుగు',
-  'hi': 'हिन्दी',
-  'zh-Hans': '中文（简体）',
-  'th': 'ไทย',
-  'my': 'မြန်မာ',
-  'id': 'Bahasa Indonesia',
-  'ko': '한국어',
-  'ja': '日本語',
-  'mr': 'मराठी',
-  'vi': 'tiếng Việt',
-});
-
 const LOCALIZED_SPEECH_LANGUAGE_KEYS = Object.freeze({
   'te': 'journal.window.settings.transcribe.language.name.te',
   'zh-Hans': 'journal.window.settings.transcribe.language.name.zh.hans',
@@ -11106,12 +11089,11 @@ function renderSpeechI18nMarkup(target, id, args = [], bindings = {}) {
   target.replaceChildren(...parts);
 }
 
-function resolveSpeechAutonym(tag, options = []) {
+// A language's own name, from the choices the journal sent.
+function resolveSpeechAutonym(tag, options = latestSpeechLanguage?.options) {
   if (!tag) return 'English';
   const opt = Array.isArray(options) ? options.find(o => o && o.tag === tag) : null;
-  if (opt?.autonym) return opt.autonym;
-  if (FIXED_SPEECH_AUTONYMS[tag]) return FIXED_SPEECH_AUTONYMS[tag];
-  return String(tag);
+  return opt?.autonym || String(tag);
 }
 
 function formatLocalizedLanguageList(tags) {
@@ -12691,16 +12673,7 @@ function formatOcrBytes(bytes) {
 }
 
 function resolveOcrPackTag(data) {
-  const raw = String(data?.language_tag || data?.tag || '').trim();
-  if (raw) {
-    const base = raw.split('-')[0].toLowerCase();
-    if (FIXED_SPEECH_AUTONYMS[raw]) return raw;
-    if (FIXED_SPEECH_AUTONYMS[base]) return base;
-    return raw;
-  }
-  const packId = String(data?.pack_id || '').trim();
-  if (packId === 'devanagari') return 'hi';
-  return packId;
+  return String(data?.language_tag || data?.pack_id || '');
 }
 
 function stopOcrPackPollTimer() {
@@ -12814,7 +12787,7 @@ async function handleOcrPackAction(btn, action, opts = {}) {
   if (settingsDisposed) return;
   const data = latestOcrPack;
   const tag = opts.tag || resolveOcrPackTag(data);
-  const autonym = resolveSpeechAutonym(tag);
+  const autonym = data?.language_name || tag;
 
   if (action === 'reload') {
     await loadOcrPackStatus({ quiet: false });
@@ -13017,7 +12990,7 @@ function renderOcrPackStatus(data) {
   latestOcrPack = data;
   const tag = resolveOcrPackTag(data);
   const apiTag = String(data.pack_id || tag || '');
-  const autonym = resolveSpeechAutonym(tag);
+  const autonym = data.language_name || tag;
   const langSpan = makeSpeechLangSpan(tag, autonym);
   const state = String(data.state || 'unknown');
   const readOnly = data.read_only === true;
@@ -13417,14 +13390,17 @@ async function loadOcrPackStatus(options = {}) {
     unread.add(readOcrPackAgain);
     // What is drawn still stands, and so does the poll that follows it.
     if (latestOcrPack && window.readOutcome(err) === 'transient') return null;
-    const selectedLang = String(document.getElementById('field-journal-language')?.__lastKnownValue || configData?.identity?.language || '').trim();
+    const picker = document.getElementById('field-journal-language');
+    const selectedLang = String(picker?.__lastKnownValue || configData?.identity?.language || '').trim();
     const baseLang = selectedLang.split('-')[0].toLowerCase();
     const likelyRegional = ['hi', 'te', 'th', 'my', 'ko', 'ja', 'mr', 'vi'].includes(baseLang);
     if (ocrPackApplicableLatched || likelyRegional) {
+      const selected = Array.from(picker?.querySelectorAll('option') || []).find(option => option.value === selectedLang);
       renderOcrPackStatus({
         applicable: true,
         read_only: latestOcrPack?.read_only === true,
         language_tag: latestOcrPack?.language_tag || selectedLang || 'hi',
+        language_name: latestOcrPack?.language_name || selected?.textContent,
         pack_id: latestOcrPack?.pack_id || '',
         state: 'unknown',
         notice_available: false,

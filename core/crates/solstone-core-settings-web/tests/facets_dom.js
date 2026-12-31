@@ -696,7 +696,7 @@ async function testCase(name, fn) {
     };
     const select = h.document.getElementById('field-journal-language');
     await run(h, 'setupJournalLanguageSave()');
-    await run(h, `populateJournalLanguage({options: [{tag: 'en-US', name: 'English'}, {tag: 'my', name: 'မြန်မာ'}, {tag: 'de', name: 'Deutsch'}], selected: 'en-US'})`);
+    await run(h, `populateJournalLanguage({options: [{tag: 'en-US', name: 'English'}, {tag: 'my', name: 'မြန်မာ', portal_language: 'my'}, {tag: 'de', name: 'Deutsch', portal_language: 'de'}], selected: 'en-US'})`);
     select.value = 'my';
     select.dispatchEvent(event('change', { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 600));

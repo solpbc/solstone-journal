@@ -21,7 +21,9 @@ mod compiled {
     include!(concat!(env!("OUT_DIR"), "/pseudo_window/api.rs"));
 }
 
+mod languages;
 mod locale;
+pub use languages::{LANGUAGES, Language, current_language_subtag, language};
 pub use locale::{message_locale_from_env, negotiate_locale};
 
 pub const ENGLISH: &str = "en-US";
@@ -468,32 +470,6 @@ pub fn list_and<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
     }
 }
 
-/// The languages that write a time of day on a 24-hour clock, as browsers do,
-/// and the mark each puts between the hour and the minute.
-const TWENTY_FOUR_HOUR: [(&str, char); 10] = [
-    ("de", ':'),
-    ("fr", ':'),
-    ("id", '.'),
-    ("it", ':'),
-    ("ja", ':'),
-    ("my", ':'),
-    ("pt-BR", ':'),
-    ("th", ':'),
-    ("vi", ':'),
-    ("zh-Hans", ':'),
-];
-
-/// The marks between thousands and before decimals, for the languages that
-/// don't write "6,412.5" as English does.
-const FIGURE_MARKS: [(&str, char, char); 6] = [
-    ("de", '.', ','),
-    ("fr", '\u{202f}', ','),
-    ("id", '.', ','),
-    ("it", '.', ','),
-    ("pt-BR", '.', ','),
-    ("vi", '.', ','),
-];
-
 /// "1,206,412.5" as India groups it: "12,06,412.5".
 fn indian_groups(english: &str) -> String {
     let end = english
@@ -517,19 +493,18 @@ fn indian_groups(english: &str) -> String {
 
 /// A figure we wrote in English, such as "6,412.5", with the reader's own marks.
 pub fn figure(locale: &str, english: &str) -> String {
-    // The page's own scripts group Hindi, Marathi and Telugu this way too.
-    if matches!(locale, "hi" | "mr" | "te") && english.contains(',') {
-        return indian_groups(english);
-    }
-    let Some((_, thousands, decimal)) = FIGURE_MARKS.iter().find(|(name, ..)| *name == locale)
-    else {
+    let Some(language) = language(locale) else {
         return english.to_owned();
     };
+    if language.indian_groups && english.contains(',') {
+        return indian_groups(english);
+    }
+    let (thousands, decimal) = language.figure_marks;
     english
         .chars()
         .map(|mark| match mark {
-            ',' => *thousands,
-            '.' => *decimal,
+            ',' => thousands,
+            '.' => decimal,
             other => other,
         })
         .collect()
@@ -538,7 +513,7 @@ pub fn figure(locale: &str, english: &str) -> String {
 /// A time of day on the reader's own clock, such as "2:05 PM" or "14:05".
 pub fn clock(locale: &str, hour: i8, minute: i8) -> String {
     let minute = format!("{minute:02}");
-    if let Some((_, mark)) = TWENTY_FOUR_HOUR.iter().find(|(name, _)| *name == locale) {
+    if let Some(mark) = language(locale).and_then(|language| language.day_clock) {
         return format!("{hour}{mark}{minute}");
     }
     let twelve = match hour % 12 {
@@ -728,12 +703,10 @@ fn elide_italian(message: &str) -> String {
     shown
 }
 
-/// A date inside a sentence. Weekdays and months are lower case there in every
-/// language but German and Indonesian, which write their names with a capital,
-/// and Vietnamese, whose short Sunday is "CN".
-/// The page does the same (`convey_copy.js`).
+/// A date inside a sentence. Weekdays and months are lower case there, except
+/// where [`Language::dates_keep_capitals`].
 pub fn date_in_sentence(date: &str, locale: &str) -> String {
-    if matches!(locale, "de" | "id" | "vi") {
+    if language(locale).is_some_and(|language| language.dates_keep_capitals) {
         date.to_owned()
     } else {
         date.to_lowercase()

@@ -5153,12 +5153,13 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   assert.strictEqual(host.hidden, true);
   assert.strictEqual(env.doc.activeElement, title, 'hiding #ocrPackHealthStatus rescues focus to #brain .card-title');
 
-  // 7. Korean OCR pack resolves its autonym (한국어) in [lang="ko"], status text, and aria-label.
+  // 7. Korean OCR pack shows its own name (한국어) in [lang="ko"], status text, and aria-label.
   env.context.getJson = async () => ({
     applicable: true,
     visible: true,
     pack_id: 'korean',
     language_tag: 'ko',
+    language_name: '한국어',
     state: 'downloading',
     downloaded_bytes: 6700000,
     total_bytes: 13478429,
@@ -5177,12 +5178,13 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   assert.ok(koRow.querySelector('[data-role="ocr-health-state"]').textContent.includes('한국어'));
   assert.ok(koRow.querySelector('[data-role="ocr-health-explanation"]').textContent.includes('13.5 MB'));
 
-  // 8. Japanese OCR pack resolves its autonym (日本語) in [lang="ja"], status text, and aria-label.
+  // 8. Japanese OCR pack shows its own name (日本語) in [lang="ja"], status text, and aria-label.
   env.context.getJson = async () => ({
     applicable: true,
     visible: true,
     pack_id: 'japanese',
     language_tag: 'ja',
+    language_name: '日本語',
     state: 'downloading',
     downloaded_bytes: 10600000,
     total_bytes: 21246501,
@@ -5207,6 +5209,7 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
     visible: true,
     pack_id: 'devanagari',
     language_tag: 'mr',
+    language_name: 'मराठी',
     state: 'downloading',
     downloaded_bytes: 3900000,
     total_bytes: 7926454,
@@ -5226,6 +5229,7 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
     visible: true,
     pack_id: 'vietnamese',
     language_tag: 'vi',
+    language_name: 'tiếng Việt',
     state: 'downloading',
     downloaded_bytes: 1100000,
     total_bytes: 2300000,

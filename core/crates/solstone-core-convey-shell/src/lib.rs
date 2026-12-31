@@ -3893,11 +3893,10 @@ async fn shell_api(
         }
     }
     payload.insert(
-        "language".to_string(),
-        match solstone_core_journal_config::read_configured_language(&journal.0) {
-            Some(tag) => Value::String(tag.to_string()),
-            None => Value::Null,
-        },
+        "portal_language".to_string(),
+        solstone_core_journal_config::read_configured_language(&journal.0)
+            .and_then(solstone_core_journal_config::portal_language)
+            .map_or(Value::Null, Value::String),
     );
     Json(Value::Object(payload)).into_response()
 }

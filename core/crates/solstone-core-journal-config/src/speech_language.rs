@@ -14,6 +14,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use solstone_core_window_catalog::{current_language_subtag, language};
 
 /// Configuration key inside `config/journal.json` → `transcribe`.
 pub const TRANSCRIBE_LANGUAGE_KEY: &str = "language";
@@ -401,159 +402,172 @@ enum AllowedScript {
 struct BaselineLanguageEntry {
     primary: &'static str,
     canonical: &'static str,
-    autonym: &'static str,
+    /// Its own name, for a language the journal isn't written in. The others have
+    /// theirs in the table of languages.
+    autonym: Option<&'static str>,
     script: AllowedScript,
+}
+
+impl BaselineLanguageEntry {
+    fn autonym(&self) -> &'static str {
+        self.autonym.unwrap_or_else(|| native_name(self.canonical))
+    }
+}
+
+/// The own name of a language the journal is written in.
+fn native_name(tag: &'static str) -> &'static str {
+    language(tag).map_or(tag, |language| language.native_name)
 }
 
 const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COUNT] = [
     BaselineLanguageEntry {
         primary: "bg",
         canonical: "bg",
-        autonym: "Български",
+        autonym: Some("Български"),
         script: AllowedScript::Cyrillic,
     },
     BaselineLanguageEntry {
         primary: "cs",
         canonical: "cs",
-        autonym: "Čeština",
+        autonym: Some("Čeština"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "da",
         canonical: "da",
-        autonym: "Dansk",
+        autonym: Some("Dansk"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "de",
         canonical: "de",
-        autonym: "Deutsch",
+        autonym: None,
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "el",
         canonical: "el",
-        autonym: "Ελληνικά",
+        autonym: Some("Ελληνικά"),
         script: AllowedScript::Greek,
     },
     BaselineLanguageEntry {
         primary: "en",
         canonical: "en-US",
-        autonym: "English",
+        autonym: None,
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "es",
         canonical: "es-419",
-        autonym: "español (Latinoamérica)",
+        autonym: None,
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "et",
         canonical: "et",
-        autonym: "Eesti",
+        autonym: Some("Eesti"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "fi",
         canonical: "fi",
-        autonym: "Suomi",
+        autonym: Some("Suomi"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "fr",
         canonical: "fr",
-        autonym: "français",
+        autonym: None,
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "hr",
         canonical: "hr",
-        autonym: "Hrvatski",
+        autonym: Some("Hrvatski"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "hu",
         canonical: "hu",
-        autonym: "Magyar",
+        autonym: Some("Magyar"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "it",
         canonical: "it",
-        autonym: "italiano",
+        autonym: None,
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "lt",
         canonical: "lt",
-        autonym: "Lietuvių",
+        autonym: Some("Lietuvių"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "lv",
         canonical: "lv",
-        autonym: "Latviešu",
+        autonym: Some("Latviešu"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "mt",
         canonical: "mt",
-        autonym: "Malti",
+        autonym: Some("Malti"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "nl",
         canonical: "nl",
-        autonym: "Nederlands",
+        autonym: Some("Nederlands"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "pl",
         canonical: "pl",
-        autonym: "Polski",
+        autonym: Some("Polski"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "pt",
         canonical: "pt",
-        autonym: "Português",
+        autonym: Some("Português"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "ro",
         canonical: "ro",
-        autonym: "Română",
+        autonym: Some("Română"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "ru",
         canonical: "ru",
-        autonym: "Русский",
+        autonym: Some("Русский"),
         script: AllowedScript::Cyrillic,
     },
     BaselineLanguageEntry {
         primary: "sk",
         canonical: "sk",
-        autonym: "Slovenčina",
+        autonym: Some("Slovenčina"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "sl",
         canonical: "sl",
-        autonym: "Slovenščina",
+        autonym: Some("Slovenščina"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "sv",
         canonical: "sv",
-        autonym: "Svenska",
+        autonym: Some("Svenska"),
         script: AllowedScript::Latin,
     },
     BaselineLanguageEntry {
         primary: "uk",
         canonical: "uk",
-        autonym: "Українська",
+        autonym: Some("Українська"),
         script: AllowedScript::Cyrillic,
     },
 ];
@@ -845,6 +859,7 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
         };
     }
     let primary = parts[0].to_ascii_lowercase();
+    let primary = current_language_subtag(&primary);
     if !(2..=3).contains(&primary.len()) || !primary.bytes().all(|b| b.is_ascii_alphabetic()) {
         return CanonicalizeOutcome::Unsupported {
             raw: trimmed.to_owned(),
@@ -877,133 +892,46 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
         };
     }
 
-    match primary.as_str() {
-        "zh" => {
-            // Traditional Chinese scripts/regions and Latinized Chinese stay strictly unsupported.
-            if let Some(script_subtag) = script.as_deref() {
-                if script_subtag != "hans" {
-                    return CanonicalizeOutcome::Unsupported {
-                        raw: trimmed.to_owned(),
-                    };
-                }
-                if matches!(region.as_deref(), Some("TW" | "HK" | "MO")) {
-                    return CanonicalizeOutcome::Unsupported {
-                        raw: trimmed.to_owned(),
-                    };
-                }
-                return CanonicalizeOutcome::Known {
-                    canonical: "zh-Hans",
-                    autonym: "中文（简体）",
-                    is_baseline: false,
-                };
-            }
-            match region.as_deref() {
-                None | Some("CN" | "SG" | "MY") => CanonicalizeOutcome::Known {
-                    canonical: "zh-Hans",
-                    autonym: "中文（简体）",
-                    is_baseline: false,
+    // Traditional Chinese scripts and regions and Latin-script forms stay strictly unsupported.
+    let canonical = match (primary, script.as_deref()) {
+        ("zh", Some("hans")) if !matches!(region.as_deref(), Some("TW" | "HK" | "MO")) => "zh-Hans",
+        ("zh", None) if matches!(region.as_deref(), None | Some("CN" | "SG" | "MY")) => "zh-Hans",
+        ("te", None | Some("telu")) => "te",
+        ("hi", None | Some("deva")) => "hi",
+        ("mr", None | Some("deva")) => "mr",
+        ("th", None | Some("thai")) => "th",
+        ("my", None | Some("mymr")) => "my",
+        ("id", None | Some("latn")) => "id",
+        ("vi", None | Some("latn")) => "vi",
+        ("ko", None | Some("kore" | "hang")) => "ko",
+        ("ja", None | Some("jpan")) => "ja",
+        (other, script) => {
+            let baseline = BASELINE_LANGUAGES.iter().find(|entry| {
+                entry.primary == other
+                    && matches!(
+                        (entry.script, script),
+                        (_, None)
+                            | (AllowedScript::Latin, Some("latn"))
+                            | (AllowedScript::Cyrillic, Some("cyrl"))
+                            | (AllowedScript::Greek, Some("grek"))
+                    )
+            });
+            return match baseline {
+                Some(entry) => CanonicalizeOutcome::Known {
+                    canonical: entry.canonical,
+                    autonym: entry.autonym(),
+                    is_baseline: true,
                 },
-                _ => CanonicalizeOutcome::Unsupported {
+                None => CanonicalizeOutcome::Unsupported {
                     raw: trimmed.to_owned(),
                 },
-            }
+            };
         }
-        "te" => match script.as_deref() {
-            None | Some("telu") => CanonicalizeOutcome::Known {
-                canonical: "te",
-                autonym: "తెలుగు",
-                is_baseline: false,
-            },
-            _ => CanonicalizeOutcome::Unsupported {
-                raw: trimmed.to_owned(),
-            },
-        },
-        "hi" => match script.as_deref() {
-            None | Some("deva") => CanonicalizeOutcome::Known {
-                canonical: "hi",
-                autonym: "हिन्दी",
-                is_baseline: false,
-            },
-            _ => CanonicalizeOutcome::Unsupported {
-                raw: trimmed.to_owned(),
-            },
-        },
-        "th" => match script.as_deref() {
-            None | Some("thai") => CanonicalizeOutcome::Known {
-                canonical: "th",
-                autonym: "ไทย",
-                is_baseline: false,
-            },
-            _ => CanonicalizeOutcome::Unsupported {
-                raw: trimmed.to_owned(),
-            },
-        },
-        "id" if matches!(script.as_deref(), None | Some("latn")) => CanonicalizeOutcome::Known {
-            canonical: "id",
-            autonym: "Bahasa Indonesia",
-            is_baseline: false,
-        },
-        "ko" if matches!(script.as_deref(), None | Some("kore" | "hang")) => {
-            CanonicalizeOutcome::Known {
-                canonical: "ko",
-                autonym: "한국어",
-                is_baseline: false,
-            }
-        }
-        "ja" if matches!(script.as_deref(), None | Some("jpan")) => CanonicalizeOutcome::Known {
-            canonical: "ja",
-            autonym: "日本語",
-            is_baseline: false,
-        },
-        "mr" => match script.as_deref() {
-            None | Some("deva") => CanonicalizeOutcome::Known {
-                canonical: "mr",
-                autonym: "मराठी",
-                is_baseline: false,
-            },
-            _ => CanonicalizeOutcome::Unsupported {
-                raw: trimmed.to_owned(),
-            },
-        },
-        "vi" if matches!(script.as_deref(), None | Some("latn")) => CanonicalizeOutcome::Known {
-            canonical: "vi",
-            autonym: "tiếng Việt",
-            is_baseline: false,
-        },
-        "my" => match script.as_deref() {
-            None | Some("mymr") => CanonicalizeOutcome::Known {
-                canonical: "my",
-                autonym: "မြန်မာ",
-                is_baseline: false,
-            },
-            _ => CanonicalizeOutcome::Unsupported {
-                raw: trimmed.to_owned(),
-            },
-        },
-        other => {
-            if let Some(entry) = BASELINE_LANGUAGES
-                .iter()
-                .find(|entry| entry.primary == other)
-            {
-                let script_ok = matches!(
-                    (entry.script, script.as_deref()),
-                    (_, None)
-                        | (AllowedScript::Latin, Some("latn"))
-                        | (AllowedScript::Cyrillic, Some("cyrl"))
-                        | (AllowedScript::Greek, Some("grek"))
-                );
-                if script_ok {
-                    return CanonicalizeOutcome::Known {
-                        canonical: entry.canonical,
-                        autonym: entry.autonym,
-                        is_baseline: true,
-                    };
-                }
-            }
-            CanonicalizeOutcome::Unsupported {
-                raw: trimmed.to_owned(),
-            }
-        }
+    };
+    CanonicalizeOutcome::Known {
+        canonical,
+        autonym: native_name(canonical),
+        is_baseline: false,
     }
 }
 
@@ -1041,7 +969,7 @@ pub fn resolve_speech_language(input: SpeechSelectionInput<'_>) -> ResolvedSpeec
     } else {
         return ResolvedSpeechLanguage::Known {
             tag: DEFAULT_SPOKEN_LANGUAGE,
-            autonym: "English",
+            autonym: native_name(DEFAULT_SPOKEN_LANGUAGE),
             is_baseline: true,
             origin: SpeechLanguageOrigin::JournalFollow,
         };
@@ -1117,7 +1045,7 @@ impl ReleaseCatalog {
         for entry in BASELINE_LANGUAGES {
             offers.push(LanguageOffer {
                 tag: entry.canonical,
-                autonym: entry.autonym,
+                autonym: entry.autonym(),
                 release_state: ReleaseOfferState::Baseline,
                 family_id: None,
                 profile_id: PARAKEET_V3_PROFILE_ID,
@@ -1130,7 +1058,7 @@ impl ReleaseCatalog {
         offers.extend([
             LanguageOffer {
                 tag: "zh-Hans",
-                autonym: "中文（简体）",
+                autonym: native_name("zh-Hans"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(X_ASR_ZH_EN_EXT2_FAMILY_ID),
                 profile_id: X_ASR_ZH_EN_EXT2_ZH_HANS_PROFILE_ID,
@@ -1141,7 +1069,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "hi",
-                autonym: "हिन्दी",
+                autonym: native_name("hi"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(INDIC_600M_EXT2_FAMILY_ID),
                 profile_id: INDIC_600M_EXT2_HI_PROFILE_ID,
@@ -1152,7 +1080,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "th",
-                autonym: "ไทย",
+                autonym: native_name("th"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(PATHUMMA_0_6B_EXT2_FAMILY_ID),
                 profile_id: PATHUMMA_0_6B_EXT2_TH_PROFILE_ID,
@@ -1163,7 +1091,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "te",
-                autonym: "తెలుగు",
+                autonym: native_name("te"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(INDIC_600M_EXT2_FAMILY_ID),
                 profile_id: INDIC_600M_EXT2_TE_PROFILE_ID,
@@ -1174,7 +1102,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "my",
-                autonym: "မြန်မာ",
+                autonym: native_name("my"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(NARA_SAR_EXT2_FAMILY_ID),
                 profile_id: NARA_SAR_EXT2_MY_PROFILE_ID,
@@ -1185,7 +1113,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "id",
-                autonym: "Bahasa Indonesia",
+                autonym: native_name("id"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(PERKUTUT_0_6B_EXT2_FAMILY_ID),
                 profile_id: PERKUTUT_0_6B_EXT2_ID_PROFILE_ID,
@@ -1196,7 +1124,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "ko",
-                autonym: "한국어",
+                autonym: native_name("ko"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(KO_NANO_EXT_FAMILY_ID),
                 profile_id: KO_NANO_EXT_KO_PROFILE_ID,
@@ -1207,7 +1135,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "ja",
-                autonym: "日本語",
+                autonym: native_name("ja"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(JA_HAAS_FAMILY_ID),
                 profile_id: JA_HAAS_JA_PROFILE_ID,
@@ -1218,7 +1146,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "mr",
-                autonym: "मराठी",
+                autonym: native_name("mr"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: None,
                 profile_id: "",
@@ -1229,7 +1157,7 @@ impl ReleaseCatalog {
             },
             LanguageOffer {
                 tag: "vi",
-                autonym: "tiếng Việt",
+                autonym: native_name("vi"),
                 release_state: ReleaseOfferState::Dark,
                 family_id: Some(VI_NANO_EXT_FAMILY_ID),
                 profile_id: VI_NANO_EXT_VI_PROFILE_ID,
@@ -1646,6 +1574,9 @@ mod tests {
             ("id", "id", false),
             ("id-ID", "id", false),
             ("ID-Latn-ID", "id", false),
+            // Indonesian's older code, as Java and Android still send it.
+            ("in", "id", false),
+            ("in_ID", "id", false),
         ] {
             let outcome = canonicalize_speech_language(input);
             match outcome {
@@ -1661,6 +1592,23 @@ mod tests {
                 other => panic!("expected Known for {input:?}, got {other:?}"),
             }
         }
+    }
+
+    #[test]
+    fn every_spoken_language_is_shown_by_its_own_name() {
+        let catalog = ReleaseCatalog::default();
+        assert_eq!(
+            catalog.offers.len(),
+            BASELINE_EUROPEAN_LANGUAGE_COUNT + ADDITIONAL_LANGUAGE_TAGS.len()
+        );
+        for offer in &catalog.offers {
+            assert_ne!(offer.autonym, offer.tag);
+            assert_eq!(speech_language_autonym(offer.tag), Some(offer.autonym));
+        }
+        // Speech reads every Portuguese, so it names none.
+        assert_eq!(speech_language_autonym("pt-BR"), Some("Português"));
+        assert_eq!(speech_language_autonym("de"), Some("Deutsch"));
+        assert_eq!(speech_language_autonym("vi"), Some("tiếng Việt"));
     }
 
     #[test]

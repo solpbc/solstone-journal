@@ -179,29 +179,21 @@ mod tests {
     }
 
     #[test]
-    fn the_portal_language_list_covers_every_packaged_language_the_portal_has() {
-        let script = include_str!("../assets/static/external-navigation.js");
-        let anchor = "const SUPPORTED_PORTAL_LANGUAGES = new Set([";
-        let start = script.find(anchor).expect("portal language list") + anchor.len();
-        let end = start
-            + script[start..]
-                .find("]);")
-                .expect("portal language list end");
-        let listed: std::collections::BTreeSet<String> = script[start..end]
+    fn the_page_keeps_a_dates_capitals_in_the_languages_the_table_does() {
+        let script = include_str!("../assets/static/convey_copy.js");
+        let anchor = "const keepsCapitals = [";
+        let start = script.find(anchor).expect("languages that keep capitals") + anchor.len();
+        let end = start + script[start..].find(']').expect("end of the list");
+        let listed: std::collections::BTreeSet<&str> = script[start..end]
             .split(',')
-            .map(|item| item.trim().trim_matches('\'').to_owned())
-            .filter(|item| !item.is_empty())
+            .map(|item| item.trim().trim_matches('\''))
             .collect();
-        let packaged: std::collections::BTreeSet<String> =
-            solstone_core_journal_config::packaged_locales()
-                .iter()
-                .filter(|tag| **tag != ENGLISH)
-                .filter(|tag| {
-                    !solstone_core_journal_config::ENGLISH_ONLY_PORTAL_LOCALES.contains(tag)
-                })
-                .map(|tag| tag.to_ascii_lowercase())
-                .collect();
-        assert_eq!(listed, packaged);
+        let table = solstone_core_journal_config::LANGUAGES
+            .iter()
+            .filter(|language| language.dates_keep_capitals)
+            .map(|language| language.tag)
+            .collect();
+        assert_eq!(listed, table);
     }
 
     #[test]

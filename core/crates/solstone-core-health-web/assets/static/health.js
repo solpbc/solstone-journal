@@ -1373,17 +1373,6 @@ window.SolViews.register('health', {
     }
   }
 
-  const OCR_PACK_AUTONYMS = Object.freeze({
-    hi: 'हिन्दी',
-    te: 'తెలుగు',
-    th: 'ไทย',
-    my: 'မြန်မာ',
-    ko: '한국어',
-    ja: '日本語',
-    mr: 'मराठी',
-    vi: 'tiếng Việt',
-  });
-
   function formatOcrPackBytes(bytes) {
     const n = Number(bytes);
     if (!Number.isFinite(n) || n < 0) return '';
@@ -1393,18 +1382,6 @@ window.SolViews.register('health', {
     if (n >= 1e6) return `${window.JournalI18n.decimal(n / 1e6, 1)} MB`;
     if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
     return `${Math.round(n)} B`;
-  }
-
-  function resolveOcrPackTagAndAutonym(payload) {
-    const raw = String(payload?.language_tag || payload?.tag || '').trim();
-    const base = raw ? raw.split('-')[0].toLowerCase() : '';
-    const tag = OCR_PACK_AUTONYMS[raw]
-      ? raw
-      : OCR_PACK_AUTONYMS[base]
-        ? base
-        : (payload?.pack_id === 'devanagari' ? 'hi' : (raw || String(payload?.pack_id || '')));
-    const autonym = OCR_PACK_AUTONYMS[tag] || tag;
-    return { tag, autonym };
   }
 
   function validOcrPackHealth(payload) {
@@ -1498,7 +1475,8 @@ window.SolViews.register('health', {
       return;
     }
 
-    const { tag, autonym } = resolveOcrPackTagAndAutonym(payload);
+    const tag = String(payload.language_tag || payload.pack_id || '');
+    const autonym = String(payload.language_name || tag);
     const isCalm = state === 'downloading'
       || state === 'verifying'
       || state === 'waiting_metered'

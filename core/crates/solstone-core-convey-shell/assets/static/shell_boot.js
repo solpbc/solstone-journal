@@ -713,7 +713,7 @@
     window.CONVEY_SETTINGS = {
       reportingEnabled: shell.settings?.reporting_enabled !== false
     };
-    window.solstoneOutside?.setPortalLanguage?.(shell.language ?? null);
+    window.solstoneOutside?.setPortalLanguage?.(shell.portal_language ?? null);
   }
 
   // The shell's state as the rest of the shell reads it: the app definitions

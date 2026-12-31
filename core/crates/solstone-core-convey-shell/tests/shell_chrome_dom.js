@@ -5341,13 +5341,12 @@ testCase('external-navigation carries configured portal language on clicks, rewr
     assert.strictEqual(outside.portalUrl(unchanged), unchanged, unchanged);
   }
 
-  // Case normalization for zh-Hans and English/unsupported clearing.
-  assert.strictEqual(outside.setPortalLanguage('zh-Hans'), 'zh-hans');
+  // Without a portal language, links name none.
+  assert.strictEqual(outside.setPortalLanguage('zh-hans'), 'zh-hans');
   assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support?lang=zh-hans');
-  assert.strictEqual(outside.setPortalLanguage('zh-TW'), null);
-  assert.strictEqual(outside.setPortalLanguage('vi'), null);
+  assert.strictEqual(outside.setPortalLanguage(null), null);
   assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support');
-  assert.strictEqual(outside.setPortalLanguage('en-US'), null);
+  assert.strictEqual(outside.setPortalLanguage(undefined), null);
   assert.strictEqual(outside.setPortalLanguage('my'), 'my');
 
   // Static workspace anchor + dynamically rendered anchor (verifies zero base-href poisoning).
@@ -5373,7 +5372,7 @@ testCase('external-navigation carries configured portal language on clicks, rewr
   assert.strictEqual(thirdPartyAnchor.getAttribute('href'), 'https://support.solstone.app/');
 
   // Switching back to English reverts BOTH static and dynamically rendered anchors cleanly.
-  outside.setPortalLanguage('en-US');
+  outside.setPortalLanguage(null);
   assert.strictEqual(staticAnchor.getAttribute('href'), 'https://services.solstone.app/support');
   assert.strictEqual(dynamicAnchor.getAttribute('href'), 'https://services.solstone.app/services/backup');
   assert.strictEqual(signedOutsideAnchor.getAttribute('href'), signed);

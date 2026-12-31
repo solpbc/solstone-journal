@@ -6,31 +6,25 @@
 use std::path::Path;
 
 use serde_json::{Map, Value};
-use solstone_core_window_catalog::{ENGLISH, negotiate_locale, packaged_locales};
+use solstone_core_window_catalog::{ENGLISH, language, negotiate_locale, packaged_locales};
 
 /// Key under `config/journal.json` -> `identity` holding the journal's BCP 47 tag.
 ///
 /// Omitted from generated defaults so English journals stay unchanged on disk.
 pub const IDENTITY_LANGUAGE_KEY: &str = "language";
 
-/// Packaged interface locales whose generated text stays English until a
-/// stronger model is available.
-///
-/// Setup and settings still persist these tags under `identity.language` so the
-/// journal keeps its configured language for interface notices and future model
-/// upgrades, while callers of [`output_language_from_config_for`] treat them as
-/// English (`None`).
-const ENGLISH_ONLY_OUTPUT_LOCALES: &[&str] = &["my"];
-
-/// Packaged interface locales the services portal has no pages in. Links to the
-/// portal never name them.
-pub const ENGLISH_ONLY_PORTAL_LOCALES: &[&str] = &["vi"];
+/// Whether a model writes in this language. Setup and settings still persist one
+/// it doesn't, so the journal keeps its configured language for interface notices
+/// and future model upgrades.
+fn has_generated_text(tag: &str) -> bool {
+    language(tag).is_none_or(|language| language.generated_text)
+}
 
 /// Resolve the journal's configured non-English interface language against the
 /// locales packaged in this build's window catalog.
 ///
 /// Unlike [`output_language_from_config`], this keeps packaged interface
-/// locales whose generated text stays English (such as `my`).
+/// locales whose generated text stays English.
 pub fn configured_language_from_config(config: &Map<String, Value>) -> Option<&'static str> {
     configured_language_from_config_for(config, packaged_locales())
 }
@@ -83,7 +77,7 @@ pub fn read_configured_language_for(
 ///
 /// Returns `None` while only `en-US` is packaged, when `identity.language` is
 /// absent/blank/non-string, when it resolves to `en-US`, or when the locale is
-/// held back to English output (currently `my`).
+/// held back to English output.
 pub fn output_language_from_config(config: &Map<String, Value>) -> Option<&'static str> {
     output_language_from_config_for(config, packaged_locales())
 }
@@ -93,8 +87,7 @@ pub fn output_language_from_config_for(
     config: &Map<String, Value>,
     packaged: &[&'static str],
 ) -> Option<&'static str> {
-    let resolved = configured_language_from_config_for(config, packaged)?;
-    (!ENGLISH_ONLY_OUTPUT_LOCALES.contains(&resolved)).then_some(resolved)
+    configured_language_from_config_for(config, packaged).filter(|tag| has_generated_text(tag))
 }
 
 /// Read `config/journal.json` and return the journal's active non-English
@@ -106,8 +99,7 @@ pub fn read_output_language(journal: &Path) -> Option<&'static str> {
 /// Read `config/journal.json` and resolve its output language against an
 /// explicit list of packaged locales.
 pub fn read_output_language_for(journal: &Path, packaged: &[&'static str]) -> Option<&'static str> {
-    let resolved = read_configured_language_for(journal, packaged)?;
-    (!ENGLISH_ONLY_OUTPUT_LOCALES.contains(&resolved)).then_some(resolved)
+    read_configured_language_for(journal, packaged).filter(|tag| has_generated_text(tag))
 }
 
 const PORTAL_HOST: &str = "services.solstone.app";
@@ -155,10 +147,18 @@ fn query_has_lang_param(query: &str) -> bool {
         })
 }
 
+/// What the services portal calls this language in a link, or `None` where a link
+/// to it names no language: in English, and where the portal has no pages.
+pub fn portal_language(tag: &str) -> Option<String> {
+    language(tag)
+        .filter(|language| language.tag != ENGLISH && language.portal_pages)
+        .map(|language| language.tag.to_ascii_lowercase())
+}
+
 /// Append `lang=<slug>` to an owner-facing `https://services.solstone.app` URL
 /// without re-encoding existing query parameters or fragments.
 ///
-/// Leaves English, unset, unsupported, [`ENGLISH_ONLY_PORTAL_LOCALES`],
+/// Leaves English, unset, unsupported, languages without a [`portal_language`],
 /// already-parameterized (`lang`), API,
 /// non-`https://` (strict lowercase), userinfo, non-443, and third-party URLs
 /// byte-identical.
@@ -176,14 +176,11 @@ pub fn portal_url_with_language_for(
     let Some(raw_lang) = language.map(str::trim).filter(|value| !value.is_empty()) else {
         return url.to_owned();
     };
-    let resolved = negotiate_locale(Some(raw_lang), packaged);
-    if resolved == ENGLISH
-        || ENGLISH_ONLY_PORTAL_LOCALES.contains(&resolved)
-        || !is_owner_portal_url(url)
-    {
+    let Some(slug) = portal_language(negotiate_locale(Some(raw_lang), packaged))
+        .filter(|_| is_owner_portal_url(url))
+    else {
         return url.to_owned();
-    }
-    let slug = resolved.to_ascii_lowercase();
+    };
     let (before_hash, fragment) = match url.find('#') {
         Some(idx) => (&url[..idx], &url[idx..]),
         None => (url, ""),
@@ -210,35 +207,13 @@ pub fn portal_url_for_journal(url: &str, journal: &Path) -> String {
     portal_url_with_language(url, read_configured_language(journal))
 }
 
-/// Canonical English display name for prepared journal locales, or `None` for
-/// unknown/future tags (callers fall back to the raw BCP 47 tag).
-pub fn language_display_name(tag: &str) -> Option<&'static str> {
-    match tag {
-        "es-419" => Some("Spanish"),
-        "de" => Some("German"),
-        "it" => Some("Italian"),
-        "te" => Some("Telugu"),
-        "th" => Some("Thai"),
-        "hi" => Some("Hindi"),
-        "my" => Some("Burmese"),
-        "zh-Hans" => Some("Simplified Chinese"),
-        "fr" => Some("French"),
-        "pt-BR" => Some("Brazilian Portuguese"),
-        "id" => Some("Indonesian"),
-        "ja" => Some("Japanese"),
-        "ko" => Some("Korean"),
-        "mr" => Some("Marathi"),
-        "vi" => Some("Vietnamese"),
-        _ => None,
-    }
-}
-
 /// Format a language label for English system instructions, e.g. `Thai (th)`.
+/// A tag we have no name for stands alone.
 pub fn format_language_label(tag: &str) -> String {
-    match language_display_name(tag) {
-        Some(name) => format!("{name} ({tag})"),
-        None => tag.to_owned(),
-    }
+    language(tag).map_or_else(
+        || tag.to_owned(),
+        |language| format!("{} ({tag})", language.english_name),
+    )
 }
 
 #[cfg(test)]
@@ -255,13 +230,6 @@ mod tests {
             .as_object()
             .unwrap()
             .clone()
-    }
-
-    #[test]
-    fn every_packaged_language_has_a_name_for_the_model() {
-        for tag in packaged_locales().iter().filter(|tag| **tag != ENGLISH) {
-            assert!(language_display_name(tag).is_some(), "{tag}");
-        }
     }
 
     #[test]
@@ -373,7 +341,6 @@ mod tests {
         assert_eq!(format_language_label("ko"), "Korean (ko)");
         assert_eq!(format_language_label("mr"), "Marathi (mr)");
         assert_eq!(format_language_label("vi"), "Vietnamese (vi)");
-        assert_eq!(language_display_name("zz"), None);
         assert_eq!(format_language_label("zz"), "zz");
     }
 

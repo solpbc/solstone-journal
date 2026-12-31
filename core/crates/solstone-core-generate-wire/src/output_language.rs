@@ -40,18 +40,10 @@ pub(crate) const TIGHT_OUTPUT_BUDGET_CEILING: u64 = 512;
 /// measured Qwen3.5-4B BPE expansion across the tight shapes and technical prose).
 /// Vietnamese (`vi`) takes `3/2` too: `1.32x` over 149 parallel sentences.
 /// Marathi (`mr`) takes `3/1`: `2.29x` over 349 parallel sentences, where Hindi measures `2.00x`.
-/// Burmese (`my`) is included in the table so headroom applies automatically if it
-/// leaves `ENGLISH_ONLY_OUTPUT_LOCALES`; end-to-end dispatch still holds `my` back
-/// while it remains in `ENGLISH_ONLY_OUTPUT_LOCALES`.
+/// Burmese (`my`) has one too, so headroom applies when a model first writes in it;
+/// end-to-end dispatch holds it back until then.
 pub(crate) fn output_budget_multiplier(tag: &str) -> (u64, u64) {
-    match tag {
-        "th" | "ja" | "ko" | "vi" => (3, 2),
-        "hi" => (5, 2),
-        "mr" => (3, 1),
-        "te" => (7, 2),
-        "my" => (4, 1),
-        _ => (1, 1),
-    }
+    solstone_core_journal_config::language(tag).map_or((1, 1), |language| language.output_budget)
 }
 
 /// Apply the calibrated locale multiplier to a base `max_output_tokens` ceiling.
@@ -898,7 +890,7 @@ mod tests {
                 let applied = apply_for(&r, &cfg(Some(json!(tag))), &packaged);
                 assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
             }
-            // English and held-back Burmese (`ENGLISH_ONLY_OUTPUT_LOCALES`) stay Borrowed & unchanged.
+            // English and held-back Burmese stay Borrowed & unchanged.
             for tag in ["en-US", "my"] {
                 let applied = apply_for(&r, &cfg(Some(json!(tag))), &packaged);
                 assert!(matches!(applied, Cow::Borrowed(_)), "{ctx}/{tag}");

@@ -4055,6 +4055,7 @@ module.exports = async function settingsContractCases(crateDir) {
         configured_mode: 'explicit',
         configured_tag: 'zh-Hant',
         journal_language_raw: 'my',
+        journal_language_autonym: 'မြန်မာ',
         effective_tag: 'zh-Hant',
         effective_autonym: 'zh-Hant',
         active_lane: 'local',
@@ -5374,13 +5375,11 @@ module.exports = async function settingsContractCases(crateDir) {
     );
     assert.ok(!pKoJa.byId('transcribeLanguagesBody').textContent.includes(tKoJa(keyFor('ja'))));
 
-    // 3. Explicit-mode follow option resolves endonyms for bare ko/ja (FIXED_SPEECH_AUTONYMS)
-    //    and regional ko-KR/ja-JP (Rust-resolved journal_language_autonym) even when absent from options
+    // 3. The choice to follow the journal names its language as the server does,
+    //    even when that language isn't among the options
     for (const row of [
-      { raw: 'ko', autonym: null, expected: '한국어', label: 'bare ko fallback' },
-      { raw: 'ja', autonym: null, expected: '日本語', label: 'bare ja fallback' },
-      { raw: 'mr', autonym: null, expected: 'मराठी', label: 'bare mr fallback' },
-      { raw: 'vi', autonym: null, expected: 'tiếng Việt', label: 'bare vi fallback' },
+      { raw: 'ko', autonym: '한국어', expected: '한국어', label: 'ko from server' },
+      { raw: 'vi', autonym: 'tiếng Việt', expected: 'tiếng Việt', label: 'vi from server' },
       { raw: 'ko-KR', autonym: '한국어', expected: '한국어', label: 'regional ko-KR from server' },
       { raw: 'ja-JP', autonym: '日本語', expected: '日本語', label: 'regional ja-JP from server' },
       { raw: 'mr-IN', autonym: 'मराठी', expected: 'मराठी', label: 'regional mr-IN from server' },
@@ -5558,6 +5557,7 @@ module.exports = async function settingsContractCases(crateDir) {
       read_only: false,
       pack_id: 'te',
       language_tag: 'te',
+      language_name: 'తెలుగు',
       size_bytes: 7909949,
       total_bytes: 7909949,
       downloaded_bytes: 0,
@@ -5700,7 +5700,7 @@ module.exports = async function settingsContractCases(crateDir) {
     pending.answer({ success: true, config: { identity: { language: 'te' } } });
     await settle();
     assert.strictEqual(receipt.style.display, 'none');
-    currentOcr = { ...currentOcr, state: 'not_installed', language_tag: 'my', pack_id: 'burmese' };
+    currentOcr = { ...currentOcr, state: 'not_installed', language_tag: 'my', language_name: 'မြန်မာ', pack_id: 'burmese' };
     const latest = p.held().find((call) => call.method === 'PUT');
     assert.strictEqual(JSON.parse(latest.body).data.language, 'my');
     latest.answer({ success: true, config: { identity: { language: 'my' } } });
@@ -5730,6 +5730,7 @@ module.exports = async function settingsContractCases(crateDir) {
             read_only: false,
             pack_id: 'te',
             language_tag: 'te',
+            language_name: 'తెలుగు',
             size_bytes: 7909949,
             total_bytes: 7909949,
             required_bytes: 20000000,
@@ -5758,6 +5759,7 @@ module.exports = async function settingsContractCases(crateDir) {
             read_only: false,
             pack_id: 'te',
             language_tag: 'te',
+            language_name: 'తెలుగు',
             size_bytes: 7909949,
             total_bytes: 7909949,
             resumable_bytes: 1500000,
@@ -5786,6 +5788,7 @@ module.exports = async function settingsContractCases(crateDir) {
             read_only: true,
             pack_id: 'hi',
             language_tag: 'hi',
+            language_name: 'हिन्दी',
             size_bytes: 7897077,
             total_bytes: 7897077,
             disk_used_bytes: 7897077,
@@ -5811,6 +5814,7 @@ module.exports = async function settingsContractCases(crateDir) {
       read_only: false,
       pack_id: 'te',
       language_tag: 'te',
+      language_name: 'తెలుగు',
       size_bytes: 7909949,
       total_bytes: 7909949,
       downloaded_bytes: 0,
@@ -5859,7 +5863,7 @@ module.exports = async function settingsContractCases(crateDir) {
             return { selected: tag, options: [{ tag: 'en-US', name: 'English' }, { tag, name }] };
           }
           if (u.pathname === '/app/settings/api/ocr-packs') {
-            return { ...currentOcr, applicable: true, language_tag: tag, pack_id: packId, state: 'ready' };
+            return { ...currentOcr, applicable: true, language_tag: tag, language_name: name, pack_id: packId, state: 'ready' };
           }
           return baseAnswers(url, opts);
         },
@@ -6271,7 +6275,7 @@ module.exports = async function settingsContractCases(crateDir) {
       if (path === '/app/settings/api/vision') return kept.vision;
       if (path === '/app/settings/api/local-access') return kept.local;
       if (path === '/api/dashboard-lock') return kept.pin;
-      if (path === '/app/settings/api/journal-language') return { options: [{ tag: 'en-US', name: 'English' }, { tag: 'my', name: 'my' }], selected: kept.config.identity.language || 'en-US' };
+      if (path === '/app/settings/api/journal-language') return { options: [{ tag: 'en-US', name: 'English' }, { tag: 'my', name: 'my', portal_language: 'my' }], selected: kept.config.identity.language || 'en-US' };
       return readMore(kept, path);
     };
     const commit = (call) => {
@@ -7045,7 +7049,7 @@ module.exports = async function settingsContractCases(crateDir) {
     p.journal.late.forEach((answer) => answer());
     await settle();
     assert.strictEqual(p.journal.kept.config.identity.language, 'en-US');
-    assert.strictEqual(used.at(-1), 'en-US');
+    assert.strictEqual(used.at(-1), null);
   });
 
   await test('days typed go as one save, the newest, and the line says what the journal does until then', async () => {

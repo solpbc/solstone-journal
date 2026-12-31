@@ -1056,9 +1056,9 @@ async fn the_shipped_app_table_and_the_served_names_match_each_router() {
         BTreeSet::from([
             "app_names",
             "clock",
-            "language",
             "pin_offers_seen",
             "pinned",
+            "portal_language",
             "version",
         ])
     );

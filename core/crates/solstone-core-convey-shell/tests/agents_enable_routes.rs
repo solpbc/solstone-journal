@@ -780,11 +780,11 @@ async fn enable_flow_carries_configured_burmese_language_and_updates_cached_oper
     let poll = Arc::new(StaticPoll::new(SmePollOutcome::Continue));
     let app = overridden(&root, Arc::clone(&poll), Arc::clone(&registry));
 
-    // GET /api/shell surfaces the configured interface language including Burmese.
+    // GET /api/shell names the portal's language, including Burmese.
     let (shell_status, shell_body) =
         request(app.clone(), Method::GET, "/api/shell", Body::empty()).await;
     assert_eq!(shell_status, StatusCode::OK);
-    assert_eq!(shell_body["language"], "my");
+    assert_eq!(shell_body["portal_language"], "my");
 
     let (status, body) = request(
         app.clone(),
@@ -875,7 +875,7 @@ async fn enable_flow_carries_configured_burmese_language_and_updates_cached_oper
     let (shell_status_en, shell_body_en) =
         request(app.clone(), Method::GET, "/api/shell", Body::empty()).await;
     assert_eq!(shell_status_en, StatusCode::OK);
-    assert_eq!(shell_body_en["language"], Value::Null);
+    assert_eq!(shell_body_en["portal_language"], Value::Null);
 
     // Corrupt config keeps returning 500 corrupt_config on /api/shell.
     fs::write(root.join("config/journal.json"), b"{bad-json").unwrap();
