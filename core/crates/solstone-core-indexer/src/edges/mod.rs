@@ -7,6 +7,7 @@ mod copresence;
 pub mod discovery;
 mod document;
 mod event;
+mod former;
 mod hidden;
 mod observation;
 pub mod registry;
@@ -732,6 +733,8 @@ fn timestamp_with_pre_gap_offset(local: DateTime, offset_seconds: i32) -> Result
         .ok_or(EdgeError::SegmentTimestampOutOfRange)
 }
 
+#[cfg(test)]
+mod former_tests;
 #[cfg(test)]
 mod hidden_tests;
 #[cfg(test)]

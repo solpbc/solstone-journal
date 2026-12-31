@@ -42,9 +42,14 @@ pub(super) fn distance(tier: MatchTier, name: &str, found: &EntityNameCandidate)
 /// Whether `name` is a name or alias of `entity`, or an honorific form of one,
 /// with or without its accents.
 fn goes_by(entity: &EntityNameCandidate, name: &str) -> bool {
-    let key = |name: &str| polite_base_normalized(&name_spelling_key(name)).to_owned();
-    let name = key(name);
-    key(&entity.name) == name || entity.aka.iter().any(|aka| key(aka) == name)
+    let name = spelling(name);
+    spelling(&entity.name) == name || entity.aka.iter().any(|aka| spelling(aka) == name)
+}
+
+/// What the spellings of one name share: its honorific forms, in any letter
+/// case, with or without its accents.
+pub(super) fn spelling(name: &str) -> String {
+    polite_base_normalized(&name_spelling_key(name)).to_owned()
 }
 
 /// Hidden entities, and names hidden without one, which have no id. Each has a

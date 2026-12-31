@@ -9,12 +9,14 @@ use std::path::{Path, PathBuf};
 use jiff::tz::TimeZone;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
+use solstone_core_entity::hidden_names::facet_hidden_keys;
 use solstone_core_entity_matching::{
     ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, NameOf,
-    PoliteCandidateMeta, PoliteGuards,
+    PoliteCandidateMeta, PoliteGuards, normalize_resolution_query,
 };
 
-use crate::edges::hidden::{Hidden, distance};
+use crate::edges::former::FormerNames;
+use crate::edges::hidden::{Hidden, distance, spelling};
 use crate::edges::speaker::SpeakerEntityIndex;
 use crate::edges::{EdgeContext, EdgeError};
 
@@ -141,6 +143,12 @@ pub struct EdgeResolver {
     matchers: BTreeMap<String, NameMatcher>,
     /// What each facet keeps hidden, or why that can't be told.
     hidden: BTreeMap<String, Result<Hidden, EdgeError>>,
+    /// Who in each facet used to go by a name nobody goes by now. Only
+    /// `match_name` reads it: an invite, or a name spelled a little otherwise,
+    /// finds no one by a former name.
+    former: BTreeMap<String, BTreeMap<String, String>>,
+    /// The journal's former names, read once and shared by every facet.
+    journal_former: Option<FormerNames>,
     /// The journal's entities, read once and shared by every facet.
     journal_entities: Option<JournalEntities>,
     /// Whole-journal Layer A polite guards (including blocked conflicting titles
@@ -166,6 +174,8 @@ impl EdgeResolver {
             confident: BTreeMap::new(),
             matchers: BTreeMap::new(),
             hidden: BTreeMap::new(),
+            former: BTreeMap::new(),
+            journal_former: None,
             journal_entities: None,
             journal_polite_guards: None,
             principal_dir: None,
@@ -430,6 +440,24 @@ impl EdgeResolver {
                 Some(matcher.find_detailed_for(name, 90.0, mode.asked()))
             }
         };
+        // Whoever goes by the name now, or has it as an email or an id, comes
+        // first, and whoever used to go by it before anyone it's only like.
+        let named = matches!(&outcome, Some(EntityNameMatchOutcome::Matched { tier, .. })
+            if tier.is_high_confidence());
+        let may_be_person = matches!(
+            mode,
+            LookupMode::Standard
+                | LookupMode::Confident
+                | LookupMode::MessagingSender
+                | LookupMode::Person
+        );
+        if !named
+            && may_be_person
+            && let Some(former) = self.former.get(&context.facet)
+            && let Some(folder) = former.get(&normalize_resolution_query(name))
+        {
+            return Ok(Some(folder.clone()));
+        }
         let Some(EntityNameMatchOutcome::Matched {
             candidate_index,
             tier,
@@ -540,10 +568,74 @@ impl EdgeResolver {
             let hidden = Hidden::in_facet(&journal, facet, &links, entities);
             (hidden, facet_candidates_with_meta(links, entities))
         };
+        let former = self.former_in(facet, &candidates)?;
+        self.former.insert(facet.to_owned(), former);
         self.hidden.insert(facet.to_owned(), hidden);
         self.cache.insert(facet.to_owned(), candidates);
         self.meta.insert(facet.to_owned(), meta);
         Ok(())
+    }
+
+    /// The names that `candidates`, who are `facet`'s, used to go by, but for
+    /// those the facet hides or someone in it goes by. None when what it hides
+    /// can't be read.
+    fn former_in(
+        &mut self,
+        facet: &str,
+        candidates: &[EntityNameCandidate],
+    ) -> Result<BTreeMap<String, String>, EdgeError> {
+        if self.journal_former.is_none() {
+            let journal = self.journal.clone();
+            let folders = sorted_child_dirs(&self.journal.join("entities"))
+                .map_err(|error| EdgeError::Io(format!("former names load failed: {error}")))?;
+            let folders = folders.into_iter().map(|(folder, _)| folder);
+            let entities = self.ensure_journal_entities(facet)?;
+            let former = FormerNames::read(&journal, folders, entities);
+            self.journal_former = Some(former);
+        }
+        let former = self.journal_former.as_ref().expect("just read");
+        let here: BTreeSet<&str> = candidates
+            .iter()
+            .filter_map(|one| one.id.as_deref())
+            .collect();
+        let mut names: BTreeMap<String, String> = (former.whose.iter())
+            .filter(|(_, folder)| here.contains(folder.as_str()))
+            .map(|(name, folder)| (name.clone(), folder.clone()))
+            .collect();
+        if names.is_empty() || facet.is_empty() {
+            return Ok(names);
+        }
+        // A facet can hold an alias of its own for someone.
+        let mut known_as: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
+        for one in candidates {
+            for name in std::iter::once(&one.name).chain(&one.aka) {
+                let whose = known_as.entry(spelling(name)).or_default();
+                whose.insert(one.id.as_deref().unwrap_or_default());
+            }
+        }
+        let hidden = match facet_hidden_keys(&self.journal, facet) {
+            Ok(hidden) => hidden,
+            Err(error) => {
+                let former = self.journal_former.as_mut().expect("just read");
+                former.unread.push(error.to_string());
+                return Ok(BTreeMap::new());
+            }
+        };
+        names.retain(|name, folder| {
+            let mut whose = known_as.get(&spelling(name)).into_iter().flatten();
+            whose.all(|one| *one == folder.as_str())
+                && !hidden.is_hidden_typed(name, Some("Person"))
+        });
+        Ok(names)
+    }
+
+    /// What left some names out of the former ones since this was last asked:
+    /// records that can't be read.
+    pub fn take_unread_former_names(&mut self) -> Vec<String> {
+        let former = self.journal_former.as_mut();
+        former
+            .map(|former| std::mem::take(&mut former.unread))
+            .unwrap_or_default()
     }
 
     /// A digest of the entities `facet`'s names resolve against: equal digests
@@ -559,13 +651,18 @@ impl EdgeResolver {
     /// with [`Self::candidates_digest`] in edge invalidation so entity `type`,
     /// `is_principal`, or cross-facet conflicting-title/colleague edits refresh
     /// affected edge lookups without altering existing `candidates_digest` markers.
-    /// What the facet keeps hidden counts too.
+    /// What the facet keeps hidden counts too, and what its people used to go
+    /// by.
     pub fn polite_meta_digest(&mut self, facet: &str) -> Result<i64, EdgeError> {
         self.load_facet(facet)?;
         let guards = self.facet_polite_guards(facet)?;
         let meta = self.meta.get(facet).map(Vec::as_slice).unwrap_or_default();
+        // Nothing when nobody was renamed, so that a saved digest still holds.
+        let former: String = (self.former.get(facet).into_iter().flatten())
+            .map(|(name, folder)| format!("|former:{name:?}={folder:?}"))
+            .collect();
         Ok(digest_i64(format!(
-            "{}|{}{}",
+            "{}|{}{}{former}",
             polite_meta_digest_text(meta),
             guards.digest_text(),
             self.hidden_in(facet)?.digest_text()

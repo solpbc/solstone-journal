@@ -311,6 +311,11 @@ pub(crate) fn invalidate_edges(
         tx.commit()?;
     }
 
+    // Those who can't be read have no former names until they can.
+    for unread in resolver.take_unread_former_names() {
+        log::warn!(target: "solstone::indexer", "names people used to go by: {unread}");
+    }
+
     // Also for an earlier refresh that was stopped before it got here.
     if !calendar_people_linked(conn)? {
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -544,3 +549,7 @@ fn hand_to_scan(
 #[cfg(all(test, feature = "full-tests"))]
 #[path = "edge_refresh_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "edge_rename_tests.rs"]
+mod rename_tests;
