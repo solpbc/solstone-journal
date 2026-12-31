@@ -631,3 +631,68 @@ fn what_a_stopped_merge_left_behind_is_listed_nowhere() {
     let listed = [typed.len(), named.len(), attached.len(), links.len()];
     assert_eq!(listed, [0; 4]);
 }
+
+/// The record of an entity merged into `successor`, with its name when the
+/// merge kept it.
+fn merged_away(id: &str, successor: &str, kept_name: Option<&str>) -> Value {
+    let mut entry = json!({"state": "merged", "dir": id, "successor": successor});
+    if let Some(name) = kept_name {
+        entry["name"] = json!(name);
+    }
+    entry
+}
+
+/// The owner can't add this, and nothing is made.
+fn assert_not_made(journal: &Journal, kind: &str, name: &str) {
+    let before = journal.ids();
+    let made = attach_or_reactivate_entity_for_owner(&journal.0, "work", kind, name, "");
+    assert!(made.is_err(), "{kind} {name}: {made:?}");
+    assert_eq!(journal.ids(), before, "{kind} {name}");
+}
+
+#[test]
+fn a_company_merged_away_without_its_name_isnt_made_again_as_a_place() {
+    let journal = Journal::new();
+    let id = "blue_bottle_coffee";
+    let survivor = json!({"id": id, "name": "Blue Bottle Coffee", "type": "Company"});
+    journal.write(&format!("entities/{id}/entity.json"), &survivor);
+    let company = merged_away("blue_bottle", id, None);
+    journal.write(
+        "entities/retired.json",
+        &json!({"ids": {"blue_bottle": company}}),
+    );
+    assert_not_made(&journal, "Place", "Blue Bottle");
+}
+
+#[test]
+fn a_person_merged_away_beside_a_place_isnt_made_again_once_the_place_is_gone() {
+    let journal = Journal::new();
+    let id = "austin_rivera";
+    let survivor = json!({"id": id, "name": "Austin Rivera", "type": "Person"});
+    journal.write(&format!("entities/{id}/entity.json"), &survivor);
+    journal.write(
+        "entities/retired.json",
+        &json!({"ids": {
+            "austin__person": merged_away("austin__person", id, None),
+            "austin": {"state": "deleted", "dir": "austin"},
+        }}),
+    );
+    assert_not_made(&journal, "Person", "Austin");
+}
+
+#[test]
+fn a_merge_that_kept_a_name_frees_the_id_for_another_name() {
+    let journal = Journal::new();
+    let id = "blue_bottle_coffee";
+    let survivor = json!({"id": id, "name": "Blue Bottle Coffee", "type": "Company"});
+    journal.write(&format!("entities/{id}/entity.json"), &survivor);
+    let company = merged_away("blue_bottle", id, Some("Blue-Bottle Inc"));
+    journal.write(
+        "entities/retired.json",
+        &json!({"ids": {"blue_bottle": company}}),
+    );
+    assert_eq!(
+        journal.add("work", "Place", "Blue Bottle"),
+        "blue_bottle__place"
+    );
+}

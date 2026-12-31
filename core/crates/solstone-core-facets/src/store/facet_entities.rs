@@ -447,9 +447,9 @@ fn refuse_merged_name(
 }
 
 /// The id an owner's new entity takes: its name's own, unless that is a live
-/// entity's or was kept from one deleted or merged, when it is suffixed. An id
-/// merged away without its name is refused like the name would be, and so is one
-/// that was typed.
+/// entity's or was kept from one deleted or merged, when it is suffixed. When
+/// any id the name could have was merged away without its name, it is refused
+/// like the name would be, and so is such an id that was typed.
 fn owner_entity_id(
     journal_root: &Path,
     entity_type: &str,
@@ -466,14 +466,18 @@ fn owner_entity_id(
     };
     let own = solstone_core_entity::own_entity_id(journal_root, &slug, Some(entity_type))
         .map_err(invalid)?;
-    let retired = solstone_core_entity::retired_state(journal_root, &own).map_err(invalid)?;
-    if let Some(solstone_core_entity::RetiredState::Merged { successor }) = &retired {
-        let merged = solstone_core_entity::read_retired_entities(journal_root).merged();
-        let kept_a_name = merged.get(&own).is_some_and(|entry| entry.name.is_some());
-        if (!kept_a_name || own == name) && lives_on_as(journal_root, entity_type, successor)? {
-            return Err(merged_away(&own, successor));
+    let merged = solstone_core_entity::read_retired_entities(journal_root).merged();
+    for id in ids_for_name(name, Some(entity_type)) {
+        let retired = solstone_core_entity::retired_state(journal_root, &id).map_err(invalid)?;
+        let Some(solstone_core_entity::RetiredState::Merged { successor }) = retired else {
+            continue;
+        };
+        let kept_a_name = merged.get(&id).is_some_and(|entry| entry.name.is_some());
+        if (!kept_a_name || id == name) && lives_on_as(journal_root, entity_type, &successor)? {
+            return Err(merged_away(&id, &successor));
         }
     }
+    let retired = solstone_core_entity::retired_state(journal_root, &own).map_err(invalid)?;
     if retired.is_some() || is_live(journal_root, &own).map_err(invalid)? {
         solstone_core_entity::fresh_entity_id(journal_root, &own).map_err(invalid)
     } else {
@@ -1104,7 +1108,8 @@ fn create_facet_entity_if_absent_inner(
 }
 
 /// Atomically create a new entity or attach a uniquely matched existing
-/// same-type identity into `facet_dir` under facet and entity trust locks.
+/// same-type identity into `facet_dir` under facet and entity trust locks. One
+/// saved without a type is a person.
 ///
 /// Unlike [`attach_or_reactivate_entity`], this matches across display name,
 /// alias, email, and id/slug in one pass, never reactivates a detached link,
@@ -1179,7 +1184,10 @@ fn create_or_attach_facet_entity_inner(
             {
                 return Ok(FacetEntityEnsureOutcome::Declined);
             }
-            if identity.get("type").and_then(Value::as_str) != Some(entity_type) {
+            let saved_type = identity_type(&identity);
+            if saved_type != Some(entity_type)
+                && !(entity_type_is_person(saved_type) && entity_type_is_person(Some(entity_type)))
+            {
                 return Ok(FacetEntityEnsureOutcome::Declined);
             }
             let display_name = identity_display_name(&identity);
@@ -1383,7 +1391,7 @@ fn classify_name_claim(
             // An exact claim anywhere wins. A middle word alone cannot
             // justify either attaching to a person or creating another.
             if let Some((first, middle, last)) = person
-                && identity.value().get("type").and_then(Value::as_str) == Some("Person")
+                && entity_type_is_person(identity_type(identity.value()))
                 && std::iter::once(&display_name).chain(&aliases).any(|form| {
                     parts(&normalize_resolution_query(form)).is_some_and(|(a, b, c)| {
                         first == a && last == c && middle.is_some() != b.is_some()

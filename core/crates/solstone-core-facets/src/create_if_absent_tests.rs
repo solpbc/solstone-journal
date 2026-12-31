@@ -504,7 +504,17 @@ fn ensure_declines_detached_blocked_principal_cross_type_typeless_and_hidden() {
         assert_ensure_declined_and_nothing_written(root, "Person", "Chase");
         assert_ensure_declined_and_nothing_written(root, "Company", "Owner Person");
         assert_ensure_declined_and_nothing_written(root, "Person", "Hammer");
-        assert_ensure_declined_and_nothing_written(root, "Person", "No Type");
+        assert_ensure_declined_and_nothing_written(root, "Company", "No Type");
+        // One saved without a type is a person everywhere else, and here.
+        let untyped = create_or_attach_facet_entity(root, "work", "Person", "No Type", "note");
+        assert!(
+            matches!(
+                &untyped,
+                Ok(FacetEntityEnsureOutcome::Attached { entity_id, .. })
+                    if entity_id == "legacy_typeless"
+            ),
+            "{untyped:?}"
+        );
     }
 
     // Hidden display name, alias, or email in facets/work/hidden-names.json declines attach.
@@ -1228,4 +1238,18 @@ fn review_promotion(
         false,
         &std::collections::BTreeMap::new(),
     )
+}
+
+#[test]
+fn someone_saved_without_a_type_keeps_a_shorter_form_of_their_name_from_being_saved() {
+    for identity in [
+        json!({"id": "ada_b_wong", "name": "Ada B Wong"}),
+        json!({"id": "ada_b_wong", "name": "Ada B Wong", "type": "Person"}),
+    ] {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        write_identity(root, "ada_b_wong", identity);
+        assert_ensure_declined_and_nothing_written(root, "Person", "Ada Wong");
+    }
 }
