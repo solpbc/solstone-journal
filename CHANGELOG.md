@@ -15,16 +15,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the entities view, you can now delete more than 200 at once.
 - when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
 - in the terminal, `solstone call entities search` now finds entities by their label too.
-- on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests.
-- on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
-- when you delete something, the confirmation now says how many days the trash is set to keep it.
-- on the today view, "getting started" now puts the most useful step first: turning on thinking, then adding your phone, then photos and email. connecting an agent joins the list once your journal has something to read, and the terminal command for it is on the agents view.
-- on the today view, the line quoted under "your week" now says which day it's from.
-- the daily briefing is now called the daily summary across your journal, including on the today view, in search, and in "your week", where links to a day's summary now say "open the daily summary".
-- on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and search no longer shows their retired sections.
-- on the today view and the week view, your experiences now lead "your week". days without an experience still show a line from their daily summary when there is one, and days with an experience no longer show a daily summary line alongside it. when a week finishes with experiences and no daily summary lines, your journal still sends the "your week is ready" notification.
-- in search, notes your journal keeps about a person or thing now show under their day, with a link to who or what they're about. your journal gets older notes ready soon after you update.
-- you can now search for the label on a person or thing.
 - on macs with apple silicon, Korean and Vietnamese transcription now uses one shared set of speech files, a download of about 510 MB. before, each language had its own, about 1.0 GB each. if you have the old files, your journal deletes them after this update and downloads the new ones. recordings in those languages wait until the new files are ready. if you turned off automatic downloads, install the language again under speech packs in settings.
 - on linux and windows, the software that transcribes Korean and Vietnamese now uses less memory. your journal downloads a small update the next time it needs one of those languages, and keeps the speech files you already have. recordings in those languages wait until the update is ready. if you turned off automatic downloads, install the language again under speech packs in settings.
 - when recordings come in close together in a language that uses a speech pack, such as Korean or Vietnamese, your journal now starts transcribing the next one sooner. except for Korean and Vietnamese on a mac, computers with 8 GB of memory or less start each one as before.
@@ -69,7 +59,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you asked your journal to think about a day, the rest of that day could end up behind other work. your request now lasts until the day's activities are done.
 - if your journal couldn't read one transcript, search kept reading everything again. now it does that once.
 - in the terminal, `solstone journal share` could put everyone's messages in a group chat under one person's name. now each message goes under whoever wrote it.
-- in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
 - if your journal couldn't open one day's folder, for example because its permissions had changed, your journal wouldn't start. now it starts anyway.
 - if a day's recordings weren't on disk, for example on a drive that wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back with the day. now they stay, and any already missing come back the next time that day's activities change.
 - when your AI provider's usage limit was reached, the status view said the provider was unreachable. it now says the limit was reached, and to check your plan, or your key on the thinking view.
@@ -94,6 +83,29 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you restored an earlier version of your own entity, your journal could forget it was you. now it doesn't, and your own entity is always a person.
 - names in scripts such as Greek or Japanese could be mismatched when your journal matched faces from your meetings, so a photo could be hidden or a match missed. they're now matched properly.
 - an entity with no type, or saved as an organization by an older version, could show as one thing in one view and something else in another. now the year view, the entity list and merge suggestions agree.
+- if you switched between Hindi and Telugu with automatic downloads on, the first recording could be left waiting. your journal now transcribes it right away.
+- a recording in a language with its own speech files, such as Korean or Hindi, could be left without its words if your journal restarted while working on it. your journal now tries it again.
+- when an agent looked for a place by name and left out its accents or tone marks, your journal could miss it. now "pho thin" finds "Phở Thìn".
+- on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.
+
+## [2.0.128] - 2026-12-31
+
+### Changed
+
+- on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests.
+- on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
+- when you delete something, the confirmation now says how many days the trash is set to keep it.
+- on the today view, "getting started" now puts the most useful step first: turning on thinking, then adding your phone, then photos and email. connecting an agent joins the list once your journal has something to read, and the terminal command for it is on the agents view.
+- on the today view, the line quoted under "your week" now says which day it's from.
+- the daily briefing is now called the daily summary across your journal, including on the today view, in search, and in "your week", where links to a day's summary now say "open the daily summary".
+- on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and search no longer shows their retired sections.
+- on the today view and the week view, your experiences now lead "your week". days without an experience still show a line from their daily summary when there is one, and days with an experience no longer show a daily summary line alongside it. when a week finishes with experiences and no daily summary lines, your journal still sends the "your week is ready" notification.
+- in search, notes your journal keeps about a person or thing now show under their day, with a link to who or what they're about. your journal gets older notes ready soon after you update.
+- you can now search for the label on a person or thing.
+
+### Fixed
+
+- in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
 - an agent you hadn't given your body data could be told your body data had a match, when it matched only part of a search that your other entries matched in full. now it isn't.
 - when two facets had the same id, for example if you'd copied a facet's folder by hand, an agent that can read your whole journal could be given links that didn't open. now no agent sees either facet until one of them has its own id.
 - on the status view, the line at the top now tells you about a device problem even while a model downloads. a quiet device no longer hides a failed backup or a problem with search. the details below no longer give a second answer about your devices.
@@ -108,7 +120,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - your journal now turns sideways photos and screenshots the right way up before describing them when the file says which way is up.
 - when two devices were active at once, a link to an activity could lead nowhere or open the wrong memory. the link now uses the device the activity names.
 - when an activity left out the device name, photos and summaries could be missing from an experience. they now appear when just one device matches.
-- if you switched between Hindi and Telugu with automatic downloads on, the first recording could be left waiting. your journal now transcribes it right away.
 - if you removed a speech language while it was in use, its files could stay on disk. your journal now checks for those files when it starts and frees the space when it can.
 - on linux, old versions of the software that runs local models could pile up after updates. once the current version is ready, your journal now keeps it and the newest other version, and clears out older ones.
 - on a mac, your journal now checks for room before downloading the speech model. if the disk fills up, it tells you what went wrong.
@@ -217,9 +228,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the most recent day an agent gives for someone no longer comes from an activity where they were only on a screen or only spoken of.
 - when an agent asked how many memories match, the ones shared with you weren't counted properly. now they're all in the total. when it asks for short results, the shared ones are short too.
 - when an agent asks for a week of body data, the agents view now lists only the body entries the agent was shown.
-- a recording in a language with its own speech files, such as Korean or Hindi, could be left without its words if your journal restarted while working on it. your journal now tries it again.
-- when an agent looked for a place by name and left out its accents or tone marks, your journal could miss it. now "pho thin" finds "Phở Thìn".
-- on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.
 
 ## [2.0.126] - 2026-12-30
 
