@@ -2256,8 +2256,6 @@ journal.window.home.action.all.of.yesterdays.activities = semua aktivitas kemari
 
 journal.window.home.action.check.status = periksa status
 
-journal.window.home.action.copy = salin
-
 journal.window.home.action.how.this.was.written = bagaimana ini ditulis →
 
 journal.window.home.action.open.experiences = buka pengalaman
@@ -2572,8 +2570,6 @@ journal.window.home.link.label.check.system.health = periksa kesehatan sistem �
 journal.window.home.link.label.health = kesehatan sistem →
 
 journal.window.home.link.label.name.voices.in.speakers = beri nama suara di halaman pembicara →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = agen lain dan kode pemasangan →
 
 journal.window.home.link.label.pair.a.device = pasangkan perangkat →
 
@@ -3239,13 +3235,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = tidak ada 
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = tidak ada apa pun dari kemarin yang ditulis.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = belum ada apa pun yang berisi suara masuk ke jurnal Anda. aktifkan mikrofon di aplikasi solstone untuk mencobanya.
-
 journal.window.home.visible.text.often.around.events.only = sering ada, hanya acara
 
 journal.window.home.visible.text.on.your.calendar.only = hanya di kalender Anda
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = di komputer jurnal Anda, jalankan:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = hanya minggu ini yang berubah. kenangan tetap di jurnal Anda.
 
@@ -3265,13 +3257,9 @@ journal.window.home.visible.text.this.isn.t.right = ini tidak benar
 
 journal.window.home.visible.text.try.again = coba lagi
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = menunggu segmen berikutnya. ini dapat memakan waktu beberapa menit.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = yang dicakup ringkasan ini tidak disimpan bersamanya.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = kemarin sedang ditulis…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = jurnal Anda menyimpan semuanya sampai Anda memilih.
 
 journal.window.home.vitals.last.check.timestamp = pemeriksaan terakhir: { $checked_at }.
 
@@ -3450,8 +3438,6 @@ journal.window.home.week.unreadable.with.year = minggu mulai{ $slot1 }{ $day }{ 
 journal.window.home.welcome.first.week.framing = sebagian besar yang disimpan jurnal Anda menjadi berguna setelah sekitar seminggu, setelah jurnal Anda cukup memuat hari-hari Anda untuk menunjukkan pola. untuk saat ini, inilah yang sudah berjalan:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = status pencadangan tidak tersedia saat ini.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = pilih tempat pemikiran berlangsung
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = tidak dapat mengembalikan ini. tidak ada yang berubah.
 
@@ -3943,5 +3929,3 @@ journal.window.home.proof.failed = segmen dari { $time } tidak dapat dituliskan.
 journal.window.home.proof.heard.fresh = dari { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = ucapan dari { $time } sudah dituliskan.
-
-journal.window.home.setup.agent.authenticate.step = lalu ketik { $command } di { $agent }, pilih { $connector }, dan lakukan autentikasi.

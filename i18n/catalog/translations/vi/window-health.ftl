@@ -2306,8 +2306,6 @@ journal.window.home.action.all.of.yesterdays.activities = mọi hoạt động h
 
 journal.window.home.action.check.status = kiểm tra trạng thái
 
-journal.window.home.action.copy = sao chép
-
 journal.window.home.action.how.this.was.written = bài này được viết ra sao →
 
 journal.window.home.action.open.experiences = mở trải nghiệm
@@ -2626,8 +2624,6 @@ journal.window.home.link.label.check.system.health = kiểm tra trạng thái h�
 journal.window.home.link.label.health = trạng thái →
 
 journal.window.home.link.label.name.voices.in.speakers = đặt tên giọng nói trong trang người nói →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = tác nhân khác và mã ghép nối →
 
 journal.window.home.link.label.pair.a.device = ghép nối thiết bị →
 
@@ -3307,13 +3303,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ngày hôm
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = ngày hôm qua chưa có gì được tổng hợp.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = chưa có nội dung có âm thanh nào vào nhật ký của bạn. hãy bật micrô trong ứng dụng solstone để thử.
-
 journal.window.home.visible.text.often.around.events.only = thường ở gần, chỉ có sự kiện
 
 journal.window.home.visible.text.on.your.calendar.only = chỉ trên lịch của bạn
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = trên máy tính chạy nhật ký của bạn, hãy chạy:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = chỉ tuần này thay đổi. ký ức vẫn ở lại trong nhật ký của bạn.
 
@@ -3333,13 +3325,9 @@ journal.window.home.visible.text.this.isn.t.right = chưa đúng
 
 journal.window.home.visible.text.try.again = thử lại
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = đang chờ đoạn tiếp theo. việc này có thể mất vài phút.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = không lưu kèm thông tin về những gì bản tóm tắt này bao gồm.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = đang viết bài tổng hợp hôm qua…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = nhật ký của bạn giữ mọi thứ cho đến khi bạn làm vậy.
 
 journal.window.home.vitals.last.check.timestamp = lần kiểm tra cuối: { $checked_at }.
 
@@ -3522,8 +3510,6 @@ journal.window.home.week.unreadable.with.year = tuần từ{ $slot1 }{ $day }{ $
 journal.window.home.welcome.first.week.framing = phần lớn những gì nhật ký của bạn giữ sẽ hữu ích sau khoảng một tuần, khi đã có đủ các ngày của bạn để hiện ra các quy luật. trước mắt, đây là những gì đang diễn ra:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = hiện không có sẵn trạng thái sao lưu.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = chọn nơi suy nghĩ diễn ra
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = không đưa mục này quay lại được. không có gì thay đổi.
 
@@ -3876,5 +3862,3 @@ journal.window.home.proof.failed = không thể tạo bản chép lời cho đo�
 journal.window.home.proof.heard.fresh = lúc { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = đã chép lời phần nói trong đoạn lúc { $time }.
-
-journal.window.home.setup.agent.authenticate.step = rồi gõ { $command } trong { $agent }, chọn { $connector } và xác thực.

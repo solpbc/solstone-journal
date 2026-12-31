@@ -1522,8 +1522,6 @@ journal.window.home.action.all.of.yesterdays.activities = 昨天的全部活动
 
 journal.window.home.action.check.status = 检查状态
 
-journal.window.home.action.copy = 复制
-
 journal.window.home.action.how.this.was.written = 这是怎么写成的 →
 
 journal.window.home.action.open.experiences = 打开经历
@@ -1855,8 +1853,6 @@ journal.window.home.link.label.check.system.health = 检查系统运行状况 �
 journal.window.home.link.label.health = 运行状况 →
 
 journal.window.home.link.label.name.voices.in.speakers = 在说话人页命名声音 →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = 其他智能体和配对码 →
 
 journal.window.home.link.label.pair.a.device = 配对设备 →
 
@@ -2432,13 +2428,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨天的内容还没写成文稿。
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = 还没有带声音的内容送到你的 journal。在 solstone 应用里打开麦克风来试这项。
-
 journal.window.home.visible.text.often.around.events.only = 常在一起，仅来自共同场合
 
 journal.window.home.visible.text.on.your.calendar.only = 仅在你的日历上
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = 在你的 journal 的电脑上运行：
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = 只有本周会改变。这条记忆仍留在你的 journal 里。
 
@@ -2458,13 +2450,9 @@ journal.window.home.visible.text.this.isn.t.right = 这不对
 
 journal.window.home.visible.text.try.again = 重试
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = 正在等待下一段。这可能需要几分钟。
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = 这份摘要涵盖的内容没有和它一起保存。
 
 journal.window.home.visible.text.yesterday.is.being.written.up = 正在整理昨天的内容…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = 你的 journal 留着全部内容，直到你这么做。
 
 journal.window.home.vitals.last.check.timestamp = 上次检查：{ $checked_at }。
 
@@ -2642,8 +2630,6 @@ journal.window.home.week.unreadable.with.year = { $year }年{ $slot3 }{ $month }
 journal.window.home.welcome.first.week.framing = 你的 journal 留着的大部分内容，大约一周后会变得有用，那时你的 journal 里有足够多天的内容来显示规律。目前，已经在发生的是：
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 备份状态现在不可用。
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = 选择思考发生的位置
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = 无法恢复这项。没有任何改动。
 
@@ -5162,5 +5148,3 @@ journal.window.home.proof.failed = { $time } 这一段无法转写。
 journal.window.home.proof.heard.fresh = { $time }：{ $quote }
 
 journal.window.home.proof.heard.saved = { $time } 的语音已转写。
-
-journal.window.home.setup.agent.authenticate.step = 然后在 { $agent } 中输入 { $command }，选择 { $connector } 并验证身份。

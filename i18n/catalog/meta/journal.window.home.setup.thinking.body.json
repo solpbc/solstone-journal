@@ -1,0 +1,16 @@
+{
+  "description": "Body under \"turn on thinking\". Thinking is the AI model that reads what the journal holds.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6be29ae02d3a53d56afee1af9f695c322cc91a591026849bf9cb8b5d982ceb5c",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

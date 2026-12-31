@@ -60,6 +60,10 @@ pub struct SetupProgress {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SetupProgressThinking {
     pub capability: String,
+    /// How comfortably local thinking fits this computer, in the words setup
+    /// uses. Empty when the host doesn't say.
+    #[serde(default)]
+    pub fit: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -281,25 +285,27 @@ pub fn read_setup_progress_with_downloads(
     downloads: SetupDownloads,
 ) -> Result<SetupProgress, SetupProgressError> {
     let key = solstone_core_local::install::pins::platform_key();
-    let capability = if solstone_core_local::embedded::supports_key(&key) {
+    let (capability, fit) = if solstone_core_local::embedded::supports_key(&key) {
         if solstone_core_local::embedded::identity_for_key(&key).is_some() {
-            "ok"
+            ("ok", "")
         } else {
-            "blocked"
+            ("blocked", "")
         }
     } else {
         let inputs = gather_host_inputs(journal, env!("CARGO_PKG_VERSION"));
-        crate::http::local_capability(
+        let local = crate::http::local_capability_with_facts(
+            &inputs,
             &build_check_report(&inputs),
             solstone_core_convey_http::window_catalog::ENGLISH,
-        )
-        .overall
+        );
+        (local.overall, local.fit_band)
     };
 
     Ok(SetupProgress {
         downloads,
         thinking: SetupProgressThinking {
             capability: capability.to_string(),
+            fit: fit.to_string(),
         },
     })
 }
@@ -612,6 +618,7 @@ mod tests {
             },
             thinking: SetupProgressThinking {
                 capability: "ok".into(),
+                fit: "comfortable".into(),
             },
         };
         let val = serde_json::to_value(&progress).expect("serialize");
@@ -622,7 +629,7 @@ mod tests {
 
         let thinking_obj = val["thinking"].as_object().expect("thinking object");
         let thinking_keys: Vec<_> = thinking_obj.keys().cloned().collect();
-        assert_eq!(thinking_keys, vec!["capability"]);
+        assert_eq!(thinking_keys, vec!["capability", "fit"]);
 
         assert!(val["downloads"]["speech"]["bytes_done"].is_number());
         assert!(val["downloads"]["thinking"]["bytes_done"].is_number());

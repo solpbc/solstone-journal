@@ -11794,8 +11794,6 @@ journal.window.home.action.all.of.todays.activities = all of today's activities 
 
 journal.window.home.action.check.status = check status
 
-journal.window.home.action.copy = copy
-
 journal.window.home.action.how.this.was.written = how this was written →
 
 journal.window.home.action.open.it = open it →
@@ -11875,8 +11873,6 @@ journal.window.home.link.label.check.system.health = check system health →
 journal.window.home.link.label.health = health →
 
 journal.window.home.link.label.name.voices.in.speakers = name voices in speakers →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = other agents and pairing codes →
 
 journal.window.home.link.label.pair.a.device = pair a device →
 
@@ -12036,6 +12032,24 @@ journal.window.home.setup.agent.description = let{ $slot1 }{ $agent }{ $slot2 }o
 
 journal.window.home.setup.phone.download = get solstone on your phone at{ $slot1 }{ $site }, then pair it with your journal.
 
+journal.window.home.setup.thinking.title = turn on thinking
+
+journal.window.home.setup.thinking.body = your journal keeps everything that comes in. thinking reads it, describes your photos and writes up your days.
+
+journal.window.home.setup.thinking.fits = your journal's computer can run a model for this.
+
+journal.window.home.setup.thinking.action.local = use your journal's computer
+
+journal.window.home.setup.thinking.action.how = choose how
+
+journal.window.home.setup.thinking.action.other = use something else
+
+journal.window.home.setup.sources.all = see everything you can add
+
+journal.window.home.setup.sources.email = find what you wrote, and what you were replying to.
+
+journal.window.home.setup.sources.photos = see photos from your iphone, ipad or mac on the days you took them. you pick how far back.
+
 journal.window.home.setup.speech.package.repair = repair or reinstall the journal app, then restart your journal.
 
 journal.window.home.text.backup.status.is.unavailable = backup status is unavailable.
@@ -12084,13 +12098,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nothing fr
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = nothing from yesterday was written up.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = nothing with sound has reached your journal yet. turn on the microphone in the solstone app to try this.
-
 journal.window.home.visible.text.often.around.events.only = often around, events only
 
 journal.window.home.visible.text.on.your.calendar.only = on your calendar only
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = on your journal's computer, run:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = only this week changes. the memory stays in your journal.
 
@@ -12110,13 +12120,9 @@ journal.window.home.visible.text.this.isn.t.right = this isn't right
 
 journal.window.home.visible.text.try.again = try again
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = waiting for the next segment. this can take a few minutes.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = what this summary covers wasn't saved with it.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = yesterday is being written up…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = your journal keeps everything until you do.
 
 journal.window.home.vitals.last.known = last known:{ $slot1 }{ $issue }
 
@@ -12227,8 +12233,6 @@ journal.window.home.week.unreadable.with.year = the week of{ $slot1 }{ $month }{
 journal.window.home.welcome.first.week.framing = most of what your journal keeps becomes useful after about a week, once your journal has enough of your days in it to show patterns. for now, here's what's already happening:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = backup status is unavailable right now.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = choose where the thinking happens
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = couldn't bring this back. nothing changed.
 
@@ -34237,8 +34241,6 @@ journal.window.home.proof.failed = the segment from { $time } couldn't be writte
 journal.window.home.proof.heard.fresh = from { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = speech from { $time } was written out.
-
-journal.window.home.setup.agent.authenticate.step = then type { $command } in { $agent }, choose { $connector } and authenticate.
 
 journal.window.speakers.source.system = system audio
 

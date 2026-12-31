@@ -667,7 +667,7 @@ fn project_setup(
     actions: bool,
     locale: &str,
 ) -> Value {
-    let (downloads, capability) = match progress {
+    let (downloads, capability, fit) = match progress {
         Ok(mut progress) => {
             if locale != solstone_core_window_catalog::ENGLISH
                 && let Some(error) = progress.downloads.speech.error.as_mut()
@@ -679,11 +679,12 @@ fn project_setup(
             (
                 serde_json::to_value(progress.downloads).expect("setup downloads serialize"),
                 Value::String(progress.thinking.capability),
+                Value::String(progress.thinking.fit),
             )
         }
         Err(error) => {
             log::warn!("getting started could not read setup progress: {error}");
-            (Value::Null, Value::Null)
+            (Value::Null, Value::Null, Value::Null)
         }
     };
     let choice = saved_choice.filter(|choice| matches!(*choice, "local" | "byo" | "spp" | "later"));
@@ -691,6 +692,7 @@ fn project_setup(
         "downloads": downloads,
         "thinking": {
             "capability": capability,
+            "fit": fit,
             "choice": choice,
         },
         "actions": actions,
@@ -809,6 +811,7 @@ pub fn read_first_minutes_with(
     };
 
     let days_result = solstone_core_segment::list_days(context.journal_root());
+    let mut holds_anything = false;
     let segments = match days_result {
         Ok(days) => {
             let mut candidates = Vec::new();
@@ -821,6 +824,7 @@ pub fn read_first_minutes_with(
                     context.now_utc,
                 ) {
                     Ok((_, _, segs)) => {
+                        holds_anything |= !segs.is_empty();
                         for seg in segs {
                             if bound_stream_names.contains(&seg.stream) {
                                 let segment_dir = solstone_core_system_health::find_segment_dir(
@@ -953,6 +957,9 @@ pub fn read_first_minutes_with(
         out["proof"] = serde_json::json!({"state": "none"});
         out["checks"]["heard"] = Value::Null;
     }
+    // Any segment at all, imports included, unlike `first_segment`, which is
+    // only ever from a paired device.
+    out["holds_anything"] = Value::Bool(holds_anything);
     out["setup"] = project_setup(
         read_progress(context.journal_root()),
         saved_choice,
@@ -1005,6 +1012,7 @@ mod tests {
             },
             thinking: SetupProgressThinking {
                 capability: "blocked".into(),
+                fit: "blocked".into(),
             },
         })
     }
@@ -1036,7 +1044,7 @@ mod tests {
                         "error": null,
                     },
                 },
-                "thinking": {"capability": "blocked", "choice": "byo"},
+                "thinking": {"capability": "blocked", "fit": "blocked", "choice": "byo"},
                 "actions": true,
             })
         );
@@ -1052,7 +1060,7 @@ mod tests {
             failed,
             json!({
                 "downloads": null,
-                "thinking": {"capability": null, "choice": "spp"},
+                "thinking": {"capability": null, "fit": null, "choice": "spp"},
                 "actions": false,
             })
         );
@@ -2370,6 +2378,43 @@ mod tests {
             );
         }
         assert_eq!(card("mr"), (json!("none"), Value::Null));
+    }
+
+    #[test]
+    fn an_imported_archive_counts_as_something_in_the_journal() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::write(
+            journal.join("config/journal.json"),
+            json!({
+                "identity": {"timezone": "UTC"},
+                "setup": {"completed_at": 1_000_000_000_000i64}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let context = HomeContext::with_zone(
+            journal,
+            crate::test_time::utc_at(2001, 9, 10, 12, 0, 0),
+            TimeZone::UTC,
+        );
+
+        let empty = read_first_minutes_with(&context, false, no_setup_progress);
+        assert_eq!(empty["window_open"], true);
+        assert_eq!(empty["holds_anything"], false);
+
+        let segment = journal.join("chronicle/20010908/import.chatgpt/120000_300");
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::write(
+            segment.join("conversation_transcript.jsonl"),
+            "{\"start\":\"12:00:00\",\"text\":\"imported words\"}\n",
+        )
+        .unwrap();
+        let imported = read_first_minutes_with(&context, false, no_setup_progress);
+        assert_eq!(imported["holds_anything"], true);
+        // No device is paired, so nothing here is a first segment.
+        assert!(imported["first_segment"].is_null());
     }
 
     #[test]

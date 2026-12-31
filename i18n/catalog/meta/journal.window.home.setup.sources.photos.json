@@ -1,0 +1,16 @@
+{
+  "description": "Line under \"photos\" on the getting started card: what connecting the Photos library gives the owner. \"how far back\" is how many past days of photos come in.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "915d4536344e6c99e6adf714863f4e2b42adc3846908784052cc7d2a89c927b3",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

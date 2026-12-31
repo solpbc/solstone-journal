@@ -2306,8 +2306,6 @@ journal.window.home.action.all.of.yesterdays.activities = 어제 활동 모두 �
 
 journal.window.home.action.check.status = 상태 확인
 
-journal.window.home.action.copy = 복사
-
 journal.window.home.action.how.this.was.written = 작성 과정 보기 →
 
 journal.window.home.action.open.experiences = 경험 열기
@@ -2624,8 +2622,6 @@ journal.window.home.link.label.check.system.health = 시스템 상태 확인 →
 journal.window.home.link.label.health = 시스템 상태 →
 
 journal.window.home.link.label.name.voices.in.speakers = 화자 페이지에서 목소리 이름 지정 →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = 다른 에이전트 및 페어링 코드 →
 
 journal.window.home.link.label.pair.a.device = 기기 페어링 →
 
@@ -3305,13 +3301,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 어제 정
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 어제 정리 글이 작성되지 않았습니다.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = 소리가 담긴 항목이 아직 내 저널에 도착하지 않았습니다. solstone 앱에서 마이크를 켜서 시도해 보세요.
-
 journal.window.home.visible.text.often.around.events.only = 자주 함께 있음, 일정만
 
 journal.window.home.visible.text.on.your.calendar.only = 내 캘린더에만
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = 내 저널이 있는 컴퓨터에서 실행:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = 그 주만 바뀝니다. 기억은 내 저널에 남습니다.
 
@@ -3331,13 +3323,9 @@ journal.window.home.visible.text.this.isn.t.right = 사실과 다름
 
 journal.window.home.visible.text.try.again = 다시 시도
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = 다음 구간을 기다리는 중입니다. 몇 분 걸릴 수 있습니다.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = 이 요약에 포함된 내용은 함께 저장되지 않았습니다.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = 어제 내용을 정리하는 중…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = 그전까지 내 저널이 모든 내용을 보관합니다.
 
 journal.window.home.vitals.last.check.timestamp = 마지막 확인: { $checked_at }.
 
@@ -3520,8 +3508,6 @@ journal.window.home.week.unreadable.with.year = { $year }년{ $slot1 }{ $month }
 journal.window.home.welcome.first.week.framing = 내 저널이 보관하는 대부분의 내용은 패턴이 드러날 만큼의 날짜가 쌓이는 약 일주일 뒤부터 유용해집니다. 지금은 이미 일어나고 있는 일입니다:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 지금은 백업 상태를 확인할 수 없습니다.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = 생각을 처리할 곳 선택
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = 다시 가져오지 못했습니다. 아무것도 바뀌지 않았습니다.
 
@@ -3876,5 +3862,3 @@ journal.window.home.proof.failed = { $time } 구간의 전사문을 작성하지
 journal.window.home.proof.heard.fresh = { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } 음성의 전사문이 작성되었습니다.
-
-journal.window.home.setup.agent.authenticate.step = 다음으로 { $agent }에서 { $command } 명령을 입력하고 { $connector } 항목을 선택한 뒤 인증하세요.

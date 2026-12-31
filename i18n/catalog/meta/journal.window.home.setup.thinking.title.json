@@ -1,0 +1,16 @@
+{
+  "description": "Title of the first step on the getting started card, when no way to think is chosen yet.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1386ac9448c536fc6d54f3d2d0170fa80a75480bfee64fba8fa68c85a2d7c366",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

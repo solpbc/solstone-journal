@@ -1,0 +1,16 @@
+{
+  "description": "Link beside \"use your journal's computer\". Opens the page that compares every way to think.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b99035e947c2ca80406c8d42ce69fc88257b1b1f718013ec2debb92d8b62b014",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Link under the source rows on the getting started card. Opens the page of every source.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "051bc6ee7c176a6cbf61f2ad41a2c00256ee353dcbba3f9ca5ec0e59bbe4d8da",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

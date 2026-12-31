@@ -230,6 +230,7 @@
     const BRIEFING_URL = '/app/home/api/briefing' + accountQuery;
     const FIRST_MINUTES_URL = '/app/home/api/first-minutes';
     const AGENTS_STATE_URL = '/app/agents/api/state';
+    const SOURCES_CATALOG_URL = '/app/sources/api/catalog';
     const SHELL_BADGES_URL = '/api/shell/badges';
     const SYSTEM_RESTART_URL = '/api/system/restart';
     const RESTART_WAIT_MS = 30000;
@@ -343,6 +344,9 @@
     let setupPayload = null;
     let agentsPayload = null;
     let agentsSettled = false;
+    let sourcesPayload = null;
+    let sourcesSettled = false;
+    let sourcesRequest = null;
     let firstMinutesRequest = null;
     let agentsRequest = null;
     let downloadTimer = null; // what stops it
@@ -737,18 +741,6 @@
           'journal.window.home.proof.heard.fresh',
           [['time', String(time)]],
           { fixed: { quote } },
-        ));
-      }
-      const authEl = surface.querySelector('[data-agent-authenticate-step]');
-      if (authEl) {
-        const command = document.createElement('code');
-        command.appendChild(document.createTextNode('/mcp'));
-        const connector = document.createElement('code');
-        connector.appendChild(document.createTextNode('journal'));
-        fillMarkup(authEl, window.JournalI18n.renderMarkup(
-          'journal.window.home.setup.agent.authenticate.step',
-          [['agent', 'Claude Code']],
-          { fixed: { command, connector } },
         ));
       }
     }
@@ -1865,12 +1857,17 @@
       return '<progress class="pulse-progress" data-download-bar="' + esc(kind) + '" value="' + esc(done) + '" max="' + esc(total) + '"></progress>';
     }
 
+    // Asking for a sentence makes sense once sound reaches the journal. Before
+    // that, turning a source on is the step, and the rows below say so.
+    function sentenceIsShown() {
+      const state = firstMinutesPayload?.proof?.state;
+      return Boolean(state) && !['none', 'waiting', 'no_audio'].includes(state);
+    }
+
     function renderSayASentence() {
-      const proof = firstMinutesPayload?.proof;
-      const state = proof?.state;
-      if (!state || state === 'none') {
-        return '';
-      }
+      if (!sentenceIsShown()) return '';
+      const proof = firstMinutesPayload.proof;
+      const state = proof.state;
 
       const time = proof.start_at
         ? (window.JournalFormat ? window.JournalFormat.timestamp(proof.start_at) : proof.start_at)
@@ -1883,11 +1880,7 @@
           + `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.it.appears.here.as.text')}</p>`;
       }
 
-      if (state === 'waiting') {
-        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.waiting.for.the.next.segment.this')}</p>`;
-      } else if (state === 'no_audio') {
-        innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.nothing.with.sound.has.reached.your')}</p>`;
-      } else if (state === 'transcribing') {
+      if (state === 'transcribing') {
         innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.proof.transcribing', timeArgs)}</p>`;
       } else if (state === 'nothing_heard') {
         innerHtml += `<p>${window.JournalI18n.renderHtml('journal.window.home.proof.nothing.heard', timeArgs)}</p>`;
@@ -2023,14 +2016,16 @@
         return false;
       }
       const agentState = agentCheckState();
-      if (agentState.inFlight) {
+      // The sources can change which step comes first, so the card waits for
+      // them too: the filled button must not move as the page loads.
+      if (agentState.inFlight || !sourcesSettled) {
         return false;
       }
       const checks = firstMinutesPayload.checks || {};
       const phoneNotDone = checks.phone !== true;
       const thinkingNotDone = checks.thinking !== true;
       const agentNotDone = !agentState.done;
-      const heardNotDone = checks.heard === false;
+      const heardNotDone = checks.heard === false && sentenceIsShown();
       return phoneNotDone || thinkingNotDone || agentNotDone || heardNotDone;
     }
 
@@ -2068,70 +2063,99 @@
         + '</div>';
     }
 
+    // One thing left to do: what it is, then what to press. The first one on the
+    // card stands out (see `.pulse-getting-started-steps` in workspace.html).
+    function renderStepHtml(name, attribute, title, body, actions) {
+      const titleId = 'getting-started-' + name;
+      return '<div class="pulse-getting-started-step" ' + attribute + '>'
+        + '<div class="pulse-step-text"><h4 id="' + titleId + '">' + title + '</h4>' + body + '</div>'
+        + '<div class="pulse-step-actions">'
+        + actions.map(function (action) {
+          return '<a href="' + esc(action.href) + '" aria-describedby="' + titleId + '">' + action.text + '</a>';
+        }).join('')
+        + '</div></div>';
+    }
+
     function renderAgentStepHtml() {
-      let commandBlock = '';
-      const door = agentsPayload?.local_door;
-      if (agentsPayload?.local_agent_helpers === true && door && door.enabled === true && door.listening === true && typeof door.address === 'string') {
-        const address = door.address;
-        const cmd = 'claude mcp add --transport http journal "' + address + '"';
-        commandBlock = '<div class="pulse-agent-command" data-agent-command>'
-          + `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.on.your.journal.s.computer.run')}</p>`
-          + '<pre><code>' + esc(cmd) + '</code></pre>'
-          + '<button type="button" class="pulse-copy-button" data-copy-agent-command data-command="' + esc(cmd) + `">${window.JournalI18n.renderHtml('journal.window.home.action.copy')}</button>`
-          + '<p data-agent-authenticate-step></p>'
-          + '</div>';
-      }
-      return '<div class="pulse-getting-started-step" data-agent-step>'
-        + `<h4>${window.JournalI18n.renderHtml('journal.window.home.visible.text.connect.an.agent')}</h4>`
-        + `<p>${window.JournalI18n.renderHtml('journal.window.home.setup.agent.description', [['agent', 'Claude Code']])}</p>`
-        + commandBlock
-        + `<a href="/app/agents/">${window.JournalI18n.renderHtml('journal.window.home.link.label.other.agents.and.pairing.codes')}</a>`
-        + '</div>';
+      return renderStepHtml('agent', 'data-agent-step',
+        window.JournalI18n.renderHtml('journal.window.home.visible.text.connect.an.agent'),
+        `<p>${window.JournalI18n.renderHtml('journal.window.home.setup.agent.description', [['agent', 'ChatGPT']])}</p>`,
+        [{ href: '/app/agents/', text: window.JournalI18n.renderHtml('journal.window.agents.button.label.set.it.up') }]);
     }
 
     function renderPhoneStepHtml() {
-      return '<div class="pulse-getting-started-step" data-phone-step>'
-        + `<h4>${window.JournalI18n.renderHtml('journal.window.home.visible.text.add.your.phone')}</h4>`
-        + `<p>${window.JournalI18n.renderHtml('journal.window.home.setup.phone.download', [['site', 'solstone.app/mobile']])}</p>`
-        + `<a href="/app/network/#devices">${window.JournalI18n.renderHtml('journal.window.home.link.label.pair.a.device')}</a>`
-        + '</div>';
+      return renderStepHtml('phone', 'data-phone-step',
+        window.JournalI18n.renderHtml('journal.window.home.visible.text.add.your.phone'),
+        `<p>${window.JournalI18n.renderHtml('journal.window.home.setup.phone.download', [['site', 'solstone.app/mobile']])}</p>`,
+        [{ href: '/app/network/#devices', text: window.JournalI18n.renderHtml('journal.window.home.link.label.pair.a.device') }]);
+    }
+
+    // Photos and email fill days that are already past, so they are worth
+    // offering first. A row stays until the owner has chosen what comes in:
+    // before that, nothing does.
+    const FIRST_SOURCES = [
+      ['photos', 'journal.window.home.setup.sources.photos', 'journal.window.sources.photos.row.open'],
+      ['email', 'journal.window.home.setup.sources.email', 'journal.window.sources.syncs.action.connect'],
+    ];
+
+    function sourceSyncs() {
+      return Array.isArray(sourcesPayload?.syncs) ? sourcesPayload.syncs.filter(isPlainObject) : [];
+    }
+
+    function renderSourceStepsHtml() {
+      const syncs = sourceSyncs();
+      return FIRST_SOURCES.map(function ([slug, line, open]) {
+        const sync = syncs.find(function (item) { return item.slug === slug; });
+        const started = sync?.status === 'setting_up';
+        if ((!started && sync?.status !== 'available') || !sync.name) return '';
+        return renderStepHtml(slug, 'data-source-step="' + slug + '"',
+          esc(sync.name),
+          `<p>${window.JournalI18n.renderHtml(line)}</p>`,
+          [{ href: '/app/sources/' + slug, text: window.JournalI18n.renderHtml(started ? 'journal.window.home.setup.action.finish' : open) }]);
+      }).filter(Boolean);
+    }
+
+    // Whether the journal holds anything an agent could read yet: a segment from
+    // anywhere, imports included, or a source that has been bringing things in.
+    function somethingIsIn() {
+      if (firstMinutesPayload?.holds_anything === true) return true;
+      return sourceSyncs().some(function (sync) {
+        return ['connected', 'paused', 'attention'].includes(sync.status);
+      });
     }
 
     function renderThinkingStepHtml(step) {
-      let title = '';
-      let body = '';
-      let href = '';
-      let linkText = '';
+      const words = function (id) { return window.JournalI18n.renderHtml(id); };
+      const attribute = 'data-thinking-step="' + esc(step) + '"';
       if (step === 'choose') {
-        title = window.JournalI18n.render('journal.window.home.window.explanation.choose.where.the.thinking.happens');
-        body = `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.your.journal.keeps.everything.until.you')}</p>`;
-        href = '/app/thinking/';
-        linkText = window.JournalI18n.render('journal.window.home.setup.action.choose');
-      } else if (step === 'cant_run') {
-        title = window.JournalI18n.render('journal.window.home.window.explanation.your.journal.s.computer.can.t');
-        body = `<p>${window.JournalI18n.renderHtml('journal.window.home.visible.text.choose.another.way.when.you.re')}</p>`;
-        href = '/app/thinking/';
-        linkText = window.JournalI18n.render('journal.window.home.setup.action.choose');
-      } else if (step === 'byo') {
-        title = window.JournalI18n.render('journal.window.home.window.explanation.finish.setting.up.your.own.model');
-        href = '/app/thinking/#byo-setup';
-        linkText = window.JournalI18n.render('journal.window.home.setup.action.finish');
-      } else if (step === 'confidential') {
-        title = window.JournalI18n.render('journal.window.home.window.explanation.finish.setting.up.confidential.processing');
-        href = '/app/thinking/#confidential-setup';
-        linkText = window.JournalI18n.render('journal.window.home.setup.action.finish');
-      } else if (step === 'local') {
-        title = window.JournalI18n.render('journal.window.home.window.explanation.finish.setting.up.local.thinking');
-        href = '/app/thinking/#local-setup';
-        linkText = window.JournalI18n.render('journal.window.home.setup.action.finish');
-      } else {
-        return '';
+        // Setup recommends this computer only where local thinking fits it
+        // comfortably. Anywhere else the owner compares the ways first.
+        const fits = setupPayload?.thinking?.fit === 'comfortable';
+        return renderStepHtml('thinking', attribute,
+          words('journal.window.home.setup.thinking.title'),
+          `<p>${words('journal.window.home.setup.thinking.body')}</p>`
+            + (fits ? `<p>${words('journal.window.home.setup.thinking.fits')}</p>` : ''),
+          fits
+            ? [
+              { href: '/app/thinking/#local-setup', text: words('journal.window.home.setup.thinking.action.local') },
+              { href: '/app/thinking/', text: words('journal.window.home.setup.thinking.action.other') },
+            ]
+            : [{ href: '/app/thinking/', text: words('journal.window.home.setup.thinking.action.how') }]);
       }
-      return '<div class="pulse-getting-started-step" data-thinking-step="' + esc(step) + '">'
-        + '<h4>' + esc(title) + '</h4>'
-        + body
-        + '<a href="' + esc(href) + '">' + esc(linkText) + '</a>'
-        + '</div>';
+      if (step === 'cant_run') {
+        return renderStepHtml('thinking', attribute,
+          words('journal.window.home.window.explanation.your.journal.s.computer.can.t'),
+          `<p>${words('journal.window.home.visible.text.choose.another.way.when.you.re')}</p>`,
+          [{ href: '/app/thinking/', text: words('journal.window.home.setup.action.choose') }]);
+      }
+      const unfinished = {
+        byo: ['journal.window.home.window.explanation.finish.setting.up.your.own.model', '/app/thinking/#byo-setup'],
+        confidential: ['journal.window.home.window.explanation.finish.setting.up.confidential.processing', '/app/thinking/#confidential-setup'],
+        local: ['journal.window.home.window.explanation.finish.setting.up.local.thinking', '/app/thinking/#local-setup'],
+      }[step];
+      if (!unfinished) return '';
+      return renderStepHtml('thinking', attribute, words(unfinished[0]), '',
+        [{ href: unfinished[1], text: words('journal.window.home.setup.action.finish') }]);
     }
 
     function renderGettingStartedHtml() {
@@ -2223,15 +2247,11 @@
 
       html += renderSayASentence();
 
+      // In the order they matter: thinking, because everything waits for it, then
+      // the phone, then what fills past days, then asking about any of it.
       const stepsHtml = [];
       const agentState = agentCheckState();
-      if (agentState.showStep) {
-        stepsHtml.push(renderAgentStepHtml());
-      }
       const checks = firstMinutesPayload.checks || {};
-      if (checks.phone === false) {
-        stepsHtml.push(renderPhoneStepHtml());
-      }
       let step = firstMinutesPayload.thinking?.step;
       const capability = setupPayload?.thinking?.capability;
       const thinkingDownloadState = setupPayload?.downloads?.thinking?.state;
@@ -2256,9 +2276,23 @@
         const thHtml = renderThinkingStepHtml(step);
         if (thHtml) stepsHtml.push(thHtml);
       }
+      if (checks.phone === false) {
+        stepsHtml.push(renderPhoneStepHtml());
+      }
+      const sourceSteps = renderSourceStepsHtml();
+      stepsHtml.push(...sourceSteps);
+      // An agent has nothing to read in an empty journal, so it waits, unless
+      // it is all that's left.
+      if (agentState.showStep && (somethingIsIn() || stepsHtml.length === 0)) {
+        stepsHtml.push(renderAgentStepHtml());
+      }
 
       if (stepsHtml.length > 0) {
-        html += `<h3 data-getting-started-next>${window.JournalI18n.renderHtml('journal.window.home.section.heading.next')}</h3>` + stepsHtml.join('');
+        html += `<h3 data-getting-started-next>${window.JournalI18n.renderHtml('journal.window.home.section.heading.next')}</h3>`
+          + '<div class="pulse-getting-started-steps">' + stepsHtml.join('') + '</div>';
+        if (sourceSteps.length > 0) {
+          html += `<p class="pulse-step-all"><a href="/app/sources/">${window.JournalI18n.renderHtml('journal.window.home.setup.sources.all')}</a></p>`;
+        }
       }
 
       if (agentState.showStarter) {
@@ -2335,6 +2369,7 @@
               // Setup progress and the saved choice come with first minutes,
               // which a linked device can read; `/init/api/state` stays local.
               setupPayload = isPlainObject(data.setup) ? data.setup : null;
+              if (!sourcesSettled) readSources();
             }
             scheduleOrClearDownloadTimer();
             updateGettingStartedSurface();
@@ -2397,6 +2432,31 @@
       return agentsRequest;
     }
 
+    // Which sources the owner has started. Only the first-minutes card uses it,
+    // so it is read once that card is known to be open. A read that fails leaves
+    // the rows as they were.
+    function readSources() {
+      if (firstMinutesClosed) return Promise.resolve(null);
+      if (typeof ctx.read !== 'function') {
+        sourcesSettled = true;
+        return Promise.resolve(null);
+      }
+      if (!sourcesRequest) {
+        sourcesRequest = ctx.read(SOURCES_CATALOG_URL, { noAuthRedirect: true })
+          .then(function (data) {
+            if (isPlainObject(data)) sourcesPayload = data;
+            return data;
+          })
+          .catch(function () { return null; })
+          .finally(function () {
+            sourcesRequest = null;
+            sourcesSettled = true;
+            updateGettingStartedSurface();
+          });
+      }
+      return sourcesRequest;
+    }
+
     // Why a change on this page didn't go through, or that nobody can say.
     function unmadeText({ state, error }) {
       return window.SolWrites.unsettledText(state)
@@ -2439,16 +2499,6 @@
         updateGettingStartedSurface();
       }
       readFirstMinutes();
-    }
-
-    function handleCopyAgentCommand(button) {
-      const cmd = button.getAttribute('data-command') || '';
-      if (!cmd) return;
-      if (window.convey && typeof window.convey.copyToClipboard === 'function') {
-        window.convey.copyToClipboard(cmd);
-      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(cmd).catch(function () {});
-      }
     }
 
     function handleCopyAgentIdea(button) {
@@ -3854,12 +3904,6 @@
         handleSpeechRetry(speechRetry);
         return;
       }
-      const copyCmd = closest(target, '[data-copy-agent-command]');
-      if (copyCmd) {
-        event.preventDefault();
-        handleCopyAgentCommand(copyCmd);
-        return;
-      }
       const copyIdea = closest(target, '[data-copy-agent-idea]');
       if (copyIdea) {
         event.preventDefault();
@@ -4434,6 +4478,7 @@
       viewChanged();
       if (isFirstPage && !firstMinutesClosed) {
         readAgents();
+        if (firstMinutesPayload) readSources();
       }
     });
 

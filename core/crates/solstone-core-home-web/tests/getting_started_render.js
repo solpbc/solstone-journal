@@ -393,6 +393,7 @@ source = source.replace(
     getSides: () => ({ paintedSide, selectedSide }),
     readFirstMinutes,
     readAgents,
+    readSources,
     handleSpeechRetry,
     renderSecurity,
     updateGettingStartedSurface,
@@ -414,7 +415,11 @@ source = source.replace(
       if ('firstMinutesClosed' in st) firstMinutesClosed = st.firstMinutesClosed;
       if ('setupPayload' in st) setupPayload = st.setupPayload;
       if ('agentsPayload' in st) agentsPayload = st.agentsPayload;
-      if ('agentsSettled' in st) agentsSettled = st.agentsSettled;
+      if ('agentsSettled' in st) {
+        agentsSettled = st.agentsSettled;
+        sourcesSettled = st.sourcesSettled ?? st.agentsSettled;
+      }
+      if ('sourcesPayload' in st) sourcesPayload = st.sourcesPayload;
       if ('downloadTimer' in st) downloadTimer = st.downloadTimer;
       if ('speechRetryInFlight' in st) speechRetryInFlight = st.speechRetryInFlight;
     },
@@ -532,6 +537,7 @@ const {
   getSides,
   readFirstMinutes,
   readAgents,
+  readSources,
   handleSpeechRetry,
   renderSecurity,
   updateGettingStartedSurface,
@@ -1018,7 +1024,7 @@ async function runTests() {
   assert(surface.querySelector('[data-home-surface="getting-started"]'), 'card stays when connections not an array');
   assert(!surface.querySelector('[data-agent-step]'), 'agent step hidden when connections not an array');
 
-  // A ready door alone cannot offer desktop-local helpers on an unsupported host.
+  // The terminal command lives on the agents page, whatever this host can run.
   setState({
     firstMinutesPayload: {
       window_open: true,
@@ -1026,41 +1032,123 @@ async function runTests() {
       devices: [],
       checks: { phone: true, thinking: true },
     },
+    agentsPayload: {
+      connections: [],
+      local_agent_helpers: true,
+      local_door: { enabled: true, listening: true, address: 'http://127.0.0.1:7659/mcp' },
+    },
     agentsSettled: true,
   });
-  const readyDoor = { enabled: true, listening: true, address: 'http://127.0.0.1:7659/mcp' };
-  for (const capability of [{}, { local_agent_helpers: false }, { local_agent_helpers: true }]) {
-    setState({ agentsPayload: { connections: [], local_door: readyDoor, ...capability } });
-    renderPulse(welcomePulse);
-    const step = surface.querySelector('[data-agent-step]');
-    assert(step, 'agent setup remains available regardless of local helper capability');
-    assert(step.querySelector('a[href="/app/agents/"]'), 'agent setup keeps its pairing page link');
-    const command = step.querySelector('[data-agent-command]');
-    const copy = step.querySelector('[data-copy-agent-command]');
-    const capable = capability.local_agent_helpers === true;
-    assert.strictEqual(Boolean(command), capable, 'local command requires explicit helper capability');
-    assert.strictEqual(Boolean(copy), capable, 'copy action requires explicit helper capability');
-    if (capable) {
-      const displayed = command.querySelector('code').innerHTML;
-      assert(displayed.includes(readyDoor.address), 'desktop command uses the ready local address');
-      assert.strictEqual(copy.getAttribute('data-command'), displayed, 'copy action carries the displayed command');
-      win.__copied = null;
-      copy.click();
-      assert.strictEqual(win.__copied, displayed, 'desktop copy action copies the displayed command');
-    }
+  renderPulse(welcomePulse);
+  const onlyAgentStep = surface.querySelector('[data-agent-step]');
+  assert(onlyAgentStep, 'the agent step shows when it is all that is left');
+  assert(onlyAgentStep.querySelector('a[href="/app/agents/"]'), 'the agent step links to the agents page');
+  assert.strictEqual(onlyAgentStep.querySelector('code'), null, 'no terminal command on today');
+
+  // 5b. ORDER AND SOURCES:
+  const sync = (slug, status) => ({ slug, status, name: slug, description: 'about ' + slug, href: '/app/sources/' + slug });
+  const stepOrder = () => {
+    const steps = surface.querySelector('.pulse-getting-started-steps');
+    if (!steps) return [];
+    return steps.children.map((step) => {
+      for (const kind of ['thinking', 'source']) {
+        const value = step.getAttribute('data-' + kind + '-step');
+        if (value !== null && value !== undefined) return kind + ':' + value;
+      }
+      return step.hasAttribute('data-phone-step') ? 'phone' : step.hasAttribute('data-agent-step') ? 'agent' : 'unknown';
+    });
+  };
+  const card = (over) => {
+    setState({
+      firstMinutesPayload: {
+        window_open: true,
+        devices_known: true,
+        devices: [],
+        thinking: { step: 'choose' },
+        checks: { phone: false, thinking: false },
+        ...over.minutes,
+      },
+      setupPayload: over.setup ?? null,
+      agentsPayload: { connections: over.connections ?? [] },
+      agentsSettled: true,
+      sourcesSettled: over.sourcesSettled ?? true,
+      sourcesPayload: over.syncs ? { syncs: over.syncs } : null,
+      firstMinutesClosed: false,
+    });
+    updateGettingStartedSurface();
+  };
+  const fresh = [sync('email', 'available'), sync('bluesky', 'available'), sync('photos', 'available')];
+
+  card({ syncs: fresh });
+  assert.deepStrictEqual(stepOrder(), ['thinking:choose', 'phone', 'source:photos', 'source:email'],
+    'thinking leads, then the phone, then photos and email, and an empty journal offers no agent');
+  assert(surface.querySelector('[data-source-step="photos"]').querySelector('a[href="/app/sources/photos"]'), 'photos opens its own page');
+  assert(surface.querySelector('.pulse-step-all').querySelector('a[href="/app/sources/"]'), 'every other source is one link away');
+
+  card({ syncs: [sync('email', 'available'), sync('photos', 'connected')] });
+  assert.deepStrictEqual(stepOrder(), ['thinking:choose', 'phone', 'source:email', 'agent'],
+    'a connected source leaves the list, and the agent joins once something is in');
+
+  card({ syncs: [sync('email', 'attention'), sync('photos', 'connected')] });
+  assert.deepStrictEqual(stepOrder(), ['thinking:choose', 'phone', 'agent'], 'a source that is bringing things in is not offered again');
+  assert.strictEqual(surface.querySelector('.pulse-step-all'), null, 'no link to the rest without a source row above it');
+
+  // Signed in or scanned, with nothing chosen yet, brings nothing in.
+  const done = { thinking: { step: 'none' }, checks: { phone: true, thinking: true } };
+  card({ syncs: [sync('email', 'setting_up'), sync('photos', 'setting_up')], minutes: done });
+  assert.deepStrictEqual(stepOrder(), ['source:photos', 'source:email'], 'a half-set-up source stays, and no agent leads an empty journal');
+  for (const slug of ['photos', 'email']) {
+    assert.match(surface.querySelector('[data-source-step="' + slug + '"]').innerHTML, /finish/, slug + ' offers to finish');
+  }
+  card({ syncs: fresh, minutes: done });
+  assert.match(surface.querySelector('[data-source-step="photos"]').innerHTML, /open photos/, 'photos turns on in the app, so its button opens the page');
+
+  // An imported archive is something to read, with no device paired.
+  card({ syncs: fresh, minutes: { ...done, holds_anything: true } });
+  assert.deepStrictEqual(stepOrder(), ['source:photos', 'source:email', 'agent'], 'the agent joins once anything is in');
+  card({ syncs: [sync('photos', 'paused')], minutes: { thinking: { step: 'choose' } } });
+  assert(stepOrder().includes('agent'), 'a paused source has brought things in');
+
+  // The first step must not change under the owner while the page loads.
+  card({ syncs: null, sourcesSettled: false, minutes: { ...done, holds_anything: true } });
+  assert.strictEqual(surface.querySelector('[data-home-surface="getting-started"]'), null, 'the card waits until the sources are known');
+
+  card({
+    syncs: fresh,
+    minutes: {
+      thinking: { step: 'none' },
+      checks: { phone: true, thinking: true },
+      first_segment: { start_at: '2026-10-10T12:00:00Z', href: '/x', thinking: 'read' },
+      holds_anything: true,
+    },
+  });
+  assert.deepStrictEqual(stepOrder(), ['source:photos', 'source:email', 'agent'], 'sources lead once thinking and the phone are done');
+
+  card({ syncs: fresh, connections: [{ id: 'agent-1' }], minutes: { thinking: { step: 'none' }, checks: { phone: true, thinking: true } } });
+  assert.strictEqual(surface.querySelector('[data-home-surface="getting-started"]'), null, 'unused sources alone never keep the card up');
+
+  card({ syncs: null });
+  assert.deepStrictEqual(stepOrder(), ['thinking:choose', 'phone'], 'a source list that could not be read adds nothing');
+
+  // This computer is offered only where setup says local thinking fits it well.
+  for (const [fit, offered] of [['comfortable', true], ['tight', false], ['unknown', false], ['', false], [undefined, false]]) {
+    card({ setup: { thinking: { capability: 'ok', fit, choice: 'later' } } });
+    const step = surface.querySelector('[data-thinking-step="choose"]');
+    assert.strictEqual(Boolean(step.querySelector('a[href="/app/thinking/#local-setup"]')), offered, `local offered for fit ${fit}`);
+    assert(step.querySelector('a[href="/app/thinking/"]'), `every way to think stays one press away for fit ${fit}`);
   }
 
-  // Capable hosts still need an enabled, listening door with an address.
-  for (const door of [
-    { ...readyDoor, enabled: false },
-    { ...readyDoor, listening: false },
-    { enabled: true, listening: true },
-  ]) {
-    setState({ agentsPayload: { connections: [], local_agent_helpers: true, local_door: door } });
-    renderPulse(welcomePulse);
-    assert(!surface.querySelector('[data-agent-command]'), 'no local command for an unready door');
-    assert(surface.querySelector('a[href="/app/agents/"]'), 'unready door keeps the pairing page link');
-  }
+  // A read that fails keeps the rows that were there.
+  card({ syncs: fresh });
+  apiResolver = (url) => (url === '/app/sources/api/catalog' ? Promise.reject(new Error('down')) : Promise.resolve({}));
+  await readSources();
+  updateGettingStartedSurface();
+  assert.deepStrictEqual(stepOrder(), ['thinking:choose', 'phone', 'source:photos', 'source:email'], 'a failed read keeps the rows');
+  apiResolver = (url) => (url === '/app/sources/api/catalog' ? Promise.resolve({ syncs: [] }) : Promise.resolve({}));
+  await readSources();
+  assert.deepStrictEqual(stepOrder(), ['thinking:choose', 'phone'], 'a later read updates the card');
+  apiResolver = null;
+  setState({ sourcesPayload: null, setupPayload: null });
 
   // 6. DOWNLOADS:
   // Absent when downloads is missing or setup is 403
@@ -1773,7 +1861,7 @@ async function runTests() {
   delete win.JournalClock;
 
   // 12. SAY A SENTENCE LAYER (PROOF) TESTS:
-  const shownStates = ['waiting', 'no_audio', 'transcribing', 'nothing_heard', 'failed', 'heard'];
+  const shownStates = ['transcribing', 'nothing_heard', 'failed', 'heard'];
   for (const st of shownStates) {
     const proofObj = {
       state: st,
@@ -1828,6 +1916,29 @@ async function runTests() {
       assert.strictEqual(a.getAttribute('href'), proofObj.href, 'heard anchor matches payload href');
     } else {
       assert.strictEqual(proofEl.querySelector('a'), null, 'no anchor inside proof element for ' + st);
+    }
+  }
+
+  // Until sound reaches the journal there is nothing to say a sentence into,
+  // and that alone doesn't keep the card up.
+  for (const st of ['waiting', 'no_audio']) {
+    for (const phone of [false, true]) {
+      setState({
+        firstMinutesPayload: {
+          window_open: true,
+          devices_known: true,
+          devices: [],
+          checks: { phone, thinking: true, heard: false },
+          proof: { state: st },
+        },
+        setupPayload: null,
+        agentsPayload: { connections: [{ id: 'agent-1' }] },
+        agentsSettled: true,
+        firstMinutesClosed: false,
+      });
+      updateGettingStartedSurface();
+      assert.strictEqual(surface.querySelector('[data-proof-state]'), null, 'no sentence asked for in state ' + st);
+      assert.strictEqual(Boolean(surface.querySelector('[data-home-surface="getting-started"]')), !phone, 'card follows the other steps in state ' + st);
     }
   }
 
@@ -1936,7 +2047,7 @@ async function runTests() {
       devices_known: true,
       devices: [],
       checks: { phone: true, thinking: true, heard: false },
-      proof: { state: 'waiting' },
+      proof: { state: 'transcribing', start_at: '2026-10-10T12:00:00Z' },
     },
     setupPayload: null,
     agentsPayload: { connections: [{ id: 'agent-1' }] },
@@ -3177,7 +3288,6 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
     assert.strictEqual(i18n.locale, 'ja', 'ja harness runs in Japanese locale');
     const ts = '2026-12-30T14:05:00Z';
     const fmt = jaWin.JournalFormat.timestamp(ts);
-    const readyDoor = { enabled: true, listening: true, address: 'http://127.0.0.1:7659/mcp' };
     const xssQuote = '<img src=x onerror=alert(1)>';
 
     const timedProofs = [
@@ -3187,7 +3297,7 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
       { state: 'heard', id: 'journal.window.home.proof.heard.saved', proof: { state: 'heard', start_at: ts, href: '/app/memories/test', fresh: false } },
     ];
 
-    // 1. Initial paint via renderPulse (setSurfaceHtml): heard fresh + agent command step.
+    // 1. Initial paint via renderPulse (setSurfaceHtml): heard fresh.
     jaHome.setState({
       firstMinutesPayload: {
         window_open: true,
@@ -3197,13 +3307,13 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
         proof: { state: 'heard', start_at: ts, href: '/app/memories/test', text: xssQuote, fresh: true },
       },
       setupPayload: null,
-      agentsPayload: { connections: [], local_agent_helpers: true, local_door: readyDoor },
+      agentsPayload: { connections: [] },
       agentsSettled: true,
       firstMinutesClosed: false,
     });
     jaHome.renderPulse(welcomePulse);
 
-    const assertFreshAndAgent = (phase) => {
+    const assertFresh = (phase) => {
       const freshP = jaSurface.querySelector('[data-proof-heard-fresh]');
       assert(freshP, `${phase}: fresh heard paragraph present`);
       const q = freshP.querySelector('q');
@@ -3217,24 +3327,8 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
         i18n.renderEnglish('journal.window.home.proof.heard.fresh', [['time', fmt], ['quote', xssQuote]]),
         `${phase}: fresh heard does not fall back to English`,
       );
-
-      const authP = jaSurface.querySelector('[data-agent-authenticate-step]');
-      assert(authP, `${phase}: agent authenticate paragraph present`);
-      const codes = authP.querySelectorAll('code').map(textOf);
-      assert.deepStrictEqual(codes, ['/mcp', 'journal'], `${phase}: inline code elements preserved`);
-      const expectedAuth = i18n.render('journal.window.home.setup.agent.authenticate.step', [
-        ['command', '/mcp'], ['agent', 'Claude Code'], ['connector', 'journal'],
-      ]);
-      assert.strictEqual(textOf(authP), expectedAuth, `${phase}: agent step renders ja catalog message`);
-      assert.notStrictEqual(
-        textOf(authP),
-        i18n.renderEnglish('journal.window.home.setup.agent.authenticate.step', [
-          ['command', '/mcp'], ['agent', 'Claude Code'], ['connector', 'journal'],
-        ]),
-        `${phase}: agent step does not fall back to English`,
-      );
     };
-    assertFreshAndAgent('setSurfaceHtml');
+    assertFresh('setSurfaceHtml');
 
     // 2. updateGettingStartedSurface initial insert (after removing card) and in-place update.
     jaHome.setState({ firstMinutesPayload: { window_open: false } });
@@ -3251,10 +3345,10 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
       },
     });
     jaHome.updateGettingStartedSurface();
-    assertFreshAndAgent('updateGettingStartedSurface:insert');
+    assertFresh('updateGettingStartedSurface:insert');
 
     jaHome.updateGettingStartedSurface();
-    assertFreshAndAgent('updateGettingStartedSurface:update');
+    assertFresh('updateGettingStartedSurface:update');
 
     // 3. Remaining 4 timed proof states in ja.
     for (const tc of timedProofs) {

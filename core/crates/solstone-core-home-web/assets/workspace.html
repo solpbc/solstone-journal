@@ -1350,14 +1350,40 @@ a.pulse-device-chip--failing {
   border-bottom: 1px solid var(--hairline);
 }
 
+/* The first step is the one to do now: it gets a frame and a filled button.
+   The rest are rows under it. */
+.pulse-getting-started-steps {
+  margin-top: 0.75rem;
+}
+
 .pulse-getting-started-step {
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--hairline);
 }
 
+.pulse-getting-started-steps > .pulse-getting-started-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+}
+
 .pulse-getting-started-step:last-child {
   border-bottom: none;
-  padding-bottom: 0;
+}
+
+.pulse-getting-started-steps > .pulse-getting-started-step:first-child {
+  display: block;
+  padding: 1rem;
+  margin-bottom: 0.25rem;
+  background: var(--paper);
+  border: 1.5px solid var(--orange);
+  border-radius: 10px;
+}
+
+.pulse-step-text {
+  flex: 1 1 10rem;
+  min-width: 0;
 }
 
 .pulse-getting-started-step h4 {
@@ -1367,6 +1393,26 @@ a.pulse-device-chip--failing {
   margin: 0 0 0.2rem;
 }
 
+.pulse-getting-started-step:first-child h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.pulse-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.pulse-getting-started-step:first-child .pulse-step-actions {
+  margin-top: 0.6rem;
+}
+
+.pulse-step-all {
+  margin: 0;
+}
+
 .pulse-getting-started a {
   color: var(--orange-text-aa);
   text-decoration: none;
@@ -1374,8 +1420,26 @@ a.pulse-device-chip--failing {
   font-weight: 500;
 }
 
+.pulse-getting-started .pulse-step-actions a,
+.pulse-getting-started .pulse-step-all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+
 .pulse-getting-started a:hover {
   text-decoration: underline;
+}
+
+.pulse-getting-started-step:first-child .pulse-step-actions a:first-child {
+  padding: 0 1.1rem;
+  background: var(--orange);
+  border-radius: 8px;
+  color: var(--ink-on-brand);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .pulse-getting-started a:focus-visible,
@@ -1383,34 +1447,6 @@ a.pulse-device-chip--failing {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 2px;
-}
-
-.pulse-getting-started code {
-  font-family: var(--font-mono);
-  font-size: 0.85em;
-}
-
-.pulse-agent-command {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.5rem;
-  margin: 0.4rem 0 0.5rem;
-}
-
-.pulse-agent-command p {
-  grid-column: 1 / -1;
-}
-
-.pulse-agent-command pre {
-  margin: 0;
-  padding: 0.45rem 0.6rem;
-  background: var(--paper);
-  border: 1px solid var(--hairline);
-  border-radius: 6px;
-  overflow-x: auto;
-  font-size: 0.8rem;
-  color: var(--ink);
 }
 
 .pulse-getting-started button {

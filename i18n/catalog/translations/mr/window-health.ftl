@@ -2518,8 +2518,6 @@ journal.window.home.action.all.of.yesterdays.activities = कालच्या 
 
 journal.window.home.action.check.status = स्थिती तपासा
 
-journal.window.home.action.copy = कॉपी करा
-
 journal.window.home.action.how.this.was.written = हे कसे लिहिले गेले →
 
 journal.window.home.action.open.experiences = अनुभव उघडा
@@ -2861,8 +2859,6 @@ journal.window.home.link.label.check.system.health = सिस्टमची �
 journal.window.home.link.label.health = सिस्टमची स्थिती →
 
 journal.window.home.link.label.name.voices.in.speakers = वक्ते पेजवर आवाजांना नावे द्या →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = इतर एजंट आणि पेअरिंग कोड →
 
 journal.window.home.link.label.pair.a.device = डिव्हाइस पेअर करा →
 
@@ -3617,13 +3613,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = काल�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = कालच्या दिवसातील काहीही लिहिले गेले नाही.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = आवाज असलेले काहीही अजून तुमच्या जर्नलपर्यंत पोहोचलेले नाही. हे करून पाहण्यासाठी solstone ॲपमध्ये मायक्रोफोन चालू करा.
-
 journal.window.home.visible.text.often.around.events.only = नेहमी जवळपास, फक्त इव्हेंट
 
 journal.window.home.visible.text.on.your.calendar.only = फक्त तुमच्या कॅलेंडरवर
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = तुमच्या जर्नलच्या कॉम्प्युटरवर चालवा:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = फक्त हा आठवडा बदलतो. आठवण तुमच्या जर्नलमध्येच राहते.
 
@@ -3643,13 +3635,9 @@ journal.window.home.visible.text.this.isn.t.right = हे बरोबर न�
 
 journal.window.home.visible.text.try.again = पुन्हा प्रयत्न करा
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = पुढील भागाची वाट पाहत आहे. याला काही मिनिटे लागू शकतात.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = या सारांशात काय समाविष्ट आहे ते यासोबत सेव्ह केलेले नव्हते.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = कालच्या दिवसाचे वर्णन लिहिले जात आहे…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = तुम्ही निवड करेपर्यंत तुमचे जर्नल सर्वकाही ठेवते.
 
 journal.window.home.vitals.last.check.timestamp = शेवटची तपासणी: { $checked_at }.
 
@@ -3831,8 +3819,6 @@ journal.window.home.week.unreadable.with.year = { $slot1 }{ $day }{ $slot2 }{ $m
 journal.window.home.welcome.first.week.framing = तुमचे जर्नल जे ठेवते त्यातील बरेचसे सुमारे एका आठवड्यानंतर उपयोगी पडते, जेव्हा पॅटर्न दाखवण्यासाठी पुरेसे दिवस त्यात जमतात. सध्या काय सुरू आहे ते येथे पहा:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = बॅकअपची स्थिती सध्या उपलब्ध नाही.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = विचारप्रक्रिया कुठे होईल ते निवडा
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = हे परत आणता आले नाही. काहीही बदलले नाही.
 
@@ -4210,5 +4196,3 @@ journal.window.home.proof.failed = { $time } चा भाग लिहून �
 journal.window.home.proof.heard.fresh = { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } चे बोलणे लिहून काढले आहे.
-
-journal.window.home.setup.agent.authenticate.step = मग { $agent } मध्ये { $command } टाइप करा, { $connector } निवडा आणि ओळख पडताळा.

@@ -1,0 +1,16 @@
+{
+  "description": "Line under \"email\" on the getting started card: what connecting a mailbox gives the owner. The journal takes in sent messages with the message each one answers.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "73a6670bc37ade660d44d34fa24bd306c549932a3dd8136d1c975b8bf27a788a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

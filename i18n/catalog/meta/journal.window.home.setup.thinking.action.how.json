@@ -1,0 +1,16 @@
+{
+  "description": "Button under \"turn on thinking\", shown when no single way is suggested. Opens the page that compares every way to think.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5297e42ddc921f57ab4082c8734390f97b648358e45789ab8e9fe4fc0d763f96",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

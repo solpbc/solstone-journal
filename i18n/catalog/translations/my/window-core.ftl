@@ -1461,8 +1461,6 @@ journal.window.home.action.all.of.yesterdays.activities = မနေ့က လု
 
 journal.window.home.action.check.status = အခြေအနေ စစ်ဆေး
 
-journal.window.home.action.copy = ကူးယူ
-
 journal.window.home.action.how.this.was.written = ရေးသားပုံ →
 
 journal.window.home.action.open.experiences = အတွေ့အကြုံများ ဖွင့်
@@ -1771,8 +1769,6 @@ journal.window.home.link.label.check.system.health = စနစ်ကျန်း
 journal.window.home.link.label.health = စနစ်ကျန်းမာရေး →
 
 journal.window.home.link.label.name.voices.in.speakers = ပြောသူများ စာမျက်နှာတွင် အသံများကို အမည်ပေး →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = အခြား အေးဂျင့်များနှင့် တွဲချိတ်ကုဒ်များ →
 
 journal.window.home.link.label.pair.a.device = စက် တွဲချိတ် →
 
@@ -2307,13 +2303,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = မနေ�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = မနေ့က အကြောင်း ဘာမှ မရေးခဲ့ပါ။
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = အသံပါသည့် အချက်အလက် ဂျာနယ်ထဲ မရောက်သေးပါ။ ဤအရာကို စမ်းရန် solstone အက်ပ်တွင် မိုက်ခရိုဖုန်း ဖွင့်ပါ။
-
 journal.window.home.visible.text.often.around.events.only = အနီးတွင် ရှိလေ့ရှိသူ၊ အစီအစဉ်များတွင်သာ
 
 journal.window.home.visible.text.on.your.calendar.only = ပြက္ခဒိန်တွင်သာ
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = ဂျာနယ်အတွက် သုံးသည့် ကွန်ပျူတာတွင် လုပ်ဆောင်ပါ —
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = ဤအပတ်အတွက်သာ ပြောင်းမည်။ အမှတ်တရသည် ဂျာနယ်ထဲတွင် ရှိနေမည်။
 
@@ -2333,13 +2325,9 @@ journal.window.home.visible.text.this.isn.t.right = ဤသည်မှာ မမ
 
 journal.window.home.visible.text.try.again = ထပ်စမ်းပါ
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = နောက်အပိုင်းကို စောင့်နေသည်။ မိနစ်အနည်းငယ် ကြာနိုင်သည်။
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = အနှစ်ချုပ်တွင် မည်သည့်အရာများ ပါဝင်သည်ကို အတူ မသိမ်းထားပါ။
 
 journal.window.home.visible.text.yesterday.is.being.written.up = မနေ့က အကြောင်း ရေးနေသည်…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = လုပ်ဆောင်ပြီးသည်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
 
 journal.window.home.vitals.last.check.timestamp = နောက်ဆုံး စစ်ချိန် — { $checked_at }။
 
@@ -2514,8 +2502,6 @@ journal.window.home.week.unreadable.with.year = { $year } ခုနှစ်{ $s
 journal.window.home.welcome.first.week.framing = ဂျာနယ်တွင် သိမ်းထားသမျှ အများစုသည် တစ်ပတ်ခန့်ကြာမှ အသုံးဝင်လာသည်။ ဂျာနယ်တွင် ရက်အလုံအလောက် ရှိလာမှ ထပ်တလဲလဲ ဖြစ်နေသည့် ပုံစံများကို ပြနိုင်သည်။ ယခု လုပ်ဆောင်နေပြီဖြစ်သည့် အရာများမှာ အောက်ပါအတိုင်း —
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = လောလောဆယ် အရန်မိတ္တူ အခြေအနေ မရနိုင်ပါ။
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = စဉ်းစားမှု မည်သည့်နေရာတွင် လုပ်မည်ကို ရွေးပါ
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = ဤအရာကို ပြန်ထည့်မရပါ။ ဘာမှ မပြောင်းပါ။
 
@@ -5007,5 +4993,3 @@ journal.window.home.proof.failed = { $time } မှ အပိုင်းကိ�
 journal.window.home.proof.heard.fresh = { $time } မှ: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } မှ စကားသံကို စာသားအဖြစ် ရေးပြီးပါပြီ။
-
-journal.window.home.setup.agent.authenticate.step = ပြီးလျှင် { $agent } တွင် { $command } ကို ရိုက်ထည့်ပါ။ { $connector } ကို ရွေးပြီး အထောက်အထား အတည်ပြုပါ။

@@ -1554,8 +1554,6 @@ journal.window.home.action.all.of.yesterdays.activities = నిన్నటి 
 
 journal.window.home.action.check.status = స్థితిని సరిచూడండి
 
-journal.window.home.action.copy = కాపీ చేయండి
-
 journal.window.home.action.how.this.was.written = ఇది ఎలా రాయబడింది →
 
 journal.window.home.action.open.experiences = అనుభవాలు తెరవండి
@@ -1895,8 +1893,6 @@ journal.window.home.link.label.check.system.health = సిస్టమ్ స�
 journal.window.home.link.label.health = స్థితి →
 
 journal.window.home.link.label.name.voices.in.speakers = మాట్లాడిన వారి పేజీలో గొంతులకు పేర్లు పెట్టండి →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = ఇతర ఏజెంట్‌లు, పెయిరింగ్ కోడ్‌లు →
 
 journal.window.home.link.label.pair.a.device = పరికరాన్ని పెయిరింగ్ చేయండి →
 
@@ -2509,13 +2505,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = నిన�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = నిన్న నుండి ఏదీ రాయబడలేదు.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = శబ్దం ఉన్నది ఏదీ ఇంకా మీ జర్నల్‌కు చేరలేదు. దీన్ని ప్రయత్నించడానికి solstone యాప్‌లో మైక్రోఫోన్‌ను ఆన్ చేయండి.
-
 journal.window.home.visible.text.often.around.events.only = తరచూ మీతో పాటు ఉంటారు · ఈవెంట్‌లలో మాత్రమే
 
 journal.window.home.visible.text.on.your.calendar.only = మీ క్యాలెండర్‌లో మాత్రమే
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో, నడపండి:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = ఈ వారం మాత్రమే మారుతుంది. జ్ఞాపకం మీ జర్నల్‌లో ఉంటుంది.
 
@@ -2535,13 +2527,9 @@ journal.window.home.visible.text.this.isn.t.right = ఇది సరైనది
 
 journal.window.home.visible.text.try.again = మళ్ళీ ప్రయత్నించండి
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = తర్వాతి సెగ్మెంట్ కోసం వేచి ఉంది. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = ఈ సారాంశం ఏ అంశాలను వివరిస్తుందో దానితో పాటు సేవ్ కాలేదు.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = నిన్నటి సారాంశం తయారవుతోంది…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = మీరు చేసేవరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
 journal.window.home.vitals.last.check.timestamp = చివరి తనిఖీ: { $checked_at }.
 
@@ -2720,8 +2708,6 @@ journal.window.home.week.unreadable.with.year = { $day }{ $slot1 }{ $month }{ $s
 journal.window.home.welcome.first.week.framing = మీ జర్నల్‌లో ఉన్న వాటిలో చాలా వరకు దాదాపు వారం తర్వాత ఉపయోగపడతాయి. అప్పటికి మీ రోజుల్లో ఏది మళ్లీ మళ్లీ జరుగుతుందో చూపించడానికి సరిపడా సమాచారం ఉంటుంది. ప్రస్తుతానికి జరుగుతున్నవి ఇవి:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = బ్యాకప్ స్థితి ఇప్పుడు అందుబాటులో లేదు.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = ఆలోచన ఎక్కడ జరుగుతుందో ఎంచుకోండి
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = దీన్ని మళ్లీ చూపించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
@@ -5311,5 +5297,3 @@ journal.window.home.proof.failed = { $time } నాటి సెగ్మెం�
 journal.window.home.proof.heard.fresh = { $time } నాటిది: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } నాటి మాటలను లిపిలోకి మార్చాం.
-
-journal.window.home.setup.agent.authenticate.step = తర్వాత { $agent } లో { $command } టైప్ చేసి, { $connector } ఎంచుకుని మీ గుర్తింపును ధృవీకరించండి.

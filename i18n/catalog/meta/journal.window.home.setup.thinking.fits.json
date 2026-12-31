@@ -1,0 +1,16 @@
+{
+  "description": "Second line under \"turn on thinking\", shown only when the computer that holds the journal has comfortable memory for the local model. \"this\" is the thinking.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "54a13167bb07a447bf44b78d33f49e5ddfd35674d039aedb124f7d0921bca094",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

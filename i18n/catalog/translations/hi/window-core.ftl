@@ -1534,8 +1534,6 @@ journal.window.home.action.all.of.yesterdays.activities = बीते कल �
 
 journal.window.home.action.check.status = स्थिति जाँचें
 
-journal.window.home.action.copy = कॉपी करें
-
 journal.window.home.action.how.this.was.written = यह कैसे लिखा गया →
 
 journal.window.home.action.open.experiences = अनुभव खोलें
@@ -1869,8 +1867,6 @@ journal.window.home.link.label.check.system.health = सिस्टम की �
 journal.window.home.link.label.health = सिस्टम की स्थिति →
 
 journal.window.home.link.label.name.voices.in.speakers = "वक्ता" में आवाज़ों को नाम दें →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = दूसरे एजेंट और जोड़ी बनाने के कोड →
 
 journal.window.home.link.label.pair.a.device = डिवाइस की जोड़ी बनाएँ →
 
@@ -2481,13 +2477,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = बीत�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = बीते कल के बारे में कुछ नहीं लिखा गया।
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = अभी तक आवाज़ वाली कोई सामग्री आपके जर्नल में नहीं पहुँची है। आज़माने के लिए solstone ऐप में माइक्रोफ़ोन चालू करें।
-
 journal.window.home.visible.text.often.around.events.only = अकसर साथ में, सिर्फ़ इवेंट
 
 journal.window.home.visible.text.on.your.calendar.only = सिर्फ़ आपके कैलेंडर में
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = अपने जर्नल के कंप्यूटर पर चलाएँ:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = बदलाव सिर्फ़ इस हफ़्ते के पेज पर होगा। याद आपके जर्नल में रहेगी।
 
@@ -2507,13 +2499,9 @@ journal.window.home.visible.text.this.isn.t.right = यह ठीक नही�
 
 journal.window.home.visible.text.try.again = फिर कोशिश करें
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = अगले खंड की प्रतीक्षा है। इसमें कुछ मिनट लग सकते हैं।
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = इस सार में क्या शामिल है, यह इसके साथ सहेजा नहीं गया था।
 
 journal.window.home.visible.text.yesterday.is.being.written.up = बीते कल का सार लिखा जा रहा है…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = तब तक आपका जर्नल सब कुछ रखता है।
 
 journal.window.home.vitals.last.check.timestamp = पिछली जाँच: { $checked_at }।
 
@@ -2691,8 +2679,6 @@ journal.window.home.week.unreadable.with.year = { $day }{ $slot1 }{ $month }{ $s
 journal.window.home.welcome.first.week.framing = आपका जर्नल जो कुछ रखता है, उसमें से ज़्यादातर करीब एक हफ़्ते बाद काम आने लगता है। तब तक जर्नल के पास आपके इतने दिनों की जानकारी होती है कि वह पैटर्न दिखा सके। अभी यह हो रहा है:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = बैकअप की स्थिति अभी उपलब्ध नहीं है।
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = चुनें कि विश्लेषण कहाँ हो
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = यह वापस नहीं लाया जा सका। कोई बदलाव नहीं हुआ।
 
@@ -5277,5 +5263,3 @@ journal.window.home.proof.failed = { $time } का खंड लिखा न�
 journal.window.home.proof.heard.fresh = { $time } के खंड से: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } की बोली लिख दी गई है।
-
-journal.window.home.setup.agent.authenticate.step = फिर { $agent } में { $command } टाइप करें, { $connector } चुनें और अपनी पहचान की पुष्टि करें।

@@ -2262,8 +2262,6 @@ journal.window.home.action.all.of.yesterdays.activities = 昨日のアクティ�
 
 journal.window.home.action.check.status = 状態を確認
 
-journal.window.home.action.copy = コピー
-
 journal.window.home.action.how.this.was.written = 作成方法 →
 
 journal.window.home.action.open.experiences = 体験を開く
@@ -2580,8 +2578,6 @@ journal.window.home.link.label.check.system.health = システムの状態を確
 journal.window.home.link.label.health = システムの状態 →
 
 journal.window.home.link.label.name.voices.in.speakers = 話者ページで声に名前を付ける →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = ほかのエージェントとペアリングコード →
 
 journal.window.home.link.label.pair.a.device = デバイスをペアリング →
 
@@ -3249,13 +3245,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨日は�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 昨日のまとめは作成されていません。
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = 音を含むものはまだジャーナルに入っていません。試すにはsolstoneアプリでマイクをオンにしてください。
-
 journal.window.home.visible.text.often.around.events.only = よく近くにいる、予定のみ
 
 journal.window.home.visible.text.on.your.calendar.only = カレンダー上のみ
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = ジャーナルのコンピューターで次を実行:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = 変更されるのはこの週だけです。記憶はジャーナルに残ります。
 
@@ -3275,13 +3267,9 @@ journal.window.home.visible.text.this.isn.t.right = これは違います
 
 journal.window.home.visible.text.try.again = 再試行
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = 次の区間を待っています。数分かかることがあります。
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = この要約の対象範囲は一緒に保存されませんでした。
 
 journal.window.home.visible.text.yesterday.is.being.written.up = 昨日の分をまとめています…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = その操作をするまで、ジャーナルがすべて残します。
 
 journal.window.home.vitals.last.check.timestamp = 前回の確認: { $checked_at }。
 
@@ -3460,8 +3448,6 @@ journal.window.home.week.unreadable.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ 
 journal.window.home.welcome.first.week.framing = ジャーナルに残すものの多くは、約1週間たち、傾向を示せるだけの日がたまったころに役立ち始めます。今の時点で動いているものは次のとおりです:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 現在、バックアップの状態を確認できません。
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = 思考を行う場所を選択
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = 元に戻せませんでした。何も変更されていません。
 
@@ -3942,5 +3928,3 @@ journal.window.home.proof.failed = { $time }の区間は書き出せませんで
 journal.window.home.proof.heard.fresh = { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = { $time }の発話を書き出しました。
-
-journal.window.home.setup.agent.authenticate.step = 次に{ $agent }で{ $command }と入力し、{ $connector }を選んで認証してください。

@@ -1461,8 +1461,6 @@ journal.window.home.action.all.of.yesterdays.activities = กิจกรรม�
 
 journal.window.home.action.check.status = ตรวจสอบสถานะ
 
-journal.window.home.action.copy = คัดลอก
-
 journal.window.home.action.how.this.was.written = สรุปนี้เขียนขึ้นอย่างไร →
 
 journal.window.home.action.open.experiences = เปิดหน้าประสบการณ์
@@ -1771,8 +1769,6 @@ journal.window.home.link.label.check.system.health = ตรวจสอบสถ
 journal.window.home.link.label.health = สถานะระบบ →
 
 journal.window.home.link.label.name.voices.in.speakers = ระบุชื่อให้เสียงในหน้าผู้พูด →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = เอเจนต์อื่นและรหัสจับคู่ →
 
 journal.window.home.link.label.pair.a.device = จับคู่อุปกรณ์ →
 
@@ -2306,13 +2302,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ไม่�
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = ยังไม่มีการเขียนสรุปจากข้อมูลเมื่อวาน
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = ยังไม่มีข้อมูลที่มีเสียงส่งถึง journal ของคุณ เปิดไมโครโฟนในแอป solstone เพื่อลองใช้
-
 journal.window.home.visible.text.often.around.events.only = มักพบร่วมกัน เฉพาะในกิจกรรมจากปฏิทิน
 
 journal.window.home.visible.text.on.your.calendar.only = เฉพาะในปฏิทินของคุณ
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ให้รัน:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = เปลี่ยนเฉพาะสัปดาห์นี้ ความทรงจำยังอยู่ใน journal ของคุณ
 
@@ -2332,13 +2324,9 @@ journal.window.home.visible.text.this.isn.t.right = ข้อมูลนี้�
 
 journal.window.home.visible.text.try.again = ลองอีกครั้ง
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = กำลังรอช่วงถัดไป อาจใช้เวลาสักสองสามนาที
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = ไม่ได้บันทึกขอบเขตไว้พร้อมกับสรุปนี้
 
 journal.window.home.visible.text.yesterday.is.being.written.up = กำลังเขียนสรุปของเมื่อวาน…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = journal ของคุณจะเก็บทุกอย่างไว้จนกว่าคุณจะทำขั้นตอนนั้น
 
 journal.window.home.vitals.last.check.timestamp = ตรวจสอบล่าสุด: { $checked_at }
 
@@ -2513,8 +2501,6 @@ journal.window.home.week.unreadable.with.year = อ่านสัปดาห�
 journal.window.home.welcome.first.week.framing = ข้อมูลส่วนใหญ่ที่ journal ของคุณเก็บไว้จะเริ่มมีประโยชน์หลังผ่านไปประมาณหนึ่งสัปดาห์ เมื่อมีข้อมูลมากพอให้เห็นรูปแบบของแต่ละวัน ตอนนี้มีสิ่งเหล่านี้เกิดขึ้นแล้ว:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = ตอนนี้ไม่มีข้อมูลสถานะการสำรองข้อมูล
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = เลือกว่าจะให้การคิดทำงานที่ไหน
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = นำรายการนี้กลับมาไม่ได้ ไม่มีการเปลี่ยนแปลง
 
@@ -5002,5 +4988,3 @@ journal.window.home.proof.failed = ถอดเสียงช่วง { $time 
 journal.window.home.proof.heard.fresh = จาก { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = ถอดเสียงพูดในช่วง { $time } เป็นข้อความแล้ว
-
-journal.window.home.setup.agent.authenticate.step = จากนั้นพิมพ์ { $command } ใน { $agent } เลือก { $connector } และยืนยันตัวตน

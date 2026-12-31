@@ -11,6 +11,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests. the totals above the list say how many requests they cover.
 - on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
 - when you delete something, the confirmation now says how many days the trash is set to keep it.
+- on the today view, "getting started" now puts the most useful step first: turning on thinking, then adding your phone, then photos and email. connecting an agent joins the list once your journal has something to read, and the terminal command for it is on the agents view.
 - on the today view, the line quoted under "your week" now says which day it's from.
 - the daily briefing is now called the daily summary across your journal, including on the today view, in search, and in "your week", where links to a day's summary now say "open the daily summary".
 - on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and the today view, the thinking view, and search no longer show their retired sections.

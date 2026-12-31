@@ -1,0 +1,16 @@
+{
+  "description": "Button. Opens the page that sets up thinking on the computer that holds the journal.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "abd352d900a8264504a901f4f472f6c92bd0a4f50101aa2fed0ba0db4a7c503e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

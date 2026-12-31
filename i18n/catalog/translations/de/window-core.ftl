@@ -1552,8 +1552,6 @@ journal.window.home.action.all.of.yesterdays.activities = alle Aktivitäten von 
 
 journal.window.home.action.check.status = Status prüfen
 
-journal.window.home.action.copy = kopieren
-
 journal.window.home.action.how.this.was.written = wie das geschrieben wurde →
 
 journal.window.home.action.open.experiences = Erlebnisse öffnen
@@ -1893,8 +1891,6 @@ journal.window.home.link.label.check.system.health = Systemzustand prüfen →
 journal.window.home.link.label.health = Zustand →
 
 journal.window.home.link.label.name.voices.in.speakers = Stimmen auf der Seite Sprecher benennen →
-
-journal.window.home.link.label.other.agents.and.pairing.codes = andere Agenten und Kopplungscodes →
 
 journal.window.home.link.label.pair.a.device = Gerät koppeln →
 
@@ -2507,13 +2503,9 @@ journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nichts von
 
 journal.window.home.visible.text.nothing.from.yesterday.was.written.up = von gestern wurde nichts aufgeschrieben.
 
-journal.window.home.visible.text.nothing.with.sound.has.reached.your = noch hat nichts mit Ton dein Journal erreicht. schalte das Mikrofon in der solstone-App ein, um das zu versuchen.
-
 journal.window.home.visible.text.often.around.events.only = oft gemeinsam da · nur bei Terminen
 
 journal.window.home.visible.text.on.your.calendar.only = nur in deinem Kalender
-
-journal.window.home.visible.text.on.your.journal.s.computer.run = führe auf dem Computer mit deinem Journal Folgendes aus:
 
 journal.window.home.visible.text.only.this.week.changes.the.memory = nur diese Woche ändert sich. die Erinnerung bleibt in deinem Journal.
 
@@ -2533,13 +2525,9 @@ journal.window.home.visible.text.this.isn.t.right = das ist nicht richtig
 
 journal.window.home.visible.text.try.again = erneut versuchen
 
-journal.window.home.visible.text.waiting.for.the.next.segment.this = wartet auf das nächste Segment. das kann ein paar Minuten dauern.
-
 journal.window.home.visible.text.what.this.summary.covers.wasn.t = was diese Zusammenfassung umfasst, wurde nicht mit ihr gespeichert.
 
 journal.window.home.visible.text.yesterday.is.being.written.up = der gestrige Tag wird gerade aufgeschrieben…
-
-journal.window.home.visible.text.your.journal.keeps.everything.until.you = dein Journal behält bis dahin alles.
 
 journal.window.home.vitals.last.check.timestamp = letzte Prüfung: { $checked_at }.
 
@@ -2718,8 +2706,6 @@ journal.window.home.week.unreadable.with.year = die Woche vom{ $slot1 }{ $day }.
 journal.window.home.welcome.first.week.framing = das meiste, was dein Journal behält, wird nach etwa einer Woche nützlich. dann hat es genug von deinen Tagen, um Muster zu zeigen. hier siehst du, was schon passiert:
 
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = der Status der Sicherung ist gerade nicht verfügbar.
-
-journal.window.home.window.explanation.choose.where.the.thinking.happens = wähle, wo das Denken stattfindet
 
 journal.window.home.window.explanation.couldn.t.bring.this.back.nothing = das ließ sich nicht wieder anzeigen. nichts hat sich geändert.
 
@@ -5306,5 +5292,3 @@ journal.window.home.proof.failed = das Segment vom { $time } konnte nicht transk
 journal.window.home.proof.heard.fresh = vom { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = Gesprochenes vom { $time } wurde transkribiert.
-
-journal.window.home.setup.agent.authenticate.step = dann tippe { $command } in { $agent } ein, wähle { $connector } und authentifiziere dich.
