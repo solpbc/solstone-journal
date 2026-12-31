@@ -24,7 +24,7 @@ jiff = { version = "1.0.0", default-features = false, features = ["alloc"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.150", features = ["float_roundtrip"] }
 sha2 = "0.10.9"
-solstone-core-ogg-opus = { path = "../solstone-core-ogg-opus" }
+solstone-core-ogg-opus = { version = "0.1.0", path = "../solstone-core-ogg-opus" }
 """,
 }
 ROOT = Path(__file__).resolve().parents[1]
