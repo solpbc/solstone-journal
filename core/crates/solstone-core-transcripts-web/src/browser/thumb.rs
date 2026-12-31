@@ -8,6 +8,7 @@
 //! revalidation on every request before checking `If-None-Match` (`304`) or
 //! consulting the process-local in-memory LRU cache.
 
+use solstone_core_convey_http::serve::matching_validator;
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{BufReader, Read};
@@ -309,7 +310,7 @@ fn serve_thumbnail(
     let etag = compute_etag(identity, day, stream, key, file, stat, width);
 
     // 2. Honor `If-None-Match` ONLY after live visibility & stat checks passed.
-    if if_none_match.is_some_and(|hdr| etag_matches(hdr, &etag)) {
+    if if_none_match.is_some_and(|hdr| matching_validator(hdr, &etag, false).is_some()) {
         return Response::builder()
             .status(StatusCode::NOT_MODIFIED)
             .header(header::ETAG, etag)
@@ -473,14 +474,6 @@ fn compute_etag(
         .map(|b| format!("{b:02x}"))
         .collect::<String>();
     format!("\"v1-{hex}\"")
-}
-
-fn etag_matches(header_value: &str, expected: &str) -> bool {
-    header_value.split(',').any(|token| {
-        let trimmed = token.trim();
-        let unweak = trimmed.strip_prefix("W/").unwrap_or(trimmed);
-        unweak == expected || unweak == "*"
-    })
 }
 
 fn jpeg_response(bytes: Vec<u8>, etag: String) -> Response {

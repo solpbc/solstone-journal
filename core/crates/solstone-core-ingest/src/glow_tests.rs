@@ -2037,6 +2037,7 @@ mod enabled {
     ) -> (u16, axum::http::HeaderMap, Vec<u8>) {
         let mut builder = Request::builder()
             .uri("/app/devices/ingest/glow/words")
+            .header(header::ACCEPT_ENCODING, "gzip")
             .method("GET")
             .header("X-Solstone-Protocol-Version", "3");
         if with_content_type {
@@ -2160,6 +2161,48 @@ mod enabled {
         let dir = root.join("entities").join(folder);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(STATE), serde_json::to_vec(&state).unwrap()).unwrap();
+    }
+
+    #[tokio::test]
+    async fn glow_words_revalidates_compressed_list_until_words_change() {
+        let dir = root();
+        let app = solstone_core_convey_http::serve::common_layers(app(
+            dir.path(),
+            SpyNotifier::succeeding(),
+        ));
+        let entries: Vec<_> = (0..64)
+            .map(|i| {
+                let word = format!("theme{i}");
+                json!({"word": word, "display": word, "kind": "theme"})
+            })
+            .collect();
+        let publish = |words: &[Value]| {
+            publish_words(
+                dir.path(),
+                json!([]),
+                Some(json!({"v": 1, "entries": words}).to_string()),
+                None,
+            );
+        };
+        publish(&entries);
+        let (status, headers, bytes) = get_words_raw(&app, basis(CID_A), None, false).await;
+        assert_eq!(status, 200);
+        assert_eq!(headers[header::CONTENT_ENCODING], "gzip");
+        let tag = headers[header::ETAG].to_str().unwrap();
+        assert!(tag.ends_with("-gzip\""));
+        let (status, held, body) = get_words_raw(&app, basis(CID_A), Some(tag), false).await;
+        assert_eq!(held[header::ETAG], tag);
+        assert_eq!(held[header::VARY], headers[header::VARY]);
+        assert_eq!(held[header::CACHE_CONTROL], "no-store");
+        assert_eq!(status, 304);
+        assert!(body.is_empty());
+
+        publish(&entries[1..]);
+        let (status, changed, body) = get_words_raw(&app, basis(CID_A), Some(tag), false).await;
+        assert_eq!(status, 200);
+        assert_ne!(changed[header::ETAG], tag);
+        assert!(!body.is_empty());
+        assert_ne!(body, bytes);
     }
 
     #[tokio::test]

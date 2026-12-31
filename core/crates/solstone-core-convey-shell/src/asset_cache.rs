@@ -35,6 +35,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use sha2::{Digest, Sha256};
 use solstone_core_convey_http::coalesce::ResponseLocale;
+use solstone_core_convey_http::serve::matching_validator;
 use tower::ServiceExt;
 
 use crate::assets::{self, AssetKind, AssetRecord};
@@ -567,7 +568,9 @@ fn revalidated(
     validators: Option<&HeaderValue>,
 ) -> Response {
     let tag = tag.as_ref();
-    let held = validators.is_some_and(|validators| matches_validator(validators, tag, true));
+    let held = validators
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| matching_validator(v, tag, true).is_some());
     with_validator(response, tag, held)
 }
 
@@ -584,7 +587,9 @@ fn revalidated_variant(
         format!("\"{}-{encoding}\"", tag.trim_matches('"'))
     });
     let selected = selected.as_deref().unwrap_or(tag);
-    let held = validators.is_some_and(|validators| matches_validator(validators, selected, false));
+    let held = validators
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| matching_validator(v, selected, false).is_some());
     with_validator(response, if held { selected } else { tag }, held)
 }
 
@@ -609,28 +614,6 @@ fn with_validator(mut response: Response, tag: &str, held: bool) -> Response {
         parts.headers.remove(CONTENT_TYPE);
     }
     Response::from_parts(parts, Body::empty()).into_response()
-}
-
-/// `If-None-Match` uses weak comparison, and the server marks a gzipped
-/// answer's tag with its encoding, so both forms of our tag match.
-fn matches_validator(validators: &HeaderValue, tag: &str, allow_legacy_gzip: bool) -> bool {
-    let Ok(validators) = validators.to_str() else {
-        return false;
-    };
-    let ours = tag.trim_matches('"');
-    validators.split(',').map(str::trim).any(|candidate| {
-        if candidate == "*" {
-            return true;
-        }
-        let candidate = candidate.strip_prefix("W/").unwrap_or(candidate);
-        let Some(opaque) = candidate
-            .strip_prefix('"')
-            .and_then(|c| c.strip_suffix('"'))
-        else {
-            return false;
-        };
-        opaque == ours || (allow_legacy_gzip && opaque.strip_suffix("-gzip") == Some(ours))
-    })
 }
 
 /// Recompute a tree's hash from the bytes a router actually serves for it.

@@ -250,6 +250,28 @@ pub fn common_layers(router: Router) -> Router {
         .layer(RequestBodyLimitLayer::new(REQUEST_BODY_LIMIT))
 }
 
+/// `If-None-Match` uses weak comparison, and the server marks a gzipped
+/// answer's tag with its encoding, so both forms of our tag match.
+pub fn matching_validator<'a>(
+    validators: &'a str,
+    tag: &'a str,
+    allow_gzip: bool,
+) -> Option<&'a str> {
+    validators.split(',').map(str::trim).find_map(|candidate| {
+        if candidate == "*" {
+            return Some(tag);
+        }
+        let candidate = candidate.strip_prefix("W/").unwrap_or(candidate);
+        if candidate == tag {
+            return Some(tag);
+        }
+        if allow_gzip && candidate.strip_suffix("-gzip\"")? == tag.strip_suffix('"')? {
+            return Some(candidate);
+        }
+        None
+    })
+}
+
 /// A strong validator names one representation, and a gzipped answer is a
 /// different one from the plain bytes, so it gets its own tag. The dashboard's
 /// `If-None-Match` check accepts either form of its own tags.

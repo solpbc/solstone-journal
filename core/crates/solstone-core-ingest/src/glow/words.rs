@@ -5,6 +5,7 @@
 //! serve-time privacy verification, read-only confirmed portrait thumbnails,
 //! exact response size budgeting, and ETag conditional caching.
 
+use solstone_core_convey_http::serve::matching_validator;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io::Cursor;
@@ -883,15 +884,6 @@ fn resize_portrait_jpeg(raw_bytes: &[u8]) -> Option<Vec<u8>> {
     None
 }
 
-fn etag_matches(if_none_match: Option<&str>, etag: &str) -> bool {
-    let Some(raw) = if_none_match else {
-        return false;
-    };
-    raw.split(',')
-        .map(str::trim)
-        .any(|tag| tag == "*" || tag == etag || tag.strip_prefix("W/") == Some(etag))
-}
-
 pub(super) fn serve(root: &Path, if_none_match: Option<&str>) -> Result<Response> {
     let stored = read_stored_entries(root)?;
     let state = load_live_privacy_state(root);
@@ -952,10 +944,15 @@ pub(super) fn serve(root: &Path, if_none_match: Option<&str>) -> Result<Response
     let etag_val = HeaderValue::from_str(&etag).map_err(|_| Failure::Unavailable)?;
     let no_store = HeaderValue::from_static("no-store");
 
-    if etag_matches(if_none_match, &etag) {
+    if let Some(held) = if_none_match.and_then(|value| matching_validator(value, &etag, true)) {
+        let held = HeaderValue::from_str(held).map_err(|_| Failure::Unavailable)?;
         return Ok((
             StatusCode::NOT_MODIFIED,
-            [(header::CACHE_CONTROL, no_store), (header::ETAG, etag_val)],
+            [
+                (header::CACHE_CONTROL, no_store),
+                (header::ETAG, held),
+                (header::VARY, HeaderValue::from_static("accept-encoding")),
+            ],
         )
             .into_response());
     }

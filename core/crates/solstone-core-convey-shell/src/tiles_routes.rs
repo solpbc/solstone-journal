@@ -16,6 +16,7 @@
 //! - `host.openRecord` delegates live validation and route resolution directly to
 //!   [`crate::open_link::resolve_place_location`].
 
+use solstone_core_convey_http::serve::matching_validator;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -273,18 +274,6 @@ fn tile_error_response(locale: &str, err: TileError) -> Response {
     error_json(status, err.code.as_wire(), &message, &err.detail, err.meta)
 }
 
-fn etag_matches(headers: &HeaderMap, etag: &str) -> bool {
-    let Some(raw) = headers
-        .get(header::IF_NONE_MATCH)
-        .and_then(|v| v.to_str().ok())
-    else {
-        return false;
-    };
-    raw.split(',')
-        .map(str::trim)
-        .any(|tag| tag == "*" || tag == etag || tag.strip_prefix("W/") == Some(etag))
-}
-
 async fn run_blocking<F>(f: F) -> Response
 where
     F: FnOnce() -> Response + Send + 'static,
@@ -373,10 +362,15 @@ async fn list_pins(
             }
         };
         let etag = format!("\"{}\"", snap.pins_rev);
-        if etag_matches(&headers, &etag) {
+        if let Some(held) = headers
+            .get(header::IF_NONE_MATCH)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| matching_validator(v, &etag, true))
+        {
             return Response::builder()
                 .status(StatusCode::NOT_MODIFIED)
-                .header(header::ETAG, etag)
+                .header(header::ETAG, held)
+                .header(header::VARY, "accept-encoding")
                 .header(header::CACHE_CONTROL, "private, no-cache")
                 .body(Body::empty())
                 .expect("304 response builds");
@@ -1018,7 +1012,11 @@ async fn get_manifest(
             Err(err) => return tile_error_response(&locale, err),
         };
         let etag = format!("\"{cid}\"");
-        if etag_matches(&headers, &etag) {
+        if headers
+            .get(header::IF_NONE_MATCH)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| matching_validator(v, &etag, false).is_some())
+        {
             return Response::builder()
                 .status(StatusCode::NOT_MODIFIED)
                 .header(header::ETAG, etag)
@@ -1062,7 +1060,11 @@ async fn get_blob(
             Err(err) => return tile_error_response(&locale, err),
         };
         let etag = format!("\"{cid}\"");
-        if etag_matches(&headers, &etag) {
+        if headers
+            .get(header::IF_NONE_MATCH)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| matching_validator(v, &etag, false).is_some())
+        {
             return Response::builder()
                 .status(StatusCode::NOT_MODIFIED)
                 .header(header::ETAG, etag)
@@ -2219,17 +2221,20 @@ mod tests {
             serde_json::from_slice(&to_bytes(pins.into_body(), 1024 * 1024).await.unwrap())
                 .unwrap();
         assert_ne!(pins_json["pins_rev"].as_str().unwrap(), rev0);
-        let pins_304 = app
-            .clone()
-            .oneshot(with_localhost(
-                Request::get("/app/tiles/api/pins")
-                    .header(header::IF_NONE_MATCH, pins_etag)
-                    .body(Body::empty())
-                    .unwrap(),
-            ))
-            .await
-            .unwrap();
-        assert_eq!(pins_304.status(), StatusCode::NOT_MODIFIED);
+        let gzip = format!("\"{}-gzip\"", pins_etag.trim_matches('"'));
+        for validator in [&pins_etag, &gzip, &format!("\"other\", W/{gzip}")] {
+            let pins_304 = app
+                .clone()
+                .oneshot(with_localhost(
+                    Request::get("/app/tiles/api/pins")
+                        .header(header::IF_NONE_MATCH, validator.as_str())
+                        .body(Body::empty())
+                        .unwrap(),
+                ))
+                .await
+                .unwrap();
+            assert_eq!(pins_304.status(), StatusCode::NOT_MODIFIED);
+        }
 
         // Open session, use store key with '/' via ?key=, verify update preserves store & kills old session.
         let open = app
