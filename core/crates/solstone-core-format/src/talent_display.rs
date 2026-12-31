@@ -333,6 +333,7 @@ pub fn read(root: &Path, source: &Path) -> Option<Value> {
 /// Change one row under the caller's source lock, shared by every writer of these receipts.
 /// Retire the previous receipt before replacing canonical bytes. A later failure
 /// to save new metadata leaves the canonical record readable in English.
+/// A file that no longer reads is set aside when there is a receipt to save.
 pub fn publish(
     root: &Path,
     source: &Path,
@@ -341,13 +342,18 @@ pub fn publish(
 ) -> std::io::Result<()> {
     use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
     let path = display_path(source);
+    let mut damaged = false;
     let mut rows: Map<String, Value> = match std::fs::symlink_metadata(&path) {
         Ok(metadata) if metadata.is_file() && metadata.len() <= MAX_RECEIPT as u64 => {
             let journal = JournalRoot::open(root).map_err(std::io::Error::other)?;
             let relative = path.strip_prefix(root).map_err(std::io::Error::other)?;
             read_relative_file_bounded(&journal, relative, MAX_RECEIPT)
                 .map_err(std::io::Error::other)?
-                .and_then(|file| serde_json::from_slice(&file.bytes).ok())
+                .and_then(|file| {
+                    let rows = serde_json::from_slice(&file.bytes).ok();
+                    damaged = rows.is_none();
+                    rows
+                })
                 .unwrap_or_default()
         }
         Ok(_) if receipt.is_none() => return Ok(()), // Readers already reject this file.
@@ -370,6 +376,9 @@ pub fn publish(
             std::io::ErrorKind::InvalidData,
             "talent display metadata is too large",
         ));
+    }
+    if damaged {
+        solstone_core_journal_io::durability::set_aside(&path)?;
     }
     atomic_replace(path, &bytes, AtomicWriteOptions { mode: Some(0o600) })
         .map_err(std::io::Error::other)
@@ -611,6 +620,39 @@ mod tests {
             someone_said_openings(),
             &["Someone said:", "An unidentified speaker said:"]
         );
+    }
+
+    #[test]
+    fn a_damaged_display_file_is_kept_beside_the_one_that_replaces_it() {
+        for damaged in [&b"{\"a\":{\"version\":1},"[..], b"[]", b"\xff\xfe"] {
+            let dir = tempfile::tempdir().unwrap();
+            let source = activity_path(dir.path(), "work", "20260202");
+            let folder = source.parent().unwrap();
+            std::fs::create_dir_all(folder).unwrap();
+            std::fs::write(&source, "{}\n").unwrap();
+            let path = display_path(&source);
+            std::fs::write(&path, damaged).unwrap();
+
+            // With nothing to save there is nothing to replace it with.
+            publish(dir.path(), &source, "a", None).unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), damaged);
+            assert_eq!(std::fs::read_dir(folder).unwrap().count(), 2);
+
+            publish(dir.path(), &source, "b", Some(json!({"version": 1}))).unwrap();
+            let kept = std::fs::read_dir(folder)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|file| *file != path && *file != source)
+                .collect::<Vec<_>>();
+            assert_eq!(kept.len(), 1, "{kept:?}");
+            assert_eq!(std::fs::read(&kept[0]).unwrap(), damaged);
+            publish(dir.path(), &source, "c", Some(json!({"version": 1}))).unwrap();
+            assert_eq!(
+                read(dir.path(), &source),
+                Some(json!({"b": {"version": 1}, "c": {"version": 1}}))
+            );
+            assert_eq!(std::fs::read_dir(folder).unwrap().count(), 3);
+        }
     }
 
     #[test]
