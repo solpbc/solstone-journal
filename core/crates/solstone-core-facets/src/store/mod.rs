@@ -35,7 +35,6 @@ pub(crate) mod reference_scan;
 mod relationship_scans;
 mod retired;
 mod review_candidates;
-mod seeding;
 mod typed_names;
 mod write;
 
@@ -219,10 +218,6 @@ pub use review_candidates::{
     FacetReviewCandidateError, accept_candidate, dismiss_candidate, humanize_facet_title,
     load_candidates, load_listed_candidates, record_facet_candidates,
     record_facet_candidates_checked, reopen_candidate,
-};
-pub use seeding::{
-    SeedEntitiesError, SeedEntityBaseOutcome, SeedEntityInput, SeedEntityItemResult,
-    SeedEntityOutcome, seed_entities,
 };
 pub use strava_converted::{StravaConvertedLine, append_strava_converted, read_strava_converted};
 pub use superseded::{strava_lines_may_be_folded, superseded_record_ids};
