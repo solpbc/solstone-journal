@@ -8879,3 +8879,9 @@ journal.window.network.device.id.copy.failure = no se pudo copiar el id del disp
 journal.window.network.device.id.copy.success = id del dispositivo copiado
 
 journal.window.settings.clues.card.more = { $count } más en uso
+
+journal.window.signin.store.locked = el llavero de la computadora donde se ejecuta tu diario está bloqueado. desbloquéalo y vuelve a intentarlo.
+
+journal.window.signin.store.unavailable = tu diario no puede abrir ahora el almacén de claves de la computadora donde se ejecuta. vuelve a intentarlo en un momento.
+
+journal.window.system.health.index.checking = revisando la búsqueda…

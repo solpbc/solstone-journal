@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = ดัชนีค้นห
 
 journal.window.agents.activity.reason.index.unreadable = อ่านดัชนีค้นหาไม่ได้
 
-journal.window.agents.activity.reason.invalid.arguments = อาร์กิวเมนต์ในคำขอใช้กับเครื่องมือนี้ไม่ได้
+journal.window.agents.activity.reason.invalid.arguments = คำขออยู่ในรูปแบบที่ journal ของคุณเข้าใจไม่ได้
 
 journal.window.agents.activity.reason.missing.activity.source = การเชื่อมต่อนี้ไม่มีหมวดธุรกรรม ข้อความถอดเสียง โซเชียลมีเดีย ข้อความ glow ข้อความบนหน้าจอ ข้อมูลร่างกาย โน้ต เอกสาร หรือรูปภาพ
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = อ่านรายกา�
 
 journal.window.agents.activity.reason.record.validation = ตรวจสอบความถูกต้องของรายการข้อมูลความทรงจำไม่สำเร็จ
 
-journal.window.agents.activity.reason.reference.missing = การอ้างอิงนี้ไม่ได้ชี้ไปยังข้อมูลที่การเชื่อมต่อนี้มีสิทธิ์อ่าน
+journal.window.agents.activity.reason.reference.missing = คำขอระบุข้อมูลที่ journal ของคุณไม่พบ หรือเอเจนต์นี้ไม่มีสิทธิ์อ่าน
 
 journal.window.agents.activity.reason.reservation.publication = เผยแพร่รายการจองความทรงจำไม่ได้
 
@@ -4626,3 +4626,11 @@ journal.window.network.device.id.copy.success = คัดลอก ID ของ�
 journal.window.talent.story.speech.someone = มีคนพูดว่า "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = สิ่งที่คุณพูด
+
+journal.window.agents.activity.item.activity = กิจกรรมใน { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+       *[other] ยอดรวมนี้ครอบคลุมคำขอล่าสุด { $count } รายการ
+    }

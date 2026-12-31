@@ -3687,3 +3687,27 @@ journal.cli.top.waiting.services = (đang chờ dịch vụ)
 journal.cli.top.waiting.status = (đang chờ trạng thái)
 
 journal.cli.top.waiting.think = (đang chờ suy nghĩ)
+
+journal.cli.backup.destination.concurrent = sao lưu đã được bật trong lúc kiểm tra nên không lưu nơi lưu trữ này. { $error }
+
+journal.cli.backup.destination.saved.unchecked = đã lưu nơi lưu trữ bản sao lưu của bạn, nhưng nhật ký không kiểm tra được. { $error }
+
+journal.cli.signin.store.locked = chùm chìa khóa trên máy tính đang chạy nhật ký của bạn đang bị khóa. mở khóa rồi thử lại.
+
+journal.cli.signin.store.unavailable = nhật ký của bạn hiện không mở được kho khóa trên máy tính đang chạy nhật ký. thử lại sau một lát.
+
+journal.cli.sol.health.backlog.checking = đang kiểm tra đoạn nào vẫn cần xử lý…
+
+journal.cli.sol.health.backlog.refresh = lần kiểm tra đoạn gần nhất bắt đầu { $age }. đang kiểm tra lại…
+
+journal.cli.sol.health.index.checking = đang kiểm tra tìm kiếm…
+
+journal.cli.sol.health.index.refresh = lần kiểm tra tìm kiếm gần nhất bắt đầu { $age }. đang kiểm tra lại…
+
+journal.cli.sol.speakers.voice.changed = giọng nói này đã thay đổi. chạy lại `solstone call speakers presence { $cluster_id }`.
+
+journal.cli.sol.speakers.voice.code = mã giọng nói
+
+journal.cli.sol.speakers.voice.empty = không có mẫu nào cho giọng nói này.
+
+journal.cli.sol.speakers.voice.required = chạy `solstone call speakers presence { $cluster_id }`. rồi thử lại thao tác đặt tên hoặc bỏ qua giọng nói kèm `--lines-digest CODE`.

@@ -4355,3 +4355,5 @@ journal.window.import.ox.detail.document.choice = este arquivo não é uma expor
 journal.window.notifications.security.resolved.device = aviso de atualização de segurança para "{ $device_name }" resolvido
 
 journal.window.notifications.security.withdrawn.device = aviso de atualização de segurança para "{ $device_name }" retirado
+
+journal.window.import.detail.merge.choices.hidden = os lugares ou nomes que você ocultou na exportação também estão ocultos aqui.

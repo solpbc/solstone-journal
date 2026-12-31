@@ -3993,3 +3993,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } పాతది
 journal.cli.sol.skills.warning.conflict = హెచ్చరిక { $agent } { $skill } -> { $path } (ఇప్పటికే ఉన్న లింక్ అలాగే ఉంచారు; బదులుగా అక్కడ { $brand } skill కావాలంటే { $path } పాత్‌ను పక్కకు తరలించి, ఆపై { $command } నడపండి)
 
 journal.cli.sol.skills.warning.uninstall.conflict = హెచ్చరిక { $agent } { $skill } -> { $path } (వేరే చోటును సూచిస్తోంది; అలాగే ఉంచారు)
+
+journal.cli.journal.archive.import.hidden.choices = ఆర్కైవ్‌లో మీరు దాచిన ప్రదేశాలు లేదా పేర్లు ఇక్కడ కూడా దాచి ఉంటాయి.
+
+journal.cli.journal.archive.import.hidden.partial = ఆర్కైవ్‌లోని కొన్ని ప్రదేశాలు లేదా పేర్లు ఇప్పుడు ఇక్కడ దాచి ఉన్నాయి.
+
+journal.cli.journal.archive.space.floor = ఈ కాపీ వల్ల మీ జర్నల్‌కు చోటు చాలా తక్కువ మిగలవచ్చు. అయినప్పటికీ ఎగుమతి రన్ అవుతుంది.
+
+journal.cli.journal.archive.space.short = ఈ కాపీ మీరు ఎంచుకున్న డిస్క్‌లో పట్టకపోవచ్చు. అయినప్పటికీ ఎగుమతి రన్ అవుతుంది.
+
+journal.cli.sol.health.backlog.checking = ఇంకా పని మిగిలిన సెగ్మెంట్‌లను తనిఖీ చేస్తోంది…
+
+journal.cli.sol.health.backlog.refresh = చివరి సెగ్మెంట్ తనిఖీ { $age } మొదలైంది. మళ్ళీ తనిఖీ చేస్తోంది…
+
+journal.cli.sol.health.index.checking = సెర్చ్‌ను తనిఖీ చేస్తోంది…
+
+journal.cli.sol.health.index.refresh = చివరి సెర్చ్ తనిఖీ { $age } మొదలైంది. మళ్ళీ తనిఖీ చేస్తోంది…
+
+journal.cli.sol.speakers.voice.changed = ఈ గొంతు మారింది. `solstone call speakers presence { $cluster_id }` మళ్ళీ రన్ చేయండి.
+
+journal.cli.sol.speakers.voice.code = గొంతు కోడ్
+
+journal.cli.sol.speakers.voice.empty = ఈ గొంతుకు నమూనాలు అందుబాటులో లేవు.
+
+journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` రన్ చేయండి. తర్వాత `--lines-digest CODE` తో గొంతుకు పేరు పెట్టడానికి లేదా దాన్ని వదిలివేయడానికి మళ్ళీ ప్రయత్నించండి.

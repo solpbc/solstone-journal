@@ -3809,3 +3809,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } ล้าสม�
 journal.cli.sol.skills.warning.conflict = คำเตือน { $agent } { $skill } -> { $path } (เก็บลิงก์เดิมไว้ ย้าย { $path } ออกไปก่อนหากต้องการใช้ของ { $brand } แทน แล้วรัน { $command })
 
 journal.cli.sol.skills.warning.uninstall.conflict = คำเตือน { $agent } { $skill } -> { $path } (ชี้ไปยังตำแหน่งอื่น เก็บไว้)
+
+journal.cli.journal.archive.import.hidden.choices = สถานที่หรือชื่อที่คุณซ่อนไว้ในไฟล์เก็บถาวรจะซ่อนไว้ที่นี่ด้วย
+
+journal.cli.journal.archive.import.hidden.partial = สถานที่หรือชื่อบางส่วนจากไฟล์เก็บถาวรซ่อนไว้ที่นี่แล้ว
+
+journal.cli.journal.archive.space.floor = สำเนานี้อาจทำให้ journal ของคุณเหลือพื้นที่ว่างน้อยเกินไป แต่การส่งออกจะยังทำงานต่อ
+
+journal.cli.journal.archive.space.short = สำเนานี้อาจมีขนาดใหญ่เกินดิสก์ที่คุณเลือก แต่การส่งออกจะยังทำงานต่อ
+
+journal.cli.sol.health.backlog.checking = กำลังตรวจสอบว่าช่วงใดยังต้องประมวลผล…
+
+journal.cli.sol.health.backlog.refresh = การตรวจสอบช่วงครั้งล่าสุดเริ่มเมื่อ { $age } กำลังตรวจสอบอีกครั้ง…
+
+journal.cli.sol.health.index.checking = กำลังตรวจสอบการค้นหา…
+
+journal.cli.sol.health.index.refresh = การตรวจสอบการค้นหาครั้งล่าสุดเริ่มเมื่อ { $age } กำลังตรวจสอบอีกครั้ง…
+
+journal.cli.sol.speakers.voice.changed = เสียงนี้เปลี่ยนแปลงแล้ว ให้รัน `solstone call speakers presence { $cluster_id }` อีกครั้ง
+
+journal.cli.sol.speakers.voice.code = รหัสเสียง
+
+journal.cli.sol.speakers.voice.empty = ไม่มีตัวอย่างสำหรับเสียงนี้
+
+journal.cli.sol.speakers.voice.required = รัน `solstone call speakers presence { $cluster_id }` แล้วลองตั้งชื่อหรือละทิ้งเสียงนั้นอีกครั้งด้วย `--lines-digest CODE`

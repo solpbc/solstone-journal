@@ -3964,3 +3964,7 @@ journal.window.transcripts.folder.verb.moved = movido
 journal.window.transcripts.social.kind.whitewind.article = artigo do WhiteWind
 
 journal.window.search.hit.also.matched = também correspondeu aqui: { $kinds }
+
+journal.window.transcripts.browse.gap.source = nada desta fonte { $span }
+
+journal.window.transcripts.browse.gap.span = nada { $span }

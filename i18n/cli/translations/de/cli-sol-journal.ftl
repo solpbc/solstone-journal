@@ -3992,3 +3992,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } veraltet
 journal.cli.sol.skills.warning.conflict = Warnung { $agent } { $skill } -> { $path } (bestehender Link bleibt erhalten; verschiebe { $path } beiseite, falls du stattdessen den Link von { $brand } möchtest, und führe dann { $command } aus)
 
 journal.cli.sol.skills.warning.uninstall.conflict = Warnung { $agent } { $skill } -> { $path } (zeigt woandershin; behalten)
+
+journal.cli.journal.archive.import.hidden.choices = Orte oder Namen, die du im Archiv ausgeblendet hast, sind hier auch ausgeblendet.
+
+journal.cli.journal.archive.import.hidden.partial = einige Orte oder Namen aus dem Archiv sind hier jetzt ausgeblendet.
+
+journal.cli.journal.archive.space.floor = diese Kopie lässt deinem Journal vielleicht zu wenig Platz. der Export läuft trotzdem.
+
+journal.cli.journal.archive.space.short = diese Kopie passt vielleicht nicht auf den gewählten Datenträger. der Export läuft trotzdem.
+
+journal.cli.sol.health.backlog.checking = wird geprüft, welche Segmente noch bearbeitet werden müssen…
+
+journal.cli.sol.health.backlog.refresh = letzte Segmentprüfung startete { $age }. wird erneut geprüft…
+
+journal.cli.sol.health.index.checking = Suche wird geprüft…
+
+journal.cli.sol.health.index.refresh = letzte Suchprüfung startete { $age }. wird erneut geprüft…
+
+journal.cli.sol.speakers.voice.changed = diese Stimme hat sich geändert. führe `solstone call speakers presence { $cluster_id }` erneut aus.
+
+journal.cli.sol.speakers.voice.code = Stimmcode
+
+journal.cli.sol.speakers.voice.empty = keine Proben für diese Stimme verfügbar.
+
+journal.cli.sol.speakers.voice.required = führe `solstone call speakers presence { $cluster_id }` aus. versuche dann erneut, die Stimme mit `--lines-digest CODE` zu benennen oder zu verwerfen.

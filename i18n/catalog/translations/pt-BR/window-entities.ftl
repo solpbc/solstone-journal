@@ -4181,3 +4181,41 @@ journal.window.entities.visible.text.label.hint = uma ou duas palavras para quem
 journal.window.network.device.id.copy.failure = não foi possível copiar o id do dispositivo
 
 journal.window.network.device.id.copy.success = id do dispositivo copiado
+
+journal.window.entities.delete.rest.unanswered = seu diário não respondeu sobre o restante, então algumas delas também podem estar na lixeira. recarregue para verificar.
+
+journal.window.entities.delete.rest.unanswered.erase = seu diário não respondeu sobre o restante, então algumas delas também podem ter sido apagadas. recarregue para verificar.
+
+journal.window.entities.merge.preview.direction.same.name = duas entidades com o nome { $target_name } se tornam uma só
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } e { $target_name } se tornam uma só. a segunda mantém os próprios detalhes.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = você já aceitou esta sugestão, então não é possível restaurá-la.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = não foi possível restaurar esta sugestão. tente novamente.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = esta é você, e sua própria entidade é sempre uma pessoa.
+
+journal.window.entities.response.merge.refusal.name.missing = não foi possível encontrar { $name }. se você quis dizer { $other }, use o id { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = uma delas não tem tipo, então conta como pessoa. defina o tipo dela primeiro.
+
+journal.window.entities.response.name.shared = mais de uma entidade tem o nome { $name }. abra a que você quer dizer, ou use o id dela: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = mesclar em uma só
+
+journal.window.entities.trust.merge.confirm.same.name = mesclar as duas entidades com o nome "{ $target_name }" em uma só? não é possível desfazer isto. a que está aberta mantém os próprios detalhes. os outros nomes, e-mails, notas, associações com facetas, amostras de voz e fotos delas se juntam.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = mesclar as duas entidades com o nome "{ $target_name }" em uma só? não é possível desfazer isto. a que você escolheu mantém os próprios detalhes. os outros nomes, e-mails, notas, associações com facetas, amostras de voz e fotos delas se juntam.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = as notas, associações com facetas, amostras de voz e fotos delas se juntam.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = as duas têm uma foto de perfil escolhida, então a foto da que está aberta permanece.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = as duas têm uma foto de perfil escolhida, então a foto da que você escolheu permanece.
+
+journal.window.entities.trust.merge.swap.same.name = manter os detalhes desta em vez disso
+
+journal.window.entities.trust.merge.swap.same.name.picked = manter os detalhes da que você escolheu em vez disso
+
+journal.window.system.health.index.checking = verificando a busca…

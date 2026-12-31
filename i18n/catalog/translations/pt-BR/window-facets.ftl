@@ -1698,7 +1698,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = a entidade sugerida não está mais aqui
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = a entidade sugerida não é uma pessoa
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = nenhuma das sugestões aqui está salva como pessoa. se alguma delas for uma pessoa, defina o tipo dela como pessoa na página de entidades.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = não é possível aceitar isto agora.
 
@@ -3799,3 +3799,15 @@ journal.window.shared.return.position = { $position } de { $total }
 journal.window.shared.typed.discard = descartar o que você digitou
 
 journal.window.shared.typed.unsaved = você digitou isto aqui, e não foi salvo: { $text }
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } voz sem nome
+    [many] { $count } de vozes sem nome
+   *[other] { $count } vozes sem nome
+}
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] a lixeira está configurada para apagar itens após { $days } dia.
+    [many] a lixeira está configurada para apagar itens após { $days } de dias.
+   *[other] a lixeira está configurada para apagar itens após { $days } dias.
+}

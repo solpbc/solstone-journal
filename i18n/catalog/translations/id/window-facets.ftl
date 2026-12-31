@@ -1638,7 +1638,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = entitas yang disarankan tidak lagi ada di sini
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = entitas yang disarankan bukan orang
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = tidak satu pun saran di sini disimpan sebagai orang. jika salah satunya adalah orang, atur jenisnya menjadi orang di tampilan entitas.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ini tidak dapat diterima saat ini.
 
@@ -3505,3 +3505,11 @@ journal.window.facets.experiences.sheet.deleted.title = judul selalu dikirim ke 
 journal.window.facets.experiences.sheet.deleted.why = sesuatu yang menjadi asal pengalaman ini telah dihapus.
 
 journal.window.facets.experiences.sheet.scope.deleted = judul ini mungkin berasal dari sesuatu yang telah dihapus.
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+       *[other] { $count } suara tanpa nama
+    }
+
+journal.window.shared.app.trash.days = { $quantity ->
+       *[other] tong sampah diatur untuk menghapus permanen item setelah { $days } hari.
+    }

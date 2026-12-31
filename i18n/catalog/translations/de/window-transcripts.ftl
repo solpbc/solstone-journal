@@ -5488,3 +5488,25 @@ journal.window.notifications.security.withdrawn.device = Hinweis zur Sicherheits
 journal.window.speakers.source.system = Systemaudio
 
 journal.window.speakers.source.imported = importiert
+
+journal.window.health.backlog.media.checking = wird geprüft, welche Aufnahmen noch bearbeitet werden müssen…
+
+journal.window.health.backlog.media.refresh = letzte Segmentprüfung startete { $age }. wird erneut geprüft…
+
+journal.window.health.retry.muted = { $facet } ist stummgeschaltet. hebe die Stummschaltung auf, bevor du es erneut versuchst.
+
+journal.window.health.retry.no.activity = an diesem Tag gibt es keine Aktivität in nicht stummgeschalteten Facetten, daher gibt es nichts erneut zu versuchen.
+
+journal.window.health.search.refresh = letzte Suchprüfung startete { $age }. wird erneut geprüft…
+
+journal.window.speakers.error.voice.required = öffne die Stimme erneut. führe im Terminal `solstone call speakers presence CLUSTER_ID` aus. versuche dann erneut, die Stimme mit `--lines-digest CODE` zu benennen oder zu verwerfen.
+
+journal.window.speakers.error.voice.update = aktualisiere solstone, um diese Stimme zu benennen.
+
+journal.window.speakers.line.confirm.refresh = Sprecher bestätigt. dein Journal aktualisiert die Zusammenfassung.
+
+journal.window.speakers.line.correct.refresh = Zeile korrigiert. dein Journal aktualisiert die Zusammenfassung.
+
+journal.window.transcripts.browse.gap.source = nichts von dieser Quelle { $span }
+
+journal.window.transcripts.browse.gap.span = nichts { $span }

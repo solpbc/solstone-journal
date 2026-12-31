@@ -3929,3 +3929,35 @@ journal.window.home.proof.failed = segmen dari { $time } tidak dapat dituliskan.
 journal.window.home.proof.heard.fresh = dari { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = ucapan dari { $time } sudah dituliskan.
+
+journal.window.health.backlog.media.checking = memeriksa rekaman mana yang masih perlu diproses…
+
+journal.window.health.backlog.media.refresh = pemeriksaan segmen terakhir dimulai { $age }. memeriksa lagi…
+
+journal.window.health.retry.muted = { $facet } sedang dijeda. aktifkan lagi sebelum mencoba ulang.
+
+journal.window.health.retry.no.activity = tidak ada aktivitas di faset yang tidak dijeda pada hari itu, jadi tidak ada yang dapat dicoba ulang.
+
+journal.window.health.search.refresh = pemeriksaan pencarian terakhir dimulai { $age }. memeriksa lagi…
+
+journal.window.home.setup.sources.all = lihat semua yang dapat Anda tambahkan
+
+journal.window.home.setup.sources.email = temukan apa yang Anda tulis, dan pesan yang Anda balas.
+
+journal.window.home.setup.sources.photos = lihat foto dari iphone, ipad, atau mac Anda pada hari foto itu diambil. Anda memilih seberapa jauh ke belakang.
+
+journal.window.home.setup.thinking.action.how = pilih caranya
+
+journal.window.home.setup.thinking.action.local = gunakan komputer jurnal Anda
+
+journal.window.home.setup.thinking.action.other = gunakan opsi lain
+
+journal.window.home.setup.thinking.body = jurnal Anda menyimpan semua yang masuk. pemikiran membacanya, mendeskripsikan foto Anda, dan membuat tulisan tentang hari-hari Anda.
+
+journal.window.home.setup.thinking.fits = komputer jurnal Anda dapat menjalankan model untuk ini.
+
+journal.window.home.setup.thinking.title = aktifkan pemikiran
+
+journal.window.signin.store.locked = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
+
+journal.window.signin.store.unavailable = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.

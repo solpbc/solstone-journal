@@ -5432,3 +5432,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = questo file non è un'esportazione riconosciuta dal tuo diario. puoi comunque importarlo come documento per leggerlo e cercarvi dentro.
+
+journal.window.backup.linked.chronicle = il backup si è interrotto perché chronicle è una cartella collegata. il backup non può includerne i contenuti.
+
+journal.window.backup.linked.folders = l'ultimo backup ha salvato i collegamenti a queste cartelle, ma ha lasciato fuori i loro contenuti: { $folders }
+
+journal.window.import.detail.merge.choices.hidden = luoghi o nomi che hai nascosto nell'archivio compresso sono nascosti anche qui.

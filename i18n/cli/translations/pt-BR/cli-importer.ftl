@@ -4406,3 +4406,13 @@ journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
     [many] manteve { $count } de transcrições que ainda não podem ser transcritas de novo. as configurações de transcrição mostram o que elas estão aguardando. execute isto de novo quando elas estiverem prontas
    *[other] manteve { $count } transcrições que ainda não podem ser transcritas de novo. as configurações de transcrição mostram o que elas estão aguardando. execute isto de novo quando elas estiverem prontas
 }
+
+journal.cli.importer.body.apple.space.estimate = esta importação pode precisar de cerca de { $need } livres. o disco tem { $free } livres. a importação será executada mesmo assim.
+
+journal.cli.signin.store.locked = o chaveiro no computador que executa seu diário está bloqueado. desbloqueie-o e tente novamente.
+
+journal.cli.signin.store.unavailable = seu diário não consegue abrir o armazenamento de chaves no computador que executa seu diário agora. tente novamente em instantes.
+
+journal.cli.think.plan.muted = pular { $name } para facetas em pausa: { $facets }
+
+journal.cli.think.plan.no.active = pular { $name } porque nenhuma faceta está ativa

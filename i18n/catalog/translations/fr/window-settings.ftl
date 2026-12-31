@@ -8367,3 +8367,9 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } a publi�
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } a publié un article sans titre, attribué à { $writer }.
 
 journal.window.settings.clues.card.more = { $count } de plus en cours d’utilisation
+
+journal.window.signin.store.locked = le trousseau de clés de l’ordinateur qui fait tourner ton journal est verrouillé. déverrouille-le et réessaie.
+
+journal.window.signin.store.unavailable = ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner pour l’instant. réessaie dans un instant.
+
+journal.window.system.health.index.checking = vérification de la recherche…

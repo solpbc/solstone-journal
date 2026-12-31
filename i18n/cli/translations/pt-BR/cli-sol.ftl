@@ -4093,3 +4093,23 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } desatualizada
 journal.cli.sol.skills.warning.conflict = aviso { $agent } { $skill } -> { $path } (link existente preservado; mova { $path } para outro lugar se quiser a versão do { $brand } no lugar dele, depois execute { $command })
 
 journal.cli.sol.skills.warning.uninstall.conflict = aviso { $agent } { $skill } -> { $path } (aponta para outro lugar; mantido)
+
+journal.cli.backup.destination.concurrent = o backup foi ativado durante a verificação, então este destino não foi salvo. { $error }
+
+journal.cli.backup.destination.saved.unchecked = seu destino de backup foi salvo, mas seu diário não conseguiu verificá-lo. { $error }
+
+journal.cli.sol.health.backlog.checking = verificando quais segmentos ainda precisam de processamento…
+
+journal.cli.sol.health.backlog.refresh = a última verificação de segmentos começou { $age }. verificando de novo…
+
+journal.cli.sol.health.index.checking = verificando a busca…
+
+journal.cli.sol.health.index.refresh = a última verificação da busca começou { $age }. verificando de novo…
+
+journal.cli.sol.speakers.voice.changed = esta voz mudou. execute `solstone call speakers presence { $cluster_id }` de novo.
+
+journal.cli.sol.speakers.voice.code = código da voz
+
+journal.cli.sol.speakers.voice.empty = não há amostras disponíveis para esta voz.
+
+journal.cli.sol.speakers.voice.required = execute `solstone call speakers presence { $cluster_id }`. depois, tente nomear ou dispensar a voz de novo com `--lines-digest CODE`.

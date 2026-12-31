@@ -5001,3 +5001,25 @@ journal.window.notifications.security.withdrawn.device = ถอนประก�
 journal.window.speakers.source.system = เสียงระบบ
 
 journal.window.speakers.source.imported = นำเข้าแล้ว
+
+journal.window.health.backlog.media.checking = กำลังตรวจสอบว่าไฟล์ที่บันทึกไว้ใดยังต้องประมวลผล…
+
+journal.window.health.backlog.media.refresh = การตรวจสอบช่วงครั้งล่าสุดเริ่มเมื่อ { $age } กำลังตรวจสอบอีกครั้ง…
+
+journal.window.health.retry.muted = { $facet } ปิดเสียงอยู่ เปิดเสียงก่อนลองอีกครั้ง
+
+journal.window.health.retry.no.activity = ไม่มีกิจกรรมใน facet ที่ไม่ได้ปิดเสียงในวันนั้น จึงไม่มีรายการให้ลองอีกครั้ง
+
+journal.window.health.search.refresh = การตรวจสอบการค้นหาครั้งล่าสุดเริ่มเมื่อ { $age } กำลังตรวจสอบอีกครั้ง…
+
+journal.window.speakers.error.voice.required = เปิดเสียงนั้นอีกครั้ง ในเทอร์มินัลให้รัน `solstone call speakers presence CLUSTER_ID` แล้วลองตั้งชื่อหรือละทิ้งเสียงนั้นอีกครั้งด้วย `--lines-digest CODE`
+
+journal.window.speakers.error.voice.update = อัปเดต solstone เพื่อตั้งชื่อเสียงนี้
+
+journal.window.speakers.line.confirm.refresh = ยืนยันผู้พูดแล้ว journal จะอัปเดตสรุปให้
+
+journal.window.speakers.line.correct.refresh = แก้ไขบรรทัดแล้ว journal จะอัปเดตสรุปให้
+
+journal.window.transcripts.browse.gap.source = ไม่มีรายการจากแหล่งข้อมูลนี้ { $span }
+
+journal.window.transcripts.browse.gap.span = ไม่มีรายการ { $span }

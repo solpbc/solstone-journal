@@ -4847,3 +4847,35 @@ journal.window.home.proof.failed = não foi possível transcrever o segmento de 
 journal.window.home.proof.heard.fresh = de { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = a fala de { $time } foi transcrita.
+
+journal.window.health.backlog.media.checking = verificando quais gravações ainda precisam de processamento…
+
+journal.window.health.backlog.media.refresh = a última verificação de segmentos começou { $age }. verificando de novo…
+
+journal.window.health.retry.muted = { $facet } está em pausa. reative-a antes de tentar novamente.
+
+journal.window.health.retry.no.activity = não há atividade em facetas que não estejam em pausa naquele dia, então não há nada para tentar novamente.
+
+journal.window.health.search.refresh = a última verificação da busca começou { $age }. verificando de novo…
+
+journal.window.home.setup.sources.all = ver tudo o que você pode adicionar
+
+journal.window.home.setup.sources.email = encontre o que você escreveu e a que estava respondendo.
+
+journal.window.home.setup.sources.photos = veja fotos do seu iphone, ipad ou mac nos dias em que você as tirou. você escolhe até quando voltar.
+
+journal.window.home.setup.thinking.action.how = escolher como
+
+journal.window.home.setup.thinking.action.local = usar o computador do seu diário
+
+journal.window.home.setup.thinking.action.other = usar outra opção
+
+journal.window.home.setup.thinking.body = seu diário mantém tudo o que entra. o pensamento lê tudo, descreve suas fotos e escreve sobre os seus dias.
+
+journal.window.home.setup.thinking.fits = o computador do seu diário pode executar um modelo para isso.
+
+journal.window.home.setup.thinking.title = ativar o pensamento
+
+journal.window.signin.store.locked = o chaveiro no computador que executa seu diário está bloqueado. desbloqueie-o e tente novamente.
+
+journal.window.signin.store.unavailable = seu diário não consegue abrir o armazenamento de chaves no computador que executa seu diário agora. tente novamente em instantes.

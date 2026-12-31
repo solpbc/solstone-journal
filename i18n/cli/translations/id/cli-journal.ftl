@@ -3380,3 +3380,11 @@ journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_
 journal.cli.journal.help.overview.v3 = { $invocation } - jurnal di komputer ini{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }perintah umum:{ $line_break }{ $common }{ $line_break }{ $line_break }perintah lokal dan pemeliharaan:{ $line_break }{ $local }{ $line_break }{ $line_break }perintah layanan dan alur:{ $line_break }{ $processes }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }tampilkan bantuan ini{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }tampilkan versi{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }aktifkan mode terperinci
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' ada di tong sampah; pulihkan di pengaturan, atau hapus permanen terlebih dahulu untuk menonaktifkan namanya
+
+journal.cli.journal.archive.import.hidden.choices = tempat atau nama yang Anda sembunyikan di arsip disembunyikan di sini juga.
+
+journal.cli.journal.archive.import.hidden.partial = beberapa tempat atau nama dari arsip kini disembunyikan di sini.
+
+journal.cli.journal.archive.space.floor = salinan ini mungkin menyisakan terlalu sedikit ruang untuk jurnal Anda. ekspor tetap berjalan.
+
+journal.cli.journal.archive.space.short = salinan ini mungkin tidak muat di disk yang Anda pilih. ekspor tetap berjalan.

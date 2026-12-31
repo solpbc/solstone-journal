@@ -5176,3 +5176,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = diese Datei ist kein Export, den dein Journal erkennt. du kannst sie trotzdem als Dokument zum Lesen und Durchsuchen übernehmen.
+
+journal.window.backup.linked.chronicle = die Sicherung wurde gestoppt, weil chronicle ein verknüpfter Ordner ist. die Sicherung kann seinen Inhalt nicht einbeziehen.
+
+journal.window.backup.linked.folders = die letzte Sicherung hat die Links zu diesen Ordnern gespeichert, ihren Inhalt aber ausgelassen: { $folders }
+
+journal.window.import.detail.merge.choices.hidden = Orte oder Namen, die du im Archiv ausgeblendet hast, sind hier auch ausgeblendet.

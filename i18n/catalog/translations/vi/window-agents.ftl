@@ -148,7 +148,7 @@ journal.window.agents.activity.reason.index.locked = chỉ mục tìm kiếm đa
 
 journal.window.agents.activity.reason.index.unreadable = không đọc được chỉ mục tìm kiếm
 
-journal.window.agents.activity.reason.invalid.arguments = tham số yêu cầu không hợp lệ với công cụ này
+journal.window.agents.activity.reason.invalid.arguments = tác nhân đã hỏi theo cách nhật ký của bạn không hiểu được.
 
 journal.window.agents.activity.reason.missing.activity.source = kết nối này không có mục giao dịch, bản chép lời, mạng xã hội, tin nhắn, glow, chữ trên màn hình, cơ thể, ghi chú, tài liệu hoặc ảnh
 
@@ -228,7 +228,7 @@ journal.window.agents.activity.reason.record.read = không đọc được bản
 
 journal.window.agents.activity.reason.record.validation = bản ghi ký ức không qua được bước kiểm tra hợp lệ
 
-journal.window.agents.activity.reason.reference.missing = tham chiếu không trỏ tới nội dung nào mà kết nối này được phép đọc
+journal.window.agents.activity.reason.reference.missing = tác nhân đã yêu cầu nội dung nhật ký của bạn không tìm thấy, hoặc tác nhân này không được phép đọc.
 
 journal.window.agents.activity.reason.reservation.publication = không ghi được phần giữ chỗ cho ký ức
 
@@ -3630,3 +3630,15 @@ journal.window.talent.story.speech.someone = ai đó đã nói: "{ $quote }"
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
 
 journal.window.talent.story.speech.unknown = một người nói chưa rõ danh tính đã nói: "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = những gì bạn đã nói
+
+journal.window.agents.activity.item.activity = một hoạt động trong { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+   *[other] các tổng này gồm { $count } yêu cầu mới nhất.
+}
+
+journal.window.backup.linked.chronicle = sao lưu đã dừng vì chronicle là thư mục liên kết. sao lưu không thể gồm nội dung bên trong.
+
+journal.window.backup.linked.folders = bản sao lưu gần nhất đã lưu liên kết tới các thư mục này nhưng không đưa nội dung bên trong vào: { $folders }

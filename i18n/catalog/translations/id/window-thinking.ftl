@@ -3451,3 +3451,11 @@ journal.window.thinking.runs.suggest.facts = mengusulkan fakta tentang entitas
 journal.window.speakers.source.system = audio sistem
 
 journal.window.speakers.source.imported = diimpor
+
+journal.window.speakers.error.voice.required = buka lagi suara ini. di terminal, jalankan `solstone call speakers presence CLUSTER_ID`. lalu coba lagi memberi nama atau mengabaikan suara ini dengan `--lines-digest CODE`.
+
+journal.window.speakers.error.voice.update = perbarui solstone untuk memberi nama suara ini.
+
+journal.window.speakers.line.confirm.refresh = pembicara dikonfirmasi. jurnal Anda akan memperbarui ringkasan.
+
+journal.window.speakers.line.correct.refresh = baris dikoreksi. jurnal Anda akan memperbarui ringkasan.

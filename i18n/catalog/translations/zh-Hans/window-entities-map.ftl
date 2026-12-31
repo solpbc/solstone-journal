@@ -2710,7 +2710,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = 建议的实体已经不在这里
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = 建议的实体不是人
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = 这里建议的项都没有保存为“人”。如果其中有某一项是人，在实体视图中将其类型设为“人”。
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = 现在无法接受。
 
@@ -4964,3 +4964,43 @@ journal.window.map.place.reload = 重新加载此地点
 journal.window.map.place.saved.unavailable = 已保存。你的 journal 无法重新打开这个地点。
 
 journal.window.map.response.places.unavailable = 你的 journal 无法读取你的地点列表，因此地图无法确定你隐藏了哪些地点。
+
+journal.window.entities.delete.rest.unanswered = 你的 journal 没有回应其余部分，其中一些可能也在回收站里。重新加载即可检查。
+
+journal.window.entities.delete.rest.unanswered.erase = 你的 journal 没有回应其余部分，其中一些可能也已被抹掉。重新加载即可检查。
+
+journal.window.entities.merge.preview.direction.same.name = 两个名为“{ $target_name }”的实体合并为一个
+
+journal.window.entities.merge.preview.direction.same.name.linked = “{ $source_name }”和“{ $target_name }”合并为一个。后者保留详细信息。
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = 你已接受这条建议，因此无法恢复。
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = 无法恢复这条建议。重试。
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = 这是你本人，你自己的实体始终是人。
+
+journal.window.entities.response.merge.refusal.name.missing = 未找到“{ $name }”。如果你指的是“{ $other }”，使用 ID { $id }。
+
+journal.window.entities.response.merge.refusal.no.type = 其中一项没有设置类型，因此视为人。先设置它的类型。
+
+journal.window.entities.response.name.shared = 有多个实体的名称都是“{ $name }”。打开你要找的那一项，或使用其 ID：{ $ids }
+
+journal.window.entities.trust.merge.action.same.name = 合并为一个
+
+journal.window.entities.trust.merge.confirm.same.name = 把两个名为“{ $target_name }”的实体合并为一个？这无法撤销。当前打开的那一项会保留详细信息。它们的其他名称、电子邮件、笔记、分面关联、声音样本和照片会合并到一起。
+
+journal.window.entities.trust.merge.confirm.same.name.picked = 把两个名为“{ $target_name }”的实体合并为一个？这无法撤销。你选中的那一项会保留详细信息。它们的其他名称、电子邮件、笔记、分面关联、声音样本和照片会合并到一起。
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = 它们的笔记、分面关联、声音样本和照片会合并到一起。
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = 两者都有选定的头像，所以当前打开的那一项上的头像会留下。
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = 两者都有选定的头像，所以你选中的那一项上的头像会留下。
+
+journal.window.entities.trust.merge.swap.same.name = 改为保留当前这一项的详细信息
+
+journal.window.entities.trust.merge.swap.same.name.picked = 改为保留所选这一项的详细信息
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    *[other] { $count } 个未命名的声音
+}

@@ -148,7 +148,7 @@ journal.window.agents.activity.reason.index.locked = शोध निर्द�
 
 journal.window.agents.activity.reason.index.unreadable = शोध निर्देशिका वाचता आली नाही
 
-journal.window.agents.activity.reason.invalid.arguments = विनंतीचे आर्ग्युमेंट या टूलसाठी वैध नव्हते
+journal.window.agents.activity.reason.invalid.arguments = त्याने अशा पद्धतीने विनंती केली जी तुमच्या जर्नलला समजली नाही.
 
 journal.window.agents.activity.reason.missing.activity.source = या कनेक्शनच्या परवानगीत व्यवहार, ट्रान्सक्रिप्ट, सोशल मीडिया, मेसेज, ग्लो, स्क्रीनवरील मजकूर, शरीर, नोट्स, दस्तऐवज किंवा फोटो यांपैकी कोणताही प्रकार नाही
 
@@ -228,7 +228,7 @@ journal.window.agents.activity.reason.record.read = स्मृतीतील 
 
 journal.window.agents.activity.reason.record.validation = स्मृतीतील नोंदीची पडताळणी अयशस्वी झाली
 
-journal.window.agents.activity.reason.reference.missing = या संदर्भामधून या कनेक्शनला वाचण्याची परवानगी असलेली कोणतीही गोष्ट मिळाली नाही
+journal.window.agents.activity.reason.reference.missing = त्याने अशी गोष्ट मागितली जी तुमच्या जर्नलला सापडली नाही, किंवा जी वाचण्याची या एजंटला परवानगी नाही.
 
 journal.window.agents.activity.reason.reservation.publication = स्मृतीतील राखून ठेवण्याची नोंद जागी ठेवता आली नाही
 
@@ -3697,3 +3697,16 @@ journal.window.talent.story.speech.unknown = एका अज्ञात वक
 journal.window.talent.story.speech.someone = कोणीतरी म्हटले: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = तुम्ही जे म्हणालात
+
+journal.window.agents.activity.item.activity = { $name } पैलूमधील एक ॲक्टिव्हिटी
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] या एकूण आकड्यांमध्ये सर्वात नवीन विनंतीचा समावेश आहे.
+   *[other] या एकूण आकड्यांमध्ये सर्वात नवीन { $count } विनंत्यांचा समावेश आहे.
+}
+
+journal.window.backup.linked.chronicle = chronicle हे लिंक केलेले फोल्डर असल्यामुळे बॅकअप थांबला. बॅकअप त्याचा कंटेंट समाविष्ट करू शकत नाही.
+
+journal.window.backup.linked.folders = मागील बॅकअपने या फोल्डरच्या लिंक सेव्ह केल्या, पण त्यांचा कंटेंट वगळला: { $folders }

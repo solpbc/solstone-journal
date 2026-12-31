@@ -3953,3 +3953,17 @@ journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } 警�
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
     *[other] 已保留 { $count } 份暂时无法重新转写的转写。转写设置会显示它们正在等待什么。就绪后再运行一次
 }
+
+journal.cli.backup.destination.concurrent = 检查期间备份已开启，因此未保存此目的地。{ $error }
+
+journal.cli.backup.destination.saved.unchecked = 备份目的地已保存，但你的 journal 无法检查它。{ $error }
+
+journal.cli.importer.body.apple.space.estimate = 此次导入可能需要约 { $need } 可用空间。磁盘可用空间为 { $free }。导入仍会继续运行。
+
+journal.cli.signin.store.locked = 运行你的 journal 的电脑上，密钥环已锁定。解锁后重试。
+
+journal.cli.signin.store.unavailable = 你的 journal 目前无法打开其所在电脑上的密钥存储。稍后重试。
+
+journal.cli.think.plan.muted = 因分面已静音，跳过 { $name }：{ $facets }
+
+journal.cli.think.plan.no.active = 因为没有活跃的分面，跳过 { $name }

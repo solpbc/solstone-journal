@@ -2711,7 +2711,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = เอนทิตีที่แนะนำไม่อยู่ที่นี่แล้ว
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = เอนทิตีที่แนะนำไม่ใช่บุคคล
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ไม่มีรายการที่แนะนำไว้ที่นี่บันทึกเป็นบุคคล หากรายการใดเป็นบุคคล ให้ตั้งประเภทเป็นบุคคลในหน้าเอนทิตี
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ตอนนี้ยอมรับรายการนี้ไม่ได้
 
@@ -4965,3 +4965,43 @@ journal.window.map.place.reload = โหลดสถานที่นี้ใ�
 journal.window.map.place.saved.unavailable = บันทึกแล้ว แต่ journal ของคุณเปิดสถานที่นี้อีกครั้งไม่ได้
 
 journal.window.map.response.places.unavailable = journal ของคุณอ่านรายการสถานที่ไม่ได้ แผนที่จึงบอกไม่ได้ว่าคุณซ่อนสถานที่ใดไว้
+
+journal.window.entities.delete.rest.unanswered = journal ของคุณไม่ตอบเกี่ยวกับรายการที่เหลือ บางรายการจึงอาจอยู่ในถังขยะด้วย โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.entities.delete.rest.unanswered.erase = journal ของคุณไม่ตอบเกี่ยวกับรายการที่เหลือ บางรายการจึงอาจถูกลบถาวรไปแล้วด้วย โหลดใหม่เพื่อตรวจสอบ
+
+journal.window.entities.merge.preview.direction.same.name = เอนทิตีชื่อ { $target_name } ทั้ง 2 รายการจะรวมเป็นหนึ่งเดียว
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } และ { $target_name } จะรวมเป็นหนึ่งเดียว โดยรายการที่สองจะเก็บรายละเอียดไว้
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = คุณยอมรับคำแนะนำนี้ไปแล้ว จึงกู้คืนไม่ได้
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = กู้คืนคำแนะนำนี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = นี่คือตัวคุณ และเอนทิตีของคุณเองเป็นบุคคลเสมอ
+
+journal.window.entities.response.merge.refusal.name.missing = ไม่พบ { $name } หากหมายถึง { $other } ให้ใช้ ID { $id }
+
+journal.window.entities.response.merge.refusal.no.type = หนึ่งในรายการเหล่านี้ยังไม่มีประเภท จึงนับเป็นบุคคล ตั้งค่าประเภทก่อน
+
+journal.window.entities.response.name.shared = มีเอนทิตีชื่อ { $name } มากกว่า 1 รายการ เปิดรายการที่ต้องการหรือใช้ ID: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = รวมเป็นหนึ่งเดียว
+
+journal.window.entities.trust.merge.confirm.same.name = รวมเอนทิตีชื่อ "{ $target_name }" ทั้ง 2 รายการเป็นหนึ่งเดียวไหม? เลิกทำไม่ได้ เอนทิตีที่เปิดอยู่จะเก็บรายละเอียดไว้ ส่วนชื่ออื่น อีเมล โน้ต การเชื่อมโยงกับ facet ตัวอย่างเสียง และรูปภาพของทั้งคู่จะรวมเข้าด้วยกัน
+
+journal.window.entities.trust.merge.confirm.same.name.picked = รวมเอนทิตีชื่อ "{ $target_name }" ทั้ง 2 รายการเป็นหนึ่งเดียวไหม? เลิกทำไม่ได้ เอนทิตีที่เลือกจะเก็บรายละเอียดไว้ ส่วนชื่ออื่น อีเมล โน้ต การเชื่อมโยงกับ facet ตัวอย่างเสียง และรูปภาพของทั้งคู่จะรวมเข้าด้วยกัน
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = โน้ต การเชื่อมโยงกับ facet ตัวอย่างเสียง และรูปภาพของทั้งคู่จะรวมเข้าด้วยกัน
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = ทั้งคู่มีรูปโปรไฟล์ที่เลือกไว้แล้ว จึงเก็บรูปของเอนทิตีที่เปิดอยู่ไว้
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = ทั้งคู่มีรูปโปรไฟล์ที่เลือกไว้แล้ว จึงเก็บรูปของเอนทิตีที่เลือกไว้
+
+journal.window.entities.trust.merge.swap.same.name = เก็บรายละเอียดของเอนทิตีนี้แทน
+
+journal.window.entities.trust.merge.swap.same.name.picked = เก็บรายละเอียดของเอนทิตีที่เลือกแทน
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+       *[other] เสียงที่ยังไม่มีชื่อ { $count } เสียง
+    }

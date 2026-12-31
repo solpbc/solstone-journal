@@ -2662,7 +2662,7 @@ journal.window.import.status.failed.line.publication = gagal saat menyimpan ke j
 
 journal.window.import.status.failed.line.timeout = waktu habis sebelum selesai
 
-journal.window.import.status.pending = menunggu
+journal.window.import.status.pending = tertunda
 
 journal.window.import.status.running = berjalan
 
@@ -2800,7 +2800,7 @@ journal.window.import.strings.nothing.to.import.nothing.to.import = tidak ada ya
 
 journal.window.import.strings.original.file.original.file = file asli
 
-journal.window.import.strings.pending.pending = menunggu
+journal.window.import.strings.pending.pending = tertunda
 
 journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = tidak ada tanggal di foto · ditempatkan pada waktu impor
 
@@ -3649,3 +3649,5 @@ journal.window.import.ox.detail.document.choice = file ini bukan ekspor yang dik
 journal.window.notifications.security.resolved.device = pemberitahuan pembaruan keamanan untuk "{ $device_name }" terselesaikan
 
 journal.window.notifications.security.withdrawn.device = pemberitahuan pembaruan keamanan untuk "{ $device_name }" ditarik kembali
+
+journal.window.import.detail.merge.choices.hidden = tempat atau nama yang Anda sembunyikan di arsip disembunyikan di sini juga.

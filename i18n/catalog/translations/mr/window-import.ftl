@@ -4004,3 +4004,5 @@ journal.window.import.ox.detail.document.choice = ही फाइल तुम�
 journal.window.notifications.security.resolved.device = "{ $device_name }" साठी सुरक्षा अपडेटच्या सूचनेचे निराकरण झाले
 
 journal.window.notifications.security.withdrawn.device = "{ $device_name }" साठी सुरक्षा अपडेटची सूचना मागे घेतली
+
+journal.window.import.detail.merge.choices.hidden = तुम्ही आर्काइव्हमध्ये लपवलेली ठिकाणे किंवा नावे येथेही लपवलेली आहेत.

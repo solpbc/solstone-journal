@@ -5600,3 +5600,25 @@ journal.window.notifications.security.withdrawn.device = "{ $device_name }" क�
 journal.window.speakers.source.system = सिस्टम ऑडियो
 
 journal.window.speakers.source.imported = इंपोर्ट किया गया
+
+journal.window.health.backlog.media.checking = जाँच जारी है कि किन रिकॉर्डिंग पर काम बाकी है…
+
+journal.window.health.backlog.media.refresh = पिछली खंड जाँच { $age } शुरू हुई थी। फिर जाँच जारी है…
+
+journal.window.health.retry.muted = { $facet } म्यूट है। फिर कोशिश करने से पहले इसका म्यूट हटाएँ।
+
+journal.window.health.retry.no.activity = उस दिन ऐसे पहलुओं में कोई गतिविधि नहीं है जो म्यूट न हों, इसलिए फिर कोशिश करने के लिए कुछ नहीं है।
+
+journal.window.health.search.refresh = पिछली खोज जाँच { $age } शुरू हुई थी। फिर जाँच जारी है…
+
+journal.window.speakers.error.voice.required = इस आवाज़ को फिर खोलें। टर्मिनल में `solstone call speakers presence CLUSTER_ID` चलाएँ। फिर `--lines-digest CODE` के साथ आवाज़ को नाम देने या खारिज करने की दोबारा कोशिश करें।
+
+journal.window.speakers.error.voice.update = इस आवाज़ को नाम देने के लिए solstone अपडेट करें।
+
+journal.window.speakers.line.confirm.refresh = वक्ता की पुष्टि हो गई। आपका जर्नल सार अपडेट करेगा।
+
+journal.window.speakers.line.correct.refresh = पंक्ति सही कर दी गई। आपका जर्नल सार अपडेट करेगा।
+
+journal.window.transcripts.browse.gap.source = { $span } के दौरान इस स्रोत से कुछ नहीं
+
+journal.window.transcripts.browse.gap.span = { $span } के दौरान कुछ नहीं

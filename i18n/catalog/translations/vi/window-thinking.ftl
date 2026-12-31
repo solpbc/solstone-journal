@@ -3451,3 +3451,11 @@ journal.window.thinking.window.state.text.your.endpoint = điểm cuối của b
 journal.window.speakers.source.system = âm thanh hệ thống
 
 journal.window.speakers.source.imported = đã nhập
+
+journal.window.speakers.error.voice.required = mở lại giọng nói này. trong terminal, chạy `solstone call speakers presence CLUSTER_ID`. rồi thử lại thao tác đặt tên hoặc bỏ qua giọng nói kèm `--lines-digest CODE`.
+
+journal.window.speakers.error.voice.update = cập nhật solstone để đặt tên cho giọng nói này.
+
+journal.window.speakers.line.confirm.refresh = đã xác nhận người nói. nhật ký sẽ cập nhật bản tóm tắt.
+
+journal.window.speakers.line.correct.refresh = đã sửa câu nói. nhật ký sẽ cập nhật bản tóm tắt.

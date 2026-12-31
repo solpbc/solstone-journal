@@ -5794,3 +5794,27 @@ journal.window.home.proof.failed = non è stato possibile trascrivere il segment
 journal.window.home.proof.heard.fresh = del { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = il parlato del { $time } è stato trascritto.
+
+journal.window.home.setup.sources.all = vedi tutto ciò che puoi aggiungere
+
+journal.window.home.setup.sources.email = trova ciò che hai scritto e a cosa stavi rispondendo.
+
+journal.window.home.setup.sources.photos = vedi le foto dal tuo iphone, ipad o mac nei giorni in cui le hai scattate. scegli tu fino a quando risalire.
+
+journal.window.home.setup.thinking.action.how = scegli come
+
+journal.window.home.setup.thinking.action.local = usa il computer del tuo diario
+
+journal.window.home.setup.thinking.action.other = usa qualcos'altro
+
+journal.window.home.setup.thinking.body = il tuo diario conserva tutto ciò che arriva. il ragionamento lo legge, descrive le tue foto e scrive il resoconto delle tue giornate.
+
+journal.window.home.setup.thinking.fits = il computer del tuo diario può eseguire un modello per questo.
+
+journal.window.home.setup.thinking.title = attiva il ragionamento
+
+journal.window.shared.app.trash.days = { $quantity ->
+        [one] il cestino è impostato per cancellare gli elementi dopo 1 giorno.
+        [many] il cestino è impostato per cancellare gli elementi dopo { $days } di giorni.
+       *[other] il cestino è impostato per cancellare gli elementi dopo { $days } giorni.
+    }

@@ -3839,7 +3839,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = la entidad sugerida ya no está aquí
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = la entidad sugerida no es una persona
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ninguna de las entidades sugeridas aquí está guardada como persona. si alguna es una persona, cambia su tipo a persona en la vista de entidades.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = esto no se puede aceptar ahora mismo.
 
@@ -5901,3 +5901,45 @@ journal.window.map.place.reload = recargar este lugar
 journal.window.map.place.saved.unavailable = se guardó. tu diario no pudo volver a abrir este lugar.
 
 journal.window.map.response.places.unavailable = tu diario no pudo leer tu lista de lugares, así que el mapa no puede saber cuáles ocultaste.
+
+journal.window.entities.delete.rest.unanswered = tu diario no respondió sobre el resto, así que algunas podrían estar también en la papelera. recarga para revisar.
+
+journal.window.entities.delete.rest.unanswered.erase = tu diario no respondió sobre el resto, así que algunas también podrían estar borradas. recarga para revisar.
+
+journal.window.entities.merge.preview.direction.same.name = dos entidades llamadas { $target_name } se convierten en una
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } y { $target_name } se convierten en una. la segunda conserva sus detalles.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = ya aceptaste esta sugerencia, así que no se puede restaurar.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = no se pudo restaurar esta sugerencia. vuelve a intentarlo.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = esta entidad eres tú, y tu propia entidad siempre es una persona.
+
+journal.window.entities.response.merge.refusal.name.missing = no se encontró { $name }. si te refieres a { $other }, usa el id { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = una de estas no tiene tipo, así que cuenta como persona. establece su tipo primero.
+
+journal.window.entities.response.name.shared = más de una entidad tiene el nombre { $name }. abre la que buscas o usa su id: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = fusionar en una
+
+journal.window.entities.trust.merge.confirm.same.name = ¿fusionar las dos entidades llamadas "{ $target_name }" en una? esto no se puede deshacer. la que tienes abierta conserva sus detalles. sus otros nombres, correos electrónicos, notas, asociaciones con facetas, muestras de voz y fotos se unen.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = ¿fusionar las dos entidades llamadas "{ $target_name }" en una? esto no se puede deshacer. la que elegiste conserva sus detalles. sus otros nombres, correos electrónicos, notas, asociaciones con facetas, muestras de voz y fotos se unen.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = sus notas, asociaciones con facetas, muestras de voz y fotos se unen.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = ambas tienen una foto de perfil elegida, así que se conserva la de la que tienes abierta.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = ambas tienen una foto de perfil elegida, así que se conserva la de la que elegiste.
+
+journal.window.entities.trust.merge.swap.same.name = mejor conservar los detalles de esta
+
+journal.window.entities.trust.merge.swap.same.name.picked = mejor conservar los detalles de la que elegiste
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } voz sin nombre
+    [many] { $count } de voces sin nombre
+   *[other] { $count } voces sin nombre
+}

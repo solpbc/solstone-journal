@@ -3636,3 +3636,11 @@ journal.window.thinking.window.state.text.your.endpoint = तुमचा एं
 journal.window.speakers.source.system = सिस्टम ऑडिओ
 
 journal.window.speakers.source.imported = इंपोर्ट केलेले
+
+journal.window.speakers.error.voice.required = हा आवाज पुन्हा उघडा. टर्मिनलमध्ये `solstone call speakers presence CLUSTER_ID` चालवा. त्यानंतर `--lines-digest CODE` देऊन आवाजाला नाव देण्याचा किंवा डिसमिस करण्याचा पुन्हा प्रयत्न करा.
+
+journal.window.speakers.error.voice.update = या आवाजाला नाव देण्यासाठी solstone अपडेट करा.
+
+journal.window.speakers.line.confirm.refresh = वक्त्याची पुष्टी झाली. तुमचे जर्नल सारांश अपडेट करेल.
+
+journal.window.speakers.line.correct.refresh = ओळ दुरुस्त केली. तुमचे जर्नल सारांश अपडेट करेल.

@@ -4899,3 +4899,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = 这个文件不是你的 journal 能识别的导出文件。你仍可以把它作为文档导入，以便阅读和搜索。
+
+journal.window.backup.linked.chronicle = 因为 chronicle 是链接的文件夹，所以备份已停止。备份无法包含其中的内容。
+
+journal.window.backup.linked.folders = 上次备份保存了指向这些文件夹的链接，但排除了其中的内容：{ $folders }
+
+journal.window.import.detail.merge.choices.hidden = 你在归档文件中隐藏的地点或名称，在这里也已隐藏。

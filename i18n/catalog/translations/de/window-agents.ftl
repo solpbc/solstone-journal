@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = der Suchindex war gesperrt
 
 journal.window.agents.activity.reason.index.unreadable = der Suchindex konnte nicht gelesen werden
 
-journal.window.agents.activity.reason.invalid.arguments = die Argumente der Anfrage waren für dieses Werkzeug nicht gültig
+journal.window.agents.activity.reason.invalid.arguments = der Agent hat auf eine Weise gefragt, der dein Journal nicht folgen konnte.
 
 journal.window.agents.activity.reason.missing.activity.source = diese Verbindung hat keine der Kategorien Transaktionen, Transkripte, soziale Medien, Nachrichten, Glows, Bildschirmtext, Körper, Notizen, Dokumente oder Fotos
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = der Erinnerungsdatensatz kon
 
 journal.window.agents.activity.reason.record.validation = die Validierung des Erinnerungsdatensatzes ist nicht gelungen
 
-journal.window.agents.activity.reason.reference.missing = die Referenz verweist auf nichts, was diese Verbindung lesen darf
+journal.window.agents.activity.reason.reference.missing = dieser Agent hat nach etwas gefragt, das dein Journal nicht finden konnte oder das er nicht lesen darf.
 
 journal.window.agents.activity.reason.reservation.publication = die Reservierung für die Erinnerung konnte nicht veröffentlicht werden
 
@@ -4028,3 +4028,12 @@ journal.window.thinking.runs.suggest.facts = Fakten über Entitäten vorschlagen
 journal.window.talent.story.speech.someone = Jemand hat gesagt: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = was du gesagt hast
+
+journal.window.agents.activity.item.activity = eine Aktivität in { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] diese Summen umfassen die neueste Anfrage.
+   *[other] diese Summen umfassen die neuesten { $count } Anfragen.
+}

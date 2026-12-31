@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = 搜索索引已锁定。
 
 journal.window.agents.activity.reason.index.unreadable = 搜索索引无法读取。
 
-journal.window.agents.activity.reason.invalid.arguments = 这个请求的参数不适用于此工具。
+journal.window.agents.activity.reason.invalid.arguments = 它发出请求的方式，你的 journal 无法理解。
 
 journal.window.agents.activity.reason.missing.activity.source = 此连接没有交易、转写、社交媒体、消息、glow、屏幕文字、身体数据、笔记、文档或照片类别。
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = 无法读取记忆记录。
 
 journal.window.agents.activity.reason.record.validation = 记忆记录验证失败。
 
-journal.window.agents.activity.reason.reference.missing = 这个引用没有解析到这个连接可以读取的任何内容。
+journal.window.agents.activity.reason.reference.missing = 它请求了你的 journal 找不到的内容，或这个智能体无权读取的内容。
 
 journal.window.agents.activity.reason.reservation.publication = 无法发布记忆预留。
 
@@ -4626,3 +4626,11 @@ journal.window.network.device.id.copy.success = 设备 ID 已复制
 journal.window.talent.story.speech.someone = 有人说：“{ $quote }”
 
 journal.window.talent.story.speech.someone.more = { $said }“{ $quote }”
+
+journal.window.agents.activity.asked.speaker.owner = 你说的话
+
+journal.window.agents.activity.item.activity = { $name } 中的一项活动
+
+journal.window.agents.activity.partial = { $quantity ->
+    *[other] 这些合计只涵盖最新的 { $count } 次请求。
+}

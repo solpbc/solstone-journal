@@ -4144,3 +4144,17 @@ journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
     [many] conservate { $count } di trascrizioni che non possono ancora essere trascritte di nuovo. le impostazioni di trascrizione mostrano cosa stanno aspettando. esegui di nuovo questo comando quando saranno pronte
    *[other] conservate { $count } trascrizioni che non possono ancora essere trascritte di nuovo. le impostazioni di trascrizione mostrano cosa stanno aspettando. esegui di nuovo questo comando quando saranno pronte
 }
+
+journal.cli.backup.destination.concurrent = il backup è stato attivato durante il controllo, quindi questa destinazione non è stata salvata. { $error }
+
+journal.cli.backup.destination.saved.unchecked = la tua destinazione del backup è stata salvata, ma il tuo diario non ha potuto controllarla. { $error }
+
+journal.cli.importer.body.apple.space.estimate = questa importazione potrebbe richiedere circa { $need } liberi. il disco ha { $free } liberi. l'importazione verrà comunque eseguita.
+
+journal.cli.signin.store.locked = il portachiavi sul computer che esegue il tuo diario è bloccato. sbloccalo e riprova.
+
+journal.cli.signin.store.unavailable = il tuo diario ora non riesce ad aprire l'archivio delle chiavi sul computer che lo esegue. riprova tra un momento.
+
+journal.cli.think.plan.muted = salta { $name } per le faccette silenziate: { $facets }
+
+journal.cli.think.plan.no.active = salta { $name } perché nessuna faccetta è attiva

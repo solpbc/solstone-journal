@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = खोज इंडेक�
 
 journal.window.agents.activity.reason.index.unreadable = खोज इंडेक्स पढ़ा नहीं जा सका
 
-journal.window.agents.activity.reason.invalid.arguments = अनुरोध के आर्ग्युमेंट इस टूल के लिए मान्य नहीं थे
+journal.window.agents.activity.reason.invalid.arguments = इसने ऐसे तरीके से अनुरोध किया जिसे आपका जर्नल समझ नहीं सका।
 
 journal.window.agents.activity.reason.missing.activity.source = इस कनेक्शन को लेन-देन, बातचीत का टेक्स्ट, सोशल मीडिया, संदेश, ग्लो, स्क्रीन का टेक्स्ट, शरीर, नोट, दस्तावेज़ या फ़ोटो की श्रेणी की अनुमति नहीं है
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = याद का रिक�
 
 journal.window.agents.activity.reason.record.validation = याद के रिकॉर्ड का सत्यापन विफल रहा
 
-journal.window.agents.activity.reason.reference.missing = संदर्भ से ऐसी कोई सामग्री नहीं मिली जिसे यह कनेक्शन पढ़ सकता है
+journal.window.agents.activity.reason.reference.missing = इसने ऐसी कोई चीज़ माँगी जो आपके जर्नल को नहीं मिली, या जिसे पढ़ने की अनुमति इस एजेंट को नहीं है।
 
 journal.window.agents.activity.reason.reservation.publication = याद का आरक्षित स्लॉट प्रकाशित नहीं हो सका
 
@@ -4732,3 +4732,12 @@ journal.window.network.device.id.copy.success = डिवाइस ID कॉप�
 journal.window.talent.story.speech.someone = किसी ने कहा: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = आपकी कही बात
+
+journal.window.agents.activity.item.activity = { $name } में गतिविधि
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] इन कुल संख्याओं में सबसे नए { $count } अनुरोध को शामिल किया गया है।
+   *[other] इन कुल संख्याओं में सबसे नए { $count } अनुरोधों को शामिल किया गया है।
+}

@@ -3687,3 +3687,23 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } usang
 journal.cli.sol.skills.warning.conflict = peringatan { $agent } { $skill } -> { $path } (tautan yang ada dipertahankan; pindahkan { $path } ke tempat lain jika Anda ingin menggunakan versi { $brand } sebagai gantinya, lalu jalankan { $command })
 
 journal.cli.sol.skills.warning.uninstall.conflict = peringatan { $agent } { $skill } -> { $path } (mengarah ke tempat lain; dipertahankan)
+
+journal.cli.backup.destination.concurrent = pencadangan diaktifkan selama pemeriksaan, sehingga tujuan ini tidak disimpan. { $error }
+
+journal.cli.backup.destination.saved.unchecked = tujuan cadangan Anda disimpan, tetapi jurnal Anda tidak dapat memeriksanya. { $error }
+
+journal.cli.sol.health.backlog.checking = memeriksa segmen mana yang masih perlu diproses…
+
+journal.cli.sol.health.backlog.refresh = pemeriksaan segmen terakhir dimulai { $age }. memeriksa lagi…
+
+journal.cli.sol.health.index.checking = memeriksa pencarian…
+
+journal.cli.sol.health.index.refresh = pemeriksaan pencarian terakhir dimulai { $age }. memeriksa lagi…
+
+journal.cli.sol.speakers.voice.changed = suara ini sudah berubah. jalankan lagi `solstone call speakers presence { $cluster_id }`.
+
+journal.cli.sol.speakers.voice.code = kode suara
+
+journal.cli.sol.speakers.voice.empty = tidak ada sampel yang tersedia untuk suara ini.
+
+journal.cli.sol.speakers.voice.required = jalankan `solstone call speakers presence { $cluster_id }`. lalu coba lagi memberi nama atau mengabaikan suara ini dengan `--lines-digest CODE`.

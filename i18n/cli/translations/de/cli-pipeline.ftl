@@ -4044,3 +4044,17 @@ journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
     [one] { $count } Transkript behalten, das noch nicht erneut transkribiert werden kann. die Transkriptionseinstellungen zeigen, worauf es wartet. führe das erneut aus, sobald es bereit ist
    *[other] { $count } Transkripte behalten, die noch nicht erneut transkribiert werden können. die Transkriptionseinstellungen zeigen, worauf sie warten. führe das erneut aus, sobald sie bereit sind
 }
+
+journal.cli.backup.destination.concurrent = die Sicherung wurde während der Prüfung eingeschaltet, daher wurde dieses Ziel nicht gespeichert. { $error }
+
+journal.cli.backup.destination.saved.unchecked = dein Sicherungsziel wurde gespeichert, aber dein Journal konnte es nicht prüfen. { $error }
+
+journal.cli.importer.body.apple.space.estimate = dieser Import braucht vielleicht etwa { $need } freien Speicherplatz. auf dem Datenträger sind { $free } frei. der Import läuft trotzdem.
+
+journal.cli.signin.store.locked = der Schlüsselbund auf dem Computer, auf dem dein Journal läuft, ist gesperrt. entsperre ihn und versuch es noch einmal.
+
+journal.cli.signin.store.unavailable = dein Journal kann den Schlüsselspeicher auf dem Computer, auf dem dein Journal läuft, gerade nicht öffnen. versuch es in einem Moment noch einmal.
+
+journal.cli.think.plan.muted = { $name } wegen stummgeschalteter Facetten überspringen: { $facets }
+
+journal.cli.think.plan.no.active = { $name } überspringen, weil keine Facette aktiv ist

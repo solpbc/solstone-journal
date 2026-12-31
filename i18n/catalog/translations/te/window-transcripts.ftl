@@ -5486,3 +5486,25 @@ journal.window.notifications.security.withdrawn.device = "{ $device_name }" క�
 journal.window.speakers.source.system = సిస్టమ్ ఆడియో
 
 journal.window.speakers.source.imported = దిగుమతి
+
+journal.window.health.backlog.media.checking = ఇంకా పని మిగిలిన రికార్డింగ్‌లను తనిఖీ చేస్తోంది…
+
+journal.window.health.backlog.media.refresh = చివరి సెగ్మెంట్ తనిఖీ { $age } మొదలైంది. మళ్ళీ తనిఖీ చేస్తోంది…
+
+journal.window.health.retry.muted = { $facet } ఫాసెట్ మ్యూట్ అయి ఉంది. మళ్ళీ ప్రయత్నించే ముందు దాని మ్యూట్ తీసివేయండి.
+
+journal.window.health.retry.no.activity = ఆ రోజు మ్యూట్ కాని ఫాసెట్‌లలో కార్యకలాపం లేదు, కాబట్టి మళ్ళీ ప్రయత్నించాల్సినదేమీ లేదు.
+
+journal.window.health.search.refresh = చివరి సెర్చ్ తనిఖీ { $age } మొదలైంది. మళ్ళీ తనిఖీ చేస్తోంది…
+
+journal.window.speakers.error.voice.required = గొంతును మళ్ళీ తెరవండి. టర్మినల్‌లో `solstone call speakers presence CLUSTER_ID` రన్ చేయండి. తర్వాత `--lines-digest CODE` తో గొంతుకు పేరు పెట్టడానికి లేదా దాన్ని వదిలివేయడానికి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.speakers.error.voice.update = ఈ గొంతుకు పేరు పెట్టడానికి solstone ను అప్‌డేట్ చేయండి.
+
+journal.window.speakers.line.confirm.refresh = మాట్లాడిన వారిని నిర్ధారించారు. మీ జర్నల్ సారాంశాన్ని అప్‌డేట్ చేస్తుంది.
+
+journal.window.speakers.line.correct.refresh = లైన్‌ను సరిదిద్దారు. మీ జర్నల్ సారాంశాన్ని అప్‌డేట్ చేస్తుంది.
+
+journal.window.transcripts.browse.gap.source = ఈ మూలం నుండి { $span } సమయంలో ఏమీ లేదు
+
+journal.window.transcripts.browse.gap.span = { $span } సమయంలో ఏమీ లేదు

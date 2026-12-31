@@ -4077,3 +4077,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } पुरान�
 journal.cli.sol.skills.warning.conflict = चेतावनी { $agent } { $skill } -> { $path } (मौजूदा लिंक सुरक्षित रखा गया; अगर इसकी जगह { $brand } का skill चाहिए तो { $path } को एक तरफ़ ले जाएँ, फिर { $command } चलाएँ)
 
 journal.cli.sol.skills.warning.uninstall.conflict = चेतावनी { $agent } { $skill } -> { $path } (दूसरी जगह की ओर इशारा करता है; रखा गया)
+
+journal.cli.journal.archive.import.hidden.choices = आर्काइव में आपने जो जगहें या नाम छिपाए थे, वे यहाँ भी छिपे हैं।
+
+journal.cli.journal.archive.import.hidden.partial = आर्काइव की कुछ जगहें या नाम अब यहाँ छिपे हैं।
+
+journal.cli.journal.archive.space.floor = इस कॉपी के बाद आपके जर्नल के लिए बहुत कम जगह बच सकती है। एक्सपोर्ट फिर भी चलेगा।
+
+journal.cli.journal.archive.space.short = आपने जो डिस्क चुनी है, हो सकता है यह कॉपी उस पर न आए। एक्सपोर्ट फिर भी चलेगा।
+
+journal.cli.sol.health.backlog.checking = जाँच जारी है कि किन खंडों पर काम बाकी है…
+
+journal.cli.sol.health.backlog.refresh = पिछली खंड जाँच { $age } शुरू हुई थी। फिर जाँच जारी है…
+
+journal.cli.sol.health.index.checking = खोज की जाँच जारी है…
+
+journal.cli.sol.health.index.refresh = पिछली खोज जाँच { $age } शुरू हुई थी। फिर जाँच जारी है…
+
+journal.cli.sol.speakers.voice.changed = यह आवाज़ बदल गई है। `solstone call speakers presence { $cluster_id }` फिर चलाएँ।
+
+journal.cli.sol.speakers.voice.code = आवाज़ का कोड
+
+journal.cli.sol.speakers.voice.empty = इस आवाज़ के लिए कोई नमूना उपलब्ध नहीं है।
+
+journal.cli.sol.speakers.voice.required = पहले `solstone call speakers presence { $cluster_id }` चलाएँ। फिर `--lines-digest CODE` के साथ आवाज़ को नाम देने या खारिज करने की दोबारा कोशिश करें।

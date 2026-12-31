@@ -3954,3 +3954,17 @@ journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } ค�
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
    *[other] เก็บข้อความถอดเสียง { $count } รายการที่ยังถอดเสียงใหม่ไม่ได้ไว้ การตั้งค่าการถอดเสียงจะแสดงว่ากำลังรออะไรอยู่ รันคำสั่งนี้อีกครั้งเมื่อพร้อม
 }
+
+journal.cli.backup.destination.concurrent = มีการเปิดใช้งานการสำรองข้อมูลระหว่างการตรวจสอบ จึงไม่ได้บันทึกปลายทางนี้ { $error }
+
+journal.cli.backup.destination.saved.unchecked = บันทึกปลายทางสำรองข้อมูลของคุณแล้ว แต่ journal ตรวจสอบไม่ได้ { $error }
+
+journal.cli.importer.body.apple.space.estimate = การนำเข้าครั้งนี้อาจต้องใช้พื้นที่ว่างประมาณ { $need } ดิสก์มีพื้นที่ว่าง { $free } แต่การนำเข้าจะยังทำงานต่อ
+
+journal.cli.signin.store.locked = พวงกุญแจบนคอมพิวเตอร์ที่รัน journal ของคุณล็อกอยู่ ปลดล็อกแล้วลองอีกครั้ง
+
+journal.cli.signin.store.unavailable = ตอนนี้ journal เปิดตัวเก็บคีย์บนคอมพิวเตอร์ที่รัน journal ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.cli.think.plan.muted = ข้าม { $name } สำหรับ facet ที่ปิดเสียงอยู่: { $facets }
+
+journal.cli.think.plan.no.active = ข้าม { $name } เนื่องจากไม่มี facet ที่เปิดใช้งานอยู่

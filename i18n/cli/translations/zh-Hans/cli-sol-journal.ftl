@@ -3810,3 +3810,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } 已过时
 journal.cli.sol.skills.warning.conflict = 警告 { $agent } { $skill } -> { $path }（已保留现有链接；如果想改用 { $brand } 的版本，先将 { $path } 移到别处，然后运行 { $command }）
 
 journal.cli.sol.skills.warning.uninstall.conflict = 警告 { $agent } { $skill } -> { $path }（指向其他位置；已保留）
+
+journal.cli.journal.archive.import.hidden.choices = 你在归档文件中隐藏的地点或名称，在这里也已隐藏。
+
+journal.cli.journal.archive.import.hidden.partial = 归档文件中的部分地点或名称现已在此处隐藏。
+
+journal.cli.journal.archive.space.floor = 此副本可能会让 journal 的可用空间不足。导出仍会继续运行。
+
+journal.cli.journal.archive.space.short = 你选择的磁盘可能放不下此副本。导出仍会继续运行。
+
+journal.cli.sol.health.backlog.checking = 正在检查哪些段仍需处理…
+
+journal.cli.sol.health.backlog.refresh = 上次段检查于 { $age } 开始。正在再次检查…
+
+journal.cli.sol.health.index.checking = 正在检查搜索…
+
+journal.cli.sol.health.index.refresh = 上次搜索检查于 { $age } 开始。正在再次检查…
+
+journal.cli.sol.speakers.voice.changed = 这个声音已发生变化。再运行一次 `solstone call speakers presence { $cluster_id }`。
+
+journal.cli.sol.speakers.voice.code = 声音代码
+
+journal.cli.sol.speakers.voice.empty = 这个声音没有可用的样本。
+
+journal.cli.sol.speakers.voice.required = 运行 `solstone call speakers presence { $cluster_id }`，然后带上 `--lines-digest CODE` 重试命名或关闭这个声音。

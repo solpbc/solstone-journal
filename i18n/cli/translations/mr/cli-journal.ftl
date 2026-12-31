@@ -3440,3 +3440,11 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } प्रोस�
 journal.cli.transcribe.summary.failed = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले), { $failed } अयशस्वी
 
 journal.cli.transcribe.usage.error = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: त्रुटी: { $message }
+
+journal.cli.journal.archive.import.hidden.choices = तुम्ही आर्काइव्हमध्ये लपवलेली ठिकाणे किंवा नावे येथेही लपवलेली आहेत.
+
+journal.cli.journal.archive.import.hidden.partial = आर्काइव्हमधील काही ठिकाणे किंवा नावे आता येथे लपवलेली आहेत.
+
+journal.cli.journal.archive.space.floor = या कॉपीमुळे तुमच्या जर्नलसाठी खूप कमी जागा उरू शकते. एक्सपोर्ट तरीही सुरू राहील.
+
+journal.cli.journal.archive.space.short = ही कॉपी कदाचित तुम्ही निवडलेल्या डिस्कवर बसणार नाही. एक्सपोर्ट तरीही सुरू राहील.

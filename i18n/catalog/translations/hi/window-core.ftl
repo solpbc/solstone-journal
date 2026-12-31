@@ -5263,3 +5263,26 @@ journal.window.home.proof.failed = { $time } का खंड लिखा न�
 journal.window.home.proof.heard.fresh = { $time } के खंड से: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } की बोली लिख दी गई है।
+
+journal.window.home.setup.sources.all = जोड़ने के सभी विकल्प देखें
+
+journal.window.home.setup.sources.email = आपने जो लिखा और जिस संदेश का जवाब दिया, दोनों ढूँढें।
+
+journal.window.home.setup.sources.photos = अपने iphone, ipad या mac की फ़ोटो जिस दिन ली गईं, उसी दिन देखें। कितने पीछे तक की फ़ोटो लेनी हैं, यह आप चुनें।
+
+journal.window.home.setup.thinking.action.how = तरीका चुनें
+
+journal.window.home.setup.thinking.action.local = अपने जर्नल का कंप्यूटर इस्तेमाल करें
+
+journal.window.home.setup.thinking.action.other = कुछ और इस्तेमाल करें
+
+journal.window.home.setup.thinking.body = आपका जर्नल आने वाली हर चीज़ सहेजकर रखता है। विश्लेषण इसे पढ़ता है, आपकी फ़ोटो का विवरण बताता है और आपके दिनों का विवरण लिखता है।
+
+journal.window.home.setup.thinking.fits = आपके जर्नल का कंप्यूटर इसके लिए मॉडल चला सकता है।
+
+journal.window.home.setup.thinking.title = विश्लेषण चालू करें
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] ट्रैश { $days } दिन बाद आइटम पूरी तरह मिटाने के लिए सेट है।
+   *[other] ट्रैश { $days } दिन बाद आइटम पूरी तरह मिटाने के लिए सेट है।
+}

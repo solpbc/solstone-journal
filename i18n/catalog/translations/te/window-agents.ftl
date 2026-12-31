@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = సెర్చ్ ఇం�
 
 journal.window.agents.activity.reason.index.unreadable = సెర్చ్ ఇండెక్స్ చదవలేకపోయింది
 
-journal.window.agents.activity.reason.invalid.arguments = అభ్యర్థన ఆర్గ్యుమెంట్‌లు ఈ టూల్‌కు చెల్లవు
+journal.window.agents.activity.reason.invalid.arguments = మీ జర్నల్ అర్థం చేసుకోలేని విధంగా ఇది అడిగింది.
 
 journal.window.agents.activity.reason.missing.activity.source = ఈ కనెక్షన్‌కు లావాదేవీలు, ట్రాన్స్క్రిప్ట్‌లు, సోషల్ మీడియా, సందేశాలు, గ్లోలు, స్క్రీన్ వచనం, శరీరం, నోట్‌లు, డాక్యుమెంట్‌లు లేదా ఫోటోల వర్గం లేదు
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = జ్ఞాపకం నమ
 
 journal.window.agents.activity.reason.record.validation = జ్ఞాపకం నమోదు తనిఖీ విఫలమైంది
 
-journal.window.agents.activity.reason.reference.missing = ఈ కనెక్షన్ చదవగల సమాచారమేదీ ఈ రిఫరెన్స్‌కు దొరకలేదు
+journal.window.agents.activity.reason.reference.missing = మీ జర్నల్‌లో దొరకని, లేదా ఈ ఏజెంట్ చదవడానికి అనుమతి లేని సమాచారాన్ని ఇది అడిగింది.
 
 journal.window.agents.activity.reason.reservation.publication = జ్ఞాపకానికి సంబంధించిన రిజర్వేషన్‌ను ప్రచురించలేకపోయింది
 
@@ -4028,3 +4028,12 @@ journal.window.thinking.runs.suggest.facts = ఎంటిటీల గురి�
 journal.window.talent.story.speech.someone = ఎవరో చెప్పారు: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = మీరు చెప్పింది
+
+journal.window.agents.activity.item.activity = { $name } ఫాసెట్‌లో కార్యకలాపం
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] ఈ మొత్తాలు అత్యంత ఇటీవలి అభ్యర్థనకు వర్తిస్తాయి.
+   *[other] ఈ మొత్తాలు అత్యంత ఇటీవలి { $count } అభ్యర్థనలకు వర్తిస్తాయి.
+}

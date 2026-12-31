@@ -4196,3 +4196,17 @@ journal.cli.think.sense.reprocess.kept.waiting.speech = {
         [many] se conservaron { $count } de transcripciones que todavía no pueden volver a transcribirse. la configuración de transcripción muestra qué están esperando. vuelve a ejecutar esto cuando estén listas
        *[other] se conservaron { $count } transcripciones que todavía no pueden volver a transcribirse. la configuración de transcripción muestra qué están esperando. vuelve a ejecutar esto cuando estén listas
 }
+
+journal.cli.backup.destination.concurrent = la copia de seguridad se activó durante la revisión, así que este destino no se guardó. { $error }
+
+journal.cli.backup.destination.saved.unchecked = se guardó tu destino de copia de seguridad, pero tu diario no pudo revisarlo. { $error }
+
+journal.cli.importer.body.apple.space.estimate = esta importación puede necesitar aproximadamente { $need } libres. el disco tiene { $free } libres. la importación se ejecutará de todos modos.
+
+journal.cli.signin.store.locked = el llavero de la computadora donde se ejecuta tu diario está bloqueado. desbloquéalo y vuelve a intentarlo.
+
+journal.cli.signin.store.unavailable = tu diario no puede abrir ahora el almacén de claves de la computadora donde se ejecuta. vuelve a intentarlo en un momento.
+
+journal.cli.think.plan.muted = omitir { $name } por facetas silenciadas: { $facets }
+
+journal.cli.think.plan.no.active = omitir { $name } porque no hay ninguna faceta activa

@@ -146,7 +146,7 @@ journal.window.agents.activity.reason.index.locked = indeks pencarian terkunci
 
 journal.window.agents.activity.reason.index.unreadable = indeks pencarian tidak dapat dibaca
 
-journal.window.agents.activity.reason.invalid.arguments = argumen permintaan tidak valid untuk alat ini
+journal.window.agents.activity.reason.invalid.arguments = agen meminta dengan cara yang tidak dapat diikuti jurnal Anda.
 
 journal.window.agents.activity.reason.missing.activity.source = koneksi ini tidak memiliki kategori transaksi, transkrip, media sosial, pesan, glow, teks layar, data tubuh, catatan, dokumen, atau foto
 
@@ -226,7 +226,7 @@ journal.window.agents.activity.reason.record.read = item kenangan tidak dapat di
 
 journal.window.agents.activity.reason.record.validation = validasi item kenangan gagal
 
-journal.window.agents.activity.reason.reference.missing = referensi tidak merujuk ke apa pun yang boleh dibaca koneksi ini
+journal.window.agents.activity.reason.reference.missing = agen meminta sesuatu yang tidak dapat ditemukan jurnal Anda, atau tidak boleh dibaca agen ini.
 
 journal.window.agents.activity.reason.reservation.publication = reservasi kenangan tidak dapat dipublikasikan
 
@@ -3630,3 +3630,15 @@ journal.window.items.notice.degraded.days = sesuatu dari { $days } tidak dapat d
 journal.window.talent.story.speech.someone = Seseorang berkata: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = apa yang Anda katakan
+
+journal.window.agents.activity.item.activity = aktivitas di { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+       *[other] total ini mencakup { $count } permintaan terbaru.
+    }
+
+journal.window.backup.linked.chronicle = pencadangan berhenti karena chronicle adalah folder tertaut. pencadangan tidak dapat menyertakan isinya.
+
+journal.window.backup.linked.folders = pencadangan terakhir menyimpan tautan ke folder ini, tetapi tidak menyertakan isinya: { $folders }

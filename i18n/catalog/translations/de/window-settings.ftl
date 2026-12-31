@@ -8643,3 +8643,9 @@ journal.window.network.device.id.copy.failure = Geräte-ID konnte nicht kopiert 
 journal.window.network.device.id.copy.success = Geräte-ID kopiert
 
 journal.window.settings.clues.card.more = { $count } zusätzlich aktiv
+
+journal.window.signin.store.locked = der Schlüsselbund auf dem Computer, auf dem dein Journal läuft, ist gesperrt. entsperre ihn und versuch es noch einmal.
+
+journal.window.signin.store.unavailable = dein Journal kann den Schlüsselspeicher auf dem Computer, auf dem dein Journal läuft, gerade nicht öffnen. versuch es in einem Moment noch einmal.
+
+journal.window.system.health.index.checking = Suche wird geprüft…

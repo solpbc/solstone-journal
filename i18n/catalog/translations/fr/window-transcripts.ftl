@@ -5970,3 +5970,25 @@ journal.window.notifications.security.withdrawn.device = avis de mise à jour de
 journal.window.speakers.source.system = audio du système
 
 journal.window.speakers.source.imported = importé
+
+journal.window.health.backlog.media.checking = vérification des enregistrements encore à traiter…
+
+journal.window.health.backlog.media.refresh = dernière vérification des segments lancée { $age }. nouvelle vérification en cours…
+
+journal.window.health.retry.muted = { $facet } est en pause. réactive cette facette avant de réessayer.
+
+journal.window.health.retry.no.activity = il n’y a aucune activité dans les facettes actives ce jour-là, il n’y a donc rien à réessayer.
+
+journal.window.health.search.refresh = dernière vérification de la recherche lancée { $age }. nouvelle vérification en cours…
+
+journal.window.speakers.error.voice.required = ouvre de nouveau la voix. dans le terminal, exécute `solstone call speakers presence CLUSTER_ID`. puis réessaie de nommer ou d’ignorer la voix avec `--lines-digest CODE`.
+
+journal.window.speakers.error.voice.update = mets à jour solstone pour nommer cette voix.
+
+journal.window.speakers.line.confirm.refresh = personne qui parle confirmée. ton journal mettra à jour le résumé.
+
+journal.window.speakers.line.correct.refresh = ligne corrigée. ton journal mettra à jour le résumé.
+
+journal.window.transcripts.browse.gap.source = rien de cette source ({ $span })
+
+journal.window.transcripts.browse.gap.span = rien ({ $span })

@@ -3981,3 +3981,13 @@ journal.cli.setup.narrate.step.warning = solstone journal setup: peringatan { $n
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
    *[other] { $count } transkrip yang belum dapat ditranskripsi ulang dipertahankan. pengaturan transkripsi menampilkan apa yang sedang ditunggu. jalankan perintah ini lagi setelah transkrip tersebut siap
 }
+
+journal.cli.importer.body.apple.space.estimate = impor ini mungkin perlu sekitar { $need } ruang kosong. disk memiliki { $free } ruang kosong. impor tetap berjalan.
+
+journal.cli.signin.store.locked = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
+
+journal.cli.signin.store.unavailable = jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda saat ini. coba lagi sebentar lagi.
+
+journal.cli.think.plan.muted = lewati { $name } karena faset dijeda: { $facets }
+
+journal.cli.think.plan.no.active = lewati { $name } karena tidak ada faset yang aktif

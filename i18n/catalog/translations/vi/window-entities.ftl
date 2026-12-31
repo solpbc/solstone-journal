@@ -3546,3 +3546,41 @@ journal.window.time.duration.second.count = { $quantity ->
 journal.window.time.duration.week.count = { $quantity ->
    *[other] { $count } tuần
 }
+
+journal.window.entities.delete.rest.unanswered = nhật ký của bạn không trả lời về phần còn lại nên một số mục có thể cũng đã vào thùng rác. tải lại để kiểm tra.
+
+journal.window.entities.delete.rest.unanswered.erase = nhật ký của bạn không trả lời về phần còn lại nên một số mục có thể cũng đã bị xóa hẳn. tải lại để kiểm tra.
+
+journal.window.entities.merge.preview.direction.same.name = hai thực thể cùng tên { $target_name } sẽ gộp làm một
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } và { $target_name } sẽ gộp làm một. mục thứ hai giữ nguyên chi tiết.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = bạn đã chấp nhận đề xuất này rồi nên không thể khôi phục.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = không khôi phục được đề xuất này. thử lại.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = đây là bạn, và thực thể của chính bạn luôn là người.
+
+journal.window.entities.response.merge.refusal.name.missing = không tìm thấy { $name }. nếu ý bạn là { $other }, dùng id { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = một trong hai mục không có loại nên được tính là người. đặt loại trước.
+
+journal.window.entities.response.name.shared = có nhiều hơn một thực thể mang tên { $name }. mở mục bạn muốn, hoặc dùng id của mục đó: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = gộp làm một
+
+journal.window.entities.trust.merge.confirm.same.name = gộp hai thực thể tên "{ $target_name }" làm một? không thể hoàn tác việc này. mục bạn đang mở giữ nguyên chi tiết. tên khác, email, ghi chú, liên kết khía cạnh, mẫu giọng nói và ảnh của cả hai sẽ gộp lại.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = gộp hai thực thể tên "{ $target_name }" làm một? không thể hoàn tác việc này. mục bạn đã chọn giữ nguyên chi tiết. tên khác, email, ghi chú, liên kết khía cạnh, mẫu giọng nói và ảnh của cả hai sẽ gộp lại.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = ghi chú, liên kết khía cạnh, mẫu giọng nói và ảnh của cả hai sẽ gộp lại.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = cả hai đều có ảnh hồ sơ đã chọn nên ảnh của mục bạn đang mở được giữ lại.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = cả hai đều có ảnh hồ sơ đã chọn nên ảnh của mục bạn đã chọn được giữ lại.
+
+journal.window.entities.trust.merge.swap.same.name = thay vào đó, giữ chi tiết của mục này
+
+journal.window.entities.trust.merge.swap.same.name.picked = thay vào đó, giữ chi tiết của mục bạn đã chọn
+
+journal.window.system.health.index.checking = đang kiểm tra tìm kiếm…

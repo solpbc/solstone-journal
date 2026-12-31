@@ -1673,7 +1673,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = thực thể được đề xuất không còn ở đây
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = thực thể được đề xuất không phải là người
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = không có đề xuất nào ở đây đã lưu dưới loại người. nếu một mục là người, đặt loại thành người trong màn hình thực thể.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = hiện không chấp nhận được mục này.
 
@@ -3560,3 +3560,11 @@ journal.window.year.view.empty = năm { $year } chưa có gì để hiện ở �
 journal.window.year.year.invalid = không dùng được năm đó.
 
 journal.window.year.year.invalid.detail = năm không hợp lệ, cần YYYY
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+   *[other] { $count } giọng nói chưa đặt tên
+}
+
+journal.window.shared.app.trash.days = { $quantity ->
+   *[other] thùng rác được đặt xóa hẳn mục sau { $days } ngày.
+}

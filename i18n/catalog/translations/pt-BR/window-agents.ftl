@@ -144,7 +144,7 @@ journal.window.agents.activity.reason.index.locked = o índice de busca estava b
 
 journal.window.agents.activity.reason.index.unreadable = não foi possível ler o índice de busca
 
-journal.window.agents.activity.reason.invalid.arguments = os argumentos da solicitação não eram válidos para esta ferramenta
+journal.window.agents.activity.reason.invalid.arguments = ele pediu de um jeito que seu diário não conseguiu entender.
 
 journal.window.agents.activity.reason.missing.activity.source = esta conexão não tem a categoria lançamentos, transcrições, redes sociais, mensagens, glows, texto da tela, corpo, notas, documentos ou fotos
 
@@ -224,7 +224,7 @@ journal.window.agents.activity.reason.record.read = não foi possível ler o reg
 
 journal.window.agents.activity.reason.record.validation = a validação do registro da lembrança falhou
 
-journal.window.agents.activity.reason.reference.missing = a referência não levou a nada que esta conexão possa ler
+journal.window.agents.activity.reason.reference.missing = ele pediu algo que seu diário não conseguiu encontrar ou que este agente não tem permissão para ler.
 
 journal.window.agents.activity.reason.reservation.publication = não foi possível publicar a reserva da lembrança
 
@@ -3764,3 +3764,17 @@ journal.window.items.notice.degraded.days = não foi possível ler algo de { $da
 journal.window.talent.story.speech.someone = Alguém disse: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = o que você disse
+
+journal.window.agents.activity.item.activity = uma atividade em { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] estes totais cobrem { $count } solicitação mais recente.
+    [many] estes totais cobrem { $count } de solicitações mais recentes.
+   *[other] estes totais cobrem { $count } solicitações mais recentes.
+}
+
+journal.window.backup.linked.chronicle = o backup parou porque chronicle é uma pasta vinculada. o backup não pode incluir o conteúdo dela.
+
+journal.window.backup.linked.folders = o último backup salvou os links para estas pastas, mas deixou o conteúdo delas de fora: { $folders }

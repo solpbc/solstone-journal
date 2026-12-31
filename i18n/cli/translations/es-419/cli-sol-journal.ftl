@@ -4261,3 +4261,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } desactualizado
 journal.cli.sol.skills.warning.conflict = advertencia { $agent } { $skill } -> { $path } (se conservó el enlace existente; mueve { $path } a otro lugar si prefieres el de { $brand } y luego ejecuta { $command })
 
 journal.cli.sol.skills.warning.uninstall.conflict = advertencia { $agent } { $skill } -> { $path } (apunta a otro lugar; se conservó)
+
+journal.cli.journal.archive.import.hidden.choices = los lugares o nombres que ocultaste en el archivo comprimido también están ocultos aquí.
+
+journal.cli.journal.archive.import.hidden.partial = algunos lugares o nombres del archivo comprimido ahora están ocultos aquí.
+
+journal.cli.journal.archive.space.floor = esta copia podría dejar muy poco espacio para tu diario. la exportación se ejecutará de todos modos.
+
+journal.cli.journal.archive.space.short = es posible que esta copia no quepa en el disco que elegiste. la exportación se ejecutará de todos modos.
+
+journal.cli.sol.health.backlog.checking = revisando qué segmentos todavía necesitan trabajo…
+
+journal.cli.sol.health.backlog.refresh = la última revisión de segmentos empezó { $age }. revisando de nuevo…
+
+journal.cli.sol.health.index.checking = revisando la búsqueda…
+
+journal.cli.sol.health.index.refresh = la última revisión de la búsqueda empezó { $age }. revisando de nuevo…
+
+journal.cli.sol.speakers.voice.changed = esta voz cambió. ejecuta `solstone call speakers presence { $cluster_id }` de nuevo.
+
+journal.cli.sol.speakers.voice.code = código de voz
+
+journal.cli.sol.speakers.voice.empty = no hay muestras disponibles para esta voz.
+
+journal.cli.sol.speakers.voice.required = ejecuta `solstone call speakers presence { $cluster_id }`. luego intenta de nuevo nombrar o descartar la voz con `--lines-digest CODE`.

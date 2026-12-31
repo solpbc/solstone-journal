@@ -1689,7 +1689,7 @@ journal.window.transcripts.analysis.state.failed.other = tidak dapat memproses s
 
 journal.window.transcripts.analysis.state.failed.screen = tidak dapat mendeskripsikan media layar ini
 
-journal.window.transcripts.analysis.state.pending = menunggu
+journal.window.transcripts.analysis.state.pending = tertunda
 
 journal.window.transcripts.analysis.state.purged = file asli tidak tersedia
 
@@ -3692,3 +3692,7 @@ journal.window.transcripts.folder.verb.moved = dipindahkan
 journal.window.transcripts.social.kind.whitewind.article = artikel WhiteWind
 
 journal.window.search.hit.also.matched = juga cocok di sini: { $kinds }
+
+journal.window.transcripts.browse.gap.source = tidak ada entri dari sumber ini { $span }
+
+journal.window.transcripts.browse.gap.span = tidak ada entri { $span }

@@ -5001,3 +5001,25 @@ journal.window.notifications.security.withdrawn.device = “{ $device_name }”�
 journal.window.speakers.source.system = 系统音频
 
 journal.window.speakers.source.imported = 已导入
+
+journal.window.health.backlog.media.checking = 正在检查哪些录下的文件仍需处理…
+
+journal.window.health.backlog.media.refresh = 上次段检查于 { $age } 开始。正在再次检查…
+
+journal.window.health.retry.muted = { $facet } 已静音。先取消静音再重试。
+
+journal.window.health.retry.no.activity = 那天未静音的分面里没有活动，因此没有可重试的内容。
+
+journal.window.health.search.refresh = 上次搜索检查于 { $age } 开始。正在再次检查…
+
+journal.window.speakers.error.voice.required = 重新打开这个声音。在终端中运行 `solstone call speakers presence CLUSTER_ID`，然后带上 `--lines-digest CODE` 重试命名或关闭这个声音。
+
+journal.window.speakers.error.voice.update = 更新 solstone 即可命名这个声音。
+
+journal.window.speakers.line.confirm.refresh = 说话人已确认。你的 journal 会更新摘要。
+
+journal.window.speakers.line.correct.refresh = 发言已更正。你的 journal 会更新摘要。
+
+journal.window.transcripts.browse.gap.source = { $span } 该来源没有内容
+
+journal.window.transcripts.browse.gap.span = { $span } 没有内容

@@ -3956,3 +3956,17 @@ journal.cli.setup.narrate.step.warning = solstone journal setup: { $name } သ�
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
    *[other] စာသား ပြန်မပြောင်းနိုင်သေးသည့် အသံမှ ကူးထားသည့်စာ { $count } ခုကို သိမ်းထားသည်။ မည်သည်ကို စောင့်နေကြောင်း အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ပြထားသည်။ အဆင်သင့်ဖြစ်လျှင် ဤကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ
 }
+
+journal.cli.backup.destination.concurrent = စစ်ဆေးနေစဉ် အရန်သိမ်းခြင်းကို ဖွင့်လိုက်သဖြင့် ဤသိမ်းရာနေရာကို မသိမ်းခဲ့ပါ။ { $error }
+
+journal.cli.backup.destination.saved.unchecked = သင့်အရန်သိမ်းရာနေရာကို သိမ်းပြီးဖြစ်သော်လည်း သင့်ဂျာနယ်က စစ်ဆေးမရပါ။ { $error }
+
+journal.cli.importer.body.apple.space.estimate = ဤထည့်သွင်းမှုအတွက် နေရာလွတ် { $need } ခန့် လိုအပ်နိုင်သည်။ ဒစ်ခ်တွင် နေရာလွတ် { $free } ရှိသည်။ ထည့်သွင်းမှုကို ဆက်လက် လုပ်ဆောင်မည်။
+
+journal.cli.signin.store.locked = သင့်ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာရှိ keyring ကို သော့ခတ်ထားသည်။ သော့ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.cli.signin.store.unavailable = သင့်ဂျာနယ်သည် ယခုအချိန်တွင် ယင်းလည်ပတ်နေသည့် ကွန်ပျူတာရှိ ကီးသိုလှောင်ရာကို ဖွင့်မရပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။
+
+journal.cli.think.plan.muted = ရပ်နားထားသည့် ကဏ္ဍများကြောင့် { $name } ကို ကျော်မည်: { $facets }
+
+journal.cli.think.plan.no.active = ဖွင့်ထားသည့် ကဏ္ဍ မရှိသဖြင့် { $name } ကို ကျော်မည်

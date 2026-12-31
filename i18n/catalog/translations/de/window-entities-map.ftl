@@ -2962,7 +2962,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = die vorgeschlagene Entität ist nicht mehr hier
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = die vorgeschlagene Entität ist keine Person
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = keine der hier vorgeschlagenen Entitäten ist als Person gespeichert. wenn eine davon eine Person ist, stelle ihren Typ in der Ansicht Entitäten auf Person.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = das kann gerade nicht angenommen werden.
 
@@ -5377,3 +5377,44 @@ journal.window.map.place.reload = diesen Ort neu laden
 journal.window.map.place.saved.unavailable = gespeichert. dein Journal konnte diesen Ort nicht erneut öffnen.
 
 journal.window.map.response.places.unavailable = dein Journal konnte deine Liste der Orte nicht lesen, daher kann die Karte nicht erkennen, welche du ausgeblendet hast.
+
+journal.window.entities.delete.rest.unanswered = dein Journal hat zum Rest nicht geantwortet, daher sind manche davon vielleicht auch im Papierkorb. lade neu, um zu prüfen.
+
+journal.window.entities.delete.rest.unanswered.erase = dein Journal hat zum Rest nicht geantwortet, daher sind manche davon vielleicht auch endgültig gelöscht. lade neu, um zu prüfen.
+
+journal.window.entities.merge.preview.direction.same.name = zwei Entitäten mit dem Namen { $target_name } werden zu einer
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } und { $target_name } werden zu einer. die zweite behält ihre Details.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = du hast diesen Vorschlag bereits angenommen, daher kann er nicht wiederhergestellt werden.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = dieser Vorschlag konnte nicht wiederhergestellt werden. versuch es noch einmal.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = das bist du, und deine eigene Entität ist immer eine Person.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } wurde nicht gefunden. falls { $other } gemeint ist, verwende die ID { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = eine davon hat keinen Typ und zählt daher als Person. lege zuerst ihren Typ fest.
+
+journal.window.entities.response.name.shared = mehr als eine Entität heißt { $name }. öffne die gewünschte oder verwende ihre ID: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = zu einer zusammenführen
+
+journal.window.entities.trust.merge.confirm.same.name = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du geöffnet hast, behält ihre Details. ihre weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = die beiden Entitäten mit dem Namen "{ $target_name }" zu einer zusammenführen? das lässt sich nicht rückgängig machen. die, die du gewählt hast, behält ihre Details. ihre weiteren Namen, E-Mails, Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = ihre Notizen, Facettenverknüpfungen, Stimmproben und Fotos werden zusammengeführt.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = beide haben ein gewähltes Profilbild, daher bleibt das Bild der geöffneten.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = beide haben ein gewähltes Profilbild, daher bleibt das Bild derjenigen, die du gewählt hast.
+
+journal.window.entities.trust.merge.swap.same.name = stattdessen die Details dieser Entität behalten
+
+journal.window.entities.trust.merge.swap.same.name.picked = stattdessen die Details der gewählten Entität behalten
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } unbenannte Stimme
+   *[other] { $count } unbenannte Stimmen
+}

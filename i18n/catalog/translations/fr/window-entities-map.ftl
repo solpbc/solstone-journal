@@ -3260,7 +3260,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = l’entité suggérée n’est plus ici
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = l’entité suggérée n’est pas une personne
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = aucune des entités suggérées ici n’est enregistrée comme personne. si l’une d’elles est une personne, définis son type sur personne dans la vue entités.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = impossible d’accepter pour l’instant.
 
@@ -5766,3 +5766,45 @@ journal.window.map.place.reload = recharger ce lieu
 journal.window.map.place.saved.unavailable = enregistré. ton journal n’a pas pu rouvrir ce lieu.
 
 journal.window.map.response.places.unavailable = ton journal n’a pas pu lire ta liste de lieux ; la carte ne peut donc pas savoir lesquels tu as masqués.
+
+journal.window.entities.delete.rest.unanswered = ton journal n’a pas répondu pour le reste ; certaines sont peut-être aussi dans la corbeille. recharge pour vérifier.
+
+journal.window.entities.delete.rest.unanswered.erase = ton journal n’a pas répondu pour le reste ; certaines sont peut-être aussi effacées. recharge pour vérifier.
+
+journal.window.entities.merge.preview.direction.same.name = deux entités nommées { $target_name } n’en forment plus qu’une
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } et { $target_name } ne forment plus qu’une entité. la seconde garde ses détails.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = tu as déjà accepté cette suggestion, elle ne peut donc pas être restaurée.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = impossible de restaurer cette suggestion. réessaie.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = c’est toi, et ta propre entité est toujours une personne.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } est introuvable. si tu penses à { $other }, utilise l’identifiant { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = l’une d’elles n’a pas de type ; elle compte donc comme une personne. définis d’abord son type.
+
+journal.window.entities.response.name.shared = plusieurs entités portent le nom { $name }. ouvre celle que tu veux, ou utilise son identifiant : { $ids }
+
+journal.window.entities.trust.merge.action.same.name = fusionner en une seule
+
+journal.window.entities.trust.merge.confirm.same.name = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as ouverte garde ses détails. leurs autres noms, e-mails, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = fusionner les deux entités nommées "{ $target_name }" en une seule ? cette action est irréversible. celle que tu as choisie garde ses détails. leurs autres noms, e-mails, notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = leurs notes, liens vers des facettes, échantillons de voix et photos sont réunis.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = les deux entités ont une photo de profil choisie, donc celle de l’entité ouverte est conservée.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = les deux entités ont une photo de profil définie, donc celle de l’entité que tu as choisie est conservée.
+
+journal.window.entities.trust.merge.swap.same.name = garder plutôt les détails de celle-ci
+
+journal.window.entities.trust.merge.swap.same.name.picked = garder plutôt les détails de celle que tu as choisie
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } voix sans nom
+    [many] { $count } de voix sans nom
+   *[other] { $count } voix sans nom
+}

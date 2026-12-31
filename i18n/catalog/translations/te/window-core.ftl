@@ -5297,3 +5297,26 @@ journal.window.home.proof.failed = { $time } నాటి సెగ్మెం�
 journal.window.home.proof.heard.fresh = { $time } నాటిది: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } నాటి మాటలను లిపిలోకి మార్చాం.
+
+journal.window.home.setup.sources.all = మీరు చేర్చగలవన్నీ చూడండి
+
+journal.window.home.setup.sources.email = మీరు రాసినవి, మీరు సమాధానం ఇచ్చిన సందేశాలు కనుగొనండి.
+
+journal.window.home.setup.sources.photos = మీ iphone, ipad లేదా mac లో తీసిన ఫోటోలను అవి తీసిన రోజుల్లోనే చూడండి. ఎంత వెనుకకు వెళ్ళాలో మీరే ఎంచుకోండి.
+
+journal.window.home.setup.thinking.action.how = ఎలాగో ఎంచుకోండి
+
+journal.window.home.setup.thinking.action.local = మీ జర్నల్ ఉన్న కంప్యూటర్‌ను వాడండి
+
+journal.window.home.setup.thinking.action.other = వేరొకటి వాడండి
+
+journal.window.home.setup.thinking.body = లోపలికి వచ్చేదంతా మీ జర్నల్ ఉంచుకుంటుంది. ఆలోచన దాన్ని చదువుతుంది, మీ ఫోటోలను వివరిస్తుంది, మీ రోజుల గురించి రాస్తుంది.
+
+journal.window.home.setup.thinking.fits = దీని కోసం మీ జర్నల్ ఉన్న కంప్యూటర్ మోడల్‌ను నడపగలదు.
+
+journal.window.home.setup.thinking.title = ఆలోచన ఆన్ చేయండి
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] 1 రోజు తర్వాత అంశాలను తుడిచివేసేలా ట్రాష్ సెట్ అయి ఉంది.
+   *[other] { $days } రోజుల తర్వాత అంశాలను తుడిచివేసేలా ట్రాష్ సెట్ అయి ఉంది.
+}

@@ -5545,3 +5545,27 @@ journal.window.home.proof.failed = el segmento del { $time } no se pudo transcri
 journal.window.home.proof.heard.fresh = del { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = se transcribió el habla del { $time }.
+
+journal.window.home.setup.sources.all = ver todo lo que puedes agregar
+
+journal.window.home.setup.sources.email = encuentra lo que escribiste y a qué estabas respondiendo.
+
+journal.window.home.setup.sources.photos = ve fotos de tu iphone, ipad o mac en los días en que las tomaste. tú eliges desde cuándo.
+
+journal.window.home.setup.thinking.action.how = elegir cómo
+
+journal.window.home.setup.thinking.action.local = usar la computadora de tu diario
+
+journal.window.home.setup.thinking.action.other = usar otra opción
+
+journal.window.home.setup.thinking.body = tu diario guarda todo lo que entra. el razonamiento lo lee, describe tus fotos y redacta tus días.
+
+journal.window.home.setup.thinking.fits = la computadora de tu diario puede ejecutar un modelo para esto.
+
+journal.window.home.setup.thinking.title = activar el razonamiento
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] la papelera está configurada para borrar cosas después de 1 día.
+    [many] la papelera está configurada para borrar cosas después de { $days } de días.
+   *[other] la papelera está configurada para borrar cosas después de { $days } días.
+}

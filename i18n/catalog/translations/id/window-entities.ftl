@@ -3547,3 +3547,41 @@ journal.window.entities.visible.text.label.hint = satu atau dua kata tentang sia
 journal.window.network.device.id.copy.failure = tidak dapat menyalin ID perangkat
 
 journal.window.network.device.id.copy.success = ID perangkat disalin
+
+journal.window.entities.delete.rest.unanswered = jurnal Anda tidak menjawab tentang sisanya, jadi beberapa di antaranya mungkin juga ada di tong sampah. muat ulang untuk memeriksa.
+
+journal.window.entities.delete.rest.unanswered.erase = jurnal Anda tidak menjawab tentang sisanya, jadi beberapa di antaranya mungkin juga ikut dihapus permanen. muat ulang untuk memeriksa.
+
+journal.window.entities.merge.preview.direction.same.name = dua entitas bernama { $target_name } menjadi satu
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } dan { $target_name } menjadi satu. yang kedua mempertahankan detailnya.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = Anda sudah menerima saran ini, sehingga tidak dapat dipulihkan.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = tidak dapat memulihkan saran ini. coba lagi.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = ini adalah Anda, dan entitas Anda sendiri selalu berupa orang.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } tidak ditemukan. jika yang dimaksud adalah { $other }, gunakan ID { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = salah satunya tidak memiliki jenis, sehingga dihitung sebagai orang. atur jenisnya terlebih dahulu.
+
+journal.window.entities.response.name.shared = lebih dari satu entitas memiliki nama { $name }. buka entitas yang dimaksud, atau gunakan ID-nya: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = gabungkan menjadi satu
+
+journal.window.entities.trust.merge.confirm.same.name = gabungkan kedua entitas bernama "{ $target_name }" menjadi satu? ini tidak dapat diurungkan. entitas yang sedang Anda buka mempertahankan detailnya. nama lain, email, catatan, kaitan faset, sampel suara, dan foto digabung bersama.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = gabungkan kedua entitas bernama "{ $target_name }" menjadi satu? ini tidak dapat diurungkan. entitas yang Anda pilih mempertahankan detailnya. nama lain, email, catatan, kaitan faset, sampel suara, dan foto digabung bersama.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = catatan, kaitan faset, sampel suara, dan foto digabung bersama.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = keduanya memiliki foto profil pilihan, sehingga foto profil pada entitas yang sedang Anda buka tetap dipertahankan.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = keduanya memiliki foto profil pilihan, sehingga foto profil pada entitas yang Anda pilih tetap dipertahankan.
+
+journal.window.entities.trust.merge.swap.same.name = sebagai gantinya, pertahankan detail entitas ini
+
+journal.window.entities.trust.merge.swap.same.name.picked = sebagai gantinya, pertahankan detail entitas yang Anda pilih
+
+journal.window.system.health.index.checking = memeriksa pencarian…

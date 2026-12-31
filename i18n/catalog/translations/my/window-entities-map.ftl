@@ -2713,7 +2713,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = အကြံပြုထားသည့် မှတ်သားထားသည့် အရာ ဤနေရာတွင် မရှိတော့ပါ
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = အကြံပြုထားသည့် မှတ်သားထားသည့် အရာက လူ မဟုတ်ပါ
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ဤနေရာတွင် အကြံပြုထားသူ မည်သူ့ကိုမျှ လူအဖြစ် သိမ်းမထားပါ။ ၎င်းတို့အနက် တစ်ဦးဦးသည် လူဖြစ်ပါက မှတ်သားထားသည့် အရာများ မြင်ကွင်းတွင် အမျိုးအစားကို လူဟု သတ်မှတ်ပါ။
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = ဤအချက်ကို ယခု လက်ခံမရပါ။
 
@@ -4971,3 +4971,43 @@ journal.window.map.place.reload = ဤနေရာကို ပြန်ဖွင
 journal.window.map.place.saved.unavailable = သိမ်းပြီး။ ဂျာနယ်က ဤနေရာကို ပြန်မဖွင့်နိုင်ပါ။
 
 journal.window.map.response.places.unavailable = သင့်ဂျာနယ်က နေရာစာရင်းကို မဖတ်နိုင်သောကြောင့် မည်သည့်နေရာများကို ဖျောက်ထားသည်ကို မြေပုံက မသိနိုင်ပါ။
+
+journal.window.entities.delete.rest.unanswered = ကျန်ရှိသည်များအတွက် သင့်ဂျာနယ်မှ အဖြေမရသဖြင့် အချို့သည် အမှိုက်ပုံးထဲတွင် ရှိနေနိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+
+journal.window.entities.delete.rest.unanswered.erase = ကျန်ရှိသည်များအတွက် သင့်ဂျာနယ်မှ အဖြေမရသဖြင့် အချို့သည် အပြီးဖျက်ပြီး ဖြစ်နေနိုင်သည်။ စစ်ဆေးရန် ပြန်ဖွင့်ပါ။
+
+journal.window.entities.merge.preview.direction.same.name = { $target_name } အမည်ရှိ မှတ်သားထားသည့် အရာနှစ်ခုသည် တစ်ခုတည်း ဖြစ်သွားမည်
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } နှင့် { $target_name } တို့ တစ်ခုတည်း ဖြစ်သွားမည်။ ဒုတိယတစ်ခုက ယင်း၏ အသေးစိတ်များကို ဆက်ထားမည်။
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = ဤအကြံပြုချက်ကို လက်ခံပြီးဖြစ်သဖြင့် ပြန်ယူမရပါ။
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = ဤအကြံပြုချက်ကို ပြန်ယူမရပါ။ ထပ်စမ်းပါ။
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = ဤအရာသည် သင်ဖြစ်ပြီး သင့်ကိုယ်ပိုင် မှတ်သားထားသည့် အရာသည် အမြဲ လူ ဖြစ်သည်။
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } ကို ရှာမတွေ့ပါ။ { $other } ကို ဆိုလိုပါက ID { $id } ကို သုံးပါ။
+
+journal.window.entities.response.merge.refusal.no.type = ယင်းတို့အနက် တစ်ခုတွင် အမျိုးအစား မရှိသဖြင့် လူဟု ယူဆသည်။ ယင်း၏ အမျိုးအစားကို ဦးစွာ သတ်မှတ်ပါ။
+
+journal.window.entities.response.name.shared = { $name } အမည်ရှိ မှတ်သားထားသည့် အရာ တစ်ခုထက်ပိုရှိသည်။ ဆိုလိုသည့်အရာကို ဖွင့်ပါ သို့မဟုတ် ယင်း၏ ID ကို သုံးပါ: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = တစ်ခုတည်းအဖြစ် ပေါင်းစည်း
+
+journal.window.entities.trust.merge.confirm.same.name = "{ $target_name }" အမည်ရှိ မှတ်သားထားသည့် အရာနှစ်ခုကို တစ်ခုတည်းအဖြစ် ပေါင်းစည်းမည်လား။ ပြန်ရုပ်သိမ်းမရပါ။ ဖွင့်ထားသည့်အရာက ယင်း၏ အသေးစိတ်များကို ဆက်ထားမည်။ ယင်းတို့၏ အခြားခေါ်အမည်များ၊ အီးမေးလ်များ၊ မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများ ပေါင်းစည်းသွားမည်။
+
+journal.window.entities.trust.merge.confirm.same.name.picked = "{ $target_name }" အမည်ရှိ မှတ်သားထားသည့် အရာနှစ်ခုကို တစ်ခုတည်းအဖြစ် ပေါင်းစည်းမည်လား။ ပြန်ရုပ်သိမ်းမရပါ။ ရွေးထားသည့်အရာက ယင်း၏ အသေးစိတ်များကို ဆက်ထားမည်။ ယင်းတို့၏ အခြားခေါ်အမည်များ၊ အီးမေးလ်များ၊ မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများ ပေါင်းစည်းသွားမည်။
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = ယင်းတို့၏ မှတ်စုများ၊ ကဏ္ဍဆက်စပ်မှုများ၊ အသံနမူနာများနှင့် ဓာတ်ပုံများ ပေါင်းစည်းသွားမည်။
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = နှစ်ခုလုံးတွင် ပရိုဖိုင်ပုံ ရွေးထားသဖြင့် ဖွင့်ထားသည့်အရာ၏ ပုံကို ဆက်ထားမည်။
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = နှစ်ခုလုံးတွင် ပရိုဖိုင်ပုံ ရွေးထားသဖြင့် ရွေးထားသည့်အရာ၏ ပုံကို ဆက်ထားမည်။
+
+journal.window.entities.trust.merge.swap.same.name = ယင်းအစား ဤအရာ၏ အသေးစိတ်များကို ဆက်ထား
+
+journal.window.entities.trust.merge.swap.same.name.picked = ယင်းအစား ရွေးထားသည့်အရာ၏ အသေးစိတ်များကို ဆက်ထား
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+   *[other] အမည်မတပ်ရသေးသည့် အသံ { $count } ခု
+}

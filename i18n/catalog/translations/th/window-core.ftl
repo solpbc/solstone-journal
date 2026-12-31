@@ -4988,3 +4988,25 @@ journal.window.home.proof.failed = ถอดเสียงช่วง { $time 
 journal.window.home.proof.heard.fresh = จาก { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = ถอดเสียงพูดในช่วง { $time } เป็นข้อความแล้ว
+
+journal.window.home.setup.sources.all = ดูทั้งหมดที่เพิ่มได้
+
+journal.window.home.setup.sources.email = ค้นหาสิ่งที่คุณเขียนและข้อความที่คุณตอบกลับ
+
+journal.window.home.setup.sources.photos = ดูรูปภาพจาก iphone, ipad หรือ mac ในวันที่ถ่าย เลือกได้เองว่าจะย้อนกลับไปนานเท่าใด
+
+journal.window.home.setup.thinking.action.how = เลือกวิธี
+
+journal.window.home.setup.thinking.action.local = ใช้คอมพิวเตอร์ของ journal ของคุณ
+
+journal.window.home.setup.thinking.action.other = ใช้วิธีอื่น
+
+journal.window.home.setup.thinking.body = journal ของคุณเก็บทุกสิ่งที่เข้ามา การคิดจะอ่านข้อมูลเหล่านั้น อธิบายรูปภาพ และเขียนสรุปแต่ละวัน
+
+journal.window.home.setup.thinking.fits = คอมพิวเตอร์ของ journal ของคุณรันโมเดลสำหรับงานนี้ได้
+
+journal.window.home.setup.thinking.title = เปิดการคิด
+
+journal.window.shared.app.trash.days = { $quantity ->
+       *[other] ถังขยะตั้งค่าให้ลบรายการถาวรหลังผ่านไป { $days } วัน
+    }

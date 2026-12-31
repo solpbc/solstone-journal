@@ -4993,3 +4993,25 @@ journal.window.home.proof.failed = { $time } မှ အပိုင်းကိ�
 journal.window.home.proof.heard.fresh = { $time } မှ: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } မှ စကားသံကို စာသားအဖြစ် ရေးပြီးပါပြီ။
+
+journal.window.home.setup.sources.all = ထည့်နိုင်သမျှ အားလုံးကို ကြည့်
+
+journal.window.home.setup.sources.email = ရေးခဲ့သည်များနှင့် ပြန်ကြားခဲ့သည့် စာများကို ရှာဖွေပါ။
+
+journal.window.home.setup.sources.photos = iphone၊ ipad သို့မဟုတ် mac မှ ဓာတ်ပုံများကို ရိုက်ခဲ့သည့် ရက်များတွင် ကြည့်ပါ။ မည်မျှအထိ နောက်ပြန်ထည့်မည်ကို ရွေးနိုင်သည်။
+
+journal.window.home.setup.thinking.action.how = နည်းလမ်း ရွေး
+
+journal.window.home.setup.thinking.action.local = သင့်ဂျာနယ်ရှိ ကွန်ပျူတာကို သုံး
+
+journal.window.home.setup.thinking.action.other = အခြားနည်းလမ်း သုံး
+
+journal.window.home.setup.thinking.body = သင့်ဂျာနယ်က ဝင်လာသမျှ အားလုံးကို သိမ်းထားသည်။ စဉ်းစားမှုက ယင်းကို ဖတ်ပြီး ဓာတ်ပုံများကို ဖော်ပြကာ နေ့စဉ် ဖော်ပြချက်များ ရေးပေးသည်။
+
+journal.window.home.setup.thinking.fits = သင့်ဂျာနယ်ရှိ ကွန်ပျူတာသည် ယင်းအတွက် မော်ဒယ်တစ်ခုကို လည်ပတ်နိုင်သည်။
+
+journal.window.home.setup.thinking.title = စဉ်းစားမှု ဖွင့်
+
+journal.window.shared.app.trash.days = { $quantity ->
+   *[other] အမှိုက်ပုံးသည် { $days } ရက်အကြာတွင် အရာများကို အပြီးဖျက်ရန် သတ်မှတ်ထားသည်။
+}

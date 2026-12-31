@@ -8060,3 +8060,9 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } ने �
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } ने बिना शीर्षक वाला एक लेख प्रकाशित किया, जिसका श्रेय { $writer } को दिया गया।
 
 journal.window.settings.clues.card.more = { $count } और इस्तेमाल में
+
+journal.window.signin.store.locked = आपका जर्नल चलाने वाले कंप्यूटर पर कीरिंग लॉक है। उसे अनलॉक करें और फिर कोशिश करें।
+
+journal.window.signin.store.unavailable = आपका जर्नल अभी उस कंप्यूटर का की स्टोर नहीं खोल सका जिस पर आपका जर्नल चल रहा है। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.system.health.index.checking = खोज की जाँच जारी है…

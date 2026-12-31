@@ -5011,3 +5011,25 @@ journal.window.notifications.security.withdrawn.device = "{ $device_name }" အ�
 journal.window.speakers.source.system = စနစ်အသံ
 
 journal.window.speakers.source.imported = ထည့်သွင်းထားသည်
+
+journal.window.health.backlog.media.checking = လုပ်ဆောင်ရန် ကျန်သည့် အသံနှင့် မျက်နှာပြင် ဖိုင်များကို စစ်ဆေးနေသည်…
+
+journal.window.health.backlog.media.refresh = နောက်ဆုံး အပိုင်း စစ်ဆေးမှုကို { $age } က စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
+
+journal.window.health.retry.muted = { $facet } ကို ရပ်နားထားသည်။ ထပ်မစမ်းမီ ပြန်ဖွင့်ပါ။
+
+journal.window.health.retry.no.activity = ထိုရက်တွင် ရပ်မနားထားသည့် ကဏ္ဍများ၌ လုပ်ဆောင်ချက် မရှိသဖြင့် ထပ်စမ်းရန် မရှိပါ။
+
+journal.window.health.search.refresh = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးမှုကို { $age } က စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
+
+journal.window.speakers.error.voice.required = အသံကို ပြန်ဖွင့်ပါ။ တာမီနယ်တွင် `solstone call speakers presence CLUSTER_ID` ကို လုပ်ဆောင်ပါ။ ထို့နောက် `--lines-digest CODE` ဖြင့် အသံကို အမည်ပေးခြင်း သို့မဟုတ် ပယ်ခြင်း ထပ်စမ်းပါ။
+
+journal.window.speakers.error.voice.update = ဤအသံကို အမည်ပေးရန် solstone ကို အပ်ဒိတ်လုပ်ပါ။
+
+journal.window.speakers.line.confirm.refresh = ပြောသူကို အတည်ပြုပြီး။ သင့်ဂျာနယ်က အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်မည်။
+
+journal.window.speakers.line.correct.refresh = စာကြောင်းကို ပြင်ဆင်ပြီး။ သင့်ဂျာနယ်က အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်မည်။
+
+journal.window.transcripts.browse.gap.source = ဤရင်းမြစ်မှ { $span } တွင် ဘာမှမရှိပါ
+
+journal.window.transcripts.browse.gap.span = { $span } တွင် ဘာမှမရှိပါ

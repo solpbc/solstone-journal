@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = ရှာဖွေမှု
 
 journal.window.agents.activity.reason.index.unreadable = ရှာဖွေမှု အညွှန်းကို ဖတ်မရခဲ့ပါ
 
-journal.window.agents.activity.reason.invalid.arguments = တောင်းဆိုချက်တွင် ပါသည့် ထည့်သွင်းတန်ဖိုးများက ဤကိရိယာအတွက် မမှန်ကန်ခဲ့ပါ
+journal.window.agents.activity.reason.invalid.arguments = သင့်ဂျာနယ်က နားမလည်နိုင်သည့် ပုံစံဖြင့် တောင်းဆိုခဲ့သည်။
 
 journal.window.agents.activity.reason.missing.activity.source = ဤချိတ်ဆက်မှုတွင် ငွေကြေး လုပ်ဆောင်မှု၊ အသံမှ ကူးထားသည့်စာ၊ လူမှုမီဒီယာ၊ မက်ဆေ့ချ်၊ glow၊ မျက်နှာပြင်ပေါ်ရှိ စာသား၊ ခန္ဓာကိုယ်၊ မှတ်စု၊ စာရွက်စာတမ်း သို့မဟုတ် ဓာတ်ပုံ အမျိုးအစား မပါပါ
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = သိမ်းထားသ�
 
 journal.window.agents.activity.reason.record.validation = သိမ်းထားသည့် အမှတ်တရ အချက်အလက်ကို စစ်ဆေးအတည်ပြု၍ မရခဲ့ပါ
 
-journal.window.agents.activity.reason.reference.missing = ကိုးကားချက်မှ ဤချိတ်ဆက်မှု ဖတ်ခွင့်ရှိသည့် အရာတစ်ခုကိုမျှ ရှာမတွေ့ခဲ့ပါ
+journal.window.agents.activity.reason.reference.missing = သင့်ဂျာနယ် ရှာမတွေ့သည့်အရာ သို့မဟုတ် ဤအေးဂျင့် ဖတ်ခွင့်မရှိသည့်အရာကို တောင်းဆိုခဲ့သည်။
 
 journal.window.agents.activity.reason.reservation.publication = အမှတ်တရ ကြိုတင်သတ်မှတ်ချက်ကို ထုတ်ပြန်၍ မရခဲ့ပါ
 
@@ -4628,3 +4628,11 @@ journal.window.network.device.id.copy.success = စက် ID ကို ကူး
 journal.window.talent.story.speech.someone = တစ်စုံတစ်ဦးက ပြောခဲ့သည်။ "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = သင် ပြောခဲ့သည်များ
+
+journal.window.agents.activity.item.activity = { $name } ရှိ လုပ်ဆောင်ချက်
+
+journal.window.agents.activity.partial = { $quantity ->
+   *[other] ဤစုစုပေါင်းများသည် နောက်ဆုံး တောင်းဆိုချက် { $count } ခုအတွက် ဖြစ်သည်။
+}

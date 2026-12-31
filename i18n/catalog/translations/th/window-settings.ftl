@@ -7557,3 +7557,9 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } เผ�
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } เผยแพร่บทความที่ไม่มีชื่อเรื่อง โดยระบุชื่อผู้เขียนเป็น { $writer }
 
 journal.window.settings.clues.card.more = ที่ใช้อยู่อีก { $count } รายการ
+
+journal.window.signin.store.locked = พวงกุญแจบนคอมพิวเตอร์ที่รัน journal ของคุณล็อกอยู่ ปลดล็อกแล้วลองอีกครั้ง
+
+journal.window.signin.store.unavailable = ตอนนี้ journal เปิดตัวเก็บคีย์บนคอมพิวเตอร์ที่รัน journal ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.system.health.index.checking = กำลังตรวจสอบการค้นหา…

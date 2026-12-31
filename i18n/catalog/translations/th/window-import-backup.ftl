@@ -4899,3 +4899,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = ไฟล์นี้ไม่ใช่ไฟล์ส่งออกที่ journal ของคุณรู้จัก แต่คุณยังนำเข้ามาเป็นเอกสารเพื่ออ่านและค้นหาได้
+
+journal.window.backup.linked.chronicle = การสำรองข้อมูลหยุดลง เพราะ chronicle เป็นโฟลเดอร์ที่เชื่อมโยงไว้ การสำรองข้อมูลรวมเนื้อหาภายในไม่ได้
+
+journal.window.backup.linked.folders = การสำรองข้อมูลครั้งล่าสุดเก็บลิงก์ไปยังโฟลเดอร์เหล่านี้ แต่เว้นเนื้อหาภายในไว้: { $folders }
+
+journal.window.import.detail.merge.choices.hidden = สถานที่หรือชื่อที่คุณซ่อนไว้ในไฟล์เก็บถาวรจะซ่อนไว้ที่นี่ด้วย

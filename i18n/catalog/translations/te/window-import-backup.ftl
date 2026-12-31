@@ -5344,3 +5344,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = ఈ ఫైల్ మీ జర్నల్ గుర్తించే ఎగుమతి కాదు. చదవడానికి, వెతకడానికి దీన్ని డాక్యుమెంట్‌గా తీసుకురావచ్చు.
+
+journal.window.backup.linked.chronicle = chronicle లింక్ చేసిన ఫోల్డర్ కాబట్టి బ్యాకప్ ఆగింది. దాని కంటెంట్‌ను బ్యాకప్‌లో చేర్చడం సాధ్యం కాదు.
+
+journal.window.backup.linked.folders = చివరి బ్యాకప్ ఈ ఫోల్డర్‌ల లింక్‌లను సేవ్ చేసింది, కానీ వాటి కంటెంట్‌ను మినహాయించింది: { $folders }
+
+journal.window.import.detail.merge.choices.hidden = ఆర్కైవ్‌లో మీరు దాచిన ప్రదేశాలు లేదా పేర్లు ఇక్కడ కూడా దాచి ఉంటాయి.

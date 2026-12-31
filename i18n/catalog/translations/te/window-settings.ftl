@@ -8653,3 +8653,9 @@ journal.window.network.device.id.copy.failure = పరికర ఐడిని 
 journal.window.network.device.id.copy.success = పరికర ఐడి కాపీ అయింది
 
 journal.window.settings.clues.card.more = వాడుకలో మరో { $count }
+
+journal.window.signin.store.locked = మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లోని కీరింగ్ లాక్ అయి ఉంది. దాన్ని అన్‌లాక్ చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.signin.store.unavailable = మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లోని కీ స్టోర్‌ను ఇప్పుడు మీ జర్నల్ తెరవలేకపోతోంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.system.health.index.checking = సెర్చ్‌ను తనిఖీ చేస్తోంది…

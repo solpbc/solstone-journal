@@ -3474,3 +3474,9 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } cần yêu cầ
 journal.cli.think.wait.cortex = chờ cortex không thành công: { $error }
 
 journal.cli.think.wait.failed = chờ không thành công: { $error }
+
+journal.cli.importer.body.apple.space.estimate = lần nhập này có thể cần khoảng { $need } dung lượng trống. ổ đĩa còn { $free } dung lượng trống. lần nhập vẫn sẽ chạy.
+
+journal.cli.think.plan.muted = bỏ qua { $name } vì khía cạnh đã tắt tiếng: { $facets }
+
+journal.cli.think.plan.no.active = bỏ qua { $name } vì không có khía cạnh nào đang hoạt động

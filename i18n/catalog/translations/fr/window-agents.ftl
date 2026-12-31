@@ -46,7 +46,7 @@ journal.window.agents.activity.reason.index.locked = l’index de recherche éta
 
 journal.window.agents.activity.reason.index.unreadable = impossible de lire l’index de recherche
 
-journal.window.agents.activity.reason.invalid.arguments = les arguments de la requête n’étaient pas valides pour cet outil
+journal.window.agents.activity.reason.invalid.arguments = il a formulé sa demande d’une façon que ton journal n’a pas pu suivre.
 
 journal.window.agents.activity.reason.missing.activity.source = cette connexion n’a accès à aucune de ces catégories : transactions, transcriptions, réseaux sociaux, messages, lueurs, texte à l’écran, données corporelles, notes, documents ou photos
 
@@ -124,7 +124,7 @@ journal.window.agents.activity.reason.record.read = impossible de lire l’entr�
 
 journal.window.agents.activity.reason.record.validation = la validation de l’entrée du souvenir a échoué
 
-journal.window.agents.activity.reason.reference.missing = la référence ne correspond à rien que cette connexion soit autorisée à lire
+journal.window.agents.activity.reason.reference.missing = il a demandé un élément que ton journal n’a pas pu trouver, ou que cet agent n’est pas autorisé à lire.
 
 journal.window.agents.activity.reason.reservation.publication = impossible d’enregistrer la réservation de souvenirs
 
@@ -4872,3 +4872,13 @@ journal.window.network.device.id.copy.success = identifiant de l’appareil copi
 journal.window.talent.story.speech.someone = Quelqu’un a dit : "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = ce que tu as dit
+
+journal.window.agents.activity.item.activity = une activité dans { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] ces totaux couvrent la requête la plus récente.
+    [many] ces totaux couvrent les { $count } de requêtes les plus récentes.
+   *[other] ces totaux couvrent les { $count } requêtes les plus récentes.
+}

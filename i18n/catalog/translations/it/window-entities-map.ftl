@@ -2978,7 +2978,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = l'entità suggerita non è più qui
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = l'entità suggerita non è una persona
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = nessuna delle entità suggerite qui è salvata come persona. se una di queste è una persona, imposta il suo tipo su persona nella vista delle entità.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = questo non si può accettare ora.
 
@@ -5790,3 +5790,45 @@ journal.window.map.place.reload = ricarica questo luogo
 journal.window.map.place.saved.unavailable = salvato. il tuo diario non ha potuto riaprire questo luogo.
 
 journal.window.map.response.places.unavailable = il tuo diario non ha potuto leggere l'elenco dei tuoi luoghi, quindi la mappa non sa quali hai nascosto.
+
+journal.window.entities.delete.rest.unanswered = il tuo diario non ha risposto sul resto, quindi alcune potrebbero essere anche nel cestino. ricarica per controllare.
+
+journal.window.entities.delete.rest.unanswered.erase = il tuo diario non ha risposto sul resto, quindi alcune potrebbero anche essere state cancellate. ricarica per controllare.
+
+journal.window.entities.merge.preview.direction.same.name = due entità chiamate { $target_name } diventano una sola
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } e { $target_name } diventano una sola. la seconda mantiene i propri dettagli.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = hai già accettato questo suggerimento, quindi non può essere ripristinato.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = non è stato possibile ripristinare questo suggerimento. riprova.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = sei tu, e la tua entità è sempre una persona.
+
+journal.window.entities.response.merge.refusal.name.missing = non è stato trovato il nome { $name }. se intendi { $other }, usa l'id { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = una di queste non ha un tipo, quindi conta come persona. imposta prima il suo tipo.
+
+journal.window.entities.response.name.shared = più di un'entità ha il nome { $name }. apri quella che intendi o usa il suo id: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = unisci in una sola
+
+journal.window.entities.trust.merge.confirm.same.name = vuoi unire le due entità chiamate "{ $target_name }" in una sola? non si può annullare. quella che hai aperto mantiene i propri dettagli. i loro altri nomi, email, note, collegamenti alle faccette, campioni di voce e foto si uniscono.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = vuoi unire le due entità chiamate "{ $target_name }" in una sola? non si può annullare. quella che hai scelto mantiene i propri dettagli. i loro altri nomi, email, note, collegamenti alle faccette, campioni di voce e foto si uniscono.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = le loro note, collegamenti alle faccette, campioni di voce e foto si uniscono.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = entrambe hanno una foto del profilo scelta, quindi resta quella dell'entità che hai aperto.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = entrambe hanno una foto del profilo scelta, quindi resta quella dell'entità che hai scelto.
+
+journal.window.entities.trust.merge.swap.same.name = mantieni invece i dettagli di questa
+
+journal.window.entities.trust.merge.swap.same.name.picked = mantieni invece i dettagli di quella che hai scelto
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+        [one] { $count } voce senza nome
+        [many] { $count } di voci senza nome
+       *[other] { $count } voci senza nome
+    }

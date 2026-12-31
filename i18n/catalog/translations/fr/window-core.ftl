@@ -5598,3 +5598,27 @@ journal.window.home.proof.failed = le segment du { $time } n’a pas pu être tr
 journal.window.home.proof.heard.fresh = du { $time } : { $quote }
 
 journal.window.home.proof.heard.saved = les paroles du { $time } ont été transcrites.
+
+journal.window.home.setup.sources.all = voir tout ce que tu peux ajouter
+
+journal.window.home.setup.sources.email = retrouve ce que tu as écrit et ce à quoi tu répondais.
+
+journal.window.home.setup.sources.photos = vois les photos de ton iphone, ipad ou mac les jours où tu les as prises. tu choisis jusqu’où remonter.
+
+journal.window.home.setup.thinking.action.how = choisir comment
+
+journal.window.home.setup.thinking.action.local = utiliser l’ordinateur de ton journal
+
+journal.window.home.setup.thinking.action.other = utiliser autre chose
+
+journal.window.home.setup.thinking.body = ton journal garde tout ce qui arrive. la réflexion le lit, décrit tes photos et rédige la synthèse de tes journées.
+
+journal.window.home.setup.thinking.fits = l’ordinateur de ton journal peut exécuter un modèle pour cela.
+
+journal.window.home.setup.thinking.title = activer la réflexion
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] la corbeille est réglée pour effacer les éléments après { $days } jour.
+    [many] la corbeille est réglée pour effacer les éléments après { $days } de jours.
+   *[other] la corbeille est réglée pour effacer les éléments après { $days } jours.
+}

@@ -7589,3 +7589,9 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } က ခ�
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } က { $writer } အမည်ဖြင့် ဖော်ပြထားသည့် ခေါင်းစဉ်မပါသည့် ဆောင်းပါးတစ်ပုဒ်ကို ထုတ်ဝေခဲ့သည်။
 
 journal.window.settings.clues.card.more = နောက်ထပ် { $count } ခု အသုံးပြုနေ
+
+journal.window.signin.store.locked = သင့်ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာရှိ keyring ကို သော့ခတ်ထားသည်။ သော့ဖွင့်ပြီး ထပ်စမ်းပါ။
+
+journal.window.signin.store.unavailable = သင့်ဂျာနယ်သည် ယခုအချိန်တွင် ယင်းလည်ပတ်နေသည့် ကွန်ပျူတာရှိ ကီးသိုလှောင်ရာကို ဖွင့်မရပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။
+
+journal.window.system.health.index.checking = ရှာဖွေမှုကို စစ်ဆေးနေသည်…

@@ -3629,3 +3629,9 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } साठी �
 journal.cli.think.wait.cortex = cortex प्रतीक्षा अयशस्वी: { $error }
 
 journal.cli.think.wait.failed = प्रतीक्षा अयशस्वी: { $error }
+
+journal.cli.importer.body.apple.space.estimate = या इंपोर्टसाठी सुमारे { $need } मोकळी जागा लागू शकते. डिस्कवर { $free } मोकळी जागा आहे. इंपोर्ट तरीही सुरू राहील.
+
+journal.cli.think.plan.muted = म्यूट केलेल्या पैलूंमुळे { $name } वगळा: { $facets }
+
+journal.cli.think.plan.no.active = एकही पैलू चालू नसल्यामुळे { $name } वगळा

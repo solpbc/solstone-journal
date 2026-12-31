@@ -5431,3 +5431,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = ce fichier n’est pas un export reconnu par ton journal. tu peux quand même l’importer comme document pour le lire et y faire des recherches.
+
+journal.window.backup.linked.chronicle = la sauvegarde s’est arrêtée, car chronicle est un dossier lié. la sauvegarde ne peut pas inclure son contenu.
+
+journal.window.backup.linked.folders = la dernière sauvegarde a enregistré les liens vers ces dossiers, mais a exclu leur contenu : { $folders }
+
+journal.window.import.detail.merge.choices.hidden = les lieux ou noms que tu as masqués dans l’archive sont aussi masqués ici.

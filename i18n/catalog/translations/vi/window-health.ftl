@@ -3862,3 +3862,35 @@ journal.window.home.proof.failed = không thể tạo bản chép lời cho đo�
 journal.window.home.proof.heard.fresh = lúc { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = đã chép lời phần nói trong đoạn lúc { $time }.
+
+journal.window.health.backlog.media.checking = đang kiểm tra bản ghi âm, bản ghi màn hình nào còn cần xử lý…
+
+journal.window.health.backlog.media.refresh = lần kiểm tra đoạn gần nhất bắt đầu { $age }. đang kiểm tra lại…
+
+journal.window.health.retry.muted = { $facet } đang tắt tiếng. bật tiếng trước khi thử lại.
+
+journal.window.health.retry.no.activity = không có hoạt động nào trong các khía cạnh chưa tắt tiếng ngày đó nên không có gì để thử lại.
+
+journal.window.health.search.refresh = lần kiểm tra tìm kiếm gần nhất bắt đầu { $age }. đang kiểm tra lại…
+
+journal.window.home.setup.sources.all = xem tất cả những gì bạn có thể thêm
+
+journal.window.home.setup.sources.email = tìm những gì bạn đã viết và email bạn đang trả lời.
+
+journal.window.home.setup.sources.photos = xem ảnh từ iphone, ipad hoặc mac của bạn đúng vào ngày bạn chụp. bạn chọn lùi lại bao xa.
+
+journal.window.home.setup.thinking.action.how = chọn cách
+
+journal.window.home.setup.thinking.action.local = dùng máy tính chạy nhật ký
+
+journal.window.home.setup.thinking.action.other = dùng cách khác
+
+journal.window.home.setup.thinking.body = nhật ký của bạn giữ mọi thứ đi vào. phần suy nghĩ sẽ đọc nội dung đó, mô tả ảnh và viết bài tổng hợp cho các ngày của bạn.
+
+journal.window.home.setup.thinking.fits = máy tính chạy nhật ký có thể chạy mô hình cho việc này.
+
+journal.window.home.setup.thinking.title = bật suy nghĩ
+
+journal.window.signin.store.locked = chùm chìa khóa trên máy tính đang chạy nhật ký của bạn đang bị khóa. mở khóa rồi thử lại.
+
+journal.window.signin.store.unavailable = nhật ký của bạn hiện không mở được kho khóa trên máy tính đang chạy nhật ký. thử lại sau một lát.

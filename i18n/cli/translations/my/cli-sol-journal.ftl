@@ -3813,3 +3813,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } ဗားရှ�
 journal.cli.sol.skills.warning.conflict = သတိပေးချက် { $agent } { $skill } -> { $path } (ရှိပြီးသား လင့်ခ်ကို သိမ်းထားသည်။ ယင်းအစား { $brand } ၏ skill ကို ထားလိုပါက { $path } ကို ဘေးဖယ်ထားပြီး { $command } ကို လုပ်ဆောင်ပါ)
 
 journal.cli.sol.skills.warning.uninstall.conflict = သတိပေးချက် { $agent } { $skill } -> { $path } (အခြားနေရာသို့ ညွှန်နေသည်။ သိမ်းထားသည်)
+
+journal.cli.journal.archive.import.hidden.choices = စုစည်းဖိုင်တွင် ဖျောက်ထားသည့် နေရာများ သို့မဟုတ် အမည်များကို ဤနေရာတွင်လည်း ဖျောက်ထားသည်။
+
+journal.cli.journal.archive.import.hidden.partial = စုစည်းဖိုင်မှ နေရာများ သို့မဟုတ် အမည်အချို့ကို ယခု ဤနေရာတွင် ဖျောက်ထားပြီး ဖြစ်သည်။
+
+journal.cli.journal.archive.space.floor = ဤမိတ္တူကြောင့် သင့်ဂျာနယ်အတွက် နေရာလွတ် နည်းလွန်းသွားနိုင်သည်။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
+
+journal.cli.journal.archive.space.short = ဤမိတ္တူသည် ရွေးထားသည့် ဒစ်ခ်တွင် မဆံ့နိုင်ပါ။ ထုတ်ယူမှုကို ဆက်လက် လုပ်ဆောင်မည်။
+
+journal.cli.sol.health.backlog.checking = လုပ်ဆောင်ရန် ကျန်ရှိနေသည့် အပိုင်းများကို စစ်ဆေးနေသည်…
+
+journal.cli.sol.health.backlog.refresh = နောက်ဆုံး အပိုင်း စစ်ဆေးမှုကို { $age } က စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
+
+journal.cli.sol.health.index.checking = ရှာဖွေမှုကို စစ်ဆေးနေသည်…
+
+journal.cli.sol.health.index.refresh = နောက်ဆုံး ရှာဖွေမှု စစ်ဆေးမှုကို { $age } က စတင်ခဲ့သည်။ ပြန်စစ်နေသည်…
+
+journal.cli.sol.speakers.voice.changed = ဤအသံ ပြောင်းလဲသွားသည်။ `solstone call speakers presence { $cluster_id }` ကို ပြန်လုပ်ဆောင်ပါ။
+
+journal.cli.sol.speakers.voice.code = အသံကုဒ်
+
+journal.cli.sol.speakers.voice.empty = ဤအသံအတွက် နမူနာ မရှိပါ။
+
+journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` ကို လုပ်ဆောင်ပါ။ ထို့နောက် `--lines-digest CODE` ဖြင့် အသံကို အမည်ပေးခြင်း သို့မဟုတ် ပယ်ခြင်း ထပ်စမ်းပါ။

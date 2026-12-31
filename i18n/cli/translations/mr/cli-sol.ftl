@@ -3847,3 +3847,27 @@ journal.cli.top.waiting.services = (सेवांच्या प्रती�
 journal.cli.top.waiting.status = (स्थितीच्या प्रतीक्षेत)
 
 journal.cli.top.waiting.think = (विचारप्रक्रियेच्या प्रतीक्षेत)
+
+journal.cli.backup.destination.concurrent = तपासणीदरम्यान बॅकअप चालू झाला, त्यामुळे हे बॅकअप ठिकाण सेव्ह केले नाही. { $error }
+
+journal.cli.backup.destination.saved.unchecked = तुमचे बॅकअप ठिकाण सेव्ह झाले, पण तुमचे जर्नल ते तपासू शकले नाही. { $error }
+
+journal.cli.signin.store.locked = तुमचे जर्नल चालवणाऱ्या कॉम्प्युटरवरील कीरिंग लॉक आहे. ते अनलॉक करा आणि पुन्हा प्रयत्न करा.
+
+journal.cli.signin.store.unavailable = तुमचे जर्नल आत्ता ते ज्या कॉम्प्युटरवर चालत आहे त्यावरील की स्टोअर उघडू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
+
+journal.cli.sol.health.backlog.checking = कोणत्या भागांवर अजून काम बाकी आहे ते तपासत आहे…
+
+journal.cli.sol.health.backlog.refresh = भागांची शेवटची तपासणी { $age } सुरू झाली. पुन्हा तपासत आहे…
+
+journal.cli.sol.health.index.checking = शोध तपासत आहे…
+
+journal.cli.sol.health.index.refresh = शोधाची शेवटची तपासणी { $age } सुरू झाली. पुन्हा तपासत आहे…
+
+journal.cli.sol.speakers.voice.changed = हा आवाज बदलला आहे. `solstone call speakers presence { $cluster_id }` पुन्हा चालवा.
+
+journal.cli.sol.speakers.voice.code = आवाज कोड
+
+journal.cli.sol.speakers.voice.empty = या आवाजासाठी कोणतेही नमुने उपलब्ध नाहीत.
+
+journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` चालवा. त्यानंतर `--lines-digest CODE` देऊन आवाजाला नाव देण्याचा किंवा डिसमिस करण्याचा पुन्हा प्रयत्न करा.

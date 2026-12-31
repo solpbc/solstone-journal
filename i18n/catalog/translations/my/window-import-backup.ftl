@@ -4920,3 +4920,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = ဤဖိုင်သည် သင့်ဂျာနယ် သိသည့် ထုတ်ယူဖိုင် မဟုတ်ပါ။ ဖတ်ရန်နှင့် ရှာရန်အတွက် စာရွက်စာတမ်းအဖြစ် ထည့်သွင်းနိုင်သေးသည်။
+
+journal.window.backup.linked.chronicle = chronicle သည် လင့်ခ်ချိတ်ထားသည့် ဖိုင်တွဲ ဖြစ်သဖြင့် အရန်သိမ်းခြင်း ရပ်သွားသည်။ အရန်သိမ်းခြင်းတွင် ယင်း၏ အကြောင်းအရာများကို ထည့်သွင်းမရပါ။
+
+journal.window.backup.linked.folders = နောက်ဆုံး အရန်သိမ်းခြင်းက ဤဖိုင်တွဲများ၏ လင့်ခ်များကို သိမ်းခဲ့သော်လည်း ယင်းတို့၏ အကြောင်းအရာများကို ချန်ထားခဲ့သည်: { $folders }
+
+journal.window.import.detail.merge.choices.hidden = စုစည်းဖိုင်တွင် ဖျောက်ထားသည့် နေရာများ သို့မဟုတ် အမည်များကို ဤနေရာတွင်လည်း ဖျောက်ထားသည်။

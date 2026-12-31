@@ -5292,3 +5292,26 @@ journal.window.home.proof.failed = das Segment vom { $time } konnte nicht transk
 journal.window.home.proof.heard.fresh = vom { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = Gesprochenes vom { $time } wurde transkribiert.
+
+journal.window.home.setup.sources.all = alles ansehen, was du hinzufügen kannst
+
+journal.window.home.setup.sources.email = finde, was du geschrieben hast und worauf du geantwortet hast.
+
+journal.window.home.setup.sources.photos = sieh Fotos von deinem iPhone, iPad oder Mac an den Tagen, an denen du sie aufgenommen hast. du wählst, wie weit es zurückgeht.
+
+journal.window.home.setup.thinking.action.how = wählen, wie
+
+journal.window.home.setup.thinking.action.local = Computer deines Journals nutzen
+
+journal.window.home.setup.thinking.action.other = etwas anderes nutzen
+
+journal.window.home.setup.thinking.body = dein Journal behält alles, was hereinkommt. Denken liest es, beschreibt deine Fotos und fasst deine Tage zusammen.
+
+journal.window.home.setup.thinking.fits = der Computer deines Journals kann dafür ein Modell ausführen.
+
+journal.window.home.setup.thinking.title = Denken einschalten
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] der Papierkorb ist so eingestellt, dass Elemente nach 1 Tag endgültig gelöscht werden.
+   *[other] der Papierkorb ist so eingestellt, dass Elemente nach { $days } Tagen endgültig gelöscht werden.
+}

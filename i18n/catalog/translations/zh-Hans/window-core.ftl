@@ -5148,3 +5148,25 @@ journal.window.home.proof.failed = { $time } 这一段无法转写。
 journal.window.home.proof.heard.fresh = { $time }：{ $quote }
 
 journal.window.home.proof.heard.saved = { $time } 的语音已转写。
+
+journal.window.home.setup.sources.all = 查看可以添加的全部内容
+
+journal.window.home.setup.sources.email = 找回你写过的内容，以及你当时回复的内容。
+
+journal.window.home.setup.sources.photos = 在拍摄当天查看来自 iphone、ipad 或 mac 的照片。回溯多久由你决定。
+
+journal.window.home.setup.thinking.action.how = 选择方式
+
+journal.window.home.setup.thinking.action.local = 使用 journal 所在电脑
+
+journal.window.home.setup.thinking.action.other = 使用其他方式
+
+journal.window.home.setup.thinking.body = 你的 journal 会留着所有进来的内容。思考会读取这些内容、描述你的照片，并把你的每一天写成文稿。
+
+journal.window.home.setup.thinking.fits = journal 所在电脑可以运行用于思考的模型。
+
+journal.window.home.setup.thinking.title = 打开思考
+
+journal.window.shared.app.trash.days = { $quantity ->
+    *[other] 回收站设置为在 { $days } 天后抹掉内容。
+}

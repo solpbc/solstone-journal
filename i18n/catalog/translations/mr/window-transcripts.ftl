@@ -3750,3 +3750,7 @@ journal.window.transcripts.window.explanation.photos.and.button.presses = फो
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = या भागात फक्त स्थान आहे.
 
 journal.window.search.hit.also.matched = येथेही जुळले: { $kinds }
+
+journal.window.transcripts.browse.gap.source = या स्रोतातून काहीही नाही ({ $span })
+
+journal.window.transcripts.browse.gap.span = काहीही नाही ({ $span })

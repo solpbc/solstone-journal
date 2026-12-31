@@ -3135,7 +3135,7 @@ journal.window.agents.activity.reason.index.locked = el índice de búsqueda est
 
 journal.window.agents.activity.reason.index.unreadable = no se pudo leer el índice de búsqueda
 
-journal.window.agents.activity.reason.invalid.arguments = los argumentos de la solicitud no eran válidos para esta herramienta
+journal.window.agents.activity.reason.invalid.arguments = hizo la solicitud de una manera que tu diario no pudo seguir.
 
 journal.window.agents.activity.reason.missing.activity.source = esta conexión no tiene la categoría de transacciones, transcripciones, redes sociales, mensajes, glows, texto de pantalla, cuerpo, notas, documentos ni fotos
 
@@ -3205,7 +3205,7 @@ journal.window.agents.activity.reason.record.read = no se pudo leer el registro 
 
 journal.window.agents.activity.reason.record.validation = falló la validación del registro del recuerdo
 
-journal.window.agents.activity.reason.reference.missing = la referencia no apunta a nada que esta conexión pueda leer
+journal.window.agents.activity.reason.reference.missing = pidió algo que tu diario no pudo encontrar o que este agente no tiene permiso de leer.
 
 journal.window.agents.activity.reason.reservation.publication = no se pudo publicar la reserva del recuerdo
 
@@ -4146,3 +4146,13 @@ journal.window.thinking.runs.suggest.facts = sugerir hechos sobre entidades
 journal.window.talent.story.speech.someone = Alguien dijo: "{ $quote }"
 
 journal.window.talent.story.speech.someone.more = { $said } "{ $quote }"
+
+journal.window.agents.activity.asked.speaker.owner = lo que dijiste
+
+journal.window.agents.activity.item.activity = una actividad en { $name }
+
+journal.window.agents.activity.partial = { $quantity ->
+    [one] estos totales cubren la solicitud más reciente.
+    [many] estos totales cubren las solicitudes más recientes ({ $count }).
+   *[other] estos totales cubren las { $count } solicitudes más recientes.
+}

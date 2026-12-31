@@ -7753,3 +7753,9 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } 发布�
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } 发布了无标题文章，署名为 { $writer }。
 
 journal.window.settings.clues.card.more = 另外 { $count } 个使用中
+
+journal.window.signin.store.locked = 运行你的 journal 的电脑上，密钥环已锁定。解锁后重试。
+
+journal.window.signin.store.unavailable = 你的 journal 目前无法打开其所在电脑上的密钥存储。稍后重试。
+
+journal.window.system.health.index.checking = 正在检查搜索…

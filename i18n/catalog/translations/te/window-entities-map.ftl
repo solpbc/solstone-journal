@@ -2960,7 +2960,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = సూచించిన ఎంటిటీ ఇక ఇక్కడ లేదు
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = సూచించిన ఎంటిటీ వ్యక్తి కాదు
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = ఇక్కడ సూచించిన వాటిలో ఏదీ వ్యక్తిగా సేవ్ కాలేదు. వాటిలో ఏదైనా వ్యక్తి అయితే, ఎంటిటీల వ్యూలో దాని రకాన్ని వ్యక్తిగా సెట్ చేయండి.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = దీన్ని ఇప్పుడు అంగీకరించలేం.
 
@@ -5382,3 +5382,44 @@ journal.window.map.place.reload = ఈ ప్రదేశాన్ని మళ�
 journal.window.map.place.saved.unavailable = సేవ్ అయింది. మీ జర్నల్ ఈ ప్రదేశాన్ని మళ్ళీ తెరవలేకపోయింది.
 
 journal.window.map.response.places.unavailable = మీ ప్రదేశాల జాబితాను మీ జర్నల్ చదవలేకపోయింది, కాబట్టి మీరు ఏ ప్రదేశాలను దాచారో మ్యాప్ చెప్పలేకపోతోంది.
+
+journal.window.entities.delete.rest.unanswered = మిగిలిన వాటి గురించి మీ జర్నల్ స్పందించలేదు, కాబట్టి వాటిలో కొన్ని ట్రాష్‌లో కూడా ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
+
+journal.window.entities.delete.rest.unanswered.erase = మిగిలిన వాటి గురించి మీ జర్నల్ స్పందించలేదు, కాబట్టి వాటిలో కొన్నింటిని తుడిచివేసి కూడా ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
+
+journal.window.entities.merge.preview.direction.same.name = "{ $target_name }" పేరు ఉన్న రెండు ఎంటిటీలు ఒకటి అవుతాయి
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name }, { $target_name } ఒకటి అవుతాయి. రెండో దాని వివరాలు ఉంటాయి.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = మీరు ఈ సూచనను ఇప్పటికే అంగీకరించారు, కాబట్టి దీన్ని రీస్టోర్ చేయడం సాధ్యం కాదు.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = ఈ సూచనను రీస్టోర్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = ఇది మీరే. మీ సొంత ఎంటిటీ ఎప్పుడూ వ్యక్తి.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } పేరు దొరకలేదు. మీరు { $other } గురించి చెబుతుంటే, { $id } id వాడండి.
+
+journal.window.entities.response.merge.refusal.no.type = వీటిలో ఒకదానికి రకం లేదు, కాబట్టి అది వ్యక్తి కిందే వస్తుంది. ముందు దాని రకాన్ని సెట్ చేయండి.
+
+journal.window.entities.response.name.shared = { $name } పేరుతో ఒకటి కంటే ఎక్కువ ఎంటిటీలు ఉన్నాయి. మీరు అనుకుంటున్న దాన్ని తెరవండి, లేదా దాని id వాడండి: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = ఒకటిగా జత చేయండి
+
+journal.window.entities.trust.merge.confirm.same.name = "{ $target_name }" పేరు ఉన్న రెండు ఎంటిటీలను ఒకటిగా జత చేయాలా? దీన్ని అన్‌డూ చేయలేం. మీరు తెరిచి ఉంచిన దాని వివరాలు ఉంటాయి. వాటి ఇతర పేర్లు, ఈమెయిల్‌లు, నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు కలిసిపోతాయి.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = "{ $target_name }" పేరు ఉన్న రెండు ఎంటిటీలను ఒకటిగా జత చేయాలా? దీన్ని అన్‌డూ చేయలేం. మీరు ఎంచుకున్న దాని వివరాలు ఉంటాయి. వాటి ఇతర పేర్లు, ఈమెయిల్‌లు, నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు కలిసిపోతాయి.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = వాటి నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు కలిసిపోతాయి.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = రెండింటికీ ఎంచుకున్న ప్రొఫైల్ చిత్రం ఉంది, కాబట్టి మీరు తెరిచి ఉంచిన దాని చిత్రమే ఉంటుంది.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = రెండింటికీ ఎంచుకున్న ప్రొఫైల్ చిత్రం ఉంది, కాబట్టి మీరు ఎంచుకున్న దాని చిత్రమే ఉంటుంది.
+
+journal.window.entities.trust.merge.swap.same.name = బదులుగా దీని వివరాలను ఉంచండి
+
+journal.window.entities.trust.merge.swap.same.name.picked = బదులుగా మీరు ఎంచుకున్న దాని వివరాలను ఉంచండి
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } పేరు లేని గొంతు
+   *[other] { $count } పేరు లేని గొంతులు
+}

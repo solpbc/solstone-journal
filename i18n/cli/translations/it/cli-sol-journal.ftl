@@ -4261,3 +4261,27 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } non aggiornata
 journal.cli.sol.skills.warning.conflict = avviso { $agent } { $skill } -> { $path } (collegamento esistente preservato; sposta da parte { $path } se vuoi invece quella di { $brand }, poi esegui { $command })
 
 journal.cli.sol.skills.warning.uninstall.conflict = avviso { $agent } { $skill } -> { $path } (punta altrove; conservato)
+
+journal.cli.journal.archive.import.hidden.choices = luoghi o nomi che hai nascosto nell'archivio compresso sono nascosti anche qui.
+
+journal.cli.journal.archive.import.hidden.partial = alcuni luoghi o nomi dell'archivio compresso ora sono nascosti anche qui.
+
+journal.cli.journal.archive.space.floor = questa copia potrebbe lasciare troppo poco spazio per il tuo diario. l'esportazione verrà comunque eseguita.
+
+journal.cli.journal.archive.space.short = questa copia potrebbe non entrare sul disco che hai scelto. l'esportazione verrà comunque eseguita.
+
+journal.cli.sol.health.backlog.checking = controllo dei segmenti ancora da elaborare in corso…
+
+journal.cli.sol.health.backlog.refresh = ultimo controllo dei segmenti avviato { $age }. nuovo controllo in corso…
+
+journal.cli.sol.health.index.checking = controllo della ricerca in corso…
+
+journal.cli.sol.health.index.refresh = ultimo controllo della ricerca avviato { $age }. nuovo controllo in corso…
+
+journal.cli.sol.speakers.voice.changed = questa voce è cambiata. esegui di nuovo `solstone call speakers presence { $cluster_id }`.
+
+journal.cli.sol.speakers.voice.code = codice voce
+
+journal.cli.sol.speakers.voice.empty = nessun campione disponibile per questa voce.
+
+journal.cli.sol.speakers.voice.required = esegui `solstone call speakers presence { $cluster_id }`. poi riprova a dare un nome alla voce o a ignorarla con `--lines-digest CODE`.

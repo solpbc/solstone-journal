@@ -3844,3 +3844,41 @@ journal.window.time.duration.week.count = { $quantity ->
 journal.window.network.device.id.copy.failure = डिव्हाइस ID कॉपी करता आला नाही
 
 journal.window.network.device.id.copy.success = डिव्हाइस ID कॉपी झाला
+
+journal.window.entities.delete.rest.unanswered = तुमच्या जर्नलने उरलेल्यांबद्दल उत्तर दिले नाही, त्यामुळे त्यांपैकी काही ट्रॅशमध्येही असू शकतात. तपासण्यासाठी पुन्हा लोड करा.
+
+journal.window.entities.delete.rest.unanswered.erase = तुमच्या जर्नलने उरलेल्यांबद्दल उत्तर दिले नाही, त्यामुळे त्यांपैकी काही मिटवलेलेही असू शकतात. तपासण्यासाठी पुन्हा लोड करा.
+
+journal.window.entities.merge.preview.direction.same.name = { $target_name } या नावाचे दोन घटक एक होतील
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } आणि { $target_name } एक होतील. दुसऱ्याचा तपशील तसाच राहील.
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = तुम्ही हा सुचवलेला बदल आधीच स्वीकारला आहे, त्यामुळे तो रिस्टोअर करता येत नाही.
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = हा सुचवलेला बदल रिस्टोअर करता आला नाही. पुन्हा प्रयत्न करा.
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = हे तुम्ही आहात आणि तुमचा स्वतःचा घटक नेहमी व्यक्ती असतो.
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } आढळले नाही. तुम्हाला { $other } म्हणायचे असल्यास, { $id } हा ID वापरा.
+
+journal.window.entities.response.merge.refusal.no.type = यांपैकी एकाचा प्रकार नाही, त्यामुळे तो व्यक्ती मानला जातो. आधी त्याचा प्रकार सेट करा.
+
+journal.window.entities.response.name.shared = एकापेक्षा जास्त घटकांचे नाव { $name } आहे. तुम्हाला हवा असलेला घटक उघडा, किंवा त्याचा ID वापरा: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = एकात एकत्र करा
+
+journal.window.entities.trust.merge.confirm.same.name = "{ $target_name }" या नावाचे दोन्ही घटक एकात एकत्र करायचे का? हे पूर्ववत करता येत नाही. तुम्ही उघडलेल्या घटकाचा तपशील तसाच राहील. त्यांची इतर नावे, ईमेल, नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो एकत्र येतील.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = "{ $target_name }" या नावाचे दोन्ही घटक एकात एकत्र करायचे का? हे पूर्ववत करता येत नाही. तुम्ही निवडलेल्या घटकाचा तपशील तसाच राहील. त्यांची इतर नावे, ईमेल, नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो एकत्र येतील.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = त्यांच्या नोट्स, पैलूच्या लिंक, आवाजाचे नमुने आणि फोटो एकत्र येतील.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = दोन्हींसाठी प्रोफाइल फोटो निवडलेला आहे, त्यामुळे तुम्ही उघडलेल्या घटकाचा फोटो तसाच राहील.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = दोन्हींसाठी प्रोफाइल फोटो निवडलेला आहे, त्यामुळे तुम्ही निवडलेल्या घटकाचा फोटो तसाच राहील.
+
+journal.window.entities.trust.merge.swap.same.name = त्याऐवजी या घटकाचा तपशील ठेवा
+
+journal.window.entities.trust.merge.swap.same.name.picked = त्याऐवजी तुम्ही निवडलेल्या घटकाचा तपशील ठेवा
+
+journal.window.system.health.index.checking = शोध तपासत आहे…

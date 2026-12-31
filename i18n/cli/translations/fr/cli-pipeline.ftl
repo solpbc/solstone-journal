@@ -4144,3 +4144,17 @@ journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
     [many] { $count } de transcriptions conservées, car elles ne peuvent pas encore être transcrites de nouveau. les paramètres de transcription indiquent ce qu’elles attendent. relance cette commande quand ce sera prêt
    *[other] { $count } transcriptions conservées, car elles ne peuvent pas encore être transcrites de nouveau. les paramètres de transcription indiquent ce qu’elles attendent. relance cette commande quand ce sera prêt
 }
+
+journal.cli.backup.destination.concurrent = la sauvegarde a été activée pendant la vérification ; cette destination n’a donc pas été enregistrée. { $error }
+
+journal.cli.backup.destination.saved.unchecked = ta destination de sauvegarde a été enregistrée, mais ton journal n’a pas pu la vérifier. { $error }
+
+journal.cli.importer.body.apple.space.estimate = cette importation peut avoir besoin d’environ { $need } d’espace disponible. le disque en a { $free }. l’importation va tout de même se lancer.
+
+journal.cli.signin.store.locked = le trousseau de clés de l’ordinateur qui fait tourner ton journal est verrouillé. déverrouille-le et réessaie.
+
+journal.cli.signin.store.unavailable = ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner pour l’instant. réessaie dans un instant.
+
+journal.cli.think.plan.muted = ignorer { $name } pour les facettes en pause : { $facets }
+
+journal.cli.think.plan.no.active = ignorer { $name }, car aucune facette n’est active

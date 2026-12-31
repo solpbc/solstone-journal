@@ -3383,3 +3383,11 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } đã xử lý, {
 journal.cli.transcribe.summary.failed = { $processed } đã xử lý, { $skipped } đã bỏ qua (đã chép lời), { $failed } thất bại
 
 journal.cli.transcribe.usage.error = cách dùng: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: lỗi: { $message }
+
+journal.cli.journal.archive.import.hidden.choices = địa điểm hoặc tên bạn đã ẩn trong tệp nén cũng được ẩn ở đây.
+
+journal.cli.journal.archive.import.hidden.partial = một số địa điểm hoặc tên từ tệp nén hiện đã được ẩn ở đây.
+
+journal.cli.journal.archive.space.floor = bản sao này có thể để lại quá ít dung lượng cho nhật ký của bạn. lần xuất vẫn sẽ chạy.
+
+journal.cli.journal.archive.space.short = ổ đĩa bạn đã chọn có thể không đủ chỗ cho bản sao này. lần xuất vẫn sẽ chạy.

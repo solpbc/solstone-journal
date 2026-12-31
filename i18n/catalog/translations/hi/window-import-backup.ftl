@@ -5184,3 +5184,9 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.import.ox.detail.document.choice = यह फ़ाइल ऐसा एक्सपोर्ट नहीं है जिसे आपका जर्नल पहचानता हो। आप इसे पढ़ने और खोजने के लिए दस्तावेज़ के रूप में फिर भी ला सकते हैं।
+
+journal.window.backup.linked.chronicle = बैकअप रुक गया क्योंकि chronicle एक लिंक किया गया फ़ोल्डर है। बैकअप इसकी सामग्री शामिल नहीं कर सकता।
+
+journal.window.backup.linked.folders = पिछले बैकअप ने इन फ़ोल्डरों के लिंक सहेजे, पर उनकी सामग्री शामिल नहीं की: { $folders }
+
+journal.window.import.detail.merge.choices.hidden = आर्काइव में आपने जो जगहें या नाम छिपाए थे, वे यहाँ भी छिपे हैं।

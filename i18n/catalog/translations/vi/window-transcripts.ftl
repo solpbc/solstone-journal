@@ -3562,3 +3562,7 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = ảnh và lượt nhấn nút
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = đoạn này chỉ giữ vị trí.
+
+journal.window.transcripts.browse.gap.source = không có gì từ nguồn này trong { $span }
+
+journal.window.transcripts.browse.gap.span = không có gì trong { $span }

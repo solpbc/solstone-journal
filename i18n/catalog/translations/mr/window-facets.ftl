@@ -1692,7 +1692,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = सुचवलेला घटक आता येथे नाही
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = सुचवलेला घटक व्यक्ती नाही
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = येथे सुचवलेला कोणताही घटक व्यक्ती म्हणून सेव्ह केलेला नाही. त्यांपैकी एखादा घटक व्यक्ती असल्यास, घटक व्ह्यूमध्ये त्याचा प्रकार व्यक्ती म्हणून सेट करा.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = हे सध्या स्वीकारता येत नाही.
 
@@ -3600,3 +3600,13 @@ journal.window.year.view.empty = { $year } साठी येथे काह�
 journal.window.year.year.invalid = ते वर्ष वापरता आले नाही.
 
 journal.window.year.year.invalid.detail = अवैध वर्ष, अपेक्षित स्वरूप YYYY
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } नाव न दिलेला आवाज
+   *[other] { $count } नाव न दिलेले आवाज
+}
+
+journal.window.shared.app.trash.days = { $quantity ->
+    [one] 1 दिवसानंतर गोष्टी मिटवण्यासाठी ट्रॅश सेट केला आहे.
+   *[other] { $days } दिवसांनंतर गोष्टी मिटवण्यासाठी ट्रॅश सेट केला आहे.
+}

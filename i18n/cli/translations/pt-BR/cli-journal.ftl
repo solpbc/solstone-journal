@@ -3509,3 +3509,11 @@ journal.cli.journal.archive.stopped.try.again = tente novamente e, se parar de n
 journal.cli.journal.help.overview.v3 = { $invocation } - o diário neste computador{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }comandos comuns:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locais e de manutenção:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de serviço e de pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }exibir esta ajuda{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }exibir a versão{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }ativar modo detalhado
 
 journal.cli.journal.facet.retire.trashed = '{ $name }' está na lixeira; recupere em configurações ou apague primeiro para aposentar o nome
+
+journal.cli.journal.archive.import.hidden.choices = os lugares ou nomes que você ocultou na exportação também estão ocultos aqui.
+
+journal.cli.journal.archive.import.hidden.partial = alguns lugares ou nomes da exportação agora estão ocultos aqui.
+
+journal.cli.journal.archive.space.floor = esta cópia pode deixar espaço de menos para o seu diário. a exportação será executada mesmo assim.
+
+journal.cli.journal.archive.space.short = esta cópia pode não caber no disco que você escolheu. a exportação será executada mesmo assim.

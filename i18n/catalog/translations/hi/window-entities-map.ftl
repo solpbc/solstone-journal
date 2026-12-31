@@ -2954,7 +2954,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = सुझाई गई पहचानी गई इकाई अब यहाँ नहीं है
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = सुझाई गई पहचानी गई इकाई किसी व्यक्ति की नहीं है
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = यहाँ सुझाया गया कोई भी विकल्प व्यक्ति के रूप में सहेजा नहीं गया है। अगर उनमें से कोई व्यक्ति है, तो "पहचानी गई इकाइयाँ" व्यू में उसका प्रकार व्यक्ति चुनें।
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = इसे अभी स्वीकार नहीं कर सकते।
 
@@ -5329,3 +5329,44 @@ journal.window.map.place.reload = यह जगह फिर लोड करे
 journal.window.map.place.saved.unavailable = सहेजा गया। आपका जर्नल यह जगह फिर नहीं खोल सका।
 
 journal.window.map.response.places.unavailable = आपका जर्नल आपकी जगहों की सूची नहीं पढ़ सका, इसलिए नक्शा यह नहीं बता सकता कि आपने कौन-सी जगहें छिपाई हैं।
+
+journal.window.entities.delete.rest.unanswered = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ ट्रैश में भी हो सकते हैं। जाँचने के लिए फिर लोड करें।
+
+journal.window.entities.delete.rest.unanswered.erase = आपके जर्नल ने बाकी के बारे में जवाब नहीं दिया, इसलिए उनमें से कुछ पूरी तरह मिट भी सकते हैं। जाँचने के लिए फिर लोड करें।
+
+journal.window.entities.merge.preview.direction.same.name = { $target_name } नाम की दो पहचानी गई इकाइयाँ एक हो जाएँगी
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } और { $target_name } एक हो जाएँगे। दूसरे का विवरण बना रहेगा।
+
+journal.window.entities.response.candidate.facet.candidate.restore.accepted = आपने यह सुझाव पहले ही स्वीकार कर लिया है, इसलिए इसे बहाल नहीं किया जा सकता।
+
+journal.window.entities.response.candidate.facet.candidate.restore.failed = यह सुझाव बहाल नहीं हो सका। फिर कोशिश करें।
+
+journal.window.entities.response.detail.your.own.entity.is.a.person = यह आप हैं, और आपकी अपनी पहचानी गई इकाई हमेशा एक व्यक्ति होती है।
+
+journal.window.entities.response.merge.refusal.name.missing = { $name } नहीं मिला। अगर आपका मतलब { $other } से है, तो id { $id } इस्तेमाल करें।
+
+journal.window.entities.response.merge.refusal.no.type = इनमें से किसी एक का कोई प्रकार नहीं है, इसलिए उसे व्यक्ति माना जाता है। पहले उसका प्रकार तय करें।
+
+journal.window.entities.response.name.shared = { $name } नाम की एक से ज़्यादा पहचानी गई इकाइयाँ हैं। अपने मतलब की इकाई खोलें, या उसका id इस्तेमाल करें: { $ids }
+
+journal.window.entities.trust.merge.action.same.name = एक में मिलाएँ
+
+journal.window.entities.trust.merge.confirm.same.name = क्या "{ $target_name }" नाम की दोनों पहचानी गई इकाइयों को एक में मिलाएँ? इसे वापस नहीं लिया जा सकता। जो इकाई खुली है, उसका विवरण बना रहेगा। उनके दूसरे नाम, ईमेल, नोट, पहलुओं से जुड़े लिंक, आवाज़ के नमूने और फ़ोटो आपस में जुड़ जाएँगे।
+
+journal.window.entities.trust.merge.confirm.same.name.picked = क्या "{ $target_name }" नाम की दोनों पहचानी गई इकाइयों को एक में मिलाएँ? इसे वापस नहीं लिया जा सकता। आपने जिसे चुना है, उसका विवरण बना रहेगा। उनके दूसरे नाम, ईमेल, नोट, पहलुओं से जुड़े लिंक, आवाज़ के नमूने और फ़ोटो आपस में जुड़ जाएँगे।
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = उनके नोट, पहलुओं से जुड़े लिंक, आवाज़ के नमूने और फ़ोटो आपस में जुड़ जाएँगे।
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = दोनों की प्रोफ़ाइल फ़ोटो चुनी गई हैं, इसलिए जो इकाई खुली है उसकी फ़ोटो रहेगी।
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = दोनों की प्रोफ़ाइल फ़ोटो चुनी गई हैं, इसलिए आपने जिसे चुना है उसकी फ़ोटो रहेगी।
+
+journal.window.entities.trust.merge.swap.same.name = इसके बजाय इसका विवरण रखें
+
+journal.window.entities.trust.merge.swap.same.name.picked = इसके बजाय चुनी गई इकाई का विवरण रखें
+
+journal.window.facets.activities.unnamed.voices = { $count_quantity ->
+    [one] { $count } बिना नाम वाली आवाज़
+   *[other] { $count } बिना नाम वाली आवाज़ें
+}

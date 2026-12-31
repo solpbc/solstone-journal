@@ -3871,3 +3871,11 @@ journal.window.thinking.runs.suggest.facts = sugerir fatos sobre entidades
 journal.window.speakers.source.system = áudio do sistema
 
 journal.window.speakers.source.imported = importado
+
+journal.window.speakers.error.voice.required = abra a voz de novo. no terminal, execute `solstone call speakers presence CLUSTER_ID`. depois, tente nomear ou dispensar a voz de novo com `--lines-digest CODE`.
+
+journal.window.speakers.error.voice.update = atualize o solstone para nomear esta voz.
+
+journal.window.speakers.line.confirm.refresh = quem falou foi confirmado. seu diário vai atualizar o resumo.
+
+journal.window.speakers.line.correct.refresh = linha corrigida. seu diário vai atualizar o resumo.

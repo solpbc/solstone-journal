@@ -4196,3 +4196,35 @@ journal.window.home.proof.failed = { $time } चा भाग लिहून �
 journal.window.home.proof.heard.fresh = { $time }: { $quote }
 
 journal.window.home.proof.heard.saved = { $time } चे बोलणे लिहून काढले आहे.
+
+journal.window.health.backlog.media.checking = कोणत्या रेकॉर्डिंगवर अजून काम बाकी आहे ते तपासत आहे…
+
+journal.window.health.backlog.media.refresh = भागांची शेवटची तपासणी { $age } सुरू झाली. पुन्हा तपासत आहे…
+
+journal.window.health.retry.muted = { $facet } हा पैलू म्यूट केलेला आहे. पुन्हा प्रयत्न करण्यापूर्वी तो अनम्यूट करा.
+
+journal.window.health.retry.no.activity = त्या दिवशी अनम्यूट केलेल्या पैलूंमध्ये कोणतीही ॲक्टिव्हिटी नाही, त्यामुळे पुन्हा प्रयत्न करण्यासारखे काही नाही.
+
+journal.window.health.search.refresh = शोधाची शेवटची तपासणी { $age } सुरू झाली. पुन्हा तपासत आहे…
+
+journal.window.home.setup.sources.all = तुम्ही जोडू शकता ते सर्व पहा
+
+journal.window.home.setup.sources.email = तुम्ही काय लिहिले होते आणि कशाला उत्तर देत होतात ते शोधा.
+
+journal.window.home.setup.sources.photos = तुमच्या iphone, ipad किंवा mac वरचे फोटो तुम्ही ते काढलेल्या दिवशी पहा. किती मागच्या दिवसांपर्यंत घ्यायचे ते तुम्ही ठरवा.
+
+journal.window.home.setup.thinking.action.how = पद्धत निवडा
+
+journal.window.home.setup.thinking.action.local = तुमच्या जर्नलचा कॉम्प्युटर वापरा
+
+journal.window.home.setup.thinking.action.other = दुसरे काहीतरी वापरा
+
+journal.window.home.setup.thinking.body = तुमचे जर्नल त्यात येणारी प्रत्येक गोष्ट स्वतःकडे ठेवते. विचारप्रक्रिया ती वाचते, तुमच्या फोटोंचे वर्णन करते आणि तुमच्या दिवसांचे वर्णन लिहिते.
+
+journal.window.home.setup.thinking.fits = तुमच्या जर्नलचा कॉम्प्युटर यासाठी मॉडेल चालवू शकतो.
+
+journal.window.home.setup.thinking.title = विचारप्रक्रिया चालू करा
+
+journal.window.signin.store.locked = तुमचे जर्नल चालवणाऱ्या कॉम्प्युटरवरील कीरिंग लॉक आहे. ते अनलॉक करा आणि पुन्हा प्रयत्न करा.
+
+journal.window.signin.store.unavailable = तुमचे जर्नल आत्ता ते ज्या कॉम्प्युटरवर चालत आहे त्यावरील की स्टोअर उघडू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
