@@ -69,6 +69,10 @@ pub struct EntityResolution {
     pub tier: Option<MatchTier>,
     pub candidates: Vec<ResolutionCandidate>,
     pub ambiguity_id: Option<String>,
+    /// The owner has answered this name, about someone or something else. A
+    /// caller that records the question itself must not: it would take the
+    /// answer's row.
+    pub keeps_answer: bool,
 }
 
 /// Failure while resolving an entity name or recording an ambiguous result.
@@ -639,10 +643,18 @@ fn answer_applies(root: &Path, row: &Value, origin: &Value) -> Result<bool, Enti
     // this exact name. Check the saved roster before reusing the answer.
     let query = row["normalized_query"].as_str().unwrap_or_default();
     let saved = crate::load_all_journal_entities(root).map_err(EntityResolutionError::Read)?;
+    let answered = row["resolved_entity_id"].as_str().and_then(|chosen| {
+        answered_or_survivor(root, chosen, |id| {
+            saved
+                .iter()
+                .map(|person| &person.id)
+                .find(|held| *held == id)
+        })
+    });
     Ok(!saved.iter().any(|person| {
         if !crate::entity_type_is_person(person.entity_type())
             || person.is_blocked()
-            || Some(person.id.as_str()) == row["resolved_entity_id"].as_str()
+            || Some(&person.id) == answered
         {
             return false;
         }
@@ -840,16 +852,13 @@ fn record_entity_resolution_impl(
         Some("apps.speakers.attribution" | "talent.speaker_attribution")
     ) && crate::is_placeholder_query(&normalized_query);
 
-    let mut read_only = read_only;
+    let mut keeps_answer = false;
     if !is_placeholder
         && let Some(row) = load_resolved_ambiguity_choice(journal_root, &scope, &normalized_query)?
     {
         // A day may only have detected the earlier person. A new origin
         // must never be added to an answer that does not apply to it.
         let applies = answer_applies(journal_root, &row, &origin)?;
-        if !applies {
-            read_only = true;
-        }
         let ambiguity_id = row
             .get("ambiguity_id")
             .and_then(Value::as_str)
@@ -874,7 +883,8 @@ fn record_entity_resolution_impl(
             entities,
             polite_meta,
         )?;
-        if applies && !about_another {
+        keeps_answer = !applies || about_another;
+        if !keeps_answer {
             let Some(entity_index) = answered else {
                 return Err(EntityResolutionError::ResolvedChoiceEntityAbsent {
                     ambiguity_id,
@@ -893,6 +903,7 @@ fn record_entity_resolution_impl(
                 tier: None,
                 candidates: Vec::new(),
                 ambiguity_id: None,
+                keeps_answer,
             });
         }
     }
@@ -956,6 +967,7 @@ fn record_entity_resolution_impl(
                     tier: Some(tier),
                     candidates: Vec::new(),
                     ambiguity_id: None,
+                    keeps_answer,
                 });
             }
             EntityNameMatchOutcome::Ambiguous {
@@ -977,6 +989,7 @@ fn record_entity_resolution_impl(
                     tier: Some(tier),
                     candidates,
                     ambiguity_id: None,
+                    keeps_answer,
                 });
             }
             EntityNameMatchOutcome::Ambiguous {
@@ -1001,6 +1014,7 @@ fn record_entity_resolution_impl(
                             scope,
                             origin,
                             read_only,
+                            keeps_answer,
                             checkpoint,
                         },
                         tier,
@@ -1060,6 +1074,7 @@ fn record_entity_resolution_impl(
                 scope,
                 origin,
                 read_only,
+                keeps_answer,
                 checkpoint,
             },
             tier,
@@ -1077,6 +1092,7 @@ struct AmbiguityRecordContext<'a> {
     scope: Value,
     origin: Value,
     read_only: bool,
+    keeps_answer: bool,
     checkpoint: &'a dyn Fn() -> Result<(), String>,
 }
 
@@ -1085,7 +1101,7 @@ fn record_resolution_ambiguity(
     tier: MatchTier,
     candidates: Vec<ResolutionCandidate>,
 ) -> Result<EntityResolution, EntityResolutionError> {
-    let ambiguity_id = if context.read_only {
+    let ambiguity_id = if context.read_only || context.keeps_answer {
         String::new()
     } else {
         let observation = AmbiguityObservation {
@@ -1115,6 +1131,7 @@ fn record_resolution_ambiguity(
         tier: Some(tier),
         candidates,
         ambiguity_id: Some(ambiguity_id),
+        keeps_answer: context.keeps_answer,
     })
 }
 
@@ -1160,6 +1177,7 @@ fn no_match() -> EntityResolution {
         tier: None,
         candidates: Vec::new(),
         ambiguity_id: None,
+        keeps_answer: false,
     }
 }
 

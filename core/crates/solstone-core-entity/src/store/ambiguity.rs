@@ -272,6 +272,59 @@ pub fn remove_entity_ambiguity_references_keeping(
     Ok(report)
 }
 
+/// Make a row that names `source_id` name the entity it was merged into. The
+/// questions the owner brought back stay back: what they were set aside for is
+/// kept by the ids it was about.
+pub(super) fn follow_merge(
+    row: &mut Value,
+    source_id: &str,
+    target_id: &str,
+    target_name: &str,
+) -> bool {
+    let mut changed = false;
+    if row["resolved_entity_id"] == source_id {
+        row["resolved_entity_id"] = target_id.into();
+        changed = true;
+    }
+    if let Some(candidates) = row
+        .get_mut("ranked_candidates")
+        .and_then(Value::as_array_mut)
+        && candidates
+            .iter()
+            .any(|candidate| candidate["id"] == source_id)
+    {
+        // Listed twice, the survivor keeps the higher place.
+        let mut listed = false;
+        candidates.retain_mut(|candidate| {
+            if candidate["id"] == source_id {
+                candidate["id"] = target_id.into();
+                if !target_name.is_empty() {
+                    candidate["name"] = target_name.into();
+                }
+            }
+            candidate["id"] != target_id || !std::mem::replace(&mut listed, true)
+        });
+        changed = true;
+    }
+    if let Some(review) = row.get_mut("review") {
+        // An automatic answer can be undone only while it names the same entity.
+        if let Some(chosen) = review.pointer_mut("/choice/entity_id")
+            && *chosen == source_id
+        {
+            *chosen = target_id.into();
+            changed = true;
+        }
+        if let Some(set_aside) = review.get_mut("suppression") {
+            changed |= super::review_policy::follow_merge(set_aside, source_id, target_id);
+        }
+        let released = review.get_mut("released").and_then(Value::as_array_mut);
+        for released in released.into_iter().flatten() {
+            changed |= super::review_policy::follow_merge(released, source_id, target_id);
+        }
+    }
+    changed
+}
+
 /// What [`remove_entity_ambiguity_references`] takes from one row for
 /// `entity_id`, as a record to put back; `None` when it changes nothing there.
 fn ambiguity_reference(row: &Value, entity_id: &str) -> Option<Value> {

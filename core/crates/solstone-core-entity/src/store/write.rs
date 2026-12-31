@@ -1690,19 +1690,33 @@ where
     let mut rows = super::ambiguity::read_ambiguities(journal_root, MalformedPolicy::Raise)?;
     checkpoint().map_err(EntityWriteError::PublicationRefused)?;
     let result = mutate(&mut rows)?;
-    for row in &rows {
+    let contents = ambiguity_contents(&rows)?;
+    checkpoint().map_err(EntityWriteError::PublicationRefused)?;
+    write_ambiguity_contents(&path, &contents)?;
+    Ok(result)
+}
+
+/// Write every row, under a lock the caller holds.
+pub(super) fn write_ambiguity_rows(path: &Path, rows: &[Value]) -> Result<(), EntityWriteError> {
+    write_ambiguity_contents(path, &ambiguity_contents(rows)?)
+}
+
+/// The rows as the file holds them, once each one is valid.
+fn ambiguity_contents(rows: &[Value]) -> Result<String, EntityWriteError> {
+    for row in rows {
         let object = row.as_object().expect("strict reader returns objects");
         validate_row(object).map_err(|detail| EntityWriteError::AmbiguityRowInvalid {
             detail: format!("invalid ambiguity row: {detail}"),
         })?;
     }
-    let contents = serialize_ambiguity_rows(&rows).map_err(EntityWriteError::AmbiguityWrite)?;
-    checkpoint().map_err(EntityWriteError::PublicationRefused)?;
+    serialize_ambiguity_rows(rows).map_err(EntityWriteError::AmbiguityWrite)
+}
+
+fn write_ambiguity_contents(path: &Path, contents: &str) -> Result<(), EntityWriteError> {
     #[cfg(any(test, feature = "test-hooks"))]
     super::test_counters::test_instrumentation::increment_ambiguity_rewrite();
-    write_text(&path, &contents, AtomicWriteOptions { mode: Some(0o600) })
-        .map_err(EntityWriteError::AmbiguityWrite)?;
-    Ok(result)
+    write_text(path, contents, AtomicWriteOptions { mode: Some(0o600) })
+        .map_err(EntityWriteError::AmbiguityWrite)
 }
 
 /// Safely remove any obsolete `entities/.identity-map-cache.json` left by an

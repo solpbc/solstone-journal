@@ -304,6 +304,28 @@ fn is_released(released: &HashSet<(String, String)>, reason: &str, evidence_key:
     })
 }
 
+/// Make what a question was set aside for name the survivor of a merge. A
+/// placeholder's key holds the name that was asked about, not an id.
+pub(super) fn follow_merge(evidence: &mut Value, source_id: &str, target_id: &str) -> bool {
+    let Some((reason, ids)) = evidence["evidence_key"]
+        .as_str()
+        .and_then(|key| key.split_once(':'))
+        .filter(|(reason, _)| *reason != "placeholder")
+    else {
+        return false;
+    };
+    if !ids.split(',').any(|id| id == source_id) {
+        return false;
+    }
+    let ids: BTreeSet<_> = ids
+        .split(',')
+        .map(|id| if id == source_id { target_id } else { id })
+        .collect();
+    let ids: Vec<_> = ids.into_iter().collect();
+    evidence["evidence_key"] = format!("{reason}:{}", ids.join(",")).into();
+    true
+}
+
 /// A failed write to the suggested duplicates, as this module's own error.
 fn suggestion_write_error(
     error: super::review_candidates::EntityReviewCandidateError,

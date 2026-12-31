@@ -23,6 +23,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- after you merged two people, your journal could ask again who a name means, and an experience you'd shared could show fewer people until you reviewed it. now it keeps your answer, and the share keeps everyone in it.
+- if you'd said a name means a place, that answer could be replaced when a person with that name came up. it now stays.
 - after you said two entities are different, your journal could still suggest merging them somewhere else, such as in the curation view or from faces in a meeting. now your answer counts everywhere. it can still ask again about two voices if it keeps finding them alike.
 - someone you'd hidden could still show in search and in their facet if you'd renamed their folder by hand, and someone else could be hidden with them. now only the one you hid is hidden.
 - if you restored an earlier version of your own entity, your journal could forget it was you. now it doesn't, and your own entity is always a person.

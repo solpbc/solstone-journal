@@ -577,6 +577,13 @@ fn commit_entity_merge_inner(
                     },
                 )
                 .map_err(EntityMergeError::Refused)?;
+                merge_saved_answers(
+                    journal,
+                    source_id,
+                    target_id,
+                    &plan.target_display_name,
+                    &mut rollback,
+                )?;
                 let path = contained_path(journal, "logs/entity-merges.jsonl")
                     .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
                 rollback.capture(journal, "logs/entity-merges.jsonl")?;
@@ -1007,12 +1014,27 @@ fn rewrite_activity(row: &mut Value, names: &ActivityNames, target_id: &str) -> 
     (changed, fields)
 }
 
+/// An experience names people in its own list, and in the one each share still
+/// shows until the owner has reviewed what the journal wrote since.
 fn rewrite_experience(row: &mut Value, source_id: &str, target_id: &str) -> (bool, usize) {
-    let Some(obj) = row.as_object_mut() else {
-        return (false, 0);
-    };
-    let Some(refs) = obj.get_mut("entity_refs").and_then(Value::as_array_mut) else {
-        return (false, 0);
+    let mut fields = rewrite_entity_refs(row, source_id, target_id);
+    let additions = row
+        .get_mut("journal_additions")
+        .and_then(Value::as_array_mut);
+    for prior in additions
+        .into_iter()
+        .flatten()
+        .filter_map(|addition| addition.get_mut("prior"))
+    {
+        fields += rewrite_entity_refs(prior, source_id, target_id);
+    }
+    (fields > 0, fields)
+}
+
+/// How many fields changed: one or none.
+fn rewrite_entity_refs(holder: &mut Value, source_id: &str, target_id: &str) -> usize {
+    let Some(refs) = holder.get_mut("entity_refs").and_then(Value::as_array_mut) else {
+        return 0;
     };
     let mut changed = false;
     let mut seen = std::collections::BTreeSet::new();
@@ -1036,10 +1058,8 @@ fn rewrite_experience(row: &mut Value, source_id: &str, target_id: &str) -> (boo
     }
     if changed {
         *refs = next;
-        (true, 1)
-    } else {
-        (false, 0)
     }
+    usize::from(changed)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1492,6 +1512,39 @@ pub(crate) fn merge_facets(
     }
     Ok(stats)
 }
+/// Answers and open questions about the source are about the survivor now.
+/// Questions that can't be read are left alone: an answer follows the merge
+/// when it's used, and a merge can't mend the file.
+fn merge_saved_answers(
+    journal: &Path,
+    source_id: &str,
+    target_id: &str,
+    target_name: &str,
+    rollback: &mut MergeRollback,
+) -> Result<(), EntityMergeError> {
+    let path = super::paths::ambiguities_path(journal)?;
+    if !path_lexists(&path).map_err(refused)? {
+        return Ok(());
+    }
+    rollback.lock_file(&path)?;
+    let mut rows = match super::ambiguity::read_ambiguities(journal, MalformedPolicy::Raise) {
+        Ok(rows) => rows,
+        Err(error) => {
+            log::warn!("entity merge: saved answers left as they are: {error}");
+            return Ok(());
+        }
+    };
+    let mut changed = false;
+    for row in &mut rows {
+        changed |= super::ambiguity::follow_merge(row, source_id, target_id, target_name);
+    }
+    if !changed {
+        return Ok(());
+    }
+    rollback.capture(journal, "entities/ambiguities.jsonl")?;
+    super::write::write_ambiguity_rows(&path, &rows).map_err(Into::into)
+}
+
 fn cleanup_merge(
     journal: &Path,
     source_dir: &str,

@@ -3248,7 +3248,17 @@ fn commit_entity_merge_rewrites_experience_entity_refs_and_enqueues_reindex() {
         "activities": [{"day": "20261112", "stream": "talk", "id": "m1"}],
         "moments": []
     });
-    fs::write(&exp_path, format!("{exp}\n")).unwrap();
+    // What a share still shows while the owner hasn't reviewed the new words.
+    let mut waiting = exp.clone();
+    waiting["id"] = json!("exp_002");
+    waiting["entity_refs"] = json!(["grace"]);
+    waiting["journal_additions"] = json!([
+        {"revision": 1},
+        {"revision": 2, "rewrote_words": true, "prior": {
+            "started_at": "2026-11-12 09:00", "ended_at": "2026-11-12 10:00",
+            "entity_refs": ["ada_short", "ada_full", "grace"]}},
+    ]);
+    fs::write(&exp_path, format!("{exp}\n{waiting}\n")).unwrap();
 
     commit_entity_merge(
         &journal,
@@ -3258,9 +3268,14 @@ fn commit_entity_merge_rewrites_experience_entity_refs_and_enqueues_reindex() {
     )
     .unwrap();
 
-    let updated: serde_json::Value =
-        serde_json::from_str(fs::read_to_string(&exp_path).unwrap().trim()).unwrap();
-    assert_eq!(updated["entity_refs"], json!(["ada_full", "grace"]));
+    let saved = fs::read_to_string(&exp_path).unwrap();
+    let updated: Vec<serde_json::Value> = saved
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(updated[0]["entity_refs"], json!(["ada_full", "grace"]));
+    waiting["journal_additions"][1]["prior"]["entity_refs"] = json!(["ada_full", "grace"]);
+    assert_eq!(updated[1], waiting);
 
     let todo_entries = solstone_core_indexer_todo::entry_paths(&journal.join("indexer/todo"))
         .unwrap()
@@ -4564,4 +4579,112 @@ fn a_merge_put_back_is_queued_whole_again() {
             .keys
             .contains(&"@entity-search".to_owned())
     );
+}
+
+/// One saved question, as the journal keeps it.
+fn question(query: &str, candidates: &[&str], more: Value) -> Value {
+    let candidates: Vec<_> = candidates
+        .iter()
+        .map(|id| json!({"id": id, "name": id, "tier": 6, "score": 90.0}))
+        .collect();
+    let mut row = json!({
+        "schema_version": 1, "ambiguity_id": crate::ambiguity_id(&format!("journal|{query}")),
+        "scope": {"kind": "journal"}, "normalized_query": query, "original_query": query,
+        "latest_query": query, "first_seen": "2026-01-01T00:00:00Z",
+        "last_seen": "2026-01-01T00:00:00Z", "observed_tier": 6, "status": "open",
+        "ranked_candidates": candidates, "origins": [{"lane": "speaker"}],
+        "origin_keys": ["speaker"], "occurrence_count": 1, "audit": {"prior_choices": []},
+    });
+    let fields = row.as_object_mut().unwrap();
+    fields.extend(more.as_object().unwrap().clone());
+    row
+}
+
+#[test]
+fn a_merge_carries_saved_answers_and_questions_to_the_survivor() {
+    let brought_back = |keys: &[&str]| {
+        let released: Vec<_> = keys
+            .iter()
+            .map(|key| {
+                let reason = key.split(':').next().unwrap();
+                json!({"reason": reason, "evidence_key": key, "at": "2026-01-01T00:00:00Z"})
+            })
+            .collect();
+        json!({"review": {"suppression": null, "history": [], "released": released}})
+    };
+    let answered =
+        |id: &str| json!({"status":"resolved","resolved_entity_id":id,"resolved_at":"2026-01-02"});
+    let before = [
+        question("al", &["alex", "bo"], answered("alex")),
+        question("reed", &["bo", "alex", "river"], json!({})),
+        question("swift", &["river", "alex"], answered("bo")),
+        question(
+            "sandy",
+            &["alex", "bo"],
+            brought_back(&["stale:alex,bo", "placeholder:alex"]),
+        ),
+        question("jo", &["bo"], json!({})),
+        question("alx", &["alex"], {
+            let mut chosen = answered("alex");
+            chosen["review"] = json!({"suppression": null, "history": [], "released": [],
+                "choice": {"kind":"automatic","reason":"typo","entity_id":"alex","at":"2026-01-02"}});
+            chosen
+        }),
+    ];
+    let seed = |text: &str| {
+        let journal = voiceprint_journal();
+        person(&journal, "alex", ALEX, &[]);
+        person(&journal, "river", RIVER, &[]);
+        person(&journal, "bo", "Bo Lane", &[]);
+        let file = journal.join("entities/ambiguities.jsonl");
+        fs::write(&file, text).unwrap();
+        (journal, file)
+    };
+    let text: String = before.iter().map(|row| format!("{row}\n")).collect();
+
+    let (journal, file) = seed(&text);
+    commit_entity_merge(&journal, "alex", "river", EntityMergeOptions::default()).unwrap();
+    let after = crate::read_ambiguities(&journal, solstone_core_journal_io::MalformedPolicy::Raise)
+        .unwrap();
+    let ids = |row: &Value| -> Vec<String> {
+        row["ranked_candidates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|candidate| candidate["id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(after[0]["resolved_entity_id"], "river");
+    assert_eq!(ids(&after[0]), ["river", "bo"]);
+    assert_eq!(after[0]["ranked_candidates"][0]["name"], RIVER);
+    assert_eq!(ids(&after[1]), ["bo", "river"]);
+    assert_eq!(ids(&after[2]), ["river"]);
+    assert_eq!(after[2]["resolved_entity_id"], "bo");
+    let released = &after[3]["review"]["released"];
+    assert_eq!(released[0]["evidence_key"], "stale:bo,river");
+    assert_eq!(released[1]["evidence_key"], "placeholder:alex");
+    assert_eq!(after[4], before[4]);
+    assert_eq!(after[5]["review"]["choice"]["entity_id"], "river");
+    assert!(fs::metadata(&file).unwrap().is_file());
+    fs::remove_dir_all(journal).unwrap();
+
+    // A merge that fails later leaves every answer as it was.
+    let (journal, file) = seed(&text);
+    commit_entity_merge_with_injector(
+        &journal,
+        "alex",
+        "river",
+        EntityMergeOptions::default(),
+        Some(&|phase, _| phase == "audit"),
+    )
+    .unwrap_err();
+    assert_eq!(fs::read_to_string(&file).unwrap(), text);
+    fs::remove_dir_all(journal).unwrap();
+
+    // Answers that can't be read don't stop a merge: they follow it when used.
+    let damaged = format!("{text}{{broken\n");
+    let (journal, file) = seed(&damaged);
+    commit_entity_merge(&journal, "alex", "river", EntityMergeOptions::default()).unwrap();
+    assert_eq!(fs::read_to_string(&file).unwrap(), damaged);
+    fs::remove_dir_all(journal).unwrap();
 }

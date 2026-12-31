@@ -2073,3 +2073,63 @@ fn merge_journal_archive_restores_stored_and_deflated_png_members() {
         note
     );
 }
+
+/// The owner said "Austin" is the city. An archive's Austin nobody can tell
+/// apart is set aside, and the answer stays as it was.
+#[test]
+fn an_archive_never_replaces_the_answer_about_a_place() {
+    for answered in [false, true] {
+        let tree = TempTree::new();
+        let (source, target) = (tree.path.join("source"), tree.path.join("target"));
+        for (root, id, name, kind) in [
+            (&target, "austin_texas", "Austin Texas", "Place"),
+            (&target, "austin_rivera", "Austin Rivera", "Person"),
+            (&target, "austin_reed", "Austin Reed", "Person"),
+            (&source, "austin", "Austin", "Person"),
+        ] {
+            let identity = json!({"id": id, "name": name, "type": kind});
+            save_entity_identity(root, id, &identity, None).unwrap();
+        }
+        let questions = target.join("entities/ambiguities.jsonl");
+        if answered {
+            let scope = json!({"kind": "journal"});
+            solstone_core_entity::record_ambiguity_observation(
+                &target,
+                &solstone_core_entity::AmbiguityObservation {
+                    scope: scope.clone(),
+                    query: "Austin".into(),
+                    normalized_query: "austin".into(),
+                    observed_tier: 6,
+                    ranked_candidates: vec![
+                        json!({"id":"austin_texas","name":"Austin Texas","tier":6,"score":90.0}),
+                    ],
+                    origin: json!({"lane": "speaker"}),
+                },
+            )
+            .unwrap();
+            solstone_core_entity::record_ambiguity_choice(
+                &target,
+                &solstone_core_entity::AmbiguityChoiceRequest {
+                    scope,
+                    query: "Austin".into(),
+                    entity_id: "austin_texas".into(),
+                    origin: None,
+                },
+                &[solstone_core_entity::AmbiguityChoiceEntity {
+                    id: "austin_texas".into(),
+                    blocked: false,
+                }],
+            )
+            .unwrap();
+        }
+        let before = fs::read(&questions).ok();
+        let archive = archive_from(&source, &tree.path);
+        let result = merge_journal_archive(&archive, &target, &options(&tree), None).unwrap();
+        assert_eq!(
+            result.entity_dispositions[0].disposition,
+            EntityDispositionKind::StagedAmbiguous
+        );
+        assert_eq!(fs::read(&questions).ok() == before, answered);
+        assert!(questions.exists());
+    }
+}

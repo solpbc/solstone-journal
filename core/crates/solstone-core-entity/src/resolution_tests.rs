@@ -1658,3 +1658,73 @@ fn a_name_with_another_vowel_sign_raises_no_question() {
         assert!(!ambiguities_path(journal.path()).exists(), "{query}");
     }
 }
+
+/// The owner said "Austin" in this facet is the city. A person called Austin
+/// nobody can tell apart is another question, and never takes the answer's place.
+#[test]
+fn an_unclear_person_never_replaces_the_answer_about_a_place() {
+    for answered in [false, true] {
+        let journal = TempDir::new();
+        let root = journal.path();
+        write_place(root, "austin_texas__place", "Austin Texas");
+        write_person(root, "austin_rivera", "Austin Rivera", false);
+        write_person(root, "austin_reed", "Austin Reed", false);
+        if answered {
+            let place = entity(Some("austin_texas__place"), "Austin Texas", false);
+            answer_in_facet(root, "work", "Austin", &[place]);
+        }
+        let questions = root.join("entities/ambiguities.jsonl");
+        let before = fs::read(&questions).ok();
+        let people = [
+            entity(Some("austin_rivera"), "Austin Rivera", false),
+            entity(Some("austin_reed"), "Austin Reed", false),
+        ];
+        let result = record_entity_resolution_with_polite_meta(
+            root,
+            "Austin",
+            &people,
+            &[PoliteCandidateMeta::person(false); 2],
+            None,
+            NameOf::PERSON,
+            json!({"kind": "facet", "facet": "work"}),
+            origin("participation"),
+            90.0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(result.outcome, EntityResolutionOutcome::Ambiguous);
+        // With no answer to keep, the question is asked.
+        assert_eq!(fs::read(&questions).ok() == before, answered);
+        assert!(questions.exists());
+    }
+}
+
+/// The owner said "Jose Garcia" is José García, merged since into River, who
+/// keeps the plain spelling. The answer is still about the same person.
+#[test]
+fn an_answer_about_a_plain_spelling_still_applies_after_a_merge() {
+    let journal = TempDir::new();
+    let root = journal.path();
+    let jose = entity(Some("jose_garcia"), "José García", false);
+    answer_in_facet(root, "work", "Jose Garcia", &[jose]);
+    assert_eq!(
+        ambiguity_rows(root)[0]["origins"][0]["name_evidence"],
+        "possible_person"
+    );
+    let river = root.join("entities/river");
+    fs::create_dir_all(&river).unwrap();
+    fs::write(
+        river.join("entity.json"),
+        json!({"id":"river","name":"River Swift","type":"Person","aka":["Jose Garcia"]})
+            .to_string(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("entities/retired.json"),
+        json!({"ids":{"jose_garcia":{"state":"merged","dir":"x","successor":"river"}}}).to_string(),
+    )
+    .unwrap();
+    let asked = origin("participation");
+    let named = resolve_activity_name(root, "Jose Garcia", &[], "work", asked, 90.0);
+    assert_eq!(named.unwrap().as_deref(), Some("river"));
+}

@@ -2120,9 +2120,10 @@ fn stage_entities(
                 });
             }
             EntityResolutionOutcome::Ambiguous => {
-                if resolution
-                    .tier
-                    .is_some_and(|tier| !tier.is_high_confidence())
+                if !resolution.keeps_answer
+                    && resolution
+                        .tier
+                        .is_some_and(|tier| !tier.is_high_confidence())
                 {
                     state.pending_ambiguities.push(AmbiguityObservation {
                         scope: json!({"kind":"journal"}),
