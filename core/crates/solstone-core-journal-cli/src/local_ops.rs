@@ -2647,9 +2647,9 @@ fn facet_doctor_orphans(
     if merge {
         #[cfg(not(target_os = "ios"))]
         {
-            let (outcome, committed_merges) = facet_doctor_adopt_merge(&journal, &groups);
+            let (outcome, repaired) = facet_doctor_adopt_merge(&journal, &groups);
             drop(_lock);
-            if committed_merges > 0 {
+            if repaired > 0 {
                 let queued = solstone_core_indexer_store::todo::enqueue_token(
                     &journal,
                     solstone_core_indexer_store::todo::Token::ScanFull,
@@ -2719,6 +2719,13 @@ fn facet_doctor_orphans(
             &journal,
             solstone_core_indexer_todo::Token::Reclassify,
         )
+        // Search never read a folder that wasn't a facet.
+        .and_then(|()| {
+            solstone_core_indexer_todo::enqueue_token(
+                &journal,
+                solstone_core_indexer_todo::Token::ScanFull,
+            )
+        })
     {
         return facet_doctor_index_failure(success(stdout), &error.to_string());
     }
@@ -3150,7 +3157,7 @@ fn facet_doctor_adopt_merge(journal: &Path, groups: &[OrphanGroup]) -> (Outcome,
                 )
             ));
         }
-        return (success(stdout), merged.len());
+        return (success(stdout), repaired);
     }
     if failed_orphans == 0 {
         stdout.push_str(&format!(
@@ -3180,7 +3187,7 @@ fn facet_doctor_adopt_merge(journal: &Path, groups: &[OrphanGroup]) -> (Outcome,
                 ),
                 exit: EXIT_IO,
             },
-            merged.len(),
+            repaired,
         );
     }
     stdout.push_str(&format!(
@@ -3210,7 +3217,7 @@ fn facet_doctor_adopt_merge(journal: &Path, groups: &[OrphanGroup]) -> (Outcome,
             ),
             exit: EXIT_IO,
         },
-        merged.len(),
+        repaired,
     )
 }
 
@@ -5105,6 +5112,12 @@ mod facet_merge_tests {
     }
 
     #[test]
+    fn facet_merge_keeps_one_of_a_detection_that_arrives_twice() {
+        let (lines, _) = merged_lines(&day_of("entities"), &[MUNOZ], &[QUINCY, QUINCY, PLAIN]);
+        assert_eq!(lines.iter().filter(|line| *line == QUINCY).count(), 1);
+    }
+
+    #[test]
     fn facet_merge_keeps_a_friend_and_a_city_of_one_name() {
         // Rows as the store writes them.
         let stored = |kind: &str| {
@@ -6131,7 +6144,7 @@ mod orphan_facet_tests {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    use super::{adopt_orphan_facet, orphan_facets};
+    use super::{adopt_orphan_facet, facet_doctor_orphans, orphan_facets};
 
     static NEXT_TEMP_DIR: AtomicU64 = AtomicU64::new(0);
 
@@ -6206,6 +6219,34 @@ mod orphan_facet_tests {
                 error.contains("unsafe facet declaration for other"),
                 "{error}"
             );
+        }
+    }
+
+    /// Search never read a folder that wasn't a facet.
+    #[test]
+    fn an_adopted_folder_is_read_into_search() {
+        for (merge, content) in [(false, "news"), (true, "news"), (false, "experiences")] {
+            let journal = TempJournal::new();
+            let folder = journal.0.join("facets").join("work").join(content);
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(folder.join("20260801.jsonl"), b"{\"id\":\"exp_a\"}\n").unwrap();
+            assert_eq!(
+                orphan_facets(&journal.0).unwrap(),
+                vec!["work"],
+                "{content}"
+            );
+
+            let outcome = facet_doctor_orphans(&journal.0, true, merge, &Default::default());
+
+            assert!(
+                matches!(outcome, crate::Outcome::LocalSuccess { .. }),
+                "{outcome:?}"
+            );
+            assert_eq!(orphan_facets(&journal.0).unwrap(), Vec::<String>::new());
+            let queue = solstone_core_indexer_todo::inspect(&journal.0).unwrap();
+            for key in ["@scan-full", "@reclassify"] {
+                assert!(queue.keys.contains(&key.to_owned()), "{merge}: {key}");
+            }
         }
     }
 
@@ -6294,7 +6335,7 @@ fn orphan_facets(journal: &Path) -> Result<Vec<String>, String> {
             }
             None => {}
         }
-        for content in ["entities", "activities", "news", "logs"] {
+        for content in ["entities", "activities", "experiences", "news", "logs"] {
             if contains_content(&entry.path().join(content))? {
                 orphans.push(slug.to_owned());
                 break;
@@ -6707,7 +6748,9 @@ fn merge_jsonl(destination: &Path, source: &Path, detections: bool) -> Result<us
     let mut here = read(&destination_text, detections);
     let mut written = BTreeSet::new();
     here.retain(|line| line.detection.is_none() || written.insert(line.text));
-    let arriving = read(&source_text, detections);
+    let mut arriving = read(&source_text, detections);
+    let mut written = BTreeSet::new();
+    arriving.retain(|line| line.detection.is_none() || written.insert(line.text));
     let (rows, row_lines): (Vec<_>, Vec<_>) = here
         .iter()
         .filter_map(|line| Some((line.detection.as_ref()?, line.text)))
