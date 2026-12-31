@@ -99,6 +99,7 @@ mod window_catalog;
 
 #[cfg(feature = "host")]
 use solstone_core_convey_http::coalesce::ResponseLocale;
+use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use std::path::Path as FsPath;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -3940,32 +3941,38 @@ async fn sources_static(Path(rest): Path<String>) -> Response {
     asset_response(&format!("/app/sources/static/{rest}"))
 }
 
+/// What each stream is called, for every page. It reads the whole stream
+/// registry, which a long import can make tens of thousands of files, so it
+/// never runs on an async worker.
 async fn streams_labels_api(
     locale: Option<axum::Extension<ResponseLocale>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    let table = solstone_core_home::provenance::load_stream_labels(&journal.0);
-    match table.status {
-        solstone_core_home::provenance::LabelTableStatus::Failed => {
-            Json(serde_json::json!({ "status": "failed" })).into_response()
+    spawn_blocking_response(OwnerReadRole::StreamLabels, move || {
+        stream_labels(locale, &journal.0)
+    })
+    .await
+}
+
+fn stream_labels(locale: &str, journal: &std::path::Path) -> Response {
+    use solstone_core_home::provenance::{
+        LabelTableStatus, load_stream_labels, rendered_stream_labels, rendered_stream_says,
+    };
+    let table = load_stream_labels(journal);
+    let status = match table.status {
+        LabelTableStatus::Failed => {
+            return Json(serde_json::json!({ "status": "failed" })).into_response();
         }
-        status => {
-            let status_str = match status {
-                solstone_core_home::provenance::LabelTableStatus::Complete => "complete",
-                solstone_core_home::provenance::LabelTableStatus::Partial => "partial",
-                solstone_core_home::provenance::LabelTableStatus::Failed => unreachable!(),
-            };
-            let labels = solstone_core_home::provenance::rendered_stream_labels(locale, &table);
-            let says = solstone_core_home::provenance::rendered_stream_says(&table);
-            Json(serde_json::json!({
-                "status": status_str,
-                "labels": labels,
-                "says": says,
-            }))
-            .into_response()
-        }
-    }
+        LabelTableStatus::Complete => "complete",
+        LabelTableStatus::Partial => "partial",
+    };
+    Json(serde_json::json!({
+        "status": status,
+        "labels": rendered_stream_labels(locale, &table),
+        "says": rendered_stream_says(&table),
+    }))
+    .into_response()
 }
 
 /// A bare app path redirects to the app's root and keeps its query, so a link

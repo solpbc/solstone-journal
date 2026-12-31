@@ -1669,7 +1669,10 @@ fn finish_tail_marker(journal: &Path, record: &StreamRecord) -> Result<(), Segme
     Ok(())
 }
 
-const STREAM_RECORD_CACHE_CAP: usize = 8_192;
+/// Some sources give each record a stream of its own (`import.bluesky.<hash>`),
+/// so one long history is tens of thousands of streams. Above the cap, what
+/// fits stays kept and only the rest is read again.
+const STREAM_RECORD_CACHE_CAP: usize = 131_072;
 const STREAM_RECORD_CACHE_RACY_WINDOW: Duration = Duration::from_secs(2);
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -1892,24 +1895,51 @@ fn read_registry_records_cached(
         let mut cache = stream_record_cache()
             .lock()
             .unwrap_or_else(|poison| poison.into_inner());
-        if to_insert.len() <= STREAM_RECORD_CACHE_CAP {
-            if cache.len().saturating_add(to_insert.len()) > STREAM_RECORD_CACHE_CAP {
-                cache.clear();
-            }
-            for (key, stamp, record) in to_insert {
-                cache.insert(
-                    key,
-                    CachedStreamRecord {
-                        restore_gen,
-                        stamp,
-                        record,
-                    },
-                );
-            }
-        }
+        let read = to_insert.into_iter().map(|(key, stamp, record)| {
+            let kept = CachedStreamRecord {
+                restore_gen,
+                stamp,
+                record,
+            };
+            (key, kept)
+        });
+        keep_stream_records(
+            &mut cache,
+            STREAM_RECORD_CACHE_CAP,
+            &norm_dir,
+            &records,
+            read,
+        );
     }
 
     Ok(records)
+}
+
+/// Keeps what was just read of the registry in `dir`, whose records are all in
+/// `present`. Without room for it, entries of other journals and of files that
+/// are gone make way; this registry's own never do, or a registry over `cap`
+/// would lose what it kept on every read.
+fn keep_stream_records(
+    cache: &mut HashMap<PathBuf, CachedStreamRecord>,
+    cap: usize,
+    dir: &Path,
+    present: &BTreeMap<String, StreamRecord>,
+    read: impl ExactSizeIterator<Item = (PathBuf, CachedStreamRecord)>,
+) {
+    if cache.len().saturating_add(read.len()) > cap {
+        cache.retain(|path, _| {
+            path.parent() == Some(dir)
+                && path
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .is_some_and(|name| present.contains_key(name))
+        });
+    }
+    for (key, record) in read {
+        if cache.len() < cap || cache.contains_key(&key) {
+            cache.insert(key, record);
+        }
+    }
 }
 
 /// Return the sorted regular `*.json` registry entries without creating the
@@ -4782,6 +4812,92 @@ mod tests {
             parses >= 3,
             "restore generation bump must invalidate cached records"
         );
+    }
+
+    fn imported_record(name: &str) -> StreamRecord {
+        StreamRecord {
+            name: name.to_owned(),
+            kind: "import".to_owned(),
+            host: None,
+            platform: None,
+            created_at: 1,
+            last_day: Some("20261220".to_owned()),
+            last_segment: Some("090000_1".to_owned()),
+            seq: 1,
+            last_marker: None,
+            cid: None,
+            source: None,
+            allocation: None,
+        }
+    }
+
+    /// A long like history: one stream for each record, more than the 8,192
+    /// the cache once held at most.
+    #[test]
+    fn a_registry_of_many_single_record_streams_is_read_from_disk_once() {
+        let _guard = CACHE_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        let temporary = TempDir::new();
+        let journal = temporary.path();
+        fs::create_dir_all(journal.join("streams")).unwrap();
+        let count = 8_200;
+        for i in 0..count {
+            let name = format!("import.bluesky.{i:064x}");
+            let path = stream_record_path(journal, &name);
+            fs::write(&path, serde_json::to_vec(&imported_record(&name)).unwrap()).unwrap();
+            age_file_seconds(&path, 10);
+        }
+        reset_registry_cache_test_counters();
+        assert_eq!(list_stream_records(journal).unwrap().len(), count);
+        assert_eq!(registry_cache_test_counters(), (1, count));
+        reset_registry_cache_test_counters();
+        assert_eq!(list_stream_records(journal).unwrap().len(), count);
+        assert_eq!(registry_cache_test_counters(), (1, 0));
+    }
+
+    #[test]
+    fn a_registry_over_the_cap_keeps_what_fits_on_every_read() {
+        let dir = Path::new("/journal/streams");
+        let temporary = TempDir::new();
+        let any_file = temporary.path().join("any.json");
+        fs::write(&any_file, b"{}").unwrap();
+        let stamp = file_stamp_no_follow(&any_file).unwrap();
+        let entry = |dir: &Path, name: &str| {
+            let kept = CachedStreamRecord {
+                restore_gen: 0,
+                stamp: stamp.clone(),
+                record: imported_record(name),
+            };
+            (dir.join(format!("{name}.json")), kept)
+        };
+        let names = ["a", "b", "c", "d", "e"];
+        let present: BTreeMap<_, _> = names
+            .iter()
+            .map(|name| ((*name).to_owned(), imported_record(name)))
+            .collect();
+        let mut cache = HashMap::from([
+            entry(Path::new("/other/streams"), "a"),
+            entry(dir, "deleted"),
+        ]);
+        let keep = |cache: &mut HashMap<_, _>, read: &[&str]| {
+            let read: Vec<_> = read.iter().map(|name| entry(dir, name)).collect();
+            keep_stream_records(cache, 3, dir, &present, read.into_iter());
+        };
+        let kept = |cache: &HashMap<PathBuf, CachedStreamRecord>| {
+            let mut kept: Vec<_> = cache.keys().cloned().collect();
+            kept.sort();
+            kept
+        };
+        let first_three: Vec<_> = names[..3]
+            .iter()
+            .map(|name| dir.join(format!("{name}.json")))
+            .collect();
+        keep(&mut cache, &names);
+        assert_eq!(kept(&cache), first_three);
+        // The next read finds those three and reads the other two again.
+        keep(&mut cache, &names[3..]);
+        assert_eq!(kept(&cache), first_three);
     }
 
     #[test]

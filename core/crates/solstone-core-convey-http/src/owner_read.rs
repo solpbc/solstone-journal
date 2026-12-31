@@ -91,6 +91,7 @@ pub enum OwnerReadRole {
     ActivitiesMonthStats,
     YearView,
     ShellBadges,
+    StreamLabels,
     ItemsList,
     ItemsRead,
     NetworkClients,
@@ -201,6 +202,7 @@ impl OwnerReadRole {
         Self::ActivitiesMonthStats,
         Self::YearView,
         Self::ShellBadges,
+        Self::StreamLabels,
         Self::ItemsList,
         Self::ItemsRead,
         Self::NetworkClients,
@@ -333,6 +335,7 @@ impl OwnerReadRole {
             Self::ActivitiesMonthStats => "/app/activities/api/stats/202609",
             Self::YearView => "/app/year/api/view",
             Self::ShellBadges => "/api/shell/badges",
+            Self::StreamLabels => "/api/streams/labels",
             Self::ItemsList => "/app/items/api/list",
             Self::ItemsRead => {
                 "/app/items/api/item?id=20260901%7C_default%7C000000_000100%7Cdoc%3A0"

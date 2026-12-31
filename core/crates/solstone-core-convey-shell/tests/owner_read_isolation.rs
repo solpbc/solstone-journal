@@ -627,6 +627,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
             RouteClassification::Moved(OwnerReadRole::ShellBadges),
         ),
         (
+            "/api/streams/labels",
+            RouteClassification::Moved(OwnerReadRole::StreamLabels),
+        ),
+        (
             "/app/network/api/clients",
             RouteClassification::Moved(OwnerReadRole::NetworkClients),
         ),
