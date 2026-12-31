@@ -149,6 +149,80 @@ pub(crate) mod disk {
         .unwrap();
     }
 
+    /// Two pairs of people whose names go together, each pair with one face.
+    fn two_alike_pairs(root: &Path) {
+        populated(root);
+        crate::save_entity_identity(
+            root,
+            "d",
+            &json!({"id":"d","name":"Avery","type":"Person"}),
+            None,
+        )
+        .unwrap();
+        let rows: Vec<_> = (0..5).map(|i| look(1, i, "work", "20261102")).collect();
+        crate::faceprints::reconcile(
+            root,
+            &serde_json::to_string(&["work", "20261102", "meeting"]).unwrap(),
+            &crate::faceprints::Encoder {
+                id: "synthetic".into(),
+                sha256: "0".repeat(64),
+                width: crate::faceprints::WIDTH,
+            },
+            &BTreeMap::from([("c".into(), rows.clone()), ("d".into(), rows)]),
+        )
+        .unwrap();
+    }
+
+    fn open_sources(root: &Path) -> Vec<String> {
+        crate::load_merge_candidates(root, None, Some("open"))
+            .unwrap()
+            .iter()
+            .map(|row| row["source_slug"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn a_pair_kept_separate_in_any_store_loses_its_face_suggestion() {
+        for store in crate::test_refusals::REFUSAL_STORES {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            two_alike_pairs(root);
+            assert_eq!(reconcile(root).unwrap().merge_pairs.len(), 2);
+            assert_eq!(open_sources(root), ["a", "c"], "{store}");
+            crate::test_refusals::keep_separate_in(root, store, "a", "b");
+            for _ in 0..2 {
+                reconcile(root).unwrap();
+                assert_eq!(open_sources(root), ["c"], "{store}");
+            }
+        }
+    }
+
+    #[test]
+    fn photo_rules_still_publish_while_an_answer_can_not_be_read() {
+        for store in crate::test_refusals::REFUSAL_STORES
+            .into_iter()
+            .chain(["merges"])
+        {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            populated(root);
+            reconcile(root).unwrap();
+            assert_eq!(open_sources(root), ["a"]);
+            two_alike_pairs(root);
+            if store == "merges" {
+                std::fs::write(root.join("entities/retired.json"), "{broken").unwrap();
+            } else {
+                crate::test_refusals::damage_refusals(root, store);
+            }
+            let suggestions = crate::store::paths::review_candidates_path(root).unwrap();
+            let before = std::fs::read(&suggestions).unwrap();
+            let rules = reconcile(root).unwrap();
+            assert_eq!(rules.merge_pairs.len(), 2, "{store}");
+            assert_eq!(load(root).unwrap().rules, rules, "{store}");
+            assert_eq!(std::fs::read(&suggestions).unwrap(), before, "{store}");
+        }
+    }
+
     #[test]
     fn cross_reconcile_releases_trust_and_refuses_changed_inputs() {
         for change in ["identity", "archive", "new_archive", "owner_state"] {
@@ -537,7 +611,7 @@ pub(crate) mod disk {
     }
 
     #[test]
-    fn reconcile_carries_same_facet_dismissals_only_and_defers_on_pending_recovery() {
+    fn reconcile_carries_dismissals_from_every_facet_and_defers_on_pending_recovery() {
         let encoder = crate::faceprints::Encoder {
             id: "synthetic".into(),
             sha256: "0".repeat(64),
@@ -548,8 +622,8 @@ pub(crate) mod disk {
             sha256: "0".repeat(64),
             width: 256,
         };
-        // Same-facet dismissal ("work") carries through real commit_entity_merge and suppresses ("alex_chen_lee", "alex") in "work".
-        for (dismiss_facet, expect_open) in [("work", 0usize), ("home", 1usize)] {
+        // A dismissal in either facet carries through the merge to ("alex_chen_lee", "alex") in "work".
+        for dismiss_facet in ["work", "home"] {
             let t = tempfile::tempdir().unwrap();
             let root = t.path();
             std::fs::create_dir_all(root.join("config")).unwrap();
@@ -609,7 +683,7 @@ pub(crate) mod disk {
             .unwrap();
             reconcile_classified(root).unwrap();
             let open = crate::load_merge_candidates(root, Some("work"), Some("open")).unwrap();
-            assert_eq!(open.len(), expect_open, "dismiss_facet={dismiss_facet}");
+            assert_eq!(open.len(), 0, "dismiss_facet={dismiss_facet}");
 
             // Pending health/entity-merge-recovery defers reconciliation.
             if dismiss_facet == "work" {
@@ -624,9 +698,15 @@ pub(crate) mod disk {
 }
 
 fn observation(index: usize, facet: &str, day: &str) -> Face {
+    look(0, index, facet, day)
+}
+
+/// One view of the face `whose`: views of the same face are alike, and views
+/// of two faces aren't.
+fn look(whose: usize, index: usize, facet: &str, day: &str) -> Face {
     let mut embedding = vec![0.; super::super::WIDTH];
-    embedding[0] = 0.8;
-    embedding[index + 1] = 0.6;
+    embedding[whose * 20] = 0.8;
+    embedding[whose * 20 + index + 1] = 0.6;
     serde_json::from_value(serde_json::json!({"embedding":embedding,"metadata":{
       "schema_version":1,"day":day,"stream":"_default","stream_layout":"direct","segment_key":format!("{index:06}_300"),"source_name":"screen.webm","frame_id":index,"face_idx":0,"activities":[serde_json::to_string(&[facet,day,"meeting"]).unwrap()],"source":"anchored","label_text":null,"quality":0.8,"det_score":1.,"face_w":100.,"category":"meeting","crop":null,"added_at":"now","rejected":false
     }})).unwrap()

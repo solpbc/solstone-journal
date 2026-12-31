@@ -95,8 +95,6 @@ pub enum TidyUpError {
 struct RawDuplicateRow {
     source_slug: String,
     target_slug: String,
-    source_name: String,
-    target_name: String,
     facet: String,
     key: String,
     composite: f64,
@@ -275,8 +273,8 @@ pub fn build_tidy_up_response(
     };
 
     let duplicates = match open_duplicate_pairs(journal_root, &identity_map) {
-        Err(err) => DuplicatesGroupResponse {
-            error: Some(err.to_string()),
+        Err(error) => DuplicatesGroupResponse {
+            error: Some(error),
             count: None,
             items: None,
             members: None,
@@ -340,11 +338,10 @@ type DuplicatePairs = (Vec<(String, String)>, HashMap<(String, String), PairData
 
 /// How many possible duplicate pairs the duplicate review shows: the same
 /// live, open pairs as `GET /app/entities/api/journal/tidy-up`.
-pub fn count_possible_duplicates(
-    journal_root: &Path,
-) -> Result<usize, solstone_core_entity::EntityStoreError> {
+pub fn count_possible_duplicates(journal_root: &Path) -> Result<usize, String> {
     // Most journals hold no open suggestion, and then no entity is read.
-    if !solstone_core_entity::load_merge_candidates(journal_root, None, None)?
+    if !solstone_core_entity::load_merge_candidates(journal_root, None, None)
+        .map_err(|error| error.to_string())?
         .iter()
         .any(|row| {
             solstone_core_entity::entity_merge_open_class(row)
@@ -353,19 +350,22 @@ pub fn count_possible_duplicates(
     {
         return Ok(0);
     }
-    let identity_map = solstone_core_entity::read_identity_map(journal_root)?;
+    let identity_map =
+        solstone_core_entity::read_identity_map(journal_root).map_err(|error| error.to_string())?;
     Ok(open_duplicate_pairs(journal_root, &identity_map)?.0.len())
 }
 
 /// The open, unsuppressed suggestions grouped by pair, strongest first. A pair
-/// is left out while either side is hidden or is no live entity: one in the
-/// trash, merged away or never saved can't be merged. So is a person with what
-/// has since become a place.
+/// is left out while either side is hidden, can't be read or is no live entity:
+/// one in the trash, merged away or never saved can't be merged. So is a person
+/// with what has since become a place, and a pair the owner keeps separate.
+/// Each entity goes by the name it has now.
 fn open_duplicate_pairs(
     journal_root: &Path,
     identity_map: &solstone_core_entity::EntityIdentityMap,
-) -> Result<DuplicatePairs, solstone_core_entity::EntityStoreError> {
-    let raw_rows = solstone_core_entity::load_merge_candidates(journal_root, None, None)?;
+) -> Result<DuplicatePairs, String> {
+    let raw_rows = solstone_core_entity::load_merge_candidates(journal_root, None, None)
+        .map_err(|error| error.to_string())?;
     let mut open_rows = Vec::new();
     for row in raw_rows {
         if !matches!(
@@ -399,13 +399,9 @@ fn open_duplicate_pairs(
             .unwrap_or_default()
             .to_owned();
         let key = solstone_core_entity::entity_merge_row_key(&facet, &source_slug, &target_slug);
-        let source_name = string_or(&row, "source", &source_slug);
-        let target_name = string_or(&row, "target", &target_slug);
         open_rows.push(RawDuplicateRow {
             source_slug,
             target_slug,
-            source_name,
-            target_name,
             facet,
             key,
             composite,
@@ -440,7 +436,7 @@ fn open_duplicate_pairs(
         let entry = pair_data.entry(pair.clone()).or_insert_with(|| {
             pair_order.push(pair);
             PairData {
-                names: [row.source_name, row.target_name],
+                names: Default::default(),
                 facets: Vec::new(),
                 keys: Vec::new(),
                 rows: Vec::new(),
@@ -461,23 +457,31 @@ fn open_duplicate_pairs(
         });
     }
 
-    // Each side is shown only while it is a live entity the owner hasn't hidden.
-    let is_slug_shown = |slug: &str| -> bool {
-        let Some(winner_dir) = identity_map.resolved.get(slug) else {
-            return false;
-        };
-        let Ok(Some(identity)) =
-            solstone_core_entity::read_entity_identity(journal_root, winner_dir)
-        else {
-            return true;
-        };
-        !solstone_core_entity::entity_is_hidden(identity.value())
+    // Most journals hold no open suggestion, and then no answer is read.
+    if pair_order.is_empty() {
+        return Ok((pair_order, pair_data));
+    }
+    let refusals = solstone_core_entity::PairRefusals::load(journal_root)?;
+    let shown_name = |id: &str| -> Option<String> {
+        let folder = identity_map.resolved.get(id)?;
+        let identity = solstone_core_entity::read_entity_identity(journal_root, folder).ok()??;
+        (!solstone_core_entity::entity_is_hidden(identity.value()))
+            .then(|| string_or(identity.value(), "name", id))
     };
-
-    pair_order.retain(|pair| {
-        is_slug_shown(&pair.0)
-            && is_slug_shown(&pair.1)
-            && !identity_map.is_person_and_place(journal_root, &pair.0, &pair.1)
-    });
-    Ok((pair_order, pair_data))
+    let mut shown = Vec::new();
+    for pair in pair_order {
+        let (Some(source), Some(target)) = (shown_name(&pair.0), shown_name(&pair.1)) else {
+            continue;
+        };
+        if identity_map.is_person_and_place(journal_root, &pair.0, &pair.1)
+            || !refusals.may_suggest(&pair.0, &pair.1)?
+        {
+            continue;
+        }
+        if let Some(data) = pair_data.get_mut(&pair) {
+            data.names = [source, target];
+        }
+        shown.push(pair);
+    }
+    Ok((shown, pair_data))
 }

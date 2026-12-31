@@ -31,8 +31,7 @@ use solstone_core_facets::{
     FacetNames, facet_name_key, list_declared_facet_names, read_facet_declaration,
 };
 use solstone_core_speaker_resolve::{
-    candidate_tracker::CandidateTracker, keep_separate,
-    speaker_candidate_pair_review_candidates as pair_store,
+    candidate_tracker::CandidateTracker, speaker_candidate_pair_review_candidates as pair_store,
     speaker_review_candidates as speaker_store,
 };
 
@@ -1048,59 +1047,14 @@ fn set_aside_ambiguity_item(row: Value) -> Value {
 }
 
 struct SpeakerVisibilityState {
-    merges: solstone_core_entity::ConfirmedMerges,
+    refusals: solstone_core_entity::PairRefusals<'static>,
     identities: solstone_core_entity::EntityIdentityMap,
-    dismissed: std::collections::BTreeSet<(String, String)>,
-    watermarks: std::collections::BTreeMap<(String, String), i64>,
 }
 
-fn load_speaker_visibility(root: &Path, rows: &[Value]) -> Result<SpeakerVisibilityState, String> {
-    let merges = solstone_core_entity::ConfirmedMerges::load(root)?;
-    let identities = read_identity_map(root).map_err(|error| error.to_string())?;
-    let assertions = keep_separate::fold_assertions(root).map_err(|error| error.to_string())?;
-    let mut dismissed = std::collections::BTreeSet::new();
-    for row in rows {
-        if row.get("status").and_then(Value::as_str) != Some("dismissed") {
-            continue;
-        }
-        let (Some(source), Some(target)) = (
-            row.get("source_id")
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty()),
-            row.get("target_id")
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty()),
-        ) else {
-            continue;
-        };
-        if let Some(pair) = merges.canonical_pair(source, target)? {
-            dismissed.insert(pair);
-        }
-    }
-    let mut watermarks: std::collections::BTreeMap<(String, String), i64> =
-        std::collections::BTreeMap::new();
-    for assertion in assertions.values() {
-        let Some(pair) = merges.canonical_pair(&assertion.entity_id_a, &assertion.entity_id_b)?
-        else {
-            continue;
-        };
-        if let Some(max_count) = assertion
-            .sources
-            .iter()
-            .map(|source| source.detection_count)
-            .max()
-        {
-            watermarks
-                .entry(pair)
-                .and_modify(|current| *current = (*current).max(max_count))
-                .or_insert(max_count);
-        }
-    }
+fn load_speaker_visibility(root: &Path) -> Result<SpeakerVisibilityState, String> {
     Ok(SpeakerVisibilityState {
-        merges,
-        identities,
-        dismissed,
-        watermarks,
+        refusals: solstone_core_entity::PairRefusals::load(root)?,
+        identities: read_identity_map(root).map_err(|error| error.to_string())?,
     })
 }
 
@@ -1114,7 +1068,7 @@ fn visible_speakers(root: &Path, rows: Vec<Value>) -> impl Iterator<Item = Value
     let state = if !has_candidates {
         None
     } else {
-        load_speaker_visibility(root, &rows)
+        load_speaker_visibility(root)
             .map_err(|error| {
                 log::warn!(
                     "curation: speaker candidate visibility check failed ({error}); hiding speaker candidates"
@@ -1136,17 +1090,11 @@ fn visible_speakers(root: &Path, rows: Vec<Value>) -> impl Iterator<Item = Value
         }
         let source = row["source_id"].as_str().unwrap_or_default();
         let target = row["target_id"].as_str().unwrap_or_default();
-        let Ok(Some(canonical)) = state.merges.canonical_pair(source, target) else {
+        let Ok(Some(canonical)) = state.refusals.merges().canonical_pair(source, target) else {
             return false;
         };
-        if state.dismissed.contains(&canonical) {
-            return false;
-        }
         let count = solstone_core_entity::json_i64(row["evidence"].get("detection_count")).max(1);
-        state
-            .watermarks
-            .get(&canonical)
-            .is_none_or(|&max_count| count > max_count)
+        state.refusals.refused_at(source, target, count) == Ok(false)
             && [&canonical.0, &canonical.1]
                 .into_iter()
                 .all(|id| can_have_a_voice(root, &state.identities, id))
@@ -2421,6 +2369,7 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
+    use solstone_core_speaker_resolve::keep_separate;
 
     /// The day the tests' journals are read on.
     const TODAY: Date = jiff::civil::date(2026, 4, 1);
@@ -4273,5 +4222,30 @@ mod tests {
         .expect("state bad ks");
         assert_eq!(state_bad_ks["speaker_items"], json!([]));
         assert_eq!(to_review_count(root), 0);
+    }
+
+    #[test]
+    fn a_speaker_pair_kept_separate_elsewhere_is_not_listed() {
+        for store in ["duplicate", "agent"] {
+            let temp = tempfile::tempdir().expect("temp journal");
+            let root = temp.path();
+            let found = |source: &str, target: &str| {
+                json!({"source_id":source,"source_label":source,"target_id":target,
+                    "target_label":target,"status":"open","similarity":0.97,
+                    "readiness":"ready","evidence":{"detection_count":5}})
+            };
+            solstone_core_journal_io::write_jsonl(
+                root.join("speakers/review-candidates.jsonl"),
+                vec![found("alex", "alex_chen"), found("bo", "bob")],
+                solstone_core_journal_io::AtomicWriteOptions::default(),
+            )
+            .expect("open rows");
+            assert_eq!(to_review_count(root), 2);
+            solstone_core_entity::test_refusals::keep_separate_in(root, store, "alex", "alex_chen");
+            assert_eq!(to_review_count(root), 1, "{store}");
+            // Nobody can say who was kept separate, so no one is asked about.
+            solstone_core_entity::test_refusals::damage_refusals(root, store);
+            assert_eq!(to_review_count(root), 0, "{store}");
+        }
     }
 }

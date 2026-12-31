@@ -68,8 +68,8 @@ struct Saved {
 
 /// Find duplicate pairs among the journal's saved entities and record each new
 /// one as an open suggestion first surfaced on `day`. A pair that already has a
-/// row (open, answered or resolved, in any facet), that the owner kept separate
-/// as speakers, or whose speaker suggestion they dismissed, is never suggested.
+/// row (open, answered or resolved, in any facet), or that the owner keeps
+/// separate, is never suggested.
 /// The owner's own entity, hidden entities and entities in the trash or merged
 /// away are never paired.
 pub fn record_duplicate_candidates(
@@ -86,16 +86,11 @@ pub fn record_duplicate_candidates(
         "entity duplicates: {} saved entities, {compared} name comparisons",
         saved.len()
     );
-    let merges = solstone_core_entity::ConfirmedMerges::load(journal)?;
-    let dismissed = dismissed_speaker_pairs(journal, &merges)?;
-    let keep_separate = active_keep_separate_pairs(journal, &merges)?;
+    let refusals = solstone_core_entity::PairRefusals::load(journal)?;
     let mut discovered = Vec::new();
     for ((left, right), (basis, summary)) in pairs {
         let (a, b) = (&saved[left], &saved[right]);
-        let Some(canonical) = merges.canonical_pair(&a.id, &b.id)? else {
-            continue;
-        };
-        if dismissed.contains(&canonical) || keep_separate.contains(&canonical) {
+        if !refusals.may_suggest(&a.id, &b.id)? {
             continue;
         }
         let (source, target) = if fuller(b, a) { (a, b) } else { (b, a) };
@@ -488,41 +483,6 @@ fn filing_facet(source: &Saved, target: &Saved) -> Option<String> {
         .or_else(|| source.facets.iter().next())
         .or_else(|| target.facets.iter().next())
         .cloned()
-}
-
-/// Speaker suggestions the owner dismissed, by confirmed canonical entity pair.
-fn dismissed_speaker_pairs(
-    journal: &Path,
-    merges: &solstone_core_entity::ConfirmedMerges,
-) -> Result<BTreeSet<(String, String)>, String> {
-    let rows =
-        solstone_core_speaker_resolve::speaker_review_candidates::load_candidates_strict(journal)
-            .map_err(|error| error.to_string())?;
-    merges.canonical_pair_set(
-        rows.iter()
-            .filter(|row| row.get("status").and_then(Value::as_str) == Some("dismissed"))
-            .filter_map(|row| {
-                Some((
-                    row.get("source_id")?.as_str().filter(|s| !s.is_empty())?,
-                    row.get("target_id")?.as_str().filter(|s| !s.is_empty())?,
-                ))
-            }),
-    )
-}
-
-/// Active speaker keep-separate assertions folded once, by confirmed canonical pair.
-fn active_keep_separate_pairs(
-    journal: &Path,
-    merges: &solstone_core_entity::ConfirmedMerges,
-) -> Result<BTreeSet<(String, String)>, String> {
-    let assertions = solstone_core_speaker_resolve::keep_separate::fold_assertions(journal)
-        .map_err(|error| error.to_string())?;
-    merges.canonical_pair_set(assertions.values().map(|assertion| {
-        (
-            assertion.entity_id_a.as_str(),
-            assertion.entity_id_b.as_str(),
-        )
-    }))
 }
 
 #[cfg(test)]

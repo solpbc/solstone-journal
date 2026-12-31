@@ -1705,6 +1705,11 @@ async fn record_merge_candidate_route(
     let source = source.to_owned();
     let target = target.to_owned();
     let evidence = evidence.to_owned();
+    // What a dismissed suggestion of this pair answers.
+    let kept_separate = json!({
+        "facet": facet, "source": source, "source_slug": source_slug,
+        "target": target, "target_slug": target_slug, "status": "dismissed",
+    });
     match solstone_core_serving::seam::run_blocking(move || {
         solstone_core_entity::record_merge_candidate(
             &root,
@@ -1724,6 +1729,9 @@ async fn record_merge_candidate_route(
     {
         Ok(Ok((row, created))) => {
             Json(json!({"success":true,"row":row,"created":created})).into_response()
+        }
+        Ok(Err(solstone_core_entity::EntityReviewCandidateError::KeptSeparate)) => {
+            Json(json!({"success":true,"row":kept_separate,"created":false})).into_response()
         }
         Ok(Err(error)) => entity_review_candidate_error_response(
             error,

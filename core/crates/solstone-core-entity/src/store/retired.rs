@@ -953,20 +953,6 @@ impl ConfirmedMerges {
         };
         Ok(wanted == candidate)
     }
-
-    /// Build a set of canonical pairs for batch refusal matching.
-    pub fn canonical_pair_set<'a>(
-        &self,
-        pairs: impl IntoIterator<Item = (&'a str, &'a str)>,
-    ) -> Result<BTreeSet<(String, String)>, String> {
-        let mut set = BTreeSet::new();
-        for (first, second) in pairs {
-            if let Some(pair) = self.canonical_pair(first, second)? {
-                set.insert(pair);
-            }
-        }
-        Ok(set)
-    }
 }
 
 fn is_valid_dir_component(value: &str) -> bool {

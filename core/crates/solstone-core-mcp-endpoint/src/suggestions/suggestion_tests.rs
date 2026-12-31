@@ -3467,7 +3467,6 @@ async fn same_person_carries_refusals_through_confirmed_merge_and_stales_pending
             .expect("registered bearer connection must appear in /app/agents/api/state");
         assert_eq!(pre_conn["pending_suggestions"], 1, "{pre_conn}");
 
-        merge(root, "alex_chen", "alex_chen_lee");
         // Add an open entity candidate on the survivor pair to prove owner_answered beats journal_candidate.
         record_merge_candidate(
             root,
@@ -3483,6 +3482,7 @@ async fn same_person_carries_refusals_through_confirmed_merge_and_stales_pending
             Some(2),
         )
         .unwrap();
+        merge(root, "alex_chen", "alex_chen_lee");
 
         let (_, pending) = owner_call(
             root,

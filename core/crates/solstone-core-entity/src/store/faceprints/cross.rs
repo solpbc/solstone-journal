@@ -438,42 +438,46 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
             "entity merge recovery is pending; cross-person reconciliation deferred".into(),
         ));
     }
-    let merges = crate::ConfirmedMerges::load(journal).map_err(ReconcileError::Failed)?;
-    // Replaying unchanged evidence must not rewrite review timestamps or undo a
-    // dismissal. Only a genuinely new face proposal is recorded.
-    let existing = crate::load_merge_candidates_strict(journal)
-        .map_err(|e| ReconcileError::Failed(e.to_string()))?;
-    let mut dismissed_by_facet: BTreeMap<String, std::collections::BTreeSet<(String, String)>> =
-        BTreeMap::new();
-    for row in &existing {
-        if row.get("status").and_then(serde_json::Value::as_str) != Some("dismissed") {
-            continue;
-        }
-        let (Some(facet), Some(source), Some(target)) = (
-            row.get("facet")
-                .and_then(serde_json::Value::as_str)
-                .filter(|value| !value.is_empty()),
-            row.get("source_slug")
-                .and_then(serde_json::Value::as_str)
-                .filter(|value| !value.is_empty()),
-            row.get("target_slug")
-                .and_then(serde_json::Value::as_str)
-                .filter(|value| !value.is_empty()),
-        ) else {
-            continue;
-        };
-        if let Some(pair) = merges
-            .canonical_pair(source, target)
-            .map_err(ReconcileError::Failed)?
-        {
-            dismissed_by_facet
-                .entry(facet.to_owned())
-                .or_default()
-                .insert(pair);
+    // The owner's answers decide who can be suggested. While they can't be read
+    // the suggestions stay as they are, and the photo rules publish all the same.
+    match suggestable(journal, proposals) {
+        Ok((existing, proposals)) => update_suggestions(journal, pools, &existing, proposals)?,
+        Err(error) => log::warn!("face suggestions left as they are: {error}"),
+    }
+    let mut derived = load(journal).map_err(ReconcileError::Failed)?;
+    derived.rules = result.clone();
+    publish(journal, &derived).map_err(ReconcileError::Failed)?;
+    Ok(result)
+}
+
+/// A pair of people alike in a facet, with the newest day that shows it.
+type Proposal<'a> = (&'a String, &'a String, String, String);
+
+/// The suggestions there are, and the proposals the owner hasn't answered.
+fn suggestable<'a>(
+    journal: &Path,
+    proposals: Vec<Proposal<'a>>,
+) -> Result<(Vec<serde_json::Value>, Vec<Proposal<'a>>)> {
+    let refusals = crate::PairRefusals::load(journal)?;
+    let existing = crate::load_merge_candidates_strict(journal).map_err(|e| e.to_string())?;
+    let mut open = Vec::new();
+    for proposal in proposals {
+        if refusals.may_suggest(proposal.0, proposal.1)? {
+            open.push(proposal);
         }
     }
-    let withdrawn = existing.iter().any(|r| is_stale_proposal(r, &proposals));
-    if withdrawn {
+    Ok((existing, open))
+}
+
+/// Withdraw what is no longer proposed and record what is new. Replaying
+/// unchanged evidence must not rewrite review timestamps.
+fn update_suggestions(
+    journal: &Path,
+    pools: &BTreeMap<String, (crate::JournalEntity, Vec<Face>, super::FacesState)>,
+    existing: &[serde_json::Value],
+    proposals: Vec<Proposal<'_>>,
+) -> std::result::Result<(), ReconcileError> {
+    if existing.iter().any(|r| is_stale_proposal(r, &proposals)) {
         super::super::review_candidates::mutate_candidates(journal, |rows| {
             rows.retain(|r| !is_stale_proposal(r, &proposals));
             Ok(())
@@ -488,18 +492,6 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
         }) {
             continue;
         }
-        let Some(canonical) = merges
-            .canonical_pair(a, b)
-            .map_err(ReconcileError::Failed)?
-        else {
-            continue;
-        };
-        if dismissed_by_facet
-            .get(&facet)
-            .is_some_and(|pairs| pairs.contains(&canonical))
-        {
-            continue;
-        }
         let name = |id: &str| {
             pools[id]
                 .0
@@ -508,7 +500,7 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
                 .and_then(serde_json::Value::as_str)
                 .unwrap_or("")
         };
-        super::super::review_candidates::record_meeting_photo_candidate(
+        match super::super::review_candidates::record_meeting_photo_candidate(
             journal,
             &facet,
             &day,
@@ -516,19 +508,15 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
             a,
             name(b),
             b,
-        )
-        .map_err(|e| ReconcileError::Failed(e.to_string()))?;
+        ) {
+            Ok(_) | Err(crate::EntityReviewCandidateError::KeptSeparate) => {}
+            Err(error) => return Err(ReconcileError::Failed(error.to_string())),
+        }
     }
-    let mut derived = load(journal).map_err(ReconcileError::Failed)?;
-    derived.rules = result.clone();
-    publish(journal, &derived).map_err(ReconcileError::Failed)?;
-    Ok(result)
+    Ok(())
 }
 
-fn is_stale_proposal(
-    row: &serde_json::Value,
-    proposals: &[(&String, &String, String, String)],
-) -> bool {
+fn is_stale_proposal(row: &serde_json::Value, proposals: &[Proposal<'_>]) -> bool {
     row.pointer("/evidence/basis")
         .and_then(serde_json::Value::as_str)
         == Some(MERGE_BASIS)

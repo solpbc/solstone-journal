@@ -3,19 +3,14 @@
 
 //! What the owner has already answered about whether two people are the same.
 
-use std::fs;
-use std::io;
 use std::path::Path;
 
-use serde_json::Value;
 use solstone_core_entity::{
-    ConfirmedMerges, EntityMergeOpenClass, entity_merge_open_class, load_merge_candidates_strict,
+    ConfirmedMerges, EntityMergeOpenClass, PairRefusals, RefusalStore, entity_merge_open_class,
+    load_merge_candidates_strict,
 };
 
-use crate::keep_separate::fold_assertions;
 use crate::speaker_review_candidates::load_candidates_strict;
-
-const SUGGESTION_RECORDS_DIR: &str = "mcp-endpoint/correction-suggestions/records";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PairState {
@@ -46,76 +41,36 @@ pub fn pair_state_with_merges(
     second: &str,
     merges: &ConfirmedMerges,
 ) -> Result<PairState, String> {
-    let _ = merges.canonical_pair(first, second)?;
-    let mut candidate = false;
-    let mut cycle_error: Option<String> = None;
-    for row in load_merge_candidates_strict(root).map_err(|error| error.to_string())? {
-        let (Some(source), Some(target)) = (
-            row["source_slug"]
-                .as_str()
-                .filter(|value| !value.is_empty()),
-            row["target_slug"]
-                .as_str()
-                .filter(|value| !value.is_empty()),
-        ) else {
-            continue;
-        };
-        if row["status"] == "dismissed" {
-            match merges.pairs_match(first, second, source, target) {
-                Ok(true) => return Ok(PairState::OwnerAnswered),
-                Ok(false) => {}
-                Err(error) => {
-                    cycle_error.get_or_insert(error);
-                }
-            }
-            continue;
-        }
-        if same_pair(first, second, source, target) {
-            candidate |= entity_merge_open_class(&row) != EntityMergeOpenClass::Other;
-        }
+    let answers = PairRefusals::load_from(
+        root,
+        merges,
+        &[
+            RefusalStore::Duplicates,
+            RefusalStore::Speakers,
+            RefusalStore::KeptSeparate,
+        ],
+    )?;
+    if answers.refused(first, second)? {
+        return Ok(PairState::OwnerAnswered);
     }
-    for row in load_candidates_strict(root).map_err(|error| error.to_string())? {
-        let (Some(source), Some(target)) = (
-            row["source_id"].as_str().filter(|value| !value.is_empty()),
-            row["target_id"].as_str().filter(|value| !value.is_empty()),
-        ) else {
-            continue;
-        };
-        if row["status"] == "dismissed" {
-            match merges.pairs_match(first, second, source, target) {
-                Ok(true) => return Ok(PairState::OwnerAnswered),
-                Ok(false) => {}
-                Err(error) => {
-                    cycle_error.get_or_insert(error);
-                }
-            }
-            continue;
-        }
-        if same_pair(first, second, source, target) {
-            candidate |= row["status"] == "open";
-        }
-    }
-    for assertion in fold_assertions(root)
+    let names_pair = |row: &serde_json::Value, source: &str, target: &str| {
+        matches!(
+            (row[source].as_str(), row[target].as_str()),
+            (Some(source), Some(target)) if same_pair(first, second, source, target)
+        )
+    };
+    let asked = load_merge_candidates_strict(root)
         .map_err(|error| error.to_string())?
-        .into_values()
-    {
-        match merges.pairs_match(
-            first,
-            second,
-            &assertion.entity_id_a,
-            &assertion.entity_id_b,
-        ) {
-            Ok(true) => return Ok(PairState::OwnerAnswered),
-            Ok(false) => {}
-            Err(error) => {
-                cycle_error.get_or_insert(error);
-            }
-        }
-    }
-    if let Some(error) = cycle_error {
-        return Err(error);
-    }
-    Ok(if candidate {
+        .iter()
+        .any(|row| {
+            names_pair(row, "source_slug", "target_slug")
+                && entity_merge_open_class(row) != EntityMergeOpenClass::Other
+        })
+        || load_candidates_strict(root)
+            .map_err(|error| error.to_string())?
+            .iter()
+            .any(|row| names_pair(row, "source_id", "target_id") && row["status"] == "open");
+    Ok(if asked {
         PairState::JournalCandidate
     } else {
         PairState::Free
@@ -138,57 +93,7 @@ pub fn suggestion_dismissed_with_merges(
     second: &str,
     merges: &ConfirmedMerges,
 ) -> Result<bool, String> {
-    let _ = merges.canonical_pair(first, second)?;
-    let directory = root.join(SUGGESTION_RECORDS_DIR);
-    let entries = match fs::read_dir(&directory) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
-        Err(error) => return Err(format!("{}: {error}", directory.display())),
-    };
-    let mut deferred_error: Option<String> = None;
-    for entry in entries {
-        let path = entry
-            .map_err(|error| format!("{}: {error}", directory.display()))?
-            .path();
-        if path.extension().and_then(|extension| extension.to_str()) != Some("json") {
-            continue;
-        }
-        let unreadable = |detail: &str| format!("{}: {detail}", path.display());
-        let bytes = fs::read(&path).map_err(|error| unreadable(&error.to_string()))?;
-        let record: Value =
-            serde_json::from_slice(&bytes).map_err(|error| unreadable(&error.to_string()))?;
-        let (Some(kind), Some(status)) = (record["kind"].as_str(), record["status"].as_str())
-        else {
-            return Err(unreadable("not a suggestion record"));
-        };
-        if kind != "same_person" || status != "dismissed" {
-            continue;
-        }
-        let target = &record["target"];
-        let (Some(left), Some(right)) = (
-            target["entity_id"]
-                .as_str()
-                .filter(|value| !value.is_empty()),
-            target["other_entity_id"]
-                .as_str()
-                .filter(|value| !value.is_empty()),
-        ) else {
-            deferred_error
-                .get_or_insert_with(|| unreadable("a dismissed suggestion without both people"));
-            continue;
-        };
-        match merges.pairs_match(first, second, left, right) {
-            Ok(true) => return Ok(true),
-            Ok(false) => {}
-            Err(error) => {
-                deferred_error.get_or_insert(error);
-            }
-        }
-    }
-    if let Some(error) = deferred_error {
-        return Err(error);
-    }
-    Ok(false)
+    PairRefusals::load_from(root, merges, &[RefusalStore::Agents])?.refused(first, second)
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
 use serde_json::Value;
-use solstone_core_entity::{ConfirmedMerges, EntityTrustLockError, hold_entity_trust_lock};
+use solstone_core_entity::{EntityTrustLockError, PairRefusals, hold_entity_trust_lock};
 use solstone_core_journal_io::durability::{ArtifactId, read_jsonl_durable};
 use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, LockError, LockOptions, ReadError, hold_lock,
@@ -34,10 +34,8 @@ pub enum SpeakerReviewCandidateError {
     Write(#[from] AtomicWriteError),
     #[error("invalid speaker review candidate: {0}")]
     InvalidRow(&'static str),
-    #[error("speaker keep-separate read failed: {0}")]
-    KeepSeparate(#[from] crate::keep_separate::KeepSeparateError),
-    #[error("speaker review merge history failed: {0}")]
-    MergeHistory(String),
+    #[error("the owner's earlier answers couldn't be read: {0}")]
+    OwnerAnswers(String),
     #[error("{0}")]
     Cancelled(String),
 }
@@ -63,15 +61,12 @@ pub fn load_candidates(journal_root: &Path) -> Result<Vec<Value>, SpeakerReviewC
 pub fn load_candidates_strict(
     journal_root: &Path,
 ) -> Result<Vec<Value>, SpeakerReviewCandidateError> {
-    let rows = solstone_core_journal_io::read_jsonl::<serde_json::Map<String, Value>>(
-        &review_candidates_path(journal_root),
-        Vec::new(),
-        solstone_core_journal_io::MalformedPolicy::Raise,
-    )?;
-    Ok(rows.into_iter().map(Value::Object).collect())
+    Ok(solstone_core_entity::pair_refusals::load_speaker_candidates_strict(journal_root)?)
 }
 
-/// Record a detected name variant without reopening an accepted or dismissed pair.
+/// Record a detected name variant without reopening an accepted or dismissed pair,
+/// or suggesting one the owner keeps separate anywhere else. Returns the pair's
+/// row, null when it has none, and whether it is new and whether it is held back.
 pub fn record_name_variant_candidate(
     journal_root: &Path,
     candidate: &crate::name_variant_scan::NameVariantCandidate,
@@ -88,11 +83,6 @@ pub fn record_name_variant_candidate_checked(
     let path = review_candidates_path(journal_root);
     create_parent(&path)?;
     let _lock = hold_lock(&path, LockOptions::default())?;
-    let merges =
-        ConfirmedMerges::load(journal_root).map_err(SpeakerReviewCandidateError::MergeHistory)?;
-    let _ = merges
-        .canonical_pair(&candidate.source_id, &candidate.target_id)
-        .map_err(SpeakerReviewCandidateError::MergeHistory)?;
     let mut rows = load_candidates(journal_root)?;
     if rows.iter().any(|row| !row.is_object()) {
         return Err(SpeakerReviewCandidateError::InvalidRow(
@@ -106,33 +96,18 @@ pub fn record_name_variant_candidate_checked(
                 Some("accepted" | "dismissed")
             )
         });
-    if !literal_terminal {
-        let mut cycle_error: Option<String> = None;
-        for row in &rows {
-            if row.get("status").and_then(Value::as_str) != Some("dismissed") {
-                continue;
-            }
-            let (Some(source), Some(target)) = (
-                row.get("source_id")
-                    .and_then(Value::as_str)
-                    .filter(|value| !value.is_empty()),
-                row.get("target_id")
-                    .and_then(Value::as_str)
-                    .filter(|value| !value.is_empty()),
-            ) else {
-                continue;
-            };
-            match merges.pairs_match(&candidate.source_id, &candidate.target_id, source, target) {
-                Ok(true) => return Ok((row.clone(), false, false)),
-                Ok(false) => {}
-                Err(error) => {
-                    cycle_error.get_or_insert(error);
-                }
-            }
-        }
-        if let Some(error) = cycle_error {
-            return Err(SpeakerReviewCandidateError::MergeHistory(error));
-        }
+    let refusals =
+        PairRefusals::load(journal_root).map_err(SpeakerReviewCandidateError::OwnerAnswers)?;
+    let kept_separate = |detections: i64| {
+        refusals
+            .refused_at(&candidate.source_id, &candidate.target_id, detections)
+            .map_err(SpeakerReviewCandidateError::OwnerAnswers)
+    };
+    // Only voices kept apart are asked about again, once they're found alike
+    // more often. Any other answer stands, and no row changes.
+    if !literal_terminal && kept_separate(i64::MAX)? {
+        let row = find_candidate(&mut rows, &candidate.source_id, &candidate.target_id);
+        return Ok((row.cloned().unwrap_or_default(), false, false));
     }
     let existing = find_candidate(&mut rows, &candidate.source_id, &candidate.target_id);
     let created = existing.is_none();
@@ -150,33 +125,7 @@ pub fn record_name_variant_candidate_checked(
         .ok_or(SpeakerReviewCandidateError::InvalidRow(
             "detection count overflow",
         ))?;
-    let mut suppressed_now = false;
-    let mut assertion_cycle_error: Option<String> = None;
-    for assertion in crate::keep_separate::fold_assertions(journal_root)?.into_values() {
-        match merges.pairs_match(
-            &candidate.source_id,
-            &candidate.target_id,
-            &assertion.entity_id_a,
-            &assertion.entity_id_b,
-        ) {
-            Ok(true) => {
-                if assertion
-                    .sources
-                    .iter()
-                    .any(|source| count <= source.detection_count)
-                {
-                    suppressed_now = true;
-                }
-            }
-            Ok(false) => {}
-            Err(error) => {
-                assertion_cycle_error.get_or_insert(error);
-            }
-        }
-    }
-    if !suppressed_now && let Some(error) = assertion_cycle_error {
-        return Err(SpeakerReviewCandidateError::MergeHistory(error));
-    }
+    let suppressed_now = kept_separate(count)?;
     let now = now_iso();
     evidence.extend(serde_json::json!({
         "basis": "speaker-name-variant",
@@ -698,7 +647,7 @@ mod tests {
         let file_before = fs::read(review_candidates_path(journal.path())).unwrap();
         let (returned, created, suppressed) =
             record_name_variant_candidate(journal.path(), &survivor_detection).unwrap();
-        assert!(!created && !suppressed && returned["status"] == "dismissed");
+        assert!(!created && !suppressed && returned["status"] == "open");
         assert_eq!(
             fs::read(review_candidates_path(journal.path())).unwrap(),
             file_before,
@@ -710,9 +659,9 @@ mod tests {
             1
         );
         let file_after_prune = fs::read(review_candidates_path(journal.path())).unwrap();
-        let (returned2, created2, suppressed2) =
+        let (_, created2, suppressed2) =
             record_name_variant_candidate(journal.path(), &survivor_detection).unwrap();
-        assert!(!created2 && !suppressed2 && returned2["status"] == "dismissed");
+        assert!(!created2 && !suppressed2);
         assert_eq!(
             fs::read(review_candidates_path(journal.path())).unwrap(),
             file_after_prune
@@ -765,7 +714,7 @@ mod tests {
                 .is_some()
         );
 
-        // 3. Cycle on stored dismissal fails closed with MergeHistory.
+        // 3. Cycle on stored dismissal fails closed.
         fs::create_dir_all(ks_journal.path().join("logs")).unwrap();
         fs::write(
             ks_journal.path().join("logs/entity-merges.jsonl"),
@@ -783,7 +732,37 @@ mod tests {
         .unwrap();
         assert!(matches!(
             record_name_variant_candidate(ks_journal.path(), &survivor_detection),
-            Err(SpeakerReviewCandidateError::MergeHistory(_))
+            Err(SpeakerReviewCandidateError::OwnerAnswers(_))
         ));
+    }
+
+    #[test]
+    fn a_pair_kept_separate_elsewhere_is_never_suggested_as_speakers() {
+        for store in ["duplicate", "agent"] {
+            let journal = tempfile::tempdir().unwrap();
+            solstone_core_entity::test_refusals::keep_separate_in(
+                journal.path(),
+                store,
+                "alex",
+                "alex_chen",
+            );
+            for (source, target, suggested) in [("alex_chen", "alex", false), ("bo", "bob", true)] {
+                let detection = crate::name_variant_scan::NameVariantCandidate {
+                    source_id: source.into(),
+                    source_label: source.into(),
+                    target_id: target.into(),
+                    target_label: target.into(),
+                    similarity: 0.97,
+                    readiness: "ready".into(),
+                };
+                // However often the voices are found alike.
+                for _ in 0..3 {
+                    record_name_variant_candidate(journal.path(), &detection).unwrap();
+                }
+                let rows = load_candidates(journal.path()).unwrap();
+                let named = rows.iter().any(|row| row["source_id"] == source);
+                assert_eq!(named, suggested, "{store}: {source}");
+            }
+        }
     }
 }

@@ -1603,8 +1603,10 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
     hints.sort_by_key(|pair| (format_name_key(&pair.0), format_name_key(&pair.1)));
     let prior = solstone_core_entity::load_merge_candidates(journal, Some(facet), None)
         .map_err(|error| error.to_string())?;
-    let merges = solstone_core_entity::ConfirmedMerges::load(journal)?;
-    let dismissed = dismissed_canonical_entity_pairs(journal, Some(facet), &merges)?;
+    let refusals = owner_refusals(journal).unwrap_or_else(|| {
+        hints.clear();
+        solstone_core_entity::PairRefusals::default()
+    });
     select_review_inputs(
         eligible,
         hints,
@@ -1613,31 +1615,24 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         name_days,
         &all_entities,
         &polite_guards,
-        &merges,
-        &dismissed,
+        &refusals,
     )
 }
 
-fn dismissed_canonical_entity_pairs(
-    journal: &Path,
-    facet: Option<&str>,
-    merges: &solstone_core_entity::ConfirmedMerges,
-) -> Result<BTreeSet<(String, String)>, String> {
-    let rows = solstone_core_entity::load_merge_candidates_strict(journal)
-        .map_err(|error| error.to_string())?;
-    merges.canonical_pair_set(
-        rows.iter()
-            .filter(|row| {
-                facet.is_none_or(|f| row.get("facet").and_then(Value::as_str) == Some(f))
-                    && row.get("status").and_then(Value::as_str) == Some("dismissed")
-            })
-            .filter_map(|row| {
-                Some((
-                    row.get("source_slug")?.as_str().filter(|s| !s.is_empty())?,
-                    row.get("target_slug")?.as_str().filter(|s| !s.is_empty())?,
-                ))
-            }),
-    )
+/// The owner's answers about pairs. `None` while they can't be read: the review
+/// then asks about no pair, and the rest of it goes ahead.
+fn owner_refusals(journal: &Path) -> Option<solstone_core_entity::PairRefusals<'static>> {
+    solstone_core_entity::PairRefusals::load(journal)
+        .inspect_err(|error| log::warn!("entity review: asking about no pairs: {error}"))
+        .ok()
+}
+
+fn may_ask(
+    refusals: Option<&solstone_core_entity::PairRefusals<'_>>,
+    one: &str,
+    other: &str,
+) -> Result<bool, String> {
+    refusals.map_or(Ok(false), |refusals| refusals.may_suggest(one, other))
 }
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -1657,8 +1652,7 @@ fn select_review_inputs(
     name_days: BTreeMap<String, usize>,
     saved_entities: &[solstone_core_entity::JournalEntity],
     polite_guards: &solstone_core_entity_matching::PoliteGuards,
-    merges: &solstone_core_entity::ConfirmedMerges,
-    dismissed: &BTreeSet<(String, String)>,
+    refusals: &solstone_core_entity::PairRefusals<'_>,
 ) -> Result<ReviewInputs, String> {
     // The latest notes carry a candidate; older ones repeat it.
     for item in &mut eligible {
@@ -1760,13 +1754,10 @@ fn select_review_inputs(
         {
             continue;
         }
-        if let (HintEndpoint::Saved(ls), HintEndpoint::Saved(rs)) = (&left_ep, &right_ep) {
-            let Some(canonical) = merges.canonical_pair(ls, rs)? else {
-                continue;
-            };
-            if dismissed.contains(&canonical) {
-                continue;
-            }
+        if let (HintEndpoint::Saved(ls), HintEndpoint::Saved(rs)) = (&left_ep, &right_ep)
+            && !refusals.may_suggest(ls, rs)?
+        {
+            continue;
         }
         if !asked.insert(BTreeSet::from([left_ep, right_ep])) {
             continue;
@@ -2557,22 +2548,24 @@ pub fn prepare_publication(
     } else {
         Some(solstone_core_entity::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?)
     };
-    let (filed, confirmed, dismissed, live_entities, live_polite_guards) = if merges.is_empty() {
+    let (filed, refusals, live_entities, live_polite_guards) = if merges.is_empty() {
         (
             BTreeMap::new(),
-            solstone_core_entity::ConfirmedMerges::default(),
-            BTreeSet::new(),
+            None,
             Vec::new(),
             solstone_core_entity_matching::PoliteGuards::new(),
         )
     } else {
-        let confirmed = solstone_core_entity::ConfirmedMerges::load(journal)?;
-        let dismissed = dismissed_canonical_entity_pairs(journal, None, &confirmed)?;
         let loaded =
             solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?;
         let owner_names = solstone_core_entity::journal_identity_names(journal);
         let guards = saved_polite_guards(&loaded, owner_names.iter().map(String::as_str));
-        (filed_pairs(journal)?, confirmed, dismissed, loaded, guards)
+        (
+            filed_pairs(journal)?,
+            owner_refusals(journal),
+            loaded,
+            guards,
+        )
     };
     for row in merges {
         let source = row
@@ -2621,9 +2614,7 @@ pub fn prepare_publication(
             || b.is_empty()
             || a == b
             || filed_elsewhere(&filed, facet, &a, &b)
-            || confirmed
-                .canonical_pair(&a, &b)?
-                .is_none_or(|pair| dismissed.contains(&pair))
+            || !may_ask(refusals.as_ref(), &a, &b)?
         {
             skipped += 1;
             continue;
@@ -2982,10 +2973,7 @@ pub(crate) fn apply_result_cancellable(
             .collect::<BTreeSet<_>>();
         let input_types_norm = normalized_hint_types(&inputs.types);
         let mut filed = None;
-        let mut confirmed_state: Option<(
-            solstone_core_entity::ConfirmedMerges,
-            BTreeSet<(String, String)>,
-        )> = None;
+        let mut refusals = None;
         let mut live_entities = None;
         let mut live_polite_guards = None;
         for row in merges {
@@ -3049,19 +3037,12 @@ pub(crate) fn apply_result_cancellable(
             if filed.is_none() {
                 filed = Some(filed_pairs(journal)?);
             }
-            if confirmed_state.is_none() {
-                let confirmed = solstone_core_entity::ConfirmedMerges::load(journal)?;
-                let dismissed = dismissed_canonical_entity_pairs(journal, None, &confirmed)?;
-                confirmed_state = Some((confirmed, dismissed));
-            }
-            let (confirmed, dismissed) = confirmed_state.as_ref().expect("loaded above");
+            let refusals = refusals.get_or_insert_with(|| owner_refusals(journal));
             if source_slug == target_slug
                 || filed
                     .as_ref()
                     .is_some_and(|filed| filed_elsewhere(filed, facet, &source_slug, &target_slug))
-                || confirmed
-                    .canonical_pair(&source_slug, &target_slug)?
-                    .is_none_or(|pair| dismissed.contains(&pair))
+                || !may_ask(refusals.as_ref(), &source_slug, &target_slug)?
             {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
@@ -3081,6 +3062,9 @@ pub(crate) fn apply_result_cancellable(
                 &|| crate::writers::check_cancellation(cancellation),
             ) {
                 Ok(_) => *counts.get_mut("merges").unwrap() += 1,
+                Err(solstone_core_entity::EntityReviewCandidateError::KeptSeparate) => {
+                    *counts.get_mut("skipped").unwrap() += 1;
+                }
                 Err(error_value) => {
                     *counts.get_mut("errored").unwrap() += 1;
                     error = Some(super::outcome_error(
@@ -4615,8 +4599,9 @@ mod tests {
         save(root.path(), "Marcus Feldhaus", "Person");
         save(root.path(), "Marcus Feldhans", "Person");
         let output = r#"{"promotions":[],"merges":[{"source":"Marcus Feldhans","canonical":"Marcus Feldhaus","evidence":"same recurring person"}]}"#;
+        // Asked before the owner's answer, and published on both sides of it.
+        let prepared = frozen_review(root.path());
         let proposes = |root: &Path| {
-            let prepared = frozen_review(root);
             prepare_publication(root, output, "work", "20260108", &prepared)
                 .unwrap()
                 .into_iter()
@@ -4651,6 +4636,9 @@ mod tests {
         )
         .unwrap();
         assert!(!proposes(root.path()));
+        // The next review has nothing to ask.
+        let next = frozen_review(root.path());
+        assert!(!next.config.contains_key("_daily_review_inputs"));
         apply_result(root.path(), output, "work", "20260108").unwrap();
         assert!(
             solstone_core_entity::load_merge_candidates(root.path(), Some("work"), None)
@@ -4687,8 +4675,7 @@ mod tests {
                 serde_json::from_value(field("name_days")).unwrap(),
                 &saved_entities,
                 &solstone_core_entity_matching::PoliteGuards::new(),
-                &solstone_core_entity::ConfirmedMerges::default(),
-                &BTreeSet::new(),
+                &solstone_core_entity::PairRefusals::default(),
             )
             .unwrap();
             assert_eq!(
@@ -5891,6 +5878,51 @@ mod tests {
             .filter_map(Value::as_str)
             .collect::<Vec<_>>();
         assert_eq!(aka, vec!["Ally"]);
+    }
+
+    #[test]
+    fn daily_review_asks_about_no_pair_kept_separate_in_any_store() {
+        for store in solstone_core_entity::test_refusals::REFUSAL_STORES {
+            let root = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            let people = [
+                ("alex_lee", "Alex Lee"),
+                ("alex_chen_lee", "Alex Chen Lee"),
+                ("sam_patel", "Sam Patel"),
+                ("sam_ray_patel", "Sam Ray Patel"),
+            ];
+            for (id, name) in people {
+                solstone_core_entity::save_entity_identity(
+                    root.path(),
+                    id,
+                    &serde_json::json!({"id":id,"name":name,"type":"Person"}),
+                    None,
+                )
+                .unwrap();
+            }
+            for day in ["20260401", "20260402"] {
+                detect_typed(root.path(), day, &people.map(|(_, name)| (name, "Person")));
+            }
+            let asked = || {
+                let mut asked: Vec<_> = build_review_inputs(root.path(), "work", "20260403")
+                    .unwrap()
+                    .hints
+                    .iter()
+                    .map(|(one, _)| one.split(' ').next().unwrap().to_owned())
+                    .collect();
+                asked.sort();
+                asked
+            };
+            assert_eq!(asked(), ["Alex", "Sam"]);
+            solstone_core_entity::test_refusals::keep_separate_in(
+                root.path(),
+                store,
+                "alex_lee",
+                "alex_chen_lee",
+            );
+            assert_eq!(asked(), ["Sam"], "{store}");
+        }
     }
 
     #[test]
@@ -8602,8 +8634,7 @@ mod tests {
             name_days4,
             &saved4,
             &solstone_core_entity_matching::PoliteGuards::new(),
-            &solstone_core_entity::ConfirmedMerges::default(),
-            &BTreeSet::new(),
+            &solstone_core_entity::PairRefusals::default(),
         )
         .unwrap();
         assert_eq!(

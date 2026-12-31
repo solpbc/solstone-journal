@@ -6602,6 +6602,15 @@ fn merge_candidate_request(commit: bool) -> Value {
     })
 }
 
+/// The suggestion a journal already held before its record of merges was
+/// damaged or a merge stopped partway. Neither lets a new one be made.
+fn suggested_earlier(root: &Path) {
+    let row = json!({"facet": "work", "source": "source", "source_slug": "source",
+        "target": "target", "target_slug": "target", "status": "open", "evidence": {}});
+    let rows = format!("{row}\n");
+    write_raw(root, "entities/review-candidates.jsonl", rows.as_bytes());
+}
+
 async fn seed_open_merge_candidate(root: &Path) {
     let (status, row) = post(
         root,
@@ -6771,20 +6780,7 @@ async fn accept_merge_candidate_settles_an_interrupted_merge_and_merges_again() 
     let j = Journal::new();
     journal_with_an_interrupted_v2019_merge(j.path());
     assert!(!j.path().join("entities/source").exists());
-    solstone_core_entity::record_merge_candidate(
-        j.path(),
-        "work",
-        "20260101",
-        "source",
-        "source",
-        "target",
-        "target",
-        "evidence",
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    suggested_earlier(j.path());
     let (status, accepted) = post(
         j.path(),
         "/app/entities/api/accept-merge-candidate",
@@ -6858,20 +6854,7 @@ async fn accept_merge_candidate_says_why_a_recorded_merge_cannot_be_read() {
     let j = Journal::new();
     seed_entity(j.path(), "target", "Target");
     fs::write(j.path().join("entities/retired.json"), b"{broken").unwrap();
-    solstone_core_entity::record_merge_candidate(
-        j.path(),
-        "work",
-        "20260101",
-        "source",
-        "source",
-        "target",
-        "target",
-        "evidence",
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    suggested_earlier(j.path());
     let (status, body) = post(
         j.path(),
         "/app/entities/api/accept-merge-candidate",
@@ -6900,20 +6883,7 @@ async fn accept_merge_candidate_never_reuses_a_merge_that_stopped_before_its_com
         "entities/retired.json",
         json!({"ids":{"source":{"state":"merged","dir":"source","successor":"target","merge_id":"em_18d91a39a8873760"}}}),
     );
-    solstone_core_entity::record_merge_candidate(
-        j.path(),
-        "work",
-        "20260101",
-        "source",
-        "source",
-        "target",
-        "target",
-        "evidence",
-        None,
-        None,
-        None,
-    )
-    .unwrap();
+    suggested_earlier(j.path());
     let (status, accepted) = post(
         j.path(),
         "/app/entities/api/accept-merge-candidate",
@@ -10723,6 +10693,51 @@ async fn tidy_up_leaves_out_pairs_whose_entity_is_gone() {
 }
 
 #[tokio::test]
+async fn tidy_up_asks_only_about_pairs_it_can_stand_behind() {
+    let duplicates = async |j: &Journal| {
+        let (status, body) = call(j.path(), "/app/entities/api/journal/tidy-up").await;
+        assert_eq!(status, 200);
+        body["duplicates"].clone()
+    };
+    for store in solstone_core_entity::test_refusals::REFUSAL_STORES {
+        let j = Journal::new();
+        for (id, name) in [
+            ("ana", "Ana"),
+            ("anna", "Anna Lee"),
+            ("bo", "Bo"),
+            ("bob", "Bob"),
+        ] {
+            seed_entity(j.path(), id, name);
+        }
+        write_raw(
+            j.path(),
+            "entities/review-candidates.jsonl",
+            concat!(
+                r#"{"facet":"work","source":"Ana","source_slug":"ana","target":"Anna","target_slug":"anna","status":"open"}"#, "\n",
+                r#"{"facet":"work","source":"Bo","source_slug":"bo","target":"Bob","target_slug":"bob","status":"open"}"#, "\n",
+                r#"{"facet":"work","source":"Bo","source_slug":"bo","target":"Bo","target_slug":"bo","status":"open"}"#, "\n",
+            )
+            .as_bytes(),
+        );
+        let shown = duplicates(&j).await;
+        // Never an entity with itself, and each as it is named now.
+        assert_eq!(shown["count"], 2, "{shown}");
+        assert_eq!(shown["items"][0]["names"], json!(["Ana", "Anna Lee"]));
+        assert_eq!(shown["members"][0]["names"], json!(["Ana", "Anna Lee"]));
+
+        solstone_core_entity::test_refusals::keep_separate_in(j.path(), store, "bob", "bo");
+        assert_eq!(duplicates(&j).await["count"], 1, "{store}");
+        assert_eq!(crate::count_possible_duplicates(j.path()).unwrap(), 1);
+
+        solstone_core_entity::test_refusals::damage_refusals(j.path(), store);
+        let shown = duplicates(&j).await;
+        assert!(shown["error"].is_string(), "{store}: {shown}");
+        assert!(shown["count"].is_null(), "{store}: {shown}");
+        assert!(crate::count_possible_duplicates(j.path()).is_err());
+    }
+}
+
+#[tokio::test]
 async fn tidy_up_shows_discovered_pairs_with_their_basis_and_real_facets() {
     let j = Journal::new();
     write(j.path(), "facets/work/facet.json", json!({"title": "Work"}));
@@ -11615,7 +11630,8 @@ async fn tidy_up_items_carry_folder_names_and_rows() {
     let dup_item = &dup_items[0];
     assert_eq!(dup_item["pair"], json!(["src_slug", "tgt_slug"]));
     assert_eq!(dup_item["folders"], json!(["source-folder", "tgt_slug"]));
-    assert_eq!(dup_item["names"], json!(["", "tgt_slug"]));
+    // As they are named now, whatever the suggestion was saved with.
+    assert_eq!(dup_item["names"], json!(["Source", "Target"]));
     assert_eq!(
         dup_item["rows"],
         json!([
@@ -11637,7 +11653,7 @@ async fn tidy_up_items_carry_folder_names_and_rows() {
         .expect("duplicates members array");
     assert_eq!(dup_members.len(), 1);
     let dup_member = &dup_members[0];
-    assert_eq!(dup_member["names"], json!(["", "tgt_slug"]));
+    assert_eq!(dup_member["names"], json!(["Source", "Target"]));
     assert_eq!(
         dup_member["rows"],
         json!([

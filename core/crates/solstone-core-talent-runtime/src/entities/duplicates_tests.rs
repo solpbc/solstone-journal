@@ -471,7 +471,7 @@ fn duplicate_discovery_carries_refusals_across_merges_with_bounded_history_reads
         width: 256,
     };
 
-    for source in ["entity", "speaker", "keep_separate"] {
+    for source in ["entity", "speaker", "keep_separate", "agent"] {
         let temp = TempDir::new().unwrap();
         let root = temp.path();
         save(root, "alex_chen", "Alex Chen", &["work"], json!({}));
@@ -541,6 +541,12 @@ fn duplicate_discovery_carries_refusals_across_merges_with_bounded_history_reads
                 record_keep_separate_assertion(root, "alex_chen", "alex", "review", None, 2)
                     .unwrap();
             }
+            "agent" => solstone_core_entity::test_refusals::keep_separate_in(
+                root,
+                "agent",
+                "alex_chen",
+                "alex",
+            ),
             _ => unreachable!(),
         }
         commit_entity_merge(
@@ -599,7 +605,7 @@ fn duplicate_discovery_carries_refusals_across_merges_with_bounded_history_reads
     counters::reset_test_counters();
     let result = record_duplicate_candidates(root, DAY).unwrap();
     assert_eq!(result.recorded, 8);
-    // Once in duplicates::ConfirmedMerges::load and once in record_discovered_merge_candidates;
+    // Once in PairRefusals::load here and once in record_discovered_merge_candidates;
     // never proportional to the 8 pairs.
     assert!((1..=2).contains(&counters::visible_history_read_count("target")));
     assert!((1..=6).contains(&counters::entities_dir_listing_count()));

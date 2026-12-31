@@ -304,6 +304,26 @@ fn is_released(released: &HashSet<(String, String)>, reason: &str, evidence_key:
     })
 }
 
+/// A failed write to the suggested duplicates, as this module's own error.
+fn suggestion_write_error(
+    error: super::review_candidates::EntityReviewCandidateError,
+) -> EntityWriteError {
+    use super::review_candidates::EntityReviewCandidateError as Suggestion;
+    match error {
+        Suggestion::TrustLock(error) => EntityWriteError::TrustLock(error),
+        Suggestion::Store(error) => EntityWriteError::Read(error),
+        Suggestion::Lock(error) => EntityWriteError::AmbiguityLock(error),
+        Suggestion::Write(error) => EntityWriteError::AmbiguityWrite(error),
+        Suggestion::PublicationRefused(detail) => EntityWriteError::PublicationRefused(detail),
+        Suggestion::RecordedMerge(detail) => EntityWriteError::InvalidOperationContext { detail },
+        error @ (Suggestion::NoActiveRecordedMerge | Suggestion::KeptSeparate) => {
+            EntityWriteError::InvalidOperationContext {
+                detail: error.to_string(),
+            }
+        }
+    }
+}
+
 /// Evaluate and apply automatic review policies to one ambiguity row.
 /// `unavailable` holds the suggested names that exist but can't be chosen.
 pub(crate) fn apply_ambiguity_review_policy(
@@ -1366,29 +1386,7 @@ pub fn restore_review(
 
                 Ok(Value::Object(row.clone()))
             })
-            .map_err(|err| match err {
-                super::review_candidates::EntityReviewCandidateError::TrustLock(e) => {
-                    EntityWriteError::TrustLock(e)
-                }
-                super::review_candidates::EntityReviewCandidateError::Store(e) => {
-                    EntityWriteError::Read(e)
-                }
-                super::review_candidates::EntityReviewCandidateError::Lock(e) => {
-                    EntityWriteError::AmbiguityLock(e)
-                }
-                super::review_candidates::EntityReviewCandidateError::Write(e) => {
-                    EntityWriteError::AmbiguityWrite(e)
-                }
-                super::review_candidates::EntityReviewCandidateError::PublicationRefused(
-                    detail,
-                ) => EntityWriteError::PublicationRefused(detail),
-                error @ super::review_candidates::EntityReviewCandidateError::NoActiveRecordedMerge => {
-                    EntityWriteError::InvalidOperationContext { detail: error.to_string() }
-                }
-                super::review_candidates::EntityReviewCandidateError::RecordedMerge(detail) => {
-                    EntityWriteError::InvalidOperationContext { detail }
-                }
-            })?;
+            .map_err(suggestion_write_error)?;
             if res.is_null() {
                 Ok(None)
             } else {
@@ -1501,29 +1499,7 @@ pub fn sweep_entity_review_policy(journal_root: &Path) -> Result<(), EntityWrite
         }
         Ok(Value::Null)
     })
-    .map_err(|err| match err {
-        super::review_candidates::EntityReviewCandidateError::TrustLock(e) => {
-            EntityWriteError::TrustLock(e)
-        }
-        super::review_candidates::EntityReviewCandidateError::Store(e) => EntityWriteError::Read(e),
-        super::review_candidates::EntityReviewCandidateError::Lock(e) => {
-            EntityWriteError::AmbiguityLock(e)
-        }
-        super::review_candidates::EntityReviewCandidateError::Write(e) => {
-            EntityWriteError::AmbiguityWrite(e)
-        }
-        super::review_candidates::EntityReviewCandidateError::PublicationRefused(detail) => {
-            EntityWriteError::PublicationRefused(detail)
-        }
-        error @ super::review_candidates::EntityReviewCandidateError::NoActiveRecordedMerge => {
-            EntityWriteError::InvalidOperationContext {
-                detail: error.to_string(),
-            }
-        }
-        super::review_candidates::EntityReviewCandidateError::RecordedMerge(detail) => {
-            EntityWriteError::InvalidOperationContext { detail }
-        }
-    })?;
+    .map_err(suggestion_write_error)?;
 
     let receipt_json = json!({
         "schema_version": 1,

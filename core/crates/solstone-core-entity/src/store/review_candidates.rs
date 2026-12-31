@@ -24,6 +24,7 @@ use solstone_core_time::{Precision, utc_z};
 use crate::{EntityTrustLockError, hold_entity_trust_lock};
 
 use super::error::EntityStoreError;
+use super::pair_refusals::PairRefusals;
 use super::paths::review_candidates_path;
 
 const DEFAULT_BASIS: &str = "name-variant";
@@ -38,6 +39,8 @@ pub enum EntityReviewCandidateError {
     RecordedMerge(String),
     NoActiveRecordedMerge,
     PublicationRefused(String),
+    /// The owner keeps this pair separate, so it isn't suggested again.
+    KeptSeparate,
 }
 
 impl EntityReviewCandidateError {
@@ -61,6 +64,7 @@ impl fmt::Display for EntityReviewCandidateError {
             Self::RecordedMerge(error) | Self::PublicationRefused(error) => {
                 formatter.write_str(error)
             }
+            Self::KeptSeparate => formatter.write_str("the owner keeps this pair separate"),
         }
     }
 }
@@ -72,14 +76,16 @@ impl Error for EntityReviewCandidateError {
             Self::Store(error) => Some(error),
             Self::Lock(error) => Some(error),
             Self::Write(error) => Some(error),
-            Self::RecordedMerge(_) | Self::NoActiveRecordedMerge | Self::PublicationRefused(_) => {
-                None
-            }
+            Self::RecordedMerge(_)
+            | Self::NoActiveRecordedMerge
+            | Self::PublicationRefused(_)
+            | Self::KeptSeparate => None,
         }
     }
 }
 
-/// Create or update one entity merge-review candidate.
+/// Create or update one entity merge-review candidate. A pair the owner keeps
+/// separate gets no new one: [`EntityReviewCandidateError::KeptSeparate`].
 #[allow(clippy::too_many_arguments)]
 pub fn record_merge_candidate(
     journal_root: &Path,
@@ -229,6 +235,12 @@ fn record_evidence(
                 return Ok((existing.clone(), false));
             }
 
+            let kept_separate = PairRefusals::load(journal_root)
+                .and_then(|refusals| refusals.refused(source_slug, target_slug))
+                .map_err(EntityReviewCandidateError::RecordedMerge)?;
+            if kept_separate {
+                return Err(EntityReviewCandidateError::KeptSeparate);
+            }
             let mut row = serde_json::json!({
                 "facet": facet,
                 "source": source,
@@ -286,8 +298,7 @@ pub fn prepare_merge_proposals(
     if rows.iter().any(|row| !row.is_object()) {
         return Err("malformed merge candidate object".into());
     }
-    let merges = super::retired::ConfirmedMerges::load(root)?;
-    let dismissed = dismissed_canonical_pairs(&rows, &merges)?;
+    let refusals = PairRefusals::load(root)?;
     let now = candidate_now_iso();
     for proposal in proposals {
         for key in [
@@ -305,10 +316,7 @@ pub fn prepare_merge_proposals(
         }
         let source_slug = proposal["source_slug"].as_str().unwrap_or_default();
         let target_slug = proposal["target_slug"].as_str().unwrap_or_default();
-        let Some(canonical) = merges.canonical_pair(source_slug, target_slug)? else {
-            continue;
-        };
-        if dismissed.contains(&canonical) {
+        if !refusals.may_suggest(source_slug, target_slug)? {
             continue;
         }
         let key = candidate_key_for_row(proposal);
@@ -703,55 +711,32 @@ pub fn record_discovered_merge_candidates(
             })
             .collect::<HashSet<_>>()
     };
-    let merges = super::retired::ConfirmedMerges::load(journal_root)
-        .map_err(EntityReviewCandidateError::RecordedMerge)?;
-    let current_rows =
-        load_merge_candidates_strict(journal_root).map_err(EntityReviewCandidateError::Store)?;
-    let existing = known(&current_rows);
-    let dismissed = dismissed_canonical_pairs(&current_rows, &merges)
-        .map_err(EntityReviewCandidateError::RecordedMerge)?;
-    let mut any_new = false;
+    let refusals =
+        PairRefusals::load(journal_root).map_err(EntityReviewCandidateError::RecordedMerge)?;
+    let existing = known(
+        &load_merge_candidates_strict(journal_root).map_err(EntityReviewCandidateError::Store)?,
+    );
+    let mut new = Vec::new();
     for found in discovered {
-        if found.source_slug == found.target_slug
-            || existing.contains(&pair(&found.source_slug, &found.target_slug))
+        if !existing.contains(&pair(&found.source_slug, &found.target_slug))
+            && refusals
+                .may_suggest(&found.source_slug, &found.target_slug)
+                .map_err(EntityReviewCandidateError::RecordedMerge)?
         {
-            continue;
-        }
-        let Some(canonical) = merges
-            .canonical_pair(&found.source_slug, &found.target_slug)
-            .map_err(EntityReviewCandidateError::RecordedMerge)?
-        else {
-            continue;
-        };
-        if !dismissed.contains(&canonical) {
-            any_new = true;
-            break;
+            new.push(found);
         }
     }
-    if !any_new {
+    if new.is_empty() {
         return Ok(0);
     }
     let census = super::census::scan_identity_census(journal_root)
         .map_err(EntityReviewCandidateError::Store)?;
     mutate_candidates(journal_root, |rows| {
         let mut seen = known(rows);
-        let dismissed = dismissed_canonical_pairs(rows, &merges)
-            .map_err(EntityReviewCandidateError::RecordedMerge)?;
         let now = candidate_now_iso();
         let mut added = 0;
-        for found in discovered {
-            if found.source_slug == found.target_slug {
-                continue;
-            }
-            let Some(canonical) = merges
-                .canonical_pair(&found.source_slug, &found.target_slug)
-                .map_err(EntityReviewCandidateError::RecordedMerge)?
-            else {
-                continue;
-            };
-            if dismissed.contains(&canonical)
-                || !seen.insert(pair(&found.source_slug, &found.target_slug))
-            {
+        for found in new {
+            if !seen.insert(pair(&found.source_slug, &found.target_slug)) {
                 continue;
             }
             let mut row = serde_json::json!({
@@ -901,32 +886,6 @@ fn read_candidate_rows(
 
 fn candidate_key(facet: &str, source_slug: &str, target_slug: &str) -> String {
     format!("{facet}|{source_slug}|{target_slug}")
-}
-
-fn dismissed_canonical_pairs(
-    rows: &[Value],
-    merges: &super::retired::ConfirmedMerges,
-) -> Result<HashSet<(String, String)>, String> {
-    let mut dismissed = HashSet::new();
-    for row in rows {
-        if row.get("status").and_then(Value::as_str) != Some("dismissed") {
-            continue;
-        }
-        let (Some(source), Some(target)) = (
-            row.get("source_slug")
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty()),
-            row.get("target_slug")
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty()),
-        ) else {
-            continue;
-        };
-        if let Some(pair) = merges.canonical_pair(source, target)? {
-            dismissed.insert(pair);
-        }
-    }
-    Ok(dismissed)
 }
 
 fn candidate_key_for_row(row: &Value) -> String {

@@ -25,7 +25,9 @@ mod merge_rollback;
 pub(crate) use merge_rollback::with_source_sync_failure;
 pub mod facet_links;
 pub mod hidden_names;
+pub mod keep_separate;
 pub mod observations;
+pub mod pair_refusals;
 mod paths;
 mod reconcile;
 mod repair;
@@ -34,6 +36,8 @@ pub(crate) mod review_candidates;
 pub mod review_policy;
 #[cfg(any(test, feature = "test-hooks"))]
 pub mod test_counters;
+#[cfg(any(test, feature = "test-hooks"))]
+pub mod test_refusals;
 pub(crate) mod voiceprints;
 mod write;
 

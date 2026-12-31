@@ -95,6 +95,16 @@ fn record_candidate(
     .unwrap();
 }
 
+/// The one suggestion a journal already holds, however damaged its record of
+/// merges is now.
+fn suggested_earlier(temporary: &TempDir, source: &str, target: &str) {
+    let row = json!({"facet": "work", "source": source, "source_slug": source,
+        "target": target, "target_slug": target, "status": "open", "evidence": {}});
+    let path = temporary.path().join("entities/review-candidates.jsonl");
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(path, format!("{row}\n")).unwrap();
+}
+
 #[test]
 fn dismiss_merge_candidate_preserves_detection_count_watermark() {
     let temporary = TempDir::new();
@@ -182,7 +192,7 @@ fn find(temporary: &TempDir, target: &str) -> Option<String> {
 /// Whether accepting the `(ada, target)` candidate with `merge_id` passes the
 /// recorded-merge check.
 fn accepts(temporary: &TempDir, target: &str, merge_id: &str) -> bool {
-    record_candidate(temporary, "ada", target, None);
+    suggested_earlier(temporary, "ada", target);
     match accept_merge_candidate(temporary.path(), "work", "ada", target, merge_id) {
         Ok(Some(row)) => {
             assert_eq!(row["status"], "accepted");
@@ -314,7 +324,7 @@ fn a_damaged_record_is_an_error_not_a_fallback_to_the_log() {
         crate::find_active_recorded_merge(temporary.path(), "ada", "grace"),
         Err(crate::EntityReviewCandidateError::RecordedMerge(_))
     ));
-    record_candidate(&temporary, "ada", "grace", None);
+    suggested_earlier(&temporary, "ada", "grace");
     assert!(matches!(
         accept_merge_candidate(temporary.path(), "work", "ada", "grace", "em_1"),
         Err(crate::EntityReviewCandidateError::RecordedMerge(_))
@@ -573,4 +583,114 @@ fn discovered_and_prepared_candidates_carry_dismissals_without_carrying_open_or_
     )
     .unwrap();
     assert_eq!(sam_added, 1);
+}
+
+/// Each way a pair gets suggested, given the pairs to suggest. False when it
+/// says it can't.
+type Proposer = fn(&Path, &[(&str, &str)]) -> bool;
+
+const PROPOSERS: [(&str, Proposer); 3] = [
+    ("recorded", |root, pairs| {
+        pairs.iter().all(|(source, target)| {
+            record_merge_candidate(
+                root, "work", "20260909", source, source, target, target, "", None, None, None,
+            )
+            .is_ok()
+        })
+    }),
+    ("daily", |root, pairs| {
+        let proposals: Vec<_> = pairs
+            .iter()
+            .map(|(source, target)| {
+                json!({"facet":"work","day":"20260909","source":source,"source_slug":source,
+                    "target":target,"target_slug":target,"summary":"alike"})
+            })
+            .collect();
+        crate::prepare_merge_proposals(root, &proposals).is_ok_and(|batch| {
+            crate::publish_merge_proposals(root, &batch, true, || Ok(()), || Ok(())).is_ok()
+        })
+    }),
+    ("discovered", |root, pairs| {
+        let found: Vec<_> = pairs
+            .iter()
+            .map(|(source, target)| crate::DiscoveredMergeCandidate {
+                facet: "work".into(),
+                source: (*source).to_owned(),
+                source_slug: (*source).to_owned(),
+                target: (*target).to_owned(),
+                target_slug: (*target).to_owned(),
+                basis: "name-variant".into(),
+                summary: String::new(),
+            })
+            .collect();
+        crate::record_discovered_merge_candidates(root, "20260909", &found).is_ok()
+    }),
+];
+
+fn seed_pairs() -> TempDir {
+    let temporary = TempDir::new();
+    for id in ["alex_chen", "alex_chen_lee", "alex", "bo", "bob"] {
+        crate::save_entity_identity(
+            temporary.path(),
+            id,
+            &json!({"id":id,"name":id,"type":"Person"}),
+            None,
+        )
+        .unwrap();
+    }
+    temporary
+}
+
+#[test]
+fn a_pair_kept_separate_in_any_store_is_not_suggested_again() {
+    for store in crate::test_refusals::REFUSAL_STORES {
+        for merged in [false, true] {
+            for (proposer, propose) in PROPOSERS {
+                let journal = seed_pairs();
+                let root = journal.path();
+                crate::test_refusals::keep_separate_in(root, store, "alex_chen", "alex");
+                let mut asked = "alex_chen";
+                if merged {
+                    asked = "alex_chen_lee";
+                    crate::commit_entity_merge(
+                        root,
+                        "alex_chen",
+                        asked,
+                        crate::EntityMergeOptions {
+                            keep_source_as_aka: true,
+                        },
+                        &crate::EncoderIdentity {
+                            id: "unresolved".into(),
+                            sha256: "0".repeat(64),
+                            width: 256,
+                        },
+                    )
+                    .unwrap();
+                }
+                propose(root, &[("bo", "bob"), (asked, "alex")]);
+                let open: Vec<_> = load_merge_candidates(root, None, Some("open"))
+                    .unwrap()
+                    .iter()
+                    .map(|row| row["source_slug"].clone())
+                    .collect();
+                assert_eq!(open, ["bo"], "{store}, {proposer}, merged: {merged}");
+            }
+        }
+    }
+}
+
+#[test]
+fn nothing_is_suggested_while_an_answer_can_not_be_read() {
+    for store in crate::test_refusals::REFUSAL_STORES {
+        for (proposer, propose) in PROPOSERS {
+            let journal = seed_pairs();
+            let root = journal.path();
+            crate::test_refusals::damage_refusals(root, store);
+            assert!(!propose(root, &[("bo", "bob")]), "{store}, {proposer}");
+            assert!(
+                load_merge_candidates(root, None, None).unwrap().is_empty(),
+                "{store}, {proposer}"
+            );
+        }
+    }
 }

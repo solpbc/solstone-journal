@@ -34,7 +34,9 @@ pub use solstone_core_journal_io::MalformedPolicy;
 pub use store::faceprints;
 pub use store::facet_links;
 pub use store::hidden_names;
+pub use store::keep_separate;
 pub use store::linkedin;
+pub use store::pair_refusals::{self, PairRefusals, RefusalStore};
 pub use store::{
     AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityGroupResolveRequest,
     AmbiguityObservation, CanonicalKeyField, CensusEntity, ChosenEntity, ConfirmedMerges,
@@ -139,6 +141,8 @@ pub use store::test_counters::test_instrumentation::{
     increment_visible_history_read, relationship_read_count_for_path, reset_test_counters,
     total_relationship_read_count, total_visible_history_read_count, visible_history_read_count,
 };
+#[cfg(any(test, feature = "test-hooks"))]
+pub use store::test_refusals;
 
 #[cfg(test)]
 pub(crate) use store::{
