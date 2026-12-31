@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in lists, photo titles and text from your screen could show `&amp;` in place of an ampersand. a long first line from your screen could also appear twice.
 - sources, notifications and the map now use your journal's time zone for dates, even when your browser is on a different day.
 - in settings, a speech language you haven't installed could say setup failed. if you use confidential processing, settings now says so and still shows any download in progress.
 - when you clear logs in settings, the preview and the cleanup now use your journal's time zone, just as the nightly cleanup does.

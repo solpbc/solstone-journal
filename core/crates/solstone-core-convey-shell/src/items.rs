@@ -3144,23 +3144,6 @@ fn clean_photo_caption_markdown(raw: &str) -> String {
     }
 }
 
-fn unescape_ascii_markdown_punct(input: &str) -> String {
-    let mut out = String::with_capacity(input.len());
-    let mut chars = input.chars().peekable();
-    while let Some(ch) = chars.next() {
-        if ch == '\\'
-            && let Some(&next) = chars.peek()
-            && next.is_ascii_punctuation()
-        {
-            out.push(next);
-            chars.next();
-            continue;
-        }
-        out.push(ch);
-    }
-    out
-}
-
 fn is_unavailable_caption_line(text: &str) -> bool {
     let lower = text.trim().to_ascii_lowercase();
     lower == "unavailable"
@@ -3275,7 +3258,7 @@ fn photo_title_from_caption(markdown: &str) -> Option<String> {
     if let Some(heading) = first_heading_or_line(markdown)
         && !is_synthetic_photo_heading(&heading)
     {
-        let unescaped = unescape_ascii_markdown_punct(
+        let unescaped = solstone_core_format::markdown::plain_text_from_literal(
             heading
                 .trim()
                 .trim_start_matches(['#', '>', '-', '*'])
@@ -3296,7 +3279,7 @@ fn photo_title_from_caption(markdown: &str) -> Option<String> {
         {
             continue;
         }
-        let unescaped = unescape_ascii_markdown_punct(trimmed);
+        let unescaped = solstone_core_format::markdown::plain_text_from_literal(trimmed);
         if unescaped.trim().is_empty() || is_unavailable_caption_line(&unescaped) {
             continue;
         }
@@ -3578,7 +3561,9 @@ fn screen_words(line: &str) -> Option<String> {
     if text.is_empty() || is_synthetic_photo_heading(text) {
         return None;
     }
-    let words = unescape_ascii_markdown_punct(text).trim().to_owned();
+    let words = solstone_core_format::markdown::plain_text_from_literal(text)
+        .trim()
+        .to_owned();
     (!words.is_empty()).then_some(words)
 }
 
@@ -3655,8 +3640,16 @@ fn screenshot_title(description: Option<&str>) -> String {
 fn screenshot_snippet(markdown: &str, locale: &str) -> String {
     let below = screen_text_below_status_bar(markdown, locale);
     let start = extract_snippet(&below);
+    let normalized = |text: &str| {
+        text.trim_end_matches('…')
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
     match first_phrase_in_screen_text(&below, locale) {
-        Some(phrase) if !start.contains(&phrase) => format!("{phrase} {start}"),
+        Some(phrase) if !normalized(&start).contains(&normalized(&phrase)) => {
+            format!("{phrase} {start}")
+        }
         _ => start,
     }
 }
@@ -8367,6 +8360,33 @@ mod tests {
                 Some(line)
             );
         }
+    }
+
+    #[test]
+    fn list_rows_decode_literal_titles_once() {
+        for (saved, shown) in [("Q&amp;A", "Q&A"), ("&amp;amp;", "&amp;")] {
+            assert_eq!(photo_title_from_caption(saved).as_deref(), Some(shown));
+            assert_eq!(screen_words(saved).as_deref(), Some(shown));
+        }
+    }
+
+    #[test]
+    fn list_rows_keep_a_distinct_screen_phrase_only_once() {
+        for words in [
+            "Questions    about the spring picnic",
+            "Questions about the spring picnic and directions to the park near the old library",
+            "Questions for the Q&amp;A session",
+        ] {
+            let row = screenshot_snippet(&format!("## 0:00 — other\n- {words}"), "en-US");
+            assert_eq!(row.matches("Questions").count(), 1, "{row}");
+        }
+        let text = format!(
+            "## 0:00 — other\n{}- Open until late",
+            "- Wifi\n".repeat(60)
+        );
+        let row = screenshot_snippet(&text, "en-US");
+        assert!(row.starts_with("Open until late"), "{row}");
+        assert!(row.contains("Wifi"));
     }
 
     #[test]
