@@ -5189,12 +5189,16 @@ async fn update_journal_entity_route(
         );
     let entity = updated.clone();
     let saved = solstone_core_serving::seam::run_blocking(move || {
-        solstone_core_entity::save_entity_identity_in_folder(
+        let saved = solstone_core_entity::save_entity_identity_in_folder(
             &root,
             &entity_dir,
             &existing,
             &updated,
-        )
+        );
+        if matches!(saved, Ok(Some(_))) && existing.get("type") != updated.get("type") {
+            look_again_at_questions(&root, &updated);
+        }
+        saved
     })
     .await;
     match saved {
@@ -5203,6 +5207,20 @@ async fn update_journal_entity_route(
             ReasonCode::EntityOperationFailed,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.update.failed"),
         ),
+    }
+}
+
+/// A question about who spoke waits until someone it names is saved as a person,
+/// so what asks about an entity is looked at again once its type has changed.
+/// The change is saved by now: a failure is noted, and the daily look tries again.
+fn look_again_at_questions(root: &std::path::Path, entity: &Value) {
+    let Some(id) = entity.get("id").and_then(Value::as_str) else {
+        return;
+    };
+    if solstone_core_entity::review_names_entity(root, id)
+        && let Err(error) = solstone_core_entity::refresh_entity_review_policy(root)
+    {
+        log::warn!("questions about {id} weren't looked at again after its type changed: {error}");
     }
 }
 
@@ -5288,6 +5306,9 @@ async fn restore_journal_entity_version_route(
                     entity_id: entity_id.clone(),
                 }
             })?;
+        if event.pointer("/identity_before/type") != entity.value().get("type") {
+            look_again_at_questions(&root, entity.value());
+        }
         Ok::<_, solstone_core_entity::EntityLifecycleError>((
             event,
             with_label_text(entity.value().clone()),
@@ -7935,7 +7956,8 @@ async fn update_entity_route(
     let label = edited_label(&body);
     let new_name_for_detail = new_name.clone();
     match run_facet_entity_write(move || {
-        solstone_core_facets::update_facet_entity_identity(
+        let mut type_before = None;
+        let saved = solstone_core_facets::update_facet_entity_identity(
             &root,
             &facet,
             &old_name,
@@ -7946,6 +7968,7 @@ async fn update_entity_route(
             entity_id.as_deref(),
             serde_json::json!({"owner_answer": true}),
             |identity| {
+                type_before = identity.get("type").cloned();
                 let another_type = !entity_type.is_empty() && entity_type != "Person";
                 if another_type && solstone_core_entity::identity_is_principal(identity) {
                     return Err(
@@ -7954,7 +7977,13 @@ async fn update_entity_route(
                 }
                 Ok(())
             },
-        )
+        );
+        if let Ok(entity) = &saved
+            && entity.get("type") != type_before.as_ref()
+        {
+            look_again_at_questions(&root, entity);
+        }
+        saved
     })
     .await
     {

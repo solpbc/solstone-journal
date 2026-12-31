@@ -68,6 +68,15 @@ fn curation(root: &Path) {
         &root.join("entities/ambiguities.jsonl"),
         "{\"schema_version\":1,\"ambiguity_id\":\"amb_ed9e7f6db452dc02e3f6f752\",\"scope\":{\"kind\":\"facet\",\"facet\":\"work\"},\"normalized_query\":\"jordan\",\"status\":\"open\",\"original_query\":\"Jordan\",\"latest_query\":\"Jordan\",\"first_seen\":\"2026-05-15T12:00:00Z\",\"last_seen\":\"2026-05-15T12:00:00Z\",\"observed_tier\":5,\"occurrence_count\":1,\"origins\":[{\"day\":\"20260510\",\"facet\":\"work\",\"field\":\"participation.name\",\"lane\":\"corpus.seed\",\"record_id\":\"100000_300\"}],\"origin_keys\":[\"{\\\"day\\\":\\\"20260510\\\",\\\"facet\\\":\\\"work\\\",\\\"field\\\":\\\"participation.name\\\",\\\"lane\\\":\\\"corpus.seed\\\",\\\"record_id\\\":\\\"100000_300\\\"}\"],\"resolved_entity_id\":null,\"resolved_at\":null,\"audit\":{\"prior_choices\":[]},\"ranked_candidates\":[{\"id\":\"jordan-vance\",\"name\":\"Jordan Vance\",\"score\":0.61,\"tier\":5},{\"id\":\"jordan-vancey\",\"name\":\"Jordan Vancey\",\"score\":0.58,\"tier\":5}]}\n",
     );
+    for (id, name) in [
+        ("spk_jordan_v", "Jordan V"),
+        ("spk_jordan_vance", "Jordan Vance"),
+    ] {
+        write(
+            &root.join("entities").join(id).join("entity.json"),
+            &serde_json::json!({"id": id, "name": name, "type": "Person"}).to_string(),
+        );
+    }
     write(
         &root.join("speakers/review-candidates.jsonl"),
         "{\"source_id\":\"spk_jordan_v\",\"source_label\":\"Jordan V\",\"target_id\":\"spk_jordan_vance\",\"target_label\":\"Jordan Vance\",\"status\":\"open\",\"similarity\":0.86,\"readiness\":\"ready\",\"evidence\":{\"basis\":\"speaker-name-variant\",\"summary\":\"Jordan V and Jordan Vance have matching speaker voiceprints (similarity 0.8600).\",\"detection_count\":1,\"readiness\":\"ready\"}}\n",

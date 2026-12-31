@@ -674,10 +674,15 @@ fn prepare_candidates(root: &Path, groups: &mut Value) {
     let Some(map) = map.filter(|_| !uncertain) else {
         log::debug!("Keeping suggested matches because the identity census was incomplete");
         // Keep the question, including any type we can still verify.
+        let found = scan.as_ref().ok();
         for group in groups {
             for candidate in group["candidates"].as_array_mut().into_iter().flatten() {
                 if let Some(id) = candidate["id"].as_str()
-                    && let Ok(Some(identity)) = read_entity_identity(root, id)
+                    && let dir = found
+                        .and_then(|map| map.groups.get(id))
+                        .and_then(|dirs| dirs.first())
+                        .map_or(id, String::as_str)
+                    && let Ok(Some(identity)) = read_entity_identity(root, dir)
                     && identity.entity_id() == id
                     && let Some(kind) = identity.value().get("type")
                 {
@@ -1090,34 +1095,38 @@ fn visible_speakers(root: &Path, rows: Vec<Value>) -> impl Iterator<Item = Value
         }
         let source = row["source_id"].as_str().unwrap_or_default();
         let target = row["target_id"].as_str().unwrap_or_default();
-        let Ok(Some(canonical)) = state.refusals.merges().canonical_pair(source, target) else {
-            return false;
-        };
         let count = solstone_core_entity::json_i64(row["evidence"].get("detection_count")).max(1);
-        state.refusals.refused_at(source, target, count) == Ok(false)
-            && [&canonical.0, &canonical.1]
+        let merges = state.refusals.merges();
+        merges
+            .canonical_pair(source, target)
+            .is_ok_and(|pair| pair.is_some())
+            && state.refusals.refused_at(source, target, count) == Ok(false)
+            && [source, target]
                 .into_iter()
                 .all(|id| can_have_a_voice(root, &state.identities, id))
     })
 }
 
-/// Whether the entity `id` is a person as far as anyone knows. One the owner
-/// has made something else has no voice to match, and a person can't be merged
-/// into it.
+/// Whether the entity `id` is here, shown, and a person as far as anyone knows.
+/// One that is gone, hidden or merged into another has no voice to match, nor
+/// has one the owner made something else, and none of them can be merged.
 fn can_have_a_voice(
     root: &Path,
     identities: &solstone_core_entity::EntityIdentityMap,
     id: &str,
 ) -> bool {
     let Some(dir) = identities.resolved.get(id) else {
-        return true;
+        return false;
     };
-    !matches!(
-        read_entity_identity(root, dir),
-        Ok(Some(identity)) if !solstone_core_entity::entity_type_is_person(
-            identity.value().get("type").and_then(Value::as_str),
-        )
-    )
+    match read_entity_identity(root, dir) {
+        Ok(Some(identity)) => {
+            !solstone_core_entity::entity_is_hidden(identity.value())
+                && solstone_core_entity::entity_type_is_person(
+                    identity.value().get("type").and_then(Value::as_str),
+                )
+        }
+        _ => true,
+    }
 }
 
 fn speaker_item(row: Value) -> Value {
@@ -1763,7 +1772,7 @@ async fn speaker_preview(
         }
         Err(error) => return internal(error),
     };
-    if string(&candidate, "status") != "open" {
+    if !speaker_can_be_answered(&root, &candidate) {
         return result_error(
             "speaker_name_variant",
             speaker_key(&source, &target),
@@ -1859,6 +1868,18 @@ fn answers_to(root: &Path, target: &str, name: &str) -> Result<Option<bool>, Tra
     ))
 }
 
+/// Whether the suggestion is open, or set aside for an answer that no longer
+/// stands, in which case the page shows it again.
+fn speaker_can_be_answered(root: &Path, candidate: &Value) -> bool {
+    match candidate["status"].as_str() {
+        Some("open") => true,
+        Some("suppressed") => visible_speakers(root, vec![candidate.clone()])
+            .next()
+            .is_some(),
+        _ => false,
+    }
+}
+
 fn speaker_transition_value(
     root: &Path,
     source: &str,
@@ -1893,7 +1914,7 @@ fn speaker_transition_value(
             json!({"status":"already_dismissed","kind":"speaker_name_variant","key":key,"candidate":candidate}),
         );
     }
-    if status != "open" {
+    if !speaker_can_be_answered(root, &candidate) {
         return Ok(result_error_value(
             "speaker_name_variant",
             key,
@@ -2644,6 +2665,27 @@ mod tests {
             prepare_candidates(root.path(), &mut groups);
             assert_eq!(groups[0]["candidates"].as_array().unwrap().len(), count);
         }
+    }
+
+    #[test]
+    fn a_choice_keeps_its_type_when_its_folder_has_another_name() {
+        let root = crate::test_support::phase_root("populated");
+        let entities = root.path().join("entities");
+        for (dir, record) in [
+            ("first_name", r#"{"id":"alex","type":"Company"}"#),
+            ("damaged", "{broken"),
+        ] {
+            crate::test_support::write(&entities.join(dir).join("entity.json"), record);
+        }
+        let mut groups = json!([{
+            "members": [{"ambiguity_id":"a","scope":{"kind":"journal"}}],
+            "candidates": [{"id":"alex"},{"id":"missing"}]
+        }]);
+        prepare_candidates(root.path(), &mut groups);
+        assert_eq!(
+            groups[0]["candidates"],
+            json!([{"id":"alex","type":"Company"}, {"id":"missing"}])
+        );
     }
 
     #[test]
@@ -3825,6 +3867,8 @@ mod tests {
         assert_eq!(to_review_count(root), expected);
 
         // A review uses one assertion snapshot; the next review sees a new decision.
+        save_person(root, "sample-a");
+        save_person(root, "sample-b");
         let row = json!({"status":"open","source_id":"sample-a","target_id":"sample-b"});
         let mut rows = visible_speakers(root, vec![row.clone(), row.clone()]);
         assert!(rows.next().is_some());
@@ -4234,6 +4278,9 @@ mod tests {
                     "target_label":target,"status":"open","similarity":0.97,
                     "readiness":"ready","evidence":{"detection_count":5}})
             };
+            for id in ["alex", "alex_chen", "bo", "bob"] {
+                save_person(root, id);
+            }
             solstone_core_journal_io::write_jsonl(
                 root.join("speakers/review-candidates.jsonl"),
                 vec![found("alex", "alex_chen"), found("bo", "bob")],
@@ -4247,5 +4294,99 @@ mod tests {
             solstone_core_entity::test_refusals::damage_refusals(root, store);
             assert_eq!(to_review_count(root), 0, "{store}");
         }
+    }
+
+    fn save_person(root: &Path, id: &str) {
+        let identity = json!({"id":id,"name":id,"type":"Person"});
+        solstone_core_entity::save_entity_identity(root, id, &identity, None).expect("identity");
+    }
+
+    fn write_speaker_rows(root: &Path, rows: &[(&str, &str, &str)]) {
+        let rows = rows.iter().map(|(source, target, status)| {
+            json!({"source_id":source,"source_label":source,"target_id":target,
+                "target_label":target,"status":status,"similarity":0.97,"readiness":"ready",
+                "suppressed_by_keep_separate":*status == "suppressed",
+                "evidence":{"detection_count":1}})
+        });
+        solstone_core_journal_io::write_jsonl(
+            root.join("speakers/review-candidates.jsonl"),
+            rows.collect::<Vec<_>>(),
+            solstone_core_journal_io::AtomicWriteOptions::default(),
+        )
+        .expect("speaker rows");
+    }
+
+    /// Neither side can be gone, hidden or already part of someone else: there
+    /// is no voice of theirs to compare, and accepting would fail.
+    #[test]
+    fn a_speaker_suggestion_needs_both_entities() {
+        let temp = tempfile::tempdir().expect("temp journal");
+        let root = temp.path();
+        for id in ["alex", "bo", "cal", "dee", "merged", "kept"] {
+            save_person(root, id);
+        }
+        let hidden = json!({"id":"hidden","name":"hidden","type":"Person","blocked":true});
+        solstone_core_entity::save_entity_identity(root, "hidden", &hidden, None).expect("hide");
+        commit_entity_merge(
+            root,
+            "merged",
+            "kept",
+            KEEP_SOURCE_NAME,
+            &unresolved_voiceprint_encoder(),
+        )
+        .expect("merge");
+        write_speaker_rows(
+            root,
+            &[
+                ("alex", "bo", "open"),
+                ("alex", "deleted", "open"),
+                ("cal", "hidden", "open"),
+                ("dee", "merged", "open"),
+            ],
+        );
+        let rows = speaker_store::load_candidates(root).expect("rows");
+        let shown: Vec<_> = visible_speakers(root, rows)
+            .map(|row| string(&row, "target_id"))
+            .collect();
+        assert_eq!(shown, ["bo"]);
+        assert_eq!(to_review_count(root), 1);
+    }
+
+    /// A pair set aside as kept separate is shown again once that answer no
+    /// longer stands, and then it can be looked at and answered.
+    #[tokio::test]
+    async fn a_speaker_suggestion_that_is_shown_can_be_answered() {
+        let temp = tempfile::tempdir().expect("temp journal");
+        let root = temp.path();
+        for id in ["alex", "alex_chen", "bo", "bob", "cal", "cale"] {
+            save_person(root, id);
+        }
+        write_speaker_rows(
+            root,
+            &[
+                ("alex", "alex_chen", "suppressed"),
+                ("bo", "bob", "suppressed"),
+                ("cal", "cale", "suppressed"),
+            ],
+        );
+        keep_separate::record_keep_separate_assertion(root, "cal", "cale", "review", None, 1)
+            .expect("keep separate");
+        assert_eq!(to_review_count(root), 2);
+        for (action, source, target, status) in [
+            ("preview", "alex", "alex_chen", "preview"),
+            ("accept", "alex", "alex_chen", "accepted"),
+            ("dismiss", "bo", "bob", "dismissed"),
+            ("preview", "cal", "cale", "error"),
+            ("accept", "cal", "cale", "error"),
+        ] {
+            let answer = post_json(
+                routes(root.to_path_buf()),
+                &format!("/app/curation/api/speaker/{action}"),
+                json!({"key":speaker_key(source, target),"source_id":source,"target_id":target}),
+            )
+            .await;
+            assert_eq!(answer["status"], status, "{action} {source}: {answer}");
+        }
+        assert_eq!(to_review_count(root), 0);
     }
 }

@@ -3475,24 +3475,6 @@ fn a_hidden_name_still_counts_when_the_rest_are_weak_matches() {
 }
 
 #[test]
-fn a_hidden_person_still_counts_in_a_question_about_a_speaker() {
-    let temporary = TempDir::new();
-    let root = temporary.path();
-    save_name(root, "robin_a", true);
-    save_entity_identity(
-        root,
-        "robin_b",
-        &json!({"id": "robin_b", "name": "Robin B", "type": "Organization"}),
-        None,
-    )
-    .unwrap();
-    let mut speaker = question(json!({"kind": "journal"}), &["robin_a", "robin_b"]);
-    speaker.origin = json!({"lane": "apps.speakers.attribution", "speaker_id": "spk_1"});
-    let row = record_ambiguity_observation(root, &speaker).unwrap();
-    assert_eq!(set_aside_reason(&row), None);
-}
-
-#[test]
 fn a_question_brought_back_by_the_owner_stays_when_one_of_its_names_is_deleted() {
     let temporary = TempDir::new();
     let root = temporary.path();
@@ -4570,4 +4552,45 @@ fn a_question_about_a_speaker_is_only_answered_with_a_person() {
         let status = if allowed { "resolved" } else { "open" };
         assert_eq!(only_question(root)["status"], status, "{kind} in {lane}");
     }
+}
+
+/// A question about whose voice it is needs a name saved as a person that can
+/// still be chosen. Without one it's set aside, and saving the type brings it
+/// back.
+#[test]
+fn a_question_about_a_speaker_waits_for_someone_saved_as_a_person() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    let save = |id: &str, kind: Value, hidden: bool| {
+        let folder = root.join("entities").join(id);
+        fs::create_dir_all(&folder).unwrap();
+        let mut identity = json!({"id": id, "name": id, "blocked": hidden});
+        if !kind.is_null() {
+            identity["type"] = kind;
+        }
+        fs::write(folder.join("entity.json"), identity.to_string()).unwrap();
+    };
+    let ask = |lane: &str| {
+        let mut asked = question(json!({"kind": "journal"}), &["robin_a", "robin_b"]);
+        asked.origin = json!({"lane": lane, "speaker_id": "spk_1"});
+        record_ambiguity_observation(root, &asked).unwrap()
+    };
+    save("robin_a", Value::Null, false);
+    save("robin_b", json!("Company"), false);
+    let row = ask("apps.speakers.attribution");
+    assert_eq!(set_aside_reason(&row), Some("speaker_type"));
+
+    save("robin_a", json!("Person"), false);
+    refresh_entity_review_policy(root).unwrap();
+    assert_eq!(set_aside_reason(&only_question(root)), None);
+
+    // The one person is hidden, so nobody shown can be the answer.
+    save("robin_a", json!("Person"), true);
+    refresh_entity_review_policy(root).unwrap();
+    let row = only_question(root);
+    assert_eq!(set_aside_reason(&row), Some("speaker_type"));
+
+    // Asked anywhere else too, it can be about anything.
+    save("robin_a", Value::Null, false);
+    assert_eq!(set_aside_reason(&ask("talent.participation")), None);
 }

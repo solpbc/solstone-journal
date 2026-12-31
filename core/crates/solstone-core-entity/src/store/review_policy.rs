@@ -446,16 +446,17 @@ pub(crate) fn apply_ambiguity_review_policy(
                 Some(("placeholder", format!("placeholder:{normalized_query}")));
         }
 
-        // 3. Speaker-only non-Person:
+        // 3. Speaker-only, and no one who can be chosen is saved as a person.
+        // A missing type isn't one: voices are kept only for a saved person.
         if qualifying_suppression.is_none()
             && is_speaker_only
             && all_proved
             && !proved_present.is_empty()
             && proved_present.iter().all(|id| {
-                census.get_entity(id).is_some_and(|entity| {
-                    entity.entity_type.as_deref().is_some()
-                        && entity.entity_type.as_deref() != Some("Person")
-                })
+                unavailable.contains(id)
+                    || census
+                        .get_entity(id)
+                        .is_some_and(|entity| entity.entity_type.as_deref() != Some("Person"))
             })
         {
             let mut sorted_present = proved_present.clone();

@@ -4126,6 +4126,88 @@ async fn ambiguities_list_and_filter_valid_rows() {
     assert_eq!(bad["reason_code"], "invalid_request_value");
 }
 
+/// The reason such a question gives is that nobody it names is saved as a
+/// person, so it's asked again as soon as the owner says that one of them is.
+#[tokio::test]
+async fn a_question_about_who_spoke_is_asked_once_someone_it_names_becomes_a_person() {
+    for uri in [
+        "/app/entities/api/journal/entity/robin",
+        "/app/entities/api/work/update",
+    ] {
+        let j = Journal::new();
+        seed_facet_entity(j.path(), "work", "robin");
+        write(
+            j.path(),
+            "entities/robin/entity.json",
+            json!({"id":"robin","name":"Robin","type":"Company"}),
+        );
+        let asked = record_ambiguity_observation(
+            j.path(),
+            &AmbiguityObservation {
+                scope: json!({"kind":"journal"}),
+                query: "Rob".to_owned(),
+                normalized_query: "rob".to_owned(),
+                observed_tier: 5,
+                ranked_candidates: vec![json!({"id":"robin","name":"Robin","tier":5,"score":90.0})],
+                origin: json!({"lane":"apps.speakers.attribution","speaker_id":"spk_1"}),
+            },
+        )
+        .unwrap();
+        let set_aside = |row: &Value| row.pointer("/review/suppression/reason").cloned();
+        assert_eq!(set_aside(&asked), Some(json!("speaker_type")));
+        let (status, answer) = put(
+            j.path(),
+            uri,
+            json!({"old_name":"Robin","new_name":"Robin","name":"Robin","type":"Person","aka_list":""}),
+        )
+        .await;
+        assert_eq!(status, 200, "{uri}: {answer}");
+        let rows = fs::read_to_string(j.path().join("entities/ambiguities.jsonl")).unwrap();
+        let row: Value = serde_json::from_str(rows.trim()).unwrap();
+        assert_eq!(set_aside(&row), None, "{uri}");
+    }
+}
+
+#[tokio::test]
+async fn a_question_about_who_spoke_is_asked_once_a_restored_version_is_a_person() {
+    let j = Journal::new();
+    for kind in ["Company", "Person", "Company"] {
+        let robin = json!({"id":"robin","name":"Robin","type":kind});
+        solstone_core_entity::save_entity_identity(j.path(), "robin", &robin, None).unwrap();
+    }
+    record_ambiguity_observation(
+        j.path(),
+        &AmbiguityObservation {
+            scope: json!({"kind":"journal"}),
+            query: "Rob".to_owned(),
+            normalized_query: "rob".to_owned(),
+            observed_tier: 5,
+            ranked_candidates: vec![json!({"id":"robin","name":"Robin","tier":5,"score":90.0})],
+            origin: json!({"lane":"apps.speakers.attribution","speaker_id":"spk_1"}),
+        },
+    )
+    .unwrap();
+    let set_aside = || {
+        let rows = fs::read_to_string(j.path().join("entities/ambiguities.jsonl")).unwrap();
+        let row: Value = serde_json::from_str(rows.trim()).unwrap();
+        row.pointer("/review/suppression/reason").cloned()
+    };
+    assert_eq!(set_aside(), Some(json!("speaker_type")));
+    let history = solstone_core_entity::read_visible_history(j.path(), "robin").unwrap();
+    let person = history
+        .iter()
+        .find(|event| event.value()["identity_after"]["type"] == "Person")
+        .unwrap();
+    let (status, answer) = post(
+        j.path(),
+        "/app/entities/api/journal/entity/robin/restore",
+        json!({"version_id": person.value()["version_id"]}),
+    )
+    .await;
+    assert_eq!(status, 200, "{answer}");
+    assert_eq!(set_aside(), None);
+}
+
 fn seed_facet_ambiguity(root: &Path, query: &str) -> Value {
     record_ambiguity_observation(
         root,

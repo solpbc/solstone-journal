@@ -11021,7 +11021,7 @@ journal.window.facets.curation.window.explanation.the.names.have.little.in.commo
 
 journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer = the suggested entity is no longer here
 
-journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = the suggested entity is not a person
+journal.window.facets.curation.window.explanation.the.suggested.entity.is.not.a = no one suggested here is saved as a person. if one of them is a person, set its type to person in the entities view.
 
 journal.window.facets.curation.window.explanation.this.can.t.be.accepted.right = this can't be accepted right now.
 
