@@ -426,7 +426,13 @@ mod tests {
             protocol_version: PROTOCOL_VERSION,
             adapter: CoreMlAdapter::FluidaudioCohereV1,
             profile_id: "cohere-nano-coreml".to_owned(),
-            model_dir: "/models/cohere".to_owned(),
+            // Windows does not treat a leading slash as an absolute path.
+            model_dir: if cfg!(windows) {
+                "C:\\models\\cohere"
+            } else {
+                "/models/cohere"
+            }
+            .to_owned(),
             model_revision: "e7abe35295a4d6e7cea3d8c81655f7223f10b31f".to_owned(),
             decoder_variant: CoreMlDecoderVariant::V5int8,
             members: vec![
