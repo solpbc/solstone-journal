@@ -2,9 +2,11 @@
 # Copyright (c) 2026 sol pbc
 #
 # Network-denied controlled offline Windows x64 and ARM64 build for
-# solstone-speech-worker (speech-worker-v1 through v3):
+# solstone-speech-worker (speech-worker-v1 through v4). Rebuild a published
+# version from the commit named in its own SOURCE-DIRECTIONS.md: the helper here
+# needs ort-session-options.patch, which only v4 applies.
 #   1. CPU-only reduced-ops ONNX Runtime 1.25.0 (37-op Indic config for v1 or
-#      unified speech config for v2 or v3, telemetry OFF, contrib/ML ops OFF,
+#      unified speech config for v2 to v4, telemetry OFF, contrib/ML ops OFF,
 #      ARM64 FP16 activation patch + Arm KleidiAI v1.20.0).
 #   2. Static sherpa-onnx (pinned local archives seeded in build root
 #      under outbound firewall deny rules; v1/v2 kaldi-hmm-gmm /MT->/MD patch
@@ -23,7 +25,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ReportRoot,
     [Parameter(Mandatory = $false)][string]$ExpectedProductCommit = '',
     [Parameter(Mandatory = $false)][string]$BuilderHost = $env:COMPUTERNAME,
-    [Parameter(Mandatory = $false)][ValidateSet('v1', 'v2', 'v3')][string]$ComponentVersion = 'v1'
+    [Parameter(Mandatory = $false)][ValidateSet('v1', 'v2', 'v3', 'v4')][string]$ComponentVersion = 'v1'
 )
 
 Set-StrictMode -Version Latest
@@ -241,10 +243,11 @@ try {
         'simple-sentencepiece-0.7.tar.gz'                            = '1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af'
         'json-3.12.0.tar.gz'                                         = '4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187'
     }
+    $cohere = $ComponentVersion -in @('v3', 'v4')
     $features = 'native-sherpa'
     $sherpaDirectory = 'sherpa-onnx-2.0.3'
     $sherpaArchive = 'sherpa-onnx-v2.0.3.tar.gz'
-    if ($ComponentVersion -eq 'v3') {
+    if ($cohere) {
         $features = 'native-cohere'
         $sherpaDirectory = 'sherpa-onnx-e08581f0079f56b6579d33e36ee4bc92c78fce8f'
         $ortInputPins.Remove($sherpaArchive)
@@ -268,7 +271,7 @@ try {
         Assert-Sha (Join-Path $InputsRoot ('sherpa-deps\' + $kv.Key)) $kv.Value $kv.Key
     }
 
-    if ($ComponentVersion -eq 'v3') {
+    if ($cohere) {
         $opsConfigName = 'speech-v3-required-operators.config'
         $expectedOpsSha = 'b89a1e4d03df329ede6e71d5f4cda954c34c667f56e1454799fe7dbe68f62f77'
     } elseif ($ComponentVersion -eq 'v2') {
@@ -284,7 +287,7 @@ try {
     $armPatch = Join-Path $RepositoryRoot 'core\distribution\patches\onnxruntime-arm64-fp16-activation.patch'
     Assert-Sha $armPatch '453619afbf05d9005a582ce987f82883c89968a2092cbfa4fc86e08c07f241f8' 'onnxruntime-arm64-fp16-activation.patch'
 
-    if ($ComponentVersion -ne 'v3') {
+    if (-not $cohere) {
         $khgPatch = Join-Path $RepositoryRoot 'core\speech-worker-helper\patches\kaldi-hmm-gmm-msvc-md.patch'
         Assert-Sha $khgPatch '961bdde21ee6491fe5eba6733dd27a68fecd0f416597172ee047e038176791ec' 'kaldi-hmm-gmm-msvc-md.patch'
     }
@@ -372,10 +375,15 @@ try {
     Run-Checked 'Extract ORT 1.25.0 source (x64)' $tarExe @('-xzf', (Join-Path $InputsRoot 'win-ort-inputs\onnx-source-faces.tar.gz'), '-C', $ortSrcX64)
     Run-Checked 'Extract ORT 1.25.0 source (arm64)' $tarExe @('-xzf', (Join-Path $InputsRoot 'win-ort-inputs\onnx-source-faces.tar.gz'), '-C', $ortSrcArm64)
     Run-Checked 'Extract sherpa-onnx source' $tarExe @('-xzf', (Join-Path $InputsRoot $sherpaArchive), '-C', $WorkRoot)
-    if ($ComponentVersion -eq 'v3') {
+    if ($cohere) {
         $adapterPatch = Join-Path $RepositoryRoot 'core\speech-worker-helper\patches\cohere-word-times.patch'
         Assert-Sha $adapterPatch 'da3612df1902b461bcc0a61294ada5691e08293df398345eb712bc5cd695fe4a' 'Cohere word timing patch'
         Run-Checked 'Apply Cohere word timing patch' $git @('-C', $sherpaSrc, 'apply', '--unidiff-zero', $adapterPatch)
+    }
+    if ($ComponentVersion -eq 'v4') {
+        $sessionPatch = Join-Path $RepositoryRoot 'core\speech-worker-helper\patches\ort-session-options.patch'
+        Assert-Sha $sessionPatch '7471bb5164734057d71faaa5cd6271f0905aa84f30abf7679ff76c47ed6090ef' 'ONNX Runtime session options patch'
+        Run-Checked 'Apply ONNX Runtime session options patch' $git @('-C', $sherpaSrc, 'apply', $sessionPatch)
     }
 
     # CRITICAL GUARD: remove embedded face/VAD required-operators.config so build.py can ONLY see the selected speech ops config
@@ -604,7 +612,7 @@ try {
         # First configure unpacks FetchContent sources from local archives only
         Run-Checked "Configure sherpa-onnx offline ($tid)" $cmakeExe $sherpaCmakeArgs
 
-        if ($ComponentVersion -ne 'v3') {
+        if (-not $cohere) {
             $khgDir = Join-Path $sherpaBuild '_deps\kaldi_hmm_gmm-src'
             $khgCmake = Join-Path $khgDir 'CMakeLists.txt'
             Assert-Sha $khgCmake '7b68f5f90159cce557247ad27180b7c58cbd27af2c8dd9ecf29e167a8016de51' "kaldi-hmm-gmm CMakeLists.txt preimage ($tid)"

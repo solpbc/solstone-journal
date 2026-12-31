@@ -152,20 +152,27 @@ def expected_member_spec(target: str, recipe: dict) -> dict[str, tuple[str, bool
     raise AssertionError("unreachable")
 
 
-def target_metadata(target: str, component_version: str = "v1") -> tuple[str, str, str]:
-    """Return (onnxruntime_version, min_os, enabled_ops)."""
-    unix = "1.32.0" if component_version == "v3" else "1.31.0"
+WINDOWS_OPS_LABELS = {
+    "indic-required-operators.config": "indic-37ops",
+    "speech-required-operators.config": "speech-55ops",
+    "speech-v3-required-operators.config": "speech-59ops",
+}
+
+
+def target_metadata(target: str, recipe: dict) -> tuple[str, str, str]:
+    """Return (onnxruntime_version, min_os, enabled_ops) as the recipe states them."""
+    unix = recipe["runtime"]["unix"]["version"]
     if target in ("linux-x86_64", "linux-aarch64"):
         return (unix, "glibc-2.28", f"ort-{unix}-cpu-full")
     if target == "macos-arm64":
         return (unix, "macos-15.0", f"ort-{unix}-cpu-full")
     if target in ("windows-x86_64", "windows-aarch64"):
-        ops = (
-            "ort-1.25.0-cpu-indic-37ops"
-            if component_version == "v1"
-            else "ort-1.25.0-cpu-speech-59ops" if component_version == "v3" else "ort-1.25.0-cpu-speech-55ops"
-        )
-        return ("1.25.0", "windows-11", ops)
+        windows = recipe["runtime"]["windows"]
+        config = pathlib.PurePosixPath(windows["reduced_ops_config"]).name
+        if config not in WINDOWS_OPS_LABELS:
+            fail(f"no operator label for {config}; add it to WINDOWS_OPS_LABELS")
+        version = windows["version"]
+        return (version, "windows-11", f"ort-{version}-cpu-{WINDOWS_OPS_LABELS[config]}")
     fail(f"unsupported target: {target}")
     raise AssertionError("unreachable")
 
@@ -384,7 +391,7 @@ def main() -> None:
     ap.add_argument("--target", required=True, choices=VALID_TARGETS)
     ap.add_argument("--compiler", required=True)
     ap.add_argument("--rustc-version", required=True)
-    ap.add_argument("--component-version", choices=("v1", "v2", "v3"), default="v1")
+    ap.add_argument("--component-version", choices=("v1", "v2", "v3", "v4"), default="v1")
     ap.add_argument("--out-archive", required=True, type=pathlib.Path)
     ap.add_argument("--out-manifest", type=pathlib.Path, default=None)
     args = ap.parse_args()
@@ -405,7 +412,7 @@ def main() -> None:
         repo_root, args.stage_dir, args.target, args.rustc_version, recipe, recipe_bytes
     )
 
-    ort_ver, min_os, enabled_ops = target_metadata(args.target, args.component_version)
+    ort_ver, min_os, enabled_ops = target_metadata(args.target, recipe)
     manifest_files = []
     for name in sorted(files_data.keys()):
         role, is_exec = spec[name]

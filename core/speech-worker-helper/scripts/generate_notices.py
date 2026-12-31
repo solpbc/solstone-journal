@@ -206,7 +206,7 @@ def build_cpp_notices(
         "",
     ]
 
-    if component_version == "v3":
+    if "sherpa-cohere-v1" in recipe["adapters"]:
         lines.extend([
             "Word timing in align.cc follows Transformers cohere_asr_v2 (Apache-2.0).",
             "Copyright 2026 Cohere and the HuggingFace Inc. team. All rights reserved.",
@@ -258,8 +258,8 @@ SOFTWARE.""",
         lines.append("=" * 78)
         lines.append("")
         for member in members:
-            if component_version == "v3" and name in {"sherpa-onnx","kaldi-native-fbank","kaldifst","openfst","kaldi-decoder","kaldi-hmm-gmm"}:
-                member = f"{name}-{entry['version']}/{member.split('/', 1)[1]}"
+            if name != "nlohmann-json":  # unpacks to json-<version>
+                member = f"{name}-{entry['version'].removeprefix('v')}/{member.split('/', 1)[1]}"
             raw = read_archive_member(archive_path, member)
             if not raw:
                 fail(f"empty license member {member} in {archive_path}")
@@ -600,7 +600,7 @@ def main() -> None:
     ap.add_argument("--rust-std-version", required=True)
     ap.add_argument("--rust-std-dir", type=pathlib.Path, default=None)
     ap.add_argument("--zig-licenses-dir", type=pathlib.Path, default=None)
-    ap.add_argument("--component-version", choices=("v1", "v2", "v3"), default="v1")
+    ap.add_argument("--component-version", choices=("v1", "v2", "v3", "v4"), default="v1")
     ap.add_argument("--out-dir", required=True, type=pathlib.Path)
     args = ap.parse_args()
 
