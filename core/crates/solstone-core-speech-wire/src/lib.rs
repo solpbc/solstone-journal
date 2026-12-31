@@ -12,6 +12,7 @@
 
 pub mod client;
 pub mod component;
+pub mod coreml;
 pub mod frame;
 pub mod onnx_inspect;
 pub mod protocol;
@@ -25,6 +26,13 @@ pub use component::{
     COMPONENT_MANIFEST_FILENAME, COMPONENT_MANIFEST_SCHEMA, ComponentMember, ComponentMemberRole,
     ComponentVerifyError, MAX_COMPONENT_MANIFEST_BYTES, SpeechComponentManifest, VerifiedComponent,
     validate_component_manifest, verify_disjoint_roots, verify_installed_component,
+};
+pub use coreml::{
+    COREML_MAX_MEMBERS, COREML_MAX_PATH_DEPTH, COREML_MAX_WINDOW_SAMPLES,
+    COREML_MIN_STARTUP_TIMEOUT, COREML_PROVIDER, CoreMlAdapter, CoreMlComputeUnits,
+    CoreMlDecoderVariant, CoreMlMember, CoreMlOpenRequest, CoreMlReadyResponse,
+    CoreMlWorkerSession, is_safe_relative_member_path, validate_coreml_open_request,
+    validate_coreml_ready_response_with_cap,
 };
 pub use frame::{
     DEFAULT_MAX_OUTPUT_BYTES, Frame, FrameError, MAX_HEADER_BYTES, MAX_REQUEST_BODY_BYTES,

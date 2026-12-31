@@ -185,7 +185,7 @@ enum InboundMsg {
 /// How much the worker wrote to stderr, up to the cap, and whether it wrote
 /// more. The text itself is never kept.
 #[derive(Clone, Copy, Default)]
-struct StderrCount {
+pub(crate) struct StderrCount {
     bytes: usize,
     truncated: bool,
 }
@@ -199,7 +199,7 @@ pub struct SpeechWorkerSession<L> {
 
 /// The running worker, its channels and threads, and the lease on what it
 /// reads. Owned from spawn to exit, and stopped only by `terminate`.
-struct LiveHandles<L> {
+pub(crate) struct LiveHandles<L> {
     child: Option<Child>,
     stdin_tx: Option<SyncSender<OutboundMsg>>,
     stdout_rx: Option<Receiver<InboundMsg>>,
@@ -211,8 +211,13 @@ struct LiveHandles<L> {
 }
 
 impl<L> LiveHandles<L> {
+    /// Whether the worker has been stopped and reaped.
+    pub(crate) const fn is_terminated(&self) -> bool {
+        self.child.is_none()
+    }
+
     /// Stop the worker and release the lease. Does nothing the second time.
-    fn terminate(&mut self) -> StderrCount {
+    pub(crate) fn terminate(&mut self) -> StderrCount {
         // 1) Drop both channel endpoints BEFORE killing/joining so neither
         //    writer nor reader thread can ever deadlock on a full channel.
         drop(self.stdin_tx.take());
@@ -264,7 +269,7 @@ impl<L> Drop for LiveHandles<L> {
     }
 }
 
-fn spawn_io_threads<L>(
+pub(crate) fn spawn_io_threads<L>(
     mut child: Child,
     limits: SpeechWorkerLimits,
     lease: L,
@@ -581,60 +586,27 @@ impl<L> SpeechWorkerSession<L> {
         // its lease goes.
         let live = spawn_io_threads(child, limits, lease)?;
 
-        let deadline = Instant::now() + limits.startup_timeout;
-        let open_frame = Frame::encode_json(MessageKind::OpenRequest, &open_req, Vec::new())
-            .map_err(|_| SpeechWorkerError::ProtocolViolation("open_encode_failed"))?;
+        let resp = exchange_open(&live, &open_req, limits.startup_timeout, should_cancel)?;
 
-        send_frame_bounded(
-            live.stdin_tx.as_ref().expect("live stdin_tx"),
-            open_frame,
-            0,
-            deadline,
-            "startup",
-            should_cancel,
-        )?;
-        let resp = recv_frame_bounded(
-            live.stdout_rx.as_ref().expect("live stdout_rx"),
-            deadline,
-            "startup",
-            should_cancel,
-        )?;
+        let ready: ReadyResponse = resp
+            .decode_header()
+            .map_err(|_| SpeechWorkerError::ProtocolViolation("ready_json_invalid"))?;
+        let max_allowed = limits.max_output_bytes.min(DEFAULT_MAX_OUTPUT_BYTES);
+        if validate_ready_response_with_cap(&open_req, &ready, max_allowed).is_err() {
+            return Err(SpeechWorkerError::ProtocolViolation("ready_invariant"));
+        }
+        if let Some(expected_w) = &expected_worker_sha256
+            && &ready.worker_sha256 != expected_w
+        {
+            return Err(SpeechWorkerError::VerificationFailed("worker_sha_mismatch"));
+        }
+        if let Some(expected_o) = &expected_ort_sha256
+            && &ready.ort_sha256 != expected_o
+        {
+            return Err(SpeechWorkerError::VerificationFailed("ort_sha_mismatch"));
+        }
 
-        let ready = match resp.kind {
-            MessageKind::ReadyResponse => {
-                let parsed: ReadyResponse = resp
-                    .decode_header()
-                    .map_err(|_| SpeechWorkerError::ProtocolViolation("ready_json_invalid"))?;
-                let max_allowed = limits.max_output_bytes.min(DEFAULT_MAX_OUTPUT_BYTES);
-                if validate_ready_response_with_cap(&open_req, &parsed, max_allowed).is_err() {
-                    return Err(SpeechWorkerError::ProtocolViolation("ready_invariant"));
-                }
-                if let Some(expected_w) = &expected_worker_sha256
-                    && &parsed.worker_sha256 != expected_w
-                {
-                    return Err(SpeechWorkerError::VerificationFailed("worker_sha_mismatch"));
-                }
-                if let Some(expected_o) = &expected_ort_sha256
-                    && &parsed.ort_sha256 != expected_o
-                {
-                    return Err(SpeechWorkerError::VerificationFailed("ort_sha_mismatch"));
-                }
-                parsed
-            }
-            MessageKind::ErrorResponse => return Err(worker_failure(&resp)),
-            _ => {
-                return Err(SpeechWorkerError::ProtocolViolation(
-                    "unexpected_ready_kind",
-                ));
-            }
-        };
-
-        // Clamp stdout reader body cap to limits.max_output_bytes.min(ready.max_output_bytes).
-        let effective_cap = limits
-            .max_output_bytes
-            .min(ready.max_output_bytes as usize)
-            .min(DEFAULT_MAX_OUTPUT_BYTES);
-        live.output_cap.store(effective_cap, Ordering::Release);
+        install_output_cap(&live, &limits, ready.max_output_bytes);
 
         Ok(Self {
             live,
@@ -683,71 +655,17 @@ impl<L> SpeechWorkerSession<L> {
         samples: &[f32],
         should_cancel: &dyn Fn() -> bool,
     ) -> Result<DecodeResult, SpeechWorkerError> {
-        let max_samples = self.ready.max_window_samples as usize;
-        let (pcm_bytes, audio_sha256) = encode_pcm_f32le(samples, max_samples)
-            .map_err(|_| SpeechWorkerError::ProtocolViolation("invalid_pcm_input"))?;
         let req_id = self.next_request_id;
         self.next_request_id = self.next_request_id.saturating_add(1);
-
-        let samples_len = u32::try_from(samples.len())
-            .map_err(|_| SpeechWorkerError::ProtocolViolation("samples_len_overflow"))?;
-        let req = DecodeRequest {
-            request_id: req_id,
-            profile_id: self.ready.profile_id.clone(),
-            sample_rate: SAMPLE_RATE,
-            samples_len,
-            audio_sha256: audio_sha256.clone(),
-        };
-        let frame = Frame::encode_json(MessageKind::DecodeRequest, &req, pcm_bytes)
-            .map_err(|_| SpeechWorkerError::ProtocolViolation("decode_encode_failed"))?;
-
-        let deadline = Instant::now() + self.limits.decode_timeout;
-        let max_req_body = (self.ready.max_window_samples as usize)
-            .saturating_mul(4)
-            .min(MAX_REQUEST_BODY_BYTES);
-        send_frame_bounded(
-            self.live.stdin_tx.as_ref().expect("active stdin_tx"),
-            frame,
-            max_req_body,
-            deadline,
-            "decode",
+        decode_on_live(
+            &self.live,
+            &self.limits,
+            &self.ready.profile_id,
+            self.ready.max_window_samples,
+            req_id,
+            samples,
             should_cancel,
-        )?;
-        let resp = recv_frame_bounded(
-            self.live.stdout_rx.as_ref().expect("active stdout_rx"),
-            deadline,
-            "decode",
-            should_cancel,
-        )?;
-
-        match resp.kind {
-            MessageKind::DecodeResponse => {
-                let header: DecodeResponseHeader = resp
-                    .decode_header()
-                    .map_err(|_| SpeechWorkerError::ProtocolViolation("decode_hdr_invalid"))?;
-                if header.request_id != req_id
-                    || header.profile_id != self.ready.profile_id
-                    || header.audio_sha256 != audio_sha256
-                    || header.samples_len != samples_len
-                {
-                    return Err(SpeechWorkerError::ProtocolViolation("decode_hdr_mismatch"));
-                }
-                let effective_cap = self.live.output_cap.load(Ordering::Acquire);
-                if resp.body.len() > effective_cap {
-                    return Err(SpeechWorkerError::ProtocolViolation("body_too_large"));
-                }
-                let payload: DecodePayload = serde_json::from_slice(&resp.body)
-                    .map_err(|_| SpeechWorkerError::ProtocolViolation("payload_json_invalid"))?;
-                if validate_decode_payload(&payload, samples_len).is_err() {
-                    return Err(SpeechWorkerError::ProtocolViolation("payload_invariant"));
-                }
-                Ok(DecodeResult { header, payload })
-            }
-            MessageKind::ErrorResponse => Err(worker_failure(&resp)),
-            _ => Err(SpeechWorkerError::ProtocolViolation(
-                "unexpected_decode_kind",
-            )),
-        }
+        )
     }
 
     /// Gracefully close the worker within `shutdown_timeout`, falling back to
@@ -756,54 +674,185 @@ impl<L> SpeechWorkerSession<L> {
         if self.is_terminated() {
             return Err(SpeechWorkerError::SessionClosed);
         }
-        let deadline = Instant::now() + self.limits.shutdown_timeout;
-        let close_frame =
-            Frame::encode_json(MessageKind::CloseRequest, &CloseRequest {}, Vec::new())
-                .map_err(|_| SpeechWorkerError::ProtocolViolation("close_encode_failed"))?;
+        close_live(&mut self.live, &self.limits)
+    }
+}
 
-        let mut clean_ack = false;
-        if send_frame_bounded(
-            self.live.stdin_tx.as_ref().expect("active stdin_tx"),
-            close_frame,
-            0,
+/// Send the session's open header and return its `ReadyResponse` frame within
+/// `startup_timeout`. An `ErrorResponse` or any other kind is an error.
+pub(crate) fn exchange_open<L, T: serde::Serialize>(
+    live: &LiveHandles<L>,
+    open_req: &T,
+    startup_timeout: Duration,
+    should_cancel: &dyn Fn() -> bool,
+) -> Result<Frame, SpeechWorkerError> {
+    let deadline = Instant::now() + startup_timeout;
+    let open_frame = Frame::encode_json(MessageKind::OpenRequest, open_req, Vec::new())
+        .map_err(|_| SpeechWorkerError::ProtocolViolation("open_encode_failed"))?;
+    send_frame_bounded(
+        live.stdin_tx.as_ref().expect("live stdin_tx"),
+        open_frame,
+        0,
+        deadline,
+        "startup",
+        should_cancel,
+    )?;
+    let resp = recv_frame_bounded(
+        live.stdout_rx.as_ref().expect("live stdout_rx"),
+        deadline,
+        "startup",
+        should_cancel,
+    )?;
+    match resp.kind {
+        MessageKind::ReadyResponse => Ok(resp),
+        MessageKind::ErrorResponse => Err(worker_failure(&resp)),
+        _ => Err(SpeechWorkerError::ProtocolViolation(
+            "unexpected_ready_kind",
+        )),
+    }
+}
+
+/// Clamp the stdout reader's body cap to
+/// `limits.max_output_bytes.min(ready_max_output_bytes)` once ready is validated.
+pub(crate) fn install_output_cap<L>(
+    live: &LiveHandles<L>,
+    limits: &SpeechWorkerLimits,
+    ready_max_output_bytes: u32,
+) {
+    let effective_cap = limits
+        .max_output_bytes
+        .min(ready_max_output_bytes as usize)
+        .min(DEFAULT_MAX_OUTPUT_BYTES);
+    live.output_cap.store(effective_cap, Ordering::Release);
+}
+
+/// One decode on a live worker. The caller stops the worker on any error.
+pub(crate) fn decode_on_live<L>(
+    live: &LiveHandles<L>,
+    limits: &SpeechWorkerLimits,
+    profile_id: &str,
+    max_window_samples: u32,
+    req_id: u64,
+    samples: &[f32],
+    should_cancel: &dyn Fn() -> bool,
+) -> Result<DecodeResult, SpeechWorkerError> {
+    let max_samples = max_window_samples as usize;
+    let (pcm_bytes, audio_sha256) = encode_pcm_f32le(samples, max_samples)
+        .map_err(|_| SpeechWorkerError::ProtocolViolation("invalid_pcm_input"))?;
+
+    let samples_len = u32::try_from(samples.len())
+        .map_err(|_| SpeechWorkerError::ProtocolViolation("samples_len_overflow"))?;
+    let req = DecodeRequest {
+        request_id: req_id,
+        profile_id: profile_id.to_owned(),
+        sample_rate: SAMPLE_RATE,
+        samples_len,
+        audio_sha256: audio_sha256.clone(),
+    };
+    let frame = Frame::encode_json(MessageKind::DecodeRequest, &req, pcm_bytes)
+        .map_err(|_| SpeechWorkerError::ProtocolViolation("decode_encode_failed"))?;
+
+    let deadline = Instant::now() + limits.decode_timeout;
+    let max_req_body = (max_window_samples as usize)
+        .saturating_mul(4)
+        .min(MAX_REQUEST_BODY_BYTES);
+    send_frame_bounded(
+        live.stdin_tx.as_ref().expect("active stdin_tx"),
+        frame,
+        max_req_body,
+        deadline,
+        "decode",
+        should_cancel,
+    )?;
+    let resp = recv_frame_bounded(
+        live.stdout_rx.as_ref().expect("active stdout_rx"),
+        deadline,
+        "decode",
+        should_cancel,
+    )?;
+
+    match resp.kind {
+        MessageKind::DecodeResponse => {
+            let header: DecodeResponseHeader = resp
+                .decode_header()
+                .map_err(|_| SpeechWorkerError::ProtocolViolation("decode_hdr_invalid"))?;
+            if header.request_id != req_id
+                || header.profile_id != profile_id
+                || header.audio_sha256 != audio_sha256
+                || header.samples_len != samples_len
+            {
+                return Err(SpeechWorkerError::ProtocolViolation("decode_hdr_mismatch"));
+            }
+            let effective_cap = live.output_cap.load(Ordering::Acquire);
+            if resp.body.len() > effective_cap {
+                return Err(SpeechWorkerError::ProtocolViolation("body_too_large"));
+            }
+            let payload: DecodePayload = serde_json::from_slice(&resp.body)
+                .map_err(|_| SpeechWorkerError::ProtocolViolation("payload_json_invalid"))?;
+            if validate_decode_payload(&payload, samples_len).is_err() {
+                return Err(SpeechWorkerError::ProtocolViolation("payload_invariant"));
+            }
+            Ok(DecodeResult { header, payload })
+        }
+        MessageKind::ErrorResponse => Err(worker_failure(&resp)),
+        _ => Err(SpeechWorkerError::ProtocolViolation(
+            "unexpected_decode_kind",
+        )),
+    }
+}
+
+/// Gracefully close a live worker within `shutdown_timeout`, falling back to
+/// forced termination and unconditional reap, then releasing the lease.
+pub(crate) fn close_live<L>(
+    live: &mut LiveHandles<L>,
+    limits: &SpeechWorkerLimits,
+) -> Result<CloseStats, SpeechWorkerError> {
+    let deadline = Instant::now() + limits.shutdown_timeout;
+    let close_frame = Frame::encode_json(MessageKind::CloseRequest, &CloseRequest {}, Vec::new())
+        .map_err(|_| SpeechWorkerError::ProtocolViolation("close_encode_failed"))?;
+
+    let mut clean_ack = false;
+    if send_frame_bounded(
+        live.stdin_tx.as_ref().expect("active stdin_tx"),
+        close_frame,
+        0,
+        deadline,
+        "shutdown",
+        &|| false,
+    )
+    .is_ok()
+        && let Ok(resp) = recv_frame_bounded(
+            live.stdout_rx.as_ref().expect("active stdout_rx"),
             deadline,
             "shutdown",
             &|| false,
         )
-        .is_ok()
-            && let Ok(resp) = recv_frame_bounded(
-                self.live.stdout_rx.as_ref().expect("active stdout_rx"),
-                deadline,
-                "shutdown",
-                &|| false,
-            )
-            && resp.kind == MessageKind::CloseAck
-        {
-            clean_ack = true;
-        }
+        && resp.kind == MessageKind::CloseAck
+    {
+        clean_ack = true;
+    }
 
-        // Drop stdin so the child sees EOF and exits cleanly.
-        drop(self.live.stdin_tx.take());
-        drop(self.live.stdout_rx.take());
+    // Drop stdin so the child sees EOF and exits cleanly.
+    drop(live.stdin_tx.take());
+    drop(live.stdout_rx.take());
 
-        let exit = if clean_ack {
-            self.live.wait_for_exit(deadline)
-        } else {
-            None
-        };
-        let stderr = self.live.terminate();
+    let exit = if clean_ack {
+        live.wait_for_exit(deadline)
+    } else {
+        None
+    };
+    let stderr = live.terminate();
 
-        if !clean_ack {
-            return Err(SpeechWorkerError::Timeout("shutdown"));
-        }
-        match exit {
-            Some(status) if status.success() => Ok(CloseStats {
-                exit_code: status.code(),
-                stderr_bytes_captured: stderr.bytes,
-                stderr_truncated: stderr.truncated,
-            }),
-            _ => Err(SpeechWorkerError::ProcessExited),
-        }
+    if !clean_ack {
+        return Err(SpeechWorkerError::Timeout("shutdown"));
+    }
+    match exit {
+        Some(status) if status.success() => Ok(CloseStats {
+            exit_code: status.code(),
+            stderr_bytes_captured: stderr.bytes,
+            stderr_truncated: stderr.truncated,
+        }),
+        _ => Err(SpeechWorkerError::ProcessExited),
     }
 }
 

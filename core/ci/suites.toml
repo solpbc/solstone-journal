@@ -6156,6 +6156,19 @@ runtime = "none"
 features = ["full-tests"]
 
 [[suites]]
+id = "solstone-core-speech-wire::coreml_worker_process"
+package = "solstone-core-speech-wire"
+target = "coreml_worker_process"
+set = "component"
+areas = ["audio"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["full-tests"]
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-speech-wire::speech_worker_process"
 package = "solstone-core-speech-wire"
 target = "speech_worker_process"

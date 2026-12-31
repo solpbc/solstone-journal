@@ -28,5 +28,11 @@ path = "tests/speech_worker_process.rs"
 harness = false
 required-features = ["full-tests"]
 
+[[test]]
+name = "coreml_worker_process"
+path = "tests/coreml_worker_process.rs"
+harness = false
+required-features = ["full-tests"]
+
 [lints]
 workspace = true
