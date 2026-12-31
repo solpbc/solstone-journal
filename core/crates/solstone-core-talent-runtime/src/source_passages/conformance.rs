@@ -719,3 +719,25 @@ fn the_nomination_request_carries_source_then_instruction_and_its_cap() {
     assert_eq!(cap("work"), 12);
     assert_eq!(cap("conversation"), 8);
 }
+
+#[test]
+fn every_nomination_asks_for_notes_in_the_language_of_its_source() {
+    for source in ["Mira: Lee could deploy v14.", "ミラ：リーはv14を出せる。"] {
+        let audio = long_unit(source);
+        let screen = SourceUnit {
+            kind: SourceKind::Screen,
+            ..audio.clone()
+        };
+        for (unit, talent) in [
+            (&audio, "conversation"),
+            (&screen, "work"),
+            (&screen, "conversation"),
+        ] {
+            let request = nomination_request(unit, talent).unwrap();
+            let Some(ContentPart::Text { text }) = request.contents.last() else {
+                panic!("the instruction is text");
+            };
+            assert!(text.ends_with(super::SOURCE_LANGUAGE), "{source} {talent}");
+        }
+    }
+}

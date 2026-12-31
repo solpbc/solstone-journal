@@ -76,7 +76,7 @@ pub(crate) fn is_ascii_only_output_context(context: &str) -> bool {
     )
 }
 
-/// Contexts that extract verbatim visible or source text without synthesizing
+/// Contexts that copy or closely follow source text without synthesizing
 /// owner-facing prose: they do not receive `# output_language` prose directives,
 /// though tight (`<= 512`) verbatim extractors (`import.strava.names`) still
 /// receive calibrated non-Latin output-token headroom.
@@ -84,7 +84,15 @@ fn is_verbatim_only_context(context: &str) -> bool {
     if let Some(category) = context.strip_prefix("observe.describe.") {
         return VERBATIM_DESCRIBE_CATEGORIES.contains(&category);
     }
-    matches!(context, "import.strava.names" | "import.document.vision")
+    matches!(
+        context,
+        "import.strava.names"
+            | "import.document.vision"
+            // Names and amounts are matched with the source they were read from,
+            // and notes are matched by the words they share with it.
+            | "transactions"
+            | "talent.passages"
+    )
 }
 
 /// Whether a Generate `context` produces owner-facing prose that should follow
@@ -752,6 +760,8 @@ mod tests {
             "entities:possible_names",
             "activity_media",
             "import.document.vision",
+            "talent.passages",
+            "transactions",
             "observe.describe.browsing",
             "observe.describe.calendar",
             "observe.describe.code",
@@ -777,7 +787,6 @@ mod tests {
             "import.document.describe",
             "import.image.vision",
             "observe.detect.topics",
-            "talent.passages",
             "experiences_detect_facet",
             "experience_compose",
             "sense",
