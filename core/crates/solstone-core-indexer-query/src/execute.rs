@@ -154,6 +154,7 @@ pub fn connection_search_withheld_body(
     reference_date: Date,
     body_entries: BodyEntryAdmission,
     possible_names: Option<PossibleNameAdmission>,
+    activity_text: Option<crate::ActivityTextReader>,
 ) -> Result<bool, IndexAccessError> {
     let compilation = compile_query(&request.query, reference_date);
     let day_bounded =
@@ -170,6 +171,7 @@ pub fn connection_search_withheld_body(
     if let Some(admission) = possible_names {
         connection.admit_possible_names(admission)?;
     }
+    connection.admit_activity_text(activity_text)?;
     connection.set_body_entries(BodyEntries::Admitted {
         admission: body_entries,
         strava_lines: true,
@@ -280,13 +282,7 @@ impl ConnectionIndexReader {
                     if let Some(admission) = &self.speech_lines {
                         connection.admit_speech_lines(Arc::clone(admission))?;
                     }
-                    if let Some(read) = self.activity_text.take()
-                        && connection.has_table("activity_provenance")?
-                    {
-                        crate::activity_search::register(&connection.connection, read)
-                            .map_err(|error| connection.classify(error))?;
-                        connection.activity_text = true;
-                    }
+                    connection.admit_activity_text(self.activity_text.take())?;
                     Some(connection)
                 }
                 Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => None,
@@ -1207,8 +1203,8 @@ pub(super) fn plan_with_options(
         );
     }
     if activity_text
-        && plan.has_live_match_expression
-        && crate::activity_search::admit(&mut plan, &temporal.remaining_text, words)
+        && let CompileOutcome::Compiled { expression } = &predicate.outcome
+        && crate::activity_search::admit(&mut plan, expression, &temporal.remaining_text, words)
     {
         return plan;
     }
@@ -2054,6 +2050,20 @@ pub(crate) struct QueryConnection {
 }
 
 impl QueryConnection {
+    fn admit_activity_text(
+        &mut self,
+        read: Option<crate::ActivityTextReader>,
+    ) -> Result<(), IndexAccessError> {
+        if let Some(read) = read
+            && self.has_table("activity_provenance")?
+        {
+            crate::activity_search::register(&self.connection, read)
+                .map_err(|error| self.classify(error))?;
+            self.activity_text = true;
+        }
+        Ok(())
+    }
+
     pub(crate) fn journal_root(&self) -> Option<&Path> {
         self.path.parent().and_then(|p| p.parent())
     }
@@ -4447,6 +4457,7 @@ impl QueryConnection {
         }
         let options = PlanOptions {
             boundary: Some(boundary),
+            activity_text: self.activity_text,
             ..PlanOptions::default()
         };
         let initial_plan = plan_with_options(
@@ -4458,7 +4469,7 @@ impl QueryConnection {
 
         // 1. Small FTS5 match set (rare/normal queries): evaluate the exact
         // matched rowids inside one snapshot without scanning `chunk_classification`
-        // or reading activity files on disk.
+        // or opening files unrelated to the matched rows.
         if let Some(rest) = initial_plan.where_clause.strip_prefix(MATCH_CLAUSE)
             && let Some(expression) = initial_plan.params.first()
         {

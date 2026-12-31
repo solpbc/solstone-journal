@@ -517,7 +517,14 @@ fn activity_search_keeps_writing_and_leaves_out_hidden_people_and_their_ties() {
         );
     };
     let scan = || solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
-    let queries = ["Finchy", "bob_finch", "Robbie", "windmill", "tulips"];
+    let queries = [
+        "Finchy",
+        "bob_finch",
+        "Robbie",
+        "windmill",
+        "tulips",
+        "\"Bob Finch\"",
+    ];
     let visible = || {
         for query in queries {
             let hits = search(query);
@@ -636,13 +643,7 @@ fn activity_search_checks_each_attempt_and_keeps_independent_writing() {
             "{query}"
         );
     }
-    for query in [
-        "清水",
-        "windm",
-        "\"Bob Finch\"",
-        "orchard AND Finchy",
-        "東京 NOT orchard",
-    ] {
+    for query in ["清水", "windm", "orchard AND Finchy", "東京 NOT orchard"] {
         assert_eq!(find(query)["results"], json!([]), "{query}");
     }
     let retry = find("orchard Finchy");
@@ -743,8 +744,27 @@ fn activity_search_uses_the_indexed_family_and_leaves_other_kinds_alone() {
     assert_eq!(find("Linden"), json!([]));
     assert_eq!(find("sailboat"), json!([]));
     assert_eq!(find("Planning").as_array().unwrap().len(), 1);
+    fs::remove_file(root.join("facets/work/hidden-names.json")).unwrap();
+    assert_eq!(find("sailboat").as_array().unwrap().len(), 1);
     fs::remove_dir_all(root.join("entities")).unwrap();
     write(root, "entities", "not a folder");
     assert_eq!(find("Planning").as_array().unwrap().len(), 1);
     assert_eq!(find("sailboat"), json!([]));
+}
+
+#[test]
+fn activity_search_does_not_borrow_transaction_amount_spellings() {
+    let journal = journal();
+    let root = journal.path();
+    let mut record = meeting("plans", json!([]));
+    record["description"] = json!("4.75");
+    record["relations"] = json!([{"from":"Finchy","to":"Ada","note":"4.7500"}]);
+    save(root, "work", &[&record]);
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    for categories in [&["facets"][..], &["facets", "transactions"]] {
+        grant(root, categories);
+        let find = |query: &str| ask(root, "search", json!({"query":query}))["results"].clone();
+        assert_eq!(find("\"4.75\"").as_array().unwrap().len(), 1);
+        assert_eq!(find("\"4.7500\""), json!([]), "{categories:?}");
+    }
 }

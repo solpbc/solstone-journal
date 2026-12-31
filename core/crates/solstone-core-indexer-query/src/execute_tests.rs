@@ -922,6 +922,7 @@ fn connection_recency_from_the_path_lookup_keys_answers_as_the_rows_do() {
             reference_date(),
             std::sync::Arc::new(|_: &str, _: i64, _: &str| true),
             None,
+            None,
         )
         .expect("withheld body probe")
     };
@@ -6114,6 +6115,7 @@ fn withheld_body_fast_matches_row_fallback_across_common_words_scopes_dates_and_
             reference_date(),
             Arc::clone(&admit),
             None,
+            None,
         )
         .expect("fast withheld body");
         set_keys_ready(0);
@@ -6123,6 +6125,7 @@ fn withheld_body_fast_matches_row_fallback_across_common_words_scopes_dates_and_
             req,
             reference_date(),
             admit,
+            None,
             None,
         )
         .expect("fallback withheld body");
@@ -8593,6 +8596,7 @@ fn an_ordinary_activity_that_answers_the_search_leaves_nothing_withheld() {
                 reference_date(),
                 Arc::new(|_: &str, _: i64, _: &str| true),
                 Some(Arc::new(move |_: &str, _: i64, _: &str| names)),
+                None,
             )
             .unwrap()
         };

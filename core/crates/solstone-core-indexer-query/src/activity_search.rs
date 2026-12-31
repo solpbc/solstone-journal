@@ -20,8 +20,9 @@ pub enum ActivityText {
 pub type ActivityTextReader = Box<dyn FnMut(&str, i64, &[u8]) -> ActivityText + Send>;
 
 /// True if this also supplied the plan's postings and bindings.
-pub(super) fn admit(plan: &mut SqlPlan, query: &str, words: bool) -> bool {
-    let expression = &plan.params[0];
+pub(super) fn admit(plan: &mut SqlPlan, expression: &str, query: &str, words: bool) -> bool {
+    // Use this attempt's actual words, before the plan expands decimal
+    // spellings for transaction rows.
     let excluded = expression
         .split('"')
         .step_by(2)

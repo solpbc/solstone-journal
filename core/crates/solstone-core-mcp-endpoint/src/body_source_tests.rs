@@ -5957,3 +5957,47 @@ fn a_window_of_damaged_lines_is_counted_once_and_never_offered() {
         );
     }
 }
+
+#[test]
+fn activity_search_uses_visible_words_for_the_body_hint_too() {
+    let journal = journal();
+    let root = journal.path();
+    let work = root.join("facets/work");
+    fs::create_dir_all(work.join("activities")).unwrap();
+    fs::write(
+        work.join("hidden-names.json"),
+        json!({"names":[{"name":"Finchy","hidden_at":"2026-01-02T03:04:05Z"}]}).to_string(),
+    )
+    .unwrap();
+    let meeting =
+        json!({"id":"walk","title":"Douro","participation":[{"name":"Finchy","role":"attendee"}]});
+    fs::write(
+        work.join(format!("activities/{DAY}.jsonl")),
+        format!("{meeting}\n"),
+    )
+    .unwrap();
+    workout_day(root);
+    let query = json!({"query":"Douro Finchy","day":DAY});
+    grant_kinds(root, &["transcripts", "facets"], ReadScope::WholeJournal);
+    for summary in [false, true] {
+        let mut args = query.clone();
+        args["summary"] = json!(summary);
+        let answer = call(root, "search", args);
+        assert_eq!(answer["relaxed"], true, "{answer}");
+        assert_eq!(answer["body_note"], BODY_WORDS, "{answer}");
+    }
+    grant_kinds(
+        root,
+        &["transcripts", "facets", "body"],
+        ReadScope::WholeJournal,
+    );
+    let answer = call(root, "search", query);
+    assert!(
+        answer["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|hit| hit["snippet"].as_str().unwrap().contains("Loop")),
+        "{answer}"
+    );
+}

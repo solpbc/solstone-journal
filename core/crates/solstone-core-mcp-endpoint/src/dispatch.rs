@@ -3998,6 +3998,7 @@ fn search_beside(
                 &resolution,
                 &request,
                 possible_names.admission(),
+                &activity_search,
             )?;
         if body_withheld {
             response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
@@ -4166,6 +4167,7 @@ fn search_beside(
             &resolution,
             &request,
             possible_names.admission(),
+            &activity_search,
         )?;
     if body_withheld {
         response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
@@ -4384,6 +4386,7 @@ fn search_withheld_body(
     resolution: &EntityResolutionOutcome,
     request: &ValidatedSearch,
     possible_names: PossibleNameAdmission,
+    activity_search: &Arc<crate::activity_search::ActivitySearch>,
 ) -> Result<bool, DispatchError> {
     if crate::body_source::holds_body(snapshot)
         || request.calendar_version.is_some()
@@ -4429,6 +4432,7 @@ fn search_withheld_body(
             crate::body_source::BodyDayEntries::default(),
         ),
         Some(possible_names),
+        Some(activity_search.reader()),
     )
     .map_err(index_error)
 }
