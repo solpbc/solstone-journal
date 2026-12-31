@@ -58,14 +58,23 @@ const MAX_RETIRED_HOPS: usize = 16;
 /// fails closed for chosen-facet access without hiding anything from
 /// whole-journal access.
 fn read_retired_names(journal: &Path) -> BTreeMap<String, RetiredName> {
-    let Ok(text) = fs::read_to_string(journal.join("facets").join("retired.json")) else {
-        return BTreeMap::new();
-    };
-    let Ok(Value::Object(root)) = serde_json::from_str::<Value>(&text) else {
-        return BTreeMap::new();
-    };
+    load_retired_names(journal).unwrap_or_default()
+}
+
+/// [`read_retired_names`], saying when what is there can't be read. A symlink
+/// is never followed: it could name a file outside the journal.
+fn load_retired_names(journal: &Path) -> std::io::Result<BTreeMap<String, RetiredName>> {
+    let malformed = || std::io::Error::new(ErrorKind::InvalidData, "not a list of retired names");
+    let path = journal.join("facets").join("retired.json");
+    match fs::symlink_metadata(&path) {
+        Ok(metadata) if metadata.is_file() => {}
+        Ok(_) => return Err(malformed()),
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(error) => return Err(error),
+    }
+    let root = serde_json::from_str::<Value>(&fs::read_to_string(path)?)?;
     let Some(Value::Object(names)) = root.get("names") else {
-        return BTreeMap::new();
+        return Err(malformed());
     };
     let well_formed = |value: Option<&Value>| {
         value
@@ -73,7 +82,7 @@ fn read_retired_names(journal: &Path) -> BTreeMap<String, RetiredName> {
             .filter(|id| is_well_formed_facet_id(id))
             .map(str::to_owned)
     };
-    names
+    Ok(names
         .iter()
         .filter_map(|(name, entry)| {
             let entry = entry.as_object()?;
@@ -92,7 +101,34 @@ fn read_retired_names(journal: &Path) -> BTreeMap<String, RetiredName> {
                 },
             ))
         })
-        .collect()
+        .collect())
+}
+
+/// Whether a retired facet now leads somewhere that older builds, which took
+/// the first entry with an id whether or not it led on, didn't follow it to.
+pub(crate) fn retired_facets_lead_elsewhere(journal: &Path) -> Result<bool, StoreError> {
+    load_retired_names(journal)?;
+    let facets = FacetDeclarationSet::from_journal(journal)?;
+    if facets
+        .names
+        .values()
+        .any(|facet| *facet == FacetResolution::Unreadable)
+    {
+        return Err(StoreError::Io(std::io::Error::other(
+            "a facet's declaration can't be read",
+        )));
+    }
+    let first_with_id = |id: &str| {
+        facets
+            .retired
+            .values()
+            .find(|entry| entry.id.as_deref() == Some(id))
+    };
+    Ok(facets
+        .retired
+        .values()
+        .filter(|entry| entry.redirects)
+        .any(|entry| facets.follow_successor(entry) != facets.follow(entry, first_with_id)))
 }
 
 impl FacetDeclarationSet {
@@ -278,6 +314,26 @@ impl FacetDeclarationSet {
     }
 
     fn follow_successor(&self, retired: &RetiredName) -> FacetResolution {
+        // Several entries can carry one id. A deleted one, or one that names
+        // itself as its successor, leads nowhere and may sort first.
+        self.follow(retired, |id| {
+            self.retired.values().find(|entry| {
+                entry.id.as_deref() == Some(id)
+                    && entry
+                        .successor
+                        .as_deref()
+                        .is_some_and(|successor| successor != id)
+            })
+        })
+    }
+
+    /// Follow a retired entry to a live facet, where `next` gives the entry
+    /// that says what became of an id.
+    fn follow<'a>(
+        &'a self,
+        retired: &RetiredName,
+        next: impl Fn(&str) -> Option<&'a RetiredName>,
+    ) -> FacetResolution {
         let mut successor = retired.successor.clone();
         for _ in 0..MAX_RETIRED_HOPS {
             let Some(id) = successor else {
@@ -297,11 +353,7 @@ impl FacetDeclarationSet {
                     _ => FacetResolution::Id(id),
                 };
             }
-            successor = self
-                .retired
-                .values()
-                .find(|entry| entry.id.as_deref() == Some(id.as_str()))
-                .and_then(|entry| entry.successor.clone());
+            successor = next(&id).and_then(|entry| entry.successor.clone());
         }
         FacetResolution::Missing
     }
@@ -990,6 +1042,71 @@ mod tests {
             let path = assign(&root, &["work"]);
             assert_eq!(ids(&root, path), vec![W]);
         }
+        std::fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    /// A facet merged twice: `a` into H1, whose folder was merged into H2,
+    /// which was merged into S. Every later entry sorts after a decoy.
+    fn twice_merged(second_hop: &str, third_hop: &str) -> String {
+        format!(
+            r#"{{"names":{{
+                "a":{{"state":"merged","id":null,"successor":"{X}"}},
+                {second_hop}
+                "h1":{{"state":"merged","id":"{X}","successor":"{Z}"}},
+                {third_hop}
+                "h2":{{"state":"merged","id":"{Z}","successor":"{S}"}}
+            }}}}"#
+        )
+    }
+
+    #[test]
+    fn an_entry_that_leads_nowhere_never_hides_a_later_step_to_the_facet_that_replaced_it() {
+        let root = reserve_temp_path("classification-hidden-hop");
+        declare(&root, "solstone", S);
+        let path = assign(&root, &["a"]);
+        let decoys = |id: &str, name: &str| {
+            [
+                String::new(),
+                format!(r#""{name}":{{"state":"renamed","id":"{id}","successor":"{id}"}},"#),
+                format!(r#""{name}":{{"state":"deleted","id":"{id}"}},"#),
+            ]
+        };
+        for second in decoys(X, "b_decoy") {
+            for third in decoys(Z, "h1_decoy") {
+                std::fs::write(
+                    root.join("facets").join("retired.json"),
+                    twice_merged(&second, &third),
+                )
+                .expect("retired");
+                assert_eq!(ids(&root, path), vec![S], "{second} {third}");
+            }
+        }
+        // One that really goes round ends as no facet.
+        std::fs::write(
+            root.join("facets").join("retired.json"),
+            format!(
+                r#"{{"names":{{
+                    "a":{{"state":"merged","id":"{X}","successor":"{Z}"}},
+                    "b":{{"state":"merged","id":"{Z}","successor":"{X}"}}
+                }}}}"#
+            ),
+        )
+        .expect("retired");
+        assert!(ids(&root, path).is_empty());
+        std::fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_retired_record_is_never_read_through_a_symlink() {
+        let root = reserve_temp_path("classification-retired-link");
+        declare(&root, "solstone", S);
+        let elsewhere = root.join("elsewhere.json");
+        std::fs::write(&elsewhere, twice_merged("", "")).expect("elsewhere");
+        std::os::unix::fs::symlink(&elsewhere, root.join("facets").join("retired.json"))
+            .expect("link");
+        let path = assign(&root, &["a"]);
+        assert!(ids(&root, path).is_empty());
         std::fs::remove_dir_all(root).expect("cleanup");
     }
 

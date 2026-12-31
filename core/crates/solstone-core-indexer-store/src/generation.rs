@@ -49,6 +49,9 @@ pub(crate) const META_NOTE_DAYS: &str = "note_days";
 /// Set to `1` once every Markdown file was checked for a table whose
 /// introduction older builds left out, and before that to how far the check is.
 pub(crate) const META_TABLE_INTRODUCTIONS: &str = "table_introductions";
+/// Set once segments that older builds lost the facet of were left to be sorted
+/// again, or there were none.
+pub(crate) const META_RETIRED_FACETS: &str = "retired_facets_followed";
 
 /// The stamp as found in a file, before any defaulting.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]

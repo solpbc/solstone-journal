@@ -1985,6 +1985,93 @@ fn an_upgrade_starts_no_full_pass_while_the_rows_of_missing_days_are_kept() {
 }
 
 #[test]
+fn a_segment_an_older_build_left_without_its_facet_regains_it_once() {
+    const LIVE: &str = "22222222-2222-4222-8222-222222222222";
+    const MERGED: &str = "77777777-7777-4777-8777-777777777777";
+    let journal = Journal::new();
+    let root = journal.path();
+    let facets_dir = root.join("facets");
+    fs::create_dir_all(facets_dir.join("studio")).unwrap();
+    fs::write(
+        facets_dir.join("studio").join("facet.json"),
+        format!(r#"{{"id":"{LIVE}","title":"Studio"}}"#),
+    )
+    .unwrap();
+    let retired = |decoy: &str| {
+        fs::write(
+            facets_dir.join("retired.json"),
+            format!(
+                r#"{{"names":{{
+                    "atelier":{{"state":"merged","id":null,"successor":"{MERGED}"}},
+                    {decoy}
+                    "shop":{{"state":"merged","id":"{MERGED}","successor":"{LIVE}"}}
+                }}}}"#
+            ),
+        )
+        .unwrap();
+    };
+    retired(&format!(
+        r#""barn":{{"state":"renamed","id":"{MERGED}","successor":"{MERGED}"}},"#
+    ));
+    let rel = "20260717/talk/090000_300/talents/activity.md";
+    journal.save(rel, "a morning at the bench");
+    journal.save(
+        "20260717/talk/090000_300/talents/facets.json",
+        r#"[{"facet":"atelier"}]"#,
+    );
+    scan_journal(root, true).unwrap();
+    let facets = || -> Vec<String> {
+        open_index(root)
+            .unwrap()
+            .prepare("SELECT facet_id FROM chunk_classification_facets WHERE path=?")
+            .unwrap()
+            .query_map([rel], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    let as_an_older_build_left_it = || {
+        let conn = open_index(root).unwrap();
+        conn.execute(
+            "DELETE FROM chunk_classification_facets WHERE path=?",
+            [rel],
+        )
+        .unwrap();
+        conn.execute(
+            "DELETE FROM index_meta WHERE key='retired_facets_followed'",
+            [],
+        )
+        .unwrap();
+    };
+    let reclassify_listed = || listed_attempts(root, Token::Reclassify).unwrap().is_some();
+
+    drain_now(root).unwrap();
+    as_an_older_build_left_it();
+    scan_journal(root, false).unwrap();
+    assert!(reclassify_listed());
+    let report = drain_now(root).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+    assert_eq!(facets(), [LIVE]);
+    scan_journal(root, false).unwrap();
+    assert!(!reclassify_listed(), "once is enough");
+
+    // Nothing to do when no entry leads anywhere new.
+    retired("");
+    as_an_older_build_left_it();
+    scan_journal(root, false).unwrap();
+    assert!(!reclassify_listed());
+
+    // And nothing is decided while the record can't be read.
+    fs::write(facets_dir.join("retired.json"), "{").unwrap();
+    as_an_older_build_left_it();
+    scan_journal(root, false).unwrap();
+    assert!(!reclassify_listed());
+    retired(&format!(r#""barn":{{"state":"deleted","id":"{MERGED}"}},"#));
+    scan_journal(root, false).unwrap();
+    assert!(reclassify_listed());
+}
+
+#[test]
 fn missing_facet_owned_memberships_self_heal_via_upgrade_queue_and_scan_without_looping() {
     const WORK_ID: &str = "11111111-1111-4111-8111-111111111111";
 

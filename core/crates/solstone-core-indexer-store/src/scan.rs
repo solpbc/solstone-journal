@@ -61,7 +61,8 @@ use crate::db::{
 };
 use crate::edge_refresh::STALE_EDGE_MTIME;
 use crate::generation::{
-    META_NOTE_DAYS, META_TABLE_INTRODUCTIONS, ScanReceipt, WRITER_VERSION, record_scan,
+    META_NOTE_DAYS, META_RETIRED_FACETS, META_TABLE_INTRODUCTIONS, ScanReceipt, WRITER_VERSION,
+    record_scan,
 };
 use crate::hide::{FileHide, HideCache};
 use crate::screen_text::screen_text_source_current;
@@ -2087,6 +2088,7 @@ fn mark_once_reindexes(
         tx.rollback()?;
     }
     let tables = reindex_table_introductions_once(conn, files, checkpoint)?;
+    reclassify_refollowed_facets_once(conn, journal, checkpoint)?;
     // Too many for one light scan to carry: a full pass takes turns with
     // saves instead.
     if queue_full_pass
@@ -2227,6 +2229,48 @@ fn reindex_notes_once(conn: &Connection) -> Result<Option<usize>, StoreError> {
          WHERE path GLOB ? AND COALESCE(day, '')='')",
         [solstone_core_format::content::observation_path_glob()],
     )?))
+}
+
+/// Older builds could lose track of a facet that was merged or renamed more
+/// than once, and stored its segments with no facet. If this journal has one,
+/// have them sorted again, once. That is queued before it is marked, so a stop
+/// in between only queues it twice, and nothing is marked while the record of
+/// retired facets can't be read.
+fn reclassify_refollowed_facets_once(
+    conn: &Connection,
+    journal: &Path,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), StoreError> {
+    let marked = conn
+        .query_row(
+            "SELECT 1 FROM index_meta WHERE key=?",
+            [META_RETIRED_FACETS],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some();
+    if marked {
+        return Ok(());
+    }
+    let queued = crate::classification::retired_facets_lead_elsewhere(journal).and_then(|lead| {
+        if lead {
+            solstone_core_indexer_todo::enqueue_token(
+                journal,
+                solstone_core_indexer_todo::Token::Reclassify,
+            )?;
+        }
+        Ok(())
+    });
+    if let Err(error) = queued {
+        log::warn!(target: "solstone::indexer", "retired facets not checked: {error}");
+        return Ok(());
+    }
+    crate::db::admit_scan_journal(checkpoint)?;
+    conn.execute(
+        "REPLACE INTO index_meta(key, value) VALUES (?, '1')",
+        [META_RETIRED_FACETS],
+    )?;
+    Ok(())
 }
 
 /// How many Markdown files the check for lost introductions reads between
