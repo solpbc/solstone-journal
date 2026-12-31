@@ -168,7 +168,7 @@ exclude = ["crates/solstone-core-service-legacy-evidence", "speech-worker-helper
 resolver = "3"
 
 [workspace.package]
-version = "2.0.126"
+version = "2.0.127"
 edition = "2024"
 rust-version = "1.95"
 license = "AGPL-3.0-only"
