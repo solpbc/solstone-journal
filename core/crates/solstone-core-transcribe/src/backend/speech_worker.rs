@@ -821,9 +821,11 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
                         max_window_samples: family.max_window_samples,
                         expected_vocab_size: family.expected_vocab_size,
                         expected_subsampling_factor: family.expected_subsampling_factor,
-                        // Published v1-v3 component binaries enforce deny_unknown_fields on
-                        // OpenRequest. Keep both optional fields omitted until a newer
-                        // component manifest is pinned.
+                        // One request serves every published worker, so both optional fields stay
+                        // out. A v2 worker refuses any field it doesn't know. A v4 worker picks its
+                        // own memory profile, and with no tag it uses the pack's `<|ko|>` slot. The
+                        // Vietnamese pack swaps the `<|ko|>` and `<|vi|>` names, so a "vi" tag
+                        // would ask that pack for Korean.
                         memory_profile: None,
                         language_tag: None,
                     },

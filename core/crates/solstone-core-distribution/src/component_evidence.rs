@@ -468,29 +468,48 @@ fn speech_pack_source(
     ))
 }
 
+/// Every desktop target runs `speech-worker`.
+const SPEECH_WORKER_TARGETS: &[&str] = &[
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-arm64",
+    "windows-x86_64",
+    "windows-aarch64",
+];
+
+/// Apple silicon runs Korean and Vietnamese in the bundled Core ML helper instead.
+const SPEECH_WORKER_KO_TARGETS: &[&str] = &[
+    "linux-x86_64",
+    "linux-aarch64",
+    "windows-x86_64",
+    "windows-aarch64",
+];
+
 /// Optional native `solstone-speech-worker` helper archives (`speech-worker-v2`
-/// and `speech-worker-v3`) are built by sol pbc from `core/speech-worker-helper/`
+/// and `speech-worker-v4`) are built by sol pbc from `core/speech-worker-helper/`
 /// with pinned upstream ONNX Runtime and sherpa-onnx inputs recorded in
-/// `core/speech-worker-helper/recipe-v2.toml` and `recipe-v3.toml`, bound to the
-/// five committed `v2` or `v3` component manifests and each sealed binary's
-/// pinned helper lockfile digest.
+/// `core/speech-worker-helper/recipe-v2.toml` and `recipe-v4.toml`, bound to the
+/// committed component manifest of every target that downloads them and each
+/// sealed binary's pinned helper lockfile digest.
 fn speech_worker_source(checkout: &Path, id: &str) -> Result<String, EvidenceError> {
     // Bind the standalone helper's lockfile to the source of the sealed binary.
     // The journal workspace lock changes independently on each release.
-    let (version, recipe_rel, commit, lock_sha, prefix) = match id {
+    let (version, recipe_rel, commit, lock_sha, prefix, targets) = match id {
         "speech-worker" => (
             "v2",
             "core/speech-worker-helper/recipe-v2.toml",
             "f6cf2012abf992b2835d6529afe7d19d7e71cbe9",
             "c4007b9d53b53fdfdf055fc25f8ab25c9d97f9a5ee7ac54a78a9636c3a2b1b76",
             "v",
+            SPEECH_WORKER_TARGETS,
         ),
         "speech-worker-ko" => (
-            "v3",
-            "core/speech-worker-helper/recipe-v3.toml",
-            "84d3e5509728c9c0f22321fe1f420bb1ea6f7988",
-            "62e2dd3167307f791d61000b5f3f9e5de469607061f636fdcb1fd5f12aa7c66d",
+            "v4",
+            "core/speech-worker-helper/recipe-v4.toml",
+            "714a7631611ae3f3dc33277001747c467dfe3506",
+            "e366bf9998316a88da12c86208fd62b2c359d34bd8e29c8b98832f7a48b1eeb0",
             "",
+            SPEECH_WORKER_KO_TARGETS,
         ),
         _ => return Err(EvidenceError::new(format!("unknown worker {id}"))),
     };
@@ -514,13 +533,7 @@ fn speech_worker_source(checkout: &Path, id: &str) -> Result<String, EvidenceErr
             ))
         })?;
     let recipe_sha = crate::digest::sha256_hex(&recipe_bytes);
-    for target in [
-        "linux-x86_64",
-        "linux-aarch64",
-        "macos-arm64",
-        "windows-x86_64",
-        "windows-aarch64",
-    ] {
+    for target in targets {
         let manifest_rel =
             format!("core/distribution/speech-worker/{version}/{target}/component-manifest.json");
         let manifest_bytes = std::fs::read(checkout.join(&manifest_rel))
@@ -5697,14 +5710,24 @@ mod tests {
     }
 
     #[test]
-    fn speech_worker_source_ignores_live_helper_cargo_lock_for_v2_and_v3() {
+    fn speech_worker_source_ignores_live_helper_cargo_lock_for_v2_and_v4() {
         let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
             .ancestors()
             .nth(3)
             .expect("repo root");
-        for (id, version, recipe_name) in [
-            ("speech-worker", "v2", "recipe-v2.toml"),
-            ("speech-worker-ko", "v3", "recipe-v3.toml"),
+        for (id, version, recipe_name, targets) in [
+            (
+                "speech-worker",
+                "v2",
+                "recipe-v2.toml",
+                SPEECH_WORKER_TARGETS,
+            ),
+            (
+                "speech-worker-ko",
+                "v4",
+                "recipe-v4.toml",
+                SPEECH_WORKER_KO_TARGETS,
+            ),
         ] {
             let expected = speech_worker_source(checkout, id)
                 .unwrap_or_else(|e| panic!("speech_worker_source({id}) failed: {e}"));
@@ -5716,13 +5739,7 @@ mod tests {
                 helper_dir.join(recipe_name),
             )
             .expect("copy recipe");
-            for target in [
-                "linux-x86_64",
-                "linux-aarch64",
-                "macos-arm64",
-                "windows-x86_64",
-                "windows-aarch64",
-            ] {
+            for target in targets {
                 let mdir = scratch.path().join(format!(
                     "core/distribution/speech-worker/{version}/{target}"
                 ));
@@ -5823,7 +5840,7 @@ mod tests {
                     row.source
                 );
                 if matches!(id, "speech-worker" | "speech-worker-ko") {
-                    let version = if id == "speech-worker" { "v2" } else { "v3" };
+                    let version = if id == "speech-worker" { "v2" } else { "v4" };
                     assert!(
                         row.source.contains(&format!(
                             "core/speech-worker-helper/recipe-{version}.toml@sha256:"

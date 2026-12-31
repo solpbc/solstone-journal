@@ -821,7 +821,7 @@ mod tests {
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
-        "assets/speech-worker-ko/6629a3550250896aee236a5bbd535ce4277af5ec3d64bd858964cb4d9a33c8c5/speech-worker-v3-linux-x86_64.tar.zst",
+        "assets/speech-worker-ko/285b4472e0144f00700f62f23dc803bb696a900d4212d59dd511f6e53039245e/speech-worker-v4-linux-x86_64.tar.zst",
         "assets/speech-worker/38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76/speech-worker-v2-linux-x86_64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -904,7 +904,7 @@ mod tests {
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
-        "assets/speech-worker-ko/59306b1484443103722673ed7e28ff9bf7729a38530348c2d2a26bbccdbf7746/speech-worker-v3-linux-aarch64.tar.zst",
+        "assets/speech-worker-ko/5ef5cca27a3bc715cfc87cfc6ea782d31fd67b5fa8538b3981a97d9fe557f9a2/speech-worker-v4-linux-aarch64.tar.zst",
         "assets/speech-worker/703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf/speech-worker-v2-linux-aarch64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -1098,7 +1098,7 @@ mod tests {
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
-        "assets/speech-worker-ko/1cb7521b2459f38d04703c1b08d5a72f235569d8372f24fa78fee710c505ce80/speech-worker-v3-windows-x86_64.zip",
+        "assets/speech-worker-ko/eef117fd0a90b096199355dc2ef4a576cad7b9cbde1463a976a975dabe8e9a88/speech-worker-v4-windows-x86_64.zip",
         "assets/speech-worker/a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4/speech-worker-v2-windows-x86_64.zip",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -1180,7 +1180,7 @@ mod tests {
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
-        "assets/speech-worker-ko/b4abfdd70e322d96f4f505781a7c3e2d2912cf5d4f0794a791e9e9bb0c28cba3/speech-worker-v3-windows-aarch64.zip",
+        "assets/speech-worker-ko/2e4ca2e9b12a29418c8c1e98d2211e04b12f8754952d0ff75850874de0eca30b/speech-worker-v4-windows-aarch64.zip",
         "assets/speech-worker/b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580/speech-worker-v2-windows-aarch64.zip",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -1426,7 +1426,7 @@ mod tests {
                     "{qualified} must admit exactly {expected_count} {unit} members"
                 );
             }
-            for (unit, version) in [("speech-worker", "v2"), ("speech-worker-ko", "v3")] {
+            for (unit, version) in [("speech-worker", "v2"), ("speech-worker-ko", "v4")] {
                 let workers: Vec<_> = set.iter().filter(|f| f.unit() == unit).collect();
                 if on_coreml(unit) {
                     assert!(workers.is_empty(), "{qualified} must not admit {unit}");

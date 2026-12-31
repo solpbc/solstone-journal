@@ -332,19 +332,19 @@ fn qualified_component_manifest_bytes(target: &str) -> Option<&'static [u8]> {
 fn cohere_manifest(target: &str) -> Option<&'static [u8]> {
     match target {
         "linux-x86_64" => Some(include_bytes!(
-            "../../../../distribution/speech-worker/v3/linux-x86_64/component-manifest.json"
+            "../../../../distribution/speech-worker/v4/linux-x86_64/component-manifest.json"
         )),
         "linux-aarch64" => Some(include_bytes!(
-            "../../../../distribution/speech-worker/v3/linux-aarch64/component-manifest.json"
+            "../../../../distribution/speech-worker/v4/linux-aarch64/component-manifest.json"
         )),
         "macos-arm64" => Some(include_bytes!(
             "../../../../distribution/speech-worker/v3/macos-arm64/component-manifest.json"
         )),
         "windows-x86_64" => Some(include_bytes!(
-            "../../../../distribution/speech-worker/v3/windows-x86_64/component-manifest.json"
+            "../../../../distribution/speech-worker/v4/windows-x86_64/component-manifest.json"
         )),
         "windows-aarch64" => Some(include_bytes!(
-            "../../../../distribution/speech-worker/v3/windows-aarch64/component-manifest.json"
+            "../../../../distribution/speech-worker/v4/windows-aarch64/component-manifest.json"
         )),
         _ => None,
     }
@@ -1765,7 +1765,7 @@ sha256 = "{}"
                         assert_eq!(selected.fetch_handle().unwrap().unit(), "speech-worker-ko");
                         assert_eq!(
                             selected.manifest().component_id,
-                            format!("speech-worker-v3-{host}")
+                            format!("speech-worker-v4-{host}")
                         );
                     } else {
                         assert_eq!(selected.manifest_sha256(), pin.manifest_sha256());
@@ -1825,27 +1825,11 @@ sha256 = "{}"
                     handle.origin_key()
                 );
             }
-            for (target, manifest, archive) in [
-                (
-                    "linux-x86_64",
-                    "5f1393136ccd04234c6871857880e2318e5d8d7b28db3da0dbe2cb28e23f94e5",
-                    "6629a3550250896aee236a5bbd535ce4277af5ec3d64bd858964cb4d9a33c8c5",
-                ),
-                (
-                    "linux-aarch64",
-                    "4b34f43cef30a281e9fba2130e19be8f291a5febf812c2dca4d472978b000479",
-                    "59306b1484443103722673ed7e28ff9bf7729a38530348c2d2a26bbccdbf7746",
-                ),
-                (
-                    "windows-x86_64",
-                    "a2f2b191b9f352a096f10c930b56e0cc9fef3687b6a402c062bffeb8844a1955",
-                    "1cb7521b2459f38d04703c1b08d5a72f235569d8372f24fa78fee710c505ce80",
-                ),
-                (
-                    "windows-aarch64",
-                    "3f407ab7e6b94f11dc0f847dead52ac7dc302756a11513722054c8dfee497c39",
-                    "b4abfdd70e322d96f4f505781a7c3e2d2912cf5d4f0794a791e9e9bb0c28cba3",
-                ),
+            for target in [
+                "linux-x86_64",
+                "linux-aarch64",
+                "windows-x86_64",
+                "windows-aarch64",
             ] {
                 let pin = SpeechComponentPin::test_pin(
                     target,
@@ -1853,13 +1837,17 @@ sha256 = "{}"
                     "speech-worker-ko",
                 )
                 .unwrap();
-                assert_eq!(pin.manifest_sha256(), manifest);
                 assert!(
                     pin.manifest()
                         .adapters
                         .contains(&wire::AdapterKind::SherpaCohereV1)
                 );
-                assert_eq!(pin.fetch_handle().unwrap().sha256(), archive);
+                // The catalog's archive is the one this manifest describes.
+                let origin_key = pin.fetch_handle().unwrap().origin_key();
+                assert!(
+                    origin_key.contains(&format!("/{}.", pin.manifest().component_id)),
+                    "{target}: {origin_key}"
+                );
             }
             // Apple silicon can only name that program, in order to remove it.
             assert!(

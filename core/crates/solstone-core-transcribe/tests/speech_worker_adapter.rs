@@ -163,6 +163,11 @@ mod desktop {
                     let open: OpenRequest = frame.decode_header().unwrap();
                     active_gen_dir = open.generation_dir.clone();
                     append_event(&active_gen_dir, "SPAWN");
+                    let sent: serde_json::Map<String, serde_json::Value> =
+                        frame.decode_header().unwrap();
+                    for field in sent.keys() {
+                        append_event(&active_gen_dir, &format!("OPEN_FIELD:{field}"));
+                    }
 
                     if scenario == "redaction-startup-runtime" {
                         eprintln!("mock stderr leak {SECRET_STDERR} dir={active_gen_dir}");
@@ -1397,6 +1402,57 @@ mod desktop {
         }
     }
 
+    fn t14_no_worker_is_sent_a_memory_profile_or_a_language_tag() {
+        // A v2 worker refuses a field it doesn't know, and the Vietnamese pack would read a "vi"
+        // tag as Korean.
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        for (language, family_id, scenario) in [
+            ("hi", "indic-600m-ext2", "happy"),
+            ("ko", "ko-nano-ext", "ko-words"),
+            ("vi", "vi-nano-ext", "ko-words"),
+        ] {
+            let fx = build_fixture(scenario);
+            let family = catalog.family(family_id).unwrap();
+            let profile = &family
+                .profiles
+                .iter()
+                .find(|profile| profile.language_tag == language)
+                .unwrap()
+                .profile_id;
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                family,
+                Some(fx.gen_dir.clone()),
+                Some(family.revision.clone()),
+                true,
+                noop_guard(),
+            );
+            drop(
+                recognizer
+                    .open_session(language, profile, &lease)
+                    .unwrap_or_else(|err| panic!("{language}: {err:?}")),
+            );
+            let log = read_events(&fx.events_log);
+            assert_eq!(
+                count_lines(&log, "OPEN_FIELD:profile_id"),
+                1,
+                "{language}: {log}"
+            );
+            for field in ["memory_profile", "language_tag"] {
+                assert_eq!(
+                    count_lines(&log, &format!("OPEN_FIELD:{field}")),
+                    0,
+                    "{language} was sent {field}: {log}"
+                );
+            }
+        }
+    }
+
     fn t03_multi_window_window_only_auto_switches_to_zero_overlap_and_preserves_all_3_windows() {
         let fx = build_fixture("window-only-3win");
         let recognizer = SpeechAdapterRecognizer::with_component_pin(
@@ -2269,6 +2325,10 @@ mod desktop {
         (
             "t13_a_low_memory_worker_is_never_kept_warm",
             t13_a_low_memory_worker_is_never_kept_warm,
+        ),
+        (
+            "t14_no_worker_is_sent_a_memory_profile_or_a_language_tag",
+            t14_no_worker_is_sent_a_memory_profile_or_a_language_tag,
         ),
     ];
 
