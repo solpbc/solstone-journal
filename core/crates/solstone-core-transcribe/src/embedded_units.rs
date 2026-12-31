@@ -3380,6 +3380,51 @@ mod tests {
     }
 
     #[test]
+    fn restored_spool_words_split_statements_where_the_unit_did() {
+        // Speech at 0-10 s and 14-20 s: the 4 s gap is cut to 1 s on each side.
+        let vad = VadResult {
+            duration_s: 20.0,
+            speech_duration_s: 16.0,
+            has_speech: true,
+            speech_segments: vec![(0.0, 10.0), (14.0, 20.0)],
+            noisy_rms: None,
+            noisy_s: 0.0,
+            loud_windows: 0,
+            speech_loud_windows: 0,
+        };
+        let audio = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+        let (_, reduction) = reduce_audio(&audio, &vad).expect("the gap is reduced");
+        // Reduced times. "okay," and "right" sit in the retained buffers either side
+        // of the cut; "so," and "anyway" are 1.5 s apart inside the second speech.
+        let spans = [
+            word(" okay,", 10.0, 10.4),
+            word(" right", 11.6, 12.0),
+            word(" so,", 12.5, 12.8),
+            word(" anyway", 14.3, 14.7),
+        ];
+        let unit = statements_from_spans(&spans, Some(&reduction));
+        let unit_texts: Vec<&str> = unit.iter().map(|s| s["text"].as_str().unwrap()).collect();
+        assert_eq!(unit_texts, ["okay,", "right so, anyway"]);
+
+        let placed = place_unit_words(&spans, Some(&reduction), 0, 0, usize::MAX);
+        let scratch = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let mut spool = DraftSpool::open(scratch.path()).unwrap();
+        spool.append_words(&placed).unwrap();
+        spool.sync_rows().unwrap();
+        let mut index = 0;
+        let mut spool_texts = Vec::new();
+        while let Some(span) = spool.next_statement_span(&mut index, &|| false).unwrap() {
+            spool.seek_words(span.origin).unwrap();
+            let mut text = String::new();
+            for _ in 0..span.words {
+                text.push_str(&spool.read_next_word().unwrap().text);
+            }
+            spool_texts.push(text.trim().to_owned());
+        }
+        assert_eq!(spool_texts, unit_texts);
+    }
+
+    #[test]
     fn seam_words_are_kept_once_at_restored_times() {
         let reduction = AudioReduction {
             segments: vec![solstone_core_observe_audio::SpeechSegment {
@@ -5046,11 +5091,20 @@ mod tests {
     fn turn_script(len: usize) -> Value {
         // Alone, a unit holds one 10 s sentence. In a longer recording, each sentence
         // starts in one unit and ends 6.5 s past the commit boundary, in the next.
-        let words = match len {
-            1_408_000 => vec![("hello", 10.0), ("there.", 19.0)],
-            1_760_000 => vec![("hello", 106.0)],
-            1_920_000 => vec![("there.", 15.0), ("hello", 116.0)],
-            320_000 => vec![("there.", 15.0)],
+        // The speech runs on without the long silence that would start a new statement.
+        let on = |from: u32, to: u32| (from..=to).map(|second| ("and", f64::from(second)));
+        let words: Vec<(&str, f64)> = match len {
+            1_408_000 => [("hello", 10.0)]
+                .into_iter()
+                .chain(on(11, 18))
+                .chain([("there.", 19.0)])
+                .collect(),
+            1_760_000 => [("hello", 106.0)].into_iter().chain(on(107, 108)).collect(),
+            1_920_000 => on(10, 14)
+                .chain([("there.", 15.0), ("hello", 116.0)])
+                .chain(on(117, 118))
+                .collect(),
+            320_000 => on(10, 14).chain([("there.", 15.0)]).collect(),
             _ => panic!("unexpected unit length {len}"),
         };
         let text = words
@@ -6020,13 +6074,27 @@ mod tests {
         let asr = ScriptAsr {
             seen: std::cell::RefCell::new(Vec::new()),
             script: |len| {
-                if len == 1_760_000 {
-                    json!({"text":"hello","words":[{"word":"hello","start":0.0,"end":0.2}]})
+                // The speech runs on without the long silence that would start a new
+                // statement.
+                let word = |word: &str, start: f64| json!({"word": word, "start": start, "end": start + 0.2});
+                let words: Vec<Value> = if len == 1_760_000 {
+                    (0..=109)
+                        .map(|second| word("hello", f64::from(second)))
+                        .collect()
                 } else if len == 480_000 {
-                    json!({"text":"there.","words":[{"word":"there.","start":29.5,"end":29.7}]})
+                    (10..=28)
+                        .map(|second| word("and", f64::from(second)))
+                        .chain([word("there.", 29.5)])
+                        .collect()
                 } else {
                     panic!("unexpected unit length {len}")
-                }
+                };
+                let text = words
+                    .iter()
+                    .map(|word| word["word"].as_str().unwrap())
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                json!({"text": text, "words": words})
             },
         };
         let file = run_file(&audio, root.path(), &asr, &|| false).unwrap();
@@ -6081,12 +6149,15 @@ mod tests {
 
     #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
     fn wordless_middle_script(len: usize) -> Value {
+        // The statement opened in the first unit stays open across the wordless second
+        // unit because the third unit opens with punctuation alone, which attaches to
+        // the statement after any silence.
         if len == 1_760_000 {
             json!({"text":"hello","words":[{"word":"hello","start":108.75,"end":108.95}]})
         } else if len == 1_920_000 {
             json!({"text":"","words":[]})
         } else if len == 320_000 {
-            json!({"text":"there.","words":[{"word":"there.","start":9.5,"end":9.7}]})
+            json!({"text":".","words":[{"word":".","start":9.5,"end":9.7}]})
         } else {
             panic!("unexpected unit length {len}")
         }

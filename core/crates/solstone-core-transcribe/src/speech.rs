@@ -829,6 +829,11 @@ fn reconcile_overlap_pair(
 }
 
 const PAUSE_SECONDS: f64 = 0.8;
+/// A silence this long starts a new statement in every script and precision.
+/// Word-precision speech outside the pause-aware scripts keeps short pauses
+/// inside a sentence, but a turn ending in a comma must not run on across a
+/// long silence. Silence reduction cuts only gaps longer than this.
+const LONG_PAUSE_SECONDS: f64 = 2.0;
 const MAX_STATEMENT_GRAPHEMES: usize = 80;
 
 /// State shared by the in-memory and streaming statement builders. Only the final
@@ -939,6 +944,7 @@ impl StatementBoundary {
                 || (!trailing_punct_only
                     && boundary
                     && ((self.ended && !continues_number)
+                        || start - self.previous_end >= LONG_PAUSE_SECONDS
                         || ((pause_aware || self.uses_pause)
                             && (start - self.previous_end >= PAUSE_SECONDS
                                 || (length_boundary
@@ -1592,7 +1598,83 @@ mod tests {
             ..fragment(text, start)
         };
         assert!(!state.observe(&word(" long", 0.0), None));
-        assert!(!state.observe(&word(" pause", 5.0), None));
+        assert!(state.observe(&word(" pause", 5.0), None));
+    }
+
+    #[test]
+    fn a_long_silence_starts_a_statement_and_a_short_pause_does_not() {
+        let word = |text: &str, start: f64| SpeechSpan {
+            text: text.to_owned(),
+            start,
+            end: start + 0.3,
+            probability: None,
+            precision: Precision::Word,
+        };
+        // Neither script is pause-aware, and the first word ends in a comma, so
+        // only the silence can start a statement.
+        for (first, next) in [
+            (" well,", " then"),
+            (" 그래서,", " 이제"),
+            (" لكن،", " الآن"),
+        ] {
+            for gap in [0.8, 1.5, 1.9] {
+                let mut state = StatementBoundary::default();
+                assert!(!state.observe(&word(first, 0.0), None));
+                assert!(
+                    !state.observe(&word(next, 0.3 + gap), None),
+                    "{first} {gap}"
+                );
+            }
+            for gap in [2.1, 3.0] {
+                let mut state = StatementBoundary::default();
+                assert!(!state.observe(&word(first, 0.0), None));
+                assert!(state.observe(&word(next, 0.3 + gap), None), "{first} {gap}");
+            }
+        }
+        // A combining mark after a long silence stays on its letter.
+        let mut state = StatementBoundary::default();
+        assert!(!state.observe(&word(" e", 0.0), None));
+        assert!(!state.observe(&word("\u{0301}", 3.3), None));
+        // Trailing punctuation after a long silence attaches. Its sentence end, not
+        // the silence, starts the next statement.
+        let mut state = StatementBoundary::default();
+        assert!(!state.observe(&word(" word,", 0.0), None));
+        assert!(!state.observe(&word(".", 3.3), None));
+        assert!(state.observe(&word(" next", 3.8), None));
+    }
+
+    #[test]
+    fn the_long_silence_is_measured_in_original_recording_time() {
+        use solstone_core_observe_audio::{VadResult, reduce_audio};
+        // Speech at 0-10 s and 14-20 s: the 4 s gap is cut to 1 s on each side.
+        let vad = VadResult {
+            duration_s: 20.0,
+            speech_duration_s: 16.0,
+            has_speech: true,
+            speech_segments: vec![(0.0, 10.0), (14.0, 20.0)],
+            noisy_rms: None,
+            noisy_s: 0.0,
+            loud_windows: 0,
+            speech_loud_windows: 0,
+        };
+        let audio = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+        let (_, reduction) = reduce_audio(&audio, &vad).expect("the gap is reduced");
+        let word = |text: &str, start: f64, end: f64| SpeechSpan {
+            text: text.to_owned(),
+            start,
+            end,
+            probability: None,
+            precision: Precision::Word,
+        };
+        // Reduced times: 1.2 s apart, but about 3 s apart once restored.
+        let okay = word(" okay,", 10.0, 10.4);
+        let right = word(" right", 11.6, 12.0);
+        let mut restored = StatementBoundary::default();
+        assert!(!restored.observe(&okay, Some(&reduction)));
+        assert!(restored.observe(&right, Some(&reduction)));
+        let mut reduced = StatementBoundary::default();
+        assert!(!reduced.observe(&okay, None));
+        assert!(!reduced.observe(&right, None));
     }
 
     #[test]
