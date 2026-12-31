@@ -333,7 +333,8 @@ pub fn read(root: &Path, source: &Path) -> Option<Value> {
 /// Change one row under the caller's source lock, shared by every writer of these receipts.
 /// Retire the previous receipt before replacing canonical bytes. A later failure
 /// to save new metadata leaves the canonical record readable in English.
-/// A file that no longer reads is set aside when there is a receipt to save.
+/// A file that no longer reads, or is too large to, is set aside when there is a
+/// receipt to save.
 pub fn publish(
     root: &Path,
     source: &Path,
@@ -357,6 +358,11 @@ pub fn publish(
                 .unwrap_or_default()
         }
         Ok(_) if receipt.is_none() => return Ok(()), // Readers already reject this file.
+        Ok(metadata) if metadata.is_file() => {
+            // Too large to read.
+            damaged = true;
+            Map::new()
+        }
         Ok(_) => {
             return Err(std::io::Error::other(
                 "invalid talent display metadata file",
@@ -642,6 +648,48 @@ mod tests {
                 Some(json!({"b": {"version": 1}, "c": {"version": 1}}))
             );
             assert_eq!(std::fs::read_dir(folder).unwrap().count(), 3);
+        }
+    }
+
+    #[test]
+    fn a_display_file_too_large_to_read_is_kept_beside_the_one_that_replaces_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = activity_path(dir.path(), "work", "20260202");
+        let folder = source.parent().unwrap();
+        std::fs::create_dir_all(folder).unwrap();
+        std::fs::write(&source, "{}\n").unwrap();
+        let path = display_path(&source);
+        let large = vec![b' '; MAX_RECEIPT + 1];
+        std::fs::write(&path, &large).unwrap();
+
+        publish(dir.path(), &source, "a", None).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), large);
+
+        publish(dir.path(), &source, "b", Some(json!({"version": 1}))).unwrap();
+        assert_eq!(
+            read(dir.path(), &source),
+            Some(json!({"b": {"version": 1}}))
+        );
+        let kept = std::fs::read_dir(folder)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|file| *file != path && *file != source)
+            .collect::<Vec<_>>();
+        assert_eq!(kept.len(), 1, "{kept:?}");
+        assert_eq!(std::fs::read(&kept[0]).unwrap(), large);
+
+        // Whatever isn't a file is never moved or replaced.
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+        assert!(publish(dir.path(), &source, "b", Some(json!({"version": 1}))).is_err());
+        assert!(path.is_dir());
+        #[cfg(unix)]
+        {
+            std::fs::remove_dir(&path).unwrap();
+            std::os::unix::fs::symlink(&kept[0], &path).unwrap();
+            assert!(publish(dir.path(), &source, "b", Some(json!({"version": 1}))).is_err());
+            assert!(path.is_symlink());
+            assert_eq!(std::fs::read(&kept[0]).unwrap(), large);
         }
     }
 
