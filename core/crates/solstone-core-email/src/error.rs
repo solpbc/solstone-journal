@@ -151,7 +151,8 @@ impl EmailError {
     }
 
     /// Whether this error puts the source into `needs_attention` and pauses
-    /// automatic scheduled syncs until the owner fixes it.
+    /// automatic scheduled syncs until the owner fixes it. An Outlook mailbox
+    /// stopped by `storage` is still tried each hour (`sync::live_start`).
     #[must_use]
     pub fn attention_reason(&self) -> Option<&'static str> {
         match self {

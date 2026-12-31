@@ -917,6 +917,10 @@ fn run_header_scan_inner(
     let initial_scan = !state.scan_complete;
     if initial_scan {
         state.phase = "scanning".to_owned();
+    } else if state.phase == "needs_attention" {
+        // The reason goes below, and a phase left behind would ask for
+        // attention without one if this scan stops on a passing fault.
+        state.phase = "steady".to_owned();
     }
     state.scan_paused = false;
     state.attention_reason = None;
@@ -2745,7 +2749,14 @@ pub(crate) fn live_start(
     if held_by_journal && !scheduled {
         return Err(EmailError::SignInHeldByJournal);
     }
-    if scheduled && (state.attention_reason.is_some() || held_by_journal) {
+    // Journal 2.0.126 was built without its Microsoft client, so every Outlook
+    // sync there stopped as a storage fault. Try those again: a fault that is
+    // still there records itself again.
+    let stopped = match state.attention_reason.as_deref() {
+        Some("storage") => !cfg.auth_mode.is_microsoft_graph(),
+        reason => reason.is_some(),
+    };
+    if scheduled && (stopped || held_by_journal) {
         return Ok(LiveStart::Skip(skipped_report(&state)));
     }
     if scheduled && crate::sign_in::blocked_by_keyring(root, cfg.auth_mode) {

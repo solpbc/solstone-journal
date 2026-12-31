@@ -508,3 +508,51 @@ fn a_cancel_while_catching_up_older_files_leaves_them_to_the_next_check() {
         assert!(outlook.has_file(), "{path} {tail}");
     }
 }
+
+#[test]
+fn an_outlook_mailbox_stopped_as_a_storage_fault_starts_again_on_schedule() {
+    let scheduled = |outlook: &Outlook| {
+        sync::live_start(
+            outlook.root(),
+            true,
+            solstone_core_sign_in_custody::Tier::Hardware,
+            false,
+        )
+        .unwrap()
+    };
+    let state = |outlook: &Outlook| store::read_state(outlook.root()).unwrap();
+
+    let outlook = Outlook::new(vec![sent("IMM-1")]);
+    outlook.sync().unwrap();
+    // What every sync on Journal 2.0.126 recorded.
+    let no_client = EmailError::Storage("this build does not offer sign in with Microsoft".into());
+    sync::record_sync_failure(outlook.root(), &no_client).unwrap();
+    assert_eq!(state(&outlook).attention_reason.as_deref(), Some("storage"));
+    outlook
+        .http
+        .state
+        .lock()
+        .unwrap()
+        .messages
+        .push(sent("IMM-2"));
+
+    // The connection drops partway through the first try: no reason is left, so
+    // the mailbox must not say it needs attention.
+    assert!(matches!(scheduled(&outlook), sync::LiveStart::Open(_)));
+    outlook.fail("/v1.0/me/messages/IMM-2?", "", FOREVER, Fault::Drop);
+    assert!(matches!(outlook.sync(), Err(EmailError::Unreachable(_))));
+    assert_eq!(state(&outlook).attention_reason, None);
+    assert_eq!(state(&outlook).phase, "steady");
+    outlook.heal();
+
+    sync::record_sync_failure(outlook.root(), &no_client).unwrap();
+    assert!(matches!(scheduled(&outlook), sync::LiveStart::Open(_)));
+    assert_eq!(outlook.sync().unwrap().landed_messages, 1);
+    assert_eq!(outlook.landed(), ["IMM-1", "IMM-2"]);
+    assert_eq!(state(&outlook).attention_reason, None);
+    assert_eq!(state(&outlook).phase, "steady");
+
+    // A sign-in Microsoft ended still waits for its owner.
+    sync::record_sync_failure(outlook.root(), &EmailError::MicrosoftSignInStopped).unwrap();
+    assert!(matches!(scheduled(&outlook), sync::LiveStart::Skip(_)));
+}

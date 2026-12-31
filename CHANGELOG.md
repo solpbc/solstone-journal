@@ -20,6 +20,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the activities view now counts unnamed voices separately from the people it names.
 - in the terminal, use the voice code from `speakers presence` with `--lines-digest` when you name or dismiss a voice. this keeps a new scan from putting a name on the wrong voice.
 - when you correct who spoke, your journal now updates the activity summary too. it waits a moment so you can correct several lines together.
+- in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, and you don't need to sign in again.
 - when you exported your journal, the file could include face samples kept beside your glows and some of your recordings. exports now leave those out. backups still keep them, and what your journal learned to recognize people by still goes with an export.
 - the labels your journal writes for entities could draw on a name you'd hidden or taken out of a facet. they no longer do.
 - a new story, or a note about someone, could link to a person you'd hidden or deleted. it no longer does.
