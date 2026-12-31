@@ -210,8 +210,10 @@ pub fn opus_packet_samples(packet: &[u8]) -> Option<i64> {
     (frame_count > 0 && samples <= 5760).then_some(samples)
 }
 
-/// The longest clip a journal takes, at 48 kHz.
+/// The longest glow clip a journal takes, at 48 kHz.
 pub const MAX_CLIP: u64 = 60 * 48_000;
+/// Longer than any clip of a recording, at 48 kHz: they are five minutes each.
+const MAX_RECORDING: u64 = 3_600 * 48_000;
 /// The longest Opus packet, at 48 kHz. An encoder trims less than one at the
 /// end, so an end mark that asks for more is wrong.
 pub const MAX_END_TRIM: u64 = 5_760;
@@ -386,7 +388,17 @@ fn renumber(pages: &[RawOggPage], sound: usize) -> Renumbered {
 /// own.
 pub fn prepare(bytes: &[u8]) -> Prepared {
     let Some(clip) = mono_opus(bytes) else {
-        return longest_run(bytes);
+        let (found, left) = find_pages(bytes);
+        if found.is_empty() {
+            // Only the start of a first page is a clip that never got going.
+            let first = bytes.get(5).is_none_or(|&kind| kind == 2);
+            return if first && matches!(left, Some(PageError::Cut)) {
+                Prepared::NoSound
+            } else {
+                Prepared::Unusable
+            };
+        }
+        return longest_run(&found, left.as_ref(), true, MAX_CLIP);
     };
     if clip.samples > MAX_CLIP {
         return Prepared::TooLong;
@@ -409,6 +421,36 @@ pub fn prepare(bytes: &[u8]) -> Prepared {
         to_end: !again.open,
         damaged: false,
     })
+}
+
+/// Make the end of a clip playable when its start went somewhere else. `bytes`
+/// may begin in the middle of a page. The longest run of whole pages is kept, as
+/// a clip of its own behind a header made here. `Sound::skipped` says where in
+/// the first clip it begins, and `Sound::damaged` that more was left out than
+/// the parts of a page at either end. `None` when no whole page of sound is left.
+pub fn prepare_rest(bytes: &[u8]) -> Option<Sound> {
+    let at = bytes.windows(4).position(|w| w == b"OggS")?;
+    let (mut found, left) = find_pages(&bytes[at..]);
+    let serial = found.first()?.page.serial;
+    // One channel, nothing to skip, 16 kHz at the microphone.
+    let head = *b"OpusHead\x01\x01\0\0\x80\x3e\0\0\0\0\0";
+    let tags = *b"OpusTags\0\0\0\0\0\0\0\0";
+    let made = |header_type, page_seq, payload: &[u8]| Found {
+        follows: true,
+        page: RawOggPage {
+            header_type,
+            granule_pos: 0,
+            serial,
+            page_seq,
+            segments: vec![payload.len() as u8],
+            payload: payload.to_vec(),
+        },
+    };
+    found.splice(..0, [made(2, 0, &head), made(0, 1, &tags)]);
+    match longest_run(&found, left.as_ref(), false, MAX_RECORDING) {
+        Prepared::Sound(sound) => Some(sound),
+        _ => None,
+    }
 }
 
 struct Found {
@@ -450,16 +492,14 @@ fn find_pages(bytes: &[u8]) -> (Vec<Found>, Option<PageError>) {
     (found, lost)
 }
 
-fn longest_run(bytes: &[u8]) -> Prepared {
+/// `left` is what `find_pages` couldn't read after the last page. `whole` is
+/// false when the sound before the first page went somewhere else.
+fn longest_run(found: &[Found], left: Option<&PageError>, whole: bool, longest: u64) -> Prepared {
     use Prepared::{NoSound, TooLong, Unusable};
-    let (found, left) = find_pages(bytes);
-    let cut = matches!(left, Some(PageError::Cut));
     let broken = matches!(left, Some(PageError::Bad | PageError::Io(_)));
     let ordered = found.iter().all(|f| f.follows);
     let Some(head) = found.first().map(|f| &f.page) else {
-        // Only the start of a first page is a clip that never got going.
-        let first = bytes.get(5).is_none_or(|&kind| kind == 2);
-        return if cut && first { NoSound } else { Unusable };
+        return Unusable;
     };
     let Some(pre_skip) = mono_pre_skip(head).filter(|_| head.header_type == 2) else {
         return Unusable;
@@ -518,9 +558,9 @@ fn longest_run(bytes: &[u8]) -> Prepared {
                 starts_at: u64::try_from(page.granule_pos)
                     .ok()
                     .and_then(|end| end.checked_sub(here))
-                    .filter(|&at| at <= MAX_CLIP && (index > 0 || !follows))
+                    .filter(|&at| at <= longest && (index > 0 || !follows || !whole))
                     .unwrap_or(counted),
-                from_start: index == 0 && *follows,
+                from_start: index == 0 && *follows && whole,
             });
         }
         let Some(here) = samples else { continue };
@@ -544,7 +584,7 @@ fn longest_run(bytes: &[u8]) -> Prepared {
             NoSound
         };
     };
-    if samples > MAX_CLIP {
+    if samples > longest {
         return TooLong;
     }
     let kept = sound[best.pages.clone()].iter().map(|f| &f.page);
@@ -972,5 +1012,54 @@ mod tests {
         let mut long = recorded(303);
         long.remove(2);
         assert_eq!(prepare(&joined(&long)), Prepared::TooLong);
+    }
+
+    #[test]
+    fn the_end_of_a_clip_plays_without_its_start() {
+        const FIVE_MINUTES: u64 = 300 * 48_000;
+        // Five minutes of pages, cut at every byte from the first sound to the second page's end,
+        // and in the middle.
+        let mut pages = recorded(1500);
+        pages[1501].header_type = 4;
+        let bytes = joined(&pages);
+        let starts: Vec<usize> = (0..=pages.len())
+            .map(|n| joined(&pages[..n]).len())
+            .collect();
+        for cut in (starts[2]..=starts[4]).chain([starts[700] + 1, starts[1501]]) {
+            let got = prepare_rest(&bytes[cut..]).expect("whole pages are left");
+            // The first page that is still whole.
+            let first = starts.iter().position(|&at| at >= cut).unwrap();
+            assert_eq!(got.skipped, (first as u64 - 2) * PAGE, "{cut}");
+            assert_eq!(got.skipped + got.samples, FIVE_MINUTES, "{cut}");
+            assert_eq!(first_page(&got), (first - 2) as u8, "{cut}");
+            assert!(got.to_end && !got.from_start && !got.damaged, "{cut}");
+            // Nothing in it says any more that it was cut.
+            assert_eq!(mono_opus(&got.bytes).unwrap().samples, got.samples);
+            let again = read_raw_ogg_pages(&got.bytes[..], EndMark::Optional).unwrap();
+            assert_eq!(again.last().unwrap().granule_pos, got.samples as i64);
+        }
+        // A piece missing further on leaves the longer side.
+        let holed = [&bytes[starts[10]..starts[20]], &bytes[starts[30] + 7..]].concat();
+        let got = prepare_rest(&holed).unwrap();
+        assert_eq!((got.skipped, got.damaged), (29 * PAGE, true));
+        assert_eq!(got.skipped + got.samples, FIVE_MINUTES);
+        // So does a broken page.
+        let mut broken = bytes[starts[10] + 5..].to_vec();
+        broken[starts[20] - starts[10] + 60] ^= 1;
+        let got = prepare_rest(&broken).unwrap();
+        assert!(got.damaged && got.skipped > 9 * PAGE);
+        // A last page that never finished doesn't count as more left out.
+        let got = prepare_rest(&bytes[starts[10] + 5..starts[40] + 9]).unwrap();
+        assert_eq!((got.samples, got.damaged), (29 * PAGE, false));
+        assert!(!got.to_end);
+        // Nothing whole is left, or it isn't a watch's sound.
+        for nothing in [
+            &bytes[starts[1501] + 1..],
+            b"",
+            b"any other bytes at all",
+            b"OggS",
+        ] {
+            assert_eq!(prepare_rest(nothing), None);
+        }
     }
 }
