@@ -11,13 +11,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the entities view, you can now delete more than 200 at once.
 - when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
 - in the terminal, `solstone call entities search` now finds entities by their label too.
-- on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests. the totals above the list say how many requests they cover.
+- on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests.
 - on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
 - when you delete something, the confirmation now says how many days the trash is set to keep it.
 - on the today view, "getting started" now puts the most useful step first: turning on thinking, then adding your phone, then photos and email. connecting an agent joins the list once your journal has something to read, and the terminal command for it is on the agents view.
 - on the today view, the line quoted under "your week" now says which day it's from.
 - the daily briefing is now called the daily summary across your journal, including on the today view, in search, and in "your week", where links to a day's summary now say "open the daily summary".
-- on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and the today view, the thinking view, and search no longer show their retired sections.
+- on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and search no longer shows their retired sections.
 - on the today view and the week view, your experiences now lead "your week". days without an experience still show a line from their daily summary when there is one, and days with an experience no longer show a daily summary line alongside it. when a week finishes with experiences and no daily summary lines, your journal still sends the "your week is ready" notification.
 - in search, notes your journal keeps about a person or thing now show under their day, with a link to who or what they're about. your journal gets older notes ready soon after you update.
 - you can now search for the label on a person or thing.
@@ -26,6 +26,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. if you'd already signed in, your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, with no need to sign in again.
 - in the solstone app, the words around a glow could still include a name you'd hidden, as part of a phrase such as "Bob's birthday". now your journal leaves those out too. while it can't read what you've hidden, it sends no words.
 - in the curation view, if your journal stopped while it was making a facet from a suggestion, trying again said the facet already existed. trying again now finishes it.
 - suggestions from agents now show each entity's type in your language.
@@ -47,11 +48,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you restored an earlier version of your own entity, your journal could forget it was you. now it doesn't, and your own entity is always a person.
 - names in scripts such as Greek or Japanese could be mismatched when your journal matched faces from your meetings, so a photo could be hidden or a match missed. they're now matched properly.
 - an entity with no type, or saved as an organization by an older version, could show as one thing in one view and something else in another. now the year view, the entity list and merge suggestions agree.
-- an agent you hadn't given your body data could be told a search had matches there when something else had matched. now it's told only when that's so.
+- an agent you hadn't given your body data could be told your body data had a match, when it matched only part of a search that your other entries matched in full. now it isn't.
 - when two facets had the same id, for example if you'd copied a facet's folder by hand, an agent that can read your whole journal could be given links that didn't open. now no agent sees either facet until one of them has its own id.
-- on the status view, the line at the top now tells you about a device problem even while a model downloads. a quiet device no longer hides a failed backup or a problem with search. the connection details below no longer give a second answer about your devices.
+- on the status view, the line at the top now tells you about a device problem even while a model downloads. a quiet device no longer hides a failed backup or a problem with search. the details below no longer give a second answer about your devices.
 - in lists, photo titles and text from your screen could show `&amp;` in place of an ampersand. a long first line from your screen could also appear twice.
-- sources, notifications and the map now use your journal's time zone for dates, even when your browser is on a different day.
+- sources, notifications and the map now show dates in your journal's time zone, even when your browser is on a different day.
 - in settings, a speech language you haven't installed could say setup failed. if you use confidential processing, settings now says so and still shows any download in progress.
 - when you clear logs in settings, the preview and the cleanup now use your journal's time zone, just as the nightly cleanup does.
 - if your journal refuses to list originals for removal and gives a reason, settings now shows you why.
@@ -60,14 +61,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `solstone journal grab` now lists screenshots and can save a screenshot as frame 1.
 - your journal now turns sideways photos and screenshots the right way up before describing them when the file says which way is up.
 - when two devices were active at once, a link to an activity could lead nowhere or open the wrong memory. the link now uses the device the activity names.
-- when an activity left out the device name, photos and summaries could be missing from an experience. they now appear when just one device matches. you can also save who spoke, even when your journal has recordings of the conversation from two devices.
+- when an activity left out the device name, photos and summaries could be missing from an experience. they now appear when just one device matches.
 - if you switched between Hindi and Telugu with automatic downloads on, the first recording could be left waiting. your journal now transcribes it right away.
 - if you removed a speech language while it was in use, its files could stay on disk. your journal now checks for those files when it starts and frees the space when it can.
-- on linux, old versions of the software that runs local models could pile up after updates. your journal now clears out older versions once the current one is ready. depending on your computer, the download for that software is about 30 or 37 MB with Vulkan and about 665 or 776 MB with CUDA, before unpacking.
+- on linux, old versions of the software that runs local models could pile up after updates. once the current version is ready, your journal now keeps it and the newest other version, and clears out older ones.
 - on a mac, your journal now checks for room before downloading the speech model. if the disk fills up, it tells you what went wrong.
-- when you import Apple Health data from the terminal, your journal now checks for room first, just as it does in the imports view.
+- when you import Apple Health data from the terminal, your journal now checks for room first.
 - when you export your journal from the terminal, you now get a warning if the copy may not fit on the disk you chose. the export still runs.
-- a long page with a wide table could fail to import. your journal now keeps as much text as fits and tells you when it cut the page short.
 - after you rename a device, `solstone journal doctor` now shows the same name as your journal.
 - on some IPv6 networks, signing in could fail. you can now sign in on those networks.
 - a proxy could keep your journal from reaching a model on the same computer. your journal now connects to it directly.
@@ -78,20 +78,19 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a password typed on the line under a "Password:" prompt in your terminal could show when you opened a terminal entry in memories, and in text a model read. now it's hidden in both.
 - if you hid or left out the first or last activity in an experience you shared, the people you shared it with could still see when that activity started or ended. now a share's times leave out anything you hid or left out. a moment you share still shows its own time, even if you hid or left out the activity it's about. experiences you've already shared are corrected soon after this update. if a share says "sign in again", the correction waits until you do. a copy someone already has can stay with them.
 - if you didn't give an agent your cycle and pregnancy details, it could still tell from a search whether a word was in them, and on which day, and it could miss days it was allowed to find. now a search for a word that's only in those details answers as if the word weren't there. it finds the days it missed once your journal has written them again, which it does after this update.
-- if your journal couldn't read which body days you'd hidden, an agent you'd let see body data could still open them through a result it already had. it could also find or open a day you'd just hidden, until search caught up. now it can do neither, except for a night that ran past midnight: an agent with your cycle and pregnancy details can find it until your journal writes the next day again.
+- if your journal couldn't read which body days you'd hidden, an agent you'd let see body data could still open them through a result it already had. it could also find or open a day you'd just hidden, until search caught up. now it can do neither, except for a night that ran past midnight: an agent with your cycle and pregnancy details can still find and open it until your journal writes the next day again.
 - an agent that can read your summaries could be told the times of an activity you'd hidden or hadn't given it, through an experience that activity was part of, and its people and photos if you'd let it see those. now the people and photos come only from activities it may see, and the start and end from those and the experience's moments. the experience's title, summary, places and moments, with their times, can still show an activity you hid or didn't give it.
 - after you deleted something an activity came from, such as a recording, an agent that can read your summaries could still be told the old title of an experience that activity was part of, until your journal wrote the experience again. the same went for its places and people, if you'd let the agent see those. now it isn't told any of them, except a title or places you wrote yourself. a search for a word from the old title or places can still find the experience until your journal writes it again.
 - after you merge two people, a saved voice now shows the name you kept.
 - in summaries of Granola meetings, your journal now recognizes "me" as you. it used to mistake Granola for a speaker.
 - the activities view now counts unnamed voices separately from the people it names.
 - in the terminal, use the voice code from `speakers presence` with `--lines-digest` when you name or dismiss a voice. this keeps a new scan from putting a name on the wrong voice.
-- when you correct who spoke, your journal now updates the activity summary too. it waits a moment so you can correct several lines together.
-- in 2.0.126, your journal stopped bringing in new Outlook mail and wrongly said to check for free space, and you couldn't sign in with Microsoft. both work again. your Outlook mail starts coming in by itself soon after you update, including what arrived in the meantime, and you don't need to sign in again.
+- when you correct who spoke on the speakers view, your journal now updates the activity summary too. it waits a moment so you can correct several lines together.
 - when you exported your journal, the file could include face samples kept beside your glows and some of your recordings. exports now leave those out. backups still keep them, and what your journal learned to recognize people by still goes with an export.
 - the labels your journal writes for entities could draw on a name you'd hidden or taken out of a facet. they no longer do.
 - a new story, or a note about someone, could link to a person you'd hidden or deleted. it no longer does.
 - if you moved a day folder or the whole chronicle folder and left a symbolic link, the backup view and terminal now name the folder. backup still skips the contents of a linked day and stops if the whole chronicle folder is a link.
-- when you set a backup destination in the terminal and the check couldn't run, you saw only the error. the terminal now tells you whether your journal saved the destination.
+- when you set a backup destination in the terminal with backup still off and the check couldn't run, you saw only the error. the terminal now tells you whether your journal saved the destination.
 - if you used a symbolic link to your journal folder, `solstone journal service install` could refuse it. you can now install and start the service through that link.
 - your journal could still add names and notes to a muted facet during daily thinking. it now skips that facet and catches up on missed days when you unmute it.
 - in the year view, the day it opened on now stays on screen when you make the window narrower.
@@ -100,7 +99,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you brought in Daylio or Day One entries, your journal couldn't read some older time zone names. it now recognizes those names.
 - paragraphs in a Gemini answer could run together. your journal now keeps the paragraph breaks.
 - long paragraphs in web pages, books and email files could break into short lines when you brought them in. your journal now keeps the paragraphs together.
-- when you brought in a full journal archive, places and names you'd hidden could show up again. they now stay hidden, and your place names come with them.
+- when you brought in a full journal archive, places you'd hidden, and names you'd hidden in a facet, could show up again. they now stay hidden, and your place names come with them.
 - when you brought in an M4A file with two voices on separate audio tracks, one voice could be missing. your journal now keeps both tracks together, even when one starts later.
 - on the agents view, an activity an agent read showed as a long id, with a link that didn't open it. it now names the facet, and for requests from now on it links to the activity.
 - on the memories view, the preview for an hour could come from a recording with no speech in it when another source had something to show. it now uses the other source.
@@ -133,9 +132,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your Claude account reaches its spending limit or runs out of credit, your journal now says the usage limit was reached. before, it said it couldn't read Claude's answer.
 - if the connection to ChatGPT or your own endpoint drops partway through an answer, your journal now says the answer couldn't be read, not that it couldn't connect.
 - saving your own endpoint again with its address typed a little differently, such as `Example.com` for `example.com`, no longer clears its key.
-- on the thinking view, a run that finished just as you opened it or its day could be missing until you looked again, and some runs didn't say which provider answered. new runs do.
+- on the thinking view, opening a run, or its day, just as the run finished could leave it missing until you looked again. that's fixed. some runs also didn't say which provider answered. new runs now name it.
 - `solstone call thinking local status`, `keys show` and four more commands now stop and tell you when you type something they don't take, instead of ignoring it.
-- on the thinking view, local thinking that's on and waiting to be confirmed now says "not ready" instead of "off", and a GPU check that failed no longer points you to the minimum requirements.
+- on the thinking view, local thinking that's on and waiting to be confirmed now says "not ready" instead of "off", and when your journal can't check the GPU, the view no longer points you to the minimum requirements.
 - on linux, `solstone journal think --dry-run` could wake the built-in model just to show you what would run. the model now stays asleep.
 - when your journal looked at a recording again and found nobody in it, the names from the first time could stay and still come up in search. now the recording drops them the next time your journal looks at it.
 - in a glow where you spoke Japanese, Chinese, Thai or another language written without spaces, your journal left out the quotes it picks from what you said. it now keeps them.
@@ -162,15 +161,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in search, after a blank line, the rest of an activity's description or details could run into its story, and a line in the story that began with "Topics:" could be missing. now each part is in its place.
 - search left out a paragraph right before an empty table. now it finds it.
 - after a facet was merged or renamed more than once, some of what you recorded in it could end up in no facet. your journal now puts it in the facet it belongs to, soon after you update.
-- if your journal stopped while it was updating connections, guests from your calendar might not get linked to the people they are. your journal now links them the next time.
-- a damaged date in a calendar event could stop search from updating. your journal now skips that date.
+- if your journal stopped while it was updating connections, guests from your calendar might not get linked to the right people. your journal now links them the next time it updates connections.
+- a damaged date in a calendar event could stop search from updating. it no longer does.
 - on the memories view, one damaged part of an entry, such as its summary or topics, could hide the others. now you see the others, and the view names the file it couldn't read.
-- in a recording of only your computer's sound, an agent now reads a voice with no name as "someone else", so it isn't taken for you.
+- in a recording of only your computer's sound, an agent now reads a line with no speaker as "someone else", so it isn't taken for you.
 - when an agent reads a WhatsApp chat you brought in, it's now told the chat is from WhatsApp.
-- when you asked an agent about a person, it could bring in a city's activities if the city also went by that name. now your journal leaves places out.
+- when you asked an agent about a person, it could bring in a city's activities if the city also went by that name. now, when an agent asks about a person, the city is left out.
 - the most recent day an agent gives for someone no longer comes from an activity where they were only on a screen or only spoken of.
 - when an agent asked how many memories match, the ones shared with you weren't counted properly. now they're all in the total. when it asks for short results, the shared ones are short too.
-- when an agent is shown places, the agents view now says which days they came from. for a week of body data, it now lists only the body entries the answer used.
+- when an agent asks for a week of body data, the agents view now lists only the body entries the agent was shown.
 - a recording in a language with its own speech files, such as Korean or Hindi, could be left without its words if your journal restarted while working on it. your journal now tries it again.
 - when an agent looked for a place by name and left out its accents or tone marks, your journal could miss it. now "pho thin" finds "Phở Thìn".
 - on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.

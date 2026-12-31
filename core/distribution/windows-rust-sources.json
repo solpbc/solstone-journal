@@ -1,9 +1,9 @@
 {
-  "cargo_lock_sha256": "697168319dba5c941af20246bed71b3f803b3050655bc7ee8510250163468f2d",
+  "cargo_lock_sha256": "80d558f3e64465b16c2afcedcdc657e86db65566dc3d9c7bc998b9d6aab85281",
   "dependency_source_companion": {
-    "bytes": 132610994,
-    "filename": "windows-rust-dependencies-697168319dba5c94.tar.gz",
-    "sha256": "0f55b292a481d93a85c6c8d6ffe83671b25f07a828369934be167a6099761ff6"
+    "bytes": 132610388,
+    "filename": "windows-rust-dependencies-80d558f3e64465b1.tar.gz",
+    "sha256": "ea02c9a94055cb2b5af3a9408873333c8d3b1c59a0687f405f9550565c880e2c"
   },
   "notice_texts": [
     {
@@ -25788,7 +25788,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.27.0#91c4949688358a8564a33a46ae23bb6196aa5789)",
+      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.27.1#b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-core",
       "notice_references": [
@@ -25799,17 +25799,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "91c4949688358a8564a33a46ae23bb6196aa5789",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/91c4949688358a8564a33a46ae23bb6196aa5789/LICENSE"
+            "revision": "b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.27.0#91c4949688358a8564a33a46ae23bb6196aa5789",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.27.1#b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b",
       "vcs": {
         "git": {
-          "sha1": "91c4949688358a8564a33a46ae23bb6196aa5789"
+          "sha1": "b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b"
         },
         "path_in_vcs": "crates/spl-core"
       },
@@ -25818,7 +25818,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.27.0#91c4949688358a8564a33a46ae23bb6196aa5789)",
+      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.27.1#b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-home",
       "notice_references": [
@@ -25829,17 +25829,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "91c4949688358a8564a33a46ae23bb6196aa5789",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/91c4949688358a8564a33a46ae23bb6196aa5789/LICENSE"
+            "revision": "b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.27.0#91c4949688358a8564a33a46ae23bb6196aa5789",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.27.1#b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b",
       "vcs": {
         "git": {
-          "sha1": "91c4949688358a8564a33a46ae23bb6196aa5789"
+          "sha1": "b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b"
         },
         "path_in_vcs": "crates/spl-home"
       },
@@ -25848,7 +25848,7 @@
     },
     {
       "archive_sha256": null,
-      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.27.0#91c4949688358a8564a33a46ae23bb6196aa5789)",
+      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.27.1#b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b)",
       "license_expression": "AGPL-3.0-only",
       "name": "spl-transport",
       "notice_references": [
@@ -25859,17 +25859,17 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "91c4949688358a8564a33a46ae23bb6196aa5789",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/91c4949688358a8564a33a46ae23bb6196aa5789/LICENSE"
+            "revision": "b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b/LICENSE"
           }
         }
       ],
       "notice_status": "texts-acquired",
       "repository": "https://github.com/solpbc/spl-rust",
-      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.27.0#91c4949688358a8564a33a46ae23bb6196aa5789",
+      "source": "git+https://github.com/solpbc/spl-rust?tag=v0.27.1#b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b",
       "vcs": {
         "git": {
-          "sha1": "91c4949688358a8564a33a46ae23bb6196aa5789"
+          "sha1": "b90c9aad3e4b7a82aba953733fb1c4e7d5297c2b"
         },
         "path_in_vcs": "crates/spl-transport"
       },
@@ -32261,7 +32261,7 @@
     "metadata_feature_scope": "workspace unified; conservative inclusion, not exact PE link graph",
     "notices": "non-dev dependency closure from Windows inventory binary roots in Windows-filtered Cargo metadata",
     "query": "cargo metadata --manifest-path core/Cargo.toml --locked --offline --format-version 1 --filter-platform x86_64-pc-windows-msvc --features solstone-core/journal-mcp-endpoint --features solstone-core/social-memory-dev --features solstone-core/tiles-dev --features solstone-core/tiles-mcp-dev --features solstone-core/glow-dev --features solstone-core/sealed-notice-links --features solstone-core/spl2; inventory roots; follow non-dev dependency edges",
-    "query_utc": "2026-12-30T07:25:29.778906+00:00",
+    "query_utc": "2026-12-31T07:26:16.473686+00:00",
     "shipped_feature_arguments": [
       "--features",
       "solstone-core/journal-mcp-endpoint",
@@ -32280,7 +32280,7 @@
     ],
     "source": "complete Cargo.lock external-source set",
     "source_package_count": 649,
-    "source_sha256": "d93faef1be445572d6461bf808e85c02a31875fd6e96cc579ccc6a14e4a313b4",
+    "source_sha256": "fe07422a13a10ee997d6f8915495aaa4cf5e4302cf4f55543e7609037ce160da",
     "windows_notice_package_count": 578,
     "windows_notice_path_package_count": 1
   },
