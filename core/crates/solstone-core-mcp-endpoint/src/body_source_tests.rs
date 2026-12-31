@@ -5883,3 +5883,77 @@ fn a_night_that_ended_outside_the_answer_is_no_source_of_it() {
     assert_eq!(sources_at_the_edges(root), FIRST_NIGHTS);
 }
 
+#[test]
+fn a_window_of_damaged_lines_is_counted_once_and_never_offered() {
+    let journal = journal();
+    let root = journal.path();
+    grant(root, ReadScope::WholeJournal);
+    fix_zone(root, "America/Denver");
+    for (hour, id) in [("07", "a"), ("08", "b"), ("09", "c")] {
+        let row = reading(id, &format!("2026-10-10 {hour}:10:00 -0600"), "70");
+        window(root, DAY, &format!("{hour}0000_3600"), &[row], None);
+    }
+    fs::write(
+        root.join("chronicle")
+            .join(DAY)
+            .join(STREAM)
+            .join("080000_3600")
+            .join("body.jsonl"),
+        "not a row\nnor this\n",
+    )
+    .unwrap();
+    let shape = |page: &Value| {
+        (
+            page["transcripts"].as_array().unwrap().len(),
+            page["unreadable"].as_u64().unwrap_or(0),
+        )
+    };
+    let listed = [None, Some("heart rate")].map(|kind| {
+        let mut args = json!({"day": DAY, "source": LABEL});
+        if let Some(kind) = kind {
+            args["kind"] = json!(kind);
+        }
+        let whole = shape(&call(root, "list_transcripts", args.clone()));
+
+        args["limit"] = json!(1);
+        let mut pages = Vec::new();
+        let mut cursor = Value::Null;
+        loop {
+            if !cursor.is_null() {
+                args["cursor"] = cursor;
+            }
+            let page = call(root, "list_transcripts", args.clone());
+            assert!(page["span_reference"].is_string(), "{kind:?}: {page}");
+            pages.push(shape(&page));
+            cursor = page["next_cursor"].clone();
+            if cursor.is_null() {
+                break (whole, pages);
+            }
+        }
+    });
+    let expected = || ((2, 1), vec![(1, 0), (0, 1), (1, 0)]);
+    assert_eq!(
+        listed,
+        [expected(), expected()],
+        "without a kind, and with one"
+    );
+
+    // With nothing else that day, the day's own link stays.
+    for hour in ["07", "09"] {
+        let dir = root.join("chronicle").join(DAY).join(STREAM);
+        fs::remove_dir_all(dir.join(format!("{hour}0000_3600"))).unwrap();
+    }
+    for args in [
+        json!({"day": DAY, "source": LABEL}),
+        json!({"day": DAY, "source": LABEL, "kind": "heart rate"}),
+    ] {
+        let list = call(root, "list_transcripts", args.clone());
+        assert_eq!(list["transcripts"], json!([]), "{list}");
+        assert_eq!(list["unreadable"], json!(1), "{list}");
+        assert!(list["span_reference"].is_string(), "{list}");
+        assert_eq!(
+            empty_note(root, args),
+            crate::dispatch::EMPTY_BUT_UNREADABLE
+        );
+    }
+}

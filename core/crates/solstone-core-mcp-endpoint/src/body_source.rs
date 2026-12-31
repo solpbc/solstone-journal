@@ -2519,6 +2519,22 @@ pub(crate) fn list_source(
     let include_womens_health = holds_womens_health(snapshot);
     let places_precision = snapshot.places_precision();
     let mut unreadable = if cursor.is_none() { shut } else { 0 };
+    // A window with no line that reads as a row. It is counted on the page that
+    // holds it, and never offered as one holding nothing.
+    let damaged = |window: &Window| {
+        clock.as_ref().is_some_and(|clock| {
+            window_rows(
+                window,
+                clock,
+                i64::from(from) * 1000,
+                i64::from(to) * 1000,
+                None,
+                include_womens_health,
+                places_precision,
+            )
+            .is_err()
+        })
+    };
     let in_range: Vec<&Window> = match (kind, clock.as_ref()) {
         (Some(kind), Some(clock)) => in_range
             .into_iter()
@@ -2533,12 +2549,9 @@ pub(crate) fn list_source(
                     places_precision,
                 ) {
                     Ok(rows) => !rows.is_empty(),
-                    // It can't say whether it holds the kind, so it isn't listed as
-                    // holding it, and it isn't left out unsaid.
-                    Err(()) => {
-                        unreadable += 1;
-                        false
-                    }
+                    // It can't say whether it holds the kind, so it isn't left
+                    // out unsaid.
+                    Err(()) => true,
                 }
             })
             .collect(),
@@ -2566,7 +2579,10 @@ pub(crate) fn list_source(
     // With nothing to list, an interval from before the range is still in it. A
     // window reached only by looking back isn't listed, so the answer says so.
     let mut began_earlier = false;
-    if let (true, Some(clock)) = (in_range.is_empty(), clock.as_ref()) {
+    if let (true, Some(clock)) = (
+        in_range.iter().all(|window| damaged(window)),
+        clock.as_ref(),
+    ) {
         for window in &behind {
             match window_rows(
                 window,
@@ -2578,7 +2594,7 @@ pub(crate) fn list_source(
                 places_precision,
             ) {
                 Ok(rows) => began_earlier |= !rows.is_empty(),
-                Err(()) if kind.is_some() => unreadable += 1,
+                Err(()) if kind.is_some() && cursor.is_none() => unreadable += 1,
                 Err(()) => {}
             }
         }
@@ -2631,7 +2647,7 @@ pub(crate) fn list_source(
         if !released(journal_root, day, stream, &window.name) {
             continue;
         }
-        let Ok(page) = page else {
+        let (Ok(page), false) = (page, damaged(window)) else {
             unreadable += 1;
             continue;
         };
