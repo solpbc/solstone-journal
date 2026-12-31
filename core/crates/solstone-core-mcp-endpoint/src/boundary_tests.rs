@@ -34931,6 +34931,142 @@ fn two_folders_with_one_facet_id_give_no_agent_a_link_it_cant_open() {
     }
 }
 
+/// Someone known only from activities is last seen on a day their counts hold.
+#[test]
+fn an_entity_known_from_activities_is_last_seen_on_a_day_that_counts() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let save = |facet: &str, id: &str, name: &str, kind: &str| {
+        write_entity_fixture(root, facet, id, id, name, Some(kind), None, None);
+        // No day of its own, so only an activity says when they were seen.
+        let link = root.join("facets").join(facet).join("entities").join(id);
+        fs::write(
+            link.join("entity.json"),
+            json!({"entity_id": id}).to_string(),
+        )
+        .unwrap();
+    };
+    for (id, name, kind) in [
+        ("ada", "Ada Ward", "Person"),
+        ("edith", "Edith Vane", "Person"),
+        ("oscar", "Oscar Lind", "Person"),
+        ("nell", "Nell Shaw", "Person"),
+        ("mara", "Mara Quill", "Person"),
+        ("voice", "Speaker 2", "Person"),
+        ("robin_a", "Robin Hale", "Person"),
+        ("harbor", "Harbor Project", "Project"),
+    ] {
+        save("alpha", id, name, kind);
+    }
+    save("beta", "robin_b", "Robin Hale", "Person");
+
+    let photo = root
+        .join("chronicle")
+        .join("20250611")
+        .join("import.image")
+        .join("120000_0");
+    fs::create_dir_all(&photo).unwrap();
+    fs::write(photo.join("image_transcript.md"), "Two people by a gate").unwrap();
+    let record = |day: &str, id: &str, stream: &str, segment: &str, who: &[(&str, &str)]| {
+        write_activity_line(
+            root,
+            "alpha",
+            day,
+            id,
+            "Afternoon",
+            100,
+            None,
+            Some(&[segment]),
+            (id == "met").then_some(&["Harbor Project"][..]),
+            Some(who),
+            Some(stream),
+            None,
+            None,
+        );
+    };
+    record(
+        "20250610",
+        "met",
+        "desk",
+        "090000_300",
+        &[
+            ("Ada Ward", "attendee"),
+            ("Edith Vane", "corresponded"),
+            ("Speaker 2", "heard"),
+            ("Robin Hale", "attendee"),
+        ],
+    );
+    record(
+        "20250611",
+        "photo",
+        "import.image",
+        "120000_0",
+        &[("Oscar Lind", "visible")],
+    );
+    // Later, all of them are only on a screen or spoken of.
+    record(
+        "20250620",
+        "screen",
+        "desk",
+        "100000_300",
+        &[
+            ("Ada Ward", "visible"),
+            ("Edith Vane", "visible"),
+            ("Oscar Lind", "mentioned"),
+            ("Nell Shaw", "visible"),
+            ("Mara Quill", "mentioned"),
+        ],
+    );
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: ["facets", "entities", "transcripts", "photos"]
+                    .map(Into::into)
+                    .into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    let count = |row: &Value, field: &str| row.get(field).and_then(Value::as_u64).unwrap_or(0);
+    for facet in [None, Some(FACET_A)] {
+        let mut args = json!({"day_to": "20250630", "include_summary": true});
+        if let Some(facet) = facet {
+            args["facet"] = json!(facet);
+        }
+        let list = probe(&journal, "list_entities", args).unwrap();
+        let mut seen: Vec<_> = list["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| {
+                (
+                    row["name"].as_str().unwrap(),
+                    row["last_seen"].as_str().unwrap(),
+                    row["last_day"].as_str().unwrap_or("no day"),
+                    count(row, "activities"),
+                    count(row, "corresponded_activities"),
+                    count(row, "in_photo_activities"),
+                )
+            })
+            .collect();
+        seen.sort_unstable();
+        let mut expected = vec![
+            ("Ada Ward", "20250610", "20250610", 1, 0, 0),
+            ("Edith Vane", "20250610", "20250610", 0, 1, 0),
+            ("Harbor Project", "20250610", "20250610", 1, 0, 0),
+            ("Oscar Lind", "20250611", "20250611", 0, 0, 1),
+        ];
+        // With one facet in the answer, the name is one person's.
+        if facet.is_some() {
+            expected.push(("Robin Hale", "20250610", "20250610", 1, 0, 0));
+        }
+        assert_eq!(seen, expected, "{facet:?}");
+    }
+}
+
 #[cfg(feature = "glow-dev")]
 mod glow_tests;
 mod place_tests;

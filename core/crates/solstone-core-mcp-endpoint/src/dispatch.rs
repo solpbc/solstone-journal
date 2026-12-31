@@ -6037,9 +6037,147 @@ fn names_taking_part(record: &Map<String, Value>) -> BTreeSet<String> {
         .collect()
 }
 
+/// The least a record's word for an entity can be and still count as activity
+/// of theirs. Below it they were only on a screen, or spoken of.
+const COUNTED_RANK: u8 = 2;
+
+/// Which entities a record counts for, and how: the one rule for when someone
+/// was last seen and for the counts beside it.
+struct EntityActivityRule<'a> {
+    journal_root: &'a Path,
+    /// Names across everything in scope, so that one more than one entity has
+    /// is never matched to either.
+    names: NamedEntities,
+    /// Tracked so a record's own list of names never counts for a person who
+    /// didn't take part.
+    is_person_by_id: BTreeMap<String, bool>,
+    places: &'a BTreeSet<String>,
+    resolver: crate::tools::activities::ActivityEntityResolver<'a>,
+    photo_cache:
+        BTreeMap<(String, String), solstone_core_segment::activity_images::ImageSegmentKind>,
+}
+
+impl<'a> EntityActivityRule<'a> {
+    fn new(
+        journal_root: &'a Path,
+        snapshot: &'a ConnectionReadSnapshot,
+        all_entities: &[(String, String, solstone_core_facets::ScopedFacetEntity)],
+        places: &'a BTreeSet<String>,
+    ) -> Self {
+        let mut is_person_by_id: BTreeMap<String, bool> = BTreeMap::new();
+        let mut names = NamedEntities::default();
+        for (_, _, item) in all_entities {
+            let kind = item
+                .identity
+                .get("type")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty());
+            let is_person = kind.is_none_or(|k| k.eq_ignore_ascii_case("person"));
+            is_person_by_id
+                .entry(item.entity_id.clone())
+                .or_insert(is_person);
+            names.add(item);
+        }
+        Self {
+            journal_root,
+            names,
+            is_person_by_id,
+            places,
+            resolver: crate::tools::activities::ActivityEntityResolver::new(journal_root, snapshot),
+            photo_cache: BTreeMap::new(),
+        }
+    }
+
+    fn is_person(&self, entity_id: &str) -> bool {
+        self.is_person_by_id.get(entity_id).copied().unwrap_or(true)
+    }
+
+    /// Raises each of `wanted` this record names to the rank it gives them.
+    fn rank(
+        &mut self,
+        facet_dir: &str,
+        day: &str,
+        record: &Map<String, Value>,
+        wanted: &BTreeSet<String>,
+        best_rank: &mut BTreeMap<String, u8>,
+    ) {
+        let mut raise = |entity_id: String, rank: u8| {
+            let best = best_rank.entry(entity_id).or_insert(rank);
+            *best = (*best).max(rank);
+        };
+        if let Some(entries) = record.get("participation").and_then(Value::as_array) {
+            for entry in entries.iter().filter_map(Value::as_object) {
+                let resolved_id = if let Some(eid) = someone_taking_part(entry, self.places) {
+                    wanted.contains(eid).then(|| eid.to_owned())
+                } else if let Some(name) = entry
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty() && !solstone_core_entity::is_placeholder_name(s))
+                {
+                    self.names
+                        .taking_part(name)
+                        .filter(|eid| wanted.contains(eid.as_str()))
+                        .cloned()
+                } else {
+                    None
+                };
+                let Some(eid) = resolved_id else {
+                    continue;
+                };
+                let role = entry
+                    .get("role")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let rank = match role {
+                    "attendee" => 5,
+                    "heard" => 4,
+                    "corresponded" => 3,
+                    "visible"
+                        if solstone_core_segment::activity_images::is_real_photo_record(
+                            self.journal_root,
+                            day,
+                            record,
+                            &mut self.photo_cache,
+                        ) =>
+                    {
+                        2
+                    }
+                    "visible" => 0,
+                    _ => 1,
+                };
+                raise(eid, rank);
+            }
+        }
+        if wanted.iter().all(|eid| self.is_person(eid)) {
+            return;
+        }
+        let taking_part = names_taking_part(record);
+        for token in self.resolver.resolve_record(facet_dir, day, record) {
+            let of_someone = taking_part.contains(&fold_literal(&token));
+            let resolved_id = if wanted.contains(token.as_str()) {
+                Some(token)
+            } else {
+                self.names
+                    .mentioned(&token)
+                    .filter(|eid| wanted.contains(eid.as_str()))
+                    .cloned()
+            };
+            let Some(eid) = resolved_id else {
+                continue;
+            };
+            if self.is_person(&eid) || (of_someone && self.places.contains(eid.as_str())) {
+                continue;
+            }
+            raise(eid, 5);
+        }
+    }
+}
+
 /// For facet-entity links not yet qualified by dated observations or `last_seen`
 /// on or before `effective_day_to`, find the latest day `<= effective_day_to` on
-/// which an admitted non-hidden, non-body activity in that facet references the
+/// which an admitted non-hidden, non-body activity in that facet counts for the
 /// entity.
 ///
 /// Only called when the connection holds `AdmittedCategory::Facets`.
@@ -6056,40 +6194,13 @@ fn latest_activity_day_for_unresolved_entities(
         return Ok(found);
     }
 
-    // Build per-facet unambiguous folded-name -> entity_id lookup across ALL
-    // scoped entities in each facet so bare names never falsely match across
-    // collisions, and track Person vs non-Person types so active_entities /
-    // sense.json fallback never qualifies a Person without participation.
-    let mut names_by_facet: BTreeMap<&str, NamedEntities> = BTreeMap::new();
-    let mut is_person_by_id: BTreeMap<String, bool> = BTreeMap::new();
-    for (facet_id, _, item) in all_entities {
-        let kind = item
-            .identity
-            .get("type")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
-        let is_person = kind.is_none_or(|k| k.eq_ignore_ascii_case("person"));
-        is_person_by_id
-            .entry(item.entity_id.clone())
-            .or_insert(is_person);
-        if unresolved_by_facet.contains_key(facet_id) {
-            names_by_facet
-                .entry(facet_id.as_str())
-                .or_default()
-                .add(item);
-        }
-    }
-
-    let mut entity_resolver =
-        crate::tools::activities::ActivityEntityResolver::new(journal_root, snapshot);
+    let mut rule = EntityActivityRule::new(journal_root, snapshot, all_entities, places);
 
     for (facet_id, (facet_dir, unresolved)) in unresolved_by_facet {
         let mut remaining = unresolved.clone();
         if remaining.is_empty() {
             continue;
         }
-        let unique_names = names_by_facet.get(facet_id.as_str());
         let mut stems = solstone_core_facets::list_activity_day_stems(journal_root, facet_dir)
             .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
         stems.retain(|day| day.as_str() <= effective_day_to);
@@ -6107,51 +6218,11 @@ fn latest_activity_day_for_unresolved_entities(
                 {
                     continue;
                 }
-                if let Some(entries) = record.get("participation").and_then(Value::as_array) {
-                    for entry in entries.iter().filter_map(Value::as_object) {
-                        if let Some(eid) = someone_taking_part(entry, places) {
-                            if remaining.remove(eid) {
-                                found.insert((facet_id.clone(), eid.to_owned()), day.clone());
-                            }
-                        } else if let Some(name) = entry
-                            .get("name")
-                            .and_then(Value::as_str)
-                            .map(str::trim)
-                            .filter(|s| !s.is_empty())
-                            && let Some(eid) =
-                                unique_names.and_then(|names| names.taking_part(name))
-                            && remaining.remove(eid.as_str())
-                        {
-                            found.insert((facet_id.clone(), eid.clone()), day.clone());
-                        }
-                    }
-                }
-                if remaining
-                    .iter()
-                    .any(|eid| !is_person_by_id.get(eid).copied().unwrap_or(true))
-                {
-                    let taking_part = names_taking_part(record);
-                    for token in entity_resolver.resolve_record(facet_dir, &day, record) {
-                        let of_someone = taking_part.contains(&fold_literal(&token));
-                        let resolved_id = if remaining.contains(token.as_str()) {
-                            Some(token)
-                        } else {
-                            unique_names
-                                .and_then(|names| names.mentioned(&token))
-                                .filter(|eid| remaining.contains(eid.as_str()))
-                                .cloned()
-                        };
-                        let Some(eid) = resolved_id else {
-                            continue;
-                        };
-                        if is_person_by_id.get(&eid).copied().unwrap_or(true)
-                            || (of_someone && places.contains(eid.as_str()))
-                        {
-                            continue;
-                        }
-                        if remaining.remove(eid.as_str()) {
-                            found.insert((facet_id.clone(), eid), day.clone());
-                        }
+                let mut best_rank = BTreeMap::new();
+                rule.rank(facet_dir, &day, record, &remaining, &mut best_rank);
+                for (eid, rank) in best_rank {
+                    if rank >= COUNTED_RANK && remaining.remove(&eid) {
+                        found.insert((facet_id.clone(), eid), day.clone());
                     }
                 }
                 if remaining.is_empty() {
@@ -6253,22 +6324,6 @@ fn summarize_entity_activities(
         return Ok((BTreeMap::new(), Vec::new()));
     }
 
-    let mut is_person_by_id: BTreeMap<String, bool> = BTreeMap::new();
-    let mut names = NamedEntities::default();
-    for (_, _, item) in all_entities {
-        let kind = item
-            .identity
-            .get("type")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
-        let is_person = kind.is_none_or(|k| k.eq_ignore_ascii_case("person"));
-        is_person_by_id
-            .entry(item.entity_id.clone())
-            .or_insert(is_person);
-        names.add(item);
-    }
-
     struct ScannedActivity {
         day: String,
         facet_dir: String,
@@ -6331,12 +6386,7 @@ fn summarize_entity_activities(
         }
     }
 
-    let mut photo_cache = BTreeMap::new();
-    let mut entity_resolver =
-        crate::tools::activities::ActivityEntityResolver::new(journal_root, snapshot);
-    let page_has_non_person = page_entity_ids
-        .iter()
-        .any(|eid| !is_person_by_id.get(eid).copied().unwrap_or(true));
+    let mut rule = EntityActivityRule::new(journal_root, snapshot, all_entities, places);
     let mut summaries: BTreeMap<String, EntityActivitySummary> = BTreeMap::new();
     for (day, mut day_items) in by_day {
         day_items.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
@@ -6348,82 +6398,16 @@ fn summarize_entity_activities(
         for moment in merged {
             let mut best_rank: BTreeMap<String, u8> = BTreeMap::new();
             for copy in std::iter::once(&moment.primary).chain(moment.copies.iter()) {
-                let photo_rec = solstone_core_segment::activity_images::is_real_photo_record(
-                    journal_root,
+                rule.rank(
+                    &copy.facet_dir,
                     &day,
                     &copy.record,
-                    &mut photo_cache,
+                    page_entity_ids,
+                    &mut best_rank,
                 );
-                if let Some(entries) = copy.record.get("participation").and_then(Value::as_array) {
-                    for entry in entries.iter().filter_map(Value::as_object) {
-                        let resolved_id = if let Some(eid) = someone_taking_part(entry, places) {
-                            page_entity_ids.contains(eid).then(|| eid.to_owned())
-                        } else if let Some(name) = entry
-                            .get("name")
-                            .and_then(Value::as_str)
-                            .map(str::trim)
-                            .filter(|s| {
-                                !s.is_empty() && !solstone_core_entity::is_placeholder_name(s)
-                            })
-                        {
-                            names
-                                .taking_part(name)
-                                .filter(|eid| page_entity_ids.contains(eid.as_str()))
-                                .cloned()
-                        } else {
-                            None
-                        };
-                        let Some(eid) = resolved_id else {
-                            continue;
-                        };
-                        let role = entry
-                            .get("role")
-                            .and_then(Value::as_str)
-                            .unwrap_or_default();
-                        let rank = match role {
-                            "attendee" => 5,
-                            "heard" => 4,
-                            "corresponded" => 3,
-                            "visible" if photo_rec => 2,
-                            "visible" => 0,
-                            _ => 1,
-                        };
-                        best_rank
-                            .entry(eid)
-                            .and_modify(|r| *r = (*r).max(rank))
-                            .or_insert(rank);
-                    }
-                }
-                if page_has_non_person {
-                    let taking_part = names_taking_part(&copy.record);
-                    for token in entity_resolver.resolve_record(&copy.facet_dir, &day, &copy.record)
-                    {
-                        let of_someone = taking_part.contains(&fold_literal(&token));
-                        let resolved_id = if page_entity_ids.contains(token.as_str()) {
-                            Some(token)
-                        } else {
-                            names
-                                .mentioned(&token)
-                                .filter(|eid| page_entity_ids.contains(eid.as_str()))
-                                .cloned()
-                        };
-                        let Some(eid) = resolved_id else {
-                            continue;
-                        };
-                        if is_person_by_id.get(&eid).copied().unwrap_or(true)
-                            || (of_someone && places.contains(eid.as_str()))
-                        {
-                            continue;
-                        }
-                        best_rank
-                            .entry(eid)
-                            .and_modify(|r| *r = (*r).max(5))
-                            .or_insert(5);
-                    }
-                }
             }
             for (eid, rank) in best_rank {
-                if rank < 2 {
+                if rank < COUNTED_RANK {
                     continue;
                 }
                 let entry = summaries.entry(eid).or_default();
