@@ -127,6 +127,22 @@ pub fn has_oversized_chunk(input: &str) -> bool {
         .any(|chunk| render_chunk(chunk).chars().nth(MAX_CHUNK_CHARS).is_some())
 }
 
+/// Whether a paragraph introduces a table with no rows. Older builds left that
+/// paragraph out.
+pub fn introduces_an_empty_table(input: &str) -> bool {
+    // Every table has a pipe, and most notes have none to parse for.
+    input.contains('|')
+        && parse_blocks(&sanitize_markdown(input).0)
+            .windows(2)
+            .any(|pair| {
+                matches!(
+                    pair,
+                    [MarkdownBlock::Paragraph(text), MarkdownBlock::Table(table)]
+                        if !text.trim().is_empty() && table.rows.is_empty()
+                )
+            })
+}
+
 fn sanitize_markdown(input: &str) -> (Cow<'_, str>, Vec<solstone_core_cli_copy::MessageDetail>) {
     let mut sanitized = String::new();
     let mut copied = 0;
@@ -303,6 +319,15 @@ fn chunk_blocks(blocks: &[MarkdownBlock]) -> Vec<RawChunk> {
                 intro = None;
             }
             MarkdownBlock::Table(table) => {
+                // With no row to carry it, the introduction stands alone.
+                if table.rows.is_empty() {
+                    push_chunk(
+                        &mut chunks,
+                        &headers,
+                        intro.take().unwrap_or_default(),
+                        false,
+                    );
+                }
                 for row in &table.rows {
                     let mut body = String::new();
                     append_intro(&mut body, intro.as_deref());
@@ -1016,6 +1041,33 @@ mod tests {
         for input in ["", "  \n", "# Heading\n", "---\n", "| A |\n| --- |\n"] {
             assert!(format_markdown(input).chunks.is_empty(), "{input:?}");
         }
+    }
+
+    #[test]
+    fn a_table_with_no_rows_keeps_the_paragraph_that_introduces_it() {
+        let markdown = |input: &str| -> Vec<String> {
+            format_markdown(input)
+                .chunks
+                .into_iter()
+                .map(|chunk| chunk.markdown)
+                .collect()
+        };
+        assert_eq!(
+            markdown(
+                "# Camping\n\nBring the tent pegs.\n\n| Item | Count |\n| --- | --- |\n\nThen drive north.\n"
+            ),
+            [
+                "# Camping\n\nBring the tent pegs.",
+                "# Camping\n\nThen drive north."
+            ]
+        );
+        // One with rows still gives each row its introduction, and no entry of
+        // its own.
+        let rows = markdown(
+            "Bring these.\n\n| Item | Count |\n| --- | --- |\n| pegs | 8 |\n| rope | 2 |\n",
+        );
+        assert_eq!(rows.len(), 2, "{rows:?}");
+        assert!(rows.iter().all(|row| row.starts_with("Bring these.")));
     }
 
     #[test]

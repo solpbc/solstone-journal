@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use serde_json::{Map, Value};
 use solstone_core_format::segment::is_date_key;
+
+use crate::entity_search::ts_to_day;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PathMetadata {
@@ -82,6 +88,43 @@ pub fn extract_path_metadata(rel_path: &str) -> PathMetadata {
     PathMetadata { day, facet, agent }
 }
 
+/// The day a note on a person or thing belongs to, as its own page dates it:
+/// the day it names, else the day it was written in the owner's timezone.
+/// Empty when it has neither. A day still to come is passed over, because
+/// search would leave the note out until then. `zone` is asked for only when
+/// the day depends on it.
+pub fn observation_day<E>(
+    note: &Map<String, Value>,
+    now: Timestamp,
+    zone: impl FnOnce() -> Result<TimeZone, E>,
+) -> Result<String, E> {
+    let named = note
+        .get("source_day")
+        .and_then(Value::as_str)
+        .and_then(|day| {
+            solstone_core_time::parse_day(day).or_else(|| Date::strptime("%Y-%m-%d", day).ok())
+        })
+        .map(solstone_core_time::day_key)
+        .filter(|day| is_date_key(day));
+    let day_in = |zone: &TimeZone| solstone_core_time::day_key(zone.to_datetime(now).date());
+    // A day before today in UTC has come everywhere.
+    if let Some(day) = &named
+        && *day < day_in(&TimeZone::UTC)
+    {
+        return Ok(day.clone());
+    }
+    let written = note.get("observed_at").unwrap_or(&Value::Null);
+    if named.is_none() && ts_to_day(written, &TimeZone::UTC).is_empty() {
+        return Ok(String::new());
+    }
+    let zone = zone()?;
+    let today = day_in(&zone);
+    Ok(named
+        .filter(|day| *day <= today)
+        .or_else(|| Some(ts_to_day(written, &zone)).filter(|day| *day <= today))
+        .unwrap_or_default())
+}
+
 fn basename(filename: &str) -> String {
     if let Some(value) = filename.strip_suffix(".md") {
         return value.to_string();
@@ -94,6 +137,8 @@ fn basename(filename: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     fn meta(rel: &str) -> (String, String, String) {
@@ -170,5 +215,55 @@ mod tests {
                 "{rel}"
             );
         }
+    }
+
+    #[test]
+    fn a_notes_day_is_the_one_it_names_else_the_owners_day_it_was_written() {
+        let day = |note: Value, now: &str| {
+            observation_day(
+                note.as_object().expect("note"),
+                now.parse().expect("time"),
+                || Ok::<_, ()>(solstone_core_time::zone("Asia/Tokyo").expect("known zone")),
+            )
+            .expect("zone reads")
+        };
+        let now = "2026-03-10T16:00:00Z";
+        // Already the 11th in Tokyo, so the 11th has come and the 12th hasn't.
+        let written = "2026-03-08T16:00:00Z";
+        for (named, expected) in [
+            ("20260304", "20260304"),
+            ("2026-03-04", "20260304"),
+            ("20260311", "20260311"),
+            ("20260312", "20260309"),
+            ("20260230", "20260309"),
+            ("-2026-03-04", "20260309"),
+        ] {
+            assert_eq!(
+                day(json!({"source_day": named, "observed_at": written}), now),
+                expected,
+                "{named}"
+            );
+        }
+        // Written by a clock that ran ahead.
+        assert_eq!(day(json!({"observed_at": "2026-04-01T00:00:00Z"}), now), "");
+        assert_eq!(day(json!({"source_day": 20260304}), now), "");
+    }
+
+    #[test]
+    fn a_notes_day_asks_for_the_owners_timezone_only_when_it_depends_on_it() {
+        let day = |note: Value| {
+            observation_day(
+                note.as_object().expect("note"),
+                "2026-03-10T16:00:00Z".parse().expect("time"),
+                || Err("settings can't be read"),
+            )
+        };
+        assert_eq!(
+            day(json!({"source_day": "20260309", "observed_at": 1})),
+            Ok("20260309".to_owned())
+        );
+        assert_eq!(day(json!({"observed_at": "soon"})), Ok(String::new()));
+        assert!(day(json!({"source_day": "20260310"})).is_err());
+        assert!(day(json!({"observed_at": "2026-03-08T16:00:00Z"})).is_err());
     }
 }

@@ -1888,6 +1888,102 @@ fn pre_upgrade_index_automatically_queues_full_scan_once_and_marks_upgraded() {
     assert!(listed(journal.path()).is_empty());
 }
 
+/// A journal with a note on Ann, indexed as a build that gave notes no day
+/// left it.
+fn journal_with_an_undated_note() -> (Journal, impl Fn(&Journal) -> String) {
+    let journal = Journal::new();
+    journal.save("20260717/talk/090000_300/talents/activity.md", "a walk");
+    let rel = "facets/work/entities/ann/observations.jsonl";
+    let path = rel
+        .split('/')
+        .fold(journal.path().to_path_buf(), |path, part| path.join(part));
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(
+        path,
+        "{\"content\":\"Likes tea\",\"source_day\":\"20260401\"}\n",
+    )
+    .unwrap();
+    scan_journal(journal.path(), true).unwrap();
+    let day = move |journal: &Journal| -> String {
+        open_index(journal.path())
+            .unwrap()
+            .query_row("SELECT day FROM chunks WHERE path=?", [rel], |row| {
+                row.get(0)
+            })
+            .unwrap()
+    };
+    (journal, day)
+}
+
+fn forget_note_days(journal: &Journal) {
+    open_index(journal.path())
+        .unwrap()
+        .execute_batch(
+            "UPDATE chunks SET day='' WHERE path GLOB 'facets/*/entities/*/observations.jsonl';
+             UPDATE chunk_sources SET day='' WHERE path GLOB 'facets/*/entities/*/observations.jsonl';
+             DELETE FROM index_meta WHERE key='note_days';",
+        )
+        .unwrap();
+}
+
+#[test]
+fn an_index_from_before_notes_had_days_is_upgraded_without_waiting_and_once() {
+    let (journal, day) = journal_with_an_undated_note();
+    let root = journal.path();
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    forget_note_days(&journal);
+
+    assert!(queue_upgrade_if_needed(root).unwrap());
+    assert_eq!(inspect(root).unwrap().keys, [Token::ScanFull.key()]);
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    let report = drain_now(root).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+    assert_eq!(day(&journal), "20260401");
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(listed(root).is_empty());
+
+    // A table check that was stopped is picked up too.
+    open_index(root)
+        .unwrap()
+        .execute(
+            "UPDATE index_meta SET value='after:20260717/' WHERE key='table_introductions'",
+            [],
+        )
+        .unwrap();
+    assert!(queue_upgrade_if_needed(root).unwrap());
+    drain_now(root).unwrap();
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+}
+
+#[test]
+fn an_upgrade_starts_no_full_pass_while_the_rows_of_missing_days_are_kept() {
+    let (journal, day) = journal_with_an_undated_note();
+    let root = journal.path();
+    let chronicle = root.join("chronicle");
+    let away = root.join("away");
+    fs::rename(&chronicle, &away).unwrap();
+    forget_note_days(&journal);
+
+    // Before a scan has said so, and after.
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(scan_journal(root, false).unwrap().retained_prune_guarded);
+    forget_note_days(&journal);
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    // The daily light scan does the work, and still keeps those rows.
+    assert!(scan_journal(root, false).unwrap().retained_prune_guarded);
+    assert_eq!(day(&journal), "20260401");
+    let kept: i64 = open_index(root)
+        .unwrap()
+        .query_row(
+            "SELECT count(*) FROM chunks WHERE path GLOB '20260717/*'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(kept, 1);
+    assert!(listed(root).is_empty());
+}
+
 #[test]
 fn missing_facet_owned_memberships_self_heal_via_upgrade_queue_and_scan_without_looping() {
     const WORK_ID: &str = "11111111-1111-4111-8111-111111111111";

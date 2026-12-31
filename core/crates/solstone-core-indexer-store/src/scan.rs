@@ -11,6 +11,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, 
 use solstone_core_format::agent_memory::{Coordinate, Origin, ReadyDocument, SourceKey};
 use solstone_core_format::chunker::{
     LEGACY_MAX_LINE_CHARS, exceeds_legacy_line_limit, has_oversized_chunk,
+    introduces_an_empty_table,
 };
 use solstone_core_format::content::{
     ContentResolution, Family, classify, produce_chunks, resolve_content_shape,
@@ -23,13 +24,15 @@ use solstone_core_indexer::discovery::{
 use solstone_core_indexer::edges::candidates::{EdgeLookup, EdgeResolver};
 use solstone_core_indexer::edges::discovery::discover_edge_files;
 use solstone_core_indexer::edges::registry::edge_source_for_rel;
-use solstone_core_indexer::edges::{EdgeError, EdgeValue, NormalizedEdge, extract_file_edges};
+use solstone_core_indexer::edges::{
+    EdgeError, EdgeValue, NormalizedEdge, extract_file_edges, owner_timezone_for_journal,
+};
 use solstone_core_indexer::entity_search::EntitySearchBuild;
 use solstone_core_indexer::entity_search::{
     ENTITY_SEARCH_WATERMARK_COUNT_PATH, ENTITY_SEARCH_WATERMARK_MTIME_PATH, EntitySearchRow,
     build_entity_search,
 };
-use solstone_core_indexer::metadata::extract_path_metadata;
+use solstone_core_indexer::metadata::{extract_path_metadata, observation_day};
 use solstone_core_indexer::stream::extract_stream;
 use solstone_core_indexer_todo::path_is_absent_error;
 use solstone_core_memory_original::{OriginalRead, read_original};
@@ -57,7 +60,9 @@ use crate::db::{
     sqlite_table_exists, write_entity_search_watermark, write_segment_aggregate_migration,
 };
 use crate::edge_refresh::STALE_EDGE_MTIME;
-use crate::generation::{ScanReceipt, WRITER_VERSION, record_scan};
+use crate::generation::{
+    META_NOTE_DAYS, META_TABLE_INTRODUCTIONS, ScanReceipt, WRITER_VERSION, record_scan,
+};
 use crate::hide::{FileHide, HideCache};
 use crate::screen_text::screen_text_source_current;
 #[cfg(test)]
@@ -246,6 +251,20 @@ impl GoneDays {
         self.gone > 0
             && (self.gone == self.indexed || (self.gone >= 2 && self.gone * 4 >= self.indexed))
     }
+}
+
+/// Whether so many indexed days are missing from disk that a light pass would
+/// keep their rows. A full pass removes them, so only the owner starts one then.
+pub(crate) fn days_missing(
+    conn: &Connection,
+    journal: &Path,
+    files: &BTreeMap<String, PathBuf>,
+) -> Result<bool, StoreError> {
+    let stamps = load_file_stamps(conn)?;
+    let edges = edge_file_mtimes(conn)?;
+    let discovered = discovered_days(files);
+    let stored = stamps.keys().chain(edges.keys()).map(String::as_str);
+    Ok(GoneDays::measure(journal, stored, |day| discovered.contains(day)).guarded())
 }
 
 fn retained_day_warning(day: &str, count: usize) -> solstone_core_cli_copy::MessageDetail {
@@ -2026,7 +2045,7 @@ fn reconcile_edges_handing_off(
 /// plans were left for a scan to index again.
 const RETIRED_EVENT_PLANS_META: &str = "retired_event_plans";
 
-/// Leave for indexing the files a change of owner addresses or the retired plan
+/// Leave for indexing the files a change of owner addresses or a newer indexing
 /// rule reaches. Each is a no-op once done. A rebuild runs these before its
 /// first turn, so the pass that finishes it doesn't index those files again.
 fn mark_once_reindexes(
@@ -2053,6 +2072,7 @@ fn mark_once_reindexes(
     let tx = conn.transaction_with_behavior(TransactionBehavior::Deferred)?;
     let hidden = reindex_hidden_once(&tx, journal)?;
     let markdown = reindex_long_markdown_once(&tx, files)?;
+    let notes = reindex_notes_once(&tx)?;
     // This reads everyone in the journal, so only the daily light scan does it.
     let left = if queue_full_pass {
         reindex_names_left_to_others(&tx, journal)?.len()
@@ -2060,16 +2080,24 @@ fn mark_once_reindexes(
         0
     };
     let briefings = reindex_briefing_summary_once(&tx)?;
-    if hidden.is_some() || markdown.is_some() || left > 0 || briefings.is_some() {
+    if hidden.is_some() || markdown.is_some() || notes.is_some() || left > 0 || briefings.is_some()
+    {
         commit_scanned(tx, checkpoint)?;
     } else {
         tx.rollback()?;
     }
+    let tables = reindex_table_introductions_once(conn, files, checkpoint)?;
     // Too many for one light scan to carry: a full pass takes turns with
     // saves instead.
     if queue_full_pass
-        && hidden.unwrap_or(0) + markdown.unwrap_or(0) + left + briefings.unwrap_or(0)
+        && hidden.unwrap_or(0)
+            + markdown.unwrap_or(0)
+            + notes.unwrap_or(0)
+            + tables
+            + left
+            + briefings.unwrap_or(0)
             > crate::todo::scan_turns_min()
+        && !days_missing(conn, journal, files)?
         && let Err(error) = solstone_core_indexer_todo::enqueue_token(
             journal,
             solstone_core_indexer_todo::Token::ScanFull,
@@ -2180,6 +2208,110 @@ fn reindex_long_markdown_once(
         )?;
     }
     Ok(Some(marked))
+}
+
+/// Older builds gave notes on people and things no day. Leave every file that
+/// holds an undated one for this scan to index again, once. Says how many files
+/// it left, or nothing once done.
+fn reindex_notes_once(conn: &Connection) -> Result<Option<usize>, StoreError> {
+    let first = conn.execute(
+        "INSERT OR IGNORE INTO index_meta(key, value) VALUES (?, '1')",
+        [META_NOTE_DAYS],
+    )?;
+    if first == 0 {
+        return Ok(None);
+    }
+    Ok(Some(conn.execute(
+        "UPDATE files SET mtime=-1 WHERE mtime != -1 AND path IN (\
+         SELECT path FROM chunk_sources \
+         WHERE path GLOB ? AND COALESCE(day, '')='')",
+        [solstone_core_format::content::observation_path_glob()],
+    )?))
+}
+
+/// How many Markdown files the check for lost introductions reads between
+/// commits.
+const TABLE_INTRODUCTIONS_STEP: usize = 512;
+
+/// What the check for lost introductions keeps while it isn't done: this, then
+/// the last path it read.
+const TABLE_INTRODUCTIONS_AFTER: &str = "after:";
+
+/// Older builds left out the paragraph that introduces a table with no rows,
+/// and nothing in the index shows which notes lost one. Read each indexed
+/// Markdown file once and leave those for this scan to index again. That can
+/// take a while, so it commits as it goes: a check that is stopped goes on from
+/// its last commit. A file that can't be read is left for the scan to try again
+/// by itself, so it never holds up the rest. Says how many files it left.
+fn reindex_table_introductions_once(
+    conn: &mut Connection,
+    files: &BTreeMap<String, PathBuf>,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<usize, StoreError> {
+    let mut progress = conn
+        .query_row(
+            "SELECT value FROM index_meta WHERE key=?",
+            [META_TABLE_INTRODUCTIONS],
+            |row| row.get::<_, String>(0),
+        )
+        .optional()?
+        .unwrap_or_default();
+    let mut left = 0;
+    while progress != "1" {
+        let after = progress
+            .strip_prefix(TABLE_INTRODUCTIONS_AFTER)
+            .unwrap_or_default();
+        let paths = conn
+            .prepare(
+                "SELECT path FROM files WHERE path > ? AND path GLOB '*.md' AND mtime != -1 \
+                 ORDER BY path LIMIT ?",
+            )?
+            .query_map(params![after, TABLE_INTRODUCTIONS_STEP as i64], |row| {
+                row.get::<_, String>(0)
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut leave = Vec::new();
+        for rel in &paths {
+            crate::db::admit_scan_journal(checkpoint)?;
+            // One that is away, on a disk that isn't there now, is read again
+            // if it comes back.
+            let Some(path) = files.get(rel) else {
+                leave.push(rel);
+                continue;
+            };
+            match fs::read_to_string(path) {
+                Ok(text) => {
+                    if introduces_an_empty_table(&text)
+                        && resolve_content_shape(path, rel)
+                            == ContentResolution::Indexed(Family::Markdown)
+                    {
+                        leave.push(rel);
+                    }
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => {
+                    log::warn!(target: "solstone::indexer", "Markdown reindex could not check {rel}: {error}");
+                    leave.push(rel);
+                }
+            }
+        }
+        progress = match paths.last() {
+            Some(last) if paths.len() == TABLE_INTRODUCTIONS_STEP => {
+                format!("{TABLE_INTRODUCTIONS_AFTER}{last}")
+            }
+            _ => "1".to_owned(),
+        };
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        for rel in leave {
+            left += tx.execute("UPDATE files SET mtime=-1 WHERE path=?", [rel])?;
+        }
+        tx.execute(
+            "REPLACE INTO index_meta(key, value) VALUES (?, ?)",
+            params![META_TABLE_INTRODUCTIONS, progress],
+        )?;
+        commit_scanned(tx, checkpoint)?;
+    }
+    Ok(left)
 }
 
 /// The `index_meta` key marking that what hides kept in search before hides
@@ -3366,8 +3498,9 @@ fn ensure_file_current(
             warning,
         ))
     })?;
-    // A file whose hide can't be read keeps no rows and is not current, so
-    // every scan tries it again until the hide reads.
+    // A file whose hide can't be read keeps no rows, and one with a note that
+    // can't be dated keeps it with no day. Neither is current, so every scan
+    // tries it again until what it needs reads.
     let stored = if outcome.undecidable.is_some() {
         FileStamp {
             mtime: UNDECIDED_MTIME,
@@ -3402,9 +3535,9 @@ const UNDECIDED_MTIME: i64 = -1;
 struct FileOutcome {
     display_stamp: Option<String>,
     warnings: Vec<solstone_core_cli_copy::MessageDetail>,
-    /// The file was left not current, with no rows or only the rows a hide
-    /// could decide, because what hides part of it couldn't be read. Says what
-    /// couldn't be read.
+    /// The file was left not current. What hides part of it couldn't be read,
+    /// so it has no rows or only the ones a hide could decide, or the owner's
+    /// timezone couldn't, so a note has no day yet. Says what couldn't be read.
     undecidable: Option<solstone_core_cli_copy::MessageDetail>,
 }
 
@@ -3516,6 +3649,8 @@ fn index_file(
     }
     let mut warnings = produced.warnings;
     warnings.extend(stream_lookup.warning);
+    let owner_zone = std::cell::OnceCell::new();
+    let mut undated = None;
 
     for (idx, chunk) in produced.chunks.iter().enumerate() {
         // A chunk left out keeps its index, so every other entry keeps its own.
@@ -3535,12 +3670,29 @@ fn index_file(
         } else {
             bucket.as_str()
         };
+        let day = match &chunk.source {
+            Some(note) if family == Family::Observation => {
+                observation_day(note, jiff::Timestamp::now(), || {
+                    owner_zone
+                        .get_or_init(|| {
+                            owner_timezone_for_journal(journal)
+                                .map_err(|error| crate::cli_detail::edge_message(&error))
+                        })
+                        .clone()
+                })
+                .unwrap_or_else(|cause| {
+                    undated = Some(cause);
+                    String::new()
+                })
+            }
+            _ => metadata.day.clone(),
+        };
         conn.execute(
             "INSERT INTO chunks(content, path, day, facet, agent, stream, idx, time_bucket) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             params![
                 content,
                 rel,
-                metadata.day,
+                day,
                 facet,
                 agent,
                 stream.as_deref(),
@@ -3649,13 +3801,17 @@ fn index_file(
     let held_back = produced.chunks.iter().any(|chunk| {
         solstone_core_format::content::indexed(family, chunk) && !hide.keeps(family, chunk)
     });
-    let undecidable = hide.retry().filter(|_| held_back).map(|cause| {
-        cause.clone().context_slot(
-            "journal.cli.journal.indexer.files.partial",
-            "cause",
-            [("rel", &rel)],
-        )
-    });
+    let undecidable = hide
+        .retry()
+        .filter(|_| held_back)
+        .map(|cause| {
+            cause.clone().context_slot(
+                "journal.cli.journal.indexer.files.partial",
+                "cause",
+                [("rel", &rel)],
+            )
+        })
+        .or(undated);
     Ok(FileOutcome {
         display_stamp: solstone_core_format::talent_display::index_stamp(
             journal,
@@ -3992,6 +4148,10 @@ pub fn current_glow_chunk(root: &Path, rel: &str, idx: i64, content: &str) -> bo
             .is_some_and(|r| r.content.trim() == content)
     })
 }
+
+#[cfg(test)]
+#[path = "scan_upgrade_tests.rs"]
+mod upgrade_tests;
 
 #[cfg(test)]
 mod tests {
@@ -8039,7 +8199,7 @@ mod tests {
             &conn,
             "facets/work/entities/romeo_montague/observations.jsonl",
         );
-        assert_eq!(observation_row.0, "");
+        assert_eq!(observation_row.0, "20260304");
         assert_eq!(observation_row.1, "work");
         assert_eq!(observation_row.2, "observation");
         assert_eq!(observation_row.3, None);

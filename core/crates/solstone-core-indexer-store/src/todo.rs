@@ -876,10 +876,10 @@ pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
 }
 
 /// Queue an upgrade pass when an existing search index predates speech
-/// transcript indexing, holds facet-owned classifications missing facet
-/// memberships that can now be resolved, holds imported AI chats or coding
-/// sessions stored as excluded that are now admitted, or predates connection
-/// edge cleanup.
+/// transcript indexing, days on notes or the introductions of empty tables,
+/// holds facet-owned classifications missing facet memberships that can now be
+/// resolved, holds imported AI chats or coding sessions stored as excluded that
+/// are now admitted, or predates connection edge cleanup.
 ///
 /// Opens the index read-only and takes no writer lease. Steady-state healthy
 /// indexes return `Ok(false)` without touching facet declarations on disk.
@@ -916,10 +916,17 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
         return Ok(false);
     }
     let need_scan_full = !scan_full_listed
-        && matches!(
+        && (matches!(
             crate::generation::speech_transcripts_indexed(&conn),
             Ok(false)
-        );
+        ) || matches!(crate::generation::older_files_found(&conn), Ok(false)))
+        && !crate::generation::gone_days_kept(&conn)
+        && !crate::scan::days_missing(
+            &conn,
+            journal,
+            &solstone_core_indexer::discovery::discover_indexable_files(journal)?,
+        )
+        .unwrap_or(true);
     let need_reclassify = !reclassify_listed
         && (crate::reconcile::has_healable_missing_facet_owned_memberships(&conn, journal)
             .unwrap_or(false)
@@ -934,7 +941,7 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
         enqueue_token(journal, Token::ScanFull)?;
         log::info!(
             target: "solstone::indexer",
-            "search index predates speech transcript indexing; queued a full pass to upgrade it"
+            "search index was built by an older version; queued a full pass to upgrade it"
         );
         queued = true;
     }

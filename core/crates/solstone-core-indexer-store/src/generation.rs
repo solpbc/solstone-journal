@@ -43,6 +43,12 @@ const META_LAST_COMPATIBLE: &str = "last_compatible_generation";
 const META_WRITER_VERSION: &str = "writer_version";
 const META_LAST_SCAN: &str = "last_scan";
 pub const META_SPEECH_TRANSCRIPTS_INDEXED: &str = "speech_transcripts_indexed";
+/// Set once the notes on people and things that older builds gave no day were
+/// left for a scan to index again.
+pub(crate) const META_NOTE_DAYS: &str = "note_days";
+/// Set to `1` once every Markdown file was checked for a table whose
+/// introduction older builds left out, and before that to how far the check is.
+pub(crate) const META_TABLE_INTRODUCTIONS: &str = "table_introductions";
 
 /// The stamp as found in a file, before any defaulting.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -147,6 +153,25 @@ pub fn speech_transcripts_indexed(conn: &Connection) -> Result<bool, StoreError>
         return Ok(false);
     }
     Ok(read_meta(conn, META_SPEECH_TRANSCRIPTS_INDEXED)?.as_deref() == Some("1"))
+}
+
+/// Whether a scan has already found every file that older builds indexed
+/// without its days or its tables' introductions.
+pub(crate) fn older_files_found(conn: &Connection) -> Result<bool, StoreError> {
+    if !sqlite_table_exists(conn, "index_meta")? {
+        return Ok(false);
+    }
+    for key in [META_NOTE_DAYS, META_TABLE_INTRODUCTIONS] {
+        if read_meta(conn, key)?.as_deref() != Some("1") {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// Whether the last light scan kept the rows of days gone from disk.
+pub(crate) fn gone_days_kept(conn: &Connection) -> bool {
+    matches!(read_last_scan(conn), Ok(Some(scan)) if scan.retained_prune_guarded)
 }
 
 /// Record that this index has completed a scan with speech transcript indexing active.
