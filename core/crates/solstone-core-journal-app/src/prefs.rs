@@ -357,12 +357,22 @@ pub fn remember_journal_root(root: &str) -> Result<Vec<String>, String> {
     remember_journal_root_at(&prefs_path(), root)
 }
 
+// Setup cannot treat a damaged list of journals as an empty one.
+pub fn known_roots_for_setup() -> Result<Vec<String>, String> {
+    let _guard = PREFS_LOCK.lock().expect("prefs lock");
+    Ok(read_for_journal_change(&prefs_path())?.known_journal_roots)
+}
+
+fn read_for_journal_change(path: &Path) -> Result<Prefs, String> {
+    match read_disk(path) {
+        DiskState::Loaded(record) => Ok(record),
+        DiskState::Missing => Ok(Prefs::default()),
+        DiskState::Unreadable => Err(crate::i18n::text("error.prefs.unreadable")),
+    }
+}
+
 fn remember_journal_root_at(path: &Path, root: &str) -> Result<Vec<String>, String> {
-    let mut record = match read_disk(path) {
-        DiskState::Loaded(record) => record,
-        DiskState::Missing => Prefs::default(),
-        DiskState::Unreadable => return Err(crate::i18n::text("error.prefs.unreadable")),
-    };
+    let mut record = read_for_journal_change(path)?;
     insert_known_journal_root(&mut record.known_journal_roots, root);
     if !write_file(path, &record) {
         return Err(crate::i18n::text("error.prefs.unreadable"));
@@ -663,6 +673,12 @@ mod tests {
     fn known_journal_roots_survive_unmarked_migration_and_refuse_corrupt_prefs() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("journal-app.json");
+        assert!(
+            read_for_journal_change(&path)
+                .unwrap()
+                .known_journal_roots
+                .is_empty()
+        );
         let remembered = remember_journal_root_at(&path, r"C:\Users\o\Journal").unwrap();
         assert_eq!(remembered, vec![r"C:\Users\o\Journal"]);
         let remembered = remember_journal_root_at(&path, r"C:\Users\o\journal-2").unwrap();
@@ -691,6 +707,7 @@ mod tests {
         );
 
         std::fs::write(&path, b"{corrupt").unwrap();
+        assert!(read_for_journal_change(&path).is_err());
         assert!(remember_journal_root_at(&path, r"C:\Users\o\journal-3").is_err());
         assert_eq!(std::fs::read(&path).unwrap(), b"{corrupt");
     }

@@ -2241,6 +2241,30 @@
       "selector": null
     },
     {
+      "id": "journal.windows.page.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564",
+      "namespace": "journal.windows.page",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.page.pending",
+      "resource": "m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67",
+      "namespace": "journal.windows.page",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.page.unopened",
       "resource": "m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564",
       "namespace": "journal.windows.page",
@@ -3240,6 +3264,18 @@
     {
       "id": "journal.windows.status.failed",
       "resource": "m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564",
+      "namespace": "journal.windows.status",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.status.retrying",
+      "resource": "m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67",
       "namespace": "journal.windows.status",
       "owner": "journal",
       "tombstone": false,

@@ -486,9 +486,7 @@ pub trait HandoffEndpoints {
 #[cfg(windows)]
 impl HandoffEndpoints for crate::convey::Convey {
     fn is_current(&self) -> bool {
-        crate::journal::status()
-            .ok()
-            .and_then(|status| status.port)
+        crate::convey::active_port()
             .is_some_and(|port| self.base() == format!("http://127.0.0.1:{port}"))
     }
     fn get(&self, path: &str) -> Result<Value, String> {

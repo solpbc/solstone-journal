@@ -1,0 +1,16 @@
+{
+  "description": "The window could not prepare or open a page. Shown above the retry button and a disclosure with the local error.",
+  "context": "Windows journal window. Keep the tone calm and direct.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 180,
+  "source_revision": "98ca59c1aade09e248120ae0a018e5ae2574f0006397d75545da16182de087dc",
+  "risk": "routine",
+  "auto_merge": true
+}

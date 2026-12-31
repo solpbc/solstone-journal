@@ -348,3 +348,9 @@ journal.windows.updates.prefs.save.failed = couldn't save your update settings. 
 journal.windows.page.unopened = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
 
 journal.windows.open.page.again = try opening the page again
+
+journal.windows.page.pending = waiting for your browser to open the page…
+
+journal.windows.page.failed = couldn't open your journal in your browser.
+
+journal.windows.status.retrying = couldn't check your journal's status. this window will keep trying.

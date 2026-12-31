@@ -94,7 +94,10 @@ pub struct JournalChangeFlags {
 
 /// Whether `session` is currently busy with a setup flow turn or running setup.
 pub fn session_is_busy(session: &crate::setup_flow::Session) -> bool {
-    session.busy || session.setup_running || session.inflight.is_some()
+    session.busy
+        || session.setup_running
+        || session.inflight.is_some()
+        || session.page_attempt == crate::setup_flow::PageAttempt::Dispatching
 }
 
 /// Return why starting a new journal or switching to another journal is blocked,

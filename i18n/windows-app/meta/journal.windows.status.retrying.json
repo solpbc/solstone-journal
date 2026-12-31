@@ -1,0 +1,16 @@
+{
+  "description": "The Windows journal window retries a failed status check automatically. A button lets the owner retry sooner.",
+  "context": "Windows journal window. Keep the tone calm and direct.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 180,
+  "source_revision": "d423d352ec6ff98937d690a7ae010fbd7500a82a1fbf4eb55f1356896e201f95",
+  "risk": "routine",
+  "auto_merge": true
+}

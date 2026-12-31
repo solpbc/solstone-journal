@@ -43,11 +43,29 @@ fn answer_bound(path: &str) -> Duration {
 /// since another account's journal, or anything else, can hold it.
 #[cfg(windows)]
 pub fn is_own_journal(journal: &str) -> bool {
-    let canonical = |path: &std::path::Path| std::fs::canonicalize(path).ok();
-    own_runtime().is_some_and(|record| {
-        let own = canonical(std::path::Path::new(journal));
-        own.is_some() && canonical(&record.journal_root) == own
-    })
+    own_port(std::path::Path::new(journal)).is_some()
+}
+
+#[cfg(windows)]
+pub fn active_port() -> Option<u16> {
+    crate::status::bound_port(
+        solstone_core_local_endpoint::socket_path(),
+        || {
+            let selected = solstone_core_journal::resolve_current_journal().ok()?.path;
+            if !crate::journal::is_bound(&selected) {
+                return None;
+            }
+            own_port(&selected)
+        },
+        || crate::journal::status().ok()?.port,
+    )
+}
+
+#[cfg(windows)]
+fn own_port(journal: &std::path::Path) -> Option<u16> {
+    let record = own_runtime()?;
+    (journal.canonicalize().ok()? == record.journal_root.canonicalize().ok()?)
+        .then_some(record.tcp_port)
 }
 
 #[cfg(windows)]
@@ -70,35 +88,41 @@ pub fn is_own_journal(_journal: &str) -> bool {
 /// A one-time link to a page of this account's journal, minted over its private
 /// pipe. A link opens the page even if the account check on the port says no.
 #[cfg(windows)]
-pub fn mint_link(path: &str) -> Option<String> {
-    let pipe = solstone_core_local_endpoint::socket_path().ok().flatten()?;
-    mint_link_on_pipe(
-        &pipe,
-        path,
-        crate::i18n::non_english_locale_for(crate::i18n::locale()),
-    )
-}
-
-#[cfg(windows)]
-fn mint_link_on_pipe(pipe: &std::path::Path, path: &str, locale: Option<&str>) -> Option<String> {
+pub fn mint_link(path: &str, port: u16) -> Result<Option<String>, String> {
     use solstone_core_local_endpoint as endpoint;
+    let Some(pipe) = endpoint::socket_path().map_err(|e| e.to_string())? else {
+        // Only an explicit socket opt-out uses a plain, scheduler-bound URL.
+        return Ok(None);
+    };
+    let locale = crate::i18n::non_english_locale_for(crate::i18n::locale());
     let request = serde_json::json!({ "path": path }).to_string();
     let header_pair = mint_link_header(locale);
     let headers = header_pair.as_slice();
     let response = endpoint::pipe_request_with_headers(
-        pipe,
+        &pipe,
         "POST",
         "/_solstone/browser-link",
         headers,
         Some(request.as_bytes()),
         ANSWER_BOUND,
     )
-    .ok()?;
-    if response.status != 200 {
-        return None;
+    .map_err(|e| e.to_string())?;
+    minted_url(response.status, &response.body, port).map(Some)
+}
+
+#[cfg(any(windows, test))]
+fn minted_url(status: u16, bytes: &[u8], port: u16) -> Result<String, String> {
+    // Never quote a response body or parse error: either can carry the token.
+    if status != 200 {
+        return Err(format!("POST /_solstone/browser-link: HTTP {status}"));
     }
-    let body: Value = serde_json::from_slice(&response.body).ok()?;
-    body.get("url")?.as_str().map(str::to_owned)
+    let body: Value = serde_json::from_slice(bytes).unwrap_or_default();
+    let url = body["url"].as_str().unwrap_or_default();
+    let prefix = format!("http://localhost:{port}/?auth=");
+    if !url.strip_prefix(&prefix).is_some_and(is_nonce) {
+        return Err(crate::i18n::text("error.journal.unexpected"));
+    }
+    Ok(url.to_owned())
 }
 
 /// What the journal says about a link `mint_link` returned. The link goes back
@@ -140,11 +164,6 @@ fn mint_link_header(locale: Option<&str>) -> Option<(&'static str, &str)> {
     locale
         .and_then(crate::i18n::non_english_locale_for)
         .map(|tag| ("X-Solstone-Locale", tag))
-}
-
-#[cfg(not(windows))]
-pub fn mint_link(_path: &str) -> Option<String> {
-    None
 }
 
 pub struct Convey {
@@ -496,6 +515,20 @@ mod tests {
     fn unpair_waits_past_the_writer_drain_limit() {
         assert_eq!(super::answer_bound("/app/network/unpair").as_secs(), 20);
         assert_eq!(super::answer_bound("/app/network/devices").as_secs(), 5);
+    }
+
+    #[test]
+    fn a_failed_mint_never_yields_a_plain_link_or_echoes_a_token() {
+        let reply = br#"{"url":"http://localhost:5016/?auth=synthetic-secret"}"#;
+        let url = super::minted_url(200, reply, 5016).unwrap();
+        assert!(url.ends_with("synthetic-secret"));
+        for result in [
+            super::minted_url(503, reply, 5016),
+            super::minted_url(200, reply, 5015),
+            super::minted_url(200, b"synthetic-secret", 5016),
+        ] {
+            assert!(!result.unwrap_err().contains("synthetic-secret"));
+        }
     }
 
     #[test]

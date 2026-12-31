@@ -1,0 +1,16 @@
+{
+  "description": "Shown while the Windows journal window waits for the browser to request a one-time link.",
+  "context": "Windows journal window. Keep the tone calm and direct.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 180,
+  "source_revision": "11c04419079cda7002d04fa5006f7f199507126c5496d7621f2addf21d41009e",
+  "risk": "routine",
+  "auto_merge": true
+}

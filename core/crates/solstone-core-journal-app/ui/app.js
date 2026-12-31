@@ -325,6 +325,7 @@ const state = {
   pinResetResult: null,
   init: null,
   status: null,
+  statusError: null,
   pending: null,
   mark: null,
   diskBytes: null,
@@ -355,7 +356,10 @@ const state = {
 
 function clearJournalCaches() {
   state.journalEpoch += 1;
+  statusRead = null;
+  signInChange = null;
   state.dismissHandoffError = null;
+  clearTimeout(setupHomeCheck?.timer);
   setupHomeCheck = null;
   state.mark = null;
   state.markUnavailable = false;
@@ -376,6 +380,8 @@ function clearJournalCaches() {
 }
 
 function resetForJournalTransition() {
+  state.status = null;
+  state.statusError = null;
   setupRunningArmed = false;
   homeLanded = false;
   state.folderError = null;
@@ -384,9 +390,16 @@ function resetForJournalTransition() {
 }
 
 function applyStatus(nextStatus) {
+  if (nextStatus?.status_error) {
+    statusRead = null;
+    state.statusError = new Error(nextStatus.status_error);
+    return;
+  }
   const prevJournal = state.status?.service?.journal ?? null;
   const nextJournal = nextStatus?.service?.journal ?? null;
   const wasContinuationLocked = continuationLocked();
+  statusRead = null;
+  state.statusError = null;
   state.status = nextStatus;
   if (nextStatus?.folders !== undefined) state.folders = nextStatus.folders;
   clearStaleContinuationError(wasContinuationLocked);
@@ -397,7 +410,7 @@ function applyStatus(nextStatus) {
 
 function canChangeJournal(flow = state.flow) {
   if (state.folderBusy || state.pending || state.pinResetBusy) return false;
-  if (flow?.busy || flow?.setup_running || flow?.continuation_pending) return false;
+  if (setupHomeCheck?.busy || flow?.busy || flow?.setup_running || flow?.continuation_pending) return false;
   if (state.folders && state.folders.can_change_journal === false) return false;
   return true;
 }
@@ -438,6 +451,7 @@ async function dismissHandoff(id, root) {
     const reply = await call('dismissHandoff', { handoff_id: id, journal_root: root });
     if (epoch === state.journalEpoch && state.flow?.dismiss_handoff_id === id) {
       state.folderStatusEpoch += 1;
+      statusRead = null;
       applyFlowUpdate(reply, reply.value);
     }
   } catch (error) {
@@ -557,7 +571,7 @@ async function startNewJournalAction() {
 
 async function switchJournalAction(targetPath, fromSetup = false) {
   if (!canChangeJournal() || !targetPath) return;
-  if (setupHomeCheck && !setupHomeCheck.error) return;
+  if (setupHomeCheck?.busy) return;
   state.folderBusy = true;
   state.folderError = null;
   state.switchConfirmPath = null;
@@ -577,6 +591,7 @@ async function switchJournalAction(targetPath, fromSetup = false) {
     firstRun.lastNameError = null;
     if (reply?.status) applyStatus(reply.status);
     if (reply?.folders !== undefined) state.folders = reply.folders;
+    state.message = reply?.error ?? null;
     state.switchingJournal = true;
     if (reply?.flow) renderFlow(reply.flow);
   } catch (error) {
@@ -669,6 +684,8 @@ function port() {
 
 function display() {
   if (state.pending) return state.pending;
+  if (state.status?.display === 'other-account') return 'other-account';
+  if (state.statusError) return 'unknown';
   return state.status?.display ?? 'not-running';
 }
 
@@ -699,29 +716,46 @@ function syncSetupGround() {
 
 // --- status --------------------------------------------------------------
 
-async function refreshStatus(throwOnError = false) {
-  const epoch = state.journalEpoch;
-  const folderEpoch = state.folderStatusEpoch;
+// Share one read across timer ticks, activation and a manual retry.
+// A newer action or a folder change supersedes even a late failure.
+let signInChange = null;
+let statusRead = null;
+
+function refreshStatus(throwOnError = false, loadFacts = false) {
+  if (!statusRead) {
+    const check = { epoch: state.journalEpoch, folders: state.folderStatusEpoch, loadFacts };
+    statusRead = check;
+    check.promise = readStatus(check);
+  }
+  if (loadFacts) statusRead.loadFacts = true;
+  return throwOnError ? statusRead.promise : statusRead.promise.catch(() => null);
+}
+
+async function readStatus(check) {
+  const current = () => statusRead === check && check.epoch === state.journalEpoch
+    && check.folders === state.folderStatusEpoch;
   try {
     const next = await call('status');
-    if (epoch !== state.journalEpoch || folderEpoch !== state.folderStatusEpoch) return state.status;
+    if (!current()) return null;
+    const loadFacts = check.loadFacts || (booted && state.statusError);
     applyStatus(next);
+    if (loadFacts && display() === 'running') await loadJournalFacts();
+    return next;
   } catch (error) {
-    if (epoch !== state.journalEpoch || folderEpoch !== state.folderStatusEpoch) return null;
-    state.message = error.message;
-    if (state.flow?.creating_new_journal === true) {
-      if (throwOnError) throw error;
-      return null;
-    }
-    render();
-    if (throwOnError) throw error;
-    return null;
+    if (!current()) return null;
+    state.statusError = error;
+    throw error;
+  } finally {
+    if (statusRead === check) statusRead = null;
+    if (check.epoch === state.journalEpoch && (state.flow?.creating_new_journal !== true || $('firstrun').hidden)) render();
   }
-  if (state.flow?.creating_new_journal === true && !$('firstrun').hidden) {
-    return state.status;
-  }
-  render();
-  return state.status;
+}
+
+function statusFailure(error, retry, disabled = false) {
+  return el('div', { class: 'notice', 'data-notice': 'status' },
+    failure(t('status.retrying'), error.message),
+    el('button', { type: 'button', class: 'primary', disabled, on: { click: retry } }, COPY.tryAgain)
+  );
 }
 
 let syncRetryNeeded = false;
@@ -739,21 +773,22 @@ async function syncAppRunEntry(on) {
 
 async function retrySyncSignIn() {
   try {
-    const status = await call('status');
-    applyStatus(status);
+    const status = await refreshStatus(true);
+    if (!status) return;
     const on = status?.service?.starts_at_sign_in;
     if (typeof on !== 'boolean') throw new Error(t('status.failed'));
     await call('syncSignInLaunch', { on });
     syncRetryNeeded = false;
     state.message = null;
   } catch (error) {
-    state.message = error.message;
+    if (error !== state.statusError) state.message = error.message;
     syncRetryNeeded = true;
   }
   render();
 }
 
 async function serviceAction(action) {
+  statusRead = null;
   state.pending = action === 'stop' ? 'stopping' : 'starting';
   state.message = null;
   render();
@@ -826,21 +861,34 @@ function startPolling() {
   if (polling) return;
   polling = true;
   let ticks = 0;
+  let checking = false;
+  let retrying = false;
   setInterval(async () => {
-    ticks += 1;
-    if (state.pending || $('main').hidden) return;
-    if (ticks % 10 === 0) {
-      await refreshStatus();
-      return;
+    if (state.pending || state.folderBusy) return;
+    // These reads are independent. A slow scheduler must not hold up
+    // setup, nor can a missing journal starve service-state refreshes.
+    if (!retrying && state.flow?.retry_read && !state.flow.busy && !setupHomeCheck
+        && display() !== 'other-account' && !(state.flow.resting && display() === 'stopped')) {
+      retrying = true;
+      call('flow', { intent: 'retry-state' })
+        .catch(() => {}) // The next tick can retry a refused read.
+        .finally(() => { retrying = false; });
     }
+    if (checking || $('main').hidden || statusRead) return;
+    checking = true;
+    const epoch = state.journalEpoch;
     try {
-      const ping = await call('ping', { port: port() });
-      const answering = Boolean(ping.answering);
-      if (answering !== Boolean(state.status?.answering)) {
+      if (state.statusError || ++ticks % 10 === 0) {
         await refreshStatus();
-        if (display() === 'running') await loadJournalFacts();
+        return;
+      }
+      const ping = await call('ping', { port: port() });
+      if (epoch !== state.journalEpoch || state.pending || state.folderBusy) return;
+      if (Boolean(ping.answering) !== Boolean(state.status?.answering)) {
+        if (await refreshStatus() && display() === 'running') await loadJournalFacts();
       }
     } catch { /* the next tick tries again */ }
+    finally { checking = false; }
   }, 3000);
 }
 
@@ -1294,36 +1342,43 @@ function renderFooterDownloads(view) {
 
 let setupRunningArmed = false;
 
-// Home can repaint while a scheduler query is pending. Keep one check per
-// transition, including its final error until the owner explicitly retries.
+// A repaint, the retry button and the timer share one check. Once this
+// transition ends no outstanding timer or reply can finish a later one.
 let setupHomeCheck = null;
 
-async function finishSetupToHome() {
-  const check = {};
+async function finishSetupToHome(check = { attempts: 0 }) {
+  if (check.busy) return;
   setupHomeCheck = check;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    if (attempt > 1) await new Promise(resolve => setTimeout(resolve, 1000));
-    if (setupHomeCheck !== check) return;
-    let status;
-    try {
-      status = await call('status');
-    } catch (error) {
-      if (setupHomeCheck !== check) return;
-      if (attempt < 3) continue;
-      check.error = error;
-      renderSetupStatusError(check);
-      return;
-    }
-    if (setupHomeCheck !== check) return;
-    setupRunningArmed = false;
-    setupHomeCheck = null;
-    applyStatus(status);
-    syncDownloadWatch(state.flow.watch_downloads);
-    landHome(state.flow);
-    if (status?.service?.installed === true && typeof status.service.starts_at_sign_in === 'boolean') {
-      await syncAppRunEntry(status.service.starts_at_sign_in);
-    }
+  clearTimeout(check.timer);
+  const retry = () => {
+    if (setupHomeCheck === check) finishSetupToHome(check);
+  };
+  if (state.folderBusy || state.setupReturnConfirm) {
+    check.timer = setTimeout(retry, 1000);
     return;
+  }
+  check.busy = true;
+  if (check.error) renderSetupStatusError(check);
+  let status;
+  try {
+    status = await call('status');
+  } catch (error) {
+    if (setupHomeCheck !== check) return;
+    check.busy = false;
+    check.error = error;
+    renderSetupStatusError(check);
+    const delay = Math.min(30000, 1000 * 2 ** check.attempts++);
+    check.timer = setTimeout(retry, delay);
+    return;
+  }
+  if (setupHomeCheck !== check) return;
+  setupRunningArmed = false;
+  setupHomeCheck = null;
+  applyStatus(status);
+  syncDownloadWatch(state.flow.watch_downloads);
+  landHome(state.flow);
+  if (status?.service?.installed === true && typeof status.service.starts_at_sign_in === 'boolean') {
+    await syncAppRunEntry(status.service.starts_at_sign_in);
   }
 }
 
@@ -1339,17 +1394,9 @@ function renderSetupStatusError(check) {
   );
   const lead = el('div', { class: 'setup-lead' });
   const card = el('div', { class: 'setup-card' },
-    el('p', { class: 'error', role: 'alert' }, document.createTextNode(error?.message || COPY.unexpectedError)),
-    el('button', {
-      type: 'button',
-      class: 'primary',
-      disabled: state.folderBusy,
-      on: { click: event => {
-        if (setupHomeCheck !== check || state.folderBusy) return;
-        event.target.disabled = true;
-        finishSetupToHome();
-      } },
-    }, document.createTextNode(COPY.tryAgain))
+    statusFailure(error, () => {
+      if (setupHomeCheck === check) finishSetupToHome(check);
+    }, state.folderBusy || state.setupReturnConfirm || check.busy)
   );
   const columns = el('div', { class: 'setup-columns' }, lead, card);
   const sheet = el('div', { class: 'setup-sheet' }, band, columns);
@@ -1375,7 +1422,10 @@ function renderFlow(view) {
   state.flow = view;
   const resting = view.resting && view.creating_new_journal !== true;
   const finishing = setupRunningArmed && view.phase === 'home' && !resting;
-  if (!finishing) setupHomeCheck = null;
+  if (!finishing) {
+    clearTimeout(setupHomeCheck?.timer);
+    setupHomeCheck = null;
+  }
   syncDownloadWatch(!finishing && view.watch_downloads);
 
   if (view.phase === 'mark' && !firstRun.ownerNameTouched) {
@@ -1414,11 +1464,9 @@ function renderFlow(view) {
       return;
     }
     const enteredFromSetup = previousPhase !== null && previousPhase !== 'home';
-    landHome(view);
+    landHome(view, !enteredFromSetup);
     if (enteredFromSetup) {
-      refreshStatus().then(() => {
-        if (display() === 'running') loadJournalFacts();
-      }).catch(() => {});
+      refreshStatus(false, true);
     }
     return;
   }
@@ -2025,7 +2073,7 @@ function renderFlow(view) {
   }
 }
 
-function landHome(view) {
+function landHome(view, loadFacts = true) {
   state.flow = view;
   firstRun.ownerName = '';
   firstRun.ownerNameTouched = false;
@@ -2042,7 +2090,7 @@ function landHome(view) {
       heading.tabIndex = -1;
       heading.focus();
     }
-    if (display() === 'running') loadJournalFacts();
+    if (loadFacts && display() === 'running') loadJournalFacts();
     return;
   }
   show('main');
@@ -2124,6 +2172,12 @@ function statusLine() {
 }
 
 function message() {
+  const other = actionMessage();
+  if (!state.statusError) return other;
+  return el('div', {}, statusFailure(state.statusError, () => refreshStatus()), other);
+}
+
+function actionMessage() {
   if (syncRetryNeeded) {
     return el('div', { class: 'field' },
       state.message ? el('p', { class: 'error', role: 'alert' }, state.message) : null,
@@ -2251,18 +2305,28 @@ function modelsBlock() {
 }
 
 // The browser was handed the journal's page and never asked the journal for it.
+function canOpenJournal() {
+  // A failed scheduler query isn't evidence that the journal stopped.
+  // The native side verifies the active journal again on every press.
+  return display() === 'running' || (state.statusError && state.status?.display === 'running' && !state.pending);
+}
+
 function pageNeverOpened() {
-  return state.flow?.page_never_opened === true && display() === 'running';
+  return state.flow?.page_never_opened === true && canOpenJournal();
 }
 
 function pageNeverOpenedBlock() {
-  if (!pageNeverOpened()) return null;
-  return el('div', { class: 'notice', 'data-notice': 'page-unopened' },
-    el('p', {}, COPY.pageUnopened),
+  if (state.flow?.page_pending) {
+    return el('p', { class: 'muted', role: 'status', 'data-notice': 'page-pending' }, t('page.pending'));
+  }
+  const error = state.flow?.page_error;
+  if (!pageNeverOpened() && !error) return null;
+  return el('div', { class: 'notice', 'data-notice': error ? 'page-error' : 'page-unopened' },
+    error ? failure(t('page.failed'), error) : el('p', {}, COPY.pageUnopened),
     el('button', {
       type: 'button',
       'data-intent': 'open-page-again',
-      disabled: Boolean(state.flow?.busy),
+      disabled: Boolean(state.folderBusy || state.flow?.busy),
       on: { click: () => call('flow', { intent: 'open-journal' }) },
     }, COPY.openPageAgain)
   );
@@ -2284,11 +2348,11 @@ const panes = {
     renderMarkCard(markBox, state.mark, COPY.confirmedLine, state.markUnavailable);
     const key = display();
     let offer = null;
-    if (key === 'running') {
+    if (canOpenJournal()) {
       offer = el('button', {
         type: 'button',
         'data-intent': 'open-journal',
-        disabled: Boolean(state.flow?.busy),
+        disabled: Boolean(state.folderBusy || state.flow?.busy || state.flow?.page_dispatching),
         on: { click: () => state.init?.setup_sequence_enabled === true
           ? call('flow', { intent: 'open-journal' }) : openPage('journal') }
       }, COPY.openJournal);
@@ -2530,15 +2594,23 @@ const panes = {
 
   startup() {
     const on = state.status?.service?.starts_at_sign_in ?? true;
-    const toggle = el('input', { type: 'checkbox', checked: on, disabled: Boolean(state.pending) });
+    const toggle = el('input', { type: 'checkbox', checked: on, disabled: Boolean(state.pending || signInChange) });
     toggle.addEventListener('change', async () => {
       toggle.disabled = true;
+      const change = { epoch: state.journalEpoch };
+      signInChange = change;
+      const current = () => signInChange === change && change.epoch === state.journalEpoch;
       try {
-        applyStatus(await call('signIn', { on: toggle.checked }));
+        const next = await call('signIn', { on: toggle.checked });
+        if (current()) applyStatus(next);
       } catch (error) {
-        state.message = error.message;
+        if (current()) state.message = error.message;
+      } finally {
+        if (current()) {
+          signInChange = null;
+          render();
+        }
       }
-      render();
     });
     return [
       el('h1', {}, COPY.startupTitle),
@@ -3276,9 +3348,8 @@ listeners.shown.push(async () => {
     await checkFirstRunDone();
     return;
   }
-  if (!$('main').hidden) {
-    await refreshStatus();
-    if (display() === 'running') await loadJournalFacts();
+  if (!$('main').hidden && !statusRead && !state.pending) {
+    await refreshStatus(false, true);
     if (state.init?.setup_sequence_enabled !== true) await recheckModels();
   }
 });
@@ -3315,11 +3386,11 @@ function render(force = false) {
       el('h2', {}, document.createTextNode(COPY.otherAccountTitle)),
       el('p', {}, document.createTextNode(COPY.otherAccountBody)),
       ...[message()].filter(Boolean),
-      el('div', { class: 'actions spaced' },
+      ...(state.statusError ? [] : [el('div', { class: 'actions spaced' },
         el('button', {
           type: 'button',
-          on: { click: () => refreshStatus(true).catch(() => render()) },
-        }, document.createTextNode(COPY.tryAgain)))
+          on: { click: () => refreshStatus() },
+        }, document.createTextNode(COPY.tryAgain)))])
     );
     return;
   }
@@ -3331,7 +3402,7 @@ function render(force = false) {
     if (candidate) candidate.focus();
     // The notice's button goes when its page does; the ordinary one stays.
     else if (paneFocus.text === COPY.openPageAgain) pane.querySelector('[data-intent="open-journal"]')?.focus();
-    if (candidate || !state.flow?.busy) paneFocus = null;
+    if (candidate || (!state.flow?.busy && !state.flow?.page_dispatching)) paneFocus = null;
   }
   // The pairing panel replaces the list in place, so the button the owner
   // pressed is gone: start them at the panel's heading.
@@ -3344,28 +3415,16 @@ function render(force = false) {
 
 let booted = false;
 
+let startupTimer;
 async function continueStartup() {
+  if (statusRead || booted) return;
+  clearTimeout(startupTimer);
   try {
     await refreshStatus(true);
+    if (typeof state.status?.service?.installed !== 'boolean') throw new Error(COPY.statusFailed);
   } catch (error) {
-    $('loading').replaceChildren(
-      el('p', { class: 'error', role: 'alert' }, document.createTextNode(error.message || t('status.failed'))),
-      el('button', {
-        type: 'button',
-        on: { click: () => continueStartup() },
-      }, document.createTextNode(COPY.tryAgain))
-    );
-    return;
-  }
-
-  if (typeof state.status?.service?.installed !== 'boolean') {
-    $('loading').replaceChildren(
-      el('p', { class: 'error', role: 'alert' }, document.createTextNode(state.message || t('status.failed'))),
-      el('button', {
-        type: 'button',
-        on: { click: () => continueStartup() },
-      }, document.createTextNode(COPY.tryAgain))
-    );
+    $('loading').replaceChildren(statusFailure(error, continueStartup));
+    startupTimer = setTimeout(continueStartup, 5000);
     return;
   }
 

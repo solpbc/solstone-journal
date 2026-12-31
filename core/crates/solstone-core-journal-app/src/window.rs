@@ -34,6 +34,11 @@ pub enum UserEvent {
     Ipc(String),
     /// Script to run in the page.
     Script(String),
+    JournalRoute {
+        generation: u64,
+        effects: Vec<crate::setup_flow::Effect>,
+        port: Option<u16>,
+    },
     /// A setup flow event from a worker.
     Flow(crate::setup_flow::Event),
     /// `startNewJournal` finished stopping the previous journal off-thread.
@@ -46,7 +51,8 @@ pub enum UserEvent {
     SwitchFinished {
         id: serde_json::Value,
         target: String,
-        result: Result<serde_json::Value, (String, Option<serde_json::Value>)>,
+        result: Result<(serde_json::Value, Option<String>), String>,
+        guard: crate::folders::OpGuard,
     },
     HandoffDismissed {
         id: serde_json::Value,

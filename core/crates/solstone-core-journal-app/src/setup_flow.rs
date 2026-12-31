@@ -220,6 +220,11 @@ pub enum Event {
         generation: u64,
         message: String,
     },
+    PageDispatched {
+        watch: u64,
+        opened: BrowserEffect,
+        result: Result<bool, String>,
+    },
     /// What the journal says about the page this window opened. `never_opened`
     /// is true once its one-time link ended with no browser asking for it, and
     /// false when one did, or when the journal can no longer say.
@@ -227,9 +232,19 @@ pub enum Event {
         watch: u64,
         never_opened: bool,
     },
-    RejectFolder {
+    SetupFolderRejected {
+        generation: u64,
         message: String,
     },
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum PageAttempt {
+    #[default]
+    Idle,
+    Dispatching,
+    Waiting,
+    Failed(String),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -263,6 +278,8 @@ pub struct Session {
     pub waiting_for_restore: bool,
     /// Counts the journal pages opened from home; only the newest is watched.
     pub page_watch: u64,
+    pub page_attempt: PageAttempt,
+    pub retry_read: bool,
     pub page_never_opened: bool,
     /// The page the newest of them asked for.
     pub page_asked_for: Option<String>,
@@ -299,6 +316,8 @@ impl Default for Session {
             creating_new_journal: false,
             waiting_for_restore: false,
             page_watch: 0,
+            page_attempt: PageAttempt::Idle,
+            retry_read: false,
             page_never_opened: false,
             page_asked_for: None,
         }
@@ -383,52 +402,40 @@ pub fn journal_page_opened(session: &mut Session, opened: BrowserEffect) {
 /// applies, and its watcher's word no longer counts.
 fn leave_page_watch(session: &mut Session) {
     session.page_watch += 1;
+    session.page_attempt = PageAttempt::Idle;
     session.page_never_opened = false;
     session.page_asked_for = None;
 }
 
-fn is_remote(effect: &Effect) -> bool {
+/// Setup and restore share a route. Home and backup own a separate dispatch.
+pub fn needs_setup_route(effect: &Effect) -> bool {
     matches!(
         effect,
         Effect::FetchState
             | Effect::PostAction(_)
             | Effect::ContinueInSolstone { .. }
             | Effect::WatchRestore { .. }
-            | Effect::Browser(
-                BrowserEffect::OpenHome | BrowserEffect::OpenBackup | BrowserEffect::OpenRestore
-            )
+            | Effect::Browser(BrowserEffect::OpenRestore)
     )
 }
 
-/// Drop journal calls when no port is bound. `Ok(0)` means nothing here talks
-/// to Convey; callers must not open a client for that value.
-pub fn withhold_remote(
-    session: &mut Session,
-    effects: &mut Vec<Effect>,
-    resolve_port: impl FnOnce() -> Option<u16>,
-) -> Result<u16, ()> {
-    if !effects.iter().any(is_remote) {
-        return Ok(0);
+/// The pending setup batch cannot run. Only a read may be retried on a timer.
+pub fn route_unavailable(session: &mut Session, effects: &[Effect]) {
+    session.retry_read = effects.contains(&Effect::FetchState);
+    if session.error.is_none() {
+        session.error = Some(crate::i18n::text("error.journal.offline"));
     }
-    let Some(port) = resolve_port() else {
-        effects.retain(|effect| !is_remote(effect));
-        if session.error.is_none() {
-            session.error = Some(crate::i18n::text("error.journal.offline"));
-        }
-        session.busy = false;
-        session.inflight = None;
-        session.authoritative = false;
-        session.pending_action = None;
-        session.continue_after_name = None;
-        session.continue_after_save = None;
-        session.name_error = None;
-        session.waiting_for_restore = false;
-        if session.phase == Phase::Opening && session.snapshot.is_none() && session.task_installed {
-            session.resting = true;
-        }
-        return Err(());
-    };
-    Ok(port)
+    session.busy = false;
+    session.inflight = None;
+    session.authoritative = false;
+    session.pending_action = None;
+    session.continue_after_name = None;
+    session.continue_after_save = None;
+    session.name_error = None;
+    session.waiting_for_restore = false;
+    if session.phase == Phase::Opening && session.snapshot.is_none() && session.task_installed {
+        session.resting = true;
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -939,6 +946,10 @@ pub fn view(session: &Session) -> Value {
         "solstone_download": session.solstone_download,
         "creating_new_journal": session.creating_new_journal,
         "waiting_for_restore": session.waiting_for_restore,
+        "retry_read": session.retry_read && !session.busy,
+        "page_pending": matches!(session.page_attempt, PageAttempt::Dispatching | PageAttempt::Waiting),
+        "page_dispatching": session.page_attempt == PageAttempt::Dispatching,
+        "page_error": match &session.page_attempt { PageAttempt::Failed(detail) => Some(detail), _ => None },
         "page_never_opened": session.phase == Phase::Home && session.page_never_opened,
         "journal_path": session.journal_path.to_string_lossy(),
     })
@@ -1113,6 +1124,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.inflight = None;
             next.busy = false;
             next.pending_action = None;
+            next.retry_read = result.is_err();
             match result {
                 Ok(state) => {
                     apply_snapshot(&mut next, &mut effects, state);
@@ -1464,8 +1476,15 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             });
         }
         Event::OpenJournalClicked => {
+            if next.page_attempt == PageAttempt::Dispatching {
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
             leave_page_watch(&mut next);
             if let Some(destination) = journal_destination(next.stored_redirect.as_deref()) {
+                next.page_attempt = PageAttempt::Dispatching;
                 next.page_asked_for = next.stored_redirect.clone();
                 effects.push(Effect::Browser(destination));
             } else {
@@ -1656,6 +1675,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
         }
         Event::BeginNewJournal { default_folder } => {
             next.generation += 1;
+            next.retry_read = false;
             leave_page_watch(&mut next);
             next.creating_new_journal = true;
             next.waiting_for_restore = false;
@@ -1689,6 +1709,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             task_installed,
         } => {
             next.generation += 1;
+            next.retry_read = false;
             leave_page_watch(&mut next);
             next.creating_new_journal = false;
             next.waiting_for_restore = false;
@@ -1779,11 +1800,31 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             }
             next.error = Some(message.clone());
         }
+        Event::PageDispatched {
+            watch,
+            opened,
+            result,
+        } => {
+            if *watch == next.page_watch && next.page_attempt == PageAttempt::Dispatching {
+                next.page_attempt = match result {
+                    Ok(watching) => {
+                        journal_page_opened(&mut next, *opened);
+                        if *watching {
+                            PageAttempt::Waiting
+                        } else {
+                            PageAttempt::Idle
+                        }
+                    }
+                    Err(detail) => PageAttempt::Failed(detail.clone()),
+                };
+            }
+        }
         Event::JournalPageWatched {
             watch,
             never_opened,
         } => {
             if *watch == next.page_watch {
+                next.page_attempt = PageAttempt::Idle;
                 next.page_never_opened = *never_opened;
                 // What a restore set aside is still to be shown if its page
                 // never came up, so the next press asks for that page again.
@@ -1794,8 +1835,15 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
                 }
             }
         }
-        Event::RejectFolder { message } => {
-            if matches!(next.phase, Phase::Folder | Phase::Setup) && !next.setup_running {
+        Event::SetupFolderRejected {
+            generation,
+            message,
+        } => {
+            if next.inflight == Some(*generation) && next.setup_running {
+                next.inflight = None;
+                next.busy = false;
+                next.setup_running = false;
+                next.phase = Phase::Folder;
                 next.error = Some(message.clone());
             }
         }
@@ -2092,6 +2140,7 @@ fn apply_snapshot(session: &mut Session, effects: &mut Vec<Effect>, state: &Valu
         return;
     }
     session.authoritative = true;
+    session.retry_read = false;
     session.resting = false;
     session.snapshot = Some(state.clone());
     if let Some(copy) = state.get("copy").filter(|copy| !copy.is_null()) {
@@ -3506,13 +3555,15 @@ mod tests {
     }
 
     #[test]
-    fn withhold_remote_uses_the_bound_port_or_drops_journal_calls() {
-        let mut session = Session::default();
-        let mut effects = vec![Effect::FetchState, Effect::Browser(BrowserEffect::OpenHome)];
-        let kept = effects.clone();
-        let port = withhold_remote(&mut session, &mut effects, || Some(5016)).unwrap();
-        assert_eq!(port, 5016);
-        assert_eq!(effects, kept);
+    fn only_setup_effects_wait_for_a_shared_route() {
+        assert!(needs_setup_route(&Effect::FetchState));
+        assert!(!needs_setup_route(&Effect::CheckModels { generation: 3 }));
+        assert!(!needs_setup_route(&Effect::Browser(
+            BrowserEffect::OpenHome
+        )));
+        assert!(!needs_setup_route(&Effect::Browser(
+            BrowserEffect::OpenBackup
+        )));
         assert_eq!(home_url(5016), "http://127.0.0.1:5016/app/home");
 
         let mut session = Session {
@@ -3522,36 +3573,13 @@ mod tests {
             busy: true,
             ..Default::default()
         };
-        let mut effects = vec![
-            Effect::FetchState,
-            Effect::Browser(BrowserEffect::OpenHome),
-            Effect::CheckModels { generation: 3 },
-        ];
-        assert!(withhold_remote(&mut session, &mut effects, || None).is_err());
-        assert_eq!(effects, vec![Effect::CheckModels { generation: 3 }]);
+        route_unavailable(&mut session, &[Effect::FetchState]);
         assert!(session.error.is_some());
         assert!(session.resting);
         assert_ne!(session.phase, Phase::Home);
         assert!(!session.busy);
         assert!(session.inflight.is_none());
         assert_eq!(view(&session)["resting"], true);
-        assert!(
-            !effects
-                .iter()
-                .any(|effect| matches!(effect, Effect::Browser(_)))
-        );
-
-        let mut local = vec![Effect::CheckModels { generation: 1 }];
-        let mut idle = Session::default();
-        assert_eq!(
-            withhold_remote(&mut idle, &mut local, || panic!(
-                "local turn queried the scheduler"
-            ))
-            .unwrap(),
-            0
-        );
-        assert_eq!(local, vec![Effect::CheckModels { generation: 1 }]);
-        assert!(idle.error.is_none());
     }
 
     #[test]
@@ -4085,9 +4113,9 @@ mod tests {
         state["mark"]["state"] = json!("locked");
         apply_snapshot(&mut session, &mut effects, &state);
         let mut pending = reduce(&session, &Event::RetryState);
-        assert!(withhold_remote(&mut pending.session, &mut pending.effects, || None).is_err());
+        route_unavailable(&mut pending.session, &pending.effects);
         assert!(!pending.session.authoritative);
-        assert!(pending.effects.is_empty());
+        assert_eq!(view(&pending.session)["retry_read"], true);
         assert!(
             reduce(&pending.session, &Event::ChooseThinking("local".into()))
                 .effects
@@ -4099,6 +4127,17 @@ mod tests {
                 .is_empty()
         );
         let retry = reduce(&pending.session, &Event::RetryState);
+        assert_eq!(retry.effects, vec![Effect::FetchState]);
+        assert_eq!(view(&retry.session)["retry_read"], false);
+        let failed = reduce(
+            &retry.session,
+            &Event::StateLoaded {
+                generation: retry.session.inflight.unwrap(),
+                result: Err("transport interrupted".to_owned()),
+            },
+        );
+        assert_eq!(view(&failed.session)["retry_read"], true);
+        let retry = reduce(&failed.session, &Event::RetryState);
         let recovered = reduce(
             &retry.session,
             &Event::StateLoaded {
@@ -4107,6 +4146,7 @@ mod tests {
             },
         );
         assert!(recovered.session.authoritative);
+        assert_eq!(view(&recovered.session)["retry_read"], false);
         assert!(recovered.effects.is_empty());
         assert!(matches!(
             reduce(
@@ -4513,9 +4553,11 @@ mod tests {
         assert!(boot.session.creating_new_journal);
         assert!(boot.effects.is_empty());
 
+        let checking = reduce(&session, &Event::StartSetup).session;
         let rejected = reduce(
-            &session,
-            &Event::RejectFolder {
+            &checking,
+            &Event::SetupFolderRejected {
+                generation: checking.generation,
                 message: "overlaps".to_owned(),
             },
         );
@@ -4592,25 +4634,42 @@ mod tests {
                 let mut opened = reduce(&session, &Event::OpenJournalClicked);
                 assert_eq!(opened.effects, vec![Effect::Browser(effect)], "{redirect}");
                 assert_eq!(opened.session.error, None, "{redirect}");
-                assert_eq!(
-                    withhold_remote(&mut opened.session, &mut opened.effects, || Some(5016)),
-                    Ok(5016)
-                );
-                assert_eq!(opened.effects, vec![Effect::Browser(effect)], "{redirect}");
-
                 // A page that didn't open is asked for again. One that did leads home from then on.
-                let again = reduce(&opened.session, &Event::OpenJournalClicked);
+                assert!(
+                    reduce(&opened.session, &Event::OpenJournalClicked)
+                        .effects
+                        .is_empty()
+                );
+                let failure = reduce(
+                    &opened.session,
+                    &Event::PageDispatched {
+                        watch: opened.session.page_watch,
+                        opened: effect,
+                        result: Err("mint failed".into()),
+                    },
+                )
+                .session;
+                assert_eq!(view(&failure)["page_error"], "mint failed");
+                let again = reduce(&failure, &Event::OpenJournalClicked);
                 assert_eq!(again.effects, vec![Effect::Browser(effect)], "{redirect}");
-                journal_page_opened(&mut opened.session, effect);
+                let dispatched = |watch| Event::PageDispatched {
+                    watch,
+                    opened: effect,
+                    result: Ok(true),
+                };
+                assert_eq!(
+                    reduce(&again.session, &dispatched(opened.session.page_watch)).session,
+                    again.session
+                );
+                opened.session =
+                    reduce(&again.session, &dispatched(again.session.page_watch)).session;
+                assert_eq!(view(&opened.session)["page_pending"], true);
+                assert!(view(&opened.session)["page_error"].is_null());
                 assert_eq!(
                     reduce(&opened.session, &Event::OpenJournalClicked).effects,
                     vec![Effect::Browser(BrowserEffect::OpenHome)],
                     "{redirect}"
                 );
-                assert!(
-                    withhold_remote(&mut opened.session, &mut opened.effects, || None).is_err()
-                );
-                assert!(opened.effects.is_empty(), "{redirect}");
             }
         }
     }
@@ -4673,6 +4732,19 @@ mod tests {
         .session;
         assert!(!left.page_never_opened);
         assert!(!word(&left, first.page_watch, true).page_never_opened);
+        let switched = reduce(
+            &missed,
+            &Event::SwitchedJournal {
+                journal: "C:/new".into(),
+                task_installed: true,
+            },
+        );
+        assert_eq!(switched.effects, [Effect::FetchState]);
+        assert_eq!(
+            word(&switched.session, first.page_watch, true),
+            switched.session
+        );
+        assert!(switched.session.stored_redirect.is_none());
     }
 
     #[test]
@@ -4829,15 +4901,9 @@ mod tests {
         assert!(!committed.session.waiting_for_restore);
         assert!(committed.session.inflight.is_some());
 
-        // withhold_remote drops both OpenRestore and WatchRestore and clears waiting_for_restore.
         let mut offline_step = first.clone();
-        assert!(
-            withhold_remote(&mut offline_step.session, &mut offline_step.effects, || {
-                None
-            })
-            .is_err()
-        );
-        assert!(offline_step.effects.is_empty());
+        assert!(offline_step.effects.iter().all(needs_setup_route));
+        route_unavailable(&mut offline_step.session, &offline_step.effects);
         assert!(!offline_step.session.waiting_for_restore);
 
         // Locked mark refuses OpenRestoreClicked.
@@ -5110,15 +5176,11 @@ mod tests {
         );
         assert_eq!(rem_loaded.session.phase, Phase::Mark);
 
-        // withhold_remote, BeginNewJournal, and SwitchedJournal clear pending_action, continue_after_name, and name_error.
+        // route_unavailable, BeginNewJournal, and SwitchedJournal clear pending_action, continue_after_name, and name_error.
         let mut with_pending = save_step.clone();
         with_pending.session.name_error = Some("stale".to_owned());
-        assert!(
-            withhold_remote(&mut with_pending.session, &mut with_pending.effects, || {
-                None
-            })
-            .is_err()
-        );
+        route_unavailable(&mut with_pending.session, &with_pending.effects);
+        assert!(!with_pending.session.retry_read);
         assert!(with_pending.session.pending_action.is_none());
         assert!(with_pending.session.continue_after_name.is_none());
         assert!(with_pending.session.name_error.is_none());

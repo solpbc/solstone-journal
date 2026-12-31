@@ -326,6 +326,10 @@ m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = solo pue
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = el diario de otra cuenta se está ejecutando en esta computadora
 
+m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = couldn't open your journal in your browser.
+
+m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = waiting for your browser to open the page…
+
 m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = la página de tu diario todavía no se abrió en tu navegador. si ves una pestaña en blanco, puedes cerrarla.
 
 m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = vincular la app de solstone en esta PC
@@ -483,6 +487,8 @@ m6a6f75726e616c2e77696e646f77732e73746172742e61742e7369676e2e696e = iniciar el d
 m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65 = arranque
 
 m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564 = no se pudo leer el estado del diario
+
+m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = couldn't check your journal's status. this window will keep trying.
 
 m6a6f75726e616c2e77696e646f77732e73746570732e627261696e = configurando el modelo
 

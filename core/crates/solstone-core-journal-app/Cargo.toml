@@ -64,6 +64,9 @@ velopack = { workspace = true, features = ["public-utils"] }
 sha2 = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
+solstone-core-installation-identity.workspace = true
+solstone-core-journal.workspace = true
+solstone-core-system.workspace = true
 solstone-core-local-endpoint.workspace = true
 ureq = { workspace = true }
 velopack = { workspace = true, features = ["public-utils"] }

@@ -49,6 +49,24 @@ fn wide(value: impl AsRef<OsStr>) -> Vec<u16> {
 
 /// Open a web page in the owner's browser, or a folder in Explorer.
 pub fn open(target: &str) -> Result<(), String> {
+    execute(target).map_err(|_| crate::i18n::strings("error.shell.open", &[("target", target)]))
+}
+
+/// Keep an authenticated address out of diagnostics, even on shell failure.
+pub fn open_link(target: &str) -> Result<(), String> {
+    use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoUninitialize};
+    // Browser launches run on a fresh worker. Shell extensions may use COM.
+    // SAFETY: initialize and balance this worker's own apartment on this thread.
+    unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }
+        .ok()
+        .map_err(|error| format!("CoInitializeEx: {:?}", error.code()))?;
+    let result = execute(target).map_err(|code| format!("ShellExecuteW: {code}"));
+    // SAFETY: exactly one successful initialization above, including S_FALSE.
+    unsafe { CoUninitialize() };
+    result
+}
+
+fn execute(target: &str) -> Result<(), isize> {
     let verb = wide("open");
     let file = wide(target);
     // SAFETY: both strings are NUL-terminated and outlive the call; the other
@@ -67,10 +85,7 @@ pub fn open(target: &str) -> Result<(), String> {
     if result as usize > 32 {
         Ok(())
     } else {
-        Err(crate::i18n::strings(
-            "error.shell.open",
-            &[("target", target)],
-        ))
+        Err(result as isize)
     }
 }
 

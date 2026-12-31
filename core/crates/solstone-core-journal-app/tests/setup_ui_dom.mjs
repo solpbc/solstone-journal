@@ -437,9 +437,11 @@ globalThis.SunArc = {
   },
 };
 
+let pollStatus;
 const intervals = new Map();
 const realSetInterval = globalThis.setInterval.bind(globalThis);
 globalThis.setInterval = (fn, ms, ...args) => {
+  if (ms === 3000) pollStatus = fn;
   const timer = realSetInterval(fn, ms, ...args);
   timer.unref?.();
   intervals.set(timer, fn);
@@ -852,6 +854,17 @@ if (otherAccount) {
   if (!shown.includes('stops its journal or logs off')) throw new Error('second account was not told when theirs can start');
   if (shown.includes('this is your journal')) throw new Error('second account was shown another journal as its own');
   if (calls.some(c => c.cmd === 'flow')) throw new Error('second account admitted new flow');
+  statusPlan.push({ fail: 'scheduler stalled' });
+  window.journalApp.receive({ type: 'shown' });
+  await flush();
+  if (!$('pane').querySelector('[data-notice="status"]') ||
+      $('pane').querySelector('[data-intent="open-journal"]') || !$('pane').textContent.includes(shown.slice(0, 18))) {
+    throw new Error('failed refresh dropped the account restriction');
+  }
+  statusPlan.push(darkStatus);
+  $('pane').querySelector('[data-notice="status"]').querySelector('button').click();
+  await flush();
+  if ($('pane').textContent !== shown) throw new Error('account screen did not recover');
   pass('a second account sees the plain screen, never another journal');
   console.log(`DOM CASES: ${passed} passed`);
   process.exit(0);
@@ -1632,6 +1645,8 @@ if (retryHomeMsg?.cmd !== 'flow' || retryHomeMsg?.args?.intent !== 'retry-state'
 }
 pass('mark thinking and home show retry when authority is clear');
 
+await flush(); // let the preceding Home refresh settle before a new showing
+
 // 20. stopped registration can start
 const callsCountBefore20 = calls.length;
 statusPlan.push(statusBody('stopped', true));
@@ -1654,6 +1669,24 @@ await flush();
 if (!$('pane').textContent.includes('start daemon failed')) throw new Error('start error not visible in pane');
 if (inbox.some(m => m.args?.intent === 'retry-state')) throw new Error('failed start posted retry-state');
 pass('failed start is visible');
+
+// A successful Start with a failed readback can recover without another Start.
+{
+  const start = calls.length;
+  startPlan.push({ status_error: 'scheduler readback' });
+  flowPlan.push({ value: view({ phase: 'opening', resting: true }) });
+  click('start');
+  await flush();
+  const notice = $('pane').querySelector('[data-notice="status"]');
+  if (!notice?.querySelector('details')?.textContent.includes('scheduler readback')) {
+    throw new Error('service readback became a raw action error');
+  }
+  statusPlan.push(statusBody('stopped', true));
+  notice.querySelector('button').click();
+  await flush();
+  if (calls.slice(start).filter(c => c.cmd === 'start').length !== 1 ||
+      $('pane').querySelector('[data-notice="status"]')) throw new Error('retry repeated Start');
+}
 
 // 22. started registration reconciles to the incomplete step
 flowPlan.push({ manual: true });
@@ -1722,6 +1755,42 @@ pass('fresh setup refreshes status before the home action');
   const opens = () => calls.filter(c => c.cmd === 'flow' && c.args?.intent === 'open-journal').length;
   if (notice() || spoken()) throw new Error('home says a page never opened before anyone asked for it');
 
+  statusPlan.push({ fail: 'scheduler stalled' });
+  window.journalApp.receive({ type: 'shown' });
+  await flush();
+  const failure = $('pane').querySelector('[data-notice="status"]');
+  const detail = failure?.querySelector('details');
+  if (!detail?.textContent.includes('scheduler stalled') || detail.open || !ordinary()) {
+    throw new Error('scheduler failure lost the diagnosis or blocked Open');
+  }
+  statusPlan.push(statusBody('running', true));
+  failure.querySelector('button').click();
+  await flush();
+  if ($('pane').querySelector('[data-notice="status"]') || !ordinary()) {
+    throw new Error('status failure stuck after retry');
+  }
+
+  // Hold the state reply while a separate scheduler check recovers.
+  const waiting = view({ phase: 'home', step: 5, retry_read: true });
+  paint(waiting);
+  statusPlan.push({ fail: 'still waiting' });
+  window.journalApp.receive({ type: 'shown' });
+  await flush();
+  const start = calls.length;
+  flowPlan.push({ manual: true });
+  statusPlan.push({ fail: 'again' }, statusBody('running', true));
+  await pollStatus();
+  await pollStatus();
+  const attempts = calls.slice(start);
+  const reads = attempts.filter(c => c.cmd === 'flow');
+  if (reads.length !== 1 || reads[0].args.intent !== 'retry-state' ||
+      attempts.filter(c => c.cmd === 'status').length !== 2 || $('pane').querySelector('[data-notice="status"]')) {
+    throw new Error('state and scheduler checks blocked or duplicated each other');
+  }
+  const held = inbox.pop();
+  send(held.id, true, { value: view({ phase: 'home', step: 5 }) });
+  await flush();
+
   // The browser covers this window when the word arrives: shown now, spoken when the owner comes back.
   const before = opens();
   windowFocused = false;
@@ -1737,6 +1806,14 @@ pass('fresh setup refreshes status before the home action');
   again.focus();
   again.click();
   if (opens() !== before + 1) throw new Error('the notice did not ask for the page again');
+  paint(view({ phase: 'home', step: 5, page_pending: true }));
+  if (!$('pane').querySelector('[data-notice="page-pending"]')) throw new Error('silent page retry');
+  paint(view({ phase: 'home', step: 5, page_error: 'dispatch failed' }));
+  const failed = $('pane').querySelector('[data-notice="page-error"]');
+  if (!failed?.querySelector('details')?.textContent.includes('dispatch failed') ||
+      !failed.querySelector('[data-intent="open-page-again"]') || opens() !== before + 1) {
+    throw new Error('page failure lost its retry or opened on its own');
+  }
   paint(view({ phase: 'home', step: 5, page_never_opened: false }));
   if (notice() || spoken()) throw new Error('the notice outlived a new press');
   if (document.activeElement !== ordinary()) throw new Error('focus was lost with the notice');
@@ -1790,7 +1867,13 @@ pass('run entry failure is visible and retry only updates the app run entry');
     if (!watches.delete(timer)) beforeClear(timer);
   };
   const pauses = [];
-  globalThis.setTimeout = fn => pauses.push(fn);
+  const realClearTimeout = globalThis.clearTimeout;
+  globalThis.setTimeout = fn => { pauses.push(fn); return fn; };
+  globalThis.clearTimeout = timer => {
+    const index = pauses.indexOf(timer);
+    if (index >= 0) pauses.splice(index, 1);
+    else realClearTimeout(timer);
+  };
   const advance = async () => {
     await flush();
     if (pauses.length !== 1 || watches.size || visible($('main'))) throw new Error('expected one pending retry before Home');
@@ -1842,12 +1925,14 @@ pass('run entry failure is visible and retry only updates the app run entry');
   await advance();
   home();
   await flush();
-  if (!visible(root()) || visible($('main')) || !root().textContent.includes('last failure') ||
-      pauses.length || count('status') !== 3 || calls.length !== start + 3) {
-    throw new Error('persistent failure must stop with the last error and no stale Home');
+  if (!visible(root()) || visible($('main')) || !root().querySelector('details')?.textContent.includes('last failure') ||
+      pauses.length !== 1 || count('status') !== 3 || calls.length !== start + 3) {
+    throw new Error('persistent failure lost its retry, detail or setup context');
   }
   root().querySelector('[data-setup-action="return-journal"]').click();
   const confirm = () => root().querySelector('[data-confirm="return-journal"]');
+  await advance();
+  if (!confirm() || pauses.length !== 1) throw new Error('confirmation consumed the retry');
   confirm().querySelector('button').click();
   if (confirm() || watches.size || count('status') !== 3) throw new Error('return confirmation restarted status');
   let pending;
@@ -1862,7 +1947,19 @@ pass('run entry failure is visible and retry only updates the app run entry');
   await flush();
   if ($('main').hidden || count('syncSignInLaunch') !== 1 || count('flow') || count('open') ||
       count('start') || count('setup')) throw new Error('manual retry replayed setup or failed to land');
-  pass('bounded failure, repaints and manual retry');
+  if (pauses.length) throw new Error('manual retry left a timer');
+  pass('persistent failure, repaints and manual retry');
+
+  begin();
+  start = calls.length;
+  statusPlan.push(failure, failure, failure, failure, stopped);
+  home();
+  for (let i = 0; i < 4; i++) await advance();
+  if (!visible($('main')) || pauses.length || count('status') !== 5 ||
+      count('syncSignInLaunch') !== 1 || calls.length !== start + 6) {
+    throw new Error('automatic recovery gave up or replayed setup');
+  }
+  paint(view({ phase: 'home' }));
 
   for (const ok of [true, false]) {
     begin();
@@ -1878,6 +1975,7 @@ pass('run entry failure is visible and retry only updates the app run entry');
   globalThis.setInterval = beforeWatch;
   globalThis.clearInterval = beforeClear;
   globalThis.setTimeout = realTimeout;
+  globalThis.clearTimeout = realClearTimeout;
   begin();
   statusPlan.push(statusBody('running', true));
   paint(view({ phase: 'home' }));
@@ -2205,6 +2303,7 @@ if (!homeNotice.querySelector('button') || !homeNotice.querySelector('button').t
 if (root().querySelector('.setup-band') || root().querySelector('.setup-progress')) {
   throw new Error('firstrun retained setup band or progress on home');
 }
+await flush();
 statusPlan.push(statusBody('stopped', true));
 window.journalApp.receive({ type: 'shown' });
 await flush();
@@ -2745,10 +2844,12 @@ pass('Step 3 owner name field pre-fill, in-place error patch, focus move, input 
   // Resolve the old diskUsage reply after epoch bump: it must be ignored.
   send(staleDiskReq.id, true, { value: 987654321 });
   const idBefore = calls.filter(c => c.cmd === 'convey' && c.args?.path === '/app/link/api/identity').length;
-  statusPlan.push(switchedStatus);
+  statusPlan.push({ fail: 'first check after switch' }, switchedStatus);
   identityPlan.push({ committed: true, instance_id: 'inst-old', mark: cachedSeedMark() });
   paint(view({ phase: 'home', step: null, authoritative: true }));
-  await new Promise(r => setTimeout(r, 0));
+  await flush();
+  $('pane').querySelector('[data-notice="status"]').querySelector('button').click();
+  await flush();
   const idAfter = calls.filter(c => c.cmd === 'convey' && c.args?.path === '/app/link/api/identity').length;
   if (idAfter <= idBefore) throw new Error('landing home after switch did not reload journal identity');
   if ($('main').hidden) throw new Error('landing home after switch did not show #main');
@@ -2800,20 +2901,32 @@ pass('location pane start-new, switch, gating, setup return, stale disk discard,
   paint(view({ phase: 'home', step: null, authoritative: true }));
   await flush();
   window.journalApp.receive({ type: 'status', status: baseStatus });
+  click('startup');
+  $('pane').querySelector('input').dispatchEvent({ type: 'change' });
+  const signIn = inbox.pop();
+  if (signIn?.cmd !== 'signIn') throw new Error('missing delayed sign-in reply');
   click('location');
   await flush();
   while (inbox.length > 0) inbox.shift();
 
-  // Hold two in-flight refreshStatus() calls across switchJournalAction to test both stale resolve and stale reject.
-  let staleStatusOkId = null;
-  let staleStatusErrId = null;
-  statusPlan.push(id => { staleStatusOkId = id; });
-  window.journalApp.receive({ type: 'shown' });
+  // A newer push invalidates a pending read even in the same journal.
+  let staleStatusErrId;
   statusPlan.push(id => { staleStatusErrId = id; });
   window.journalApp.receive({ type: 'shown' });
   await flush();
-  if (staleStatusOkId == null || staleStatusErrId == null) {
-    throw new Error('expected two pending status calls from shown');
+  window.journalApp.receive({ type: 'status', status: baseStatus });
+  send(staleStatusErrId, false, { error: 'obsolete failure' });
+  await flush();
+  if ($('pane').textContent.includes('obsolete failure')) throw new Error('stale error survived a push');
+
+  let staleStatusOkId;
+  const start = calls.length;
+  statusPlan.push(id => { staleStatusOkId = id; });
+  window.journalApp.receive({ type: 'shown' });
+  window.journalApp.receive({ type: 'shown' });
+  await flush();
+  if (!staleStatusOkId || calls.slice(start).filter(c => c.cmd === 'status').length !== 1) {
+    throw new Error('shown refreshes should share one read');
   }
 
   // Switch to unfinished journal where SwitchFinished returns can_change_journal: false while fetching state.
@@ -2851,9 +2964,16 @@ pass('location pane start-new, switch, gating, setup return, stale disk discard,
     throw new Error('return-journal stayed disabled after flow can_change_journal flipped true');
   }
 
-  // Resolving or rejecting the pre-switch refreshStatus() calls must not overwrite folders or set an error.
+  // Sign-in readback belongs to the journal that requested it.
+  send(signIn.id, true, { value: { ...baseStatus, folders: makeFolders({ can_change_journal: false }) } });
+  await flush();
+  window.journalApp.receive({ type: 'flow', view: markView });
+  if (root().querySelector('[data-setup-action="return-journal"]')?.disabled) {
+    throw new Error('stale sign-in reply overwrote the current journal');
+  }
+
+  // A pre-switch refresh must not overwrite folders or set an error.
   send(staleStatusOkId, true, { value: { ...baseStatus, folders: makeFolders({ can_change_journal: false }) } });
-  send(staleStatusErrId, false, { error: 'stale status boom' });
   await flush();
   window.journalApp.receive({ type: 'flow', view: markView });
   if (root().querySelector('[data-setup-action="return-journal"]')?.disabled) {

@@ -81,8 +81,87 @@ pub fn run(args: &[&str]) -> Result<String, String> {
     Err(reason)
 }
 
+/// The CLI can itself be waiting on a PowerShell worker. Bound both in
+/// one Job and drain both streams, even when the CLI stops responding.
+fn status_output(
+    executable: PathBuf,
+    arguments: Vec<String>,
+    timeout: std::time::Duration,
+) -> Result<Vec<u8>, String> {
+    use solstone_core_system::process::{
+        BoundedHelperBudget, BoundedHelperRequest, run_bounded_helper,
+    };
+    let directory = executable
+        .parent()
+        .ok_or_else(|| crate::i18n::text("error.cli.run.failed"))?
+        .to_owned();
+    let mut environment: std::collections::BTreeMap<_, _> = std::env::vars_os()
+        .filter(|(key, _)| {
+            let name = key.to_string_lossy();
+            !name.starts_with('=')
+                && !name.eq_ignore_ascii_case("PATH")
+                && !name.eq_ignore_ascii_case("SOLSTONE_LOCALE")
+        })
+        .collect();
+    environment.insert("SOLSTONE_LOCALE".into(), crate::i18n::ENGLISH.into());
+    let result = run_bounded_helper(BoundedHelperRequest {
+        executable,
+        package_root: directory.clone(),
+        current_directory: directory,
+        arguments,
+        environment,
+        stdin: Vec::new(),
+        budget: BoundedHelperBudget {
+            timeout,
+            stdin_limit_bytes: 1,
+            stdout_limit_bytes: 256 * 1024,
+            stderr_limit_bytes: 16 * 1024,
+        },
+        resource_limits: None,
+        resources: Default::default(),
+        stdout_sink: None,
+        cancellation: None,
+    })
+    .map_err(|failure| failure.cause().to_string())?;
+    if result.exit_code != 0 {
+        // This machine command prints its diagnostic on stderr. stdout
+        // contains a journal path and is never an error message.
+        let diagnostic = String::from_utf8_lossy(&result.stderr);
+        let reason = diagnostic.trim();
+        return Err(if reason.is_empty() {
+            format!("__app-status exit {}", result.exit_code)
+        } else {
+            reason.to_owned()
+        });
+    }
+    Ok(result.stdout)
+}
+
 pub fn status() -> Result<ServiceStatus, String> {
-    ServiceStatus::parse(&run(&["service", "__app-status"])?)
+    // Allow the scheduler's cold-start and exchange budgets plus cleanup.
+    let bytes = status_output(
+        solstone_exe(),
+        ["journal", "service", "__app-status"]
+            .map(String::from)
+            .into(),
+        std::time::Duration::from_secs(60),
+    )?;
+    ServiceStatus::parse(&String::from_utf8_lossy(&bytes))
+}
+
+/// The pipe is per Windows account, not per journal. Match the running
+/// folder against this installation before using its port or asking it
+/// to open a page.
+pub fn is_bound(selected: &Path) -> bool {
+    use solstone_core_installation_identity::{
+        journal_token_from_path, load_installation_binding, owner_base, root_token_from_path,
+    };
+    let binding = || {
+        let root = solstone_core_journal::resolve_identity_root_from_executable_dir(&bin_dir())?;
+        load_installation_binding(&owner_base().ok()?, &root_token_from_path(&root).ok()?).ok()
+    };
+    binding()
+        .is_some_and(|b| journal_token_from_path(selected).ok().as_ref() == Some(&b.journal_token))
 }
 
 fn pin_reset_command(current_root: Option<&str>, expected_root: &str) -> Option<Command> {
@@ -231,6 +310,34 @@ pub fn holds_a_journal(folder: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{child_locale, pin_reset_command, solstone_exe};
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_stalled_status_tree_is_bounded_and_the_next_command_runs() {
+        use std::time::{Duration, Instant};
+        let shell = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap())
+            .join(r"System32\cmd.exe");
+        let run = |line: &str, seconds| {
+            super::status_output(
+                shell.clone(),
+                vec!["/d".into(), "/c".into(), line.into()],
+                Duration::from_secs(seconds),
+            )
+        };
+        let start = Instant::now();
+        let err = run(r#"%SystemRoot%\System32\ping.exe -n 45 127.0.0.1"#, 2).unwrap_err();
+        assert!(err.contains("deadline"), "{err}");
+        assert!(start.elapsed() < Duration::from_secs(20));
+        assert!(
+            run(
+                "for /L %i in (1,1,8000) do @echo 0123456789012345678901234567890123456789",
+                15
+            )
+            .unwrap_err()
+            .contains("exceeded")
+        );
+        assert_eq!(run("echo next", 10).unwrap(), b"next\r\n");
+    }
 
     #[test]
     fn reset_runs_only_the_sibling_cli_for_the_confirmed_journal() {
