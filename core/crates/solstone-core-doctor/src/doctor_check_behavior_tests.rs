@@ -1485,6 +1485,31 @@ fn lone_six_hour_gap_is_ok() {
 }
 
 #[test]
+fn renamed_device_in_delivery_findings() {
+    let c = fixture();
+    write_client_fixture(
+        &c,
+        "abcdefgh",
+        serde_json::json!({
+            "name":"old name","last_seen": c.now.as_millisecond()-1,
+            "health":{"ingest_rejection":{"active_count":1}}
+        }),
+    );
+    let path = solstone_core_sol_link::client_descriptions_path(&c.journal_path);
+    fs::write(&path, serde_json::json!({"abcdefgh":{
+        "protocol_version":1,"revision":1,"owner_label":"new name","reported":null,"updated_at":null
+    }}).to_string()).unwrap();
+    for expected in ["new name", "old name"] {
+        for check in ["capture_health", "client_delivery_stall"] {
+            let report = result(check, &c);
+            assert_eq!(report.client_delivery.unwrap().assessed[0].name, expected);
+            assert!(report.detail.contains(expected), "{}", report.detail);
+        }
+        fs::write(&path, b"invalid").unwrap();
+    }
+}
+
+#[test]
 fn rejection_without_last_sent_warns_capture() {
     let alone = fixture();
     write_client_fixture(
@@ -1551,10 +1576,12 @@ fn unreadable_skip_is_not_never_sent() {
     };
     let capture = crate::checks::capture_health::result_from_assessment(
         inspection.clone(),
+        None,
         check("capture_health"),
     );
     let stall = crate::checks::client_delivery_stall::result_from_assessment(
         inspection,
+        None,
         check("client_delivery_stall"),
     );
     assert_eq!(capture.status, Status::Skip);

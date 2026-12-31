@@ -49,7 +49,13 @@ pub(crate) fn inspect_context(context: &CheckContext) -> ClientInspection {
     inspect_clients_at(&context.journal_path, context.now.as_millisecond())
 }
 
-pub(crate) fn delivery_facts(inspection: &ClientInspection) -> ClientDeliveryFacts {
+pub(crate) type Descriptions =
+    std::collections::BTreeMap<String, solstone_core_sol_link::StoredClientDescription>;
+
+pub(crate) fn delivery_facts(
+    inspection: &ClientInspection,
+    descriptions: Option<&Descriptions>,
+) -> ClientDeliveryFacts {
     let registry = match inspection {
         ClientInspection::LedgerUnavailable { .. } => ClientRegistryState::RegistryUnknown,
         ClientInspection::Empty { .. } => ClientRegistryState::RegistryEmpty,
@@ -68,7 +74,7 @@ pub(crate) fn delivery_facts(inspection: &ClientInspection) -> ClientDeliveryFac
             .iter()
             .filter(|row| is_assessed_capture(row))
             .map(|row| AssessedClientFact {
-                name: client_name(row),
+                name: row.display_name(descriptions),
                 state: capture_state_name(row.capture_state).to_owned(),
                 reach: reach_name(row).to_owned(),
             })
@@ -77,7 +83,7 @@ pub(crate) fn delivery_facts(inspection: &ClientInspection) -> ClientDeliveryFac
             .iter()
             .filter(|row| !is_assessed_capture(row))
             .map(|row| UnassessedClientFact {
-                name: client_name(row),
+                name: row.display_name(descriptions),
                 reason: match row.capture_state {
                     ClientCaptureState::NoCapture => "awaiting_first_delivery",
                     ClientCaptureState::Unknown => "activity_unavailable",
@@ -142,15 +148,6 @@ pub(crate) fn is_assessed_capture(row: &ClientAssessment) -> bool {
             | ClientCaptureState::Stale
             | ClientCaptureState::Offline
     )
-}
-
-pub(crate) fn client_name(row: &ClientAssessment) -> String {
-    let label = row.client_entry.display_label();
-    if label.is_empty() {
-        row.cid.clone()
-    } else {
-        label
-    }
 }
 
 pub(crate) fn capture_state_name(state: ClientCaptureState) -> &'static str {

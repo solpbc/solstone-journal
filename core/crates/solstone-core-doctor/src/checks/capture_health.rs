@@ -16,12 +16,19 @@ const HOUR_MS: i64 = 3_600_000;
 pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     Ok(result_from_assessment(
         common::inspect_context(context),
+        solstone_core_sol_link::read_descriptions(&context.journal_path)
+            .ok()
+            .as_ref(),
         check,
     ))
 }
 
-pub(crate) fn result_from_assessment(inspection: ClientInspection, check: Check) -> CheckResult {
-    let facts = common::delivery_facts(&inspection);
+pub(crate) fn result_from_assessment(
+    inspection: ClientInspection,
+    descriptions: Option<&common::Descriptions>,
+    check: Check,
+) -> CheckResult {
+    let facts = common::delivery_facts(&inspection, descriptions);
     let mut result = if common::is_ledger_unavailable(&inspection) {
         make_result(
             check,
@@ -49,9 +56,9 @@ pub(crate) fn result_from_assessment(inspection: ClientInspection, check: Check)
             .iter()
             .filter_map(|row| {
                 if row.capture_state == ClientCaptureState::Degraded {
-                    Some(capture_clause(row))
+                    Some(capture_clause(row, descriptions))
                 } else {
-                    source_attention_clause(row)
+                    source_attention_clause(row, descriptions)
                 }
             })
             .collect();
@@ -86,13 +93,13 @@ pub(crate) fn result_from_assessment(inspection: ClientInspection, check: Check)
     result
 }
 
-fn capture_clause(row: &ClientAssessment) -> String {
+fn capture_clause(row: &ClientAssessment, descriptions: Option<&common::Descriptions>) -> String {
     let names = common::needs_attention_source_names(row);
     match (row.capture_elapsed_ms, names.is_empty()) {
         (Some(age), true) => copy::display(
             "journal.cli.doctor.capture.recent",
             [
-                ("client", &(common::client_name(row))),
+                ("client", &(row.display_name(descriptions))),
                 ("hours", &(age / HOUR_MS)),
             ],
         ),
@@ -100,33 +107,36 @@ fn capture_clause(row: &ClientAssessment) -> String {
             "journal.cli.doctor.capture.recent.sources",
             &[("quantity", names.len() as u64)],
             &[
-                ("client", &(common::client_name(row))),
+                ("client", &(row.display_name(descriptions))),
                 ("hours", &(age / HOUR_MS)),
                 ("sources", &(names.join(", "))),
             ],
         ),
         (None, true) => copy::display(
             "journal.cli.doctor.capture.trouble",
-            [("client", &(common::client_name(row)))],
+            [("client", &(row.display_name(descriptions)))],
         ),
         (None, false) => crate::vocabulary::ReportForm::Human.counted(
             "journal.cli.doctor.capture.trouble.sources",
             &[("quantity", names.len() as u64)],
             &[
-                ("client", &(common::client_name(row))),
+                ("client", &(row.display_name(descriptions))),
                 ("sources", &(names.join(", "))),
             ],
         ),
     }
 }
 
-fn source_attention_clause(row: &ClientAssessment) -> Option<String> {
+fn source_attention_clause(
+    row: &ClientAssessment,
+    descriptions: Option<&common::Descriptions>,
+) -> Option<String> {
     let names = common::needs_attention_source_names(row);
     let sources = common::format_attention_sources(&names)?;
     Some(copy::display(
         "journal.cli.doctor.capture.sources",
         [
-            ("client", &(common::client_name(row))),
+            ("client", &(row.display_name(descriptions))),
             ("sources", &sources),
         ],
     ))

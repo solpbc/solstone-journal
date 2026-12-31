@@ -14,12 +14,19 @@ use solstone_core_sol_link::client_status::{
 pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     Ok(result_from_assessment(
         common::inspect_context(context),
+        solstone_core_sol_link::read_descriptions(&context.journal_path)
+            .ok()
+            .as_ref(),
         check,
     ))
 }
 
-pub(crate) fn result_from_assessment(inspection: ClientInspection, check: Check) -> CheckResult {
-    let facts = common::delivery_facts(&inspection);
+pub(crate) fn result_from_assessment(
+    inspection: ClientInspection,
+    descriptions: Option<&common::Descriptions>,
+    check: Check,
+) -> CheckResult {
+    let facts = common::delivery_facts(&inspection, descriptions);
     let mut result = if common::is_ledger_unavailable(&inspection) {
         make_result(
             check,
@@ -58,7 +65,10 @@ pub(crate) fn result_from_assessment(inspection: ClientInspection, check: Check)
                 None::<String>,
             )
         } else {
-            let clauses: Vec<String> = stalled.iter().map(|row| stall_clause(row)).collect();
+            let clauses: Vec<String> = stalled
+                .iter()
+                .map(|row| stall_clause(row, descriptions))
+                .collect();
             make_result(
                 check,
                 Status::Warn,
@@ -73,19 +83,19 @@ pub(crate) fn result_from_assessment(inspection: ClientInspection, check: Check)
     result
 }
 
-fn stall_clause(row: &ClientAssessment) -> String {
+fn stall_clause(row: &ClientAssessment, descriptions: Option<&common::Descriptions>) -> String {
     let names = common::needs_attention_source_names(row);
     if names.is_empty() {
         copy::display(
             "journal.cli.doctor.delivery.rejected",
-            [("client", &(common::client_name(row)))],
+            [("client", &(row.display_name(descriptions)))],
         )
     } else {
         crate::vocabulary::ReportForm::Human.counted(
             "journal.cli.doctor.delivery.rejected.sources",
             &[("quantity", names.len() as u64)],
             &[
-                ("client", &(common::client_name(row))),
+                ("client", &(row.display_name(descriptions))),
                 ("sources", &(names.join(", "))),
             ],
         )

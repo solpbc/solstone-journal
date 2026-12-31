@@ -84,6 +84,24 @@ pub struct ClientAssessment {
     pub source_delivery: BTreeMap<String, SourceDeliveryRow>,
 }
 
+impl ClientAssessment {
+    /// Prefer the current name, then the pairing label, then the identifier.
+    pub fn display_name(
+        &self,
+        descriptions: Option<&BTreeMap<String, crate::StoredClientDescription>>,
+    ) -> String {
+        let label = crate::current_display_label(
+            &self.client_entry,
+            descriptions.and_then(|map| map.get(&self.cid)),
+        );
+        if label.is_empty() {
+            self.cid.clone()
+        } else {
+            label
+        }
+    }
+}
+
 /// Per-source delivery classification, distinct from device-level [`ClientCaptureState`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SourceDelivery {

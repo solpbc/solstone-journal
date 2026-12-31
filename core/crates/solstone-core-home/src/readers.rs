@@ -1118,7 +1118,7 @@ fn home_client_row(
         .filter(|s| !s.is_empty())
         .cloned();
     let mut summary = json!({
-        "name": client_name(row, descriptions),
+        "name": row.display_name(descriptions),
         "disambiguated_label": disambiguated,
         "cid": row.cid,
         "cid_short": solstone_core_sol_link::cid_short_16(&row.cid),
@@ -1184,7 +1184,7 @@ fn unassessed_client_row(
         .filter(|s| !s.is_empty())
         .cloned();
     json!({
-        "name": client_name(row, descriptions),
+        "name": row.display_name(descriptions),
         "disambiguated_label": disambiguated,
         "cid": row.cid,
         "cid_short": solstone_core_sol_link::cid_short_16(&row.cid),
@@ -1214,23 +1214,6 @@ fn is_assessed_capture(row: &ClientAssessment) -> bool {
             | ClientCaptureState::Stale
             | ClientCaptureState::Offline
     )
-}
-
-fn client_name(
-    row: &ClientAssessment,
-    descriptions: Option<
-        &std::collections::BTreeMap<String, solstone_core_sol_link::StoredClientDescription>,
-    >,
-) -> String {
-    let label = solstone_core_sol_link::current_display_label(
-        &row.client_entry,
-        descriptions.and_then(|map| map.get(&row.cid)),
-    );
-    if label.is_empty() {
-        row.cid.clone()
-    } else {
-        label
-    }
 }
 
 fn capture_state_name(state: ClientCaptureState) -> &'static str {
