@@ -408,6 +408,15 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         raw_handler: Some("depict"),
         glow_only: true,
     },
+    DeclaredFix {
+        // Parakeet used to reject a whole transcript on a standalone word
+        // boundary. Older failures only identify the inference stage.
+        id: "parakeet-empty-word-boundary",
+        reason: "inference_error",
+        introduced: "2.0.128",
+        raw_handler: Some("transcribe"),
+        glow_only: false,
+    },
 ];
 
 fn glow_fix_target(journal: &Path, unit: &Unit, reason: &str) -> bool {
@@ -1747,6 +1756,26 @@ mod tests {
         assert_eq!(reset.failure_count, 0);
         assert_eq!(reset.first_failure_ms, None);
         assert!(!reset.held);
+    }
+
+    #[test]
+    fn inference_failure_fix_targets_only_held_transcription() {
+        let eligible = |handler: &str, reason: &str| {
+            let unit = Unit::Raw {
+                day: "20261028".into(),
+                stream: "desktop".into(),
+                segment: "104713_300".into(),
+                handler: handler.into(),
+                output: "audio.jsonl".into(),
+                direct: false,
+            };
+            DECLARED_FIXES
+                .iter()
+                .any(|fix| fix.applies_to(&unit, reason))
+        };
+        assert!(eligible("transcribe", "inference_error"));
+        assert!(!eligible("describe", "inference_error"));
+        assert!(!eligible("transcribe", "invalid_json"));
     }
 
     #[test]

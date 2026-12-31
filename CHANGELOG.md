@@ -32,6 +32,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - after your first import, the today view could still lead with a paired device that hadn't added anything yet, and not mention the import. now it says "what you imported is in your journal", and "getting started" links to the import.
 - a link to your devices could open the network view with the heading cut off at the top. now it doesn't.
 - if you brought in a very long history from Bluesky, such as tens of thousands of likes, views could be slow to open or say "couldn't load this section". now they open faster.
+- on linux and windows, some recordings could end up without a transcript. your journal now keeps the words it recognized.
 - on windows, if a status check takes too long after setup, the journal window now keeps trying on its own. you can also see when it's waiting for your browser to open your journal.
 - if you discard an export after the app paused or couldn't save it, your journal now asks the app to remove its unfinished copy too. a copy you've already saved stays where you put it.
 - when you merged one facet into another, experiences you'd shared from it stopped being shared. now they stay shared, and what you left out stays out. shares that ended in an earlier merge don't come back, so share those again.

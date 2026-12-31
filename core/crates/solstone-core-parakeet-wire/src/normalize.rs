@@ -137,7 +137,15 @@ pub fn normalize_capi_batch_json(
         let obj = item
             .as_object()
             .ok_or(NormalizeError::WordNotObject { index })?;
-        words.push(parse_capi_word(index, obj)?);
+        let word = parse_capi_word(index, obj)?;
+        // A standalone word boundary can produce a timed "" between words.
+        // It has no speech text to publish, but its metadata must still be valid.
+        if !word.word.is_empty() {
+            words.push(word);
+        }
+    }
+    if words.is_empty() {
+        return Err(NormalizeError::BlankWord { index: 0 });
     }
     Ok(NormalizedTranscript {
         text,
@@ -153,12 +161,10 @@ fn parse_capi_word(
 ) -> Result<NormalizedWord, NormalizeError> {
     let raw_token = obj
         .get("w")
+        .and_then(Value::as_str)
         .ok_or(NormalizeError::MissingWordKey { index })?;
-    let token = match raw_token {
-        Value::String(s) => s.trim().to_owned(),
-        _ => return Err(NormalizeError::MissingWordKey { index }),
-    };
-    if token.is_empty() {
+    let token = raw_token.trim();
+    if token.is_empty() && !raw_token.is_empty() {
         return Err(NormalizeError::BlankWord { index });
     }
     let start = non_negative_finite(obj, index, "start")?;
@@ -176,7 +182,7 @@ fn parse_capi_word(
         ),
     };
     Ok(NormalizedWord {
-        word: token,
+        word: token.to_owned(),
         start,
         end,
         conf,
@@ -239,6 +245,53 @@ mod tests {
         let bad_json = normalize_capi_batch_json("SECRET_SENTINEL_BROKEN {", 0.5).unwrap_err();
         assert_eq!(bad_json, NormalizeError::InvalidJson);
         assert!(!bad_json.to_string().contains("SECRET_SENTINEL"));
+    }
+
+    #[test]
+    fn empty_word_boundary_keeps_the_surrounding_words_and_their_timings() {
+        let raw = r#"[{"text":"one  two","frame_sec":0.04,"words":[
+            {"w":"one","start":0.0,"end":0.4,"conf":null},
+            {"w":"","start":0.4,"end":0.8,"conf":1.0},
+            {"w":"two","start":0.8,"end":0.8,"conf":0.75}
+        ]}]"#;
+        let out = normalize_capi_batch_json(raw, 1.2).unwrap();
+        assert_eq!(out.text, "one  two");
+        assert_eq!((out.frame_sec, out.duration), (0.04, 1.2));
+        let words: Vec<_> = out
+            .words
+            .iter()
+            .map(|w| (w.word.as_str(), w.start, w.end, w.conf))
+            .collect();
+        assert_eq!(
+            words,
+            [("one", 0.0, 0.4, None), ("two", 0.8, 0.8, Some(0.75))]
+        );
+    }
+
+    #[test]
+    fn empty_boundaries_do_not_hide_invalid_rows_or_replace_all_words() {
+        use NormalizeError::*;
+        for (row, error) in [
+            (r#"{"w":"","start":2,"end":1}"#, InvertedTiming { index: 1 }),
+            (
+                r#"{"w":"","start":1,"end":2,"conf":false}"#,
+                InvalidConfidence { index: 1 },
+            ),
+            (r#"{"w":" ","start":1,"end":2}"#, BlankWord { index: 1 }),
+            (
+                r#"{"w":null,"start":1,"end":2}"#,
+                MissingWordKey { index: 1 },
+            ),
+            (r#"{"start":1,"end":2}"#, MissingWordKey { index: 1 }),
+        ] {
+            let raw = format!(r#"[{{"words":[{{"w":"one","start":0,"end":1}},{row}]}}]"#);
+            assert_eq!(normalize_capi_batch_json(&raw, 2.0).unwrap_err(), error);
+        }
+        let raw = r#"[{"text":"one","words":[{"w":"","start":0,"end":1}]}]"#;
+        assert_eq!(
+            normalize_capi_batch_json(raw, 1.0).unwrap_err(),
+            BlankWord { index: 0 }
+        );
     }
 
     #[test]
