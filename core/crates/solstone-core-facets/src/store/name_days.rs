@@ -101,11 +101,6 @@ pub fn detected_name_days_with_basis(
         )
     });
 
-    let is_person_type = |entity_type: &str| {
-        let trimmed = entity_type.trim();
-        trimmed.is_empty() || trimmed.eq_ignore_ascii_case("person")
-    };
-
     // Whether a name is left out, and its key when it isn't, rest on what the
     // row says the name is of and the name.
     let mut verdicts: HashMap<(NameOf, String), Option<String>> = HashMap::new();
@@ -170,8 +165,8 @@ pub fn detected_name_days_with_basis(
     });
 
     let mut shown = Shown::default();
-    for ((_, key), (_, _, days)) in &found {
-        shown.add(key, days.iter().copied());
+    for ((entity_type, key), (_, _, days)) in &found {
+        shown.add(entity_type, key, days.iter().copied());
     }
     let mut kept: BTreeMap<usize, BTreeSet<&str>> = BTreeMap::new();
     let mut names = Vec::new();
@@ -209,6 +204,11 @@ pub fn detected_name_days_with_basis(
         shown,
     };
     Ok((names, basis))
+}
+
+fn is_person_type(entity_type: &str) -> bool {
+    let trimmed = entity_type.trim();
+    trimmed.is_empty() || trimmed.eq_ignore_ascii_case("person")
 }
 
 /// Which names may be listed, and from which facets.
@@ -316,6 +316,12 @@ impl KeptNames {
             NameOwner::Named(entity) | NameOwner::Alias(entity) => Some(*entity),
             NameOwner::Shared { .. } => None,
         }
+    }
+
+    /// The type and name of the entity a found name is listed under.
+    fn listed_under(&self, entity_type: &str, key: &str) -> Option<&(String, String)> {
+        let entity = self.entity_of(key, is_person_type(entity_type))?;
+        Some(&self.entities[entity])
     }
 }
 
@@ -461,30 +467,31 @@ fn detection_stamp(journal_root: &Path, facet: &str, day: &str) -> Option<FileSt
         .flatten()
 }
 
-/// The key of every name listed, by the days it is listed on.
+/// The type in lower case and the key of every name listed, by the days it is
+/// listed on.
 #[derive(Debug, Default)]
 struct Shown {
-    keys: Vec<String>,
+    names: Vec<(String, String)>,
     by_day: BTreeMap<String, Vec<usize>>,
 }
 
 impl Shown {
-    fn add<'a>(&mut self, key: &str, days: impl Iterator<Item = &'a str>) {
+    fn add<'a>(&mut self, entity_type: &str, key: &str, days: impl Iterator<Item = &'a str>) {
         for day in days {
             self.by_day
                 .entry(day.to_owned())
                 .or_default()
-                .push(self.keys.len());
+                .push(self.names.len());
         }
-        self.keys.push(key.to_owned());
+        self.names.push((entity_type.to_owned(), key.to_owned()));
     }
 
-    fn on(&self, day: &str) -> impl Iterator<Item = &str> {
+    fn on(&self, day: &str) -> impl Iterator<Item = &(String, String)> {
         self.by_day
             .get(day)
             .into_iter()
             .flatten()
-            .map(|at| self.keys[*at].as_str())
+            .map(|at| &self.names[*at])
     }
 }
 
@@ -505,10 +512,14 @@ impl NameDaysBasis {
     ///
     /// - a name was hidden, or an entity was blocked or hidden, made the
     ///   owner's own, deleted, merged or renamed;
+    /// - an entity on it would be listed by another name or type, or a name
+    ///   listed under an entity is no longer that entity's;
     /// - a facet it was read from was muted, deleted or renamed;
     /// - `also_left_out` names one more;
-    /// - a name is no longer found on a day it is listed on;
+    /// - a name is no longer found, as the same type, on a day it is listed on;
     /// - or any of that can't be read.
+    ///
+    /// Saving a name nobody had as someone new takes nothing away.
     ///
     /// When no file changed, none is opened. Not looked at: whether a day has
     /// become one that only an import holds, which lists fewer names but takes
@@ -542,7 +553,11 @@ impl NameDaysBasis {
         if !rule_stamps(journal_root).same_as(&self.rule_stamps) {
             standing = Standing::Changed;
             rules = NameRules::read(journal_root, also_left_out)?;
-            if !rules.allow_all_of(&self.rules) {
+            let still_listed_under_it = self.shown.names.iter().all(|(entity_type, key)| {
+                let before = self.rules.kept.listed_under(entity_type, key);
+                before.is_none() || before == rules.kept.listed_under(entity_type, key)
+            });
+            if !still_listed_under_it || !rules.allow_all_of(&self.rules) {
                 return Ok(Standing::Withdrawn);
             }
             facets = &rules.facets;
@@ -567,10 +582,11 @@ impl NameDaysBasis {
             return Ok(standing);
         }
         for day in &changed {
-            let mut missing: BTreeSet<&str> = self.shown.on(day).collect();
+            let mut missing: BTreeSet<&(String, String)> = self.shown.on(day).collect();
             for (facet, _) in now.keys().filter(|(_, listed)| listed == day) {
-                for (_, name) in read_detected_name_rows(journal_root, facet, day)? {
-                    missing.remove(NameProbe::new(&name).normalized());
+                for (entity_type, name) in read_detected_name_rows(journal_root, facet, day)? {
+                    let key = NameProbe::new(&name).normalized().to_owned();
+                    missing.remove(&(entity_type.to_lowercase(), key));
                 }
             }
             if !missing.is_empty() {
@@ -1135,7 +1151,7 @@ mod tests {
     #[test]
     fn a_list_no_longer_stands_once_the_owner_takes_a_name_away() {
         type Change = fn(&Path);
-        let changes: [(&str, Change); 15] = [
+        let changes: [(&str, Change); 18] = [
             ("a name is hidden", |root| {
                 hide_detected_name(root, "home", "Ada Wong").unwrap();
             }),
@@ -1190,6 +1206,27 @@ mod tests {
                     serde_json::json!({"id":"kept_co","name":"Other Co","type":"Company"}),
                 );
             }),
+            ("an entity is renamed and keeps its old name too", |root| {
+                entity(
+                    root,
+                    "kept_co",
+                    serde_json::json!({"id":"kept_co","name":"Other Co","aka":["Kept Co"],"type":"Company"}),
+                );
+            }),
+            ("an entity becomes another kind of thing", |root| {
+                entity(
+                    root,
+                    "kept_co",
+                    serde_json::json!({"id":"kept_co","name":"Kept Co","type":"Project"}),
+                );
+            }),
+            ("another entity is saved by a name one also has", |root| {
+                entity(
+                    root,
+                    "harbour",
+                    serde_json::json!({"id":"harbour","name":"Harbour","type":"Project"}),
+                );
+            }),
             ("an entity is merged into another", |root| {
                 fs::remove_dir_all(root.join("entities/kept_co")).unwrap();
                 entity(
@@ -1219,7 +1256,7 @@ mod tests {
     #[test]
     fn a_list_still_stands_when_nothing_it_shows_was_taken_away() {
         type Change = fn(&Path);
-        let changes: [(&str, Change); 6] = [
+        let changes: [(&str, Change); 7] = [
             ("another is found beside an entity's other name", |root| {
                 detect(
                     root,
@@ -1255,6 +1292,13 @@ mod tests {
                     serde_json::json!({"id":"cy","name":"Cy Young","type":"Person"}),
                 );
             }),
+            ("a name on the list is saved as someone new", |root| {
+                entity(
+                    root,
+                    "ben",
+                    serde_json::json!({"id":"ben","name":"Ben Okri","type":"Person"}),
+                );
+            }),
             ("a hidden name is shown again", |root| {
                 fs::remove_file(root.join("facets/home/hidden-names.json")).unwrap();
             }),
@@ -1262,6 +1306,20 @@ mod tests {
         for (what, change) in changes {
             assert_eq!(standing_after(change), Standing::Changed, "{what}");
         }
+    }
+
+    #[test]
+    fn a_list_no_longer_stands_when_one_of_two_kinds_of_a_name_is_gone() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        facet(root, "work");
+        let both = [("Person", "Ada Wong"), ("Place", "Ada Wong")];
+        detect(root, "work", "20250310", &both);
+        let (names, basis) =
+            detected_name_days_with_basis(root, "20250101", "20251231", &[]).unwrap();
+        assert_eq!(names.len(), 2);
+        detect(root, "work", "20250310", &[("Place", "Ada Wong")]);
+        assert_eq!(basis.standing(root, &[]), Standing::Withdrawn);
     }
 
     #[test]
