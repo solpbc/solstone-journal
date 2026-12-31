@@ -117,8 +117,10 @@ fn workspace_owned_crate_names(repo: &Path) -> Result<BTreeSet<String>, String> 
 /// way a workspace member's absence does. Adding a name here is itself the
 /// loud, reviewed admission the invariant below requires -- not a silent
 /// pass. The licence basis for redistributing `ffmpeg-sys-next` was reviewed
-/// separately; it is not a condition on this check.
-const KNOWN_THIRD_PARTY_NO_SOURCE_EXCEPTIONS: &[&str] = &["ffmpeg-sys-next"];
+/// separately; it is not a condition on this check. `hayro-syntax` isn't built
+/// for Windows, and the notices for the other systems have its licences and
+/// its tree's digest.
+const KNOWN_THIRD_PARTY_NO_SOURCE_EXCEPTIONS: &[&str] = &["ffmpeg-sys-next", "hayro-syntax"];
 
 const VELOPACK_PUBLISHED_CRATE_SHA256: &str =
     "bd3fd8e7b771e0d0fc4ca67249273ad4eacfabe2562617b3ca42065a5972a58c";

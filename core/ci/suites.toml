@@ -914,6 +914,17 @@ default_full = false
 runtime = "none"
 
 [[package_suites]]
+id = "package::solstone-core-pdf-text"
+package = "solstone-core-pdf-text"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-https"
 package = "solstone-core-https"
 set = "component"
@@ -3227,6 +3238,20 @@ required_features = []
 runtime = "none"
 # Each has folders of its own, and most of the time goes to deriving keys.
 test_threads = 4
+
+[[suites]]
+id = "solstone-core-pdf-text::reading"
+package = "solstone-core-pdf-text"
+target = "reading"
+set = "component"
+areas = ["formats"]
+# Nothing on Windows reads PDFs with this yet.
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
 
 [[suites]]
 id = "solstone-core-convey-shell::open_link"

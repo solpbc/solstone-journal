@@ -114,6 +114,7 @@ members = [
     "crates/solstone-core-vad-analyze",
     "crates/solstone-core-vulkan-probe",
     "crates/solstone-core-pdf",
+    "crates/solstone-core-pdf-text",
     "crates/solstone-core-describe",
     "crates/solstone-core-describe-categories",
     "crates/solstone-core-distribution",
@@ -334,6 +335,7 @@ solstone-core-depict = { path = "crates/solstone-core-depict" }
 solstone-core-generate = { path = "crates/solstone-core-generate" }
 solstone-core-generate-wire = { path = "crates/solstone-core-generate-wire" }
 solstone-core-pdf = { path = "crates/solstone-core-pdf" }
+solstone-core-pdf-text = { path = "crates/solstone-core-pdf-text" }
 solstone-core-speakers-onnx = { path = "crates/solstone-core-speakers-onnx" }
 solstone-core-local = { path = "crates/solstone-core-local" }
 solstone-core-location = { path = "crates/solstone-core-location" }
@@ -573,4 +575,5 @@ strip = "none"
 
 [patch.crates-io]
 ffmpeg-sys-next = { path = "vendor/ffmpeg-sys-next" }
+hayro-syntax = { path = "vendor/hayro-syntax" }
 velopack = { path = "vendor/velopack" }

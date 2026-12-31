@@ -3,7 +3,7 @@
 
 //! What's found in the files of a bundle while it's listed. The ones in
 //! `kinds.zip` were made by other programs: LibreOffice 26.8, ImageMagick,
-//! libheif, cwebp and ExifTool.
+//! librsvg, libheif, cwebp and ExifTool.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -87,8 +87,14 @@ fn text_that_other_programs_wrote() {
     assert!(text("utf16.txt").contains("Мы поехали."));
     assert!(text("shift-jis.txt").contains("フェリーに乗って島へ行きました。"));
     assert!(text("windows-1251.txt").contains("Мы поехали на пароме"));
-    // There's no reader for these yet, and that's said.
-    assert_eq!(found["pdf.pdf"].no_text, Some(Why::NoReader));
+    if cfg!(windows) {
+        // There's no reader for these there yet, and that's said.
+        assert_eq!(found["pdf.pdf"].no_text, Some(Why::NoReader));
+    } else {
+        let pdf = text("pdf.pdf");
+        assert!(pdf.contains("We took the pdf ferry"), "{pdf}");
+        assert!(pdf.contains("Мы поехали на пароме."), "{pdf}");
+    }
 }
 
 #[test]

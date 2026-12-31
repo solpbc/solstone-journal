@@ -11,7 +11,7 @@ use crate::insides::Why;
 use crate::{kind, secret};
 
 /// How many characters of a file's text are kept.
-const LONGEST: usize = 512_000;
+pub(crate) const LONGEST: usize = 512_000;
 
 /// Files that are nothing but text.
 const PLAIN: &[&str] = &[
@@ -129,8 +129,13 @@ pub(crate) fn read(path: &str, bytes: &[u8]) -> Result<Text, Why> {
             Ok(ExtractOutcome::Unsupported) | Err(_) => return Err(Why::Damaged),
         }
     };
+    kept(&text, cut)
+}
+
+/// What's kept of a text, unless there are secrets in it.
+pub(crate) fn kept(text: &str, cut: bool) -> Result<Text, Why> {
     // Before anything is cut, so what's beyond the end counts too.
-    if secret::by_contents(&text) {
+    if secret::by_contents(text) {
         return Err(Why::HeldBack);
     }
     let is_kept = |c: &char| !c.is_control() || matches!(c, '\n' | '\t');

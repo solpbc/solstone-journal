@@ -84,10 +84,10 @@ class NoticePathDependencyTests(unittest.TestCase):
                 notices.write("linux-x86_64", "x86_64-unknown-linux-gnu", {"packages": []}, {})
                 notices.check("linux-x86_64", "x86_64-unknown-linux-gnu")
                 vendor = root / "core/vendor/velopack"
-                before = notices.patched_velopack_tree_sha256(vendor)
+                before = notices.patched_tree_sha256(vendor)
                 source = vendor / "src/bundle.rs"
                 source.write_bytes(source.read_bytes() + b"\n")
-                after = notices.patched_velopack_tree_sha256(vendor)
+                after = notices.patched_tree_sha256(vendor)
                 origin = vendor / "ORIGIN.toml"
                 text = origin.read_text()
                 self.assertEqual(text.count(before), 1)
@@ -95,6 +95,36 @@ class NoticePathDependencyTests(unittest.TestCase):
                 notices.prove_velopack_provenance()
                 with self.assertRaisesRegex(RuntimeError, "Rust notices are missing or stale"):
                     notices.check("linux-x86_64", "x86_64-unknown-linux-gnu")
+
+    def test_our_pdf_parser_is_named_with_its_own_tree(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            vendor = root / "core/vendor/hayro-syntax"
+            shutil.copytree(notices.ROOT / "core/vendor/hayro-syntax", vendor)
+            dist = root / "core/distribution"
+            dist.mkdir()
+            lock = root / "core/Cargo.lock"
+            lock.write_text("version = 4\n")
+            identities = [notices.HAYRO_SYNTAX_IDENTITY]
+            metadata = {identities[0]: {"name": "hayro-syntax", "version": "0.10.0", "source": None}}
+            with patch.object(notices, "ROOT", root), patch.object(notices, "DIST", dist), \
+                 patch.object(notices, "LOCK", lock), \
+                 patch.object(notices, "closure", return_value=(identities, metadata)), \
+                 patch.object(notices, "shipped_feature_arguments", return_value=[]):
+                target = ("linux-x86_64", "x86_64-unknown-linux-gnu")
+                notices.write(*target, {"packages": []}, {})
+                notices.check(*target)
+                texts = notices.paths(target[0])[0].read_text()
+                self.assertIn("Apache License", texts)
+                self.assertIn("The Hayro Authors", texts)
+                for name in ("src/reader.rs", "LICENSE-MIT"):
+                    path = vendor / name
+                    before = path.read_bytes()
+                    path.write_bytes(before + b"\n")
+                    with self.assertRaisesRegex(RuntimeError, "mismatch"):
+                        notices.check(*target)
+                    path.write_bytes(before)
+                notices.check(*target)
 
 
 class NoticeProfileRoutingTests(unittest.TestCase):

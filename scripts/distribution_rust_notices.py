@@ -87,7 +87,20 @@ VELOPACK_NOT_THE_PUBLISHED_CRATE = (
 )
 
 
-def patched_velopack_tree_sha256(vendor: Path) -> str:
+HAYRO_SYNTAX_IDENTITY = "hayro-syntax@0.10.0 (path+core/vendor/hayro-syntax)"
+HAYRO_SYNTAX_ORIGIN = {
+    "published_crate_sha256": "c55fe29b7de834c2dd0f248c06ac6f2d67e6943ddfecfc409bdba7d58fdc4f9e",
+    "source_url": "https://github.com/LaurenzV/hayro",
+    "source_commit": "3edadef18b22fa36c9e836306beac99282fa1ff7",
+    "not_the_published_crate": "This tree is not the published crates.io crate hayro-syntax-0.10.0.",
+}
+HAYRO_SYNTAX_LICENSES = {
+    "LICENSE-APACHE": "0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9",
+    "LICENSE-MIT": "51b50e6120c344dcc146bbd6375ca1c78e079d97c8bea76e67a53d6ff0efebac",
+}
+
+
+def patched_tree_sha256(vendor: Path) -> str:
     files: list[tuple[str, bytes]] = []
 
     def visit(current: Path) -> None:
@@ -113,6 +126,48 @@ def patched_velopack_tree_sha256(vendor: Path) -> str:
     return hasher.hexdigest()
 
 
+def prove_hayro_syntax_provenance() -> str:
+    """The digest of its tree, once everything about it is as recorded."""
+    vendor = ROOT / "core/vendor/hayro-syntax"
+    package = tomllib.loads((vendor / "Cargo.toml").read_text()).get("package") or {}
+    if (package.get("name"), package.get("version")) != ("hayro-syntax", "0.10.0"):
+        raise RuntimeError("vendored hayro-syntax Cargo.toml must be name hayro-syntax version 0.10.0")
+    origin = tomllib.loads((vendor / "ORIGIN.toml").read_text())
+    tree = patched_tree_sha256(vendor)
+    for key, value in {**HAYRO_SYNTAX_ORIGIN, "patched_tree_sha256": tree}.items():
+        if origin.get(key) != value:
+            raise RuntimeError(f"hayro-syntax ORIGIN.toml {key} mismatch: {origin.get(key)!r}")
+    for name, sha in HAYRO_SYNTAX_LICENSES.items():
+        if digest((vendor / name).read_bytes()) != sha:
+            raise RuntimeError(f"vendored hayro-syntax {name} digest mismatch")
+    return tree
+
+
+def hayro_syntax_notice_row() -> dict:
+    tree = prove_hayro_syntax_provenance()
+    vendor = "core/vendor/hayro-syntax"
+    return {
+        "identity": HAYRO_SYNTAX_IDENTITY,
+        "name": "hayro-syntax",
+        "version": "0.10.0",
+        "source": f"path+{vendor}",
+        "patched_tree_sha256": tree,
+        "license_expression": "Apache-2.0 OR MIT",
+        "notice_references": [
+            {
+                "sha256": sha,
+                "bytes": (ROOT / vendor / name).stat().st_size,
+                "source": {
+                    "kind": "shipped-license",
+                    "member": name,
+                    "path": f"{vendor}/{name}",
+                },
+            }
+            for name, sha in HAYRO_SYNTAX_LICENSES.items()
+        ],
+    }
+
+
 def prove_velopack_provenance() -> bytes:
     vendor = ROOT / "core/vendor/velopack"
     manifest = tomllib.loads((vendor / "Cargo.toml").read_text())
@@ -122,7 +177,7 @@ def prove_velopack_provenance() -> bytes:
             "vendored velopack Cargo.toml must be name velopack version 1.2.0"
         )
     origin = tomllib.loads((vendor / "ORIGIN.toml").read_text())
-    expected_tree = patched_velopack_tree_sha256(vendor)
+    expected_tree = patched_tree_sha256(vendor)
     expected = {
         "published_crate_sha256": VELOPACK_PUBLISHED_CRATE_SHA256,
         "donor_crate_sha256": VELOPACK_DONOR_CRATE_SHA256,
@@ -158,7 +213,7 @@ def velopack_notice_row(license_bytes: bytes) -> dict:
         "name": "velopack",
         "version": "1.2.0",
         "source": "path+core/vendor/velopack",
-        "patched_tree_sha256": patched_velopack_tree_sha256(ROOT / "core/vendor/velopack"),
+        "patched_tree_sha256": patched_tree_sha256(ROOT / "core/vendor/velopack"),
         "license_expression": "MIT",
         "notice_references": [
             {
@@ -186,10 +241,13 @@ def owned_manifests() -> set[Path]:
 
 
 def path_bindings(identities: list[str]) -> dict[str, str]:
-    if VELOPACK_IDENTITY not in identities:
-        return {}
-    prove_velopack_provenance()
-    return {VELOPACK_IDENTITY: patched_velopack_tree_sha256(ROOT / "core/vendor/velopack")}
+    bindings = {}
+    if VELOPACK_IDENTITY in identities:
+        prove_velopack_provenance()
+        bindings[VELOPACK_IDENTITY] = patched_tree_sha256(ROOT / "core/vendor/velopack")
+    if HAYRO_SYNTAX_IDENTITY in identities:
+        bindings[HAYRO_SYNTAX_IDENTITY] = prove_hayro_syntax_provenance()
+    return bindings
 
 
 def closure(target: str, triple: str) -> tuple[list[str], dict[str, dict]]:
@@ -248,6 +306,10 @@ def closure(target: str, triple: str) -> tuple[list[str], dict[str, dict]]:
         if manifest in owned:
             continue
         if package["name"] == "ffmpeg-sys-next" and manifest == (ROOT / "core/vendor/ffmpeg-sys-next/Cargo.toml").resolve():
+            continue
+        if package["name"] == "hayro-syntax" and manifest == (ROOT / "core/vendor/hayro-syntax/Cargo.toml").resolve():
+            prove_hayro_syntax_provenance()
+            external[HAYRO_SYNTAX_IDENTITY] = package
             continue
         raise RuntimeError(f"unaccounted no-source dependency: {package['name']}@{package['version']}")
     return sorted(external), external
@@ -426,7 +488,9 @@ def source_text(reference: dict, package: dict) -> bytes:
     source = reference["source"]
     if source["kind"] == "shipped-license":
         path = ROOT / source["path"]
-        if path != DIST / "licenses/velopack/LICENSE":
+        shipped = {DIST / "licenses/velopack/LICENSE"}
+        shipped |= {ROOT / "core/vendor/hayro-syntax" / name for name in HAYRO_SYNTAX_LICENSES}
+        if path not in shipped:
             raise RuntimeError(f"invalid shipped licence path for {package['name']}: {path}")
         data = path.read_bytes()
     elif source["kind"] == "cargo-registry-archive":
@@ -508,6 +572,8 @@ def render(
         package = metadata[identity]
         if identity == VELOPACK_IDENTITY:
             row = velopack_notice_row(prove_velopack_provenance())
+        elif identity == HAYRO_SYNTAX_IDENTITY:
+            row = hayro_syntax_notice_row()
         else:
             row = source_rows.get(identity) or new_registry_row(
                 identity, package, canonical=canonical

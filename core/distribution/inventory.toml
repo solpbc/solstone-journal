@@ -2591,6 +2591,22 @@ targets = ["linux-x86_64", "linux-aarch64", "macos-arm64", "windows-x86_64", "wi
 [[entry]]
 kind = "copy"
 class = "notice"
+source = "core/crates/solstone-core-pdf-text/src/GLYPHLIST-LICENSE"
+dest = "share/licenses/search/adobe-glyph-list-LICENSE.txt"
+mode = 420
+targets = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
+
+[[entry]]
+kind = "copy"
+class = "notice"
+source = "core/crates/solstone-core-pdf-text/src/CMAP-LICENSE"
+dest = "share/licenses/search/adobe-cmap-resources-LICENSE.txt"
+mode = 420
+targets = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
+
+[[entry]]
+kind = "copy"
+class = "notice"
 source = "core/crates/solstone-core-indexer-store/src/word_search/data/NOTICE"
 dest = "share/licenses/search/word-search-NOTICE.txt"
 mode = 420

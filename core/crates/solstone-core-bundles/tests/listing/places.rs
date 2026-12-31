@@ -735,12 +735,17 @@ fn what_was_found_goes_along() {
     assert_eq!(at, previews.len() as u64);
     assert!(!insides.contains("what passwords.txt says"));
     let nothing = desk.saved(&drives, &id).nothing;
-    assert_eq!(
-        nothing.no_text,
-        [(Why::HeldBack, 1), (Why::NoReader, 1)].into()
-    );
+    // There's no reader for PDFs on Windows yet.
+    if cfg!(windows) {
+        let no_text = [(Why::HeldBack, 1), (Why::NoReader, 1)];
+        assert_eq!((nothing.no_text, texts), (no_text.into(), 1 + 18));
+    } else {
+        assert_eq!(
+            (nothing.no_text, texts),
+            ([(Why::HeldBack, 1)].into(), 1 + 19)
+        );
+    }
     assert_eq!(nothing.no_preview, [(Why::NoReader, 2)].into());
-    assert_eq!(texts, 1 + 18);
 
     let whole = |out: &TempDir, name: &str| {
         let list = out.path().join(&id).join("list/1");

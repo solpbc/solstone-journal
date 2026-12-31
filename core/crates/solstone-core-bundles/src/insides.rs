@@ -23,13 +23,14 @@ use solstone_core_journal_io::atomic::sync_file;
 use crate::entry::Kind;
 use crate::list::Insides;
 use crate::meter::unhex;
-use crate::{camera, kind, photo, secret, text};
+use crate::{camera, kind, pdf, photo, secret, text};
 
 const MIB: u64 = 1 << 20;
 /// The biggest file that's read for its text, and for a photo.
 const TEXT: u64 = 32 * MIB;
+const PDF: u64 = 64 * MIB;
 const PHOTO: u64 = 64 * MIB;
-/// The files that wait or are being read, and the pictures being unpacked.
+/// The files that wait or are being read, and what pictures and PDFs unpack to.
 const WAITING: u64 = 128 * MIB;
 const PIXELS: u64 = 512 * MIB;
 /// How long the listing waits for one file. Only waiting counts, so a computer
@@ -101,6 +102,7 @@ pub enum Why {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum For {
     Text,
+    Pdf,
     Photo,
     /// It's a document or a photo, and nothing here reads it.
     Nothing,
@@ -109,6 +111,8 @@ enum For {
 fn reads(path: &str) -> Option<For> {
     if text::is_read(path) {
         Some(For::Text)
+    } else if pdf::is_read(path) {
+        Some(For::Pdf)
     } else if photo::is_read(path) {
         Some(For::Photo)
     } else {
@@ -122,6 +126,7 @@ pub(crate) fn wants(path: &str) -> u64 {
     match reads(path) {
         Some(_) if secret::by_name(path) => 1,
         Some(For::Text) => TEXT,
+        Some(For::Pdf) => PDF,
         Some(For::Photo) => PHOTO,
         // Enough to be told that it was there.
         Some(For::Nothing) => 1,
@@ -137,7 +142,7 @@ pub(crate) struct Task {
     pub(crate) path: String,
     /// It's in something whose name says that it holds secrets.
     pub(crate) in_secret: bool,
-    pub(crate) bytes: Option<Vec<u8>>,
+    pub(crate) bytes: Option<Arc<Vec<u8>>>,
 }
 
 impl Task {
@@ -149,7 +154,7 @@ impl Task {
             is: is.map_or(0, u64::from_le_bytes),
             in_secret: file.around.iter().any(|path| secret::is_full_of_them(path)),
             path: file.entry.path.clone(),
-            bytes: file.bytes,
+            bytes: file.bytes.map(Arc::new),
         }
     }
 
@@ -159,7 +164,7 @@ impl Task {
             ..Found::default()
         };
         let is_photo = match reads(&self.path) {
-            Some(For::Text) => false,
+            Some(For::Text | For::Pdf) => false,
             Some(For::Photo) => true,
             _ => kind::kind(&self.path) == Kind::Photo,
         };
@@ -468,11 +473,13 @@ fn work(shared: &Shared, thread: usize) {
 }
 
 fn read(shared: &Shared, thread: usize, task: &Task) -> Done {
-    let bytes = task.bytes.as_deref().unwrap_or_default();
-    if reads(&task.path) == Some(For::Photo) {
-        return read_photo(shared, thread, task, bytes);
-    }
-    match text::read(&task.path, bytes) {
+    let bytes = task.bytes.clone().unwrap_or_default();
+    let text = match reads(&task.path) {
+        Some(For::Photo) => return read_photo(shared, thread, task, &bytes),
+        Some(For::Pdf) => pdf::read(bytes, |takes| shared.has_room(thread, takes)),
+        _ => text::read(&task.path, &bytes),
+    };
+    match text {
         Ok(text) if text.text.is_empty() => task.none(Why::Empty),
         Ok(text) => {
             let found = Found {
@@ -835,7 +842,7 @@ mod tests {
             is: u64::from_le_bytes(*is.first_chunk().unwrap()),
             path: path.to_owned(),
             in_secret: false,
-            bytes: Some(path.into()),
+            bytes: Some(Arc::new(path.into())),
         }
     }
 
@@ -1262,12 +1269,15 @@ mod tests {
         let read = |path: &str| -> u64 { wants(path) };
         assert_eq!((read("a.mp3"), read("a"), read("a.pem")), (0, 0, 0));
         assert_eq!(
-            (read("a.pdf"), read("a.dng"), read("My passwords.txt")),
+            (read("a.mobi"), read("a.dng"), read("My passwords.txt")),
             (1, 1, 1)
         );
         assert_eq!((read("a.txt"), read("a.jpg")), (TEXT, PHOTO));
+        let of_pdf = if cfg!(windows) { 1 } else { PDF };
+        assert_eq!((read("a.PDF"), read("._a.pdf")), (of_pdf, 0));
+        let of_pdf = |why| if cfg!(windows) { Why::NoReader } else { why };
         let is = |path: &str, bytes: Option<&[u8]>| Task {
-            bytes: bytes.map(<[u8]>::to_vec),
+            bytes: bytes.map(|bytes| Arc::new(bytes.to_vec())),
             ..task(0, path)
         };
         let inside = Task {
@@ -1280,7 +1290,9 @@ mod tests {
             (is("a.txt", Some(b"\0\x01")), Some(Why::NotText)),
             (is("a.txt", None), Some(Why::TooBig)),
             (is("a.docx", Some(b"PK")), Some(Why::Damaged)),
-            (is("a.pdf", None), Some(Why::NoReader)),
+            (is("a.pdf", Some(b"%PDF-1.7")), Some(of_pdf(Why::Damaged))),
+            (is("a.pdf", None), Some(of_pdf(Why::TooBig))),
+            (is("a.mobi", None), Some(Why::NoReader)),
             (is("a.dng", None), Some(Why::NoReader)),
             (is("passwords.txt", None), Some(Why::HeldBack)),
             (is("recovery codes.png", None), Some(Why::HeldBack)),

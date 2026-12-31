@@ -171,8 +171,9 @@ pub(crate) fn by_contents(text: &str) -> bool {
     text.lines().any(is_key) || text.contains(KEEPASS) || has_table_of_them(text) || has_field(text)
 }
 
-/// Looks at how each table begins. One with commas is only a table when it's
-/// all there is. Anywhere else, that's a sentence.
+/// Looks at how each table begins, also one right below some text. One with
+/// commas is only a table when it's all there is. Anywhere else, that's a
+/// sentence.
 fn has_table_of_them(text: &str) -> bool {
     let (mut all, mut here) = (0, 0);
     for line in text.lines() {
@@ -186,7 +187,12 @@ fn has_table_of_them(text: &str) -> bool {
         {
             return true;
         }
-        (all, here) = (all + 1, here + 1);
+        all += 1;
+        here = if line.contains(['\t', '|']) {
+            here + 1
+        } else {
+            0
+        };
     }
     false
 }
@@ -309,6 +315,7 @@ mod tests {
             "Sheet1\nSite\tUser\tPassword\na\tb\tc",
             "| site | password |",
             "# Trips\n\n| to | by |\n\n# Logins\n\n| site | password |",
+            "One\nTwo\nThree\nFour\nFive\nSite\tUser\tPassword\na\tb\tc",
             "bank\nuser;me\npassword;x",
             "Name,Url,Login,Pwd\nbank,https://a.example,me,x",
             r#"{"type":"service_account","private_key":"-----BEGIN PRIVATE KEY-----\nMIIE"}"#,

@@ -1,0 +1,33 @@
+published_crate_sha256 = "c55fe29b7de834c2dd0f248c06ac6f2d67e6943ddfecfc409bdba7d58fdc4f9e"
+source_url = "https://github.com/LaurenzV/hayro"
+source_commit = "3edadef18b22fa36c9e836306beac99282fa1ff7"
+patched_tree_sha256 = "1c6d15c7fb6a953dc0cb41ebe616c2f7d1f2730f1fc9204b5420a2011d501dcd"
+not_the_published_crate = "This tree is not the published crates.io crate hayro-syntax-0.10.0."
+# What's different: everything that's read, searched, unpacked, decrypted or
+# kept in memory counts against a budget (`src/budget.rs`), and when that runs
+# out, every reader is at its end. To count the blocks of a stream, this uses
+# the feature `block-boundary` of `miniz_oxide`. It also says when a part
+# couldn't be read. Its maps use the standard library's hash, so object numbers
+# can't be picked to collide. Objects lead to each other no more than 100 deep,
+# a stream has at most 8 filters, and what an encrypted file says about that has
+# limits. `Page::resources` reads its lists when it's asked for them. A budget
+# counts for a thread, and without one everything else is read as in the
+# published crate. The files are the ones in there except for `examples`, the
+# change log and what cargo adds.
+changed = [
+    "Cargo.toml",
+    "src/budget.rs",
+    "src/byte_reader.rs",
+    "src/crypto/mod.rs",
+    "src/filter/ascii_85.rs",
+    "src/filter/lzw_flate.rs",
+    "src/filter/mod.rs",
+    "src/filter/run_length.rs",
+    "src/lib.rs",
+    "src/object/dict.rs",
+    "src/object/stream.rs",
+    "src/page.rs",
+    "src/reader.rs",
+    "src/sync.rs",
+    "src/xref.rs",
+]

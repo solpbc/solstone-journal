@@ -28,6 +28,7 @@ mod kind;
 mod limits;
 mod list;
 mod meter;
+mod pdf;
 mod photo;
 mod piece;
 mod place;
