@@ -106,20 +106,26 @@ fn plan(dir: &Path, stop: &dyn Fn() -> bool) -> HashMap<String, Skip> {
     skips
 }
 
+use solstone_core_system::face_query::QueryError;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SkipOutcome {
+    Finished,
+    Busy,
+}
+
 impl Plan {
-    /// False sends the original to the ordinary depict path, including its
-    /// failure publication, held-attempt and retry handling.
-    pub fn finish_if_skipped(&self, path: &Path, stop: &dyn Fn() -> bool) -> bool {
+    /// None sends the original to ordinary depict, including failure publication.
+    pub fn finish_if_skipped(&self, path: &Path, stop: &dyn Fn() -> bool) -> Option<SkipOutcome> {
         self.finish(path, stop, |p| glow_faces::query(p, stop))
-            .is_some()
     }
 
     fn finish(
         &self,
         path: &Path,
         stop: &dyn Fn() -> bool,
-        query: impl FnOnce(&Path) -> Result<Option<glow_faces::Reading>, String>,
-    ) -> Option<()> {
+        query: impl FnOnce(&Path) -> Result<Option<glow_faces::Reading>, QueryError>,
+    ) -> Option<SkipOutcome> {
         let dir = path.parent()?;
         let name = path.file_name()?.to_str()?;
         let skip = self.0.get_or_init(|| plan(dir, stop)).get(name)?;
@@ -137,7 +143,15 @@ impl Plan {
         if input.input_sha256() != skip.digest {
             return None;
         }
-        let face = if skip.selfie { query(path).ok()? } else { None };
+        let face = if skip.selfie {
+            match query(path) {
+                Ok(reading) => reading,
+                Err(QueryError::Busy) => return Some(SkipOutcome::Busy),
+                Err(QueryError::Failed(_)) => return None,
+            }
+        } else {
+            None
+        };
         let _guard = input.commit_checked(&claims, stop).ok()?;
         if let Some(face) = face {
             face.record(path, true).ok()?;
@@ -151,7 +165,9 @@ impl Plan {
             "glow_selection_v1": if skip.selfie {"face_only"} else {"skip"},
             "input_sha256":skip.digest.iter().map(|byte|format!("{byte:02x}")).collect::<String>()
         }});
-        write_jsonl(&output, [header], AtomicWriteOptions::default()).ok()
+        write_jsonl(&output, [header], AtomicWriteOptions::default())
+            .ok()
+            .map(|_| SkipOutcome::Finished)
     }
 }
 
@@ -190,7 +206,10 @@ mod tests {
         assert_eq!(before.len(), 3);
         assert!(!before["glow-2.gframe"].selfie);
         let first = Plan::default();
-        assert!(first.finish_if_skipped(&file(2), &|| false));
+        assert_eq!(
+            first.finish_if_skipped(&file(2), &|| false),
+            Some(SkipOutcome::Finished)
+        );
         let out = glow::output(file(2));
         let proof = read_processing_record_header(&out).unwrap();
         assert_eq!(proof["state"], vocab::STATE_EMPTY);
@@ -199,13 +218,23 @@ mod tests {
             TerminalProofOutcome::Held
         );
         let second = Plan::default();
-        assert!(!second.finish_if_skipped(&file(2), &|| false));
-        assert!(second.finish_if_skipped(&file(7), &|| false));
+        assert_eq!(second.finish_if_skipped(&file(2), &|| false), None);
+        assert_eq!(
+            second.finish_if_skipped(&file(7), &|| false),
+            Some(SkipOutcome::Finished)
+        );
         assert_eq!(read_processing_record_header(&out).unwrap(), proof);
         assert!(
             second
-                .finish(&file(3), &|| false, |_| Err("interrupted".into()))
+                .finish(&file(3), &|| false, |_| Err(QueryError::Failed(
+                    "interrupted".into()
+                )))
                 .is_none()
+        );
+        assert!(!glow::output(file(3)).exists());
+        assert_eq!(
+            second.finish(&file(3), &|| false, |_| Err(QueryError::Busy)),
+            Some(SkipOutcome::Busy)
         );
         assert!(!glow::output(file(3)).exists());
         let recovered = Plan::default();
@@ -230,7 +259,7 @@ mod tests {
         let plan = Plan::default();
         let saved = glow::output(&first);
         fs::write(&saved, "prior attempt").unwrap();
-        assert!(!plan.finish_if_skipped(&first, &|| false));
+        assert_eq!(plan.finish_if_skipped(&first, &|| false), None);
         assert_eq!(fs::read_to_string(saved).unwrap(), "prior attempt");
         assert!(
             plan.finish(&last, &|| false, |path| {
@@ -242,6 +271,6 @@ mod tests {
             .is_none()
         );
         assert!(!glow::output(&last).exists());
-        assert!(!plan.finish_if_skipped(&last, &|| false));
+        assert_eq!(plan.finish_if_skipped(&last, &|| false), None);
     }
 }

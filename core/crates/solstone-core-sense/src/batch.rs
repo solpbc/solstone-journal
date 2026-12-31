@@ -1542,6 +1542,13 @@ where
         make_dispatcher,
         deadline,
     )
+    .map(|_| ())
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RetryOutcome {
+    Complete,
+    CameraBlocked,
 }
 
 fn process_work_with_dispatcher<F>(
@@ -1551,7 +1558,7 @@ fn process_work_with_dispatcher<F>(
     work: Vec<BatchWork>,
     make_dispatcher: F,
     deadline: Option<BatchDeadline>,
-) -> Result<(), BatchError>
+) -> Result<RetryOutcome, BatchError>
 where
     F: FnOnce(mpsc::Sender<Outbound>, usize) -> SenseDispatcher,
 {
@@ -1568,7 +1575,7 @@ where
                 )]
             )
         );
-        return Ok(());
+        return Ok(RetryOutcome::Complete);
     }
     print_processing_summary(terminal_locale, &work);
 
@@ -1647,7 +1654,11 @@ where
             )
         );
     }
-    Ok(())
+    Ok(if dispatcher.tally.camera_blocked.load(Ordering::SeqCst) {
+        RetryOutcome::CameraBlocked
+    } else {
+        RetryOutcome::Complete
+    })
 }
 
 /// Run the maintained finite Sense lifecycle using an in-process handler owner.
@@ -1703,6 +1714,7 @@ pub fn run_batch_with_executor(
         },
         deadline,
     )
+    .map(|_| ())
 }
 
 /// Dispatch exactly one held native output without deleting any prior rows.
@@ -1724,6 +1736,7 @@ pub fn retry_file(
         timeout,
         executor,
     )
+    .map(|_| ())
 }
 
 pub fn retry_file_in(
@@ -1734,7 +1747,7 @@ pub fn retry_file_in(
     child_environment: &solstone_core_system::process::ChildLaunchContext,
     timeout: Duration,
     executor: Option<Arc<dyn SenseExecutor>>,
-) -> Result<(), BatchError> {
+) -> Result<RetryOutcome, BatchError> {
     use solstone_core_system::work_retry::{Unit, raw};
     let refuse = |reason| BatchError::Unrepresentable { reason };
     let Unit::Raw {
@@ -1815,7 +1828,18 @@ pub fn retry_file_in(
             &cancel,
         );
         return match result {
-            SenseJobResult::Finished(0) => Ok(()),
+            SenseJobResult::Finished(0) => Ok(RetryOutcome::Complete),
+            SenseJobResult::Finished(crate::dispatch::PROVIDER_BLOCKED)
+                if handler == "depict"
+                    && evidence
+                        .input_path
+                        .extension()
+                        .is_some_and(|e| e == "gframe")
+                    && !cancel.load(Ordering::SeqCst)
+                    && !executor.cancelled() =>
+            {
+                Ok(RetryOutcome::CameraBlocked)
+            }
             SenseJobResult::Finished(code) => Err(refuse(format!("{handler} exit {code}"))),
             SenseJobResult::Hold => Err(refuse(format!("{handler} held"))),
         };

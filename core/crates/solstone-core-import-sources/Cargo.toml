@@ -60,6 +60,7 @@ solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true
 # The one writer of the owner's hidden body days, which an archive merge adds to.
 solstone-core-location.workspace = true
+solstone-core-system.workspace = true
 solstone-core-segment.workspace = true
 solstone-core-trash.workspace = true
 solstone-core-time.workspace = true
@@ -75,7 +76,6 @@ nix = { workspace = true, features = ["fs", "resource"] }
 # The Windows PDF worker resolves its signed package and runs under a bounded Job.
 [target.'cfg(windows)'.dependencies]
 solstone-core-local.workspace = true
-solstone-core-system.workspace = true
 
 [dev-dependencies]
 solstone-core-removals.workspace = true

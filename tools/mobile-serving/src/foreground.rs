@@ -926,7 +926,7 @@ fn map_depict(
         Ok(solstone_core_depict::RunOutcome::Written) => SenseJobResult::Finished(0),
         Ok(_) => SenseJobResult::Hold,
         Err(solstone_core_depict::DepictError::Cancelled) => SenseJobResult::Hold,
-        Err(_) => SenseJobResult::Finished(1),
+        Err(error) => SenseJobResult::Finished(error.exit_code()),
     }
 }
 

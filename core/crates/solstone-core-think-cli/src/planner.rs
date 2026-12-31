@@ -65,19 +65,19 @@ fn automatic_rest_duration(
     Duration::from_millis(remaining_ms).clamp(floor, cap)
 }
 
-/// Explicit corrections wake even when automatic work is off. The normal
+/// Explicit corrections and camera retries wake even when automatic work is off. The normal
 /// retry floor only applies to automatic discovery.
 fn next_rest(
     automatic: bool,
     pass: Duration,
     now_ms: i64,
     retry: Option<i64>,
-    line_due: Option<i64>,
+    explicit_due: Option<i64>,
 ) -> Option<Duration> {
     let regular = automatic.then(|| automatic_rest_duration(pass, now_ms, retry));
-    let line = line_due
+    let explicit = explicit_due
         .map(|due| Duration::from_millis(due.saturating_sub(now_ms).clamp(0, 90_000) as u64));
-    regular.into_iter().chain(line).min()
+    regular.into_iter().chain(explicit).min()
 }
 
 /// While it watches the queue, a resting worker checks it this often: for
@@ -494,7 +494,7 @@ impl WorkDiscovery {
                     let now_ms = jiff::Timestamp::now().as_millisecond();
                     if !rest(
                         &receiver,
-                        next_rest(automatic,pass,now_ms,backlog.earliest_next_retry_ms,backlog.line_due_ms)
+                        next_rest(automatic,pass,now_ms,backlog.earliest_next_retry_ms,backlog.explicit_due_ms)
                             .map(|delay| ended + delay),
                         &early,
                     ) {
@@ -549,7 +549,7 @@ impl Drop for WorkDiscovery {
 /// What the last pass handed the queue.
 #[derive(Default)]
 struct Backlog {
-    line_due_ms: Option<i64>,
+    explicit_due_ms: Option<i64>,
     /// How many ranked tasks the pass handed over.
     handed: usize,
     /// What the pass found of import and history work, when it inspected
@@ -1010,12 +1010,33 @@ fn raw_retries(
             reason: record.reason.clone(),
         });
         note_retry_left(retry_left, &id, grant.is_some() || record.attempt.is_some());
+        let now = jiff::Timestamp::now().as_millisecond();
+        let resting = camera && record.camera_resting(now);
+        // Health sends one wake before dispatch. Unlike a day request, an
+        // individual owner grant isn't in owner_days_in_queue. Schedule a
+        // check on offering it too, before the handler can return it.
+        if camera
+            && policy.permits(WorkBand::Waiting)
+            && grant
+                .as_ref()
+                .or(record.attempt.as_ref())
+                .is_some_and(|a| a.cause.starts_with("owner:"))
+        {
+            let due = record
+                .camera_retry_after_ms
+                .filter(|due| *due > now)
+                .unwrap_or_else(|| now.saturating_add(MIN_REST.as_millis() as i64));
+            report.next_pass_ms = Some(report.next_pass_ms.unwrap_or(due).min(due));
+        }
         let Some(grant) = grant else {
             *permanently_held = true;
             continue;
         };
         if !policy.permits(p.band) {
             report.band(p.band).permission_held += 1;
+            continue;
+        }
+        if resting {
             continue;
         }
         report.band(p.band).eligible += 1;
@@ -2352,6 +2373,9 @@ fn still_owed(
         }
         let (input, reason) = match &record.unit {
             Unit::Raw { output, .. } => {
+                if record.camera_resting(jiff::Timestamp::now().as_millisecond()) {
+                    return Ok(false);
+                }
                 let output = record.unit.segment_directory(journal)?.join(output);
                 let Some(evidence) = work_retry::raw::inspect_output(journal, &output)? else {
                     return Ok(false);
@@ -3644,6 +3668,11 @@ fn reconcile_pass_with_roots(
             ]
         )
     );
+    let explicit_due_ms = day_reports
+        .values()
+        .filter_map(|day| day.next_pass_ms)
+        .chain(asks.line_due_ms)
+        .min();
     let earliest_next_retry_ms = earliest_next_retry_by_day.values().copied().min();
     report.as_of_ms = jiff::Timestamp::now().as_millisecond();
     report.next_pass_ms = next_rest(
@@ -3651,7 +3680,7 @@ fn reconcile_pass_with_roots(
         pass_started.elapsed(),
         report.as_of_ms,
         earliest_next_retry_ms,
-        asks.line_due_ms,
+        explicit_due_ms,
     )
     .map(|delay| report.as_of_ms.saturating_add(delay.as_millis() as i64));
     let ended = jiff::Timestamp::now();
@@ -3669,7 +3698,7 @@ fn reconcile_pass_with_roots(
     }
     report.publish_checked(journal, checkpoint)?;
     Ok(Backlog {
-        line_due_ms: asks.line_due_ms,
+        explicit_due_ms,
         handed,
         history,
         earliest_next_retry_ms,
@@ -5303,6 +5332,228 @@ mod tests {
             assert!(report.unreadable.is_empty(), "{:?}", report.unreadable);
             assert!(tasks.is_empty());
             assert!(work_retry::read(journal, &id).unwrap().is_some());
+        }
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[cfg(all(feature = "glow-dev", unix))]
+    #[test]
+    fn camera_busy_rests_only_the_released_grant() {
+        use solstone_core_sense::{SenseExecutor, SenseJobResult};
+        use solstone_core_system::work_retry::{self, raw};
+        use std::os::unix::fs::PermissionsExt;
+        use std::{fs, process::Command};
+        const TEST: &str = "planner::tests::camera_busy_rests_only_the_released_grant";
+        const CHILD: &str = "SOLSTONE_TEST_CAMERA_HANDLER";
+        let exe = std::env::current_exe().unwrap();
+        if std::env::var_os(CHILD).is_none() {
+            let dir = tempfile::tempdir_in(exe.parent().unwrap()).unwrap();
+            let test = dir.path().join("test");
+            fs::copy(exe, &test).unwrap();
+            let program = dir.path().join("solstone-core-journal");
+            fs::write(&program,format!("#!/bin/sh\n{CHILD}=handler exec \"$(dirname \"$0\")/test\" --exact {TEST} --nocapture\n")).unwrap();
+            fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
+            let result = Command::new(test)
+                .args(["--exact", TEST, "--nocapture"])
+                .env(CHILD, "parent")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&result.stdout);
+            assert!(
+                result.status.success() && stdout.contains("1 passed"),
+                "{stdout}\n{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            return;
+        }
+        if std::env::var(CHILD).unwrap() == "handler" {
+            let journal = PathBuf::from(std::env::var_os(raw::JOURNAL_ENV).unwrap());
+            let output = journal.join("chronicle/20260101/phone_glow_2/120000_60/glow-0.gtext");
+            assert!(raw::consume_for_output(&output, "depict").unwrap());
+            raw::release_uncommitted_for_output_checked(&journal, &output, "depict", None, &|| {
+                Ok(())
+            })
+            .unwrap();
+            std::process::exit(69);
+        }
+        struct Handler(i32, bool);
+        impl SenseExecutor for Handler {
+            fn execute(
+                &self,
+                handler: &str,
+                path: &Path,
+                _: &solstone_core_sense::work::SegmentContext,
+                attempt: Option<&work_retry::Attempt>,
+                _: &AtomicBool,
+            ) -> SenseJobResult {
+                if self.1 {
+                    let journal = path.ancestors().nth(5).unwrap();
+                    let output = path.with_extension("gtext");
+                    let context = raw::context_for_output(journal, &output, handler)
+                        .unwrap()
+                        .unwrap();
+                    assert_eq!(Some(&context.attempt), attempt);
+                    raw::consume_context(journal, &output, handler, &context).unwrap();
+                    raw::release_uncommitted_for_output_checked(
+                        journal,
+                        &output,
+                        handler,
+                        attempt,
+                        &|| Ok(()),
+                    )
+                    .unwrap();
+                }
+                SenseJobResult::Finished(self.0)
+            }
+        }
+        for child in [false, true] {
+            let root = fixture("local");
+            let journal = root.path();
+            let dir = solstone_core_segment::glow::fixture_frames(
+                journal,
+                &[("rear", 250, b"photo"), ("rear", 1250, b"other")],
+            );
+            for n in 0..2 {
+                fs::write(
+                    dir.join(format!("glow-{n}.gtext")),
+                    serde_json::json!({
+                        "raw":format!("glow-{n}.gframe"), "_solstone_processing":{
+                            "schema":"solstone.processing.v1","handler":"depict","state":"failed",
+                            "reason_code":"analysis_failed","attempts":3,"input_size":5
+                        }
+                    })
+                    .to_string()
+                        + "\n",
+                )
+                .unwrap();
+            }
+            let day = "20260101";
+            let (_, _, segments) = solstone_core_system_health::scan_day(
+                &solstone_core_system_health::FilesystemSegmentSource,
+                journal,
+                day,
+                jiff::Timestamp::now(),
+            )
+            .unwrap();
+            let segment = segments
+                .iter()
+                .find(|seg| seg.stream == "phone_glow_2")
+                .unwrap();
+            let discover = || {
+                raw_retries(
+                    journal,
+                    day,
+                    owner_today(journal),
+                    segment,
+                    None,
+                    &[],
+                    WorkPolicy::read(journal).unwrap(),
+                    &BTreeSet::new(),
+                    &mut false,
+                    &mut BTreeMap::new(),
+                    &mut WorkInventory::default(),
+                    &|| Ok(()),
+                )
+                .unwrap()
+            };
+            let tasks = discover();
+            assert_eq!(tasks.len(), 2);
+            let output = dir.join("glow-0.gtext");
+            let unit = raw::unit_for_output(journal, &output, "depict").unwrap();
+            work_retry::request(journal, &unit).unwrap();
+            let tasks = discover();
+            let grant = raw::context_for_output(journal, &output, "depict")
+                .unwrap()
+                .unwrap();
+            let id = &grant.unit_id;
+            let run = |handler: Option<Handler>| {
+                let mut ctx = crate::context::ThinkContext::new(
+                    journal,
+                    day.into(),
+                    journal.join("chronicle").join(day),
+                    jiff::Timestamp::now().as_millisecond(),
+                )
+                .unwrap();
+                if let Some(h) = handler {
+                    ctx = ctx.with_sense_executor(Arc::new(h));
+                }
+                let mut log = crate::run_log::RunLogWriter::open(journal, day, "retry");
+                crate::retry::run(
+                    &ctx,
+                    &mut log,
+                    id,
+                    &grant.attempt.cause,
+                    &Default::default(),
+                )
+            };
+            assert!(run(Some(Handler(0, false))).is_err());
+            assert!(run(Some(Handler(69, false))).is_err());
+            let queue = queue(journal);
+            let (tx, rx) = mpsc::channel();
+            let retry_id = id.clone();
+            let (resume, wait) = mpsc::channel();
+            let mut first = true;
+            let worker = WorkDiscovery::with_reconciler(
+                journal.into(),
+                queue.clone(),
+                false,
+                move |root, q, stop| {
+                    let mut backlog = reconcile_pass(root, q, stop, false)?;
+                    let offered = backlog
+                        .offered
+                        .iter()
+                        .any(|t| t.request.reference.ends_with(&retry_id));
+                    tx.send((offered, backlog.explicit_due_ms)).unwrap();
+                    if first {
+                        first = false;
+                        // Let the handler finish before entering rest. Shorten
+                        // only the first scheduled wait in this test.
+                        wait.recv_timeout(Duration::from_secs(10)).unwrap();
+                        backlog.explicit_due_ms = backlog.explicit_due_ms.map(|_| 0);
+                    }
+                    Ok(backlog)
+                },
+            );
+            worker.request();
+            let (offered, first_due) = rx.recv_timeout(Duration::from_secs(10)).unwrap();
+            assert!(offered && first_due.is_some());
+            assert!(
+                run((!child).then_some(Handler(69, true)))
+                    .unwrap()
+                    .deferred_exit
+            );
+            let mut record = work_retry::read(journal, id).unwrap().unwrap();
+            let until = record.camera_retry_after_ms.unwrap();
+            assert!(record.camera_resting(until - 1));
+            assert!(!record.camera_resting(until));
+            for _ in 0..4 {
+                assert_eq!(discover().len(), 1);
+                assert_eq!(
+                    tasks
+                        .iter()
+                        .filter(|task| still_owed(journal, task, None, &|| Ok(())).unwrap())
+                        .count(),
+                    1
+                );
+            }
+            // Advance this frame's deadline in the disposable journal.
+            record.camera_retry_after_ms = Some(jiff::Timestamp::now().as_millisecond() + 1200);
+            fs::write(
+                journal.join("health/work-retry").join(format!("{id}.json")),
+                serde_json::to_vec(&record).unwrap(),
+            )
+            .unwrap();
+            resume.send(()).unwrap();
+            assert_eq!(
+                rx.recv_timeout(Duration::from_secs(10)).unwrap(),
+                (false, record.camera_retry_after_ms)
+            );
+            assert!(rx.recv_timeout(Duration::from_secs(10)).unwrap().0);
+            drop(worker);
+            queue.shutdown();
+            assert_eq!(discover().len(), 2);
+            assert!(raw::waiting_context(journal, &output, "depict", &grant));
+            assert!(run(Some(Handler(0, true))).is_err());
         }
     }
 

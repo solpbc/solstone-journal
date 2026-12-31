@@ -12,6 +12,7 @@ pub mod daily_coverage;
 pub mod daily_evidence;
 pub mod direct_door;
 pub mod error;
+pub mod face_query;
 pub mod lifecycle;
 pub mod memory_admission;
 pub mod ocr_packs;

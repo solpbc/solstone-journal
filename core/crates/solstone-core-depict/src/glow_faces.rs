@@ -3,13 +3,10 @@
 
 use serde::Deserialize;
 use solstone_core_entity::faceprints::{self, Encoder, photo_match::PhotoFaceCandidate};
-use solstone_core_segment::face_backfill::{PHOTO_JOURNAL_FLAG, PHOTO_QUERY_OPTION};
-use std::{
-    io::Read,
-    path::Path,
-    process::{Command, Stdio},
-    time::{Duration, Instant},
-};
+use solstone_core_system::face_query::{self, QueryError};
+use std::path::Path;
+#[cfg(all(test, feature = "full-tests"))]
+use std::process::Command;
 
 #[derive(Deserialize)]
 struct Query {
@@ -35,94 +32,11 @@ impl Reading {
     }
 }
 
-// Face-only jobs run inside a Sense worker. Drain the helper's pipe as it
-// writes and reap it on every exit, including shutdown and deadline expiry.
-fn bounded(
-    command: &mut Command,
-    stop: &dyn Fn() -> bool,
-    timeout: Duration,
-) -> Result<Vec<u8>, String> {
-    let mut child = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|e| e.to_string())?;
-    let start = Instant::now();
-    let mut stdout = child
-        .stdout
-        .take()
-        .expect("piped stdout")
-        .take(8 * 1024 * 1024);
-    let (send, recv) = std::sync::mpsc::channel();
-    let reader = std::thread::Builder::new().spawn(move || {
-        let mut bytes = Vec::new();
-        let _ = send.send(stdout.read_to_end(&mut bytes).map(|_| bytes));
-    });
-    let result = (|| {
-        let _reader = reader.map_err(|e| e.to_string())?;
-        let mut bytes = None;
-        while !stop() && start.elapsed() < timeout {
-            if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
-                if !status.success() {
-                    return Err(format!("camera face query exited {status}"));
-                }
-                if let Some(output) = bytes {
-                    return Ok(output);
-                }
-            }
-            if bytes.is_some() {
-                std::thread::sleep(Duration::from_millis(20));
-            } else {
-                match recv.recv_timeout(Duration::from_millis(25)) {
-                    Ok(result) => bytes = Some(result.map_err(|e| e.to_string())?),
-                    Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-                        return Err("camera face query unavailable".into());
-                    }
-                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                }
-            }
-        }
-        Err("camera face query interrupted".into())
-    })();
-    if result.is_err() {
-        let _ = child.kill();
-        let _ = child.wait();
-    }
-    result
-}
-
-#[cfg(all(test, feature = "full-tests"))]
-#[cfg(unix)]
-#[test]
-fn glow_stalled_query_is_reaped_and_can_retry() {
-    let start = Instant::now();
-    let mut child = Command::new("sh");
-    child.args(["-c", "exec sleep 60"]);
-    assert!(
-        bounded(
-            &mut child,
-            &|| start.elapsed() >= Duration::from_millis(100),
-            Duration::from_secs(30)
-        )
-        .is_err()
-    );
-    assert!(start.elapsed() < Duration::from_secs(5));
-    let run = |program: &str| {
-        bounded(
-            Command::new("sh").args(["-c", program]),
-            &|| false,
-            Duration::from_millis(500),
-        )
-    };
-    let start = Instant::now();
-    assert!(run("exec sleep 60").is_err());
-    assert!(start.elapsed() < Duration::from_secs(5));
-    assert_eq!(run("printf done").unwrap(), b"done");
-}
-
-pub(super) fn query(image: &Path, stop: &dyn Fn() -> bool) -> Result<Option<Reading>, String> {
-    let root = image.ancestors().nth(5).ok_or("missing journal")?;
+pub(super) fn query(image: &Path, stop: &dyn Fn() -> bool) -> Result<Option<Reading>, QueryError> {
+    let root = image
+        .ancestors()
+        .nth(5)
+        .ok_or_else(|| "missing journal".to_string())?;
     if !faceprints::enabled(root)? {
         return Ok(None);
     }
@@ -141,21 +55,13 @@ fn query_with(
     root: &Path,
     image: &Path,
     stop: &dyn Fn() -> bool,
-) -> Result<Reading, String> {
-    let mut child = Command::new(describe);
-    // Describe must not inherit this process's consumed admission.
-    #[cfg(windows)]
-    for name in solstone_core_system::process::launch_only_environment_names() {
-        child.env_remove(name);
-    }
-    #[cfg(unix)]
-    solstone_core_system::process::remove_launch_only_environment(&mut child);
-    child
-        .arg(PHOTO_QUERY_OPTION)
-        .arg(PHOTO_JOURNAL_FLAG)
-        .arg(root)
-        .arg(image);
-    let output = bounded(&mut child, stop, Duration::from_secs(60))?;
+) -> Result<Reading, QueryError> {
+    let output = face_query::run(
+        describe,
+        Some(root),
+        false,
+        face_query::Input::Camera(image, stop),
+    )?;
     let q: Query = serde_json::from_slice(&output).map_err(|e| e.to_string())?;
     let faces = q
         .faces
@@ -243,4 +149,18 @@ fn a_camera_face_query_does_not_receive_its_parents_launch_admission() {
     .unwrap();
     assert_eq!(encoder.id, "stand-in");
     assert!(faces.is_empty());
+}
+
+#[cfg(all(test, feature = "full-tests", unix))]
+#[test]
+fn yielded_camera_helper() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = tempfile::tempdir().unwrap();
+    let helper = root.path().join("describe");
+    std::fs::write(&helper, "#!/bin/sh\nexit 75\n").unwrap();
+    std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let error = query_with(&helper, root.path(), Path::new("image"), &|| false)
+        .err()
+        .unwrap();
+    assert_eq!(error, QueryError::Busy);
 }

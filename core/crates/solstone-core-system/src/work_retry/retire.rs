@@ -613,6 +613,7 @@ mod tests {
             failure_count,
             first_failure_ms,
             next_retry_ms: None,
+            camera_retry_after_ms: None,
             journal: PathBuf::new(),
         }
     }

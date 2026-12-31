@@ -42,6 +42,7 @@ fn main() {
             "{}",
             solstone_core_cli_copy::render_for(locale, "journal.cli.depict.help", &[])
         ),
+        Err(error @ DepictError::FaceBusy) => process::exit(error.exit_code()),
         Err(error) => {
             eprintln!("{}", error_json_line(&error));
             process::exit(error.exit_code());

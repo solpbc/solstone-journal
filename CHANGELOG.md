@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your journal was busy finding faces, a camera photo in a glow could be left without a description. your journal now tries again later.
 - `solstone journal grab` now lists screenshots and can save a screenshot as frame 1.
 - your journal now turns sideways photos and screenshots the right way up before describing them when the file says which way is up.
 - when two devices were active at once, a link to an activity could lead nowhere or open the wrong memory. the link now uses the device the activity names.

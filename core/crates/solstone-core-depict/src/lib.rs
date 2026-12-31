@@ -78,8 +78,11 @@ pub enum DepictError {
     },
     Metadata(String),
     Output(String),
+    FaceBusy,
     Cancelled,
 }
+
+pub const PROVIDER_BLOCKED: i32 = 69;
 
 impl DepictError {
     pub fn reason(&self) -> &'static str {
@@ -89,12 +92,14 @@ impl DepictError {
             Self::Wire { .. } => "generate-wire-failed",
             Self::Metadata(_) => "metadata-invalid",
             Self::Output(_) => "output-unwritable",
+            Self::FaceBusy => "face-busy",
             Self::Cancelled => "depict-cancelled",
         }
     }
 
     pub fn exit_code(&self) -> i32 {
         match self {
+            Self::FaceBusy => PROVIDER_BLOCKED,
             Self::Help => 0,
             // This is the handler namespace: all failures are ordinary non-hold-raw.
             _ => 1,
@@ -104,6 +109,7 @@ impl DepictError {
     pub fn detail(&self) -> &str {
         match self {
             Self::Help => USAGE,
+            Self::FaceBusy => "face-busy",
             Self::Cancelled => "depict cancelled",
             Self::Usage(detail)
             | Self::Image(detail)
@@ -121,6 +127,7 @@ impl DepictError {
             | Self::Image(_)
             | Self::Metadata(_)
             | Self::Output(_)
+            | Self::FaceBusy
             | Self::Cancelled => false,
         }
     }
@@ -133,6 +140,7 @@ impl DepictError {
             | Self::Image(_)
             | Self::Metadata(_)
             | Self::Output(_)
+            | Self::FaceBusy
             | Self::Cancelled => None,
         }
     }
@@ -856,7 +864,29 @@ fn run_depict(
             }
             Ok(())
         });
-        if let Err(error) = result {
+        use solstone_core_system::face_query::QueryError;
+        if matches!(result, Err(QueryError::Busy)) {
+            if admitted {
+                let journal = image_path
+                    .ancestors()
+                    .nth(5)
+                    .ok_or_else(|| DepictError::Output("missing journal".into()))?;
+                solstone_core_system::work_retry::raw::release_uncommitted_for_output_checked(
+                    journal,
+                    &output_path,
+                    vocab::HANDLER_DEPICT,
+                    attempt,
+                    &|| Ok(()),
+                )
+                .map_err(DepictError::Output)?;
+            }
+            return Err(if checkpoint() {
+                DepictError::Cancelled
+            } else {
+                DepictError::FaceBusy
+            });
+        }
+        if let Err(QueryError::Failed(error)) = result {
             return publish_failed_analysis(
                 &publication,
                 DepictError::Output(error),
@@ -1535,6 +1565,102 @@ mod tests {
             .save(&image)
             .unwrap();
         (root, image)
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[cfg(all(feature = "glow-dev", unix))]
+    #[test]
+    fn camera_busy_preserves_each_attempt() {
+        use solstone_core_system::work_retry::{self, raw};
+        use std::os::unix::fs::PermissionsExt;
+        let exe = std::env::current_exe().unwrap();
+        let child = "SOLSTONE_CAMERA_BUSY_TEST";
+        if std::env::var_os(child).is_none() {
+            let dir = tempfile::tempdir().unwrap();
+            let test = dir.path().join("test");
+            fs::copy(exe, &test).unwrap();
+            let result = std::process::Command::new(test)
+                .env(child, "1")
+                .args([
+                    "--exact",
+                    "tests::camera_busy_preserves_each_attempt",
+                    "--nocapture",
+                ])
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&result.stdout);
+            assert!(
+                result.status.success() && stdout.contains("1 passed"),
+                "{stdout}\n{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            return;
+        }
+        let helper = exe.with_file_name("solstone-core-describe");
+        let answer = |code: &str| {
+            fs::write(&helper, format!("#!/bin/sh\n{code}\n")).unwrap();
+            fs::set_permissions(&helper, fs::Permissions::from_mode(0o700)).unwrap();
+        };
+        let success =
+            r#"echo '{"encoder":{"id":"stand-in","sha256":"00","width":128},"faces":[]}'"#;
+        for failures in [0, 2, 3] {
+            let (root, image) = fixture_image();
+            let journal = root.path();
+            let frame = solstone_core_segment::glow::fixture_camera(
+                journal,
+                "rear",
+                &fs::read(image).unwrap(),
+            );
+            let output = frame.with_extension("gtext");
+            let run = |attempt| {
+                run_with_clients_and_checkpoint(
+                    &frame,
+                    false,
+                    &SuccessWire,
+                    &NoDetector,
+                    &|| false,
+                    attempt,
+                )
+            };
+            answer("echo 'helper fault' >&2\nexit 1");
+            for _ in 0..failures {
+                assert!(run(None).unwrap_err().detail().contains("helper fault"));
+            }
+            let context = if failures == 3 {
+                let evidence = raw::inspect_output(journal, &output).unwrap().unwrap();
+                raw::observe(journal, &evidence).unwrap();
+                Some(
+                    raw::context_for_output(journal, &output, "depict")
+                        .unwrap()
+                        .unwrap(),
+                )
+            } else {
+                None
+            };
+            let attempt = context.as_ref().map(|c| &c.attempt);
+            let before = fs::read(&output).ok();
+            answer("exit 75");
+            let error = run(attempt).unwrap_err();
+            assert_eq!(error, DepictError::FaceBusy);
+            assert_eq!(error.exit_code(), 69);
+            assert_eq!(fs::read(&output).ok(), before);
+            if let Some(c) = &context {
+                assert!(raw::waiting_context(journal, &output, "depict", c));
+                assert!(
+                    work_retry::read(journal, &c.unit_id)
+                        .unwrap()
+                        .unwrap()
+                        .attempt
+                        .is_none()
+                );
+            }
+            answer(success);
+            assert_eq!(run(attempt).unwrap(), RunOutcome::Written);
+            if let Some(attempt) = attempt {
+                let unit = raw::unit_for_output(journal, &output, "depict").unwrap();
+                raw::finish_output(journal, &unit, attempt).unwrap();
+            }
+        }
     }
 
     #[cfg(feature = "glow-dev")]

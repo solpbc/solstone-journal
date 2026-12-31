@@ -188,19 +188,17 @@ fn decode_wire_output(wire: WireQueryOutput) -> Result<DetectedPhotoFaces, Strin
     })
 }
 
-/// Classifies a failed helper run. The yield exit means other face work kept
-/// the model past the live wait: busy, not a failure.
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-fn helper_failure(query: &str, output: &std::process::Output) -> PhotoFaceError {
-    if output.status.code() == Some(solstone_core_segment::face_backfill::YIELDED) {
-        return PhotoFaceError::Busy;
+use solstone_core_system::face_query::{self, Input, QueryError};
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+impl From<QueryError> for PhotoFaceError {
+    fn from(error: QueryError) -> Self {
+        match error {
+            QueryError::Busy => Self::Busy,
+            QueryError::Failed(message) => Self::Failed(message),
+        }
     }
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    PhotoFaceError::Failed(format!(
-        "{query} exited {}: {}",
-        output.status,
-        stderr.trim()
-    ))
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
@@ -269,50 +267,14 @@ impl PhotoFaceDetector for SystemPhotoFaceDetector {
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-fn describe_command(
-    binary: &Path,
-    option: &str,
-    journal: Option<&Path>,
-    with_crops: bool,
-) -> std::process::Command {
-    use solstone_core_segment::face_backfill;
-
-    let mut cmd = std::process::Command::new(binary);
-    // Describe must not inherit this process's consumed admission.
-    #[cfg(windows)]
-    for name in solstone_core_system::process::launch_only_environment_names() {
-        cmd.env_remove(name);
-    }
-    cmd.arg(option);
-    if with_crops {
-        cmd.arg(face_backfill::PHOTO_WITH_CROPS_FLAG);
-    }
-    if let Some(j) = journal {
-        cmd.arg(face_backfill::PHOTO_JOURNAL_FLAG).arg(j);
-    }
-    cmd
-}
-
-#[cfg(not(any(target_os = "ios", target_os = "android")))]
 fn detect_photo_with(
     binary: &Path,
     image_path: &Path,
     journal: Option<&Path>,
     with_crops: bool,
 ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
-    let mut cmd = describe_command(
-        binary,
-        solstone_core_segment::face_backfill::PHOTO_QUERY_OPTION,
-        journal,
-        with_crops,
-    );
-    cmd.arg(image_path);
-    let output = cmd.output().map_err(|e| e.to_string())?;
-    if !output.status.success() {
-        return Err(helper_failure("photo face query", &output));
-    }
-    let parsed: WireQueryOutput =
-        serde_json::from_slice(&output.stdout).map_err(|e| e.to_string())?;
+    let output = face_query::run(binary, journal, with_crops, Input::Photo(image_path))?;
+    let parsed: WireQueryOutput = serde_json::from_slice(&output).map_err(|e| e.to_string())?;
     Ok(decode_wire_output(parsed)?)
 }
 
@@ -323,29 +285,8 @@ fn detect_photos_batch_with(
     journal: Option<&Path>,
     with_crops: bool,
 ) -> Result<Vec<PhotoFaceBatchResult>, PhotoFaceError> {
-    use std::io::Write;
-    use std::process::Stdio;
-
-    let mut cmd = describe_command(
-        binary,
-        solstone_core_segment::face_backfill::PHOTO_QUERY_BATCH_OPTION,
-        journal,
-        with_crops,
-    );
-    cmd.stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let mut child = cmd.spawn().map_err(|e| e.to_string())?;
-    if let Some(mut stdin) = child.stdin.take() {
-        for path in image_paths {
-            writeln!(stdin, "{}", path.display()).map_err(|e| e.to_string())?;
-        }
-    }
-    let output = child.wait_with_output().map_err(|e| e.to_string())?;
-    if !output.status.success() {
-        return Err(helper_failure("photo face batch query", &output));
-    }
-    let stdout = String::from_utf8_lossy(&output.stdout);
+    let output = face_query::run(binary, journal, with_crops, Input::Batch(image_paths))?;
+    let stdout = String::from_utf8_lossy(&output);
     let mut out = Vec::with_capacity(image_paths.len());
     for line in stdout.lines().filter(|l| !l.trim().is_empty()) {
         let entry: WireBatchEntry = serde_json::from_str(line).map_err(|e| e.to_string())?;
@@ -593,6 +534,21 @@ mod helper_exit_tests {
     }
 
     #[test]
+    fn large_batch_can_fill_both_pipes_before_reading_paths() {
+        let root = tempfile::tempdir().unwrap();
+        let path = helper(root.path(), "large", 0);
+        std::fs::write(&path, r#"#!/bin/sh
+printf '%9000000s' ' '
+printf '%200000s' ' ' >&2
+cat >/dev/null
+echo '{"path":"one.jpg","output":{"encoder":{"id":"stand-in","sha256":"00","width":128},"width":8,"height":8,"faces":[]}}'
+"#).unwrap();
+        let paths = vec![PathBuf::from("one.jpg"); 20000];
+        let read = detect_photos_batch_with(&path, &paths, None, true).unwrap();
+        assert_eq!(read[0].1.as_ref().unwrap().encoder.id, "stand-in");
+    }
+
+    #[test]
     fn a_yielding_helper_reports_busy_for_every_candidate() {
         let root = tempfile::tempdir().unwrap();
         let yielding = helper(
@@ -623,7 +579,6 @@ mod helper_exit_tests {
     }
 }
 
-#[cfg(windows)]
 #[cfg(all(test, feature = "full-tests"))]
 mod launch_inheritance_tests {
     use super::*;
@@ -635,6 +590,9 @@ mod launch_inheritance_tests {
     fn a_photo_face_query_does_not_receive_its_parents_launch_admission() {
         const CHILD: &str = "SOLSTONE_PHOTO_FACES_INHERITANCE_TEST";
         const VALUE: &str = "SOLSTONE_PHOTO_FACES_PARENT_VALUE";
+        #[cfg(unix)]
+        const LAUNCH: &str = solstone_core_system::lifecycle::HOSTED_GENERATION_ENV;
+        #[cfg(windows)]
         const LAUNCH: &str = "SOL_WINDOWS_LAUNCH";
 
         if std::env::var_os(CHILD).is_none() {
@@ -662,6 +620,18 @@ mod launch_inheritance_tests {
         let found = r#"{"encoder":{"id":"stand-in","sha256":"00","width":128},"width":8,"height":8,"faces":[]}"#;
         let describe = |name: &str, read: &str, answer: &str| {
             let path = root.path().join(name);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let read = if read.is_empty() {
+                    ""
+                } else {
+                    "cat >/dev/null\n"
+                };
+                std::fs::write(&path, format!("#!/bin/sh\n[ -z \"$LAUNCH_VAR\" ] || exit 78\n[ \"$KEEP_VAR\" = kept ] || exit 71\n{read}echo '{answer}'\n").replace("LAUNCH_VAR",LAUNCH).replace("KEEP_VAR",VALUE)).unwrap();
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            }
+            #[cfg(windows)]
             std::fs::write(
                 &path,
                 format!(

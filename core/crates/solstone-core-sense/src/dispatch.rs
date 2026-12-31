@@ -32,7 +32,7 @@ use crate::registry::{
 };
 use crate::work::{SegmentContext, SegmentKey, SegmentState, WorkItem};
 
-const PROVIDER_BLOCKED: i32 = 69;
+pub(crate) use solstone_core_depict::PROVIDER_BLOCKED;
 static HOSTED_CHILD_LAUNCH_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 /// How long the live path keeps retrying a same-day admission that lost the
@@ -160,6 +160,7 @@ struct WorkerContext {
 pub(crate) struct JobTally {
     ran: AtomicUsize,
     failed: AtomicUsize,
+    pub(crate) camera_blocked: std::sync::atomic::AtomicBool,
     deferred: AtomicUsize,
 }
 
@@ -168,6 +169,7 @@ impl JobTally {
         Self {
             ran: AtomicUsize::new(0),
             failed: AtomicUsize::new(0),
+            camera_blocked: std::sync::atomic::AtomicBool::new(false),
             deferred: AtomicUsize::new(0),
         }
     }
@@ -1230,7 +1232,7 @@ impl Job {
             && file
                 .parent()
                 .is_some_and(|dir| !dir.join("tombstone.json").try_exists().unwrap_or(true))
-            && self.retryable(None)
+            && (self.camera.is_some() || self.retryable(None))
     }
 
     fn requeue(mut self, queue: &Mutex<HandlerQueue>) {
@@ -1565,6 +1567,56 @@ fn run_job(
         }
     }
     let job = job_slot.expect("job was not preempted");
+    let camera_busy = |job: Job| {
+        // A live frame gets one delayed retry. For an ordinary finite batch
+        // delay completion instead, so discovery cannot immediately resubmit
+        // the same unfinished frame. No worker sleeps. Held attempts have
+        // their own deadline on the restored grant.
+        if job.retry_at.is_none()
+            && !admission_stopping()
+            && !worker_context
+                .batch
+                .child_environment
+                .environment
+                .contains_key(std::ffi::OsStr::new(
+                    solstone_core_system::work_retry::raw::ATTEMPT_ENV,
+                ))
+        {
+            job.requeue(queue);
+            return;
+        }
+        if let Some(segment) = state.lock().expect("sense state").segments.get_mut(&key) {
+            segment.hold_note = Some("handler_deferred");
+        }
+        if complete_checked(
+            state,
+            outbound,
+            &worker_context.journal,
+            &key,
+            Some(&file),
+            None,
+            Some("handler_deferred"),
+            worker_context.batch.marker_policy,
+            &|| {
+                worker_context
+                    .executor
+                    .as_ref()
+                    .is_some_and(|executor| executor.cancelled())
+            },
+        ) {
+            worker_context
+                .tally
+                .camera_blocked
+                .store(true, Ordering::SeqCst);
+            worker_context.tally.defer();
+        } else {
+            worker_context.tally.failure();
+        }
+    };
+    if job.camera.is_some() && job.retry_at.is_some() && segment_context.batch {
+        camera_busy(job);
+        return;
+    }
     if job.retry_at.is_some() {
         if unfinished_output(&file, &stage).is_none() {
             finish();
@@ -1592,12 +1644,15 @@ fn run_job(
         && file.parent().is_some_and(
             solstone_core_format::content::segment_items::has_unread_blocking_attachments,
         );
-    if job
+    if let Some(outcome) = job
         .camera
         .as_ref()
-        .is_some_and(|plan| plan.finish_if_skipped(&file, &admission_stopping))
+        .and_then(|plan| plan.finish_if_skipped(&file, &admission_stopping))
     {
-        finish();
+        match outcome {
+            solstone_core_depict::glow_frames::SkipOutcome::Finished => finish(),
+            solstone_core_depict::glow_frames::SkipOutcome::Busy => camera_busy(job),
+        }
         return;
     }
     let before = record_before(&file);
@@ -1619,6 +1674,10 @@ fn run_job(
             result
         };
         match result {
+            SenseJobResult::Finished(PROVIDER_BLOCKED) if job.camera.is_some() => {
+                camera_busy(job);
+                return;
+            }
             SenseJobResult::Finished(code)
                 if job.should_retry(code, before.as_ref()) && !admission_stopping() =>
             {
@@ -2020,6 +2079,11 @@ fn run_job(
         }
         thread::sleep(Duration::from_millis(50));
     };
+    if exit == Some(PROVIDER_BLOCKED) && job.camera.is_some() {
+        cleanup_async(locale, process, &worker_context.cleanups, true);
+        camera_busy(job);
+        return;
+    }
     if exit == Some(PROVIDER_BLOCKED)
         && photo_grant.is_none()
         && !companions.jobs.is_empty()

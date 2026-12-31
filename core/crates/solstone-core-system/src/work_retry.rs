@@ -292,6 +292,10 @@ pub struct Record {
     first_failure_ms: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_retry_ms: Option<i64>,
+    // A returned camera grant is still held. Its rest is independent of
+    // transient failure counts and must survive a new discovery process.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub camera_retry_after_ms: Option<i64>,
     // Only permission checks need the journal to verify a published Glow.
     // Listing records and updating unrelated fields must not read media.
     #[serde(skip)]
@@ -513,6 +517,10 @@ impl Record {
 
     pub fn is_pending_transient_retry(&self) -> bool {
         !self.held && self.next_retry_ms.is_some()
+    }
+
+    pub fn camera_resting(&self, now_ms: i64) -> bool {
+        self.camera_retry_after_ms.is_some_and(|due| now_ms < due)
     }
 
     pub fn pending_retry_due(&self, now_ms: i64) -> Option<u32> {
@@ -808,6 +816,7 @@ fn observe_held_checked_in(
                     failure_count: 0,
                     first_failure_ms: None,
                     next_retry_ms: None,
+                    camera_retry_after_ms: None,
                     journal: journal.to_owned(),
                 });
             }
@@ -1164,6 +1173,7 @@ fn consume_checked_in(
             }
             let prior_input = (record.input != input).then(|| record.input.clone());
             record.input = input.into();
+            record.camera_retry_after_ms = None;
             record.attempt = Some(selected.clone());
             record.attempt_added_causes = added_causes;
             record.attempt_prior_input = prior_input;
@@ -1336,6 +1346,7 @@ pub fn record_transient_retry_checked(
                 failure_count: 1,
                 first_failure_ms: Some(now_ms),
                 next_retry_ms: Some(now_ms.saturating_add(backoff)),
+                camera_retry_after_ms: None,
                 journal: journal.to_owned(),
             });
             Ok((RecordMutation::Write, false))
@@ -1455,6 +1466,14 @@ pub fn release_uncommitted_attempt_checked(
             return Ok(());
         }
         record.attempt = None;
+        if matches!(unit, Unit::Raw { handler,output,.. } if handler == "depict" && output.ends_with(".gtext"))
+        {
+            record.camera_retry_after_ms = Some(
+                jiff::Timestamp::now()
+                    .as_millisecond()
+                    .saturating_add(60_000),
+            );
+        }
         for cause in record.attempt_added_causes.drain(..) {
             record.consumed.remove(&cause);
         }
@@ -1567,6 +1586,7 @@ pub fn record_floor_outcome_checked(
                     failure_count: 0,
                     first_failure_ms: None,
                     next_retry_ms: None,
+                    camera_retry_after_ms: None,
                     journal: journal.to_owned(),
                 });
                 if record.input != input && !record.held {

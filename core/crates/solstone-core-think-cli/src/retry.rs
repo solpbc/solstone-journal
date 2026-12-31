@@ -187,6 +187,40 @@ pub(crate) fn run(
                 context.sense_executor.clone(),
             )
             .map_err(|e| context.failure(|locale| e.render(locale)));
+            if matches!(
+                execution,
+                Ok(solstone_core_sense::batch::RetryOutcome::CameraBlocked)
+            ) {
+                context.checkpoint()?;
+                // An unused grant alone is not a deferral. Require the writer's
+                // new release and the same live input and permission.
+                let restored = read()?.is_some_and(|after| {
+                    after.attempt.is_none()
+                        && after.camera_retry_after_ms.is_some()
+                        && after.camera_retry_after_ms != record.camera_retry_after_ms
+                });
+                if restored
+                    && work_retry::raw::waiting_context(
+                        &context.journal,
+                        &output,
+                        "depict",
+                        &work_retry::raw::RetryContext {
+                            unit_id: id.to_owned(),
+                            attempt: attempt.clone(),
+                        },
+                    )
+                {
+                    context.checkpoint()?;
+                    return Ok(ModeResult::deferred_empty());
+                }
+                return Err(context.failure(|locale| {
+                    solstone_core_cli_copy::render_for(
+                        locale,
+                        "journal.cli.think.retry.permission.changed",
+                        &[],
+                    )
+                }));
+            }
             let terminal = work_retry::raw::finish_output_typed(
                 &context.journal,
                 &record.unit,
