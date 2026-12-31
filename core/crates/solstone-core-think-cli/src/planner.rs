@@ -3439,8 +3439,11 @@ fn reconcile_pass_with_roots(
         {
             fulfilled_days.remove(&day);
         }
+        // An activity still to be finished may be waiting for its next try, and
+        // one with nothing left to run may still be due to have it recorded.
         if ask_done
             && !activities.iter().any(|a| a.day == day)
+            && !unfinished_activities.iter().any(|a| a.day == day)
             && let Some(intent) = intents.get(&day).filter(|intent| !intent.from_scratch)
         {
             work_intent::retire_current_checked(journal, &day, &intent.id, checkpoint)?;
@@ -8708,10 +8711,18 @@ mod tests {
             })
             .cloned()
             .unwrap();
+        make(journal, &coverage, |unit| unit.identity != review.identity);
+        review
+    }
+
+    /// Save an accepted result for each of the day's units that `these` picks.
+    fn make(
+        journal: &Path,
+        coverage: &daily_coverage::DailyCoverage,
+        these: impl Fn(&daily_coverage::UnitCoverage) -> bool,
+    ) {
         for unit in coverage.units.iter().filter(|unit| {
-            unit.identity != review.identity
-                && !unit.evidence_revision.is_empty()
-                && !unit.contract_digest.is_empty()
+            these(unit) && !unit.evidence_revision.is_empty() && !unit.contract_digest.is_empty()
         }) {
             let mut record = solstone_core_journal_io::DailyUnitRecord::new(
                 unit.identity.clone(),
@@ -8730,7 +8741,6 @@ mod tests {
             });
             solstone_core_journal_io::save_daily_unit_record(journal, &record).unwrap();
         }
-        review
     }
 
     /// An entity review whose spent conflict a fresh preparation can clear is
@@ -8921,6 +8931,81 @@ mod tests {
             assert!(!queue.contains_reference(&days_work), "{status:?}");
             queue.shutdown();
         }
+    }
+
+    /// An owner's ask for a day lasts until the day's activities are finished
+    /// too, also while one waits for its next try. One that is out of tries
+    /// doesn't keep the ask.
+    #[test]
+    fn an_ask_for_a_day_lasts_until_its_activities_are_finished() {
+        use sha2::{Digest, Sha256};
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990110";
+        day_owing_only_its_review(journal, day);
+        let activities = journal.join("facets/work/activities");
+        std::fs::create_dir_all(&activities).unwrap();
+        std::fs::write(
+            activities.join(format!("{day}.jsonl")),
+            r#"{"id":"reading_090000","activity":"reading","segments":["120000_60"]}"#,
+        )
+        .unwrap();
+        let coverage = daily_coverage::read_daily_coverage(journal, day).unwrap();
+        make(journal, &coverage, |_| true);
+        let coverage = daily_coverage::read_daily_coverage(journal, day).unwrap();
+        assert!(coverage.state.is_current(), "{coverage:?}");
+
+        let identity = crate::ActivityRetry {
+            day: day.into(),
+            facet: "work".into(),
+            activity: "reading_090000".into(),
+        };
+        let unit = Unit::Activity {
+            day: day.into(),
+            facet: "work".into(),
+            activity: identity.activity.clone(),
+            talent: "participation".into(),
+        };
+        let input = work_retry::input::current(journal, &unit).unwrap();
+        let directory = journal.join("health/activity-work");
+        std::fs::create_dir_all(&directory).unwrap();
+        let path = directory.join(format!(
+            "{:x}.json",
+            Sha256::digest(serde_json::to_vec(&identity).unwrap())
+        ));
+        let work = |remaining: &[&str], parked: &[&str], next_attempt_ms: i64| {
+            let record = serde_json::json!({
+                "version": 1, "identity": identity, "input_hash": input, "remaining": remaining,
+                "parked": parked, "uses": {}, "attempts": 1, "next_attempt_ms": next_attempt_ms,
+            });
+            std::fs::write(&path, record.to_string()).unwrap();
+        };
+        let queue = queue(journal);
+        let still_asked = || {
+            reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+            work_intent::read(journal).unwrap().contains_key(day)
+        };
+
+        work_intent::register(journal, day, false).unwrap();
+        let in_an_hour = jiff::Timestamp::now().as_millisecond() + 3_600_000;
+        work(&["participation"], &[], in_an_hour);
+        assert!(still_asked(), "waiting for its next try");
+        work(&[], &[], 0);
+        assert!(still_asked(), "due, with nothing left to run");
+
+        // Out of tries, it is held, and the ask gives it one more.
+        work(&["participation"], &["participation"], in_an_hour);
+        assert!(still_asked(), "held, with the ask's own try to come");
+        let held = work_retry::read(journal, &unit.id().unwrap());
+        let grant = held.unwrap().unwrap();
+        let grant = grant
+            .permission(&input, work_retry::DECLARED_FIXES)
+            .unwrap();
+        let (reason, fixes) = ("activity_failed", work_retry::DECLARED_FIXES);
+        work_retry::consume(journal, &unit, &grant, reason, &input, fixes).unwrap();
+        work_retry::finish(journal, &unit, &grant, Some(reason)).unwrap();
+        assert!(!still_asked(), "nothing is left to try");
+        queue.shutdown();
     }
 
     /// The history walk re-senses an older day whose outputs were already made.
