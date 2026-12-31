@@ -142,8 +142,9 @@ pub fn search_connection_with_admissions(
 /// in, had it held the body permission: a window, workout, body document or
 /// summary, a body record's entry, or an unconverted Strava line. `boundary` is
 /// the connection's own with body added, and `body_entries` admits body
-/// records' entries as they would then read. Only body material is asked for,
-/// and one row settles it.
+/// records' entries as they would then read. Whether the search is relaxed, and
+/// how far, depends on everything it finds. Then only body material is asked
+/// for, and one row settles it.
 const WITHHELD_BODY_PATH_CLAUSE: &str = "CASE WHEN typeof(chunks.path)='text' THEN (chunks.path LIKE 'facets/%/activities/%.jsonl' OR solstone_indexed_permission(chunks.path,'transcripts')='body') ELSE 0 END";
 
 pub fn connection_search_withheld_body(
@@ -152,6 +153,7 @@ pub fn connection_search_withheld_body(
     request: &ConnectionSearchRequest,
     reference_date: Date,
     body_entries: BodyEntryAdmission,
+    possible_names: Option<PossibleNameAdmission>,
 ) -> Result<bool, IndexAccessError> {
     let compilation = compile_query(&request.query, reference_date);
     let day_bounded =
@@ -165,7 +167,14 @@ pub fn connection_search_withheld_body(
         Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => return Ok(false),
         Err(error) => return Err(error),
     };
-    connection.set_body_entries(BodyEntries::OnlyBody(body_entries));
+    if let Some(admission) = possible_names {
+        connection.admit_possible_names(admission)?;
+    }
+    connection.set_body_entries(BodyEntries::Admitted {
+        admission: body_entries,
+        strava_lines: true,
+        only_body: false,
+    });
     let owner_request = owner_request_for_connection(request);
 
     if let Some(found) = connection.withheld_body_fast(
@@ -189,6 +198,7 @@ pub fn connection_search_withheld_body(
     )?;
     // An activity file's rows are judged by the admission: body entries and
     // Strava lines only.
+    connection.ask_only_for_body(true);
     plan.where_clause.push_str(" AND ");
     plan.where_clause.push_str(WITHHELD_BODY_PATH_CLAUSE);
     if let Some(key) = &mut plan.key {
@@ -406,6 +416,7 @@ fn search_connection_on_open(
     connection.set_body_entries(BodyEntries::Admitted {
         admission: body_entries,
         strava_lines,
+        only_body: false,
     });
     let mut resolve_coverage = |conn: &QueryConnection| -> Result<bool, IndexAccessError> {
         if let Some(value) = *cached_coverage {
@@ -2039,6 +2050,18 @@ impl QueryConnection {
         state.files.clear();
         state.may_fold = None;
     }
+
+    /// Within one query, ask only after body material or after everything. The
+    /// day files it has read stay read.
+    fn ask_only_for_body(&self, only: bool) {
+        let mut state = self
+            .body_entries
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let BodyEntries::Admitted { only_body, .. } = &mut state.entries {
+            *only_body = only;
+        }
+    }
 }
 
 // A previous scan may still hold a purchase's internal Sense projection.
@@ -2319,10 +2342,22 @@ pub(crate) enum BodyEntries {
     Admitted {
         admission: BodyEntryAdmission,
         strava_lines: bool,
+        /// Asking only after body material: an activity file's ordinary rows
+        /// count only when they are unconverted Strava lines.
+        only_body: bool,
     },
-    /// Asking only after body material: an activity file's ordinary rows
-    /// count only when they are unconverted Strava lines.
-    OnlyBody(BodyEntryAdmission),
+}
+
+impl BodyEntries {
+    fn only_body(&self) -> bool {
+        matches!(
+            self,
+            Self::Admitted {
+                only_body: true,
+                ..
+            }
+        )
+    }
 }
 
 fn unreadable_day_file_view() -> DayFileView {
@@ -2465,10 +2500,8 @@ fn register_body_entry_admission(
                     .clone();
                 return Ok(match entries {
                     BodyEntries::None | BodyEntries::All => true,
-                    BodyEntries::Admitted { admission, .. } | BodyEntries::OnlyBody(admission) => {
-                        row_index(context.get_raw(1))
-                            .is_some_and(|idx| admission(path, idx, content))
-                    }
+                    BodyEntries::Admitted { admission, .. } => row_index(context.get_raw(1))
+                        .is_some_and(|idx| admission(path, idx, content)),
                 });
             }
             // Every body record's entry has this line. Any other row is done,
@@ -2489,13 +2522,11 @@ fn register_body_entry_admission(
                         strava_lines: false,
                         ..
                     } => true,
-                    BodyEntries::Admitted { .. } | BodyEntries::OnlyBody(_) => {
-                        activity_day_of(path)
-                            .zip(hidden.as_ref())
-                            .is_some_and(|((_, day), hidden)| hidden.hides(day) != Some(false))
-                    }
+                    BodyEntries::Admitted { .. } => activity_day_of(path)
+                        .zip(hidden.as_ref())
+                        .is_some_and(|((_, day), hidden)| hidden.hides(day) != Some(false)),
                 };
-                let only_body = matches!(state.entries, BodyEntries::OnlyBody(_));
+                let only_body = state.entries.only_body();
                 let may_fold = *state.may_fold.get_or_insert_with(|| {
                     solstone_core_facets::strava_lines_may_be_folded(journal)
                 });
@@ -2566,7 +2597,7 @@ fn register_body_entry_admission(
                     .and_then(|(full, position)| full.ordinary.get(position))
                     .is_some_and(|entry| entry == content.trim());
                 if vouched {
-                    return Ok(!matches!(state.entries, BodyEntries::OnlyBody(_)));
+                    return Ok(!state.entries.only_body());
                 }
             }
             let entries = state.entries.clone();
@@ -2575,9 +2606,7 @@ fn register_body_entry_admission(
                 _ if !body_open => false,
                 BodyEntries::None => false,
                 BodyEntries::All => true,
-                BodyEntries::Admitted { admission, .. } | BodyEntries::OnlyBody(admission) => {
-                    admission(path, idx, content)
-                }
+                BodyEntries::Admitted { admission, .. } => admission(path, idx, content),
             })
         },
     )
@@ -4420,6 +4449,7 @@ impl QueryConnection {
                 let row_params = &initial_plan.params[1..];
                 if !matched.is_empty() {
                     let body_row_clause = format!("1=1{rest} AND {WITHHELD_BODY_PATH_CLAUSE}");
+                    self.ask_only_for_body(true);
                     if self.any_rowid_admitted_on(&tx, &matched, &body_row_clause, row_params)? {
                         return Ok(Some(true));
                     }
@@ -4434,6 +4464,7 @@ impl QueryConnection {
                 }
                 if !matched.is_empty() {
                     let row_clause = format!("1=1{rest}");
+                    self.ask_only_for_body(false);
                     if self.any_rowid_admitted_on(&tx, &matched, &row_clause, row_params)? {
                         // A non-body row matched the strict plan, so relaxation will not run.
                         return Ok(Some(false));
@@ -4490,6 +4521,7 @@ impl QueryConnection {
             has_live_match_expression: initial_plan.has_live_match_expression,
             key: None,
         };
+        self.ask_only_for_body(true);
         if self.any_rowid_matches_plan(&candidate_rowids, &initial_body_plan)? {
             return Ok(Some(true));
         }
@@ -4501,6 +4533,7 @@ impl QueryConnection {
         if relaxed_plans.is_empty() {
             return Ok(Some(false));
         }
+        self.ask_only_for_body(false);
         if self.any_row(&initial_plan)? {
             return Ok(Some(false));
         }
@@ -4511,9 +4544,11 @@ impl QueryConnection {
                 has_live_match_expression: rung.has_live_match_expression,
                 key: None,
             };
+            self.ask_only_for_body(true);
             if self.any_rowid_matches_plan(&candidate_rowids, &rung_body)? {
                 return Ok(Some(true));
             }
+            self.ask_only_for_body(false);
             if self.any_row(&rung)? {
                 return Ok(Some(false));
             }
@@ -4616,7 +4651,7 @@ impl QueryConnection {
                     }
                     Err(_) => {
                         // An unreadable activity file cannot vouch for Strava lines
-                        // (`OnlyBody` returns false), but a stale `BODY_ENTRY_LINE`
+                        // (it gives none back), but a stale `BODY_ENTRY_LINE`
                         // chunk still reaches the caller's admission when body data
                         // is open.
                         if body_open {

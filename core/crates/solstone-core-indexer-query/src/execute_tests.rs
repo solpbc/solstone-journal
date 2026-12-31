@@ -921,6 +921,7 @@ fn connection_recency_from_the_path_lookup_keys_answers_as_the_rows_do() {
             },
             reference_date(),
             std::sync::Arc::new(|_: &str, _: i64, _: &str| true),
+            None,
         )
         .expect("withheld body probe")
     };
@@ -6111,12 +6112,19 @@ fn withheld_body_fast_matches_row_fallback_across_common_words_scopes_dates_and_
             req,
             reference_date(),
             Arc::clone(&admit),
+            None,
         )
         .expect("fast withheld body");
         set_keys_ready(0);
-        let fallback =
-            crate::connection_search_withheld_body(&root, boundary, req, reference_date(), admit)
-                .expect("fallback withheld body");
+        let fallback = crate::connection_search_withheld_body(
+            &root,
+            boundary,
+            req,
+            reference_date(),
+            admit,
+            None,
+        )
+        .expect("fallback withheld body");
         set_keys_ready(1);
         assert_eq!(
             fast,
@@ -8463,6 +8471,98 @@ fn a_marked_vietnamese_word_finds_unmarked_text_and_not_other_languages() {
     // Four characters of Telugu are.
     assert_eq!(found(&root, "రమ్య"), ["రమ్యకృష్ణ వచ్చింది"]);
     assert_eq!(found(&root, "call"), ["Nguyen Van Duc called"]);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn an_ordinary_activity_that_answers_the_search_leaves_nothing_withheld() {
+    use std::sync::Arc;
+
+    let (root, connection) = seeded_root("withheld-ordinary-activity");
+    let body = "20260102/body.md";
+    let activities = "facets/work/activities/20260102.jsonl";
+    let file = root.join(activities);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(
+        &file,
+        "{\"id\":\"a1\",\"source\":\"observed\",\"activity\":\"meeting\"}\n",
+    )
+    .unwrap();
+    insert(
+        &connection,
+        "copper reading",
+        body,
+        "20260102",
+        "",
+        "body",
+        "",
+        0,
+    );
+    insert(
+        &connection,
+        "copper kettle",
+        activities,
+        "20260102",
+        "work",
+        "activity",
+        "",
+        0,
+    );
+    let names = "20260102/desk/100000_60/talents/possible_names.json";
+    insert(
+        &connection,
+        "possible name: copper lantern",
+        names,
+        "20260102",
+        "",
+        "possible_names",
+        "desk",
+        0,
+    );
+    for path in [body, names] {
+        seed_classification(&connection, path, "transcripts", "journal_wide", &[]);
+    }
+    seed_classification(
+        &connection,
+        activities,
+        "facets",
+        "facet_owned",
+        &["facet-work"],
+    );
+    finish_classification(&connection);
+    drop(connection);
+    let boundary = connection_boundary(
+        &["Transcripts", "Facets", "Body"],
+        ConnectionScope::WholeJournal,
+    );
+    for ready in [1, 0] {
+        Connection::open(db_path(&root))
+            .unwrap()
+            .execute("UPDATE chunk_source_keys SET ready = ?1", [ready])
+            .unwrap();
+        let withheld = |query: &str, names: bool| {
+            crate::connection_search_withheld_body(
+                &root,
+                &boundary,
+                &ConnectionSearchRequest {
+                    query: query.to_owned(),
+                    limit: 5,
+                    relax: true,
+                    ..ConnectionSearchRequest::default()
+                },
+                reference_date(),
+                Arc::new(|_: &str, _: i64, _: &str| true),
+                Some(Arc::new(move |_: &str, _: i64, _: &str| names)),
+            )
+            .unwrap()
+        };
+        // The activity holds both words, so nothing is relaxed onto the body.
+        assert!(!withheld("copper kettle", true), "keys ready: {ready}");
+        assert!(withheld("copper reading", true), "keys ready: {ready}");
+        // A possible name answers a search only while it still holds.
+        assert!(!withheld("copper lantern", true), "keys ready: {ready}");
+        assert!(withheld("copper lantern", false), "keys ready: {ready}");
+    }
     fs::remove_dir_all(root).unwrap();
 }
 

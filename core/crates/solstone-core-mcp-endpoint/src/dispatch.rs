@@ -20,11 +20,12 @@ use solstone_core_format::content::topics::{
 use solstone_core_indexer_query::{
     AdmittedCategory, ConnectionBoundary, ConnectionIndexReader, ConnectionScope,
     ConnectionSearchRequest, ConnectionStartAfter, EntryLocation, IndexedObservationStats,
-    IndexedObservationSummary, OwnMemoryOpenError, QueryBoundary, SearchedWords,
-    SpeechLineAdmission, indexed_observation_stats_by_path, indexed_observation_summaries_by_path,
-    indexed_path_has_later_chunk, locate_indexed_entry, memory_row_matches_original,
-    open_own_memory_index, read_indexed_entry, read_indexed_path_entries, read_own_memory_row,
-    scan_indexed_observation_entries, whole_words_only,
+    IndexedObservationSummary, OwnMemoryOpenError, PossibleNameAdmission, QueryBoundary,
+    SearchedWords, SpeechLineAdmission, indexed_observation_stats_by_path,
+    indexed_observation_summaries_by_path, indexed_path_has_later_chunk, locate_indexed_entry,
+    memory_row_matches_original, open_own_memory_index, read_indexed_entry,
+    read_indexed_path_entries, read_own_memory_row, scan_indexed_observation_entries,
+    whole_words_only,
 };
 use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
 use solstone_core_journal_io::paths::{Segment, day_dirs};
@@ -3927,7 +3928,14 @@ fn search(
             response_val["entity_context_incomplete"] = Value::Bool(true);
         }
         let body_withheld = request.content_kinds.is_none()
-            && search_withheld_body(journal_root, snapshot, &boundary, &resolution, &request)?;
+            && search_withheld_body(
+                journal_root,
+                snapshot,
+                &boundary,
+                &resolution,
+                &request,
+                possible_names.admission(),
+            )?;
         if body_withheld {
             response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
         }
@@ -4088,7 +4096,14 @@ fn search(
     // have found body data with it. Once, on the first page.
     let body_withheld = request.cursor.is_none()
         && request.content_kinds.is_none()
-        && search_withheld_body(journal_root, snapshot, &boundary, &resolution, &request)?;
+        && search_withheld_body(
+            journal_root,
+            snapshot,
+            &boundary,
+            &resolution,
+            &request,
+            possible_names.admission(),
+        )?;
     if body_withheld {
         response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
     }
@@ -4293,6 +4308,7 @@ fn search_withheld_body(
     boundary: &ConnectionBoundary,
     resolution: &EntityResolutionOutcome,
     request: &ValidatedSearch,
+    possible_names: PossibleNameAdmission,
 ) -> Result<bool, DispatchError> {
     if crate::body_source::holds_body(snapshot)
         || request.calendar_version.is_some()
@@ -4337,6 +4353,7 @@ fn search_withheld_body(
             crate::body_source::ActivityDayFiles::default(),
             crate::body_source::BodyDayEntries::default(),
         ),
+        Some(possible_names),
     )
     .map_err(index_error)
 }
