@@ -3026,6 +3026,9 @@ fn search(
                     })
                 else {
                     live_dropped |= !probing_more;
+                    if anchors {
+                        anchor = previous_anchor;
+                    }
                     continue;
                 };
                 Some(document)
@@ -3462,6 +3465,10 @@ fn search(
                 })
             {
                 live_dropped |= !probing_more;
+                // A changed topic is refused as a cursor too.
+                if anchors && topic.is_some() {
+                    anchor = previous_anchor;
+                }
                 continue;
             }
 

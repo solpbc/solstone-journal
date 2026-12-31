@@ -34601,6 +34601,88 @@ fn reading_an_attachment_again_records_the_same_content_until_it_changes() {
     }
 }
 
+/// Searches a page of two topics, the second changed while entry `checked` was
+/// being checked, then every page after it. The page starts after the last
+/// entry that counted, so nothing is skipped and nothing comes back.
+#[cfg(feature = "test-hooks")]
+fn page_past_a_topic_changed_while_checking(checked: usize) {
+    use crate::source_freeze_barrier::{FreezePoint, run_with_source_freeze_barrier};
+    use solstone_core_format::content::AdmittedCategory as Kind;
+    use solstone_core_format::content::topics::{PROVENANCE_FILE, provenance};
+
+    let dates = |page: &Value| -> Vec<String> {
+        let rows = page["results"].as_array().unwrap();
+        rows.iter()
+            .map(|row| row["date"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let talents = |day: &str| {
+        root.join("chronicle")
+            .join(day)
+            .join("talk")
+            .join(SEGMENT)
+            .join("talents")
+    };
+    let text = "## Topics\n\n- cursortopicneedle\n";
+    for day in ["20260311", "20260312", "20260313", "20260314"] {
+        let dir = talents(day);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("topics.md"), text).unwrap();
+        fs::write(dir.join("facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+        let kinds = BTreeSet::from([Kind::Transcripts]);
+        fs::write(
+            dir.join(PROVENANCE_FILE),
+            provenance(text, Some(&kinds)).to_string(),
+        )
+        .unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let args = json!({"query": "cursortopicneedle", "kind": ["transcripts"]});
+    let order = dates(&probe(&journal, "search", args.clone()).unwrap());
+    assert_eq!(order.len(), 4, "{order:?}");
+
+    let changed = talents(&order[1]).join(PROVENANCE_FILE);
+    crate::dispatch::EXAMINED_ROWS.set(Some(2));
+    let (page, fired) = run_with_source_freeze_barrier(
+        FreezePoint::Before,
+        checked,
+        move || fs::remove_file(&changed).unwrap(),
+        || probe(&journal, "search", args.clone()),
+    );
+    assert!(fired);
+    let page = page.unwrap();
+    assert_eq!(dates(&page), order[..1], "{page}");
+
+    let mut rest = Vec::new();
+    let mut cursor = page["next_cursor"].clone();
+    assert!(cursor.is_string(), "{page}");
+    while !cursor.is_null() {
+        let mut next = args.clone();
+        next["cursor"] = cursor;
+        let page = probe(&journal, "search", next)
+            .unwrap_or_else(|error| panic!("the cursor was refused: {error:?}"));
+        rest.extend(dates(&page));
+        cursor = page["next_cursor"].clone();
+    }
+    crate::dispatch::EXAMINED_ROWS.set(None);
+    assert_eq!(rest, order[2..]);
+}
+
+#[cfg(feature = "test-hooks")]
+#[test]
+fn a_topic_that_changes_before_its_turn_is_never_where_the_next_page_starts() {
+    page_past_a_topic_changed_while_checking(1);
+}
+
+#[cfg(feature = "test-hooks")]
+#[test]
+fn a_topic_that_changes_on_its_turn_is_never_where_the_next_page_starts() {
+    page_past_a_topic_changed_while_checking(2);
+}
+
 #[cfg(feature = "glow-dev")]
 mod glow_tests;
 mod place_tests;
