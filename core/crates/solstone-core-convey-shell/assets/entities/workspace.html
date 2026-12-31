@@ -8364,7 +8364,7 @@ function syncEntityRoute() {
 // dialog opened on the one left goes with it: on a phone, back is how a
 // dialog is put away. The redraw places focus.
 function closeDialogsForMove() {
-  const modals = ['entityDeleteModal', 'detachConfirmModal'].map((id) => document.getElementById(id)).filter(Boolean);
+  const modals = ['entityDeleteModal', 'detachConfirmModal', 'facetMoveModal'].map((id) => document.getElementById(id)).filter(Boolean);
   const open = modals.filter((node) => node.style.display === 'flex');
   if (!open.length) return;
   // Focus leaves the dialog before it is hidden: an engine that finds focus
@@ -8379,6 +8379,8 @@ function closeDialogsForMove() {
     pendingDetachSet = null;
     detachOpener = null;
   }
+  document.getElementById('facetMoveModal').style.display = 'none';
+  pendingFacetMove = null;
   // The shell's modal layer keeps the rest of the page inert while a dialog
   // is up, and lets it go a frame later. Let it go now, so the redraw can
   // place focus on the list.
@@ -8634,10 +8636,12 @@ function setJournalEditType(type) {
     stoodIn.value = stoodIn.dataset.offered;
     delete stoodIn.dataset.offered;
   }
+  select.querySelectorAll('option[data-own]').forEach((option) => { if (option.value !== currentDetailEntity?.type) option.remove(); });
   if (!value) {
     // A record that carries no type of its own. Saying so is the honest read;
     // selecting the first option would offer to write that type back.
     setJournalEditTypeState(window.JournalI18n.render('journal.window.entities.window.state.text.not.set'));
+    syncEditTypeLeavePersonWarning();
     return;
   }
   // A type the server offers no option for still belongs to this entity. Show
@@ -8651,7 +8655,10 @@ function setJournalEditType(type) {
     if (same) same.dataset.offered = same.value;
     option.value = value;
     option.textContent = word;
-    if (!same) select.appendChild(option);
+    if (!same) {
+      option.dataset.own = 'true';
+      select.appendChild(option);
+    }
   }
   const placeholder = select.querySelector('option[data-placeholder]');
   if (placeholder) placeholder.remove();
@@ -8780,7 +8787,6 @@ function syncHeroAvatar(entity, facesData = null) {
     const img = document.createElement('img');
     img.src = chosenEntityUrl(entity, '/photo', facesData?.last_action ? { v: facesData.last_action } : {});
     img.alt = '';
-    img.dataset.photoFor = chosenEntity(entity).id;
     img.onerror = () => {
       host.replaceChildren(document.createTextNode(journalEntityInitials(entity.name)));
     };
@@ -10596,7 +10602,7 @@ function saveJournalEdit(taken = null) {
     subject: `identity:${entityId}`,
     repeatable: true,
     carries,
-    refused: ['missing_request_body', 'invalid_entity_type', 'entity_blocked', 'entity_changed'],
+    refused: ['missing_request_body', 'invalid_request_value', 'invalid_entity_type', 'entity_blocked', 'entity_changed'],
     check: () => readEntitiesRecord(ctx, entityId),
     shown: (read) => sameEntity(read, edited) && read.name === name && read.type === type && JSON.stringify(read.aka || []) === JSON.stringify(aka) && (!relabeled || (read.label || '') === label),
     late,
@@ -10619,12 +10625,7 @@ function saveJournalEdit(taken = null) {
       } else fillJournalEdit(saved, before);
       document.getElementById('journal-detail-name').textContent = saved.name;
       document.getElementById('journal-detail-label').textContent = currentDetailEntity.is_principal ? '' : saved.label;
-      // These are for people alone: when you last spoke or met, a voice, LinkedIn.
-      if (saved.type !== before.type) {
-        renderEntityCadence(currentDetailEntity, 'journal-detail-indicators');
-        document.getElementById('journal-tab-voice').hidden = saved.type !== 'Person' && currentDetailEntity.is_principal !== true;
-        loadLinkedinConnection(currentDetailEntity, 'journal-detail-linkedin');
-      }
+      if (saved.type !== before.type) loadLinkedinConnection(currentDetailEntity, 'journal-detail-linkedin');
       // What two names share reads differently with a place in it.
       if (window.JournalFormat.isPlace(saved) !== window.JournalFormat.isPlace(before)
         && document.getElementById('journal-detail-connections').children.length) readConnectionsAgain(currentDetailEntity, 'journal-detail-connections');
@@ -10633,6 +10634,8 @@ function saveJournalEdit(taken = null) {
       saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saved');
       saveBtn.classList.add('saved');
       setTimeout(() => { if (saveBtn.classList.contains('saved')) resetJournalEditSave(saveBtn); }, 1500);
+      // The rest of the page, its history and the lists behind it say the old name and type.
+      return reloadCurrentJournalEntity();
     },
     failed: (text) => {
       errorEl.textContent = text;
@@ -10836,6 +10839,8 @@ const ENTITY_DELETE_COPY = {
     marked: ({ k }) => window.JournalI18n.render('journal.window.entities.delete.marked.many.couldn.t.be.moved.and', entityCountArgs('remaining', k, String(k))),
     goneMore: ({ g }) => window.JournalI18n.render('journal.window.entities.delete.gone.more.many.more.are.no.longer.listed', entityCountArgs('gone', g, String(g))),
     othersGoneMessage: (count) => window.JournalI18n.render('journal.window.entities.delete.other.items.gone', [['other_quantity', window.JournalI18n.cardinalQuantity(count)]]),
+    restUnanswered: window.JournalI18n.render('journal.window.entities.delete.rest.unanswered'),
+    restUnansweredErase: window.JournalI18n.render('journal.window.entities.delete.rest.unanswered.erase'),
     noneMoved: { title: window.JournalI18n.render('journal.window.entities.title.couldn.t.move.those.to.the') },
     noneStill: ({ k }) => window.JournalI18n.render('journal.window.entities.delete.none.still.many.are.still.in.your.journal', entityCountArgs('remaining', k, String(k))),
     noneGoneMessage: (count) => window.JournalI18n.render('journal.window.entities.delete.all.items.gone', [['removed_quantity', window.JournalI18n.cardinalQuantity(count)]]),
@@ -10862,6 +10867,8 @@ const ENTITY_REASONS = new Set(['principal', 'last_facet', 'record_damaged', 'bu
 // (kept across pages and searches inside a folder), and the note a refused
 // one carries.
 const entityPick = { ...pickedBefore(ctx.place?.picks), notes: new Map() };
+// As many as the journal takes in one request.
+const ENTITY_SET_LIMIT = 200;
 // The open dialog: what it deletes, its step, and where focus goes back to.
 let entityDialog = null;
 
@@ -11235,10 +11242,11 @@ function entityDoneErased(entry, erase) {
 // as far as the page can tell, or is null when the list couldn't reload: then
 // nothing is said that needs it. A refused one that is gone gets no note and
 // isn't counted as still in the journal.
-function entitySetOutcome(erase, ids, answer, stillThere) {
+function entitySetOutcome(erase, ids, answer, stillThere, cut = '') {
   const S = ENTITY_DELETE_COPY.set;
   const n = ids.length;
   const listed = typeof stillThere === 'function';
+  if (!answer && cut === 'unsent') answer = { done: [], failed: [] };
   if (!answer || !Array.isArray(answer.done) || !Array.isArray(answer.failed)) {
     return {
       receipt: erase ? S.noAnswerErase : S.noAnswerMove, fill: {}, buttons: [], settled: false,
@@ -11257,6 +11265,19 @@ function entitySetOutcome(erase, ids, answer, stillThere) {
   const earliest = moved.map(entry => entry.eraseAt).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0];
   const out = { keep, moved, fill: { n, done: done.length, date: entityEraseDate(earliest) }, settled: false };
   const R = ENTITY_DELETE_COPY.receipt;
+  if (cut) {
+    // One part had no answer or wasn't sent, and those after it weren't sent.
+    const said = new Set([...done, ...failed].map(entry => entry.folder));
+    if (listed) keep.push(...ids.filter(id => !said.has(id) && stillThere(id)).map(id => [id, null]));
+    if (erase) out.fill.done = done.filter(entry => entityDoneErased(entry, true)).length;
+    out.buttons = !erase && moved.length ? ['recover', 'openTrash'] : ['openTrash'];
+    if (cut === 'unsent') {
+      const receipt = erase ? (out.fill.done ? S.partErased : S.noneErased) : (out.fill.done ? S.partMoved : S.noneMoved);
+      return { ...out, receipt, message: window.SolWrites.unsettledText('not_sent') };
+    }
+    if (!out.fill.done) return { ...out, receipt: erase ? S.noAnswerErase : S.noAnswerMove };
+    return { ...out, receipt: erase ? S.partErased : S.partMoved, message: erase ? S.restUnansweredErase : S.restUnanswered };
+  }
   if (erase) {
     const erased = done.filter(entry => entityDoneErased(entry, true)).length;
     if (erased === n) return { ...out, receipt: n === 1 ? R.erased : S.erased, buttons: [], settled: true };
@@ -11534,29 +11555,52 @@ async function deleteOneFromEntityList(item, erase, backups) {
   await draw(await deleteOneEntity(item, erase, backups, draw));
 }
 
+// The first of these names, and how many more there are, as the dialog says them.
+// Those words bring their own "and".
+function entityNamesText(items) {
+  const names = items.slice(0, ENTITY_SET_SHOWN).map(({ name }) => name);
+  const more = items.length - names.length;
+  return more ? `${names.join(', ')} ${ENTITY_DELETE_COPY.more({ n: more })}` : formatFacetTitleList(names);
+}
+
 async function deleteSetFromEntityList(items, erase, backups) {
   const { folder } = entityPick;
   const ids = items.map(item => item.id);
-  const chosen = { ids: items.map(item => chosenEntity(item).id), folders: ids };
   const shownBefore = new Set(entityPageItems().map(entity => entity.id));
-  // Without an answer, the list read again says which of them are left.
-  const { state, value: answer = null } = await settleEntitiesChange(ctx, {
-    url: '/app/entities/api/journal/delete',
-    payload: erase ? { ...chosen, erase: true, backups: backups.chosen } : chosen,
-    subject: `delete-set:${ids.slice().sort().join(',')}`,
-    kind: erase ? 'erase' : 'delete',
-    limitMs: 300000,
-  });
-  if (state === 'dropped') return;
-  const reloaded = await reloadEntityList();
+  const where = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  const still = window.solContinuity.visit();
+  // What the parts that answered said, as one answer. After one that didn't, the rest stay.
+  let answer = null;
+  let cut = '';
+  for (let start = 0; start < items.length && !cut; start += ENTITY_SET_LIMIT) {
+    const part = items.slice(start, start + ENTITY_SET_LIMIT);
+    const chosen = { ids: part.map(item => chosenEntity(item).id), folders: ids.slice(start, start + ENTITY_SET_LIMIT) };
+    // Without an answer, the list read again says which of them are left.
+    const { state, value, gone, unsent } = answer && !still() ? { state: 'not_sent' } : await settleEntitiesChange(ctx, {
+      url: '/app/entities/api/journal/delete',
+      payload: erase ? { ...chosen, erase: true, backups: backups.chosen } : chosen,
+      subject: `delete-set:${chosen.folders.slice().sort().join(',')}`,
+      kind: erase ? 'erase' : 'delete',
+      limitMs: 300000,
+    });
+    if (state === 'dropped' && !answer) {
+      if (gone) tellUnsent(ctx, entityNamesText(items.slice(unsent ? 0 : ENTITY_SET_LIMIT)), where);
+      return;
+    }
+    if (!Array.isArray(value?.done) || !Array.isArray(value.failed)) cut = ['not_sent', 'refused'].includes(state) || unsent ? 'unsent' : 'unanswered';
+    if (!cut) answer = { done: [...(answer?.done || []), ...value.done], failed: [...(answer?.failed || []), ...value.failed] };
+  }
+  const reloaded = ctx.disposed ? null : await reloadEntityList();
   // One picked on another page or search can't be checked here; it stays picked.
   const listed = reloaded ? new Set((reloaded.items || []).map(entity => entity.id)) : null;
   const stillThere = listed ? id => listed.has(id) || !shownBefore.has(id) : null;
-  const outcome = entitySetOutcome(erase, ids, answer, stillThere);
-  // Another folder's rows aren't these.
-  const keep = entityPick.folder === folder ? new Map(outcome.keep) : new Map();
-  endPicked(entityPick, items, items.filter(item => keep.has(item.id)), new Map([...keep].filter(([, note]) => note)));
-  renderJournalEntities();
+  const outcome = entitySetOutcome(erase, ids, answer, stillThere, cut);
+  if (!ctx.disposed) {
+    // Another folder's rows aren't these.
+    const keep = entityPick.folder === folder ? new Map(outcome.keep) : new Map();
+    endPicked(entityPick, items, items.filter(item => keep.has(item.id)), new Map([...keep].filter(([, note]) => note)));
+    renderJournalEntities();
+  }
   const buttons = outcome.buttons.map(name => (name === 'recover'
     ? { label: ENTITY_DELETE_COPY.buttons.recover, onClick: entitiesRecoverClick(outcome.moved.map(entry => entry.trashId), ENTITY_DELETE_COPY) }
     : entityOpenTrashButton()));
@@ -16327,6 +16371,8 @@ async function facesChange(verb, body, done) {
     unsaid = null;
     const showing = currentDetailEntity?.id === entity.id && facesPanel.entity?.id === entity.id;
     if (result.state === 'saved') {
+      photoChanged.set(chosenEntity(entity).id, Date.now());
+      if (!result.drawn) refreshEntitiesAfterMutation({ behind: true });
       if (showing) {
         facesPanel.status = done(result.value || {token: (result.read || read)?.last_action});
         facesPanel.error = null;
@@ -16348,7 +16394,6 @@ async function facesChange(verb, body, done) {
     // The panel is read again, and offers what the journal now shows.
     if (result.read) renderFacesPanel();
     else await loadFacesPanel(entity, {keep: true});
-    refreshFacesThumbs(entity);
   };
   await holdReturn(async () => draw(await settleChange({
     url: chosenEntityUrl(entity, `/faces/${verb}`),
@@ -16376,26 +16421,19 @@ function facesUndo(token) {
   return facesChange('undo', {token}, () => ({key: 'ENT_FACES_UNDONE', token: null}));
 }
 
+// When each photo was last changed here. The browser can show the one from before at
+// the same address, so its address says it.
+const photoChanged = new Map();
+
 /// A confirmed photo, small, beside a name in a list. Only the owner's choice
 /// is shown here (`has_photo`); without one the row looks as it always has.
 function entityPhotoThumb(entity, className = 'entity-photo-thumb') {
   if (!entity?.has_photo || !entity.id || entity.entity_id === null) return null;
-  const img = facesImage(chosenEntityUrl(entity, '/photo'), '', className);
-  img.dataset.photoFor = chosenEntity(entity).id;
+  const changed = photoChanged.get(chosenEntity(entity).id);
+  const img = facesImage(chosenEntityUrl(entity, '/photo', changed ? { v: changed } : {}), '', className);
   img.setAttribute('aria-hidden', 'true');
   img.onerror = () => img.remove();
   return img;
-}
-
-/// After a change on the person's page, list thumbnails already drawn for
-/// them read the photo again (or drop it when there is none any more).
-function refreshFacesThumbs(entity) {
-  const state = facesPanel.data?.state;
-  document.querySelectorAll?.('img[data-photo-for]')?.forEach?.((img) => {
-    if (img.dataset.photoFor !== chosenEntity(entity).id) return;
-    if (state === 'confirmed') img.src = chosenEntityUrl(entity, '/photo', { v: Date.now() });
-    else img.remove();
-  });
 }
 
 /// What a face-based merge suggestion can show for one person: their chosen

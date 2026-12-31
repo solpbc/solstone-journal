@@ -1,0 +1,16 @@
+{
+  "description": "Under a notice titled \"erased 200 of 230\", when many entities were erased for good in parts and one part got no answer.",
+  "context": "Journal window, entities view. Message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84de456f9346cd0f746aebfe622383c601c341a37283a383fdcfe23b930a0691",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

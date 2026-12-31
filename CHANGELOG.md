@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- in the entities view, you can now delete more than 200 at once.
 - when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
 - in the terminal, `solstone call entities search` now finds entities by their label too.
 - on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests. the totals above the list say how many requests they cover.
@@ -24,6 +25,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- after you edited an entity or changed its photo, the list could still show the old name or photo. it now changes right away.
 - in a facet, if someone had more than 50 notes, choosing an older day said there were none. you now see that day's notes.
 - in the entities view, notes about someone could be missing after you hid and unhid that person. they're now there right away.
 - if you hid a note while you were changing it, your unsaved words were nowhere to be seen, but the page asked about them when you left. you now see them and can discard them.

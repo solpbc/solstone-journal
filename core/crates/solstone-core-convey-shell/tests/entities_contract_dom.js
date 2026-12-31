@@ -3619,13 +3619,14 @@ module.exports = async function entitiesContractCases(manifestDir) {
   await test('switching something to or from a place reads its connections again', async () => {
     for (const [from, to, again] of [['Person', 'Place', true], ['Place', 'Person', true], ['Person', 'Company', false]]) {
       const serve = journal(env.copy);
+      let saved = from;
       const p = await boot(env, '/app/entities/?tab=connections#p3', {
         answers: (url, opts) => {
           const u = new URL(url, ORIGIN);
           if (u.pathname === '/app/entities/api/types') return { types: ['Person', 'Company', 'Project', 'Tool', 'Place'].map((name) => ({ name })) };
           if (u.pathname === '/app/entities/api/journal/entity/p3/cadence') return { last_seen: '20260501' };
           const answer = serve(url, opts);
-          if (u.pathname === '/app/entities/api/journal/entity/p3' && answer) answer.entity.type = from;
+          if (u.pathname === '/app/entities/api/journal/entity/p3' && answer) answer.entity.type = saved;
           return answer;
         },
       });
@@ -3638,6 +3639,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
       p.byId('journal-detail-edit-type').value = to;
       p.doc.dispatch(p.byId('journal-detail-edit-form'), { type: 'submit' });
       await settle();
+      saved = to;
       p.writes()[0].answer({ success: true, entity: { ...detail('p3').entity, type: to } });
       await settle();
       assert.strictEqual(p.reads('/app/entities/api/network').length > reads, again, `${from} to ${to}`);

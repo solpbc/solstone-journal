@@ -1,0 +1,16 @@
+{
+  "description": "Under a notice titled \"moved 200 of 230 to the trash\", when many entities were deleted in parts and one part got no answer.",
+  "context": "Journal window, entities view. Message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e444a37c65fb308145b1749123191c158d3ff76954c6de83fef89f8a3192643",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

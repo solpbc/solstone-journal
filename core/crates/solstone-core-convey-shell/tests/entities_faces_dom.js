@@ -94,15 +94,6 @@ function page() {
     createElement(tag) { return new Node(doc, tag); },
     createTextNode(text) { return Object.assign(new Node(doc, '#text'), {_text: text}); },
     getElementById(id) { return doc.nodes.get(id) || null; },
-    querySelectorAll(selector) {
-      const out = [];
-      doc.nodes.forEach((root) => {
-        const match = (node) => selector === 'img[data-photo-for]' && node.tagName === 'IMG' && node.dataset.photoFor;
-        if (match(root)) out.push(root);
-        out.push(...root.all(match));
-      });
-      return out;
-    },
   };
   const section = new Node(doc, 'section');
   section.id = 'journal-detail-photo';
@@ -154,6 +145,7 @@ module.exports = async function facesCases(manifestDir) {
     context.notifyNotSaved = () => { throw new Error('the panel shows its own ending'); };
     context.entitiesShowed = () => {};
     context.pageLeavesOut = () => {};
+    context.refreshEntitiesAfterMutation = async () => {};
     context.holdReturn = (work) => work();
     const copyHelpers = workspace.slice(workspace.indexOf('function entityWindowArgs('), workspace.indexOf('// Every entities refusal'));
     vm.runInContext(copyHelpers, context);
@@ -325,7 +317,7 @@ module.exports = async function facesCases(manifestDir) {
     const m = mount(() => ({}));
     check(m.api.entityPhotoThumb({id: 'ada', has_photo: false}) === null, 'no chosen photo, no thumbnail');
     const thumb = m.api.entityPhotoThumb({id: 'ada', has_photo: true});
-    check(thumb && thumb.src.endsWith('/entity/ada/photo') && thumb.dataset.photoFor === 'ada', 'a chosen photo is read from the photo route');
+    check(thumb && thumb.src.endsWith('/entity/ada/photo'), 'a chosen photo is read from the photo route');
   }
 
   // Facet page: points to where a photo is chosen; shows a chosen one.

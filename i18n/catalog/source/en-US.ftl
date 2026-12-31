@@ -1639,6 +1639,10 @@ journal.window.entities.delete.recovered.of = { $processed_quantity ->
 
 journal.window.entities.delete.recovered.one = entity recovered
 
+journal.window.entities.delete.rest.unanswered = your journal didn't answer about the rest, so some of them may be in the trash too. reload to check.
+
+journal.window.entities.delete.rest.unanswered.erase = your journal didn't answer about the rest, so some of them may be erased too. reload to check.
+
 journal.window.entities.delete.selected.selected = { $selected_quantity ->
         [one] { $selected } selected
        *[other] { $selected } selected

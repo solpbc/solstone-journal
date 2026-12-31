@@ -894,6 +894,16 @@ async function entityDeleteCases(workspace) {
     check(vanished.keep.length === 0 && vanished.message === C.set.othersGoneMessage(1), 'a refused one the reloaded list no longer shows is not counted and gets no note');
     const noList = api.entitySetOutcome(false, ids, { done: [], failed: [{ folder: 'a', reason: 'busy' }, { folder: 'b', reason: 'busy' }] }, null);
     check(noList.message === '' && noList.keep.length === 0, 'without a reloaded list nothing is said that needs it');
+    const oneOf = (cut, erase = false) => api.entitySetOutcome(erase, ids, { done: [erase ? { folder: 'a', erased: true } : { folder: 'a', trash: { id: 'T-a' } }], failed: [] }, there, cut);
+    check(oneOf('unanswered').message === C.set.restUnanswered && oneOf('unanswered', true).message === C.set.restUnansweredErase, 'a part with no answer: the rest may have gone');
+    for (const erase of [false, true]) {
+      const unsent = oneOf('unsent', erase);
+      check(unsent.receipt === (erase ? C.set.partErased : C.set.partMoved) && ![C.set.restUnanswered, C.set.restUnansweredErase].includes(unsent.message) && unsent.keep[0][0] === 'b',
+        'a part that was never sent: nothing says the rest may have gone, and they stay picked');
+      const none = api.entitySetOutcome(erase, ids, null, there, 'unsent');
+      check(none.receipt === (erase ? C.set.noneErased : C.set.noneMoved) && none.message === unsent.message && none.keep.length === ids.length,
+        'the first part never sent: nothing went, and they all stay picked');
+    }
     const erased = api.entitySetOutcome(true, ids, { done: ids.map((id) => ({ folder: id })), failed: [] }, there);
     check(erased.receipt === C.set.erased && erased.settled === true, 'an erased set');
     const partErase = api.entitySetOutcome(true, ids, { done: [{ folder: 'a', erased: true }], failed: [{ folder: 'b', reason: 'busy' }] }, there);

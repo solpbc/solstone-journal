@@ -5365,6 +5365,175 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.ok(!notesText(p).includes(unread));
   });
 
+  // ---- what a change on an entity's page shows elsewhere
+
+  await test('an entity renamed: its page, its history and the list behind it have the new name', async () => {
+    const p = await open('/app/entities/#p1', withList);
+    p.byId('journal-tab-manage').click();
+    await settle();
+    const known = p.reads(`${ONE}/p1/history`).length;
+    p.byId('journal-detail-edit-name').value = 'New Name';
+    submit(p, 'journal-detail-edit-form');
+    await settle();
+    assert.ok(p.byId('journal-lifecycle-hide-desc').textContent.includes('New Name'));
+    assert.ok(p.reads(`${ONE}/p1/history`).length > known);
+    p.holds.push((call) => call.method === 'GET');
+    p.byId('journal-entity-detail-view').querySelector('[data-entities-action="list"]').click();
+    await settle();
+    assert.ok(p.byId('journal-entity-cards-content').textContent.includes('New Name'));
+  });
+
+  await test('an edit the journal refuses is told in its words, not as one nobody can speak for', async () => {
+    for (const reason of ['invalid_request_value', 'invalid_entity_type', 'entity_changed']) {
+      const p = await open('/app/entities/#p1');
+      p.j.next = { commit: false, reply: refusal(reason === 'entity_changed' ? 409 : 400, reason) };
+      p.byId('journal-detail-edit-name').value = 'New Name';
+      submit(p, 'journal-detail-edit-form');
+      await settle();
+      assert.strictEqual(p.byId('journal-detail-edit-error').textContent, `no: ${reason}`);
+    }
+  });
+
+  await test('going back with the question of where to move an entity open closes it', async () => {
+    const p = await open('/app/entities/#p1', (j) => { j.entities.get('p1').facets = [j.facetOf('work')]; });
+    p.byId('journal-tab-facets').click();
+    facetDo(p, 'move');
+    assert.strictEqual(p.byId('facetMoveModal').style.display, 'flex');
+    await goTo(p, '/app/entities/');
+    assert.strictEqual(p.byId('facetMoveModal').style.display, 'none');
+  });
+
+  await test('an entity\'s own type, and the warning about leaving Person, don\'t stay for the next one', async () => {
+    const p = await open('/app/entities/#p1', (j) => {
+      j.entities.get('p1').type = 'Band';
+      j.entities.get('p3').type = '';
+    });
+    p.window.SolFocus ||= { keepAfterPick() {} };
+    const type = p.byId('journal-detail-edit-type');
+    const offered = () => type.querySelectorAll('option').map((option) => option.value);
+    assert.ok(offered().includes('Band') && type.value === 'Band');
+    await goTo(p, '/app/entities/#p2');
+    assert.ok(!offered().includes('Band') && type.value === 'Person');
+    type.value = 'Tool';
+    p.doc.dispatch(type, { type: 'change' });
+    assert.strictEqual(p.byId('journal-detail-edit-type-warning').hidden, false);
+    // The owner lets the picked type go.
+    p.window.solRouter.confirmLoss = async () => true;
+    await goTo(p, '/app/entities/#p3');
+    assert.strictEqual(p.byId('journal-detail-name').textContent, 'Person p3');
+    assert.strictEqual(p.byId('journal-detail-edit-type-warning').hidden, true);
+  });
+
+  await test('a photo chosen or taken away: the list has it, also when the owner has gone back to it meanwhile', async () => {
+    const listed = (j) => {
+      withFaces(j);
+      j.reads.push([/^\/app\/entities\/api\/journal\/summary$/, () => ({
+        items: [...j.entities.values()].map((entity) => ({ ...entity, type_bucket: 'people', facets: ['work'], has_photo: j.faces.get(entity.id)?.state === 'confirmed' })),
+        total: 3, offset: 0, entity_total: 3, folder_counts: { all: 3, people: 3, hidden: 0 }, facet_counts: { work: 3 },
+      })]);
+    };
+    const photos = (p) => p.byId('journal-entity-cards-content').querySelectorAll('img').length;
+    const p = await open('/app/entities/#p1', listed);
+    faceButtons(p, 'choose')[0].click();
+    await settle();
+    assert.strictEqual(photos(p), 1);
+    const call = await pressed(p, () => faceButtons(p, 'dismiss')[0].click());
+    await goTo(p, '/app/entities/');
+    await answered(p, call);
+    assert.strictEqual(photos(p), 0);
+  });
+
+  // More than one request takes: the journal refuses over 200 at once.
+  const crowd = (j) => {
+    for (let n = 4; n <= 230; n += 1) j.entities.set(`p${n}`, j.person(`p${n}`));
+    j.reads.unshift([/^\/app\/entities\/api\/journal\/summary$/, (query) => {
+      const all = [...j.entities.values()];
+      const offset = Number(query.get('offset') || 0);
+      return {
+        items: all.slice(offset, offset + 50).map((entity) => ({ ...entity, type_bucket: 'people', facets: ['work'] })),
+        total: all.length, offset, entity_total: all.length, folder_counts: { all: all.length, people: all.length, hidden: 0 }, facet_counts: { work: all.length },
+      };
+    }]);
+    const [, remove] = j.writes.find(([address]) => address.test(`POST ${API}/journal/delete`));
+    j.writes.unshift([/^POST \/app\/entities\/api\/journal\/delete$/, (body) => (body.ids.length > 200 ? json(400, { success: false, reason: 'bad_request', error: 'too many' }) : remove(body))]);
+  };
+  const pickCrowd = async () => {
+    const p = await open('/app/entities/', crowd);
+    p.byId('journal-select-btn').click();
+    for (let page = 0; page < 5; page += 1) {
+      if (page) {
+        p.byId('journal-list-pager').querySelectorAll('button')[1].click();
+        await settle();
+      }
+      const all = p.byId('journal-pick-all');
+      all.checked = true;
+      p.doc.dispatch(all, { type: 'change' });
+    }
+    p.byId('journal-pick-delete').click();
+    await settle();
+    return p;
+  };
+  const recovered = (p) => p.j.commits.filter((line) => line.startsWith('recover ')).flatMap((line) => line.slice(8).split(','));
+
+  await test('more deleted than one request takes: all of them go, and all can be recovered', async () => {
+    const p = await pickCrowd();
+    p.byId('entityDeleteModalConfirm').click();
+    await settle();
+    assert.deepStrictEqual(sentTo(p, `${API}/journal/delete`).map((body) => body.ids.length), [200, 30]);
+    assert.strictEqual(p.j.entities.size, 0);
+    p.notices.at(-1).buttons[0].onClick();
+    await settle();
+    assert.strictEqual(recovered(p).length, 230);
+  });
+
+  await test('more deleted than one request takes, and the second has no answer: the first can be recovered, and the rest stay picked', async () => {
+    const p = await pickCrowd();
+    p.holds.push((call) => call.body?.ids?.length === 30);
+    p.byId('entityDeleteModalConfirm').click();
+    await settle();
+    p.holds.length = 0;
+    p.writes().at(-1).fail(noAnswer());
+    await settle();
+    const notice = p.notices.at(-1);
+    assert.strictEqual(notice.message, p.window.JournalI18n.render('journal.window.entities.delete.rest.unanswered'));
+    assert.strictEqual(p.byId('journal-pick-count').textContent, p.window.JournalI18n.render('journal.window.entities.delete.selected.selected', [['selected_quantity', p.window.JournalI18n.cardinalQuantity(30)], ['selected', '30']]));
+    notice.buttons[0].onClick();
+    await settle();
+    assert.strictEqual(recovered(p).length, 200);
+  });
+
+  for (const erase of [false, true]) {
+    await test(`more ${erase ? 'erased' : 'deleted'} than one request takes, and the owner leaves during the first: the ones that never went are told`, async () => {
+      const p = await pickCrowd();
+      p.holds.push((call) => call.body?.ids?.length === 200);
+      if (erase) p.byId('entityDeleteModalErase').click();
+      p.byId(erase ? 'entityDeleteModalEraseConfirm' : 'entityDeleteModalConfirm').click();
+      await settle();
+      const [first] = p.writes();
+      p.leave();
+      await settle();
+      await answered(p, first);
+      assert.deepStrictEqual(sentTo(p, `${API}/journal/delete`).map((body) => body.ids.length), [200]);
+      const told = p.notices.filter((notice) => notice.title === notSent(p));
+      const more = p.window.JournalI18n.render('journal.window.entities.delete.more.and.more', [['more_quantity', p.window.JournalI18n.cardinalQuantity(25)], ['more', '25']]);
+      assert.strictEqual(told.length, 1, JSON.stringify(p.notices));
+      // The names, a space, and those words: no second "and" between them.
+      assert.match(told[0].message.slice(0, -more.length), /^Person \w+(, Person \w+)* $/);
+      assert.ok(told[0].message.endsWith(more), told[0].message);
+    });
+  }
+
+  await test('a photo chosen on the page of someone whose folder has another name: their card in a facet asks for the new one', async () => {
+    const p = await open('/app/entities/#p1', crossed(withFaces));
+    faceButtons(p, 'choose')[0].click();
+    await settle();
+    p.j.get[`${API}/work`] = () => ({ attached: ['q1', 'q2'].map((id) => ({ id, name: id, type: 'Person', has_photo: true })), detected: [], hidden: [] });
+    await goTo(p, '/app/entities/?facet=work');
+    const [chosen, other] = p.byId('entity-cards-content').querySelectorAll('.entity-photo-thumb').map((photo) => photo.src);
+    assert.match(chosen, /\/q1\/photo\?v=\d+$/);
+    assert.match(other, /\/q2\/photo$/);
+  });
+
   return cases;
 };
 

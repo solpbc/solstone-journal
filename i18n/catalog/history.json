@@ -49598,6 +49598,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.delete.rest.unanswered",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e726573742e756e616e737765726564",
+      "namespace": "journal.window.entities.delete.rest",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.delete.rest.unanswered.erase",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e726573742e756e616e7377657265642e6572617365",
+      "namespace": "journal.window.entities.delete.rest.unanswered",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.delete.selected.selected",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e73656c65637465642e73656c6563746564",
       "namespace": "journal.window.entities.delete.selected",
