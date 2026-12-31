@@ -169,7 +169,7 @@ pub(crate) fn routes(door: Arc<DoorLifecycle>) -> Router {
             .route(&format!("{prefix}/local-network/open"), post(open))
             .route(&format!("{prefix}/local-network/close"), post(close));
     }
-    router.layer(Extension(door))
+    crate::form_body_guard::apply_layer(router.layer(Extension(door)))
 }
 
 fn resolved_locale(
@@ -706,6 +706,50 @@ mod tests {
                 authorization_sender,
                 relay_admissions: Arc::new(RelayAdmissionRegistry::new()),
             })
+        }
+
+        #[tokio::test]
+        async fn local_network_changes_use_the_shared_body_policy() {
+            for prefix in NETWORK_ROUTE_PREFIXES {
+                for (action, open) in [("open", true), ("close", false)] {
+                    for (kind, body, allowed) in [
+                        (Some("application/x-www-form-urlencoded"), "a=b", false),
+                        (Some("application/json"), "{}", true),
+                        (None, "", true),
+                    ] {
+                        let journal = setup_journal_with_ca(json!({
+                            "setup": {"completed_at": 1},
+                            "pairing": {"local_network": !open}
+                        }));
+                        let app = routes(make_door(journal.path(), 0));
+                        let mut request = Request::post(format!("{prefix}/local-network/{action}"));
+                        if let Some(kind) = kind {
+                            request = request.header("content-type", kind);
+                        }
+                        let response = app
+                            .oneshot(request.body(Body::from(body)).unwrap())
+                            .await
+                            .unwrap();
+                        let status = response.status();
+                        let data: Value = serde_json::from_slice(
+                            &to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+                        )
+                        .unwrap();
+                        if allowed {
+                            assert_eq!(status, StatusCode::OK, "{data}");
+                            assert_eq!(data["open"], open);
+                            assert_eq!(data["changed"], true);
+                        } else {
+                            assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+                            assert_eq!(data["reason_code"], "unsupported_media_type");
+                        }
+                        assert_eq!(
+                            saved_choice(journal.path()),
+                            Some(if allowed { open } else { !open })
+                        );
+                    }
+                }
+            }
         }
 
         async fn call_route(
