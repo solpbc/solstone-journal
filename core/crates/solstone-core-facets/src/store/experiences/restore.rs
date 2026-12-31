@@ -338,7 +338,7 @@ pub fn restore_experiences_snapshot(
         if copies.is_empty() {
             continue;
         }
-        let shared = shares_of_day(root, &facet, &anchor_day).unwrap_or_default();
+        let shared = shares_of_day(root, &facet, &anchor_day);
         let says = ExperienceWordsSnapshot::from_record;
         locked_modify_experiences(root, &facet, &anchor_day, true, true, |mut rows, _| {
             for (snap, losses, copy) in &copies {
@@ -350,13 +350,18 @@ pub fn restore_experiences_snapshot(
                 note_cuts(&mut back, snap, live.as_deref(), item);
                 drop_old_values(&mut back, snap, losses);
                 renumber(&mut back, snap, live.as_deref().unwrap_or(snap));
-                let reviewed = shared.get(&snap.id);
+                let reviewed = match &shared {
+                    Some(shared) => shared.get(&snap.id).copied(),
+                    // Nothing can say what is shared. Any of it may be, and looked over
+                    // since: what comes back must wait, not go out as if nobody had it.
+                    None => Some(snap.revision.saturating_add(1)),
+                };
                 // Nothing may say that what was deleted since is gone, and then the copy
                 // still has its words.
                 let since = back.cuts_out.iter().any(|cut| deleted_since(snap, cut));
                 let as_kept = !since
                     && says(&back) == says(snap)
-                    && reviewed.is_none_or(|reviewed| *reviewed <= snap.revision);
+                    && reviewed.is_none_or(|reviewed| reviewed <= snap.revision);
                 if as_kept {
                     // All of it is as it was, so nothing written since is in it.
                     back.journal_additions.retain(|addition| {
@@ -368,7 +373,7 @@ pub fn restore_experiences_snapshot(
                         Some(live) => Some(words_before(live)),
                         // Kept before the owner last looked, and every row since is
                         // gone, so nothing tells what they saw.
-                        None if snap.revision < *reviewed => {
+                        None if snap.revision < reviewed => {
                             back.revision = back.revision.max(reviewed.saturating_add(1));
                             Some(moments::nothing_said(&back))
                         }

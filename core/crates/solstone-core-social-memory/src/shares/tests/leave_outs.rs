@@ -1055,6 +1055,52 @@ fn one_recovered_from_before_the_last_look_waits_whole() {
     assert_eq!(shared.pending()["title"], "Third");
 }
 
+/// Nothing says what is shared, so any of it may be: what a recovery brings back waits,
+/// and the owner's words come back all the same.
+#[test]
+fn one_recovered_while_its_share_cant_be_read_waits() {
+    for live in [false, true] {
+        let shared = Shared::written();
+        let older = shared.row();
+        let mut mask = Mask::default();
+        mask.moments.insert(shared.id_of(PRIVATE));
+        shared.save(mask, Some(older.revision));
+        shared.sent();
+        if live {
+            shared.delete(&shared.clinic, "110000_1800", "2026-11-20T15:00:00Z");
+        } else {
+            let day = shared
+                .root()
+                .join("facets")
+                .join("personal")
+                .join("experiences");
+            std::fs::write(day.join("20261120.jsonl"), "").unwrap();
+        }
+        shared.sync();
+        let shares = shared
+            .root()
+            .join("social")
+            .join("sent")
+            .join("experience-shares.json");
+        let readable = std::fs::read(&shares).unwrap();
+        std::fs::write(&shares, [0xff, 0xfe, 0x00, 0xff]).unwrap();
+
+        let losses = ExperienceLosses::default();
+        shared.recover(
+            older.clone(),
+            losses,
+            &shared.clinic,
+            "2026-11-20T16:00:00Z",
+        );
+
+        assert_eq!(shared.row().moments, older.moments, "{live}");
+        std::fs::write(&shares, readable).unwrap();
+        let sent = shared.sync();
+        Shared::kept_out(sent.as_ref());
+        assert!(!shared.pending().is_null(), "{live}");
+    }
+}
+
 #[test]
 fn one_made_again_after_its_share_starts_after_what_was_reviewed() {
     let shared = Shared::without_the_clinic();
