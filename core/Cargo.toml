@@ -315,6 +315,7 @@ solstone-core-linked-share = { path = "crates/solstone-core-linked-share" }
 solstone-core-talent-runtime = { path = "crates/solstone-core-talent-runtime" }
 solstone-core-reprocess-cli = { path = "crates/solstone-core-reprocess-cli" }
 solstone-core-backfill-cli = { path = "crates/solstone-core-backfill-cli" }
+solstone-core-bundles = { path = "crates/solstone-core-bundles" }
 axum = { version = "0.8.9", default-features = false, features = ["json", "multipart", "query"] }
 bytes = "1.12.1"
 hyper = { version = "1.11.0", default-features = false, features = ["server", "http1"] }

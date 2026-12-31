@@ -22,13 +22,17 @@ bzip2 = "=0.6.1"
 crc32fast = "1.5.0"
 deflate64 = "=0.1.12"
 flate2.workspace = true
+getrandom.workspace = true
 jiff.workspace = true
 lzma-rust2 = { version = "=0.27.0", default-features = false, features = ["std", "xz"] }
 ruzstd.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 # 0.11 fingerprints with the chip's own support on Apple silicon, where 0.10
 # doesn't. Everything a bundle holds goes through it.
 sha2 = "0.11.0"
+signal-hook = "0.3.18"
+solstone-core-journal-io = { path = "../solstone-core-journal-io" }
 tar.workspace = true
 tempfile = "3.24.0"
 thiserror.workspace = true
@@ -37,5 +41,4 @@ thiserror.workspace = true
 rustix.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

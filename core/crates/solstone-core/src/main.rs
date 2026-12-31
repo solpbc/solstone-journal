@@ -107,7 +107,7 @@ use solstone_core_journal::{
 };
 #[cfg(feature = "journal-mcp-endpoint")]
 use solstone_core_journal_config::{McpEndpointCapability, mcp_endpoint_capability};
-use solstone_core_journal_config::{materialized_defaults, read_journal_config};
+use solstone_core_journal_config::{bundles_released, materialized_defaults, read_journal_config};
 use solstone_core_journal_config_write::{
     CommitConfigError, ConfigExpectation, LockError, LockOptions, commit_journal_config,
 };
@@ -652,6 +652,16 @@ fn main() -> ExitCode {
     #[cfg(feature = "social-memory-dev")]
     if args.first().is_some_and(|command| command == "__social") {
         return run_social_dev(&args[1..]);
+    }
+    // Without the setting it's a command like any other that doesn't exist.
+    if args.first().is_some_and(|command| command == "__bundles")
+        && let Ok(journal) = resolve_process_journal_path()
+        && bundles_released(&journal.path)
+    {
+        return ExitCode::from(solstone_core_bundles::run_command(
+            &args[1..],
+            &journal.path,
+        ));
     }
     let locale = host_locale();
     match solstone_core_cli::evaluate_args_for(locale, &args) {

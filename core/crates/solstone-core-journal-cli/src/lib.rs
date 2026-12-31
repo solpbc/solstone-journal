@@ -370,10 +370,11 @@ pub fn evaluate_args(args: &[OsString]) -> JournalCommand {
     };
     // `__social` reaches social memory's command, which native binaries built
     // with `social-memory-dev` carry (shipped journals included); other
-    // builds refuse it as unknown.
+    // builds refuse it as unknown. `__bundles` works on bundles, in a journal
+    // that has them. Any other journal refuses it as unknown too.
     if matches!(
         value,
-        "__journal-route-inspect" | "__journal-route-repair" | "__social"
+        "__journal-route-inspect" | "__journal-route-repair" | "__social" | "__bundles"
     ) {
         return JournalCommand::HiddenNative {
             argv: std::iter::once(first.clone())
@@ -541,9 +542,17 @@ pub fn dispatch(command: JournalCommand, spawner: &dyn ProcessSpawner) -> Outcom
             None => dispatch_process(token, &rest, verbose, spawner),
         },
         JournalCommand::Local { token, rest, .. } => local_ops::dispatch(token, &rest),
+        JournalCommand::HiddenNative { argv } if argv[0] == "__bundles" && !has_bundles() => {
+            Outcome::Rejected
+        }
         JournalCommand::HiddenNative { argv } => dispatch_hidden_native(&argv, spawner),
         JournalCommand::DottedModule | JournalCommand::Unknown => Outcome::Rejected,
     }
+}
+
+fn has_bundles() -> bool {
+    solstone_core_journal::resolve_current_journal()
+        .is_ok_and(|journal| solstone_core_journal_config::bundles_released(&journal.path))
 }
 
 fn dispatch_hidden_native(owner_argv: &[OsString], spawner: &dyn ProcessSpawner) -> Outcome {
@@ -1302,6 +1311,13 @@ mod tests {
                 argv: args(&["__social", "status"]),
             }
         );
+    }
+
+    #[test]
+    fn the_bundles_command_is_hidden() {
+        let argv = args(&["__bundles", "list"]);
+        let command = evaluate_args(&argv);
+        assert_eq!(command, JournalCommand::HiddenNative { argv });
     }
 
     #[test]

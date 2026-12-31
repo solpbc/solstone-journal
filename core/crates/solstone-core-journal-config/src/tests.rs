@@ -19,8 +19,8 @@ use crate::defaults::{
 use crate::read::{ReadSource, install_read_source};
 use crate::test_support::TempDir;
 use crate::{
-    ConfigLoadError, get_journal_config_path, load_mutation_base, materialized_defaults,
-    plain_defaults, read_journal_config,
+    ConfigLoadError, bundles_released, get_journal_config_path, load_mutation_base,
+    materialized_defaults, plain_defaults, read_journal_config,
 };
 
 const REAL: &str = "Ada Lovelace";
@@ -613,4 +613,26 @@ fn entity_tier8_typo_acceptance_enabled_detects_boolean_flag() {
     assert!(!crate::entity_tier8_typo_acceptance_enabled(Some(&map)));
     map.insert("entities".to_owned(), json!({"accept_tier8_typos": true}));
     assert!(crate::entity_tier8_typo_acceptance_enabled(Some(&map)));
+}
+
+#[test]
+fn a_journal_has_bundles_only_when_its_a_plain_true() {
+    let journal = TempDir::new();
+    assert!(!bundles_released(journal.path()));
+    fs::create_dir(journal.path().join("config")).unwrap();
+    for (config, expected) in [
+        (r#"{"bundles":{"released":true}}"#, true),
+        (r#"{"bundles":{"released":false}}"#, false),
+        (r#"{"bundles":{"released":"true"}}"#, false),
+        (r#"{"bundles":{"released":1}}"#, false),
+        (r#"{"bundles":{"released":[true]}}"#, false),
+        (r#"{"bundles":true}"#, false),
+        (r#"{"bundles":{}}"#, false),
+        ("{}", false),
+        (r#"{"bundles":{"released":true}"#, false),
+        ("", false),
+    ] {
+        fs::write(journal.path().join("config/journal.json"), config).unwrap();
+        assert_eq!(bundles_released(journal.path()), expected, "{config}");
+    }
 }

@@ -425,6 +425,10 @@ impl Lister<'_> {
             offset: None,
             link: found.link,
         };
+        if found.empty {
+            // Its drive can be back by the time the list ends.
+            self.unreadable()?;
+        }
         if found.what.is_none() || found.unreadable {
             let problem = self.unreadable()?;
             if inside.is_some() {

@@ -1,0 +1,245 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+#![cfg(unix)]
+
+//! `journal __bundles`, through both programs it takes.
+
+mod support;
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+use std::time::{Duration, Instant};
+
+use nix::sys::signal::{Signal, kill};
+use nix::unistd::Pid;
+use serde_json::{Value, json};
+
+struct Programs {
+    folder: tempfile::TempDir,
+}
+
+impl Programs {
+    fn new() -> Self {
+        let folder = tempfile::tempdir().unwrap();
+        for (name, from) in [
+            (
+                "solstone-core-journal",
+                Path::new(env!("CARGO_BIN_EXE_solstone-core-journal")),
+            ),
+            ("solstone-core", support::core_binary()),
+        ] {
+            let program = folder.path().join(name);
+            fs::copy(from, &program).unwrap();
+            fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        fs::create_dir_all(folder.path().join("journal/config")).unwrap();
+        Self { folder }
+    }
+
+    fn journal(&self) -> PathBuf {
+        self.folder.path().join("journal")
+    }
+
+    fn set(&self, config: &str) {
+        fs::write(self.journal().join("config/journal.json"), config).unwrap();
+    }
+
+    fn command(&self, program: &str, args: &[&str]) -> Command {
+        let mut command = Command::new(self.folder.path().join(program));
+        command
+            .args(args)
+            .env("HOME", self.folder.path().join("home"))
+            .env("SOLSTONE_JOURNAL", self.journal());
+        command
+    }
+
+    fn run(&self, program: &str, args: &[&str]) -> Output {
+        self.command(program, args).output().unwrap()
+    }
+
+    fn bundles(&self, args: &[&str]) -> (Option<i32>, Value) {
+        let args = [&["__bundles"], args].concat();
+        let output = self.run("solstone-core-journal", &args);
+        assert!(output.stderr.is_empty(), "{output:?}");
+        let answer = serde_json::from_slice(&output.stdout).unwrap();
+        (output.status.code(), answer)
+    }
+}
+
+fn everything_in(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let (mut files, mut folders) = (BTreeMap::new(), vec![folder.to_path_buf()]);
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                files.insert(path.clone(), Vec::new());
+                folders.push(path);
+            } else {
+                files.insert(path.clone(), fs::read(&path).unwrap());
+            }
+        }
+    }
+    files
+}
+
+#[test]
+fn it_isnt_there_until_the_journal_has_bundles() {
+    let programs = Programs::new();
+    let source = programs.folder.path().join("letters");
+    fs::create_dir(&source).unwrap();
+    fs::write(source.join("letter.txt"), "a letter").unwrap();
+    let source = source.to_str().unwrap();
+    let id = "0123456789abcdef0123456789abcdef";
+    let journal = programs.journal();
+    for config in [
+        None,
+        Some("{}"),
+        Some(r#"{"bundles":{"released":false}}"#),
+        Some(r#"{"bundles":{"released":"true"}}"#),
+        Some(r#"{"bundles":{"released":1}}"#),
+        Some(r#"{"bundles":{"released":true}"#),
+    ] {
+        if let Some(config) = config {
+            programs.set(config);
+        }
+        let before = everything_in(&journal);
+        for args in [
+            &[][..],
+            &["add", source],
+            &["resume", id],
+            &["list"],
+            &["show", id],
+            &["files", id],
+            &["stop", id],
+            &["--help"],
+        ] {
+            for program in ["solstone-core-journal", "solstone-core"] {
+                let answer = programs.run(program, &[&["__bundles"], args].concat());
+                let unknown = programs.run(program, &[&["__nothing"], args].concat());
+                let hides = |output: &[u8]| {
+                    String::from_utf8_lossy(output).replace("__nothing", "__bundles")
+                };
+                assert_eq!(answer.status.code(), unknown.status.code());
+                assert_ne!(answer.status.code(), Some(0));
+                assert_eq!(hides(&answer.stdout), hides(&unknown.stdout));
+                assert_eq!(hides(&answer.stderr), hides(&unknown.stderr));
+            }
+        }
+        assert_eq!(everything_in(&journal), before, "{config:?}");
+    }
+}
+
+#[test]
+fn bringing_a_bundle_in_and_clearing_it() {
+    let programs = Programs::new();
+    programs.set(r#"{"bundles":{"released":true}}"#);
+    let source = programs.folder.path().join("canary-source");
+    fs::create_dir(&source).unwrap();
+    fs::write(source.join("canary-one.txt"), "one").unwrap();
+    fs::write(source.join("canary-two.jpg"), "two").unwrap();
+    // One with something wrong inside it, for what's said about that.
+    fs::write(source.join("canary-wrong.zip"), "PK\x03\x04canary").unwrap();
+    let dates = || {
+        let names = ["", "canary-one.txt", "canary-two.jpg", "canary-wrong.zip"];
+        names.map(|name| fs::metadata(source.join(name)).unwrap().modified().unwrap())
+    };
+    let before = (everything_in(&source), dates());
+
+    assert_eq!(
+        programs.bundles(&["list"]),
+        (Some(0), json!({"bundles": []}))
+    );
+    let usage = json!({"error": {"code": "usage"}});
+    assert_eq!(programs.bundles(&["add"]), (Some(64), usage));
+    let nowhere = programs.bundles(&["add", "canary-nowhere"]);
+    let not_there = json!({"error": {"code": "source_not_there"}});
+    assert_eq!(nowhere, (Some(1), not_there));
+
+    let path = source.to_str().unwrap();
+    let (code, added) = programs.bundles(&["add", path, "--name", "letters"]);
+    assert_eq!(code, Some(0));
+    let bundle = &added["bundle"];
+    assert_eq!(
+        (&bundle["state"], &bundle["name"]),
+        (&json!("listed"), &json!("letters"))
+    );
+    let files = json!({"bundle": 1, "document": 1, "photo": 1});
+    assert_eq!(bundle["counts"]["files"], files);
+    assert_eq!(bundle["counts"]["bytes"], 16);
+    assert_eq!(bundle["counts"]["problems"], json!({"damaged": 1}));
+    let id = bundle["id"].as_str().unwrap();
+    assert_eq!(programs.bundles(&["show", id]).1, added);
+    let (_, page) = programs.bundles(&["files", id, "--limit", "1"]);
+    assert_eq!(page["entries"][0]["path"], "canary-one.txt");
+    let next = page["next"].to_string();
+    let (_, page) = programs.bundles(&["files", id, "--after", &next]);
+    assert_eq!(page["entries"][0]["path"], "canary-two.jpg");
+    assert_eq!(page["entries"][1]["problem"], "damaged");
+    assert_eq!(page["next"], Value::Null);
+    let again = json!({"error": {"code": "already_listed"}});
+    assert_eq!(programs.bundles(&["resume", id]), (Some(1), again));
+
+    // What's in a bundle is only ever in the bundle.
+    for (path, contents) in everything_in(&programs.journal()) {
+        if !path.starts_with(programs.journal().join("bundles/.workspace").join(id)) {
+            let text = String::from_utf8_lossy(&contents);
+            assert!(!text.contains("canary"), "{}", path.display());
+        }
+    }
+    assert_eq!(
+        programs.bundles(&["stop", id]),
+        (Some(0), json!({"stopped": id}))
+    );
+    assert_eq!(programs.bundles(&["list"]).1, json!({"bundles": []}));
+    let gone = json!({"error": {"code": "no_such_bundle"}});
+    assert_eq!(programs.bundles(&["show", id]), (Some(1), gone));
+    assert_eq!((everything_in(&source), dates()), before);
+}
+
+/// Ctrl-C, and what a service manager sends.
+#[test]
+fn a_signal_stops_it_where_it_can_carry_on() {
+    let programs = Programs::new();
+    programs.set(r#"{"bundles":{"released":true}}"#);
+    let source = programs.folder.path().join("big");
+    fs::create_dir(&source).unwrap();
+    // Nothing but a hole, and it still takes a while to read.
+    fs::write(source.join("1.txt"), "one").unwrap();
+    let big = fs::File::create(source.join("2.bin")).unwrap();
+    big.set_len(64 << 30).unwrap();
+    let path = source.to_str().unwrap();
+    let mut id: Option<String> = None;
+    for signal in [Signal::SIGINT, Signal::SIGTERM] {
+        let args = match &id {
+            None => vec!["__bundles", "add", path],
+            Some(id) => vec!["__bundles", "resume", id.as_str()],
+        };
+        let mut command = programs.command("solstone-core-journal", &args);
+        let process = command.stdout(Stdio::piped()).spawn().unwrap();
+        let pid = Pid::from_raw(process.id().try_into().unwrap());
+        let reading = || {
+            let bundles = programs.bundles(&["list"]).1;
+            bundles["bundles"][0]["reading"] == json!(true)
+        };
+        let began = Instant::now();
+        while !reading() {
+            assert!(began.elapsed() < Duration::from_secs(60), "it never began");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        kill(pid, signal).unwrap();
+        let output = process.wait_with_output().unwrap();
+        assert_eq!(output.status.code(), Some(0), "{signal}");
+        let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let bundle = &answer["bundle"];
+        assert_eq!(
+            (&bundle["state"], &bundle["reason"]),
+            (&json!("paused"), &json!("stopped"))
+        );
+        assert_eq!(bundle["reading"], false);
+        id = bundle["id"].as_str().map(str::to_owned);
+    }
+}

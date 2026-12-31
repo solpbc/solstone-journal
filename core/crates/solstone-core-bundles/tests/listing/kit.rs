@@ -193,7 +193,9 @@ impl Bundle {
     pub(crate) fn new(files: &[(&str, &[u8])]) -> Self {
         let folder = tempfile::tempdir().unwrap();
         for (name, contents) in files {
-            std::fs::write(folder.path().join(name), contents).unwrap();
+            let path = folder.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
         }
         let sibling = zip_of(&[("sibling.txt", b"still here\n")]);
         std::fs::write(folder.path().join(SIBLING), sibling).unwrap();

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsString;
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -27,13 +27,39 @@ pub(crate) struct Found {
     pub(crate) link: Option<String>,
     /// A folder whose names can't all be read.
     pub(crate) unreadable: bool,
+    /// A folder with nothing in it. One without its drive looks like that.
+    pub(crate) empty: bool,
 }
 
 /// Goes through the source in the same order every time, with one folder's
 /// names in memory for each level. Links are never followed.
 pub(crate) struct Walk {
     levels: Vec<Level>,
-    skip: Vec<PathBuf>,
+    skip: Vec<Identity>,
+}
+
+/// Which folder it is, however it's reached. A path doesn't always say: a Mac
+/// also has everything under `/System/Volumes/Data`.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Identity(#[cfg(unix)] (u64, u64), #[cfg(not(unix))] PathBuf);
+
+impl Identity {
+    pub(crate) fn of(folder: &Path) -> io::Result<Self> {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let metadata = fs::metadata(folder)?;
+            Ok(Self((metadata.dev(), metadata.ino())))
+        }
+        #[cfg(not(unix))]
+        fs::canonicalize(folder).map(Self)
+    }
+
+    /// Whether `path` is this folder, or somewhere in it.
+    pub(crate) fn holds(&self, path: &Path) -> bool {
+        let mut folders = path.ancestors();
+        folders.any(|folder| Self::of(folder).is_ok_and(|folder| folder == *self))
+    }
 }
 
 struct Level {
@@ -74,14 +100,13 @@ impl Walk {
             }],
             skip: skip
                 .iter()
-                .filter_map(|path| fs::canonicalize(path).ok())
+                .filter_map(|path| Identity::of(path).ok())
                 .collect(),
         })
     }
 
-    fn is_skipped(&self, name: &OsStr, file: &Path) -> bool {
-        self.skip.iter().any(|skip| skip.file_name() == Some(name))
-            && fs::canonicalize(file).is_ok_and(|file| self.skip.contains(&file))
+    fn is_skipped(&self, folder: &Path) -> bool {
+        !self.skip.is_empty() && Identity::of(folder).is_ok_and(|it| self.skip.contains(&it))
     }
 }
 
@@ -99,7 +124,6 @@ impl Iterator for Walk {
             at.push(order.unwrap_or_else(|| hex(name.as_encoded_bytes())));
             let mut parts = level.parts.clone();
             parts.push(name);
-            let name = &parts[parts.len() - 1];
             let (path, raw_path) = text(&parts);
             let metadata = fs::symlink_metadata(&file).ok();
             let what = metadata.as_ref().map(what);
@@ -112,16 +136,18 @@ impl Iterator for Walk {
                 modified: metadata.as_ref().and_then(modified),
                 link: None,
                 unreadable: false,
+                empty: false,
                 file,
             };
             match what {
                 Some(What::Folder) => {
-                    if self.is_skipped(name, &found.file) {
+                    if self.is_skipped(&found.file) {
                         continue;
                     }
                     let (names, complete) =
                         names_in(&found.file).unwrap_or_else(|error| (Vec::new(), Err(error)));
                     found.unreadable = complete.is_err();
+                    found.empty = names.is_empty();
                     self.levels.push(Level {
                         parts,
                         at: found.at.clone(),

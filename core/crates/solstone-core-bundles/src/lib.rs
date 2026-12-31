@@ -14,8 +14,10 @@
 //! - **One bad item doesn't stop the rest.** It's reported with a [`Problem`].
 //! - **Nothing is changed in the source,** and links are never followed.
 
+mod command;
 mod decode;
 mod entry;
+mod intake;
 mod kind;
 mod limits;
 mod list;
@@ -24,10 +26,15 @@ mod readat;
 mod scratch;
 mod tarball;
 mod walk;
+mod workspace;
 mod zipfile;
 
+pub use command::run_command;
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};
 pub use limits::Limits;
 pub use list::{
     Checkpoint, Finished, ListError, Locks, Options, Resume, Sink, Source, Summary, list, locks,
+};
+pub use workspace::{
+    Bundle, Counts, JournalDisk, Page, Pause, Rest, Room, Wait, WorkError, Workspace,
 };

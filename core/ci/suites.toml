@@ -3890,6 +3890,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-journal-bin::journal_bundles"
+package = "solstone-core-journal-bin"
+target = "journal_bundles"
+set = "component"
+areas = ["journal"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-journal-bin::journal_facet_navigate_native_cutover"
 package = "solstone-core-journal-bin"
 target = "journal_facet_navigate_native_cutover"

@@ -69,9 +69,9 @@ pub use path::get_journal_config_path;
 pub use read::read_journal_config_bound;
 pub use read::{
     ConfigLoadError, DailyInputSinceError, JournalConfigMutationBase, JournalConfigRead, SavedLane,
-    daily_input_since, entity_tier8_typo_acceptance_enabled, fingerprint_journal_config_bytes,
-    load_mutation_base, no_thinking_engine_chosen, parse_daily_input_day, read_journal_config,
-    saved_thinking_lane,
+    bundles_released, daily_input_since, entity_tier8_typo_acceptance_enabled,
+    fingerprint_journal_config_bytes, load_mutation_base, no_thinking_engine_chosen,
+    parse_daily_input_day, read_journal_config, saved_thinking_lane,
 };
 #[cfg(any(unix, windows))]
 pub use read::{read_journal_config_in_directory, read_journal_config_observed_in_directory};

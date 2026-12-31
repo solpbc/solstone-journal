@@ -134,6 +134,41 @@ fn a_drive_that_goes_right_at_the_end() {
     assert_eq!((kept.entries, summary), (whole.entries, whole.summary));
 }
 
+/// What a drive was mounted over can stay behind, empty. By the end, the drive
+/// can be back.
+#[test]
+fn a_drive_thats_only_away_when_its_turn_comes() {
+    let bundle = Bundle::new(&[("1.txt", b"1"), ("2/a.txt", b"a"), ("3.txt", b"3")]);
+    let drive = bundle.folder.path().join("2");
+    let whole = list_with(&bundle.source(), limits());
+    let away = drive.join("a.txt");
+    let mut kept = Kept::default();
+    let pull = move || std::fs::remove_file(&away).unwrap();
+    kept.meanwhile = Some(("1.txt", Box::new(pull)));
+    // Only the first time it's asked.
+    let there = Cell::new(false);
+    let still_there = || there.replace(true);
+    let gone = Run {
+        still_there: &still_there,
+        ..Run::default()
+    };
+    let gone = gone.go(&bundle.source(), &mut kept);
+    assert!(matches!(gone, Err(ListError::SourceGone)));
+    assert_eq!(kept.entries.len(), 1);
+
+    std::fs::write(drive.join("a.txt"), "a").unwrap();
+    kept.meanwhile = None;
+    let back = Run {
+        still_there: &still_there,
+        resume: kept.resume(&limits()),
+        ..Run::default()
+    };
+    let summary = back.go(&bundle.source(), &mut kept).unwrap();
+    let paths: Vec<_> = kept.entries.iter().map(|entry| &entry.path).collect();
+    let all: Vec<_> = whole.entries.iter().map(|entry| &entry.path).collect();
+    assert_eq!((paths, summary), (all, whole.summary));
+}
+
 /// Files given one by one leave no empty folder behind to tell by.
 #[test]
 fn given_files_whose_drive_isnt_back_yet() {

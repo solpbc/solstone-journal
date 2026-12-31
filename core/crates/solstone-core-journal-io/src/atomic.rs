@@ -1862,7 +1862,7 @@ pub fn write_jsonl<T: Serialize>(
 /// `sync_all()` and `F_FULLFSYNC`; an `F_FULLFSYNC` failure propagates to the
 /// caller before rename or hard-link publication. This is distinct from the
 /// best-effort parent-directory sync performed after publication.
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 pub fn sync_file(file: &File) -> io::Result<()> {
     file.sync_all()?;
     #[cfg(any(

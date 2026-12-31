@@ -46,6 +46,8 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "config/*-sign-in.json*",
     // Deletion pivots must never be restored, including ambiguous raw names.
     "**/.removing_*",
+    // A bundle on its way in. Nothing there is kept until it's been saved.
+    "bundles/.workspace",
     // These namespaces are application-owned, unlike raw segment filenames.
     "health/sync",
     "health/brain.json",
@@ -315,6 +317,19 @@ mod tests {
         ] {
             assert!(!copy_excluded(&format!("{work}/runs/0a1b/{kept}")));
         }
+    }
+
+    #[test]
+    fn a_bundle_on_its_way_in_is_left_out_and_a_finished_one_stays() {
+        let id = "0123456789abcdef0123456789abcdef";
+        assert!(copy_excluded("bundles/.workspace"));
+        assert!(copy_excluded(&format!("bundles/.workspace/{id}/job.json")));
+        assert!(copy_excluded(&format!(
+            "bundles/.removing_{id}/bundle.json"
+        )));
+        assert!(!copy_excluded(&format!("bundles/{id}/bundle.json")));
+        assert!(!copy_excluded(&format!("bundles/{id}/batches/1/text")));
+        assert!(!copy_excluded("imports/bundles/.workspace"));
     }
 
     #[test]

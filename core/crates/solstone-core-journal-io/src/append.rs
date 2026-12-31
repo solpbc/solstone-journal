@@ -11,17 +11,12 @@ use serde::Serialize;
 
 use crate::LockOptions;
 
+// Syncing the parent folder after a create is best effort on Unix, and Windows
+// has no operation for it here.
 #[cfg(unix)]
-use crate::atomic::{fsync_dir, sync_file};
+use crate::atomic::fsync_dir;
+use crate::atomic::sync_file;
 use crate::errors::AppendError;
-
-#[cfg(windows)]
-fn sync_file(file: &fs::File) -> io::Result<()> {
-    // `File::sync_all` is `FlushFileBuffers` on Windows.  The existing Unix append contract
-    // only requires the record-file sync to succeed; parent-directory sync after a create is
-    // best effort there, and Windows has no corresponding directory-handle operation here.
-    file.sync_all()
-}
 
 /// Append one newline-terminated text record through a single raw write.
 ///

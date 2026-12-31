@@ -238,6 +238,17 @@ pub fn load_mutation_base(
     }
 }
 
+/// Whether this journal has bundles at all: `bundles.released` in its settings.
+/// Nothing sets it yet. Anything but a plain `true` means no, and so does a
+/// settings file that can't be read.
+pub fn bundles_released(journal: &Path) -> bool {
+    let config = read_journal_config(journal)
+        .ok()
+        .and_then(|read| read.config);
+    let released = config.as_ref().and_then(|config| config.get("bundles"));
+    released.and_then(|bundles| bundles.get("released")) == Some(&Value::Bool(true))
+}
+
 /// Whether the journal has no valid thinking provider configured in `config/journal.json`.
 pub fn no_thinking_engine_chosen(journal: &Path) -> bool {
     let Ok(read) = read_journal_config(journal) else {
