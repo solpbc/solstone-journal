@@ -1208,6 +1208,11 @@ fn source_channel(
                     "Telegram"
                 }
                 Some(stream)
+                    if solstone_core_format::content::segment_items::whatsapp_stream(stream) =>
+                {
+                    "WhatsApp"
+                }
+                Some(stream)
                     if solstone_core_format::content::segment_items::messenger_stream(stream) =>
                 {
                     "Messenger"
@@ -3072,6 +3077,27 @@ mod tests {
             .map(|i| format!("[09:00:01] {}: line {i}", who(i)))
             .collect::<Vec<_>>();
         assert_eq!(spoken, expected);
+    }
+
+    #[test]
+    fn a_written_whatsapp_chat_is_headed_with_its_service() {
+        for (stream, channel) in [
+            ("import.whatsapp.0123456789ab", "WhatsApp"),
+            ("import.telegram.0123456789ab", "Telegram"),
+            ("import.facebook_messenger.0123456789ab", "Messenger"),
+            ("import.tiktok_messages.0123456789ab", "Imported Messages"),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            fs::write(
+                segment_folder(root.path(), stream).join("conversation_transcript.jsonl"),
+                "{\"imported\":{}}\n{\"start\":\"09:00:01\",\"speaker\":\"Ana\",\"text\":\"hello\"}\n",
+            )
+            .unwrap();
+            let read = pages(root.path(), None);
+            assert_eq!(read[0].content_kinds, ["messages"], "{stream}");
+            assert_eq!(read[0].entries.len(), 1, "{stream}");
+            assert_eq!(read[0].entries[0].channel, channel, "{stream}");
+        }
     }
 
     #[test]
