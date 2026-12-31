@@ -63,6 +63,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
+    let descriptions = solstone_core_sol_link::read_descriptions(&context.journal_path).ok();
     let refused = records
         .iter()
         .filter_map(|record| {
@@ -75,7 +76,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                         "journal.cli.doctor.device.refusal.count",
                         &[("quantity", refusal.active_count)],
                         &[
-                            ("device", &record.cid),
+                            ("device", &record.display_name(descriptions.as_ref())),
                             ("reason", &refusal.reason_code),
                             ("attempts", &refusal.active_count),
                             ("last_seen", &(refusal_date(refusal))),

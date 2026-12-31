@@ -1484,6 +1484,33 @@ fn lone_six_hour_gap_is_ok() {
     assert_eq!(status("capture_health", &c), Status::Ok);
 }
 
+#[cfg(feature = "full-tests")]
+#[test]
+fn a_continued_stream_names_the_current_writer() {
+    let c = fixture();
+    let old = &format!("sha256:{DEVICE_DAY_LISTING_CID}");
+    let current = format!("sha256:{}", "b".repeat(64));
+    write_bound_device_stream(&c, "desk_01", old);
+    write_mismatched_device_event(&c, "desk_01", &current);
+    fs::write(
+        c.journal_path.join("streams/continuity.json"),
+        serde_json::json!({
+            "version": 1, "streams": {"desk_01":{"source":"","writers":[old,current]}}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let report = result("device_day_listing", &c);
+    assert_eq!(report.status, Status::Warn, "{}", report.detail);
+    assert!(report.detail.contains(&current), "{}", report.detail);
+    write_client_fixture(&c, &current, serde_json::json!({"name":"old phone"}));
+    fs::write(solstone_core_sol_link::client_descriptions_path(&c.journal_path), serde_json::json!({(current):{
+        "protocol_version":1,"revision":1,"owner_label":"new phone","reported":null,"updated_at":null
+    }}).to_string()).unwrap();
+    let report = result("device_day_listing", &c);
+    assert!(report.detail.contains("new phone"), "{}", report.detail);
+}
+
 #[test]
 fn renamed_device_in_delivery_findings() {
     let c = fixture();
@@ -1492,7 +1519,7 @@ fn renamed_device_in_delivery_findings() {
         "abcdefgh",
         serde_json::json!({
             "name":"old name","last_seen": c.now.as_millisecond()-1,
-            "health":{"ingest_rejection":{"active_count":1}}
+            "health":{"ingest_rejection":{"active_count":1}, "transport_refusal":{"active_count":2,"reason_code":"stream_limit"}}
         }),
     );
     let path = solstone_core_sol_link::client_descriptions_path(&c.journal_path);
@@ -1503,6 +1530,10 @@ fn renamed_device_in_delivery_findings() {
         for check in ["capture_health", "client_delivery_stall"] {
             let report = result(check, &c);
             assert_eq!(report.client_delivery.unwrap().assessed[0].name, expected);
+            assert!(report.detail.contains(expected), "{}", report.detail);
+        }
+        for check in ["client_ingest_health", "client_transport_refusal"] {
+            let report = result(check, &c);
             assert!(report.detail.contains(expected), "{}", report.detail);
         }
         fs::write(&path, b"invalid").unwrap();
@@ -1633,7 +1664,7 @@ fn a_turned_away_request_and_a_rejected_upload_are_separate_findings() {
     assert_eq!(refusal.status, Status::Warn);
     assert_eq!(
         refusal.detail,
-        "device abcdefgh had requests turned away: stream_limit, 9x through 2026-01-01"
+        "device phone had requests turned away: stream_limit, 9x through 2026-01-01"
     );
 
     // The negative control: nothing was rejected at ingest, so the sibling
@@ -1688,8 +1719,8 @@ fn a_refusal_older_than_a_week_no_longer_warns() {
     let row = result("client_transport_refusal", &context);
 
     assert_eq!(row.status, Status::Warn);
-    assert!(row.detail.contains("device ijklmnop"), "{}", row.detail);
-    assert!(!row.detail.contains("device abcdefgh"), "{}", row.detail);
+    assert!(row.detail.contains("device tablet"), "{}", row.detail);
+    assert!(!row.detail.contains("device phone"), "{}", row.detail);
 }
 
 #[test]
@@ -1710,7 +1741,7 @@ fn client_ingest_health_formats_rejection_date_and_unknown_fallback() {
     assert_eq!(row.status, Status::Warn);
     assert_eq!(
         row.detail,
-        "device abcdefgh failing ingest: ingest_rejected, 2x since 2026-01-01"
+        "device dated failing ingest: ingest_rejected, 2x since 2026-01-01"
     );
 
     let unknown = fixture();
@@ -1728,7 +1759,7 @@ fn client_ingest_health_formats_rejection_date_and_unknown_fallback() {
     assert_eq!(row.status, Status::Warn);
     assert_eq!(
         row.detail,
-        "device abcdefgh failing ingest: ingest_rejected, 2x since 2026-01-01"
+        "device unknown failing ingest: ingest_rejected, 2x since 2026-01-01"
     );
 }
 
@@ -3047,7 +3078,7 @@ fn per_source_rejection_surfaces_in_client_ingest_health_capture_health_and_stal
     assert_eq!(ingest.status, Status::Warn);
     assert_eq!(
         ingest.detail,
-        "device abcdefgh failing ingest: obsidian_invalid, 3x since 2026-01-01"
+        "device phone failing ingest: obsidian_invalid, 3x since 2026-01-01"
     );
     assert_eq!(capture.status, Status::Warn);
     assert_eq!(
@@ -3092,7 +3123,7 @@ fn per_source_rejection_surfaces_in_client_ingest_health_capture_health_and_stal
     assert_eq!(deduped.status, Status::Warn);
     assert_eq!(
         deduped.detail,
-        "device abcdefgh failing ingest: obsidian_invalid, 3x since 2026-01-01"
+        "device phone failing ingest: obsidian_invalid, 3x since 2026-01-01"
     );
 }
 

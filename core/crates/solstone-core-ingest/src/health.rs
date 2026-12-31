@@ -93,7 +93,7 @@ pub fn device_day_listing_checked(
                 faults.push(DeviceDayFault {
                     day: day.clone(),
                     stream: binding.name.clone(),
-                    cid: binding.cid.clone(),
+                    cid: cid.clone(),
                     reason_code: day_read_reason(error).as_str(),
                 });
             }

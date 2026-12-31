@@ -53,10 +53,14 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
+    let descriptions = solstone_core_sol_link::read_descriptions(&context.journal_path).ok();
     let mut failures = Vec::new();
     for record in &records {
         if let Some(rejection) = record.ingest_rejection.as_ref() {
-            failures.push(format_rejection(&record.cid, rejection));
+            failures.push(format_rejection(
+                &record.display_name(descriptions.as_ref()),
+                rejection,
+            ));
         }
         let mut skipped_top = false;
         for delivery in record.source_delivery.values() {
@@ -70,7 +74,10 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
                 skipped_top = true;
                 continue;
             }
-            failures.push(format_rejection(&record.cid, rejection));
+            failures.push(format_rejection(
+                &record.display_name(descriptions.as_ref()),
+                rejection,
+            ));
         }
     }
     if failures.is_empty() {

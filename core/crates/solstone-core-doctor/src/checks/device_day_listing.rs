@@ -46,15 +46,25 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         )),
         Ok(Some(faults)) => {
+            let clients = super::common::clients(context).unwrap_or_default();
+            let descriptions =
+                solstone_core_sol_link::read_descriptions(&context.journal_path).ok();
             let detail = faults
                 .iter()
                 .map(|fault| {
+                    let name = clients
+                        .iter()
+                        .find(|record| record.cid == fault.cid)
+                        .map_or_else(
+                            || fault.cid.clone(),
+                            |record| record.display_name(descriptions.as_ref()),
+                        );
                     copy::display(
                         "journal.cli.doctor.device.day.listing.fault",
                         [
                             ("day", &fault.day),
                             ("stream", &fault.stream),
-                            ("device", &fault.cid),
+                            ("device", &name),
                             ("reason", &fault.reason_code),
                         ],
                     )
