@@ -604,9 +604,17 @@ impl FamilyDescriptor {
     }
 
     /// Deterministic lowercase 64-hex SHA-256 of the canonical sorted descriptor.
+    ///
+    /// It names the installed files. A model that is told the language is the same files whichever
+    /// languages it lists, so its list is left out. Otherwise adding a language would have every
+    /// journal with the pack replace it.
     #[must_use]
     pub fn descriptor_digest(&self) -> String {
-        let mut profiles: Vec<&ProfileDescriptor> = self.profiles.iter().collect();
+        let mut profiles: Vec<&ProfileDescriptor> = if self.takes_language_tag() {
+            Vec::new()
+        } else {
+            self.profiles.iter().collect()
+        };
         profiles.sort_by(|a, b| a.language_tag.cmp(&b.language_tag));
         let mut members: Vec<&PackMember> = self.members.iter().collect();
         members.sort_by(|a, b| a.filename.cmp(&b.filename));
@@ -659,12 +667,13 @@ impl FamilyDescriptor {
         matches!(self.adapter, AdapterKind::FluidAudioCohereV1)
     }
 
-    /// The speech program is told which language to write. The one-language packs this model came
-    /// in before must not be: the Vietnamese one has its two labels exchanged, so "vi" would ask
-    /// it for Korean.
+    /// One model for all of its languages, told which one to write each time it is opened. The
+    /// one-language packs this model came in before must not be told: the Vietnamese one has its
+    /// two labels exchanged, so "vi" would ask it for Korean.
     #[must_use]
     pub fn takes_language_tag(&self) -> bool {
         self.family_id == COHERE_NANO_EXT_FAMILY_ID
+            || self.adapter == AdapterKind::FluidAudioCohereV1
     }
 
     /// Total bytes across all members (model + tokenizer + notices).
@@ -1047,6 +1056,86 @@ mod core_ml_catalog_tests {
         }
         let generation = family.to_artifact_generation().unwrap();
         assert_eq!(generation.files.len(), 22);
+    }
+
+    /// Journals are on these packs. A different digest would have each of them replace its pack.
+    #[test]
+    fn released_packs_keep_their_digests() {
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        for (family_id, digest) in [
+            (
+                INDIC_600M_EXT2_FAMILY_ID,
+                "df52182a2c3429dbd69a445c36233221bf2ae1508216779c2d600b497026edb2",
+            ),
+            (
+                JA_HAAS_FAMILY_ID,
+                "575d026adf5b8f8738f3e696b3cd1fa290d76b325bb4fc80bfff33aaabe2a65a",
+            ),
+            (
+                KO_NANO_EXT_FAMILY_ID,
+                "1c974c31c835b2a62ac577a489febc5fdd846cebe550feecc618c87b93c177f8",
+            ),
+            (
+                NARA_SAR_EXT2_FAMILY_ID,
+                "5766b6426830d4f3a1bd4f44fb5b0b1e24e605249247e3fdb48e349d22d34fea",
+            ),
+            (
+                PATHUMMA_0_6B_EXT2_FAMILY_ID,
+                "ccdb435cc1744f6f8ddfa2d7c539d331a70666c84580614857d14ee96e2d7827",
+            ),
+            (
+                PERKUTUT_0_6B_EXT2_FAMILY_ID,
+                "9ef46bcdeb4ae9d0dc01c381fcf24793da00acfe7cd6875632c13cba923bde25",
+            ),
+            (
+                VI_NANO_EXT_FAMILY_ID,
+                "f8d4d578dab7a5cf3f250772ed8ce6c6a7e67b021b905f68aef066a8a94ac1af",
+            ),
+            (
+                X_ASR_ZH_EN_EXT2_FAMILY_ID,
+                "c876190086f701fe12352c71278acf82edbd3233797b97f959ed8985fdf38724",
+            ),
+        ] {
+            assert_eq!(
+                catalog.family(family_id).unwrap().descriptor_digest(),
+                digest,
+                "{family_id}"
+            );
+        }
+    }
+
+    /// A language added to a shared model must leave everyone who has it on the same files.
+    #[test]
+    fn the_languages_of_a_shared_model_are_not_part_of_its_digest() {
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        for (family_id, digest) in [
+            (
+                COHERE_NANO_COREML_FAMILY_ID,
+                "304c37d0e0f79d55e689aec76c85cbd5dcf410214762a2cd277bd24254f07347",
+            ),
+            (
+                COHERE_NANO_EXT_FAMILY_ID,
+                "db47bf43b5505772a9ea7fd2d9cf947c9cb948638a0cf75d2b11595ba08c2b72",
+            ),
+        ] {
+            let family = catalog.family(family_id).unwrap();
+            assert_eq!(family.descriptor_digest(), digest, "{family_id}");
+
+            let mut one_language = family.clone();
+            one_language.profiles.truncate(1);
+            one_language.validate().unwrap();
+            assert_eq!(one_language.descriptor_digest(), digest, "{family_id}");
+
+            let mut other_file = family.clone();
+            other_file.members[0].sha256 = "0".repeat(64);
+            assert_ne!(other_file.descriptor_digest(), digest, "{family_id}");
+        }
+
+        // The packs this model came in before each have files of their own.
+        let mut korean = catalog.family(KO_NANO_EXT_FAMILY_ID).unwrap().clone();
+        let digest = korean.descriptor_digest();
+        korean.profiles[0].profile_id.push('x');
+        assert_ne!(korean.descriptor_digest(), digest);
     }
 
     /// A journal on either pack this one replaced already has its model on disk, so the shared
