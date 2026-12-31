@@ -309,6 +309,90 @@ fn restore_validates_snapshot_identity_and_principal_uniqueness() {
     );
 }
 
+/// Restoring one of your own older versions brings back its details. It doesn't
+/// stop you being you.
+#[test]
+fn restoring_your_own_entity_keeps_it_yours() {
+    let save = |root: &Path, identity: Value| {
+        save_entity_identity(root, "ines", &identity, None)
+            .unwrap()
+            .event
+            .unwrap()["version_id"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let label = json!({"text":"runner","set_by":"journal","at":1});
+    let you = json!({"id":"ines","name":"Ines B","type":"Person","is_principal":true});
+    for (about, older, later) in [
+        (
+            "the version is from before the mark",
+            json!({"id":"ines","name":"Ines","type":"Person","label":label}),
+            vec![you.clone()],
+        ),
+        (
+            "the version has another type",
+            json!({"id":"ines","name":"Ines","type":"Project"}),
+            vec![
+                json!({"id":"ines","name":"Ines","type":"Person"}),
+                you.clone(),
+            ],
+        ),
+        (
+            "an earlier type change dropped the mark",
+            json!({"id":"ines","name":"Ines","type":"Person","is_principal":true}),
+            vec![json!({"id":"ines","name":"Ines B","type":"Tool"})],
+        ),
+    ] {
+        let journal = TempDir::new();
+        let root = journal.path();
+        let version = save(root, older);
+        for identity in later {
+            save(root, identity);
+        }
+        restore_journal_entity_version(root, "ines", &version, None).unwrap();
+        let restored = read_entity_identity(root, "ines").unwrap().unwrap();
+        assert_eq!(restored.value()["name"], "Ines", "{about}");
+        assert_eq!(restored.value()["type"], "Person", "{about}");
+        assert_eq!(restored.value()["is_principal"], true, "{about}");
+        assert_eq!(restored.value().get("label"), None, "{about}");
+        assert_eq!(
+            read_journal_principal(root).unwrap().unwrap()["id"],
+            "ines",
+            "{about}"
+        );
+    }
+}
+
+/// Undoing a rename copies back a name and its aliases. It can't mark anyone.
+#[test]
+fn undoing_a_rename_ignores_who_was_marked_then() {
+    let journal = TempDir::new();
+    let root = journal.path();
+    let before = json!({"id":"ines","name":"Ines","type":"Person","is_principal":true});
+    save_entity_identity(root, "ines", &before, None).unwrap();
+    let after = json!({"id":"ines","name":"Ines B","type":"Person"});
+    let renamed = save_entity_identity(root, "ines", &after, None)
+        .unwrap()
+        .event
+        .unwrap();
+    let other = json!({"id":"bo","name":"Bo","type":"Person","is_principal":true});
+    save_entity_identity(root, "bo", &other, None).unwrap();
+    crate::restore_identity_snapshot(
+        root,
+        "ines",
+        &before,
+        &after,
+        renamed["version_id"].as_str().unwrap(),
+        json!({}),
+    )
+    .unwrap();
+    let ines = read_entity_identity(root, "ines").unwrap().unwrap();
+    assert_eq!(ines.value()["name"], "Ines");
+    assert_eq!(ines.value().get("is_principal"), None);
+    assert_eq!(read_journal_principal(root).unwrap().unwrap()["id"], "bo");
+}
+
 #[test]
 fn restore_replays_snapshot_and_appends_one_restore_event() {
     let temporary = TempDir::new();

@@ -1053,6 +1053,15 @@ fn invalid_entity_type() -> Response {
     refusal(ReasonCode::InvalidEntityType, RefusalDetail::EntityTypes)
 }
 
+fn own_entity_stays_a_person() -> Response {
+    refusal(
+        ReasonCode::InvalidEntityType,
+        RefusalDetail::Catalog(
+            "journal.window.entities.response.detail.your.own.entity.is.a.person",
+        ),
+    )
+}
+
 async fn detect_entity_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
@@ -5114,6 +5123,9 @@ async fn update_journal_entity_route(
             if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
                 return invalid_entity_type();
             }
+            if solstone_core_entity::identity_is_principal(&existing) {
+                return own_entity_stays_a_person();
+            }
             object.insert("type".to_owned(), json!(kind));
         }
         if let Some(aka) = body.get("aka") {
@@ -5167,35 +5179,53 @@ async fn update_journal_entity_route(
                     .as_millis() as u64
             ),
         );
-    match solstone_core_serving::seam::run_blocking(move || {
+    let entity = updated.clone();
+    let saved = solstone_core_serving::seam::run_blocking(move || {
         solstone_core_entity::save_entity_identity_in_folder(
             &root,
             &entity_dir,
             &existing,
             &updated,
         )
-        .map(|_| updated)
     })
-    .await
-    {
-        Ok(Ok(entity)) => {
+    .await;
+    match saved {
+        Ok(saved) => identity_edit_response(saved, entity),
+        Err(_) => refusal(
+            ReasonCode::EntityOperationFailed,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.update.failed"),
+        ),
+    }
+}
+
+/// What an edit of an entity's own details answers once its save returned.
+pub(crate) fn identity_edit_response(
+    saved: Result<
+        Option<solstone_core_entity::EntitySaveResult>,
+        solstone_core_entity::EntityWriteError,
+    >,
+    entity: Value,
+) -> Response {
+    match saved {
+        Ok(Some(_)) => {
             Json(json!({"success":true,"entity":with_label_text(entity)})).into_response()
         }
-        Ok(Err(solstone_core_entity::EntityWriteError::TrustLock(
+        Ok(None) => entity_changed(),
+        Err(solstone_core_entity::EntityWriteError::TrustLock(
             solstone_core_entity::EntityTrustLockError::Lock(
                 solstone_core_entity::LockError::Timeout(_),
             ),
-        ))) => refusal(
+        )) => refusal(
             ReasonCode::EntityBusy,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),
         ),
-        Ok(Err(solstone_core_entity::EntityWriteError::EntityHidden { .. })) => refusal(
+        Err(solstone_core_entity::EntityWriteError::EntityHidden { .. }) => refusal(
             ReasonCode::EntityBlocked,
             RefusalDetail::Catalog(
                 "journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t",
             ),
         ),
-        _ => refusal(
+        Err(_) => refusal(
             ReasonCode::EntityOperationFailed,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.update.failed"),
         ),
@@ -7906,7 +7936,15 @@ async fn update_entity_route(
             label.as_deref(),
             entity_id.as_deref(),
             serde_json::json!({"owner_answer": true}),
-            |_| Ok(()),
+            |identity| {
+                let another_type = !entity_type.is_empty() && entity_type != "Person";
+                if another_type && solstone_core_entity::identity_is_principal(identity) {
+                    return Err(
+                        solstone_core_entity::EntityLifecycleError::PrincipalStaysPerson.into(),
+                    );
+                }
+                Ok(())
+            },
         )
     })
     .await
@@ -7914,6 +7952,9 @@ async fn update_entity_route(
         Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
             solstone_core_entity::EntityLifecycleError::InvalidEntityType,
         ))) => invalid_entity_type(),
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
+            solstone_core_entity::EntityLifecycleError::PrincipalStaysPerson,
+        ))) => own_entity_stays_a_person(),
         Ok(Err(solstone_core_facets::FacetEntityWriteError::LabelTooLong)) => label_too_long(),
         Ok(Ok(entity)) => {
             Json(json!({"success":true,"entity":with_label_text(entity)})).into_response()

@@ -47,8 +47,8 @@ use super::history::{
     read_visible_history,
 };
 use super::identity::{
-    IdentitySnapshot, entity_identity_destination_occupied, identity_destination_path,
-    read_entity_identity,
+    IdentityObservation, IdentitySnapshot, entity_identity_destination_occupied,
+    identity_destination_path, observe_entity_identity, read_entity_identity,
 };
 use super::map::{EntityIdentityMap, read_identity_map};
 use super::paths::{ambiguities_path, events_dir, identity_path, prepared_dir};
@@ -358,29 +358,60 @@ pub fn save_entity_identity(
 
 /// Save an edit of the identity that the folder `entity_dir` holds.
 ///
-/// `read` is the identity the edit was made from. Nothing is written when the
-/// folder no longer holds it, or when its id resolves to another folder: an id
-/// two folders share names only one of them.
+/// `read` is the identity the edit was made from. When the folder no longer
+/// holds it, nothing is written and the answer is `None`. An id two folders
+/// share names only one of them, so an edit of the other one is refused.
 pub fn save_entity_identity_in_folder(
     journal_root: &Path,
     entity_dir: &str,
     read: &Value,
     identity: &Value,
-) -> Result<EntitySaveResult, EntityWriteError> {
-    let refuse = |detail: &str| EntityWriteError::InvalidIdentity {
-        identity_id: entity_dir.to_owned(),
-        detail: detail.to_owned(),
-    };
+) -> Result<Option<EntitySaveResult>, EntityWriteError> {
     let _trust = hold_entity_trust_lock(journal_root)?;
-    let identity_id = read_entity_identity(journal_root, entity_dir)?
-        .filter(|held| held.value() == read)
-        .map(|held| held.entity_id().to_owned())
-        .ok_or_else(|| refuse("the folder no longer holds the identity that was edited"))?;
+    let identity_id = match observe_entity_identity(journal_root, entity_dir)? {
+        IdentityObservation::Present(held) if held.value() == read => held.entity_id().to_owned(),
+        IdentityObservation::Present(_) | IdentityObservation::Absent => return Ok(None),
+        IdentityObservation::Malformed(detail) | IdentityObservation::Unreadable(detail) => {
+            return Err(EntityWriteError::InvalidIdentity {
+                identity_id: entity_dir.to_owned(),
+                detail,
+            });
+        }
+    };
     let map = read_identity_map(journal_root)?;
     if map.resolved.get(&identity_id).map(String::as_str) != Some(entity_dir) {
-        return Err(refuse("the folder's id resolves to another folder"));
+        return Err(EntityWriteError::InvalidIdentity {
+            identity_id: entity_dir.to_owned(),
+            detail: "the folder's id resolves to another folder".to_owned(),
+        });
     }
-    save_entity_identity_with_held_map(journal_root, &identity_id, identity, None, &map)
+    save_entity_identity_with_held_map(journal_root, &identity_id, identity, None, &map).map(Some)
+}
+
+/// Save an earlier version the owner is restoring. Its principal flag is the
+/// one it had then, so it stands even when a change of type since dropped it.
+/// The caller holds the trust lock and has checked that no one else is marked.
+pub(super) fn save_restored_entity_identity(
+    journal_root: &Path,
+    identity_id: &str,
+    identity: &Value,
+    operation: &EntityOperationContext,
+) -> Result<EntitySaveResult, EntityWriteError> {
+    let map = read_identity_map(journal_root)?;
+    let saved = save_identity(
+        journal_root,
+        identity_id,
+        identity,
+        Some(operation),
+        &map,
+        None,
+        true,
+    )
+    .map_err(|save_err| save_err.error)?;
+    if saved.changed {
+        notify_entity_change(journal_root)?;
+    }
+    Ok(saved)
 }
 
 #[cfg(test)]
@@ -498,6 +529,26 @@ pub fn save_entity_identity_with_map(
     map: &EntityIdentityMap,
     visible_history: Option<&[HistoryEvent]>,
 ) -> Result<EntitySaveResult, EntitySaveError> {
+    save_identity(
+        journal_root,
+        identity_id,
+        identity,
+        operation,
+        map,
+        visible_history,
+        false,
+    )
+}
+
+fn save_identity(
+    journal_root: &Path,
+    identity_id: &str,
+    identity: &Value,
+    operation: Option<&EntityOperationContext>,
+    map: &EntityIdentityMap,
+    visible_history: Option<&[HistoryEvent]>,
+    restoring: bool,
+) -> Result<EntitySaveResult, EntitySaveError> {
     let mut durable = false;
     if identity_id.is_empty() {
         return Err(EntitySaveError {
@@ -609,7 +660,11 @@ pub fn save_entity_identity_with_map(
         }
     };
 
-    let after = identity_as_written(before.as_ref().map(IdentitySnapshot::value), normalized);
+    let replaced = before
+        .as_ref()
+        .filter(|_| !restoring)
+        .map(IdentitySnapshot::value);
+    let after = identity_as_written(replaced, normalized);
 
     if before
         .as_ref()

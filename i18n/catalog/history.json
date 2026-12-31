@@ -57459,6 +57459,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.response.detail.your.own.entity.is.a.person",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e796f75722e6f776e2e656e746974792e69732e612e706572736f6e",
+      "namespace": "journal.window.entities.response.detail.your.own.entity.is.a",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.response.entity.exists",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e656e746974792e657869737473",
       "namespace": "journal.window.entities.response.entity",

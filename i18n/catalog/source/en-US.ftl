@@ -10160,6 +10160,8 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = this entity is hidden, so its names can't change until it is unhidden
 
+journal.window.entities.response.detail.your.own.entity.is.a.person = this is you, and your own entity is always a person.
+
 journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = this entity is hidden. unhide it in the entities view first.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } is required

@@ -115,6 +115,8 @@ pub enum EntityLifecycleError {
         entity_id: String,
         existing_entity_id: String,
     },
+    /// The owner's own entity can't be given another type.
+    PrincipalStaysPerson,
 }
 
 impl fmt::Display for EntityLifecycleError {
@@ -153,6 +155,9 @@ impl fmt::Display for EntityLifecycleError {
             Self::RestoreCrossesRecordedMerge => formatter
                 .write_str("that version is from before a merge, and a merge can't be undone"),
             Self::InvalidEntityType => formatter.write_str("unsupported entity type"),
+            Self::PrincipalStaysPerson => {
+                formatter.write_str("the owner's own entity is always a person")
+            }
             Self::RestoreSnapshotNotObject {
                 entity_id,
                 version_id,
@@ -196,6 +201,7 @@ impl Error for EntityLifecycleError {
             | Self::RestoreTargetsRecordedMerge
             | Self::RestoreCrossesRecordedMerge
             | Self::InvalidEntityType
+            | Self::PrincipalStaysPerson
             | Self::RestoreSnapshotNotObject { .. }
             | Self::RestoreSnapshotIdentityMismatch { .. }
             | Self::RestoreWouldCreateSecondPrincipal { .. } => None,
@@ -452,6 +458,14 @@ pub fn restore_journal_entity_version<'a>(
             snapshot_id,
         });
     }
+    let mut snapshot = snapshot;
+    // An older version of the owner's own entity can be from before it was
+    // theirs, or of another type. Restoring it doesn't stop it being theirs.
+    let is_principal = identity_is_principal(current.value());
+    if is_principal && let Some(object) = snapshot.as_object_mut() {
+        object.insert("type".to_owned(), Value::String("Person".to_owned()));
+        object.insert("is_principal".to_owned(), Value::Bool(true));
+    }
     if snapshot.get("type") != current.value().get("type")
         && !snapshot
             .get("type")
@@ -460,11 +474,10 @@ pub fn restore_journal_entity_version<'a>(
     {
         return Err(EntityLifecycleError::InvalidEntityType);
     }
-    if identity_is_principal(&snapshot) {
+    if !is_principal && identity_is_principal(&snapshot) {
         guard_restore_principal(journal_root, entity_id)?;
     }
 
-    let mut snapshot = snapshot;
     snapshot
         .as_object_mut()
         .expect("identity reader returns an object")
@@ -477,7 +490,12 @@ pub fn restore_journal_entity_version<'a>(
         actor: Value::Null,
         metadata: json!({"restored_version_id": version_id}),
     };
-    let saved = save_entity_identity(journal_root, entity_id, &snapshot, Some(&operation))?;
+    let saved = super::write::save_restored_entity_identity(
+        journal_root,
+        entity_id,
+        &snapshot,
+        &operation,
+    )?;
     Ok(saved
         .event
         .expect("an explicit restore operation always produces a history event"))
@@ -545,10 +563,6 @@ pub fn restore_identity_snapshot(
             snapshot_id,
         });
     }
-    if identity_is_principal(snapshot) {
-        guard_restore_principal(journal_root, entity_id)?;
-    }
-
     let mut restored = current.value().clone();
     let object = restored.as_object_mut().expect("identity object");
     for field in ["name", "aka"] {

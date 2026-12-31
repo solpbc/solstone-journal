@@ -10451,6 +10451,8 @@ function fillJournalEdit(entity, before) {
   if (draws('name', nameInput.value === (before?.name || ''))) nameInput.value = entity.name || '';
   if (draws('label', labelInput.value === (before?.label || ''))) labelInput.value = entity.label || '';
   if (draws('type', typeSelect.value === before?.type)) setJournalEditType(entity.type);
+  // You are always a person.
+  typeSelect.disabled = currentDetailEntity?.is_principal === true;
   if (draws('aka', akasInput.value === akasText(before || {}))) akasInput.value = akasText(entity);
 }
 

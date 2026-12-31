@@ -2682,22 +2682,95 @@ fn an_edit_is_refused_when_its_folder_changed_after_it_was_read() {
 
     // Another change landed first.
     seed_person_in(j.path(), "a", "a", "Alicia");
-    assert!(save("a", &before).is_err());
+    assert!(save("a", &before).unwrap().is_none());
     assert_eq!(person(j.path(), "a")["name"], "Alicia");
 
     // Another person took the folder.
     seed_person_in(j.path(), "a", "other", "Alice");
-    assert!(save("a", &before).is_err());
+    assert!(save("a", &before).unwrap().is_none());
     assert_eq!(person(j.path(), "a")["name"], "Alice");
 
     // The folder is gone, and no edit brings it back.
     fs::remove_dir_all(j.path().join("entities/a")).unwrap();
-    assert!(save("a", &before).is_err());
+    assert!(save("a", &before).unwrap().is_none());
     assert!(!j.path().join("entities/a").exists());
 
     seed_person_in(j.path(), "a", "a", "Alice");
-    assert!(save("a", &before).unwrap().changed);
+    assert!(save("a", &before).unwrap().unwrap().changed);
     assert_eq!(person(j.path(), "a")["name"], "New");
+}
+
+/// Two edits that overlap: the second read the entity before the first saved.
+#[tokio::test]
+async fn an_edit_that_lost_to_another_says_the_entity_changed() {
+    let j = Journal::new();
+    seed_person_in(j.path(), "a", "a", "Alice");
+    let read = || {
+        solstone_core_entity::read_entity_identity(j.path(), "a")
+            .unwrap()
+            .unwrap()
+            .value()
+            .clone()
+    };
+    let save = |before: &Value| {
+        let mut after = before.clone();
+        after["name"] = json!("Second");
+        let saved =
+            solstone_core_entity::save_entity_identity_in_folder(j.path(), "a", before, &after);
+        crate::router::identity_edit_response(saved, after)
+    };
+    let before = read();
+    let (status, _) = put(
+        j.path(),
+        "/app/entities/api/journal/entity/a",
+        json!({"name":"First"}),
+    )
+    .await;
+    assert_eq!(status, 200);
+    let (status, answer) = response_value(save(&before)).await;
+    assert_eq!(
+        (status, &answer["reason_code"]),
+        (409, &json!("entity_changed"))
+    );
+    assert_eq!(person(j.path(), "a")["name"], "First");
+
+    // A record that can't be read didn't change: it's damaged.
+    let current = read();
+    write_raw(j.path(), "entities/a/entity.json", b"{");
+    let (status, answer) = response_value(save(&current)).await;
+    assert_eq!(status, 500);
+    assert_ne!(answer["reason_code"], "entity_changed");
+}
+
+#[tokio::test]
+async fn your_own_entity_stays_a_person() {
+    let j = Journal::new();
+    write(
+        j.path(),
+        "entities/ines/entity.json",
+        json!({"id":"ines","name":"Ines","type":"Person","is_principal":true}),
+    );
+    write(j.path(), "facets/work/facet.json", json!({"title":"Work"}));
+    seed_facet_entity(j.path(), "work", "ines");
+    let one = "/app/entities/api/journal/entity/ines";
+    let in_facet = "/app/entities/api/work/update";
+    for (uri, body) in [
+        (one, json!({"name":"Ines B","type":"Tool"})),
+        (
+            in_facet,
+            json!({"old_name":"Ines","new_name":"Ines B","type":"Tool"}),
+        ),
+    ] {
+        let (status, answer) = put(j.path(), uri, body).await;
+        assert_eq!(status, 400, "{uri}: {answer}");
+        let kept = person(j.path(), "ines");
+        assert_eq!(kept["name"], "Ines", "{uri}");
+        assert_eq!(kept["type"], "Person", "{uri}");
+        assert_eq!(kept["is_principal"], true, "{uri}");
+    }
+    let (status, _) = put(j.path(), one, json!({"name":"Ines B","type":"Person"})).await;
+    assert_eq!(status, 200);
+    assert_eq!(person(j.path(), "ines")["is_principal"], true);
 }
 
 #[tokio::test]
