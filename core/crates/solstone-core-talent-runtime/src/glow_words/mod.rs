@@ -24,9 +24,7 @@ use solstone_core_generate::{
 use solstone_core_generate_wire::PRIVATE_GLOW_WORDS_CONTEXT;
 use solstone_core_time::day_key;
 
-use self::context::{
-    OwnerContext, gather_day_context, load_entity_catalog, probe_projection_suppressions,
-};
+use self::context::{OwnerContext, gather_day_context, load_entity_catalog, privacy_unreadable};
 use self::decay::{ModelDelta, WordsLedger, apply_post_hook};
 use self::store::{
     IN_FLIGHT_LEASE_MS, LedgerRead, OUTCOME_CORRUPT_LEDGER_DEFERRED, OUTCOME_EXECUTOR_ERROR,
@@ -176,7 +174,11 @@ pub fn plan_post_discovery_action(
     if let LedgerRead::Valid(ref ledger) = ledger_read
         && ledger.last_tended_day.as_deref() > state.last_tended_day.as_deref()
     {
-        return PostDiscoveryAction::QuietTick;
+        return if privacy_unreadable(journal) {
+            PostDiscoveryAction::None
+        } else {
+            PostDiscoveryAction::QuietTick
+        };
     }
     if !is_retend_eligible(&state, &yesterday, false)
         && state.last_tended_day.as_deref() >= Some(yesterday.as_str())
@@ -200,7 +202,7 @@ pub fn plan_post_discovery_action(
     {
         return PostDiscoveryAction::None;
     }
-    if yesterday_awaits_daily {
+    if yesterday_awaits_daily || privacy_unreadable(journal) {
         return PostDiscoveryAction::None;
     }
 
@@ -329,7 +331,7 @@ fn prepare_plan_locked(
         && let Some(ref ledger_day) = ledger.last_tended_day
         && state.last_tended_day.as_deref() < Some(ledger_day.as_str())
     {
-        publish_projection_only(journal, ledger, probe_projection_suppressions(journal))?;
+        publish_projection_only(journal, ledger)?;
         state = WordsState {
             version: 1,
             last_tended_day: Some(ledger_day.clone()),
@@ -426,6 +428,14 @@ fn refresh_day_internal(
     let current_now_ms =
         || now_ms.saturating_add(i64::try_from(started.elapsed().as_millis()).unwrap_or(i64::MAX));
 
+    // Until all that says what is private can be read, nothing is learned or
+    // written, and the day waits.
+    let owner = OwnerContext::load(journal);
+    let catalog = load_entity_catalog(journal, &owner);
+    if catalog.unreadable {
+        return Ok(RefreshOutcome::UpToDate);
+    }
+
     // Phase A: brief lock to inspect state, recover projections, and plan days.
     let plan = prepare_plan_locked(
         journal,
@@ -446,9 +456,6 @@ fn refresh_day_internal(
     }
 
     // Phase B: NO lock held across context gathering and model inference.
-    let owner = OwnerContext::load(journal);
-    let catalog = load_entity_catalog(journal, &owner);
-
     let mut working_ledger = plan.working_ledger;
     let mut ledger_was_corrupt = plan.ledger_was_corrupt;
     let mut has_existing_words_dir = plan.has_existing_words_dir;
@@ -505,7 +512,6 @@ fn refresh_day_internal(
                 &next_ledger,
                 OUTCOME_QUIET,
                 publish_lease,
-                catalog.suppressions(),
                 checkpoint,
             )? {
                 return Ok(if tended_days.is_empty() {
@@ -612,7 +618,6 @@ fn refresh_day_internal(
             &next_ledger,
             OUTCOME_OK,
             publish_lease,
-            catalog.suppressions(),
             checkpoint,
         )? {
             return Ok(if tended_days.is_empty() {

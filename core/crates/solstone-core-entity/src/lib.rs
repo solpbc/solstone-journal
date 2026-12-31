@@ -38,6 +38,7 @@ pub use store::hidden_names;
 pub use store::keep_separate;
 pub use store::linkedin;
 pub use store::pair_refusals::{self, PairRefusals, RefusalStore};
+pub use store::private_words::{self, PrivateWords};
 pub use store::{
     AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityGroupResolveRequest,
     AmbiguityObservation, CanonicalKeyField, CensusEntity, ChosenEntity, ConfirmedMerges,

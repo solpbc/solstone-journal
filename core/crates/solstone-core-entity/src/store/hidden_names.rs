@@ -312,6 +312,11 @@ pub struct HidingEntity {
 }
 
 impl HidingEntity {
+    /// Whether it is a person.
+    pub fn is_person(&self) -> bool {
+        self.is_person
+    }
+
     fn left_out(&self, asked: NameOf) -> bool {
         asked.leaves_out(PoliteCandidateMeta::typed(
             self.entity_type.as_deref(),

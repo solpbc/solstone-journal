@@ -26,9 +26,8 @@ use super::context::{
 };
 use super::decay::{
     HistoryEvent, ImportanceTier, LedgerEntry, MAX_WORDS, ModelDelta, ModelRefineItem,
-    ModelWordItem, ProjectionSuppressions, TypedWordsProjection, WireWordKind, WordKind,
-    WordsLedger, apply_post_hook, half_life_days, normalize_word, project_current_words,
-    project_typed_words_with_suppressions,
+    ModelWordItem, TypedWordsProjection, WireWordKind, WordKind, WordsLedger, apply_post_hook,
+    half_life_days, normalize_word, project_current_words, project_typed_words,
 };
 use super::store::{
     FAILURE_BACKOFF_MS, OUTCOME_INVALID_OUTPUT, OUTCOME_OK, OUTCOME_QUIET, OUTCOME_REFUSED,
@@ -1961,7 +1960,7 @@ fn place_catalog_keeps_display_names_separate_from_exclusions() {
     let owner = OwnerContext::load(root);
     let read = || load_entity_catalog(root, &owner);
     let missing = read();
-    assert!(!missing.hidden_places_damaged && missing.hidden_or_work_places.is_empty());
+    assert!(!missing.unreadable && missing.hidden_or_work_places.is_empty());
 
     let path = solstone_core_location::places::store_path(root);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -3320,7 +3319,6 @@ fn racing_quiet_writer_cannot_clobber_published_quiet_day() {
             &WordsLedger::default(),
             OUTCOME_QUIET,
             None,
-            ProjectionSuppressions::default(),
             &|| Ok(()),
         )
         .unwrap()
@@ -3697,7 +3695,7 @@ fn a_persons_id_that_reads_like_a_hidden_name_doesnt_hide_them() {
 }
 
 #[test]
-fn hidden_names_json_blocks_non_work_person_and_damaged_file_fails_closed() {
+fn hidden_names_json_blocks_a_non_work_person() {
     let dir = init_journal("Samantha Lee", json!({}));
     let root = dir.path();
     let day = "20261210";
@@ -3773,7 +3771,7 @@ fn hidden_names_json_blocks_non_work_person_and_damaged_file_fails_closed() {
 
     let owner = OwnerContext::load(root);
     let catalog = load_entity_catalog(root, &owner);
-    assert!(!catalog.hidden_names_damaged);
+    assert!(!catalog.unreadable);
     let ctx = gather_day_context(root, day, &WordsLedger::default(), &catalog, &owner);
     assert!(ctx.today_text.contains("## People in Today's Interactions"));
     assert!(ctx.today_text.contains("- Maya (interacted):"));
@@ -3831,142 +3829,6 @@ fn hidden_names_json_blocks_non_work_person_and_damaged_file_fails_closed() {
         ),
         Some("maya".to_owned())
     );
-
-    // Damaged hidden-names.json must fail closed on display and new additions WITHOUT
-    // destructively wiping accumulated WordKind::Person history from ledger.json.
-    fs::create_dir_all(words_dir(root)).unwrap();
-    let established = WordsLedger {
-        version: 1,
-        last_tended_day: Some("20261209".to_owned()),
-        entries: vec![
-            LedgerEntry {
-                word: "maya".to_owned(),
-                kind: WordKind::Person,
-                importance: 0.88,
-                first_seen: "20261201".to_owned(),
-                last_seen: "20261209".to_owned(),
-                days_seen: 4,
-                history: vec![HistoryEvent {
-                    day: "20261209".to_owned(),
-                    score: 0.88,
-                    event: "reinforced:high".to_owned(),
-                }],
-                entity_id: None,
-                display: None,
-            },
-            LedgerEntry {
-                word: "cedar tea".to_owned(),
-                kind: WordKind::Moment,
-                importance: 0.72,
-                first_seen: "20261208".to_owned(),
-                last_seen: "20261209".to_owned(),
-                days_seen: 2,
-                history: vec![HistoryEvent {
-                    day: "20261209".to_owned(),
-                    score: 0.72,
-                    event: "reinforced:medium".to_owned(),
-                }],
-                entity_id: None,
-                display: None,
-            },
-        ],
-    };
-    fs::write(ledger_path(root), serde_json::to_vec(&established).unwrap()).unwrap();
-    fs::write(current_path(root), br#"["maya","cedar tea"]"#).unwrap();
-    fs::write(
-        state_path(root),
-        serde_json::to_vec(&WordsState {
-            version: 1,
-            last_tended_day: Some("20261209".to_owned()),
-            last_attempted_day: Some("20261209".to_owned()),
-            last_outcome: Some(OUTCOME_OK.to_owned()),
-            ..WordsState::default()
-        })
-        .unwrap(),
-    )
-    .unwrap();
-
-    fs::write(
-        root.join("facets/personal/hidden-names.json"),
-        b"{damaged-hidden-names",
-    )
-    .unwrap();
-    let damaged_catalog = load_entity_catalog(root, &owner);
-    assert!(damaged_catalog.hidden_names_damaged);
-    let damaged_ctx = gather_day_context(root, day, &established, &damaged_catalog, &owner);
-    assert!(
-        !damaged_ctx
-            .today_text
-            .contains("## People in Today's Interactions")
-    );
-    assert!(
-        !damaged_ctx.full_context.contains("maya (person,"),
-        "Previous Glow Words must omit Person entries while hidden-names.json is damaged"
-    );
-    assert!(damaged_ctx.full_context.contains("cedar tea (moment,"));
-
-    let now_damaged: Timestamp = "2026-12-11T15:00:00Z".parse().unwrap();
-    let captured_damaged_prompt: Arc<Mutex<String>> = Arc::new(Mutex::new(String::new()));
-    let cap_damaged = Arc::clone(&captured_damaged_prompt);
-    refresh_for_day_with_executor(
-        root,
-        day,
-        now_damaged,
-        &move |req: &GenerateRequest| {
-            *cap_damaged.lock().unwrap() = request_text(req);
-            generated_ok(
-                json!({
-                    "words": [
-                        {"word": "maya", "importance": "high", "kind": "moment"},
-                        {"word": "jordan reed", "importance": "high", "kind": "person"},
-                        {"word": "park", "importance": "medium", "kind": "place"}
-                    ],
-                    "refine": [],
-                    "drop": []
-                })
-                .to_string(),
-            )
-        },
-        &|| Ok(()),
-    )
-    .unwrap();
-    assert!(
-        !captured_damaged_prompt
-            .lock()
-            .unwrap()
-            .contains("maya (person,")
-    );
-
-    // Ledger preserves maya's intact accumulated history and WordKind::Person (not reclassified
-    // to Moment by an adversarial model reply); current.json omits all Person words while damaged.
-    let after_damaged_ledger: WordsLedger =
-        serde_json::from_slice(&fs::read(ledger_path(root)).unwrap()).unwrap();
-    let maya_preserved = after_damaged_ledger
-        .entries
-        .iter()
-        .find(|e| e.word == "maya")
-        .expect("established Person entry must not be wiped from ledger on damaged hidden-names");
-    assert_eq!(maya_preserved.kind, WordKind::Person);
-    assert_eq!(maya_preserved.first_seen, "20261201");
-    assert_eq!(maya_preserved.days_seen, 4);
-    assert!(
-        !after_damaged_ledger
-            .entries
-            .iter()
-            .any(|e| e.word == "jordan" || e.word == "jordan reed")
-    );
-    let after_damaged_current: Vec<String> =
-        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
-    assert!(!after_damaged_current.iter().any(|w| w == "maya"));
-    assert!(after_damaged_current.iter().any(|w| w == "cedar tea"));
-
-    // Once hidden-names.json is repaired, the next tick restores maya onto current.json with her intact history.
-    fs::remove_file(root.join("facets/personal/hidden-names.json")).unwrap();
-    let now_repaired: Timestamp = "2026-12-12T15:00:00Z".parse().unwrap();
-    run_quiet_tick(root, now_repaired, false, &|| Ok(())).unwrap();
-    let repaired_current: Vec<String> =
-        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
-    assert!(repaired_current.iter().any(|w| w == "maya"));
 }
 
 #[test]
@@ -4445,7 +4307,7 @@ fn typed_glow_words_project_kind_display_entity_binding_and_persistence() {
 }
 
 #[test]
-fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_ledger_wipe() {
+fn a_hidden_place_is_let_go_and_a_damaged_entity_is_logged_without_its_name() {
     let dir = init_journal("Samantha Lee", json!({}));
     let root = dir.path();
 
@@ -4513,58 +4375,9 @@ fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_
     };
     fs::create_dir_all(words_dir(root)).unwrap();
     fs::write(ledger_path(root), serde_json::to_vec(&seed).unwrap()).unwrap();
-    // Simulate crash recovery (words-state.json behind ledger.json, typed.json absent)
-    // WITH corrupt places.json -> Place omitted from current.json and typed.json, NOT wiped from ledger!
     fs::create_dir_all(root.join("solstone/apps/map")).unwrap();
-    fs::write(root.join("solstone/apps/map/places.json"), b"{ damaged").unwrap();
-    fs::write(
-        state_path(root),
-        serde_json::to_vec(&WordsState {
-            version: 1,
-            last_tended_day: Some("20261208".to_owned()),
-            ..WordsState::default()
-        })
-        .unwrap(),
-    )
-    .unwrap();
-
-    let recovered = run_quiet_tick(
-        root,
-        "2026-12-10T15:00:00Z".parse::<Timestamp>().unwrap(),
-        true,
-        &|| Ok(()),
-    )
-    .unwrap();
-    assert_eq!(
-        recovered,
-        RefreshOutcome::RecoveredProjection {
-            day: "20261209".to_owned()
-        }
-    );
-    let current_after_corrupt_places: Vec<String> =
-        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
-    let typed_after_corrupt_places: TypedWordsProjection =
-        serde_json::from_slice(&fs::read(typed_path(root)).unwrap()).unwrap();
-    assert!(!current_after_corrupt_places.contains(&"santa fe".to_owned()));
-    assert!(
-        typed_after_corrupt_places
-            .entries
-            .iter()
-            .all(|e| e.kind != WordKind::Place)
-    );
-    assert!(current_after_corrupt_places.contains(&"cedar tea".to_owned()));
-    // Ledger MUST still hold "santa fe" (non-destructive).
-    let ledger_still_intact: WordsLedger =
-        serde_json::from_slice(&fs::read(ledger_path(root)).unwrap()).unwrap();
-    assert!(
-        ledger_still_intact
-            .entries
-            .iter()
-            .any(|e| e.word == "santa fe")
-    );
-
-    // Now write a valid places.json hiding "Downtown Office, Suite 400" (clean_location_label -> "downtown office")
-    // while keeping "Santa Fe" clear, and tend a quiet day -> "downtown office" is swept, "santa fe" reappears!
+    // Hiding "Downtown Office, Suite 400" (clean_location_label -> "downtown office")
+    // sweeps it on the next quiet day and keeps "santa fe".
     fs::write(
         root.join("solstone/apps/map/places.json"),
         serde_json::to_vec(&json!({
@@ -4606,7 +4419,7 @@ fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_
         "hidden/work place must be swept via clean_location_label match"
     );
 
-    // Malformed entity.json must fail closed for Person AND Project and NEVER log the entity slug.
+    // A malformed entity.json is reported without its slug.
     let bad_dir = root.join("entities/bad_slug_sentinel");
     fs::create_dir_all(&bad_dir).unwrap();
     fs::write(bad_dir.join("entity.json"), b"{ corrupt").unwrap();
@@ -4631,79 +4444,12 @@ fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_
         !logs.contains("bad_slug_sentinel"),
         "malformed entity slug must never be logged: {logs}"
     );
-    let current_after_malformed: Vec<String> =
-        serde_json::from_slice(&fs::read(current_path(root)).unwrap()).unwrap();
-    let typed_after_malformed: TypedWordsProjection =
-        serde_json::from_slice(&fs::read(typed_path(root)).unwrap()).unwrap();
-    assert!(!current_after_malformed.contains(&"maya".to_owned()));
-    assert!(!current_after_malformed.contains(&"cedar boat".to_owned()));
-    assert!(current_after_malformed.contains(&"cedar tea".to_owned()));
-    assert!(
-        typed_after_malformed
-            .entries
-            .iter()
-            .all(|e| e.kind != WordKind::Person && e.kind != WordKind::Project)
-    );
-    let ledger_after_malformed: WordsLedger =
-        serde_json::from_slice(&fs::read(ledger_path(root)).unwrap()).unwrap();
-    assert!(
-        ledger_after_malformed
-            .entries
-            .iter()
-            .all(|e| e.entity_id.is_none()),
-        "malformed entity must clear entity_id bindings"
-    );
-    fs::remove_dir_all(&bad_dir).unwrap();
+}
 
-    // Damaged hidden-names.json must suppress Project in context, mutations, current.json, and typed.json.
-    write_entity(
-        root,
-        "cedar-boat",
-        json!({"id": "cedar-boat", "name": "Cedar Boat", "type": "Project"}),
-        Some("personal"),
-    );
-    write_experience(
-        root,
-        "personal",
-        "20261212",
-        json!({
-            "id": "exp_20261212_1",
-            "primary_facet": "personal",
-            "anchor_day": "20261212",
-            "started_at": "2026-12-12T10:00:00-07:00",
-            "ended_at": "2026-12-12T11:00:00-07:00",
-            "title": "Workshop",
-            "summary": "Worked on Cedar Boat with cedar tea.",
-            "locations": [],
-            "entities": ["cedar-boat"]
-        }),
-    );
-    fs::write(root.join("facets/personal/hidden-names.json"), b"{ broken").unwrap();
-    let owner = OwnerContext::load(root);
-    let damaged_catalog = load_entity_catalog(root, &owner);
-    assert!(damaged_catalog.hidden_names_damaged);
-    let ctx = gather_day_context(
-        root,
-        "20261212",
-        &ledger_after_valid_places,
-        &damaged_catalog,
-        &owner,
-    );
-    assert!(!ctx.full_context.contains("## Projects Alive Today"));
-    assert!(!ctx.full_context.contains("cedar boat (project"));
-    fs::remove_file(root.join("facets/personal/hidden-names.json")).unwrap();
-
-    // Corrupt non-personal facet.json -> observe_declared_facet_inventory marks hidden names damaged.
-    let friends_dir = root.join("facets/friends");
-    fs::create_dir_all(&friends_dir).unwrap();
-    fs::write(friends_dir.join("facet.json"), b"{ corrupt").unwrap();
-    assert!(super::context::any_hidden_names_damaged(root));
-    let corrupt_facet_catalog = load_entity_catalog(root, &owner);
-    assert!(corrupt_facet_catalog.hidden_names_damaged);
-    assert!(corrupt_facet_catalog.suppress_persons());
-    assert!(corrupt_facet_catalog.suppress_projects());
-    fs::remove_dir_all(&friends_dir).unwrap();
-
+#[test]
+fn a_theme_never_takes_a_persons_casing_or_entity() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let owner = OwnerContext::load(dir.path());
     // Cross-kind ledger merge & projection: a Theme colliding with a Person must never inherit
     // Person casing (`display`) or `entity_id`.
     let colliding = WordsLedger {
@@ -4734,8 +4480,7 @@ fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_
             },
         ],
     };
-    let projected =
-        project_typed_words_with_suppressions(&colliding, ProjectionSuppressions::default());
+    let projected = project_typed_words(&colliding);
     let robin_proj = projected
         .entries
         .iter()
@@ -4763,4 +4508,370 @@ fn damaged_places_entities_and_hidden_names_fail_closed_without_slug_logging_or_
     assert_eq!(robin_merged.kind, WordKind::Theme);
     assert!(robin_merged.display.is_none());
     assert!(robin_merged.entity_id.is_none());
+}
+
+/// The Glow files of a journal, by name.
+fn glow_files(root: &Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut files = std::collections::BTreeMap::new();
+    let mut folders = vec![root.join("config/glow")];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).into_iter().flatten() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                files.insert(path.clone(), fs::read(&path).unwrap());
+            }
+        }
+    }
+    files
+}
+
+fn write_places(root: &Path, places: Value) {
+    fs::create_dir_all(root.join("solstone/apps/map")).unwrap();
+    fs::write(
+        root.join("solstone/apps/map/places.json"),
+        json!({"version": 1, "places": places}).to_string(),
+    )
+    .unwrap();
+}
+
+fn picked(word: &str, kind: WordKind) -> ModelWordItem {
+    ModelWordItem {
+        word: word.to_owned(),
+        importance: ImportanceTier::High,
+        kind,
+    }
+}
+
+fn learned(word: &str, kind: WordKind, entity_id: Option<&str>) -> LedgerEntry {
+    LedgerEntry {
+        word: word.to_owned(),
+        kind,
+        importance: 0.9,
+        first_seen: "20261201".to_owned(),
+        last_seen: "20261209".to_owned(),
+        days_seen: 5,
+        history: vec![],
+        entity_id: entity_id.map(str::to_owned),
+        display: None,
+    }
+}
+
+#[test]
+fn a_private_name_is_no_word_of_any_kind() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    write_entity(
+        root,
+        "bob-smith",
+        json!({"id": "bob-smith", "name": "Bob Smith", "type": "Person", "blocked": true}),
+        None,
+    );
+    write_places(
+        root,
+        json!([
+            {"id": "p1", "latitude": 35.68, "longitude": -105.93, "name": "Orchard", "hidden": true},
+            {"id": "p2", "latitude": 35.78, "longitude": -105.83, "alias": "work"}
+        ]),
+    );
+    let owner = OwnerContext::load(root);
+    let catalog = load_entity_catalog(root, &owner);
+    let today = "Bob dinner, an orchard picnic, samantha smiling, yard work and a harbor walk.";
+    let kinds = [
+        WordKind::Theme,
+        WordKind::Moment,
+        WordKind::Health,
+        WordKind::Project,
+    ];
+    for kind in kinds {
+        let (ledger, _) = apply_post_hook(
+            &WordsLedger::default(),
+            "20261210",
+            Some(&ModelDelta {
+                words: ["bob", "bob dinner", "orchard", "orchard picnic", "samantha"]
+                    .map(|word| picked(word, kind))
+                    .to_vec(),
+                refine: vec![],
+                drop: vec![],
+            }),
+            &catalog,
+            &owner,
+            today,
+            &BTreeSet::new(),
+        );
+        assert_eq!(project_current_words(&ledger), [""; 0], "{kind:?}");
+    }
+
+    // One learned before is let go, and a refined one isn't kept either.
+    let (ledger, _) = apply_post_hook(
+        &WordsLedger {
+            version: 1,
+            last_tended_day: Some("20261209".to_owned()),
+            entries: vec![
+                learned("bob dinner", WordKind::Theme, None),
+                learned("orchard", WordKind::Moment, None),
+                learned("quiet picnic", WordKind::Moment, None),
+            ],
+        },
+        "20261210",
+        Some(&ModelDelta {
+            words: vec![
+                picked("yard work", WordKind::Theme),
+                picked("harbor walk", WordKind::Moment),
+            ],
+            refine: vec![ModelRefineItem {
+                from: "quiet picnic".to_owned(),
+                to: "orchard picnic".to_owned(),
+            }],
+            drop: vec![],
+        }),
+        &catalog,
+        &owner,
+        today,
+        &BTreeSet::new(),
+    );
+    let words: BTreeSet<String> = project_current_words(&ledger).into_iter().collect();
+    let kept = ["harbor walk", "quiet picnic", "yard work"].map(str::to_owned);
+    assert_eq!(words, BTreeSet::from(kept));
+}
+
+#[test]
+fn someone_shown_isnt_called_by_a_first_name_a_blocked_person_has() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    let friend = Some("Close friend.");
+    write_entity(
+        root,
+        "bob-lee",
+        json!({"id": "bob-lee", "name": "Bob Lee", "type": "Person"}),
+        friend,
+    );
+    let tend = |ledger: &WordsLedger| {
+        let owner = OwnerContext::load(root);
+        let catalog = load_entity_catalog(root, &owner);
+        let delta = ModelDelta {
+            words: vec![picked("Bob Lee", WordKind::Person)],
+            refine: vec![],
+            drop: vec![],
+        };
+        let (ledger, _) = apply_post_hook(
+            ledger,
+            "20261210",
+            Some(&delta),
+            &catalog,
+            &owner,
+            "Tea with Bob Lee.",
+            &BTreeSet::new(),
+        );
+        project_current_words(&ledger)
+    };
+    assert_eq!(tend(&WordsLedger::default()), ["bob"]);
+
+    for (blocked, hidden_by) in [(true, "owner"), (false, "hide")] {
+        write_entity(
+            root,
+            "bob-smith",
+            json!({"id": "bob-smith", "name": "Bob Smith", "type": "Person", "blocked": blocked}),
+            None,
+        );
+        let link = root.join("facets/personal/entities/bob-smith");
+        fs::create_dir_all(&link).unwrap();
+        fs::write(
+            link.join("entity.json"),
+            json!({"entity_id": "bob-smith", "detached": true, "detached_by": hidden_by})
+                .to_string(),
+        )
+        .unwrap();
+        assert_eq!(tend(&WordsLedger::default()), ["bob lee"], "{blocked}");
+
+        // One already known to be of someone who is shown stays theirs.
+        let owner = OwnerContext::load(root);
+        let catalog = load_entity_catalog(root, &owner);
+        for (whose, kept) in [
+            (Some("bob-lee"), true),
+            (Some("bob-smith"), false),
+            (None, false),
+        ] {
+            let ledger = WordsLedger {
+                version: 1,
+                last_tended_day: Some("20261209".to_owned()),
+                entries: vec![learned("bob", WordKind::Person, whose)],
+            };
+            let none = BTreeSet::new();
+            let (ledger, _) =
+                apply_post_hook(&ledger, "20261210", None, &catalog, &owner, "", &none);
+            let days_seen: Vec<u32> = ledger.entries.iter().map(|e| e.days_seen).collect();
+            assert_eq!(days_seen == [5], kept, "{blocked} {whose:?}");
+        }
+    }
+}
+
+#[test]
+fn nothing_is_tended_while_what_is_private_cant_be_read() {
+    let day = |day: &str, iso: &str| {
+        json!({
+            "id": format!("exp_{day}"),
+            "primary_facet": "personal",
+            "anchor_day": day,
+            "started_at": format!("{iso}T10:00:00-07:00"),
+            "ended_at": format!("{iso}T11:00:00-07:00"),
+            "title": "Harbor walk",
+            "summary": "A harbor walk with cedar tea."
+        })
+    };
+    let days = [
+        ("20261207", "2026-12-07"),
+        ("20261208", "2026-12-08"),
+        ("20261209", "2026-12-09"),
+        ("20261210", "2026-12-10"),
+    ];
+    let now: Timestamp = "2026-12-11T15:00:00Z".parse().unwrap();
+    for damaged in [
+        "facets/personal/hidden-names.json",
+        "facets/friends/facet.json",
+        "entities/someone/entity.json",
+        "solstone/apps/map/places.json",
+        "config/journal.json",
+    ] {
+        for recovering in [false, true] {
+            let case = format!("{damaged}, recovering: {recovering}");
+            let dir = init_journal("Samantha Lee", json!({}));
+            let root = dir.path();
+            for (key, iso) in days {
+                write_experience(root, "personal", key, day(key, iso));
+            }
+            fs::create_dir_all(words_dir(root)).unwrap();
+            let ledger = WordsLedger {
+                version: 1,
+                last_tended_day: Some("20261206".to_owned()),
+                entries: vec![learned("cedar tea", WordKind::Moment, None)],
+            };
+            fs::write(ledger_path(root), serde_json::to_vec(&ledger).unwrap()).unwrap();
+            fs::write(current_path(root), br#"["cedar tea"]"#).unwrap();
+            let state = WordsState {
+                version: 1,
+                last_tended_day: Some(if recovering { "20261205" } else { "20261206" }.to_owned()),
+                ..WordsState::default()
+            };
+            fs::write(state_path(root), serde_json::to_vec(&state).unwrap()).unwrap();
+            assert_ne!(
+                plan_post_discovery_action(root, now, false),
+                PostDiscoveryAction::None,
+                "{case}"
+            );
+
+            let path = root.join(damaged);
+            let before = fs::read(&path).ok();
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, b"{ damaged").unwrap();
+            let files = glow_files(root);
+            for _ in 0..2 {
+                assert_eq!(
+                    plan_post_discovery_action(root, now, false),
+                    PostDiscoveryAction::None,
+                    "{case}"
+                );
+                let no_model = |_: &GenerateRequest| panic!("a model was asked: {case}");
+                assert_eq!(
+                    refresh_for_day_with_executor(root, "20261210", now, &no_model, &|| Ok(())),
+                    Ok(RefreshOutcome::UpToDate),
+                    "{case}"
+                );
+                assert_eq!(
+                    run_quiet_tick(root, now, false, &|| Ok(())),
+                    Ok(RefreshOutcome::UpToDate),
+                    "{case}"
+                );
+                assert_eq!(glow_files(root), files, "{case}");
+            }
+
+            match before {
+                Some(before) => fs::write(&path, before).unwrap(),
+                None => fs::remove_file(&path).unwrap(),
+            }
+            assert_ne!(
+                plan_post_discovery_action(root, now, false),
+                PostDiscoveryAction::None,
+                "{case}"
+            );
+            let asked = AtomicUsize::new(0);
+            refresh_for_day_with_executor(
+                root,
+                "20261210",
+                now,
+                &|_: &GenerateRequest| {
+                    asked.fetch_add(1, Ordering::SeqCst);
+                    generated_ok(
+                        json!({
+                            "words": [{"word": "harbor walk", "importance": "high", "kind": "moment"}],
+                            "refine": [],
+                            "drop": []
+                        })
+                        .to_string(),
+                    )
+                },
+                &|| Ok(()),
+            )
+            .unwrap();
+            assert_eq!(asked.load(Ordering::SeqCst), 3, "{case}");
+        }
+    }
+}
+
+#[test]
+fn hidden_places_and_deleted_recordings_stay_out_of_the_prompt() {
+    let dir = init_journal("Samantha Lee", json!({}));
+    let root = dir.path();
+    let day = "20261210";
+    write_places(
+        root,
+        json!([
+            {"id": "p1", "latitude": 35.68, "longitude": -105.93, "name": "Old Mill", "hidden": true},
+            {"id": "p2", "latitude": 35.78, "longitude": -105.83, "name": "Cedar Loft", "alias": "work"}
+        ]),
+    );
+    write_experience(
+        root,
+        "personal",
+        day,
+        json!({
+            "id": "exp_1",
+            "primary_facet": "personal",
+            "anchor_day": day,
+            "started_at": "2026-12-10T10:00:00-07:00",
+            "ended_at": "2026-12-10T11:00:00-07:00",
+            "title": "Afternoon out",
+            "summary": "Sketching with cedar tea.",
+            "locations": ["Old Mill, Riverside", "Cedar Loft", "Harbor Garden"]
+        }),
+    );
+    for (key, said) in [("090000_60", "wildflowers"), ("140000_60", "lanterns")] {
+        fs::create_dir_all(root.join("chronicle").join(day).join("watch").join(key)).unwrap();
+        write_activity(
+            root,
+            "personal",
+            day,
+            json!({
+                "id": format!("act_{key}"),
+                "stream": "watch",
+                "activity": "social",
+                "segments": [key],
+                "description": format!("Talked about {said}.")
+            }),
+        );
+    }
+    let deleted = root.join("chronicle").join(day).join("watch/090000_60");
+    fs::write(deleted.join("tombstone.json"), "{}").unwrap();
+
+    let owner = OwnerContext::load(root);
+    let catalog = load_entity_catalog(root, &owner);
+    let context = gather_day_context(root, day, &WordsLedger::default(), &catalog, &owner);
+    let prompt = context.full_context.to_lowercase();
+    for shown in ["harbor garden", "lanterns"] {
+        assert!(prompt.contains(shown), "{shown}: {prompt}");
+    }
+    for private in ["old mill", "cedar loft", "wildflowers"] {
+        assert!(!prompt.contains(private), "{private}: {prompt}");
+    }
 }

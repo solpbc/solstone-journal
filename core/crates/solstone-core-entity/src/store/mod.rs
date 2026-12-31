@@ -29,6 +29,7 @@ pub mod keep_separate;
 pub mod observations;
 pub mod pair_refusals;
 mod paths;
+pub mod private_words;
 mod reconcile;
 pub(crate) mod retired;
 pub(crate) mod review_candidates;

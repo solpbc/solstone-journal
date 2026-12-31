@@ -422,13 +422,6 @@ pub struct TypedWordsProjection {
     pub entries: Vec<TypedWordEntry>,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct ProjectionSuppressions {
-    pub persons: bool,
-    pub projects: bool,
-    pub places: bool,
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WordsLedger {
     pub version: u32,
@@ -776,9 +769,6 @@ fn resolve_display_and_entity(
         .map(str::to_owned);
     match kind {
         WordKind::Person => {
-            if catalog.suppress_persons() {
-                return (valid_existing, None);
-            }
             if let Some((entity_id, disp)) = catalog.unique_person_entities.get(word) {
                 let chosen_display = is_valid_display_for_word(disp, word)
                     .then(|| disp.clone())
@@ -901,6 +891,8 @@ pub fn normalize_word(
     if kind == WordKind::Person && words.len() == 2 {
         let first = words[0];
         if !ambiguous_first_names.contains(first)
+            // Alone it would be someone blocked or hidden.
+            && !catalog.is_private(first, WordKind::Person)
             && first.chars().count() >= 3
             && !is_owner_self_name(first, owner, &catalog.distinct_other_persons)
         {
@@ -1015,10 +1007,7 @@ pub fn apply_post_hook(
             report.swept_hygiene += 1;
             continue;
         };
-        if entry.kind == WordKind::Place
-            && !catalog.hidden_places_damaged
-            && catalog.hidden_or_work_places.contains(&norm_existing)
-        {
+        if catalog.is_private(&norm_existing, entry.kind) && !catalog.is_of_someone_shown(entry) {
             report.swept_hygiene += 1;
             continue;
         }
@@ -1103,12 +1092,6 @@ pub fn apply_post_hook(
             let Some(old_kind) = by_word.get(&src).map(|(e, _)| e.kind) else {
                 continue;
             };
-            if (catalog.suppress_persons() && old_kind == WordKind::Person)
-                || (catalog.suppress_projects() && old_kind == WordKind::Project)
-                || (catalog.suppress_places() && old_kind == WordKind::Place)
-            {
-                continue;
-            }
             let dst_lower = item.to.to_lowercase();
             let Some(dst) = normalize_word(
                 &item.to,
@@ -1121,17 +1104,7 @@ pub fn apply_post_hook(
             ) else {
                 continue;
             };
-            if old_kind == WordKind::Place && catalog.hidden_or_work_places.contains(&dst) {
-                continue;
-            }
-            if src == dst {
-                continue;
-            }
-            if let Some((existing, _)) = by_word.get(&dst)
-                && ((catalog.suppress_persons() && existing.kind == WordKind::Person)
-                    || (catalog.suppress_projects() && existing.kind == WordKind::Project)
-                    || (catalog.suppress_places() && existing.kind == WordKind::Place))
-            {
+            if catalog.is_private(&dst, old_kind) || src == dst {
                 continue;
             }
             let Some((mut old, _)) = by_word.remove(&src) else {
@@ -1203,13 +1176,6 @@ pub fn apply_post_hook(
 
         let mut seen_today = BTreeSet::new();
         for item in &delta.words {
-            if (catalog.suppress_persons() && item.kind == WordKind::Person)
-                || (catalog.suppress_projects() && item.kind == WordKind::Project)
-                || (catalog.suppress_places() && item.kind == WordKind::Place)
-            {
-                report.rejected_raw += 1;
-                continue;
-            }
             let Some(w) = normalize_word(
                 &item.word,
                 item.kind,
@@ -1222,19 +1188,11 @@ pub fn apply_post_hook(
                 report.rejected_raw += 1;
                 continue;
             };
-            if item.kind == WordKind::Place && catalog.hidden_or_work_places.contains(&w) {
+            if catalog.is_private(&w, item.kind) {
                 report.rejected_raw += 1;
                 continue;
             }
             if !seen_today.insert(w.clone()) {
-                continue;
-            }
-            if by_word.get(&w).is_some_and(|(cur, _)| {
-                (catalog.suppress_persons() && cur.kind == WordKind::Person)
-                    || (catalog.suppress_projects() && cur.kind == WordKind::Project)
-                    || (catalog.suppress_places() && cur.kind == WordKind::Place)
-            }) {
-                report.rejected_raw += 1;
                 continue;
             }
             let sig = item.importance.signal();
@@ -1344,27 +1302,7 @@ pub(crate) fn sort_entries(entries: &mut [LedgerEntry]) {
 
 #[must_use]
 pub fn project_current_words(ledger: &WordsLedger) -> Vec<String> {
-    project_current_words_with_suppressions(ledger, ProjectionSuppressions::default())
-}
-
-#[must_use]
-pub fn project_current_words_filtered(ledger: &WordsLedger, suppress_persons: bool) -> Vec<String> {
-    project_current_words_with_suppressions(
-        ledger,
-        ProjectionSuppressions {
-            persons: suppress_persons,
-            projects: suppress_persons,
-            places: false,
-        },
-    )
-}
-
-#[must_use]
-pub fn project_current_words_with_suppressions(
-    ledger: &WordsLedger,
-    suppressions: ProjectionSuppressions,
-) -> Vec<String> {
-    project_typed_words_with_suppressions(ledger, suppressions)
+    project_typed_words(ledger)
         .entries
         .into_iter()
         .map(|entry| entry.word)
@@ -1372,21 +1310,12 @@ pub fn project_current_words_with_suppressions(
 }
 
 #[must_use]
-pub fn project_typed_words_with_suppressions(
-    ledger: &WordsLedger,
-    suppressions: ProjectionSuppressions,
-) -> TypedWordsProjection {
+pub fn project_typed_words(ledger: &WordsLedger) -> TypedWordsProjection {
     let mut sorted = ledger.entries.clone();
     sort_entries(&mut sorted);
     let mut seen = BTreeSet::new();
     let mut entries = Vec::new();
     for entry in sorted {
-        if (suppressions.persons && entry.kind == WordKind::Person)
-            || (suppressions.projects && entry.kind == WordKind::Project)
-            || (suppressions.places && entry.kind == WordKind::Place)
-        {
-            continue;
-        }
         let word = entry.word.trim().to_lowercase();
         if !is_valid_wire_word(&word) || !seen.insert(word.clone()) {
             continue;

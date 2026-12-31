@@ -11,23 +11,25 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 use serde_json::Value;
+use solstone_core_entity::PrivateWords;
 use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
+use solstone_core_entity::private_words::is_hidden;
 use solstone_core_facets::{
-    ActivityRecord, ExperienceRecord, activity_value_truthy, calendar_on_day,
+    ActivityRecord, ExperienceRecord, activity_value_truthy, calendar_on_day, leave_out_removed,
     list_scoped_facet_entities_tolerant_with_resolved_ids, load_activity_records_readable,
     load_experiences, observe_declared_facet_inventory,
 };
 use solstone_core_format::content::{is_body_record, is_strava_reading};
 use solstone_core_location::body_records::{ComposedBody, Face, day_faces, face_still_there};
 use solstone_core_location::day::Entry as LocationEntry;
-use solstone_core_location::glow::{clean_location_label, excluded, excluded_keys};
+use solstone_core_location::glow::{clean_location_label, excluded, excluded_keys, excluded_names};
 use solstone_core_location::places::PlaceStore;
 use solstone_core_location::projection::{Reach, hidden_reach};
 use solstone_core_segment::{effective_activity_stream, list_segments, owner_deleted};
 
 use super::decay::{
-    GENERIC_STOPWORDS, HARD_SYSTEM_TOKENS, PRUNE_FLOOR, UNPEACEFUL_SUBTOKENS, WordsLedger,
-    decay_score, is_hard_system_token, is_owner_self_name, is_retail_chain_phrase,
+    GENERIC_STOPWORDS, HARD_SYSTEM_TOKENS, PRUNE_FLOOR, UNPEACEFUL_SUBTOKENS, WordKind,
+    WordsLedger, decay_score, is_hard_system_token, is_owner_self_name, is_retail_chain_phrase,
     is_valid_wire_word, levenshtein,
 };
 
@@ -237,9 +239,11 @@ pub struct EntityCatalog {
     pub blocked_entities: BTreeSet<String>,
     pub ambiguous_first_names: BTreeSet<String>,
     pub hidden_keys: Vec<HiddenKeys>,
-    pub hidden_names_damaged: bool,
-    pub entities_damaged: bool,
-    pub hidden_places_damaged: bool,
+    /// Names no word may be or have in it.
+    pub private: PrivateWords,
+    /// Hidden names, a facet, the entities, the places or the settings can't be
+    /// read, so nothing says what else is private.
+    pub unreadable: bool,
     pub hidden_or_work_places: BTreeSet<String>,
     /// Uniquely bound eligible personal `Person` entities: normalized lowercase
     /// word (full name or unambiguous personal first name) -> `(entity_id, display)`.
@@ -265,34 +269,27 @@ impl EntityCatalog {
             .any(|keys| keys.is_hidden_without_polite(name))
     }
 
+    /// Whether the word is already known to be of one person who is shown. It stays
+    /// theirs when someone with that first name is hidden.
     #[must_use]
-    pub(crate) fn is_hidden_entity(&self, id: &str, folder: &str, entity_type: &str) -> bool {
-        self.hidden_keys
-            .iter()
-            .any(|keys| keys.hides_saved(id, folder, Some(entity_type)))
+    pub(crate) fn is_of_someone_shown(&self, entry: &super::decay::LedgerEntry) -> bool {
+        entry.kind == WordKind::Person
+            && entry.entity_id.is_some()
+            && (self.unique_person_entities.get(&entry.word)).map(|(id, _)| id)
+                == entry.entity_id.as_ref()
     }
 
+    /// Whether `word` would show someone or something kept out of sight.
     #[must_use]
-    pub(crate) fn suppress_persons(&self) -> bool {
-        self.hidden_names_damaged || self.entities_damaged
-    }
-
-    #[must_use]
-    pub(crate) fn suppress_projects(&self) -> bool {
-        self.hidden_names_damaged || self.entities_damaged
-    }
-
-    #[must_use]
-    pub(crate) fn suppress_places(&self) -> bool {
-        self.hidden_places_damaged
-    }
-
-    #[must_use]
-    pub(crate) fn suppressions(&self) -> super::decay::ProjectionSuppressions {
-        super::decay::ProjectionSuppressions {
-            persons: self.suppress_persons(),
-            projects: self.suppress_projects(),
-            places: self.suppress_places(),
+    pub(crate) fn is_private(&self, word: &str, kind: WordKind) -> bool {
+        match kind {
+            WordKind::Person => self.private.refuses_person(word),
+            WordKind::Place => {
+                self.hidden_or_work_places.contains(word) || self.private.refuses_place(word)
+            }
+            WordKind::Theme | WordKind::Moment | WordKind::Project | WordKind::Health => {
+                self.private.refuses_thing(word)
+            }
         }
     }
 }
@@ -364,7 +361,7 @@ pub(crate) fn unmuted_facets(journal: &Path) -> Vec<String> {
     }
 }
 
-pub(crate) fn any_hidden_names_damaged(journal: &Path) -> bool {
+fn any_hidden_names_damaged(journal: &Path) -> bool {
     let inventory = match observe_declared_facet_inventory(journal) {
         Ok(inv) => inv,
         Err(_) => return true,
@@ -389,26 +386,20 @@ pub(crate) fn any_hidden_names_damaged(journal: &Path) -> bool {
         .any(|fac| facet_hidden_keys(journal, fac).is_err())
 }
 
-pub(crate) fn any_entities_damaged(journal: &Path) -> bool {
+fn any_entities_damaged(journal: &Path) -> bool {
     match solstone_core_entity::live_journal_entities_with_malformed_check(journal) {
         Ok((_, has_malformed)) => has_malformed,
         Err(_) => true,
     }
 }
 
-pub(crate) fn any_hidden_places_damaged(journal: &Path) -> bool {
-    PlaceStore::read_strict(journal).is_err()
-}
-
-pub(crate) fn probe_projection_suppressions(
-    journal: &Path,
-) -> super::decay::ProjectionSuppressions {
-    let hidden_or_entities = any_hidden_names_damaged(journal) || any_entities_damaged(journal);
-    super::decay::ProjectionSuppressions {
-        persons: hidden_or_entities,
-        projects: hidden_or_entities,
-        places: any_hidden_places_damaged(journal),
-    }
+/// Whether something that says what is private can't be read. Then no word is
+/// learned or changed until it can be.
+pub(crate) fn privacy_unreadable(journal: &Path) -> bool {
+    solstone_core_journal_config::read_journal_config(journal).is_err()
+        || any_hidden_names_damaged(journal)
+        || any_entities_damaged(journal)
+        || PlaceStore::read_strict(journal).is_err()
 }
 
 fn is_eligible_project_word(canon: &str, blocked: &BTreeSet<String>) -> bool {
@@ -438,6 +429,10 @@ fn is_eligible_project_word(canon: &str, blocked: &BTreeSet<String>) -> bool {
 
 pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalog {
     let mut catalog = EntityCatalog::default();
+    if solstone_core_journal_config::read_journal_config(journal).is_err() {
+        log::warn!("glow words: settings unreadable");
+        catalog.unreadable = true;
+    }
     let mut enabled_facets = Vec::new();
     let mut hidden_facets = BTreeSet::new();
     hidden_facets.insert("personal".to_owned());
@@ -450,7 +445,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
                 .any(|fac| fac != "bluesky")
             {
                 log::warn!("glow words: facet declaration unreadable");
-                catalog.hidden_names_damaged = true;
+                catalog.unreadable = true;
             }
             for fac in inventory.enabled {
                 if fac != "bluesky" {
@@ -461,7 +456,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         }
         Err(_) => {
             log::warn!("glow words: facet list unreadable");
-            catalog.hidden_names_damaged = true;
+            catalog.unreadable = true;
         }
     }
     for fac in &hidden_facets {
@@ -469,14 +464,16 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             Ok(keys) => catalog.hidden_keys.push(keys),
             Err(_) => {
                 log::warn!("glow words: hidden names unreadable");
-                catalog.hidden_names_damaged = true;
+                catalog.unreadable = true;
             }
         }
     }
 
+    let mut hidden_place_names = Vec::new();
     match PlaceStore::read_strict(journal) {
         Ok(store) => {
             catalog.hidden_or_work_places.extend(excluded_keys(&store));
+            hidden_place_names.extend(excluded_names(&store));
             for place in &store.places {
                 if !excluded(place)
                     && !place.dormant
@@ -500,7 +497,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         }
         Err(_) => {
             log::warn!("glow words: places store unreadable");
-            catalog.hidden_places_damaged = true;
+            catalog.unreadable = true;
         }
     }
 
@@ -509,16 +506,25 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             Ok((entities, has_malformed)) => {
                 if has_malformed {
                     log::warn!("glow words: malformed entity identity detected");
-                    catalog.entities_damaged = true;
+                    catalog.unreadable = true;
                 }
                 entities
             }
             Err(_) => {
                 log::warn!("glow words: entity catalog unreadable");
-                catalog.entities_damaged = true;
+                catalog.unreadable = true;
                 return catalog;
             }
         };
+
+    let mut private = PrivateWords::of_entities(
+        &catalog.hidden_keys,
+        &entities_with_folders,
+        &owner.owner_entity_id,
+    );
+    private.add_owner(owner.owner_names.iter().map(String::as_str));
+    private.add_names(hidden_place_names.iter().map(String::as_str));
+    catalog.private = private;
 
     let resolved_ids: HashMap<String, String> = entities_with_folders
         .iter()
@@ -563,7 +569,6 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
 
     struct EntityRecord {
         id: String,
-        folder: String,
         name: String,
         etype: String,
         canon: String,
@@ -571,6 +576,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         personal_desc: String,
         has_personal_attach: bool,
         is_blocked: bool,
+        is_hidden: bool,
         is_principal: bool,
         akas: Vec<String>,
         richness: usize,
@@ -628,7 +634,6 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
 
         records.push(EntityRecord {
             id: entity.id.clone(),
-            folder,
             name,
             etype,
             canon,
@@ -636,20 +641,21 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             personal_desc,
             has_personal_attach,
             is_blocked: entity.is_blocked(),
+            is_hidden: is_hidden(&catalog.hidden_keys, &folder, &entity),
             is_principal: entity.is_principal(),
             akas,
             richness,
         });
     }
 
-    // Collision denominator across ALL live non-blocked, non-owner Person entities
+    // Collision denominator across ALL shown non-owner Person entities
     // (including work-only and media persons) so we never misbind a shared name.
     let mut all_live_person_full_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut all_live_person_first_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for rec in &records {
         let is_owner_entity = rec.is_principal
             || (!owner.owner_entity_id.is_empty() && rec.id == owner.owner_entity_id);
-        if rec.etype == "Person" && !rec.is_blocked && !is_owner_entity {
+        if rec.etype == "Person" && !rec.is_blocked && !rec.is_hidden && !is_owner_entity {
             all_live_person_full_ids
                 .entry(rec.canon.clone())
                 .or_default()
@@ -680,14 +686,8 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         let is_work_only_person = rec.etype == "Person"
             && !rec.has_personal_attach
             && WORK_ONLY_PERSON_RE.is_match(&rec.combined_desc);
-        let is_hidden_in_facet = catalog.is_hidden_name_typed(&rec.name, Some(&rec.etype))
-            || catalog.is_hidden_entity(&rec.id, &rec.folder, &rec.etype)
-            || rec
-                .akas
-                .iter()
-                .any(|aka| catalog.is_hidden_name_typed(aka, Some(&rec.etype)));
 
-        if rec.is_blocked || is_hidden_in_facet || is_media || is_work_org || is_work_only_person {
+        if rec.is_blocked || rec.is_hidden || is_media || is_work_org || is_work_only_person {
             catalog.blocked_entities.insert(rec.canon);
             for aka in rec.akas {
                 let al = aka.to_lowercase();
@@ -789,54 +789,50 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         catalog.person_descs.remove(first);
     }
 
-    if !catalog.suppress_persons() {
-        for person in bindable_persons {
-            if all_live_person_full_ids
-                .get(&person.canon)
-                .is_some_and(|ids| ids.len() == 1)
-                && !is_owner_self_name(&person.canon, owner, &catalog.distinct_other_persons)
-            {
-                let parts: Vec<&str> = person.name.split_whitespace().collect();
-                if parts.len() >= 2 {
-                    catalog.unique_person_entities.insert(
-                        person.canon.clone(),
-                        (person.id.clone(), person.name.clone()),
-                    );
-                    let first_raw = parts[0];
-                    let first = first_raw.to_lowercase();
-                    if person.has_personal_attach
-                        && all_live_person_first_ids
-                            .get(&first)
-                            .is_some_and(|ids| ids.len() == 1)
-                        && !catalog.ambiguous_first_names.contains(&first)
-                        && !is_owner_self_name(&first, owner, &catalog.distinct_other_persons)
-                    {
-                        catalog
-                            .unique_person_entities
-                            .insert(first, (person.id.clone(), first_raw.to_owned()));
-                    }
-                } else if person.has_personal_attach
+    for person in bindable_persons {
+        if all_live_person_full_ids
+            .get(&person.canon)
+            .is_some_and(|ids| ids.len() == 1)
+            && !is_owner_self_name(&person.canon, owner, &catalog.distinct_other_persons)
+        {
+            let parts: Vec<&str> = person.name.split_whitespace().collect();
+            if parts.len() >= 2 {
+                catalog.unique_person_entities.insert(
+                    person.canon.clone(),
+                    (person.id.clone(), person.name.clone()),
+                );
+                let first_raw = parts[0];
+                let first = first_raw.to_lowercase();
+                if person.has_personal_attach
                     && all_live_person_first_ids
-                        .get(&person.canon)
+                        .get(&first)
                         .is_some_and(|ids| ids.len() == 1)
+                    && !catalog.ambiguous_first_names.contains(&first)
+                    && !is_owner_self_name(&first, owner, &catalog.distinct_other_persons)
                 {
-                    catalog.unique_person_entities.insert(
-                        person.canon.clone(),
-                        (person.id.clone(), person.name.clone()),
-                    );
+                    catalog
+                        .unique_person_entities
+                        .insert(first, (person.id.clone(), first_raw.to_owned()));
                 }
+            } else if person.has_personal_attach
+                && all_live_person_first_ids
+                    .get(&person.canon)
+                    .is_some_and(|ids| ids.len() == 1)
+            {
+                catalog.unique_person_entities.insert(
+                    person.canon.clone(),
+                    (person.id.clone(), person.name.clone()),
+                );
             }
         }
     }
 
-    if !catalog.suppress_projects() {
-        for (canon, name, short_desc) in candidate_projects {
-            if is_eligible_project_word(&canon, &catalog.blocked_entities) {
-                catalog
-                    .personal_projects
-                    .insert(canon.clone(), (name.clone(), short_desc));
-                catalog.entity_display_names.insert(canon, name);
-            }
+    for (canon, name, short_desc) in candidate_projects {
+        if is_eligible_project_word(&canon, &catalog.blocked_entities) {
+            catalog
+                .personal_projects
+                .insert(canon.clone(), (name.clone(), short_desc));
+            catalog.entity_display_names.insert(canon, name);
         }
     }
 
@@ -1334,7 +1330,8 @@ pub fn gather_day_context(
             }
         }
         match load_activity_records_readable(journal, fac, day, false) {
-            Ok(rows) => {
+            Ok(mut rows) => {
+                leave_out_removed(journal, day, &mut rows);
                 for row in rows {
                     raw_acts.push((fac.clone(), row));
                 }
@@ -1454,6 +1451,7 @@ pub fn gather_day_context(
             };
             let low = cl.to_lowercase();
             if catalog.blocked_entities.contains(&low)
+                || catalog.is_private(&low, WordKind::Place)
                 || is_retail_chain_phrase(&low)
                 || STREET_SUFFIX_RE.is_match(&cl)
                 || NON_WARM_PLACE_RE.is_match(&cl)
@@ -1531,9 +1529,7 @@ pub fn gather_day_context(
             || dl.contains("cohort");
         let is_personal_live = fac == "personal" && !is_meeting_or_work_call;
 
-        if is_personal_live
-            && !catalog.suppress_persons()
-            && let Some(parts) = act.get("participation").and_then(Value::as_array)
+        if is_personal_live && let Some(parts) = act.get("participation").and_then(Value::as_array)
         {
             for p in parts {
                 let Some(obj) = p.as_object() else {
@@ -1555,6 +1551,7 @@ pub fn gather_day_context(
                 let nl = nm.to_lowercase();
                 if catalog.blocked_entities.contains(&nl)
                     || catalog.is_hidden_name_typed(nm, Some("Person"))
+                    || catalog.is_private(&nl, WordKind::Person)
                     || is_hard_system_token(&nl)
                     || is_owner_self_name(&nl, owner, &catalog.distinct_other_persons)
                 {
@@ -1596,32 +1593,30 @@ pub fn gather_day_context(
     }
 
     let mut all_places: Vec<String> = Vec::new();
-    if !catalog.suppress_places() {
-        let source_places = if !exp_places.is_empty() {
-            exp_places
-        } else {
-            gather_fallback_location_places(journal, day, &catalog.blocked_entities)
-        };
-        for place in source_places {
-            let low = place.to_lowercase();
-            if !place.is_empty()
-                && !all_places
-                    .iter()
-                    .any(|existing| existing.eq_ignore_ascii_case(&place))
-                && !catalog.blocked_entities.contains(&low)
-                && !catalog.hidden_or_work_places.contains(&low)
-                && !is_retail_chain_phrase(&low)
-            {
-                all_places.push(place);
-                if all_places.len() >= 5 {
-                    break;
-                }
+    let source_places = if !exp_places.is_empty() {
+        exp_places
+    } else {
+        gather_fallback_location_places(journal, day, &catalog.blocked_entities)
+    };
+    for place in source_places {
+        let low = place.to_lowercase();
+        if !place.is_empty()
+            && !all_places
+                .iter()
+                .any(|existing| existing.eq_ignore_ascii_case(&place))
+            && !catalog.blocked_entities.contains(&low)
+            && !catalog.is_private(&low, WordKind::Place)
+            && !is_retail_chain_phrase(&low)
+        {
+            all_places.push(place);
+            if all_places.len() >= 5 {
+                break;
             }
         }
     }
 
     let mut project_lines: Vec<String> = Vec::new();
-    if !catalog.suppress_projects() && !catalog.personal_projects.is_empty() {
+    if !catalog.personal_projects.is_empty() {
         let mut personal_haystack = String::new();
         for slice in [
             glow_lines.as_slice(),
@@ -1721,7 +1716,9 @@ pub fn gather_day_context(
         if parts.len() >= 2 {
             let collides_with_owner =
                 is_owner_self_name(&first, owner, &catalog.distinct_other_persons);
-            if day_ambig.contains(&first) || collides_with_owner {
+            // The first name alone would be someone blocked or hidden.
+            let is_private = catalog.is_private(&first, WordKind::Person);
+            if day_ambig.contains(&first) || collides_with_owner || is_private {
                 ambig_note = " [ambiguous: use full name]";
             } else {
                 display_name = truncate_chars_ellipsis(parts[0], 64);
@@ -1754,19 +1751,7 @@ pub fn gather_day_context(
         .entries
         .iter()
         .filter_map(|entry| {
-            if catalog.suppress_persons() && entry.kind == super::decay::WordKind::Person {
-                return None;
-            }
-            if catalog.suppress_projects() && entry.kind == super::decay::WordKind::Project {
-                return None;
-            }
-            if catalog.suppress_places() && entry.kind == super::decay::WordKind::Place {
-                return None;
-            }
-            if !catalog.suppress_places()
-                && entry.kind == super::decay::WordKind::Place
-                && catalog.hidden_or_work_places.contains(&entry.word)
-            {
+            if catalog.is_private(&entry.word, entry.kind) && !catalog.is_of_someone_shown(entry) {
                 return None;
             }
             let sc = decay_score(entry.importance, entry.days_seen, delta_days);

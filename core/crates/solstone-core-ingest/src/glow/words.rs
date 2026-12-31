@@ -21,13 +21,13 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
 use solstone_core_entity::{
-    EntityIdentityMap, JournalEntity, faceprints, live_journal_entities_with_malformed_check,
-    live_merge_successor_in,
+    EntityIdentityMap, JournalEntity, PrivateWords, faceprints,
+    live_journal_entities_with_malformed_check, live_merge_successor_in, private_words,
 };
 use solstone_core_facets::{
     list_scoped_facet_entities_tolerant_with_resolved_ids, observe_declared_facet_inventory,
 };
-use solstone_core_location::glow::excluded_keys;
+use solstone_core_location::glow::{excluded_keys, excluded_names};
 use solstone_core_location::places::PlaceStore;
 
 use super::{Failure, Result};
@@ -282,19 +282,6 @@ fn all_stored_entries(root: &Path) -> HashMap<String, Vec<StoredEntry>> {
     by_word
 }
 
-fn insert_name_and_first(target: &mut HashSet<String>, raw: &str) {
-    let low = raw.trim().to_lowercase();
-    if low.is_empty() {
-        return;
-    }
-    target.insert(low.clone());
-    if let Some(first) = low.split_whitespace().next()
-        && !first.is_empty()
-    {
-        target.insert(first.to_owned());
-    }
-}
-
 fn contains_word_phrase(haystack_lower: &str, phrase: &str) -> bool {
     let mut start = 0;
     while let Some(rel) = haystack_lower[start..].find(phrase) {
@@ -372,58 +359,32 @@ fn is_work_only_or_media_desc(desc: &str, has_personal_attach: bool) -> bool {
         .any(|cue| contains_word_phrase(&low, cue))
 }
 
+/// What the owner keeps out of sight now.
 struct LivePrivacyState {
     hidden_keys: Vec<HiddenKeys>,
-    hidden_damaged: bool,
-    entities_damaged: bool,
-    owner_config_damaged: bool,
-    places_damaged: bool,
+    private: PrivateWords,
     owner_entity_id: String,
     identity_map: EntityIdentityMap,
     entities_by_id: HashMap<String, (String, JournalEntity)>,
-    blocked_or_owner_person_keys: HashSet<String>,
-    blocked_entity_keys: HashSet<String>,
     hidden_or_work_places: HashSet<String>,
     unique_live_person_by_word: HashMap<String, (String, String, String)>,
 }
 
 impl LivePrivacyState {
-    fn is_hidden_typed(&self, name: &str, entity_type: Option<&str>) -> bool {
-        self.hidden_keys
-            .iter()
-            .any(|keys| keys.is_hidden_typed(name, entity_type))
+    fn is_hidden_person(&self, name: &str) -> bool {
+        (self.hidden_keys.iter()).any(|keys| keys.is_hidden_typed(name, Some("Person")))
     }
 
     fn is_hidden_without_polite(&self, name: &str) -> bool {
-        self.hidden_keys
-            .iter()
-            .any(|keys| keys.is_hidden_without_polite(name))
-    }
-
-    fn is_hidden_entity(&self, id: &str, folder: &str, entity_type: Option<&str>) -> bool {
-        self.hidden_keys
-            .iter()
-            .any(|keys| keys.hides_saved(id, folder, entity_type))
-    }
-
-    fn persons_blocked(&self) -> bool {
-        self.hidden_damaged || self.entities_damaged || self.owner_config_damaged
-    }
-
-    fn projects_blocked(&self) -> bool {
-        self.hidden_damaged || self.entities_damaged
+        (self.hidden_keys.iter()).any(|keys| keys.is_hidden_without_polite(name))
     }
 
     /// The entry as it may be shown now, with the folder its photo comes from,
-    /// or nothing when the owner has hidden or blocked what it names, or when
-    /// the state that would say so can't be read.
+    /// or nothing when the owner has hidden or blocked what it names.
     fn shown(&self, root: &Path, entry: StoredEntry) -> Option<(WireWord, Option<String>)> {
         match entry.kind {
             InternalKind::Person => {
-                if self.persons_blocked()
-                    || self.is_hidden_typed(&entry.word, Some("Person"))
-                    || self.is_hidden_typed(&entry.display, Some("Person"))
-                {
+                if self.is_hidden_person(&entry.word) || self.is_hidden_person(&entry.display) {
                     return None;
                 }
                 let mut display = entry.display;
@@ -439,13 +400,13 @@ impl LivePrivacyState {
                     if entity.is_blocked()
                         || is_owner
                         || entity.entity_type() != Some("Person")
-                        || entity_is_hidden(folder, entity, self)
+                        || private_words::is_hidden(&self.hidden_keys, folder, entity)
                     {
                         return None;
                     }
                     Some(folder.clone())
                 } else {
-                    if self.blocked_or_owner_person_keys.contains(&entry.word) {
+                    if self.private.refuses_person(&entry.word) {
                         return None;
                     }
                     self.unique_live_person_by_word.get(&entry.word).map(
@@ -471,9 +432,8 @@ impl LivePrivacyState {
                 ))
             }
             InternalKind::Place => {
-                if self.places_damaged
-                    || self.hidden_or_work_places.contains(&entry.word)
-                    || self.blocked_entity_keys.contains(&entry.word)
+                if self.hidden_or_work_places.contains(&entry.word)
+                    || self.private.refuses_place(&entry.word)
                     || self.is_hidden_without_polite(&entry.word)
                     || self.is_hidden_without_polite(&entry.display)
                 {
@@ -481,19 +441,13 @@ impl LivePrivacyState {
                 }
                 Some((entry.plain(WireKind::Place), None))
             }
-            InternalKind::Project => {
-                if self.projects_blocked()
-                    || self.blocked_entity_keys.contains(&entry.word)
+            InternalKind::Project
+            | InternalKind::Theme
+            | InternalKind::Moment
+            | InternalKind::Health => {
+                if self.private.refuses_thing(&entry.word)
                     || self.is_hidden_without_polite(&entry.word)
                     || self.is_hidden_without_polite(&entry.display)
-                {
-                    return None;
-                }
-                Some((entry.plain(WireKind::Project), None))
-            }
-            InternalKind::Theme | InternalKind::Moment | InternalKind::Health => {
-                if self.blocked_entity_keys.contains(&entry.word)
-                    || self.is_hidden_without_polite(&entry.word)
                 {
                     return None;
                 }
@@ -522,7 +476,9 @@ pub(super) fn keep_shown(root: &Path, words: Vec<String>) -> Vec<String> {
     if words.is_empty() {
         return words;
     }
-    let state = load_live_privacy_state(root);
+    let Some(state) = load_live_privacy_state(root) else {
+        return Vec::new();
+    };
     let mut stored = all_stored_entries(root);
     words
         .into_iter()
@@ -549,266 +505,186 @@ pub(super) fn keep_shown(root: &Path, words: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
-    let mut hidden_keys = Vec::new();
-    let mut hidden_damaged = false;
-    let mut blocked_or_owner_person_keys = HashSet::new();
+/// Nothing when the hidden names, a facet, the settings, the places or an entity
+/// can't be read: then any word might be one the owner keeps out of sight.
+fn load_live_privacy_state(root: &Path) -> Option<LivePrivacyState> {
+    let inventory = observe_declared_facet_inventory(root).ok()?;
+    if (inventory.malformed.iter().chain(&inventory.unreadable)).any(|facet| facet != "bluesky") {
+        return None;
+    }
+    let mut facets: BTreeSet<String> = inventory.enabled.into_iter().collect();
+    facets.remove("bluesky");
+    facets.insert("personal".to_owned());
+    let hidden_keys: Vec<HiddenKeys> = facets
+        .iter()
+        .map(|facet| facet_hidden_keys(root, facet).ok())
+        .collect::<Option<_>>()?;
 
-    let mut hidden_facets = BTreeSet::new();
-    hidden_facets.insert("personal".to_owned());
-    match observe_declared_facet_inventory(root) {
-        Ok(inventory) => {
-            if inventory
-                .malformed
-                .iter()
-                .chain(inventory.unreadable.iter())
-                .any(|fac| fac != "bluesky")
-            {
-                hidden_damaged = true;
-            }
-            for fac in inventory.enabled {
-                if fac != "bluesky" {
-                    hidden_facets.insert(fac);
-                }
-            }
-        }
-        Err(_) => {
-            hidden_damaged = true;
-        }
+    let settings = solstone_core_journal_config::read_journal_config(root).ok()?;
+    let identity = (settings.config.as_ref())
+        .and_then(|settings| settings.get("identity"))
+        .and_then(Value::as_object);
+    let owner_entity_id = identity
+        .and_then(|identity| identity.get("entity"))
+        .and_then(Value::as_str)
+        .map(|id| id.trim().to_owned())
+        .unwrap_or_default();
+
+    let places = PlaceStore::read_strict(root).ok()?;
+    let place_names: Vec<String> = excluded_names(&places).collect();
+
+    let (live_entities, malformed) = live_journal_entities_with_malformed_check(root).ok()?;
+    if malformed {
+        return None;
     }
 
-    for fac in &hidden_facets {
-        match facet_hidden_keys(root, fac) {
-            Ok(keys) => {
-                for owner_hidden in keys.owner_names() {
-                    insert_name_and_first(&mut blocked_or_owner_person_keys, owner_hidden);
-                }
-                for hiding_entity in keys.entities() {
-                    insert_name_and_first(&mut blocked_or_owner_person_keys, &hiding_entity.name);
-                }
-                hidden_keys.push(keys);
-            }
-            Err(_) => {
-                hidden_damaged = true;
-            }
-        }
+    let mut private = PrivateWords::of_entities(&hidden_keys, &live_entities, &owner_entity_id);
+    private.add_names(place_names.iter().map(String::as_str));
+    if let Some(identity) = identity {
+        let aliases = identity.get("aliases").and_then(Value::as_array);
+        private.add_owner(
+            ["name", "preferred"]
+                .into_iter()
+                .filter_map(|key| identity.get(key))
+                .chain(aliases.into_iter().flatten())
+                .filter_map(Value::as_str),
+        );
     }
 
-    let mut owner_config_damaged = false;
-    let mut owner_entity_id = String::new();
-    match solstone_core_journal_config::read_journal_config(root) {
-        Ok(cfg_read) => {
-            if let Some(ident) = cfg_read
-                .config
-                .as_ref()
-                .and_then(|cfg| cfg.get("identity"))
-                .and_then(Value::as_object)
-            {
-                if let Some(eid) = ident.get("entity").and_then(Value::as_str) {
-                    owner_entity_id = eid.trim().to_owned();
-                }
-                for key in ["name", "preferred"] {
-                    if let Some(raw) = ident.get(key).and_then(Value::as_str) {
-                        insert_name_and_first(&mut blocked_or_owner_person_keys, raw);
-                    }
-                }
-                if let Some(aliases) = ident.get("aliases").and_then(Value::as_array) {
-                    for alias in aliases.iter().filter_map(Value::as_str) {
-                        insert_name_and_first(&mut blocked_or_owner_person_keys, alias);
-                    }
-                }
-            }
-        }
-        Err(_) => {
-            owner_config_damaged = true;
-        }
-    }
-
-    let (hidden_or_work_places, places_damaged) = match PlaceStore::read_strict(root) {
-        Ok(store) => (excluded_keys(&store).collect(), false),
-        Err(_) => (HashSet::new(), true),
-    };
-
-    let mut entities_damaged = false;
     let mut entities_by_id: HashMap<String, (String, JournalEntity)> = HashMap::new();
-    let mut resolved: HashMap<String, String> = HashMap::new();
-    let mut blocked_entity_keys = HashSet::new();
     let mut unique_live_person_by_word: HashMap<String, (String, String, String)> = HashMap::new();
+    let resolved: HashMap<String, String> = live_entities
+        .iter()
+        .map(|(folder, entity)| (entity.id.clone(), folder.clone()))
+        .collect();
 
-    match live_journal_entities_with_malformed_check(root) {
-        Ok((live_entities, has_malformed)) => {
-            if has_malformed {
-                entities_damaged = true;
-            }
-            for (folder, entity) in &live_entities {
-                resolved.insert(entity.id.clone(), folder.clone());
-            }
-
-            let mut personal_attached_ids: HashSet<String> = HashSet::new();
-            let mut personal_descs: HashMap<String, String> = HashMap::new();
-            if let Ok(scoped_list) = list_scoped_facet_entities_tolerant_with_resolved_ids(
-                root, "personal", false, false, &resolved,
-            ) {
-                for scoped in scoped_list {
-                    personal_attached_ids.insert(scoped.entity_id.clone());
-                    if let Some(fdesc) = scoped
-                        .relationship
-                        .get("description")
-                        .and_then(Value::as_str)
-                    {
-                        let t = fdesc.trim();
-                        if !t.is_empty() {
-                            personal_descs.insert(scoped.entity_id, t.to_owned());
-                        }
-                    }
+    let mut personal_attached_ids: HashSet<String> = HashSet::new();
+    let mut personal_descs: HashMap<String, String> = HashMap::new();
+    if let Ok(scoped_list) = list_scoped_facet_entities_tolerant_with_resolved_ids(
+        root, "personal", false, false, &resolved,
+    ) {
+        for scoped in scoped_list {
+            personal_attached_ids.insert(scoped.entity_id.clone());
+            if let Some(fdesc) = scoped
+                .relationship
+                .get("description")
+                .and_then(Value::as_str)
+            {
+                let t = fdesc.trim();
+                if !t.is_empty() {
+                    personal_descs.insert(scoped.entity_id, t.to_owned());
                 }
             }
+        }
+    }
 
-            let mut all_live_person_full_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-            let mut all_live_person_first_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut all_live_person_full_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut all_live_person_first_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
-            for (_, entity) in &live_entities {
-                let name = entity
-                    .value
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or(entity.id.as_str())
-                    .trim();
-                let is_owner = entity.is_principal()
-                    || (!owner_entity_id.is_empty() && entity.id == owner_entity_id);
-                if entity.entity_type() == Some("Person")
-                    && !entity.is_blocked()
-                    && !is_owner
-                    && !name.is_empty()
+    for (_, entity) in &live_entities {
+        let name = entity
+            .value
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or(entity.id.as_str())
+            .trim();
+        let is_owner =
+            entity.is_principal() || (!owner_entity_id.is_empty() && entity.id == owner_entity_id);
+        if entity.entity_type() == Some("Person")
+            && !entity.is_blocked()
+            && !is_owner
+            && !name.is_empty()
+        {
+            let canon = name.to_lowercase();
+            all_live_person_full_ids
+                .entry(canon)
+                .or_default()
+                .insert(entity.id.clone());
+            if let Some(first) = name.split_whitespace().next() {
+                all_live_person_first_ids
+                    .entry(first.to_lowercase())
+                    .or_default()
+                    .insert(entity.id.clone());
+            }
+        }
+    }
+
+    for (folder, entity) in live_entities {
+        let name = entity
+            .value
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or(entity.id.as_str())
+            .trim()
+            .to_owned();
+        let is_owner =
+            entity.is_principal() || (!owner_entity_id.is_empty() && entity.id == owner_entity_id);
+
+        if entity.entity_type() == Some("Person")
+            && !entity.is_blocked()
+            && !is_owner
+            && !private_words::is_hidden(&hidden_keys, &folder, &entity)
+            && !name.is_empty()
+        {
+            let has_personal_attach = personal_attached_ids.contains(&entity.id);
+            let mut combined_desc = entity
+                .value
+                .get("description")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            if let Some(pdesc) = personal_descs.get(&entity.id) {
+                if !combined_desc.is_empty() {
+                    combined_desc.push_str(" | ");
+                }
+                combined_desc.push_str(pdesc);
+            }
+            if !is_work_only_or_media_desc(&combined_desc, has_personal_attach) {
+                let canon = name.to_lowercase();
+                if all_live_person_full_ids
+                    .get(&canon)
+                    .is_some_and(|ids| ids.len() == 1)
+                    && !private.refuses_person(&canon)
                 {
-                    let canon = name.to_lowercase();
-                    all_live_person_full_ids
-                        .entry(canon)
-                        .or_default()
-                        .insert(entity.id.clone());
-                    if let Some(first) = name.split_whitespace().next() {
-                        all_live_person_first_ids
-                            .entry(first.to_lowercase())
-                            .or_default()
-                            .insert(entity.id.clone());
-                    }
-                }
-            }
-
-            for (folder, entity) in live_entities {
-                let name = entity
-                    .value
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or(entity.id.as_str())
-                    .trim()
-                    .to_owned();
-                let akas: Vec<String> = entity
-                    .value
-                    .get("aka")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_owned)
-                    .collect();
-                let etype = entity.entity_type().unwrap_or("");
-                let is_hidden_entity = hidden_keys.iter().any(|keys| {
-                    keys.is_hidden_typed(&name, Some(etype))
-                        || keys.hides_saved(&entity.id, &folder, Some(etype))
-                        || akas
-                            .iter()
-                            .any(|aka| keys.is_hidden_typed(aka, Some(etype)))
-                });
-                let is_owner = entity.is_principal()
-                    || (!owner_entity_id.is_empty() && entity.id == owner_entity_id);
-
-                if etype == "Person" && (entity.is_blocked() || is_owner || is_hidden_entity) {
-                    insert_name_and_first(&mut blocked_or_owner_person_keys, &name);
-                    for aka in &akas {
-                        insert_name_and_first(&mut blocked_or_owner_person_keys, aka);
-                    }
-                } else if etype != "Person" && (entity.is_blocked() || is_hidden_entity) {
-                    let low = name.to_lowercase();
-                    if !low.is_empty() {
-                        blocked_entity_keys.insert(low);
-                    }
-                    for aka in &akas {
-                        let al = aka.to_lowercase();
-                        if !al.is_empty() {
-                            blocked_entity_keys.insert(al);
+                    let parts: Vec<&str> = name.split_whitespace().collect();
+                    if parts.len() >= 2 {
+                        unique_live_person_by_word.insert(
+                            canon.clone(),
+                            (entity.id.clone(), folder.clone(), name.clone()),
+                        );
+                        let first_raw = parts[0];
+                        let first = first_raw.to_lowercase();
+                        if has_personal_attach
+                            && all_live_person_first_ids
+                                .get(&first)
+                                .is_some_and(|ids| ids.len() == 1)
+                            && !private.refuses_person(&first)
+                        {
+                            unique_live_person_by_word.insert(
+                                first,
+                                (entity.id.clone(), folder.clone(), first_raw.to_owned()),
+                            );
                         }
-                    }
-                } else if etype == "Person" && !name.is_empty() {
-                    let has_personal_attach = personal_attached_ids.contains(&entity.id);
-                    let mut combined_desc = entity
-                        .value
-                        .get("description")
-                        .and_then(Value::as_str)
-                        .unwrap_or("")
-                        .to_owned();
-                    if let Some(pdesc) = personal_descs.get(&entity.id) {
-                        if !combined_desc.is_empty() {
-                            combined_desc.push_str(" | ");
-                        }
-                        combined_desc.push_str(pdesc);
-                    }
-                    if !is_work_only_or_media_desc(&combined_desc, has_personal_attach) {
-                        let canon = name.to_lowercase();
-                        if all_live_person_full_ids
+                    } else if has_personal_attach
+                        && all_live_person_first_ids
                             .get(&canon)
                             .is_some_and(|ids| ids.len() == 1)
-                            && !blocked_or_owner_person_keys.contains(&canon)
-                        {
-                            let parts: Vec<&str> = name.split_whitespace().collect();
-                            if parts.len() >= 2 {
-                                unique_live_person_by_word.insert(
-                                    canon.clone(),
-                                    (entity.id.clone(), folder.clone(), name.clone()),
-                                );
-                                let first_raw = parts[0];
-                                let first = first_raw.to_lowercase();
-                                if has_personal_attach
-                                    && all_live_person_first_ids
-                                        .get(&first)
-                                        .is_some_and(|ids| ids.len() == 1)
-                                    && !blocked_or_owner_person_keys.contains(&first)
-                                {
-                                    unique_live_person_by_word.insert(
-                                        first,
-                                        (entity.id.clone(), folder.clone(), first_raw.to_owned()),
-                                    );
-                                }
-                            } else if has_personal_attach
-                                && all_live_person_first_ids
-                                    .get(&canon)
-                                    .is_some_and(|ids| ids.len() == 1)
-                            {
-                                unique_live_person_by_word.insert(
-                                    canon.clone(),
-                                    (entity.id.clone(), folder.clone(), name.clone()),
-                                );
-                            }
-                        }
+                    {
+                        unique_live_person_by_word.insert(
+                            canon.clone(),
+                            (entity.id.clone(), folder.clone(), name.clone()),
+                        );
                     }
                 }
-
-                entities_by_id.insert(entity.id.clone(), (folder, entity));
             }
         }
-        Err(_) => {
-            entities_damaged = true;
-        }
+
+        entities_by_id.insert(entity.id.clone(), (folder, entity));
     }
 
-    LivePrivacyState {
+    Some(LivePrivacyState {
         hidden_keys,
-        hidden_damaged,
-        entities_damaged,
-        owner_config_damaged,
-        places_damaged,
+        private,
         owner_entity_id,
         identity_map: EntityIdentityMap {
             resolved,
@@ -822,32 +698,9 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
                 .collect(),
         },
         entities_by_id,
-        blocked_or_owner_person_keys,
-        blocked_entity_keys,
-        hidden_or_work_places,
+        hidden_or_work_places: excluded_keys(&places).collect(),
         unique_live_person_by_word,
-    }
-}
-
-fn entity_is_hidden(folder: &str, entity: &JournalEntity, state: &LivePrivacyState) -> bool {
-    if state.is_hidden_entity(&entity.id, folder, entity.entity_type()) {
-        return true;
-    }
-    let etype = entity.entity_type();
-    if let Some(name) = entity.value.get("name").and_then(Value::as_str)
-        && state.is_hidden_typed(name, etype)
-    {
-        return true;
-    }
-    if let Some(akas) = entity.value.get("aka").and_then(Value::as_array)
-        && akas
-            .iter()
-            .filter_map(Value::as_str)
-            .any(|aka| state.is_hidden_typed(aka, etype))
-    {
-        return true;
-    }
-    false
+    })
 }
 
 fn resize_portrait_jpeg(raw_bytes: &[u8]) -> Option<Vec<u8>> {
@@ -891,8 +744,11 @@ pub(super) fn serve(root: &Path, if_none_match: Option<&str>) -> Result<Response
     let mut wire_words: Vec<WireWord> = Vec::with_capacity(stored.len());
     let mut photo_folders: Vec<Option<String>> = Vec::with_capacity(stored.len());
 
+    // When nothing says what is private, no word is shown.
     for entry in stored {
-        if let Some((word, photo_folder)) = state.shown(root, entry) {
+        if let Some((word, photo_folder)) =
+            (state.as_ref()).and_then(|state| state.shown(root, entry))
+        {
             wire_words.push(word);
             photo_folders.push(photo_folder);
         }
@@ -1039,12 +895,7 @@ mod tests {
         )
         .unwrap();
 
-        let state = load_live_privacy_state(root);
-        assert!(
-            !state.blocked_entity_keys.contains("鈴木"),
-            "hidden Person(鈴木さん) must not mark live Company/Project(鈴木) blocked: {:?}",
-            state.blocked_entity_keys
-        );
+        let state = load_live_privacy_state(root).unwrap();
         let proj = StoredEntry {
             word: "鈴木".to_owned(),
             kind: InternalKind::Project,

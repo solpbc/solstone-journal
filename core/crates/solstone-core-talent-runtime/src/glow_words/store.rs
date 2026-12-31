@@ -17,10 +17,7 @@ use solstone_core_journal_io::{
 use solstone_core_time::parse_day;
 
 use super::context::unmuted_facets;
-use super::decay::{
-    ProjectionSuppressions, WordsLedger, project_current_words_with_suppressions,
-    project_typed_words_with_suppressions,
-};
+use super::decay::{WordsLedger, project_current_words, project_typed_words};
 
 pub const PRIVATE_FILE_OPTIONS: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 pub const PRIVATE_DIR_OPTIONS: StagedDirOptions = StagedDirOptions {
@@ -219,15 +216,11 @@ pub(crate) fn write_state(journal: &Path, state: &WordsState) -> Result<(), Stri
         .map_err(|_| "glow words: failed to write state".to_owned())
 }
 
-pub(crate) fn publish_projection_only(
-    journal: &Path,
-    ledger: &WordsLedger,
-    suppressions: ProjectionSuppressions,
-) -> Result<(), String> {
-    let words = project_current_words_with_suppressions(ledger, suppressions);
+pub(crate) fn publish_projection_only(journal: &Path, ledger: &WordsLedger) -> Result<(), String> {
+    let words = project_current_words(ledger);
     let current_bytes = serde_json::to_vec(&words)
         .map_err(|_| "glow words: failed to serialize projection".to_owned())?;
-    let typed = project_typed_words_with_suppressions(ledger, suppressions);
+    let typed = project_typed_words(ledger);
     let typed_bytes = serde_json::to_vec(&typed)
         .map_err(|_| "glow words: failed to serialize typed projection".to_owned())?;
     let dir = words_dir(journal);
@@ -267,14 +260,12 @@ pub(crate) fn publish_projection_only(
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn publish_day_locked(
     journal: &Path,
     day: &str,
     ledger: &WordsLedger,
     outcome: &str,
     in_flight_until_ms: Option<i64>,
-    suppressions: ProjectionSuppressions,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<bool, String> {
     let _lock = hold_private_state_lock(journal, checkpoint)?;
@@ -288,10 +279,10 @@ pub(crate) fn publish_day_locked(
 
     let ledger_bytes = serde_json::to_vec(ledger)
         .map_err(|_| "glow words: failed to serialize ledger".to_owned())?;
-    let words = project_current_words_with_suppressions(ledger, suppressions);
+    let words = project_current_words(ledger);
     let current_bytes = serde_json::to_vec(&words)
         .map_err(|_| "glow words: failed to serialize projection".to_owned())?;
-    let typed = project_typed_words_with_suppressions(ledger, suppressions);
+    let typed = project_typed_words(ledger);
     let typed_bytes = serde_json::to_vec(&typed)
         .map_err(|_| "glow words: failed to serialize typed projection".to_owned())?;
 

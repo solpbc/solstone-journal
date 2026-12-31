@@ -2572,7 +2572,7 @@ mod enabled {
             .collect();
         assert_eq!(blocked_names, vec!["tessa", "santa fe", "coffee"]);
 
-        // Corrupt places.json fails closed for Place while keeping Person and Thing.
+        // With places.json damaged, any word may be a hidden place.
         std::fs::write(dir.path().join("solstone/apps/map/places.json"), b"{ bad").unwrap();
         let (_, _, body_bad_places) = get_words_raw(&app, basis(CID_A), None, false).await;
         let bad_place_names: Vec<String> =
@@ -2582,7 +2582,7 @@ mod enabled {
                 .iter()
                 .map(|w| w["word"].as_str().unwrap().to_owned())
                 .collect();
-        assert_eq!(bad_place_names, vec!["tessa", "coffee"]);
+        assert_eq!(bad_place_names, [""; 0]);
     }
 
     /// The published word list with what the journal stored about its words.
@@ -2822,19 +2822,92 @@ mod enabled {
             ["maya", "santa fe", "coffee", "harbor"]
         );
 
-        // Nothing is stored about "harbor", so it could be a hidden place.
         write_place(dir.path(), "Old Mill", true);
         let places = dir.path().join("solstone/apps/map/places.json");
         std::fs::write(&places, "{bad").unwrap();
-        assert_eq!(bundle_words(&app).await, ["maya", "coffee"]);
-
+        assert_eq!(bundle_words(&app).await, [""; 0]);
         std::fs::remove_file(&places).unwrap();
+
+        // Any kind of word can have a hidden name in it, so nothing is shown while
+        // one of these is damaged. The words are back once it is readable.
+        for damaged in [
+            "facets/personal/hidden-names.json",
+            "facets/friends/facet.json",
+            "entities/someone/entity.json",
+            "config/journal.json",
+        ] {
+            let path = dir.path().join(damaged);
+            let before = std::fs::read(&path).ok();
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(&path, "{bad").unwrap();
+            assert_eq!(bundle_words(&app).await, [""; 0], "{damaged}");
+            assert_eq!(typed_words(&app).await, [""; 0], "{damaged}");
+            match before {
+                Some(before) => std::fs::write(&path, before).unwrap(),
+                None => std::fs::remove_file(&path).unwrap(),
+            }
+            assert_eq!(
+                bundle_words(&app).await,
+                ["maya", "santa fe", "coffee", "harbor"],
+                "{damaged}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_private_name_isnt_shown_as_any_kind_of_word() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        std::fs::create_dir_all(dir.path().join("config")).unwrap();
         std::fs::write(
-            dir.path().join("facets/personal/hidden-names.json"),
-            "{bad",
+            dir.path().join("config/journal.json"),
+            json!({"identity": {"name": "Samantha Lee"}}).to_string(),
         )
         .unwrap();
-        assert_eq!(bundle_words(&app).await, ["santa fe", "coffee"]);
+        for (id, name, blocked) in [
+            ("bob-smith", "Bob Smith", true),
+            ("austin-lee", "Austin Lee", true),
+            ("bob-lee", "Bob Lee", false),
+        ] {
+            write_entity_record(
+                dir.path(),
+                id,
+                json!({"id": id, "name": name, "type": "Person", "blocked": blocked}),
+                true,
+            );
+        }
+        write_place(dir.path(), "Old Mill", true);
+        for kind in ["theme", "moment", "health", "project"] {
+            let private = ["bob", "bob dinner", "old mill", "old mill picnic", "samantha"];
+            let words = [&private[..], &["yard work", "austin powers"], &["coffee"]].concat();
+            let entries: Vec<Value> = (words.iter())
+                .map(|word| json!({"word": word, "display": word, "kind": kind}))
+                .collect();
+            publish_words(
+                dir.path(),
+                json!(words),
+                Some(json!({"v": 1, "entries": entries}).to_string()),
+                None,
+            );
+            assert_eq!(bundle_words(&app).await, ["yard work", "coffee"], "{kind}");
+            assert_eq!(typed_words(&app).await, ["yard work", "coffee"], "{kind}");
+        }
+
+        // The city stays, and so does someone else with the first name.
+        let entries = json!([
+            {"word": "austin", "display": "Austin", "kind": "place"},
+            {"word": "old mill", "display": "Old Mill", "kind": "place"},
+            {"word": "bob", "display": "Bob", "kind": "person", "entity_id": "bob-lee"},
+            {"word": "austin lee", "display": "Austin Lee", "kind": "person"}
+        ]);
+        publish_words(
+            dir.path(),
+            json!(["austin", "old mill", "bob", "austin lee"]),
+            Some(json!({"v": 1, "entries": entries}).to_string()),
+            None,
+        );
+        assert_eq!(typed_words(&app).await, ["austin", "bob"]);
+        assert_eq!(bundle_words(&app).await, ["austin", "bob"]);
     }
 
     #[tokio::test]
@@ -3055,7 +3128,7 @@ mod enabled {
             .collect();
         assert_eq!(names0, vec!["maya", "cedar boat", "santa fe", "coffee"]);
 
-        // Corrupt hidden-names.json -> fails closed on Person AND Project while keeping Place and Thing.
+        // Corrupt hidden-names.json -> nothing is shown.
         std::fs::write(dir.path().join("facets/personal/hidden-names.json"), b"{ corrupt").unwrap();
         let (st1, _, body1) = get_words_raw(&app, basis(CID_A), None, false).await;
         assert_eq!(st1, 200);
@@ -3065,10 +3138,10 @@ mod enabled {
             .iter()
             .map(|w| w["word"].as_str().unwrap().to_owned())
             .collect();
-        assert_eq!(names1, vec!["santa fe", "coffee"]);
+        assert_eq!(names1, [""; 0]);
         std::fs::remove_file(dir.path().join("facets/personal/hidden-names.json")).unwrap();
 
-        // Malformed entity.json -> fails closed on Person AND Project, emitting zero slug/word logs.
+        // Malformed entity.json -> nothing is shown, emitting zero slug/word logs.
         ACTIVITY_LOGGER_INIT.call_once(|| {
             let _ = log::set_logger(&ACTIVITY_LOGGER);
             log::set_max_level(log::LevelFilter::Warn);
@@ -3086,7 +3159,7 @@ mod enabled {
             .iter()
             .map(|w| w["word"].as_str().unwrap().to_owned())
             .collect();
-        assert_eq!(names2, vec!["santa fe", "coffee"]);
+        assert_eq!(names2, [""; 0]);
         let captured = {
             let guard = ACTIVITY_LOGGER.messages.lock().unwrap();
             let start = log_start.min(guard.len());
@@ -3105,7 +3178,7 @@ mod enabled {
         std::fs::remove_dir_all(&bad_dir).unwrap();
 
         // Corrupt non-personal facet.json -> observe_declared_facet_inventory classifies it as
-        // malformed, failing closed on Person AND Project while preserving Place and Thing.
+        // malformed, and nothing is shown.
         let corrupt_facet_dir = dir.path().join("facets/friends");
         std::fs::create_dir_all(&corrupt_facet_dir).unwrap();
         std::fs::write(corrupt_facet_dir.join("facet.json"), b"{ corrupt").unwrap();
@@ -3117,7 +3190,7 @@ mod enabled {
             .iter()
             .map(|w| w["word"].as_str().unwrap().to_owned())
             .collect();
-        assert_eq!(names3, vec!["santa fe", "coffee"]);
+        assert_eq!(names3, [""; 0]);
         std::fs::remove_dir_all(&corrupt_facet_dir).unwrap();
 
         // Negative portrait guard: eligible Person with `decision.photo: None`, a populated `last`

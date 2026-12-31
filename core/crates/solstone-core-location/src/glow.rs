@@ -36,13 +36,27 @@ pub fn excluded_keys(store: &PlaceStore) -> impl Iterator<Item = String> {
         .iter()
         .filter(|place| excluded(place))
         .filter_map(Place::owner_name)
-        .flat_map(|name| {
-            let raw = name.trim();
-            [
-                (!raw.is_empty()).then(|| raw.to_lowercase()),
-                clean_location_label(raw).map(|short| short.to_lowercase()),
-            ]
-            .into_iter()
-            .flatten()
-        })
+        .flat_map(|name| labels(&name))
+}
+
+/// The names the owner gave the places [`excluded_keys`] covers. One the owner
+/// only marked as work has none.
+pub fn excluded_names(store: &PlaceStore) -> impl Iterator<Item = String> {
+    store
+        .places
+        .iter()
+        .filter(|place| excluded(place))
+        .filter_map(|place| place.name.as_deref())
+        .flat_map(labels)
+}
+
+/// A name in lower case, and its short form when it has one.
+fn labels(name: &str) -> impl Iterator<Item = String> + use<> {
+    let raw = name.trim();
+    [
+        (!raw.is_empty()).then(|| raw.to_lowercase()),
+        clean_location_label(raw).map(|short| short.to_lowercase()),
+    ]
+    .into_iter()
+    .flatten()
 }
