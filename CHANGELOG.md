@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, yesterday's daily summary now sits above your experiences. for new daily summaries, your journal now asks the model for a plain summary of what happened during the day, without a separate "needs attention" section or numbered speaker labels. summaries your journal already saved stay on disk, and the today view, the thinking view, and search no longer show their retired sections.
 - on the today view and the week view, your experiences now lead "your week". days without an experience still show a line from their daily summary when there is one, and days with an experience no longer show a daily summary line alongside it. when a week finishes with experiences and no daily summary lines, your journal still sends the "your week is ready" notification.
 - in search, notes your journal keeps about a person or thing now show under their day, with a link to who or what they're about. your journal gets older notes ready soon after you update.
+- you can now search for the label on a person or thing.
 
 ### Fixed
 

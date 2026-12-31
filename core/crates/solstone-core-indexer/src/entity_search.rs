@@ -49,6 +49,7 @@ pub fn build_entity_search(journal: &Path) -> io::Result<EntitySearchBuild> {
     let zone = solstone_core_journal_config::owner_zone(journal);
     let mut rows = Vec::new();
     for (entity_id, identity) in identities {
+        let identity = Value::Object(identity);
         if json_truthy(identity.get("blocked")) {
             continue;
         }
@@ -62,6 +63,9 @@ pub fn build_entity_search(journal: &Path) -> io::Result<EntitySearchBuild> {
         let mut identity_lines = vec![format!("{name} ({entity_type})")];
         if !aka_list.is_empty() {
             identity_lines.push(format!("Also known as: {}", aka_list.join(", ")));
+        }
+        if let Some(label) = solstone_core_entity::entity_label(&identity) {
+            identity_lines.push(label.text);
         }
 
         let path = format!("entity_search:{entity_id}");
@@ -484,6 +488,43 @@ mod tests {
             "20260927"
         );
         assert_eq!(ts_to_day(&json!("not a time"), utc), "");
+    }
+
+    #[test]
+    fn a_label_has_a_line_of_its_own_after_the_names_and_the_owner_has_none() {
+        let root = temp_root("labels");
+        let label = r#""label":{"text":"piano teacher","set_by":"owner"}"#;
+        for (id, more) in [
+            ("ann", r#""type":"Person","aka":["AL"]"#),
+            ("mill", r#""type":"Company""#),
+            ("owner", r#""type":"Person","is_principal":true"#),
+        ] {
+            write(
+                &root,
+                &format!("entities/{id}/entity.json"),
+                &format!(r#"{{"name":"{id}",{more},{label}}}"#),
+            );
+        }
+        write(
+            &root,
+            "facets/work/entities/mill/entity.json",
+            r#"{"description":"Grinds flour","tags":["trade"]}"#,
+        );
+        let build = build_entity_search(&root).expect("build entity search");
+        let content = build
+            .rows
+            .iter()
+            .map(|row| row.content.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            content,
+            [
+                "ann (Person)\nAlso known as: AL\npiano teacher",
+                "mill (Company)\npiano teacher\nGrinds flour\nTags: trade",
+                "owner (Person)",
+            ]
+        );
+        fs::remove_dir_all(root).expect("cleanup");
     }
 
     #[test]

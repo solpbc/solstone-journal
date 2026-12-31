@@ -473,3 +473,43 @@ fn a_saved_file_is_read_again_by_its_full_path_when_the_journals_path_is_a_symli
     read_again_by_full_path(&journal, &link);
     fs::remove_file(link).unwrap();
 }
+
+#[test]
+fn labels_reach_an_older_index_and_never_a_connection() {
+    let journal = denver("labels");
+    journal.json(
+        "entities/ann/entity.json",
+        json!({
+            "id": "ann", "name": "Ann Lee", "type": "Company",
+            "label": {"text": "labelneedle", "set_by": "owner"},
+        }),
+    );
+    journal.scan(true);
+    // An older build wrote the entry without its label.
+    let conn = journal.conn();
+    let content = "UPDATE chunks SET content=? WHERE path='entity_search:ann'";
+    assert_eq!(conn.execute(content, ["Ann Lee (Company)"]).unwrap(), 1);
+    drop(conn);
+
+    journal.scan(false);
+    let found: Vec<String> = journal
+        .conn()
+        .prepare("SELECT path FROM chunks WHERE chunks MATCH 'labelneedle'")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(found, ["entity_search:ann"]);
+    // A connection's search takes only what is marked eligible here.
+    let shared: i64 = journal
+        .conn()
+        .query_row(
+            "SELECT count(*) FROM chunk_classification \
+             WHERE path GLOB 'entity_search:*' AND eligible=1",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(shared, 0);
+}
