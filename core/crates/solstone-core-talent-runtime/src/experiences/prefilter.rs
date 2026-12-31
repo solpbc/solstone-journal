@@ -4,6 +4,7 @@
 //! Deterministic pre-filter, `m5` subset collapse, storyless fallback,
 //! corroborated `Person` extraction, and natural channel-token humanization.
 
+use std::cell::LazyCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
@@ -15,6 +16,7 @@ use solstone_core_entity::{
     EntityIdentityMap, hidden_participation_ids_for_live, live_journal_entities,
     live_merge_successor_in, merged_successor, read_identity_map,
 };
+use solstone_core_facets::activity_people::ActivityPeople;
 use solstone_core_facets::{
     ExperienceRecord, leave_out_removed, list_declared_facet_names, load_activity_records,
     load_experiences, read_facet_declaration,
@@ -1224,6 +1226,7 @@ pub fn load_day_multi_facet_pool(
     let facets = load_active_facets(journal, facets_filter)?;
     let owner = OwnerIdentity::load(journal);
     let persons = PersonIndex::load(journal);
+    let named = LazyCell::new(|| ActivityPeople::load(journal));
     let day_beside = solstone_core_location::DayBeside::read(journal, day);
     let prev_beside = solstone_core_location::DayBeside::read(journal, &prev_day);
     let (excluded_keys, open_prev_experiences) =
@@ -1411,6 +1414,10 @@ pub fn load_day_multi_facet_pool(
                     if role == "attendee" {
                         has_unnamed_voice_attendees = true;
                     }
+                    continue;
+                }
+                // No id says whose it is, so it may be the name of someone hidden.
+                if id.is_none() && named.hides_person(Some(&cand.facet), nm, Some(eid)) {
                     continue;
                 }
                 let label = Label {
@@ -1867,6 +1874,53 @@ mod tests {
             let both = pool_item(root, "coding", "desk", listed.clone());
             assert_eq!(both.people, [name], "{listed}");
         }
+    }
+
+    /// The model never gets the name of someone the owner hid, also where no id
+    /// says it's theirs. Someone visible of that name is still listed.
+    #[test]
+    fn a_hidden_name_nothing_links_is_not_offered() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let hidden = json!({"name": "Bob Finch", "aka": ["Finchy"], "blocked": true});
+        save_person(root, "bob", hidden);
+        for name in ["Sam Rivera", "Mina Okafor"] {
+            let id = name.to_lowercase().replace(' ', "_");
+            save_person(root, &id, json!({"name": name}));
+        }
+        save_person(
+            root,
+            "sam_2",
+            json!({"name": "Sam Rivera", "blocked": true}),
+        );
+        let place = json!({"id": "finchy", "name": "Finchy", "type": "Place"});
+        solstone_core_entity::save_entity_identity(root, "finchy", &place, None).unwrap();
+        let names = root.join("facets").join("work").join("hidden-names.json");
+        fs::create_dir_all(names.parent().unwrap()).unwrap();
+        let in_facet =
+            json!({"names": [{"name": "Cleo Hart", "hidden_at": "2026-01-02T03:04:05Z"}]});
+        fs::write(&names, in_facet.to_string()).unwrap();
+        let listed = |name: &str| {
+            let call = json!([attendee("", name, "audio")]);
+            pool_item(root, "call", "mobile", call).people
+        };
+        for name in ["Bob Finch", "bob finch", "Finchy", "Cleo Hart"] {
+            assert_eq!(listed(name), Vec::<String>::new(), "{name}");
+        }
+        for name in ["Sam Rivera", "Mina Okafor", "Dana Wells"] {
+            assert_eq!(listed(name), [format!("{name}?")]);
+        }
+
+        // When who is hidden can't be read, only someone linked is.
+        fs::write(&names, "{").unwrap();
+        assert_eq!(listed("Dana Wells"), Vec::<String>::new());
+        let linked = json!([attendee("mina_okafor", "Mina Okafor", "audio")]);
+        assert_eq!(
+            pool_item(root, "call", "mobile", linked).people,
+            ["Mina Okafor"]
+        );
+        let unnamed = json!([attendee("", "Speaker 2", "audio")]);
+        assert!(pool_item(root, "call", "mobile", unnamed).has_unnamed_voice_attendees);
     }
 
     /// The owner is Ada Lovelace, who took in `old_ada`, and a friend is saved.
