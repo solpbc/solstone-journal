@@ -18,8 +18,8 @@ use solstone_core_journal_io::{
     read_health_marker,
 };
 use solstone_core_system::catchup::{
-    SegmentRepairOutcome, read_raw_input_fingerprint, record_daily_catchup_progress,
-    record_segment_repair_attempt, record_segment_repair_outcome,
+    DailyProgress, SegmentRepairOutcome, read_raw_input_fingerprint, record_segment_repair_attempt,
+    record_segment_repair_outcome,
 };
 use solstone_core_system_health::{
     FilesystemHealthLogSource, FilesystemSegmentSource, SegmentIdentity, blocked_segment_details,
@@ -39,6 +39,7 @@ use crate::segment;
 
 #[derive(Clone)]
 struct CompletionScope {
+    attempt: DailyProgress,
     scoped_stream: bool,
     observed_generation: u64,
     observed_fingerprint: String,
@@ -202,6 +203,7 @@ fn run_with_phase_process(
     // This snapshot describes the whole-day catchup: Sense may resolve an
     // existing blocker before repair begins, and that is still real daily
     // progress.  The repair phase takes its own snapshot after Sense below.
+    let attempt = DailyProgress::for_dispatch(&context.journal, &context.day);
     let lifecycle_blockers = blocked_segments(context)?;
     let segment_workers = usize::try_from(
         args.segment_workers
@@ -604,6 +606,7 @@ fn run_with_phase_process(
         context,
         log,
         CompletionScope {
+            attempt,
             scoped_stream: args.stream.is_some(),
             observed_generation,
             observed_fingerprint,
@@ -1514,7 +1517,10 @@ fn maybe_finalize_completion(
         && daily.applicable_units.is_subset(&daily.terminal_units)
         && segment_blockers.is_empty();
     if let Some((cleared, remaining)) = progress {
-        record_daily_catchup_progress(&context.journal, &context.day, cleared, remaining);
+        scope
+            .attempt
+            .clone()
+            .record(&context.journal, &context.day, cleared, remaining);
     }
     if !completion_candidate {
         // ⚠ `failed`, not `unfinished`: a skipped phase blocks completion and
@@ -1932,6 +1938,7 @@ mod tests {
 
     fn completion_scope(journal: &std::path::Path, generation: u64) -> CompletionScope {
         CompletionScope {
+            attempt: DailyProgress::observe(journal, DAY),
             scoped_stream: false,
             observed_generation: generation,
             observed_fingerprint: read_raw_input_fingerprint(journal, DAY).unwrap(),
@@ -2385,6 +2392,7 @@ mod tests {
             &context,
             &mut log,
             CompletionScope {
+                attempt: DailyProgress::observe(journal.path(), DAY),
                 scoped_stream: true,
                 observed_generation: 1,
                 observed_fingerprint: read_raw_input_fingerprint(journal.path(), DAY).unwrap(),

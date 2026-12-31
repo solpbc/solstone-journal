@@ -1415,6 +1415,16 @@ struct WorkerLease {
 struct DesktopLaunch(Arc<QueueInner>);
 
 pub const IMPORT_REFERENCE: &str = "SOLSTONE_IMPORT_TASK_REF";
+const DAILY_REFERENCE: &str = "SOLSTONE_DAILY_CATCHUP_REF";
+thread_local! {
+    static CALLABLE_DAILY:std::cell::OnceCell<String>=const{std::cell::OnceCell::new()};
+}
+
+pub fn daily_dispatch_reference() -> Option<String> {
+    CALLABLE_DAILY
+        .with(|task| task.get().cloned())
+        .or_else(|| std::env::var(DAILY_REFERENCE).ok())
+}
 impl Drop for DesktopLaunch {
     fn drop(&mut self) {
         let mut state = self.0.state.lock().unwrap();
@@ -4756,6 +4766,11 @@ fn start_dispatch_frame(inner: Arc<QueueInner>, mut dispatch: Dispatch) {
                 reference: worker_reference,
             };
             let result = catch_unwind(AssertUnwindSafe(|| {
+                if worker_dispatch.daily_catchup_admission.is_some() {
+                    CALLABLE_DAILY.with(|task| {
+                        let _ = task.set(worker_dispatch.submission.reference.clone());
+                    });
+                }
                 callable_worker(
                     &worker_argv(&worker_dispatch),
                     CallableTaskContext {
@@ -5613,6 +5628,9 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
                     let mut environment = inner.options.child_environment.clone();
                     if primary.starts_with("import:") {
                         environment.insert(IMPORT_REFERENCE.into(), primary.clone().into());
+                    }
+                    if dispatch.daily_catchup_admission.is_some() {
+                        environment.insert(DAILY_REFERENCE.into(), primary.clone().into());
                     }
                     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
                     {

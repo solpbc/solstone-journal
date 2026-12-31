@@ -491,11 +491,11 @@ impl WorkDiscovery {
                             &drained,
                         ));
                     }
-                    let now_ms = jiff::Timestamp::now().as_millisecond();
+                    // Use the deadline published by this pass. History work
+                    // can consume some of the rest before we get here.
                     if !rest(
                         &receiver,
-                        next_rest(automatic,pass,now_ms,backlog.earliest_next_retry_ms,backlog.explicit_due_ms)
-                            .map(|delay| ended + delay),
+                        backlog.wake.or_else(|| automatic.then(||ended+rest_after(pass))),
                         &early,
                     ) {
                         return;
@@ -556,14 +556,16 @@ impl Drop for WorkDiscovery {
 /// What the last pass handed the queue.
 #[derive(Default)]
 struct Backlog {
+    wake: Option<Instant>,
+    #[cfg(test)]
     explicit_due_ms: Option<i64>,
     /// How many ranked tasks the pass handed over.
     handed: usize,
     /// What the pass found of import and history work, when it inspected
     /// every day.
     history: Option<HistoryWork>,
-    /// Earliest future `next_retry_ms` across policy-permitted pending
-    /// transient segment retries seen in this pass.
+    /// Earliest permitted whole-day or segment retry.
+    #[cfg(test)]
     earliest_next_retry_ms: Option<i64>,
     /// What the pass handed over, and the snapshot it published.
     #[cfg(test)]
@@ -573,6 +575,7 @@ struct Backlog {
 }
 
 struct DayWork {
+    daily_retry_ms: Option<i64>,
     pending_library_stills: Vec<String>,
     pending_email_attachments: Vec<(String, String, Vec<String>)>,
     candidates: Vec<DiscoveredTask>,
@@ -1484,6 +1487,7 @@ fn inspect_day_with_capabilities(
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
         .date();
     let mut work = DayWork {
+        daily_retry_ms: None,
         pending_library_stills: Vec::new(),
         pending_email_attachments: Vec::new(),
         candidates: Vec::new(),
@@ -2132,23 +2136,36 @@ fn queue_daily(
     } else if !policy.permits(p.band) {
         report.band(p.band).permission_held += owed;
         held(report, day, None, p.band, policy.hold_reason(p.band));
-    } else if !solstone_core_system::catchup::eligible_since_ask_or_fail_open(
-        journal,
-        day,
-        SystemTime::now(),
-        // A request to process the day waives only the wait earned before it,
-        // as an ask to think it again does. Owed units it cannot finish, such
-        // as an owner conflict, stay with their own recovery, and the day
-        // rests on its retry wait rather than running again at once. A day
-        // that failed only because thinking was not answered waives it the
-        // same way once its shorter rest is over: that wait grows for a day,
-        // and an outage says nothing about the day's own work.
-        ask.asked_at_ms
-            .max(intent.and_then(|intent| intent.asked_at_ms))
-            .max(outage_retry_at.filter(|at| jiff::Timestamp::now().as_millisecond() >= *at)),
-    ) {
-        held(report, day, None, p.band, "retry_wait");
     } else {
+        use solstone_core_system::catchup::{DrainStatus, drain_status_since_ask};
+        let status = drain_status_since_ask(
+            journal,
+            day,
+            SystemTime::now(),
+            // A request to process the day waives only the wait earned before it,
+            // as an ask to think it again does. Owed units it cannot finish, such
+            // as an owner conflict, stay with their own recovery, and the day
+            // rests on its retry wait rather than running again at once. A day
+            // that failed only because thinking was not answered waives it the
+            // same way once its shorter rest is over: that wait grows for a day,
+            // and an outage says nothing about the day's own work.
+            ask.asked_at_ms
+                .max(intent.and_then(|intent| intent.asked_at_ms))
+                .max(outage_retry_at.filter(|at| jiff::Timestamp::now().as_millisecond() >= *at)),
+        );
+        if status != DrainStatus::Ready {
+            if let DrainStatus::WaitUntilMs(at) = status {
+                // An outage can waive a long backoff before its own
+                // watermark. Re-evaluate the exemption when it matures.
+                work.daily_retry_ms = Some(
+                    outage_retry_at
+                        .filter(|due| *due > jiff::Timestamp::now().as_millisecond())
+                        .map_or(at, |due| at.min(due)),
+                );
+            }
+            held(report, day, None, p.band, "retry_wait");
+            return Ok(false);
+        }
         report.band(p.band).eligible += owed;
         work.candidates.push(task(day, None, p, intent));
         return Ok(true);
@@ -3325,6 +3342,9 @@ fn reconcile_pass_with_roots(
                 if work.daily_current {
                     fulfilled_days.insert(day.clone());
                 }
+                if let Some(at) = work.daily_retry_ms {
+                    earliest_next_retry_by_day.insert(day.clone(), at);
+                }
                 day_candidates.extend(work.candidates);
             }
             Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
@@ -3412,7 +3432,10 @@ fn reconcile_pass_with_roots(
                         fulfilled_days.remove(&day);
                     }
                     if let Some(due_ms) = transient.earliest_next_retry_ms {
-                        earliest_next_retry_by_day.insert(day.clone(), due_ms);
+                        earliest_next_retry_by_day
+                            .entry(day.clone())
+                            .and_modify(|at| *at = (*at).min(due_ms))
+                            .or_insert(due_ms);
                     }
                 }
                 Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
@@ -3686,14 +3709,16 @@ fn reconcile_pass_with_roots(
         .min();
     let earliest_next_retry_ms = earliest_next_retry_by_day.values().copied().min();
     report.as_of_ms = jiff::Timestamp::now().as_millisecond();
-    report.next_pass_ms = next_rest(
+    let rest_start = Instant::now();
+    let delay = next_rest(
         automatic,
         pass_started.elapsed(),
         report.as_of_ms,
         earliest_next_retry_ms,
         explicit_due_ms,
-    )
-    .map(|delay| report.as_of_ms.saturating_add(delay.as_millis() as i64));
+    );
+    report.next_pass_ms =
+        delay.map(|delay| report.as_of_ms.saturating_add(delay.as_millis() as i64));
     let ended = jiff::Timestamp::now();
     // A pass that crossed midnight keeps the last line until the next pass.
     if import_errors.is_empty() && daily_coverage::local_day(journal, ended) == pass_day {
@@ -3709,9 +3734,12 @@ fn reconcile_pass_with_roots(
     }
     report.publish_checked(journal, checkpoint)?;
     Ok(Backlog {
+        wake: delay.map(|delay| rest_start + delay),
+        #[cfg(test)]
         explicit_due_ms,
         handed,
         history,
+        #[cfg(test)]
         earliest_next_retry_ms,
         #[cfg(test)]
         offered,
@@ -5520,7 +5548,9 @@ mod tests {
                         // Let the handler finish before entering rest. Shorten
                         // only the first scheduled wait in this test.
                         wait.recv_timeout(Duration::from_secs(10)).unwrap();
-                        backlog.explicit_due_ms = backlog.explicit_due_ms.map(|_| 0);
+                        if backlog.explicit_due_ms.is_some() {
+                            backlog.wake = Some(Instant::now());
+                        }
                     }
                     Ok(backlog)
                 },
@@ -8176,6 +8206,38 @@ mod tests {
     /// The day's retry wait grows for a day. A day that failed only because
     /// thinking was not answered rests far less, and a day whose own request
     /// failed keeps the wait.
+    #[test]
+    fn a_daily_wait_sets_the_bounded_automatic_wake() {
+        let root = fixture("local");
+        let day = "19990101";
+        thought_without_receipt(root.path(), day, &["130000_600"]);
+        let queue = queue(root.path());
+        let stopped = AtomicBool::new(false);
+        let now = jiff::Timestamp::now().as_millisecond();
+        let due = (now / 1000 + 30) * 1000;
+        solstone_core_system::catchup::record_daily_catchup_admission_failure(
+            root.path(),
+            day,
+            (due / 1000 - 600) as f64,
+        );
+        let backlog = reconcile_pass(root.path(), &queue, &stopped, true).unwrap();
+        assert!(!queue.contains_reference("supervisor-work-19990101-daily"));
+        assert_eq!(backlog.earliest_next_retry_ms, Some(due));
+        assert_eq!(backlog.explicit_due_ms, None);
+        let published = backlog.published.as_ref().unwrap();
+        assert_eq!(published.next_pass_ms, Some(published.as_of_ms + 60_000));
+        assert!(backlog.wake.is_some());
+        let pass = Duration::from_millis(591388);
+        assert_eq!(
+            next_rest(true, pass, now, backlog.earliest_next_retry_ms, None),
+            Some(pass * 3)
+        );
+        assert_eq!(
+            next_rest(false, pass, now, backlog.earliest_next_retry_ms, None),
+            None
+        );
+    }
+
     #[test]
     fn an_outage_does_not_earn_a_day_the_long_retry_wait() {
         use solstone_core_journal_io::{

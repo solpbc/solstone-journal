@@ -168,6 +168,24 @@ fn reset_after_fingerprint_change(record: &mut Map<String, Value>, reset_attempt
     record.insert("last_outcome".to_owned(), json!(""));
 }
 
+fn apply_daily_backoff(record: &mut Map<String, Value>, ended_at: f64) {
+    let progress = record
+        .get("daily_progress")
+        .and_then(Value::as_object)
+        .and_then(|value| value.get("cleared"))
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    if progress > 0 {
+        record.insert("last_outcome".to_owned(), json!("progressing"));
+        record.insert("consecutive_non_completion".to_owned(), json!(0));
+        record.insert("next_retry_at".to_owned(), json!(ended_at + 600.0));
+        record.insert("entered_backoff_at".to_owned(), Value::Null);
+        record.insert("notified_at".to_owned(), Value::Null);
+    } else {
+        apply_no_progress_backoff(record, ended_at);
+    }
+}
+
 fn apply_no_progress_backoff(record: &mut Map<String, Value>, ended_at: f64) {
     record.insert("cleared".to_owned(), Value::Null);
     record.insert("remaining".to_owned(), Value::Null);
@@ -322,16 +340,53 @@ fn update_catchup_state_checked(
 
 /// Record daily progress.  Unlike repair records, this deliberately never prunes.
 pub fn record_daily_catchup_progress(journal: &Path, day: &str, cleared: usize, remaining: usize) {
-    update_catchup_state(journal, false, |entries| {
-        let key = catchup_state_key(day, KIND_DAILY_CATCHUP);
-        let mut record = record_from_entry(entries.get(&key), day, KIND_DAILY_CATCHUP);
-        record.insert(
-            "daily_progress".to_owned(),
-            json!({"cleared": cleared, "remaining": remaining}),
-        );
-        entries.insert(key, Value::Object(record));
-        true
-    });
+    DailyProgress::observe(journal, day).record(journal, day, cleared, remaining)
+}
+
+/// Compare the active reference and its start time, since a retry can reuse a
+/// reference. An old run must never report its clears on a successor.
+#[derive(Clone)]
+pub struct DailyProgress(Option<Value>);
+impl DailyProgress {
+    pub fn for_dispatch(journal: &Path, day: &str) -> Self {
+        let observed = Self::observe(journal, day);
+        if let Some(active) = observed.0.as_ref().filter(|value| !value.is_null())
+            && active
+                .get("ref")
+                .and_then(Value::as_str)
+                .is_none_or(|reference| {
+                    Some(reference) != crate::queue::daily_dispatch_reference().as_deref()
+                })
+        {
+            return Self(None);
+        }
+        observed
+    }
+    pub fn observe(journal: &Path, day: &str) -> Self {
+        Self(read_entries(journal).ok().map(|entries| {
+            entries
+                .get(&catchup_state_key(day, KIND_DAILY_CATCHUP))
+                .and_then(|entry| entry.get("active"))
+                .cloned()
+                .unwrap_or(Value::Null)
+        }))
+    }
+
+    pub fn record(self, journal: &Path, day: &str, cleared: usize, remaining: usize) {
+        update_catchup_state(journal, false, |entries| {
+            let key = catchup_state_key(day, KIND_DAILY_CATCHUP);
+            let mut record = record_from_entry(entries.get(&key), day, KIND_DAILY_CATCHUP);
+            if self.0.as_ref() != Some(record.get("active").unwrap_or(&Value::Null)) {
+                return false;
+            }
+            record.insert(
+                "daily_progress".to_owned(),
+                json!({"cleared": cleared, "remaining": remaining}),
+            );
+            entries.insert(key, Value::Object(record));
+            true
+        });
+    }
 }
 
 /// Record an automatic whole-day catchup dispatch before its worker can start.
@@ -663,21 +718,7 @@ where
                     },
                 );
                 record.insert("bounded".to_owned(), json!(outcome.timed_out));
-                let progress = record
-                    .get("daily_progress")
-                    .and_then(Value::as_object)
-                    .and_then(|value| value.get("cleared"))
-                    .and_then(Value::as_u64)
-                    .unwrap_or(0);
-                if progress > 0 {
-                    record.insert("last_outcome".to_owned(), json!("progressing"));
-                    record.insert("consecutive_non_completion".to_owned(), json!(0));
-                    record.insert("next_retry_at".to_owned(), json!(outcome.ended_at + 600.0));
-                    record.insert("entered_backoff_at".to_owned(), Value::Null);
-                    record.insert("notified_at".to_owned(), Value::Null);
-                } else {
-                    apply_no_progress_backoff(&mut record, outcome.ended_at);
-                }
+                apply_daily_backoff(&mut record, outcome.ended_at);
             }
             if daily_completed
                 && let Some(repair_key) = settled_segment_repair_key(entries, day, &record)
@@ -855,7 +896,7 @@ where
                     } else {
                         record.insert("last_outcome".to_owned(), json!("interrupted"));
                         record.insert("reason_code".to_owned(), json!("interrupted"));
-                        apply_no_progress_backoff(&mut record, ended_at);
+                        apply_daily_backoff(&mut record, ended_at);
                     }
                 } else if fingerprint_changed {
                     reset_after_fingerprint_change(&mut record, false);
@@ -1027,16 +1068,35 @@ pub fn day_eligible_to_drain(
     kind: CatchupKind,
     now: SystemTime,
 ) -> Result<bool, CatchupError> {
-    let entries = read_entries(journal)?;
+    Ok(matches!(
+        drain_status(journal, day, kind, now, &read_entries(journal)?)?,
+        DrainStatus::Ready
+    ))
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub enum DrainStatus {
+    Ready,
+    Active,
+    WaitUntilMs(i64),
+}
+
+fn drain_status(
+    journal: &Path,
+    day: &str,
+    kind: CatchupKind,
+    now: SystemTime,
+    entries: &Map<String, Value>,
+) -> Result<DrainStatus, CatchupError> {
     let key = format!("{day}:{}", kind.as_str());
     let Some(entry) = entries.get(&key) else {
-        return Ok(true);
+        return Ok(DrainStatus::Ready);
     };
     let entry = entry
         .as_object()
         .ok_or_else(|| CatchupError::State(format!("entry {key} is not an object")))?;
     if entry.get("active").is_some_and(json_truthy) {
-        return Ok(false);
+        return Ok(DrainStatus::Active);
     }
     let retry_at = entry.get("next_retry_at").map_or(Ok(0.0), json_number)?;
     let now = now
@@ -1044,19 +1104,24 @@ pub fn day_eligible_to_drain(
         .unwrap_or_default()
         .as_secs_f64();
     if now >= retry_at {
-        return Ok(true);
+        return Ok(DrainStatus::Ready);
     }
+    let wait = DrainStatus::WaitUntilMs((retry_at * 1000.0).ceil() as i64);
     if retry_at > 0.0
         && entry.get("reason_code").and_then(Value::as_str) == Some("admission_unreadable")
     {
-        return Ok(false);
+        return Ok(wait);
     }
     let fingerprint = entry
         .get("fingerprint")
         .and_then(Value::as_str)
         .ok_or_else(|| CatchupError::State(format!("entry {key} has no string fingerprint")))?;
     match read_raw_input_fingerprint(journal, day) {
-        Ok(current) => Ok(current != fingerprint),
+        Ok(current) => Ok(if current != fingerprint {
+            DrainStatus::Ready
+        } else {
+            wait
+        }),
         // A terminal/restart fingerprint failure has already been charged a
         // retry boundary. Repeating the same unreadable scan must not let the
         // automatic fail-open wrapper resubmit it before that boundary.
@@ -1065,7 +1130,7 @@ pub fn day_eligible_to_drain(
                 && entry.get("reason_code").and_then(Value::as_str)
                     == Some("fingerprint_unreadable") =>
         {
-            Ok(false)
+            Ok(wait)
         }
         Err(error) => Err(error),
     }
@@ -1205,20 +1270,7 @@ fn sorted_input_digest(mut entries: Vec<(String, String)>) -> String {
 }
 
 pub fn eligible_or_fail_open(journal: &Path, day: &str, now: SystemTime) -> bool {
-    match (|| {
-        Ok::<_, CatchupError>(
-            day_eligible_to_drain(journal, day, CatchupKind::DailyCatchup, now)?
-                && day_eligible_to_drain(journal, day, CatchupKind::SegmentRepair, now)?,
-        )
-    })() {
-        Ok(eligible) => eligible,
-        Err(error) => {
-            eprintln!(
-                "supervisor: catchup eligibility check failed for {day}; treating as eligible: {error}"
-            );
-            true
-        }
-    }
+    eligible_since_ask_or_fail_open(journal, day, now, None)
 }
 
 /// [`eligible_or_fail_open`], where a backoff whose last attempt began
@@ -1231,36 +1283,48 @@ pub fn eligible_since_ask_or_fail_open(
     now: SystemTime,
     asked_at_ms: Option<i64>,
 ) -> bool {
-    let Some(asked_at_ms) = asked_at_ms else {
-        return eligible_or_fail_open(journal, day, now);
-    };
-    match (|| {
-        let entries = read_entries(journal)?;
-        for kind in [CatchupKind::DailyCatchup, CatchupKind::SegmentRepair] {
-            let earned_before_ask = entries
-                .get(&catchup_state_key(day, kind.as_str()))
-                .and_then(Value::as_object)
-                .is_some_and(|entry| {
-                    !entry.get("active").is_some_and(json_truthy)
-                        && entry
-                            .get("last_attempt_at")
-                            .and_then(Value::as_f64)
-                            .is_some_and(|seconds| seconds * 1000.0 < asked_at_ms as f64)
-                });
-            if !earned_before_ask && !day_eligible_to_drain(journal, day, kind, now)? {
-                return Ok(false);
-            }
-        }
-        Ok::<_, CatchupError>(true)
-    })() {
-        Ok(eligible) => eligible,
+    matches!(
+        drain_status_since_ask(journal, day, now, asked_at_ms),
+        DrainStatus::Ready
+    )
+}
+
+/// Eligibility and its wake hint must come from the same observation. A
+/// read error cannot erase a hold already established for the other kind.
+pub fn drain_status_since_ask(
+    journal: &Path,
+    day: &str,
+    now: SystemTime,
+    asked_at_ms: Option<i64>,
+) -> DrainStatus {
+    let entries = match read_entries(journal) {
+        Ok(entries) => entries,
         Err(error) => {
-            eprintln!(
-                "supervisor: catchup eligibility check failed for {day}; treating as eligible: {error}"
-            );
-            true
+            log::warn!("catchup eligibility unavailable for {day}: {error}");
+            return DrainStatus::Ready;
+        }
+    };
+    let mut wait = None;
+    for kind in [CatchupKind::DailyCatchup, CatchupKind::SegmentRepair] {
+        let entry = entries.get(&catchup_state_key(day, kind.as_str()));
+        if let Some(ask) = asked_at_ms
+            && let Some(entry) = entry
+            && !entry.get("active").is_some_and(json_truthy)
+            && entry
+                .get("last_attempt_at")
+                .and_then(Value::as_f64)
+                .is_some_and(|seconds| seconds * 1000.0 < ask as f64)
+        {
+            continue;
+        }
+        match drain_status(journal, day, kind, now, &entries) {
+            Ok(DrainStatus::Ready) => {}
+            Ok(DrainStatus::Active) => return DrainStatus::Active,
+            Ok(DrainStatus::WaitUntilMs(at)) => wait = wait.max(Some(at)),
+            Err(error) => log::warn!("catchup eligibility unavailable for {day}: {error}"),
         }
     }
+    wait.map_or(DrainStatus::Ready, DrainStatus::WaitUntilMs)
 }
 
 /// Return days with a persisted, expired retry watermark without fingerprint work.
@@ -3023,6 +3087,44 @@ mod tests {
         let daily = &state["entries"][catchup_state_key("20260101", KIND_DAILY_CATCHUP)];
         assert_eq!(daily["consecutive_non_completion"], 0);
         assert_eq!(daily["next_retry_at"], 0.0);
+    }
+
+    #[test]
+    fn manual_and_replaced_daily_writers_cannot_credit_the_active_run() {
+        let bed = Bed::new("progress-ownership");
+        let day = "20260101";
+        record_daily_catchup_attempt(&bed.root, day, "first", 1.0, 1, &empty_fingerprint());
+        let old = DailyProgress::observe(&bed.root, day);
+        record_daily_catchup_attempt(&bed.root, day, "first", 2.0, 1, &empty_fingerprint());
+        old.record(&bed.root, day, 3, 1);
+        DailyProgress::for_dispatch(&bed.root, day).record(&bed.root, day, 3, 1);
+        let entries = read_entries(&bed.root).unwrap();
+        assert!(entries[&catchup_state_key(day, KIND_DAILY_CATCHUP)]["daily_progress"].is_null());
+    }
+
+    #[test]
+    fn interrupted_progress_does_not_double_the_retry_wait() {
+        let bed = Bed::new("interrupted-progress");
+        crate::daily_coverage::configure_no_daily_work(&bed.root);
+        let day = "20260101";
+        for (at, cleared) in [(20, 0), (700, 1)] {
+            record_daily_catchup_attempt(
+                &bed.root,
+                day,
+                "active",
+                at as f64 - 1.0,
+                1,
+                &empty_fingerprint(),
+            );
+            record_daily_catchup_progress(&bed.root, day, cleared, 1);
+            reconcile_stale_catchup_attempts(&bed.root, UNIX_EPOCH + Duration::from_secs(at))
+                .unwrap();
+        }
+        reconcile_stale_catchup_attempts(&bed.root, UNIX_EPOCH + Duration::from_secs(800)).unwrap();
+        let entries = read_entries(&bed.root).unwrap();
+        let row = &entries[&catchup_state_key(day, KIND_DAILY_CATCHUP)];
+        assert_eq!(row["next_retry_at"], 1300.0);
+        assert_eq!(row["consecutive_non_completion"], 0);
     }
 
     #[test]
