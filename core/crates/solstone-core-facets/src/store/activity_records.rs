@@ -1340,15 +1340,9 @@ fn write_day_records<T>(
     ))
 }
 
-/// Plan records the retired `schedule` talent inferred. They stay on disk as
-/// written; no reader returns them.
-pub fn is_retired_plan(record: &ActivityRecord) -> bool {
-    record.get("source").and_then(Value::as_str) == Some("anticipated")
-}
-
 pub use solstone_core_format::content::{
     BODY_RECORD_SOURCE, EDIT_REMOVED, EDIT_STRETCH, STRETCH_ID, STRETCH_SEGMENTS,
-    activity_field_held, correction_segments, edit_removed, is_body_record,
+    activity_field_held, correction_segments, edit_removed, is_body_record, is_retired_plan,
 };
 use solstone_core_format::content::{edit_names, owner_edit};
 
