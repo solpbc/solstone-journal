@@ -6284,8 +6284,11 @@
         teach: !ownerSet && (voiceScoped || trigger.dataset.teach === '1')
       });
       const knownMatches = options.filter(option => option.kind === 'known');
-      const emptyText = people.length === 0
-        ? trCopy('TR_SPEAKER_PICKER_EMPTY')
+      // Until the names arrive, an empty list says nothing about the journal.
+      // Nor does an empty list of known voices: the journal may have people.
+      const loading = !popover.dataset.peopleLoaded;
+      const emptyText = loading ? '' : people.length === 0
+        ? (voiceNaming ? '' : trCopy('TR_SPEAKER_PICKER_EMPTY'))
         : (knownMatches.length === 0 ? trCopy('TR_SPEAKER_PICKER_NO_RESULTS') : '');
       popover.innerHTML = `
         <div class="tr-speaker-picker-head">
@@ -6338,7 +6341,8 @@
       closeSpeakerPicker({ restoreFocus: false });
       const popover = document.createElement('div');
       popover.className = 'tr-speaker-popover';
-      popover.setAttribute('role', 'dialog');
+      // A named group: as a dialog, TalkBack reads out every name on opening.
+      popover.setAttribute('role', 'group');
       popover.setAttribute('aria-label', trCopy('TR_SPEAKER_PICKER_TITLE'));
       popover.tabIndex = -1;
       document.body.appendChild(popover);
@@ -6356,6 +6360,7 @@
       ])
         .then(() => {
           if (!activeSpeakerPicker || activeSpeakerPicker.popover !== popover) return;
+          popover.dataset.peopleLoaded = '1';
           renderSpeakerPickerContent(popover, trigger);
           positionSpeakerPicker(trigger, popover);
           const first = popover.querySelector('.tr-speaker-picker-search, .tr-speaker-picker-option, .tr-speaker-picker-close');
@@ -10407,6 +10412,8 @@
       if (document.getElementById('trImageModal')) return;
       if (deleteSegmentModal.style.display !== 'none') return;
       if (document.querySelector('.tr-b-dialog[open]')) return;
+      // Its own handler closes it; the recording stays where it is.
+      if (activeSpeakerPicker) return;
       if (e.key === 'Escape' && segPick.on) {
         e.preventDefault();
         setSegPickMode(false);

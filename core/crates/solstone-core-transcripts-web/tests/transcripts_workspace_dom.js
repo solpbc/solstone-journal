@@ -1030,7 +1030,8 @@ async function createEnvironment(
       return Promise.resolve({ ok: true, status: 200, json: async () => ({ text: 'literal <example> attachment', preview: false, original: true }) });
     }
     if (urlStr === '/app/entities/api/journal') {
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ entities: options.journalPeople || [] }) });
+      return Promise.resolve(options.peopleArrive)
+        .then(() => ({ ok: true, status: 200, json: async () => ({ entities: options.journalPeople || [] }) }));
     }
 
     if (urlStr === '/app/speakers/api/speakers/known') {
@@ -4127,9 +4128,47 @@ test('the detached speaker picker leaves with a recording that went to trash', a
   assert.ok(env.doc.querySelector('#trBrowse [data-open-trash]'));
 });
 
+test('the picker does not say there are no people while it is still loading them', async () => {
+  let arrive;
+  const env = await pickerEnvironment({ peopleArrive: new Promise((resolve) => { arrive = resolve; }), journalPeople: [] });
+  const popover = await env.openPicker(1);
+  const tail = () => popover.querySelector('.tr-speaker-picker-tail').textContent.trim();
+  assert.strictEqual(tail(), '');
+  arrive();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.strictEqual(tail(), segmentCopy.TR_SPEAKER_PICKER_EMPTY);
+});
+
+test('naming a voice with no known voices yet does not say the journal has no people', async () => {
+  const env = await pickerEnvironment({
+    segment: {
+      ...PICKER_SEGMENT,
+      speaker_labels: { ...PICKER_SEGMENT.speaker_labels, ambiguous: true },
+      chunks: [pickerLine(3, { speaker_actionable: false, speaker_voice: { voice_id: 4, entity_id: null, name: null } })],
+    },
+    knownSpeakers: [],
+  });
+  const popover = await env.openPicker(3);
+  assert.deepStrictEqual(env.options(popover), ['someone_else']);
+  assert.strictEqual(popover.querySelector('.tr-speaker-picker-tail').textContent.trim(), '');
+});
+
+test('escape on a picker button closes the picker and leaves the recording open', async () => {
+  const env = await pickerEnvironment();
+  const popover = await env.openPicker(1);
+  const at = () => env.window.location.pathname + env.window.location.search + env.window.location.hash;
+  const before = at();
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', target: popover.querySelector('.tr-speaker-picker-close'), preventDefault() {} });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(!env.doc.querySelector('.tr-speaker-popover'), 'the picker closed');
+  assert.strictEqual(at(), before, 'the page did not move');
+  assert.ok(env.chip(1), 'the recording is still open');
+});
+
 test('the picker offers me, someone i don\'t know and any person, with no journal guess to go back to', async () => {
   const env = await pickerEnvironment();
   const popover = await env.openPicker(1);
+  assert.strictEqual(popover.getAttribute('role'), 'group', 'TalkBack reads a dialog out whole when it appears');
   assert.deepStrictEqual(env.options(popover), ['owner', 'unknown', 'known', 'someone_else']);
   const list = popover.querySelector('.tr-speaker-picker-list');
   assert.strictEqual(list.getAttribute('role'), 'group');

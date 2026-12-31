@@ -89,6 +89,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - with a screen reader, the calendar gave only a number for each day and didn't say which one was selected. it now says the full date and which day is selected, and tells you the new date when you move to another day.
 - with TalkBack on android, opening the calendar read the whole month aloud. it now reads the selected day.
 - picking a month or a year in the calendar closed it. it now stays open on what you picked.
+- on the memories view, with TalkBack on android, opening the list to choose a speaker read every name in it aloud. it no longer does: you hear each name as you move to it.
+- on the memories view, the list to choose a speaker could say there were no people in your journal yet while it was still loading them. it now waits until the names have loaded.
+- on the memories view, with the list to choose a speaker open, pressing escape could also close the recording you were looking at. now it closes only the list.
 
 ## [2.0.126] - 2026-12-30
 
