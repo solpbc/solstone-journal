@@ -125,7 +125,7 @@ function entityJournal(env) {
     [/^POST \/app\/entities\/api\/merge$/, (body) => {
       const [source, target] = [chosen(body.source_slug, body.source_folder), chosen(body.target_slug, body.target_folder)];
       for (const one of [source, target]) if (one instanceof Response) return one;
-      if (!body.commit) return { aliases_added: 1, emails_added: 0 };
+      if (!body.commit) return { aliases_added: 1, emails_added: 0, ...j.preview };
       j.commits.push(`merge ${source} ${target}`);
       j.entities.delete(source);
       const operation = { merge_id: `em_${j.commits.length}`, source_id: body.source_slug, target_id: body.target_slug };
@@ -351,7 +351,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   async function readyToMerge(p) {
     p.type('journal-detail-merge-target', 'Person 1');
     await pass(p, 400);
-    p.byId('journal-detail-merge-results').querySelectorAll('button').find((b) => /Person 1$/.test(b.textContent.trim())).click();
+    p.byId('journal-detail-merge-results').querySelectorAll('button').find((b) => /^Person 1(?!\d)/.test(b.textContent.trim())).click();
     p.byId('journal-detail-merge-btn').click();
     await settle();
   }
@@ -539,6 +539,50 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(p.byId('journal-detail-merge-preview').hidden, true, why);
     assert.ok(!mergeButton(p), why);
   };
+
+  await test('each one offered to merge into says what it is', async () => {
+    const p = await open('/app/entities/#p3', (j) => { namesakes(j); j.entities.get('p2').type = 'Organization'; delete j.entities.get('p1').type; });
+    p.type('journal-detail-merge-target', 'Alex Reed');
+    await pass(p, 400);
+    const offered = p.byId('journal-detail-merge-results').querySelectorAll('button').filter((b) => /Alex Reed/.test(b.textContent));
+    const word = p.window.JournalFormat.entityType;
+    offered.forEach((option, index) => {
+      assert.ok(option.querySelector('.entity-merge-option-meta')?.textContent.includes(word(['person', 'organization'][index])), option.textContent);
+    });
+    assert.strictEqual(offered.length, 2);
+  });
+
+  await test('two of one name are not told apart by that name', async () => {
+    const p = await open('/app/entities/#p1', (j) => { namesakes(j); j.preview = { both_have_profile_pic: true, other_changes_not_previewed: true }; });
+    await choose(p, 1);
+    await preview(p);
+    for (const swapped of [false, true]) {
+      if (swapped) {
+        swapButton(p).click();
+        await settle();
+      }
+      const panel = p.byId('journal-detail-merge-preview');
+      const said = [...panel.querySelectorAll('p'), ...panel.querySelectorAll('button')].map((part) => part.textContent);
+      mergeButton(p).click();
+      await settle();
+      said.push(p.q('.convey-question').textContent);
+      await answer(p, false);
+      assert.ok(said.length >= 5, said.join(' | '));
+      const labels = [...panel.querySelectorAll('button')].map((part) => part.textContent);
+      assert.notStrictEqual(labels[0], labels[1]);
+      said.forEach((words) => assert.ok(words.split('Alex Reed').length <= 2, words));
+      labels.forEach((words) => assert.ok(!words.includes('Alex Reed'), words));
+      // The picked one's details stay until the owner swaps, and the words agree.
+      assert.strictEqual(pairs(p, false).at(-1), swapped ? 'p2 into p1' : 'p1 into p2');
+      const say = (id, picked) => p.window.JournalI18n.render(`journal.window.entities.trust.merge.${id}.same.name${picked ? '.picked' : ''}`);
+      assert.strictEqual(labels[1], say('swap', swapped));
+      assert.strictEqual(said.filter((words) => words.includes(say('preview.photo.conflict', !swapped))).length, 2, said.join(' | '));
+      const asks = (picked) => p.window.JournalI18n.render(`journal.window.entities.trust.merge.confirm.same.name${picked ? '.picked' : ''}`, [['target_name', 'Alex Reed']]);
+      assert.ok(said.at(-1).includes(asks(!swapped)), said.at(-1));
+      assert.notStrictEqual(asks(true), asks(false));
+    }
+    assert.deepStrictEqual(p.j.commits, []);
+  });
 
   for (const [how, change] of Object.entries({
     'choosing the other one of the same name': (p) => choose(p, 2),
@@ -1637,7 +1681,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   const pickPerson1 = async (p) => {
     p.type('journal-detail-merge-target', 'Person p1');
     await pass(p, 400);
-    p.byId('journal-detail-merge-results').querySelectorAll('button').find((b) => /Person p1$/.test(b.textContent.trim())).click();
+    p.byId('journal-detail-merge-results').querySelectorAll('button').find((b) => /^Person p1(?!\d)/.test(b.textContent.trim())).click();
     p.byId('journal-detail-merge-btn').click();
     await settle();
   };

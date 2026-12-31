@@ -48,7 +48,7 @@ module.exports = async function(manifestDir) {
   vm.runInContext(workspace.slice(workspace.indexOf('function entityWindowArgs('), workspace.indexOf('// Every entities refusal')), context);
   vm.runInContext(workspace.slice(workspace.indexOf('function entityCountArgs('), workspace.indexOf('function fillLastMentionedDate(')), context);
   vm.runInContext(workspace.slice(workspace.indexOf('let voiceSamplesRequest ='), workspace.indexOf('function openFacesPanel(')),context);
-  vm.runInContext(workspace.slice(workspace.indexOf('function renderJournalEntityMergePreview('),workspace.indexOf('async function commitJournalEntityMerge(')),context);
+  vm.runInContext(workspace.slice(workspace.indexOf('function haveOneName('),workspace.indexOf('async function commitJournalEntityMerge(')),context);
   context.renderJournalEntityMergePreview({id:'source',name:'Source'},{id:'target',name:'Target'},{aliases_added:0,emails_added:0,voiceprints_added:4,voiceprints_target_total:6,notes_on_source:2,speaker_labels:3,activity_records:1,other_changes_not_previewed:true,both_have_profile_pic:true});
   const previewButtons = previewPanel.all(n => n.tagName === 'BUTTON');
   check(previewPanel.children[0].textContent.includes('4') && !previewPanel.children[0].textContent.includes('0 alias') && previewButtons.length === 2,'the four samples to add are visible before the merge and swap controls, omitting zero-count fields');

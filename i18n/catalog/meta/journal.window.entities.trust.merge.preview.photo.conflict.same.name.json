@@ -1,0 +1,16 @@
+{
+  "description": "Merge preview and confirm note when both entities have the same name and a chosen profile pic. This one is the entity whose page is open.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "200143b7b28b6646d2fbd03c3c52eb729b3b7134b0398198f8544ab033a800d1",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

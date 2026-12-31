@@ -1,0 +1,16 @@
+{
+  "description": "Merge preview note when both entities have the same name.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9bda5d72ae96f383e529b1a193f695f0e39b52cef71a6e98d0e2790adf22e358",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "One row of the possible duplicates list, for a pair with the same name. Both names are links to that entity's page, so both must stay in the sentence. \"the second\" is target_name, so keep source_name first.",
+  "context": "Journal window. Entities view. merge preview direction.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source_name",
+      "type": "string"
+    },
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3fc22d4ec1f9d9108163be55bd6681336748d6f7220e902b02cc837a5702d7b5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

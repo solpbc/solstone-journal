@@ -1854,7 +1854,9 @@ pub(crate) fn classify_merge_error(
                 EntityMergeRefusal::SameEntity
                 | EntityMergeRefusal::BothPrincipal
                 | EntityMergeRefusal::PrincipalIntoNonPerson
-                | EntityMergeRefusal::PersonIntoNonPerson => ReasonCode::InvalidRequestValue,
+                | EntityMergeRefusal::PersonIntoNonPerson
+                | EntityMergeRefusal::PlaceIntoPerson
+                | EntityMergeRefusal::NoType => ReasonCode::InvalidRequestValue,
             };
             refusal(code, RefusalDetail::Merge(reason.clone()))
         }
@@ -4046,6 +4048,7 @@ fn entity_open_merge_suggestions(
         other_id: String,
         other_dir: &'a str,
         other_name: String,
+        other_type: Option<String>,
         bases: Vec<String>,
         facets: Vec<String>,
     }
@@ -4135,6 +4138,7 @@ fn entity_open_merge_suggestions(
                         .filter(|name| !name.is_empty())
                         .unwrap_or(&other_id)
                         .to_owned(),
+                    other_type: type_of(other_identity),
                     other_id,
                     other_dir,
                     bases: Vec::new(),
@@ -4174,6 +4178,7 @@ fn entity_open_merge_suggestions(
                 "other_id": row.other_id,
                 "other_dir": row.other_dir,
                 "other_name": row.other_name,
+                "other_type": row.other_type,
                 "bases": row.bases,
                 "facets": facets,
             })

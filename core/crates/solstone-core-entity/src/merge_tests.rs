@@ -2189,6 +2189,56 @@ fn merge_refuses_to_move_the_principal_onto_a_non_person() {
     fs::remove_dir_all(journal).unwrap();
 }
 
+/// An entity with no saved type is a person. A person only goes into a person,
+/// a place never into one, and whoever is left is saved as `Person`, which a
+/// voice needs. The owner's own entity goes only into one already saved so.
+#[test]
+fn a_merge_goes_by_what_the_two_are() {
+    let blank = "";
+    for (you, from, into, left) in [
+        (false, "Place", "Person", None),
+        (false, "Place", blank, None),
+        (false, "Person", "Place", None),
+        (false, blank, "Place", None),
+        (false, blank, "Company", None),
+        (false, blank, "Tool", None),
+        (true, "Person", blank, None),
+        (true, "Person", "person", None),
+        (true, "Person", "Person", Some("Person")),
+        (false, "Person", blank, Some("Person")),
+        (false, blank, blank, Some("Person")),
+        (false, blank, "Person", Some("Person")),
+        (false, "Person", "person", Some("Person")),
+        (false, "Company", "Person", Some("Person")),
+        (false, "Company", blank, Some("Company")),
+        (false, "Organization", "Company", Some("Company")),
+        (false, "Tool", "Place", Some("Place")),
+    ] {
+        let case = format!("{from:?} into {into:?}, you: {you}");
+        let journal = voiceprint_journal();
+        for (id, kind) in [("source", from), ("target", into)] {
+            let mut identity = json!({"id": id, "name": id, "aka": [], "emails": []});
+            if !kind.is_empty() {
+                identity["type"] = json!(kind);
+            }
+            if you && id == "source" {
+                identity["is_principal"] = json!(true);
+            }
+            save_entity_identity(&journal, id, &identity, None).unwrap();
+        }
+        let options = EntityMergeOptions::default();
+        let previewed = preview_entity_merge(&journal, "source", "target", options);
+        assert_eq!(previewed.is_ok(), left.is_some(), "{case}");
+        let merged = commit_entity_merge(&journal, "source", "target", options);
+        assert_eq!(merged.is_ok(), left.is_some(), "{case}");
+        let target = read_entity_identity(&journal, "target").unwrap().unwrap();
+        if let Some(left) = left {
+            assert_eq!(target.value()["type"], left, "{case}");
+        }
+        fs::remove_dir_all(journal).unwrap();
+    }
+}
+
 #[test]
 fn merge_fills_missing_target_scalars_from_source() {
     let journal = voiceprint_journal();

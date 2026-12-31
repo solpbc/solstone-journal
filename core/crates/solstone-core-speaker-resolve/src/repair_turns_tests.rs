@@ -315,10 +315,12 @@ fn what_others_write_between_the_survey_and_a_turn_survives() {
             details.len()
         })
         .unwrap();
-        // A place goes to the trash, and another turns out to be mira.
+        // A place goes to the trash, and another turns out to be mira: a person,
+        // so its type is set before the two are merged.
         solstone_core_facets::entity_trash::Entities::new(&solstone_core_retention::NoIndex)
             .trash(root, "pond", Action::EntityDelete, SURFACE)
             .unwrap();
+        entity(root, "pier", "Person");
         solstone_core_entity::commit_entity_merge(
             root,
             "pier",

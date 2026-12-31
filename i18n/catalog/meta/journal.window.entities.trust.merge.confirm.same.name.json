@@ -1,0 +1,21 @@
+{
+  "description": "Merge confirm when both entities have the same name. The one the owner has open is the one whose page this is.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dcb577ba31f3803542f23701f6dc78e1242f78521d8f3257f8b000c0a98a576f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

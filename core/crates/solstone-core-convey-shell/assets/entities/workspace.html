@@ -9865,12 +9865,10 @@ function renderJournalMergeResults(items, emptyMessage) {
       const name = document.createElement('span');
       name.textContent = candidate.name || candidate.id;
       option.append(name);
-      if (candidate.meta) {
-        const meta = document.createElement('span');
-        meta.className = 'entity-merge-option-meta';
-        meta.textContent = candidate.meta;
-        option.append(meta);
-      }
+      const meta = document.createElement('span');
+      meta.className = 'entity-merge-option-meta';
+      meta.textContent = [window.JournalFormat.entityType(candidate.type || 'person'), candidate.meta].filter(Boolean).join(' · ');
+      option.append(meta);
       option.addEventListener('mousedown', (event) => event.preventDefault());
       option.addEventListener('click', () => selectJournalMergeTarget(candidate));
       row.append(option);
@@ -10002,7 +10000,7 @@ function openMergeSuggestions(entity) {
 
 // The other one of a suggested pair, as a merge target.
 function suggestedMergeTarget(suggestion) {
-  return { id: suggestion.other_dir, entity_id: suggestion.other_id, name: suggestion.other_name || suggestion.other_id };
+  return { id: suggestion.other_dir, entity_id: suggestion.other_id, name: suggestion.other_name || suggestion.other_id, type: suggestion.other_type };
 }
 
 // Every reason a pair was suggested, then the facets it was found in.
@@ -10157,30 +10155,57 @@ async function previewJournalEntityMerge(source, target, { scrollIntoView = fals
   }
 }
 
+// The words for a merge tell the two apart by name, so two of one name have
+// words of their own.
+function haveOneName(source, target) {
+  return (source.name || source.id).trim() === (target.name || target.id).trim();
+}
+
+// Of two with one name, the words say whether they mean the one picked to merge
+// with or the one whose page this is.
+function isPickedToMerge(entity) {
+  return entity.id !== currentDetailEntity?.id;
+}
+
+function mergeActionText(source, target) {
+  return haveOneName(source, target)
+    ? window.JournalI18n.render('journal.window.entities.trust.merge.action.same.name')
+    : window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', target.name || target.id]]);
+}
+
+function mergePhotoConflictText(source, target) {
+  return haveOneName(source, target)
+    ? window.JournalI18n.render(isPickedToMerge(target)
+      ? 'journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked'
+      : 'journal.window.entities.trust.merge.preview.photo.conflict.same.name')
+    : entityWindowEnglish('journal.window.entities.trust.merge.preview.photo.conflict', { target_name: target.name || target.id });
+}
+
 function renderJournalEntityMergePreview(source, target, preview) {
   const panel = document.getElementById('journal-detail-merge-preview');
   panel.innerHTML = '';
   const sourceName = source.name || source.id;
   const targetName = target.name || target.id;
+  const oneName = haveOneName(source, target);
   const counts = document.createElement('p');
   counts.textContent = formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails: true });
   panel.appendChild(counts);
   if (preview.other_changes_not_previewed) {
     const also = document.createElement('p');
     also.className = 'entity-merge-note';
-    also.textContent = entityWindowEnglish('journal.window.entities.trust.merge.preview.also.joins', {
-      source_name: sourceName,
-      target_name: targetName,
-    });
+    also.textContent = oneName
+      ? window.JournalI18n.render('journal.window.entities.trust.merge.preview.also.joins.same.name')
+      : entityWindowEnglish('journal.window.entities.trust.merge.preview.also.joins', {
+        source_name: sourceName,
+        target_name: targetName,
+      });
     panel.appendChild(also);
   }
   const bothHaveProfilePic = Boolean(preview.both_have_profile_pic);
   if (bothHaveProfilePic) {
     const conflict = document.createElement('p');
     conflict.className = 'entity-merge-note';
-    conflict.textContent = entityWindowEnglish('journal.window.entities.trust.merge.preview.photo.conflict', {
-      target_name: targetName,
-    });
+    conflict.textContent = mergePhotoConflictText(source, target);
     panel.appendChild(conflict);
   }
   const actions = document.createElement('div');
@@ -10188,14 +10213,18 @@ function renderJournalEntityMergePreview(source, target, preview) {
   const commit = document.createElement('button');
   commit.type = 'button';
   commit.className = 'btn btn-primary';
-  commit.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
+  commit.textContent = mergeActionText(source, target);
   commit.onclick = () => holdReturn(() => commitJournalEntityMerge(source, target, commit, bothHaveProfilePic));
   actions.appendChild(commit);
   const swap = document.createElement('button');
   swap.type = 'button';
   swap.className = 'btn btn-secondary';
   swap.dataset.action = 'swap-merge-direction';
-  swap.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
+  swap.textContent = oneName
+    ? window.JournalI18n.render(isPickedToMerge(source)
+      ? 'journal.window.entities.trust.merge.swap.same.name.picked'
+      : 'journal.window.entities.trust.merge.swap.same.name')
+    : window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
   swap.onclick = () => swapJournalEntityMergeDirection(target, source);
   actions.appendChild(swap);
   mergePreview = { pair: mergePair(source.id, target.id), buttons: [commit, swap] };
@@ -10309,14 +10338,16 @@ function clearMergePreview() {
 async function commitJournalEntityMerge(source, target, button, bothHaveProfilePic = false) {
   const sourceName = source.name || source.id;
   const targetName = target.name || target.id;
-  const basePrompt = entityWindowEnglish('journal.window.entities.trust.merge.confirm.v2', {
-    source_name: sourceName,
-    target_name: targetName
-  });
-  const prompt = bothHaveProfilePic
-    ? `${basePrompt} ${entityWindowEnglish('journal.window.entities.trust.merge.preview.photo.conflict', { target_name: targetName })}`
-    : basePrompt;
-  const actionLabel = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
+  const basePrompt = haveOneName(source, target)
+    ? entityWindowText(isPickedToMerge(target)
+      ? 'journal.window.entities.trust.merge.confirm.same.name.picked'
+      : 'journal.window.entities.trust.merge.confirm.same.name', { target_name: targetName })
+    : entityWindowEnglish('journal.window.entities.trust.merge.confirm.v2', {
+      source_name: sourceName,
+      target_name: targetName
+    });
+  const prompt = bothHaveProfilePic ? `${basePrompt} ${mergePhotoConflictText(source, target)}` : basePrompt;
+  const actionLabel = mergeActionText(source, target);
   const cancelLabel = window.JournalI18n.render('journal.window.entities.trust.merge.cancel');
   const asked = mergePreview;
   if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed) return;
@@ -14701,10 +14732,18 @@ function duplicateLabel(member, index) {
   return member.names[index]?.trim() || member.pair[index];
 }
 
+function pairHasOneName(member) {
+  const [sourceName, targetName] = member.names.map((name) => name?.trim());
+  return Boolean(sourceName) && sourceName === targetName;
+}
+
 function mergePairDirectionText(member) {
   const sourceName = member.names[0]?.trim();
   const targetName = member.names[1]?.trim();
-  if (sourceName && targetName && sourceName !== targetName) {
+  if (pairHasOneName(member)) {
+    return window.JournalI18n.render('journal.window.entities.merge.preview.direction.same.name', [['target_name', targetName]]);
+  }
+  if (sourceName && targetName) {
     return window.JournalI18n.render('journal.window.entities.merge.preview.direction.keep.aka', [
       ['source_name', sourceName],
       ['target_name', targetName],
@@ -14892,7 +14931,10 @@ function renderDupsPanel() {
         };
         return button;
       });
-      name.append(...window.JournalI18n.renderMarkup('journal.window.entities.merge.preview.direction', [], { fixed: { source_name, target_name } }));
+      const words = pairHasOneName(item)
+        ? 'journal.window.entities.merge.preview.direction.same.name.linked'
+        : 'journal.window.entities.merge.preview.direction';
+      name.append(...window.JournalI18n.renderMarkup(words, [], { fixed: { source_name, target_name } }));
       box.setAttribute('aria-label', name.textContent);
       const provenance = duplicateProvenanceNode(item);
       if (provenance) name.append(provenance);

@@ -1,0 +1,16 @@
+{
+  "description": "Button that swaps which entity stays, when both have the same name. This one is the entity whose page is open.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c37d892480c8f85ee2db6cdf9c4f5d90e2613a6248ca8bb7428bd8c1bd0c6df4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

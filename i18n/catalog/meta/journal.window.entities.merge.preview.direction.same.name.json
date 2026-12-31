@@ -1,0 +1,21 @@
+{
+  "description": "One line of a merge confirmation for a pair with the same name.",
+  "context": "Journal window. Entities view. merge preview direction.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "target_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ccb4e437508497e9463f2a64f96768db6e01898bfde25430bfc8a43700a7f1c4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Merge preview and confirm note when both entities have the same name and a chosen profile pic. The one picked is the one the owner chose to merge with; the other is the one whose page is open.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7a2494edb1c5404710e7cb29f9a0e21e72d3af8e0d3b66206ab05000f661488",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

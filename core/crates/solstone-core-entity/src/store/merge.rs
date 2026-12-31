@@ -152,6 +152,10 @@ pub enum EntityMergeRefusal {
     BothPrincipal,
     PrincipalIntoNonPerson,
     PersonIntoNonPerson,
+    PlaceIntoPerson,
+    /// The two could merge or not, by a type that isn't there: it stands for a
+    /// person until the owner sets it.
+    NoType,
     /// One of the two isn't the entity the owner was shown.
     Changed,
 }
@@ -192,6 +196,14 @@ impl EntityMergeRefusal {
             Self::PersonIntoNonPerson => text(
                 locale,
                 "journal.window.entities.response.merge.refusal.person.type",
+            ),
+            Self::PlaceIntoPerson => text(
+                locale,
+                "journal.window.entities.response.merge.refusal.person.place",
+            ),
+            Self::NoType => text(
+                locale,
+                "journal.window.entities.response.merge.refusal.no.type",
             ),
             Self::Changed => text(
                 locale,
@@ -1798,17 +1810,30 @@ fn plan_merge(
             EntityMergeRefusal::BothPrincipal,
         ));
     }
-    // A person's voice evidence and speaker names, and the principal flag,
-    // only ever sit on a person, so a person never merges into anything else.
+    // A person's voice evidence and speaker names only ever sit on a person, so
+    // a person never merges into anything else, nor a place into a person.
     let principal_transferred = super::lifecycle::identity_is_principal(&source);
-    let is_person =
-        |identity: &Value| identity.get("type").and_then(Value::as_str) == Some("Person");
-    if is_person(&source) && !is_person(&target) {
-        return Err(EntityMergeError::Rejected(if principal_transferred {
-            EntityMergeRefusal::PrincipalIntoNonPerson
-        } else {
-            EntityMergeRefusal::PersonIntoNonPerson
-        }));
+    let (from, into) = (source["type"].as_str(), target["type"].as_str());
+    let from_person = crate::entity_type_is_person(from);
+    let into_person = crate::entity_type_is_person(into);
+    // The principal flag sits only on one saved as exactly that.
+    let owner_loses_flag = principal_transferred && into != Some("Person");
+    if owner_loses_flag
+        || (from_person && !into_person)
+        || (into_person && crate::entity_type_is_place(from))
+    {
+        let untyped = |kind: Option<&str>| kind.is_none_or(|kind| kind.trim().is_empty());
+        return Err(EntityMergeError::Rejected(
+            if untyped(from) || untyped(into) {
+                EntityMergeRefusal::NoType
+            } else if principal_transferred {
+                EntityMergeRefusal::PrincipalIntoNonPerson
+            } else if from_person {
+                EntityMergeRefusal::PersonIntoNonPerson
+            } else {
+                EntityMergeRefusal::PlaceIntoPerson
+            },
+        ));
     }
     let (known, unread) = other_entities(
         journal,
@@ -1876,6 +1901,10 @@ fn plan_merge(
             object.insert(field.clone(), value.clone());
         }
     }
+    // No voice reader takes a person saved any other way.
+    if from_person && into_person {
+        object.insert("type".to_owned(), Value::String("Person".to_owned()));
+    }
     super::label::apply_merged_label(object, &target, &source);
     if principal_transferred {
         object.insert("is_principal".to_owned(), Value::Bool(true));
@@ -1903,7 +1932,7 @@ fn plan_merge(
         aliases_added: aliases.len().saturating_sub(aliases_before.len()),
         emails_added: emails.len().saturating_sub(emails_before.len()),
         source_display_name,
-        source_is_person: is_person(&source),
+        source_is_person: from_person,
         source_names,
         others,
         target_display_name,

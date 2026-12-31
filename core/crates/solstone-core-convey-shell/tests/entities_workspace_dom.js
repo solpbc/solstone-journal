@@ -1396,6 +1396,8 @@ async function main() {
   };
   const choiceStart = workspace.indexOf('function mergeChoice(');
   const choiceEnd = workspace.indexOf('async function previewJournalEntityMerge(', choiceStart);
+  const namesStart = workspace.indexOf('function haveOneName(');
+  const namesEnd = workspace.indexOf('function renderJournalEntityMergePreview(', namesStart);
   const mergeStart = workspace.indexOf('function mergeProof(');
   const mergeEnd = workspace.indexOf('function showJournalMergeDone(', mergeStart);
   let calls = 0;
@@ -1415,7 +1417,7 @@ async function main() {
     followChange: followChangeAlone,
     showInlineError: (_id, message) => { shownError = message; },
   };
-  runWithJournalCatalog(chosenSource(workspace) + workspace.slice(errorStart, errorEnd) + workspace.slice(choiceStart, choiceEnd) + workspace.slice(mergeStart, mergeEnd)
+  runWithJournalCatalog(chosenSource(workspace) + workspace.slice(errorStart, errorEnd) + workspace.slice(choiceStart, choiceEnd) + workspace.slice(namesStart, namesEnd) + workspace.slice(mergeStart, mergeEnd)
     + '\nwindow.showMergePreview = (pair, buttons) => { mergePreview = { pair, buttons }; };', mergeContext);
   const mergeButton = {disabled: false};
   mergeContext.window.showMergePreview('source:target', [mergeButton]);
@@ -2309,6 +2311,7 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyS
       { pair: ['c1', 'c2'], names: ['Cara M', 'Cara Miller'], bases: ['name-variant'], facets: ['montague'] },
       { pair: ['d1', 'd2'], names: ['Dan P', 'Dan Porter'], bases: ['name-variant'], facets: ['montague', 'work'] },
       { pair: ['e1', 'e2'], names: ['Eve X', 'Eve Y'], bases: ['meeting-face'], facets: ['work'] },
+      { pair: ['f1', 'f2'], names: ['Fay Q', 'Fay Q'], bases: [], facets: ['work'] },
     ];
     context.tidyState.data = { duplicates: { count: items.length, members: items, items } };
     context.tidyState.dupsPageData = context.tidyState.data;
@@ -2321,6 +2324,11 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyS
     check(reasons[2].dataset.mergeBasis === 'name-variant' && reasons[2].textContent === context.window.JournalI18n.render('journal.window.entities.merge.evidence.name.variant'), 'single-facet name-variant uses plain similar name without implying shared facet membership');
     check(reasons[3].dataset.mergeBasis === 'name-variant' && reasons[3].textContent === context.window.JournalI18n.render('journal.window.entities.merge.evidence.name.variant'), 'multi-facet name-variant uses plain similar name');
     check(faceCalls.length === 1 && reasons[4].dataset.mergeBasis === 'meeting-face', 'meeting-face preserves facesMergeReason');
+
+    const rowWords = dupPanel.descendants().filter((n) => n.className === 'journal-row-name').map((n) => n.textContent);
+    const bothNames = (id, source, target) => context.window.JournalI18n.render(id, [['source_name', source], ['target_name', target]]);
+    check(rowWords[0].startsWith(bothNames('journal.window.entities.merge.preview.direction', 'Alice A', 'Alice B')), 'a pair says which one merges into the other');
+    check(rowWords[5] === bothNames('journal.window.entities.merge.preview.direction.same.name.linked', 'Fay Q', 'Fay Q'), 'a pair with one name does not say that a name merges into itself');
 
     const confirmBox = context.renderMergeConfirm({
       kept: [
@@ -2343,10 +2351,7 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyS
     );
     check(
       keptItems[1].textContent.includes(
-        context.window.JournalI18n.render('journal.window.entities.merge.preview.direction', [
-          ['source_name', 'Sam Lee'],
-          ['target_name', 'Sam Lee'],
-        ]),
+        context.window.JournalI18n.render('journal.window.entities.merge.preview.direction.same.name', [['target_name', 'Sam Lee']]),
       ) && !keptItems[1].textContent.includes('another name'),
       'identical-name merge confirm uses plain direction',
     );

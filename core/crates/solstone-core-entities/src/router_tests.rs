@@ -10931,11 +10931,13 @@ async fn an_entity_lists_each_possible_duplicate_once_by_facet_title() {
         json!([
             {
                 "other_id": "annie", "other_dir": "annie", "other_name": "Annie",
+                "other_type": "Person",
                 "bases": ["same-email", "shared-alias"],
                 "facets": ["Harbor Team", "At Home"],
             },
             {
                 "other_id": "anna", "other_dir": "anna", "other_name": "Anna",
+                "other_type": "Person",
                 "bases": ["name-variant"],
                 "facets": ["At Home"],
             },

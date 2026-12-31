@@ -1,0 +1,16 @@
+{
+  "description": "Primary merge button when both entities have the same name.",
+  "context": "entities manual merge",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9afa9aa6bc4484136c6a5713dadb6ce26de159f4f9c3c1c3565364c6e426bb1e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

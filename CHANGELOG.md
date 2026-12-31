@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
 - in the terminal, `solstone call entities search` now finds entities by their label too.
 - on the agents view, activity now has "show older" at the end of the list, so you can go past the newest 100 requests. the totals above the list say how many requests they cover.
 - on the agents view, a request for only your own words now says "what you said". two of the reasons a request couldn't finish are now in plainer words.
@@ -23,6 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- you could merge a place into a person by hand. now your journal tells you why you can't.
 - when you brought in a journal archive, notes about someone could be added to a different person with almost the same name. those notes are now left out, and your journal asks who they're about. if you say they're the same person, bring the archive in again to add them.
 - when you brought in a journal archive, a person could be joined to a company, project or tool of the same name, or to someone you'd said is different. your journal now keeps them apart.
 - in the curation view, you could be asked who spoke with no answer you could choose. those questions are now set aside under "automatic review", and each says why.

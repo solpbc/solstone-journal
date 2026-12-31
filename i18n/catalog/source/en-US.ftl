@@ -1995,6 +1995,10 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 
 journal.window.entities.merge.preview.direction = { $source_name } merges into { $target_name }
 
+journal.window.entities.merge.preview.direction.same.name = two entities named { $target_name } become one
+
+journal.window.entities.merge.preview.direction.same.name.linked = { $source_name } and { $target_name } become one. the second keeps its details.
+
 journal.window.entities.merge.progress = { $done_quantity ->
         [one] merging… { $done } of { $total_quantity ->
         [one] { $total }
@@ -2153,13 +2157,21 @@ journal.window.entities.trust.identity.details = { $entity_name } · { $entity_t
 
 journal.window.entities.trust.merge.action.named = merge into "{ $target_name }"
 
+journal.window.entities.trust.merge.action.same.name = merge into one
+
 journal.window.entities.trust.merge.cancel = keep separate
 
 journal.window.entities.trust.merge.confirm = merge { $source_name } into { $target_name }? a merge can't be undone.
 
 journal.window.entities.trust.merge.confirm.v2 = merge "{ $source_name }" into "{ $target_name }"? this can't be undone, and "{ $target_name }" stays as the name. notes, facet links, voice samples, and photos join under "{ $target_name }", with "{ $source_name }" kept as another name.
 
+journal.window.entities.trust.merge.confirm.same.name = merge the two entities named "{ $target_name }" into one? this can't be undone. the one you have open keeps its details. their other names, emails, notes, facet links, voice samples, and photos join together.
+
+journal.window.entities.trust.merge.confirm.same.name.picked = merge the two entities named "{ $target_name }" into one? this can't be undone. the one you picked keeps its details. their other names, emails, notes, facet links, voice samples, and photos join together.
+
 journal.window.entities.trust.merge.preview.also.joins = notes, facet links, voice samples, and photos join under "{ $target_name }", with "{ $source_name }" kept as another name.
+
+journal.window.entities.trust.merge.preview.also.joins.same.name = their notes, facet links, voice samples, and photos join together.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
         [one] voice samples added: { $voice_samples } · samples after merge: { $voice_total_quantity ->
@@ -2192,6 +2204,10 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
 
 journal.window.entities.trust.merge.preview.photo.conflict = both have a chosen profile pic, so the one on "{ $target_name }" stays.
 
+journal.window.entities.trust.merge.preview.photo.conflict.same.name = both have a chosen profile pic, so the pic on the one you have open stays.
+
+journal.window.entities.trust.merge.preview.photo.conflict.same.name.picked = both have a chosen profile pic, so the pic on the one you picked stays.
+
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
         [one] aliases added: { $aliases } · emails added: { $emails_quantity ->
         [one] { $emails }
@@ -2204,6 +2220,10 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
     }
 
 journal.window.entities.trust.merge.swap.direction = keep "{ $source_name }" as the name instead
+
+journal.window.entities.trust.merge.swap.same.name = keep this one's details instead
+
+journal.window.entities.trust.merge.swap.same.name.picked = keep the details of the one you picked instead
 
 journal.window.entities.visible.text.detected.entities = detected entities
 
@@ -10177,6 +10197,8 @@ journal.window.entities.response.detail.version.id.is.required = { $slot1 } is r
 journal.window.entities.response.merge.refusal.both.principal = can't merge these: both are marked as you.
 
 journal.window.entities.response.merge.refusal.name.missing = { $name } wasn't found. if you mean { $other }, use the id { $id }.
+
+journal.window.entities.response.merge.refusal.no.type = one of these has no type, so it counts as a person. set its type first.
 
 journal.window.entities.response.merge.refusal.person.place = can't merge a person with a place.
 
