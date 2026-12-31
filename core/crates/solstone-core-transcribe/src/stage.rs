@@ -1947,9 +1947,9 @@ fn admit_desktop_speech(
         raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
     };
     use solstone_core_system::speech_routing::{
-        HostPackReadinessState, SpeechRouteDecision, bind_intent_at_admission, claimant_id_for,
-        evaluate_speech_route, hold_intent_shard_lock, intent_dir_exists, pack_demand_for_language,
-        read_intent_strict, remove_intent_locked,
+        HostPackReadinessState, SpeechIntentRecord, SpeechRouteDecision, bind_intent_at_admission,
+        claimant_id_for, evaluate_speech_route, hold_intent_shard_lock, intent_dir_exists,
+        pack_demand_for_language, read_intent_strict, remove_intent_locked,
     };
 
     let input_sha256 = sha256_hex(observation.input_sha256());
@@ -2056,28 +2056,30 @@ fn admit_desktop_speech(
         .unwrap_or_default();
     let mut bound_record = existing_matching;
 
-    let mut resolved = resolve_speech_language(SpeechSelectionInput {
-        existing_bound_intent: bound_record
-            .as_ref()
-            .map(|record| (record.language.as_str(), record.origin)),
-        explicit_transcribe_language: explicit_lang,
-        raw_configured_journal_language: raw_identity_lang,
-        ..Default::default()
-    });
     let effective_hosted_caps = speech_runtime
         .hosted_caps
         .enforcing_production_pins(solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS);
-    let mut decision = evaluate_speech_route(
-        catalog,
-        &resolved,
-        active_lane,
-        speech_runtime.os,
-        speech_runtime.arch,
-        &policy,
-        speech_runtime.readiness,
-        &effective_hosted_caps,
-        bound_record.is_some(),
-    );
+    let route = |bound: Option<&SpeechIntentRecord>| {
+        let resolved = resolve_speech_language(SpeechSelectionInput {
+            existing_bound_intent: bound.map(|record| (record.language.as_str(), record.origin)),
+            explicit_transcribe_language: explicit_lang,
+            raw_configured_journal_language: raw_identity_lang,
+            ..Default::default()
+        });
+        let decision = evaluate_speech_route(
+            catalog,
+            &resolved,
+            active_lane,
+            speech_runtime.os,
+            speech_runtime.arch,
+            &policy,
+            speech_runtime.readiness,
+            &effective_hosted_caps,
+            bound.is_some(),
+        );
+        (resolved, decision)
+    };
+    let (mut resolved, mut decision) = route(bound_record.as_ref());
 
     // Persist an initial portable per-source intent for non-baseline non-dark-follow recordings.
     let should_bind_intent = bound_record.is_none()
@@ -2115,25 +2117,7 @@ fn admit_desktop_speech(
             let changed_by_race = persisted.language != bind_lang;
             bound_record = Some(persisted);
             if changed_by_race {
-                resolved = resolve_speech_language(SpeechSelectionInput {
-                    existing_bound_intent: bound_record
-                        .as_ref()
-                        .map(|record| (record.language.as_str(), record.origin)),
-                    explicit_transcribe_language: explicit_lang,
-                    raw_configured_journal_language: raw_identity_lang,
-                    ..Default::default()
-                });
-                decision = evaluate_speech_route(
-                    catalog,
-                    &resolved,
-                    active_lane,
-                    speech_runtime.os,
-                    speech_runtime.arch,
-                    &policy,
-                    speech_runtime.readiness,
-                    &effective_hosted_caps,
-                    true,
-                );
+                (resolved, decision) = route(bound_record.as_ref());
             }
         }
     } else if bound_record.is_none()
@@ -2144,6 +2128,38 @@ fn admit_desktop_speech(
         && (current.input_sha256 != input_sha256 || current.input_size != input_size)
     {
         let _ = remove_intent_locked(journal_path, &lock, unit_id);
+    }
+
+    if let SpeechRouteDecision::Wait(wait) = &decision
+        && wait.eligible_for_local_demand
+        && let (Some(unit_id), Some(demand)) = (unit_id_opt.as_deref(), wait.demand.as_ref())
+    {
+        let claimant_id = claimant_id_for(journal_path, unit_id);
+        let snapshot = speech_runtime.readiness.ensure_demand(demand, &claimant_id);
+        // Another language or journal can have put this pack on disk already, and then asking
+        // for it is enough. The wake went out just now, so a recording that still waited would
+        // be missed.
+        if snapshot.state == HostPackReadinessState::Ready {
+            // That wake also drops the saved language of a recording that already has words,
+            // and this run may be doing one over, so save it again.
+            if let (Some(record), Some(unit)) = (bound_record.take(), unit_opt.as_ref()) {
+                let (current, _) = bind_intent_at_admission(
+                    journal_path,
+                    unit,
+                    &record.raw_name,
+                    &input_sha256,
+                    input_size,
+                    &record.language,
+                    record.origin,
+                )
+                .map_err(|error| TranscribeError::ProcessingClaim {
+                    path: audio_path.to_path_buf(),
+                    detail: error.to_string().into(),
+                })?;
+                bound_record = Some(current);
+            }
+            (resolved, decision) = route(bound_record.as_ref());
+        }
     }
 
     let expected_intent = bound_record.as_ref().map(|record| {
@@ -2256,13 +2272,6 @@ fn admit_desktop_speech(
             },
         }),
         SpeechRouteDecision::Wait(wait) => {
-            if wait.eligible_for_local_demand
-                && let (Some(unit_id), Some(demand)) =
-                    (unit_id_opt.as_deref(), wait.demand.as_ref())
-            {
-                let claimant_id = claimant_id_for(journal_path, unit_id);
-                let _ = speech_runtime.readiness.ensure_demand(demand, &claimant_id);
-            }
             let error = TranscribeError::SpeechPrerequisiteDeferred {
                 reason: wait.reason_code.to_owned(),
                 detail: crate::TranscribeDetail::from(format!(
@@ -6533,8 +6542,9 @@ mod tests {
         use solstone_core_system::speech_routing::{
             GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
             HostedSpeechCapabilities, InstalledPackGeneration, MeteredConnectionState, PackDemand,
-            PackTransferEstimate, PackUpdateStatus, RetargetRequest, hash_raw_file, intent_dir,
-            intent_dir_exists, intent_path, retarget_pending_source, unit_for_segment_raw,
+            PackTransferEstimate, PackUpdateStatus, RetargetRequest, SpeechWakeCoordinator,
+            SpeechWakeEnvelope, SpeechWakeSink, hash_raw_file, intent_dir, intent_dir_exists,
+            intent_path, retarget_pending_source, unit_for_segment_raw,
         };
         use solstone_core_system::work_retry;
 
@@ -6602,12 +6612,32 @@ mod tests {
             retry: Option<&work_retry::RetryContext>,
             runtime: &SpeechRuntime<'_>,
         ) -> Result<ProcessOutcome, TranscribeError> {
+            run_stage_with_redo(
+                false,
+                audio_path,
+                journal_path,
+                explicit_backend,
+                config,
+                retry,
+                runtime,
+            )
+        }
+
+        fn run_stage_with_redo(
+            redo: bool,
+            audio_path: &Path,
+            journal_path: &Path,
+            explicit_backend: Option<&str>,
+            config: &JournalConfigRead,
+            retry: Option<&work_retry::RetryContext>,
+            runtime: &SpeechRuntime<'_>,
+        ) -> Result<ProcessOutcome, TranscribeError> {
             let attestation = AttestationStateStore::new();
             process_one_with_speech_runtime(
                 solstone_core_cli_copy::ENGLISH,
                 audio_path,
                 journal_path,
-                false,
+                redo,
                 explicit_backend,
                 config,
                 &attestation,
@@ -7319,20 +7349,129 @@ mod tests {
             run(&waiting, "zh-Hant").unwrap_err();
         }
 
-        #[test]
-        fn a_waiting_korean_recording_is_woken_and_transcribed_once_korean_is_offered() {
-            use solstone_core_system::speech_routing::{
-                SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, list_intents,
-            };
+        #[derive(Default)]
+        struct Woken(Mutex<Vec<SpeechWakeEnvelope>>);
+        impl SpeechWakeSink for Woken {
+            fn emit_wake(&self, envelope: &SpeechWakeEnvelope) -> Result<(), String> {
+                self.0.lock().unwrap().push(envelope.clone());
+                Ok(())
+            }
+        }
 
-            #[derive(Default)]
-            struct Woken(Mutex<Vec<SpeechWakeEnvelope>>);
-            impl SpeechWakeSink for Woken {
-                fn emit_wake(&self, envelope: &SpeechWakeEnvelope) -> Result<(), String> {
-                    self.0.lock().unwrap().push(envelope.clone());
-                    Ok(())
+        /// A pack another language put on disk. As in the live service, asking for it makes it
+        /// ready and runs the wake before the answer comes back.
+        struct PackOnDisk<'a> {
+            readiness: FakeReadiness,
+            root: &'a Path,
+            config: &'a JournalConfigRead,
+            catalog: &'a ReleaseCatalog,
+            hosted_caps: &'a HostedSpeechCapabilities,
+            os: &'a str,
+            arch: &'a str,
+        }
+
+        impl HostSpeechReadiness for PackOnDisk<'_> {
+            fn probe(&self, demand: &PackDemand) -> HostPackSnapshot {
+                self.readiness.probe(demand)
+            }
+
+            fn ensure_demand(&self, demand: &PackDemand, claimant_id: &str) -> HostPackSnapshot {
+                self.readiness.set_ready("shared");
+                SpeechWakeCoordinator::new().wake_runnable(
+                    self.root,
+                    self.config.config.as_ref(),
+                    self.catalog,
+                    &self.readiness,
+                    self.hosted_caps,
+                    &Woken::default(),
+                    self.os,
+                    self.arch,
+                );
+                self.readiness.ensure_demand(demand, claimant_id)
+            }
+
+            fn acquire_generation_lease(
+                &self,
+                demand: &PackDemand,
+            ) -> Result<GenerationLease, HostPackSnapshot> {
+                self.readiness.acquire_generation_lease(demand)
+            }
+        }
+
+        #[test]
+        fn a_pack_already_on_disk_is_used_at_once_instead_of_waited_for() {
+            use solstone_core_system::speech_routing::list_intents;
+
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            for (os, arch, language) in [
+                ("macos", "aarch64", "vi"),
+                ("linux", "x86_64", "hi"),
+                ("windows", "x86_64", "vi"),
+            ] {
+                let label = format!("{os} {language}");
+                let tmp = tempfile::tempdir().unwrap();
+                let root = tmp.path();
+                let wav = field_recording(root);
+                let catalog = ReleaseCatalog::for_target(os, arch);
+                let config = journal_language_config(Some(language), false);
+                let pack = PackOnDisk {
+                    readiness: FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None),
+                    root,
+                    config: &config,
+                    catalog: &catalog,
+                    hosted_caps: &hosted_caps,
+                    os,
+                    arch,
+                };
+                let open_calls = Arc::new(AtomicUsize::new(0));
+                let recognizer = FakeRecognizer {
+                    mode: FakeRecognizerMode::TokenStarts,
+                    open_calls: Arc::clone(&open_calls),
+                    window_calls: Arc::new(AtomicUsize::new(0)),
+                    active_leases: Arc::clone(&pack.readiness.active_leases),
+                    observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+                };
+                let runtime = SpeechRuntime {
+                    catalog: &catalog,
+                    readiness: &pack,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &recognizer,
+                    os,
+                    arch,
+                    named_backend: None,
+                };
+
+                // The first recording, and then the same one done over: the wake finds words
+                // beside it and drops its saved language.
+                for (redo, opened) in [(false, 1), (true, 2)] {
+                    *pack.readiness.state.lock().unwrap() =
+                        HostPackReadinessState::NotInstalledAuto;
+                    install_vad(VadResult {
+                        speech_duration_s: 0.8,
+                        speech_segments: vec![(0.0, 0.8)],
+                        has_speech: true,
+                        ..silent_vad()
+                    });
+                    install_passthrough_speakers(|| {});
+                    let outcome =
+                        run_stage_with_redo(redo, &wav, root, None, &config, None, &runtime);
+                    assert_eq!(
+                        outcome.unwrap_or_else(|error| panic!("{label} redo={redo}: {error:?}")),
+                        ProcessOutcome::Transcribed,
+                        "{label} redo={redo}"
+                    );
+                    assert_eq!(open_calls.load(Ordering::SeqCst), opened, "{label}");
+                    let header = &read_jsonl_lines(&wav.with_extension("jsonl"))[0];
+                    assert_eq!(header["speech_provenance"]["spoken_tag"], language);
+                    assert_eq!(pack.readiness.active_leases.load(Ordering::SeqCst), 0);
+                    assert!(list_intents(root).0.is_empty(), "{label} redo={redo}");
                 }
             }
+        }
+
+        #[test]
+        fn a_waiting_korean_recording_is_woken_and_transcribed_once_korean_is_offered() {
+            use solstone_core_system::speech_routing::list_intents;
 
             let registered =
                 ReleaseCatalog::dark().with_language_pack("ko", "ko-family", "ko-family-r1-ko");
@@ -7475,19 +7614,7 @@ mod tests {
         #[test]
         fn an_added_language_is_transcribed_here_until_the_service_is_chosen_for_audio() {
             use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
-            use solstone_core_system::speech_routing::{
-                SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink,
-                bind_intent_at_admission, list_intents,
-            };
-
-            #[derive(Default)]
-            struct Woken(Mutex<Vec<SpeechWakeEnvelope>>);
-            impl SpeechWakeSink for Woken {
-                fn emit_wake(&self, envelope: &SpeechWakeEnvelope) -> Result<(), String> {
-                    self.0.lock().unwrap().push(envelope.clone());
-                    Ok(())
-                }
-            }
+            use solstone_core_system::speech_routing::{bind_intent_at_admission, list_intents};
 
             // Records what would have been sent, for as long as the test runs.
             let _hook = ConfidentialHookReset;
