@@ -41,7 +41,8 @@ const READINGS_END_POINT_THRESHOLD_M: f64 = 50.0;
 pub(crate) struct PlacesRoster {
     pub(crate) items: Vec<Value>,
     pub(crate) truncated: bool,
-    pub(crate) days_read: Vec<String>,
+    /// The days behind the places in `items`, and no others.
+    pub(crate) days_read: BTreeSet<String>,
 }
 
 fn round6(value: f64) -> f64 {
@@ -751,7 +752,7 @@ fn build_places_roster_inner(
         return Some(PlacesRoster {
             items: Vec::new(),
             truncated: false,
-            days_read: Vec::new(),
+            days_read: BTreeSet::new(),
         });
     }
 
@@ -761,6 +762,8 @@ fn build_places_roster_inner(
         visits: usize,
         duration_sec: u64,
         by_day: BTreeMap<String, (usize, u64)>,
+        /// The days of the range whose records told of a visit.
+        told_on: BTreeSet<String>,
     }
 
     let zone = solstone_core_journal_config::owner_zone(journal);
@@ -789,12 +792,6 @@ fn build_places_roster_inner(
             stays.push(stay);
         }
     }
-    // The days of the range that told of a stay in it.
-    let mut days_read: BTreeSet<String> = (stays.iter())
-        .filter(|stay| eff_from <= stay.day.as_str() && stay.day.as_str() <= eff_to)
-        .filter(|stay| !dates_in_range(stay).is_empty())
-        .map(|stay| stay.day.clone())
-        .collect();
     // An arrival and its whole report are at one spot, the one the days show.
     let mut stays = solstone_core_location::settled_stays(stays, &store);
     stays.retain(|stay| {
@@ -839,6 +836,11 @@ fn build_places_roster_inner(
         // Whether one is still going isn't asked: only known hours are counted.
         for stop in joined(&at_place, seen_away(&stays, &store, place), |_| Since::Gone) {
             tally.visits += 1;
+            tally.told_on.extend(
+                (stop.reports.iter().map(|stay| &stay.day))
+                    .filter(|day| eff_from <= day.as_str() && day.as_str() <= eff_to)
+                    .cloned(),
+            );
             // The hours any device knows of, though another is still there.
             let span = (stop.reports.iter().filter_map(|stay| stay.start).min())
                 .zip(stop.reports.iter().filter_map(|stay| stay.end).max());
@@ -855,13 +857,6 @@ fn build_places_roster_inner(
             }
         }
     }
-
-    // And those a later record told of.
-    days_read.extend(
-        tallies_by_place
-            .values()
-            .flat_map(|tally| tally.days.iter().cloned()),
-    );
 
     let mut rows: Vec<(&Place, Option<String>, PlaceTally)> = store
         .places
@@ -903,6 +898,7 @@ fn build_places_roster_inner(
 
     let mut truncated = rows.len() > MAX_ROSTER_PLACES;
     let mut items = Vec::with_capacity(rows.len().min(MAX_ROSTER_PLACES));
+    let mut days_read = BTreeSet::new();
     let mut used_bytes = 2usize; // "[]"
     for (place, area, tally) in rows.into_iter().take(MAX_ROSTER_PLACES) {
         let mut obj = Map::new();
@@ -952,12 +948,14 @@ fn build_places_roster_inner(
             used_bytes = used_bytes.saturating_add(item_bytes);
         }
         items.push(item);
+        days_read.extend(tally.told_on);
+        days_read.extend(tally.days);
     }
 
     Some(PlacesRoster {
         items,
         truncated,
-        days_read: days_read.into_iter().collect(),
+        days_read,
     })
 }
 

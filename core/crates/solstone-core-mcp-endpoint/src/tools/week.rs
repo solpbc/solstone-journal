@@ -2126,9 +2126,7 @@ pub(crate) fn project_range(
     if let Some(ref summary) = people_summary {
         people_targets.extend(summary.targets.iter().cloned());
     }
-    if let Some(ref roster) = places_roster
-        && compact_places_mode
-    {
+    if let Some(ref roster) = places_roster {
         let existing: BTreeSet<String> = extra_targets.iter().cloned().collect();
         for day in &roster.days_read {
             let target = format!("location:{day}");

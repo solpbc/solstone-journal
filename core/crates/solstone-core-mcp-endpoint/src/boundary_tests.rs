@@ -34729,6 +34729,147 @@ fn listing_someone_again_records_the_same_content_though_their_links_are_new() {
     assert_ne!(digest, renamed);
 }
 
+/// Three places on days of their own and one the owner hid, with a connection
+/// that may read places.
+fn places_on_their_own_days() -> tempfile::TempDir {
+    use solstone_core_location::places::{Place, PlaceStore};
+
+    let journal = base_activity_journal();
+    let root = journal.path();
+    fs::write(
+        root.join("config").join("journal.json"),
+        r#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    // The index is there and holds no place, so a search answers with the
+    // places alone.
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let places = [
+        ("Mill House", 51.5150, false, &["20260308", "20260310"][..]),
+        ("Ferry Landing", 51.5924, false, &["20260309"]),
+        ("Hidden Barn", 52.1939, true, &["20260311"]),
+    ];
+    for (_, latitude, _, days) in places {
+        for day in days {
+            let dir = root
+                .join("chronicle")
+                .join(day)
+                .join("phone_location")
+                .join("150000_300");
+            fs::create_dir_all(&dir).unwrap();
+            let header = json!({"accuracy": "full", "fix_count": 0, "gap": false,
+                "kind": "location", "platform": "ios", "schema": "solstone.location.segment/1",
+                "source": "location", "tier": "balanced"});
+            let date = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..]);
+            let visit = json!({"arrival": format!("{date}T15:00:00Z"),
+                "departure": format!("{date}T15:45:00Z"), "h_acc": 12, "lat": latitude,
+                "lon": -0.0815, "schema": "solstone.location.visit/1"});
+            fs::write(dir.join("location.jsonl"), format!("{header}\n{visit}\n")).unwrap();
+        }
+    }
+    PlaceStore {
+        version: 1,
+        places: places
+            .map(|(name, latitude, hidden, _)| Place {
+                id: name.to_owned(),
+                latitude,
+                longitude: -0.0815,
+                name: Some(name.to_owned()),
+                alias: None,
+                hidden,
+                days: Vec::new(),
+                dormant: false,
+            })
+            .into(),
+    }
+    .write(root)
+    .unwrap();
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: ["facets", "places", "places_full"].map(Into::into).into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    journal
+}
+
+#[test]
+fn an_answer_listing_places_records_the_days_of_those_places_alone() {
+    use crate::activity::RecordedOutcome::{Empty, Served};
+
+    let journal = places_on_their_own_days();
+    let root = journal.path();
+    for (asked, found, days) in [
+        (json!({"place": "Mill"}), 1, &["20260308", "20260310"][..]),
+        (json!({"place": "Ferry"}), 1, &["20260309"]),
+        (json!({}), 2, &["20260308", "20260309", "20260310"]),
+        (json!({"place": "Barn"}), 0, &[]),
+        (json!({"place": "Bakery"}), 0, &[]),
+    ] {
+        let mut args = asked.clone();
+        args["kind"] = json!("places");
+        let answer = probe(&journal, "search", args).unwrap();
+        assert_eq!(answer["results"], json!([]), "{asked}: {answer}");
+        assert_eq!(answer["places"].as_array().unwrap().len(), found, "{asked}");
+        let entry = recorded_calls(root).remove(0);
+        assert_eq!(entry.outcome, if found == 0 { Empty } else { Served });
+        let targets: Vec<String> = days.iter().map(|day| format!("location:{day}")).collect();
+        assert_eq!(entry.result.unwrap().targets, targets, "{asked}");
+    }
+}
+
+#[test]
+fn a_range_listing_places_records_the_days_of_those_places_alone() {
+    let journal = places_on_their_own_days();
+    let root = journal.path();
+    let crate::permissions::PermissionDecision::Snapshot(snapshot) =
+        crate::permissions::evaluate_connection_read(root, CONNECTION)
+    else {
+        panic!("expected snapshot");
+    };
+    let include = [solstone_core_indexer_query::AdmittedCategory::Places]
+        .into_iter()
+        .collect();
+    // A compact list, and one read a day at a time: its first page has them all.
+    let recorded = [(true, 100), (false, 1)].map(|(compact, max_days)| {
+        let read = crate::tools::week::project_range(
+            root,
+            "20260308",
+            "20260311",
+            None,
+            crate::dispatch::DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            &snapshot,
+            &include,
+            crate::tools::week::RangePage {
+                max_days,
+                max_bytes: 1_000_000,
+                compact,
+            },
+        )
+        .unwrap();
+        assert_eq!(read.value["places"].as_array().unwrap().len(), 2);
+        let mut days: Vec<String> = read
+            .targets
+            .iter()
+            .filter_map(|target| Some(target.strip_prefix("location:")?.to_owned()))
+            .collect();
+        days.sort_unstable();
+        days
+    });
+    assert_eq!(recorded, [["20260308", "20260309", "20260310"]; 2]);
+}
+
 #[cfg(feature = "glow-dev")]
 mod glow_tests;
 mod place_tests;

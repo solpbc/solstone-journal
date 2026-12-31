@@ -4145,6 +4145,7 @@ fn search(
             request.place.as_deref(),
         ) {
             count += roster.items.len();
+            targets.extend(roster.days_read.iter().map(|day| format!("location:{day}")));
             response_val["places"] = Value::Array(roster.items);
             if roster.truncated {
                 response_val["places_truncated"] = Value::Bool(true);
