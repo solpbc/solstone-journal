@@ -65,6 +65,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you were in another time zone, a photo or screenshot could be linked to the wrong activity. your journal now uses the time where you were. links it already made stay as they are.
 - an experience could stay without a write-up when the model's first answer came back incomplete, and it could name someone who was only on an unrelated screen. your journal now asks again for what's missing, and leaves that person out.
 - an activity's title and description could run into your journal's notes about what was on screen. they now stop before them.
+- with a screen reader, the calendar gave only a number for each day and didn't say which one was selected. it now says the full date and which day is selected, and tells you the new date when you move to another day.
+- with TalkBack on android, opening the calendar read the whole month aloud. it now reads the selected day.
+- picking a month or a year in the calendar closed it. it now stays open on what you picked.
 
 ## [2.0.126] - 2026-12-30
 

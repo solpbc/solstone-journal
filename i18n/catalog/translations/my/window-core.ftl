@@ -3406,6 +3406,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = ယခင်ရက
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }၊ { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }၊ ရွေးထားသည်
+
 journal.window.shared.date.nav.days.counting = ရက်များ ရေတွက်နေဆဲ…
 
 journal.window.shared.date.nav.days.loading = ရက်များ ဖွင့်နေသည်…

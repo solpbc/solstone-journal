@@ -2876,6 +2876,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = ngày trước
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, đã chọn
+
 journal.window.shared.date.nav.days.counting = vẫn đang đếm ngày…
 
 journal.window.shared.date.nav.days.loading = đang tải các ngày…

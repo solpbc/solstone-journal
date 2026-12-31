@@ -2876,6 +2876,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = 이전 날
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, 선택됨
+
 journal.window.shared.date.nav.days.counting = 아직 날짜를 세는 중…
 
 journal.window.shared.date.nav.days.loading = 날짜를 불러오는 중…

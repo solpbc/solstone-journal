@@ -199067,6 +199067,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.shared.date.nav.cell.selected",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e646174652e6e61762e63656c6c2e73656c6563746564",
+      "namespace": "journal.window.shared.date.nav.cell",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "day_label",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.shared.date.nav.days.counting",
       "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e646174652e6e61762e646179732e636f756e74696e67",
       "namespace": "journal.window.shared.date.nav.days",

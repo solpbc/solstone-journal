@@ -1147,6 +1147,8 @@ journal.window.shared.date.format.imported.source.label = { $source_name }{ $slo
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, seleccionado
+
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
         [one] no se pudo contar 1 día. se sigue intentando.
         [many] no se pudo contar { $count } días. se sigue intentando.

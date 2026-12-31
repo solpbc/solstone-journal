@@ -109,7 +109,8 @@
     warningVisible: false,
     facet: null,
     currentMax: 0,
-    fetchGeneration: 0
+    fetchGeneration: 0,
+    focusOwed: null
   };
 
   function parseDayString(value) {
@@ -579,11 +580,7 @@
     if (signal.aborted || calendarSnapshot() === before) return;
     updateLabels();
     if (!state.open) return;
-    const focused = state.grid?.contains(document.activeElement) ? document.activeElement.dataset.value : null;
     renderPanel();
-    if (focused) {
-      state.grid.querySelector(`[data-date-nav-cell][data-value="${focused}"]:not(:disabled)`)?.focus();
-    }
   }
 
   function settleThenReread() {
@@ -704,6 +701,7 @@
     state.warningVisible = false;
     state.facet = null;
     state.currentMax = 0;
+    state.focusOwed = null;
     if (state.host && state.host.refresh) {
       delete state.host.refresh;
     }
@@ -720,17 +718,19 @@
       '<div class="date-nav-content" data-date-nav-root>' +
       '<div class="date-nav-content__bar">' +
       `<button class="date-nav-content__arrow" type="button" data-date-nav-prev aria-label="${previous}">‹</button>` +
-      '<button class="date-nav-content__trigger" type="button" data-date-nav-trigger aria-haspopup="dialog" aria-expanded="false">' +
+      '<button class="date-nav-content__trigger" type="button" data-date-nav-trigger aria-haspopup="grid" aria-expanded="false">' +
       '<span data-date-nav-label></span>' +
       CALENDAR_ICON +
       '<span class="date-nav-content__warning" data-date-nav-warning aria-hidden="true" hidden>!</span>' +
       '</button>' +
       `<button class="date-nav-content__arrow" type="button" data-date-nav-next aria-label="${next}">›</button>` +
       '</div>' +
-      '<div class="date-nav-content__popover" data-date-nav-popover role="dialog" hidden>' +
+      // A named group: as a dialog, TalkBack reads out the whole month on opening.
+      '<div class="date-nav-content__popover" data-date-nav-popover role="group" hidden>' +
       '<div class="date-nav-content__panelbar">' +
       `<button class="date-nav-content__panel-arrow" type="button" data-date-nav-panel-prev aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.previous')}">‹</button>` +
-      `<button class="date-nav-content__panel-title" type="button" data-date-nav-title aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.change.date.level')}"></button>` +
+      // Named by the month it shows; what a press does is its description.
+      '<button class="date-nav-content__panel-title" type="button" data-date-nav-title aria-describedby="date-nav-title-hint"></button>' +
       `<button class="date-nav-content__today" type="button" data-date-nav-today aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.go.to.today')}">` +
       `<span class="date-nav-content__today-full">${window.JournalI18n.renderHtml('journal.window.shared.date.nav.visible.text.today')}</span>` +
       `<span class="date-nav-content__today-short" aria-hidden="true">${window.JournalI18n.renderHtml('journal.window.transcripts.date.today.narrow')}</span>` +
@@ -739,6 +739,7 @@
       '</div>' +
       '<div class="date-nav-content__grid" data-date-nav-grid role="grid"></div>' +
       '<div class="date-nav-content__freshness" data-date-nav-freshness role="status" hidden></div>' +
+      `<span id="date-nav-title-hint" hidden>${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.change.date.level')}</span>` +
       '</div>' +
       '</div>';
 
@@ -923,16 +924,35 @@
     window.location.href = href;
   }
 
+  // Says something to a screen reader through the shell's polite region.
+  function announce(text) {
+    const region = document.getElementById('view-announcer');
+    if (!region || !text) return;
+    region.textContent = '';
+    window.setTimeout(() => {
+      region.textContent = text;
+    }, 50);
+  }
+
   // The view moved to another day in place. The heading, the label and the
   // arrows follow it; the calendar it already read stays.
   function setDay(day) {
     const normalized = parseDayString(day);
     if (!normalized || !state.config) return;
+    const before = state.day;
     state.day = isWeekStep() ? (sundayOf(normalized) || normalized) : normalized;
     state.month = state.day.slice(0, 6);
     state.year = Number(state.month.slice(0, 4));
+    // A day picked in the calendar closes it, and focus goes back to the date
+    // button rather than to nowhere.
+    const held = state.open && state.popover?.contains(document.activeElement);
     if (state.open) hidePanel({ restoreFocus: false });
     updateLabels();
+    if (held) state.trigger?.focus({ preventScroll: true });
+    // The page changed in place, so nothing else says which day it shows now.
+    if (before && before !== state.day) {
+      announce(isWeekStep() ? weekHeadingLabel(state.day) : dateLabel(state.day));
+    }
   }
 
   function navigateDay(delta) {
@@ -951,6 +971,8 @@
       state.month = `${state.year}${String(Number(state.month.slice(4, 6))).padStart(2, '0')}`;
     }
     renderPanel();
+    // Focus stays on the arrow, so say where it landed.
+    if (state.open && document.activeElement !== state.title) announce(titleLabel());
   }
 
   function showPanel() {
@@ -968,6 +990,7 @@
 
   function hidePanel({ restoreFocus = true } = {}) {
     state.open = false;
+    state.focusOwed = null;
     renderPanel();
     if (restoreFocus && state.trigger) state.trigger.focus();
   }
@@ -980,7 +1003,11 @@
   function titleLabel() {
     if (state.zoom === 'years') return window.JournalI18n.render('journal.window.transcripts.date.years');
     if (state.zoom === 'months') return String(state.year);
-    const date = new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(4, 6)) - 1, 1);
+    return monthLabel(state.month);
+  }
+
+  function monthLabel(month) {
+    const date = new Date(Number(month.slice(0, 4)), Number(month.slice(4, 6)) - 1, 1);
     return window.JournalI18n.formatDate(date, { month: 'long', year: 'numeric' })
       || `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
   }
@@ -1041,43 +1068,64 @@
     return true;
   }
 
-  function renderCell({ value, label, count, selected = false, disabled = false, kind }) {
+  // A cell is a gridcell holding a button. The button carries the name,
+  // because several readers say a gridcell's own text ("9") and skip a label
+  // put on it. `spoken` is the date in full. `selected` is the highlight, which
+  // in the month and year views follows the browsing. `chosen` is the cell that
+  // holds the page's day: only it says so, in its name too, because not every
+  // reader says the state.
+  function renderCell({ value, label, spoken = label, count, selected = false, chosen = selected, disabled = false, kind }) {
     const normalized = coerceCount(count);
+    const slot = document.createElement('span');
+    slot.className = 'date-nav-content__slot';
+    slot.setAttribute('role', 'gridcell');
+    if (chosen) slot.setAttribute('aria-selected', 'true');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'date-nav-content__cell';
     button.dataset.dateNavCell = kind;
     button.dataset.value = value;
-    button.setAttribute('role', 'gridcell');
     const quantityLabel = countLabel(normalized, selectedUnit());
+    const said = chosen
+      ? window.JournalI18n.render('journal.window.shared.date.nav.cell.selected', [['day_label', spoken]])
+      : spoken;
     button.setAttribute('aria-label', window.JournalI18n.render('journal.window.shared.date.nav.cell.date.and.count', [
-      ['day_label', label], ['quantity_label', quantityLabel]
+      ['day_label', said], ['quantity_label', quantityLabel]
     ]));
-    button.textContent = label;
     button.style.setProperty('--intensity', String(heatIntensity(normalized, state.currentMax || 0)));
     const ahead = String(value) > nowDayKey(currentNow()).slice(0, String(value).length);
     if (state.appName === 'memories' && !normalized) {
       disabled = ahead;
-      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-label', said);
     } else if (ahead && !allowFutureDates()) {
       disabled = true;
     }
-    button.disabled = disabled;
-    button.tabIndex = disabled ? -1 : -1;
+    // The page's day stays reachable: it is where the calendar opens.
+    button.disabled = disabled && !chosen;
+    button.tabIndex = -1;
     if (selected) button.classList.add('date-nav-content__cell--selected');
     if (normalized <= 0) button.classList.add('date-nav-content__cell--empty');
     // The count belongs in the tooltip + aria-label, not as visible text in
     // every cell — that noise buries the day number and the heat. Week rows
     // (L3) are a list, not a grid, and DO show the meta inline.
     if (kind === 'week') {
+      button.textContent = label;
       const meta = document.createElement('span');
       meta.className = 'date-nav-content__cell-count';
       meta.textContent = quantityLabel;
       button.appendChild(meta);
     } else {
-      if (state.appName !== 'memories' || normalized) button.title = quantityLabel;
+      // The tooltip sits on the visible face, so a reader doesn't hear the
+      // count a second time as the button's description.
+      const face = document.createElement('span');
+      face.className = 'date-nav-content__face';
+      face.setAttribute('aria-hidden', 'true');
+      face.textContent = label;
+      if (state.appName !== 'memories' || normalized) face.title = quantityLabel;
+      button.appendChild(face);
     }
-    return button;
+    slot.appendChild(button);
+    return slot;
   }
 
   function appendRows(cells, columns, header = null) {
@@ -1111,6 +1159,7 @@
           label: year,
           count,
           selected: Number(year) === state.year,
+          chosen: year === state.day?.slice(0, 4),
           disabled: count <= 0 && !selectableFuture,
           kind: 'year'
         });
@@ -1136,8 +1185,10 @@
         renderCell({
           value: key,
           label: MONTHS_SHORT[month - 1],
+          spoken: monthLabel(key),
           count,
           selected: key === state.month,
+          chosen: key === state.day?.slice(0, 6),
           disabled: count <= 0 && !selectableFuture,
           kind: 'month'
         })
@@ -1195,6 +1246,7 @@
         renderCell({
           value: key,
           label: String(day),
+          spoken: dateLabel(key),
           count,
           selected: key === state.day,
           disabled: count <= 0 && !selectableFuture,
@@ -1209,6 +1261,8 @@
     const row = document.createElement('div');
     row.className = 'date-nav-content__row date-nav-content__weekdays';
     row.setAttribute('role', 'row');
+    // Each day's name says its weekday, so a reader isn't told it twice.
+    row.setAttribute('aria-hidden', 'true');
     WEEKDAYS.forEach((name, index) => {
       const heading = document.createElement('span');
       heading.className = 'date-nav-content__weekday';
@@ -1279,11 +1333,26 @@
     if (!state.month) state.month = state.day ? state.day.slice(0, 6) : openingMonth(indexPayload());
     if (!state.year) state.year = Number(state.month.slice(0, 4));
     state.title.textContent = titleLabel();
+    state.popover.setAttribute('aria-label', titleLabel());
+    // A redraw replaces the cells, so the one that had focus takes it again. A
+    // month can be drawn twice as it arrives.
+    const held = state.grid.contains(document.activeElement) ? document.activeElement.dataset.value : null;
     if (state.zoom === 'years') renderYears();
     else if (state.zoom === 'months') renderMonths();
     else if (state.zoom === 'weeks') renderWeeks();
     else renderDays();
     placePanel();
+    if (held) {
+      const cells = focusableCells();
+      focusGridCell(cells, cells.findIndex((cell) => cell.dataset.value === held));
+    }
+    // The cells a press was waiting for are drawn now. Not if the owner has
+    // moved somewhere else since.
+    if (state.focusOwed && focusableCells().length) {
+      const at = document.activeElement;
+      if (at === state.focusOwed || at === document.body) focusInitialCell();
+      else state.focusOwed = null;
+    }
   }
 
   // The calendar opens inward from the control's right edge, which suits a
@@ -1324,6 +1393,8 @@
   function focusInitialCell() {
     const selected = state.grid?.querySelector('.date-nav-content__cell--selected:not(:disabled)');
     const target = selected || focusableCells()[0];
+    // A month still being read has no day yet: renderPanel comes back to this.
+    state.focusOwed = target ? null : document.activeElement;
     if (target) target.focus();
   }
 
@@ -1452,13 +1523,23 @@
       return;
     }
     if (cell.dataset.dateNavCell === 'day') {
+      // The day already on the page, with nothing else open on it: some views
+      // do nothing with that, so close the calendar here and give focus back to
+      // the date button. A fragment names a detail the pick should still clear.
+      const here = `${window.location.pathname}${window.location.search || ''}${window.location.hash || ''}`;
+      if (value === state.day && here === `/app/${state.appName}/${value}${daySearch(true)}`) {
+        hidePanel();
+        return;
+      }
       navigateTo(value, true);
     }
   }
 
   function handleDocumentClick(event) {
     if (!state.open || !state.root) return;
-    if (!state.root.contains(event.target)) hidePanel({ restoreFocus: false });
+    // The path as it was pressed: a month or year cell has been redrawn away by
+    // the time the press gets here.
+    if (!event.composedPath().includes(state.root)) hidePanel({ restoreFocus: false });
   }
 
   function isTypingTarget(target) {

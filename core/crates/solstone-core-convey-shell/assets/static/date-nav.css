@@ -239,6 +239,25 @@
   text-align: center;
 }
 
+/* A gridcell holds its button, which fills it. */
+.date-nav-content__slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.date-nav-content__cell {
+  position: relative;
+}
+
+/* the visible number, over the whole button so its tooltip shows anywhere on it */
+.date-nav-content__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .date-nav-content__cell {
   display: flex;
   flex-direction: column;

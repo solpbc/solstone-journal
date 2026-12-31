@@ -3242,6 +3242,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = giorno precedente
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, selezionato
+
 journal.window.shared.date.nav.days.counting = conteggio dei giorni ancora in corso…
 
 journal.window.shared.date.nav.days.loading = caricamento dei giorni…

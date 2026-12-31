@@ -384,8 +384,11 @@ class MockElement {
   }
 
   click() {
+    const path = [];
+    for (let node = this; node; node = node.parentNode) path.push(node);
     const event = {
       type: 'click',
+      composedPath: () => path,
       target: this,
       currentTarget: this,
       preventDefault: () => {},
@@ -459,6 +462,7 @@ async function run() {
     },
     querySelector: (sel) => documentElement.querySelector(sel),
     querySelectorAll: (sel) => documentElement.querySelectorAll(sel),
+    getElementById: () => null,
     addEventListener: (type, fn, opts) => {
       if (!docListeners.has(type)) docListeners.set(type, new Set());
       docListeners.get(type).add(fn);
@@ -506,6 +510,8 @@ async function run() {
     dispatchEvent: documentObj.dispatchEvent,
     requestAnimationFrame: (cb) => setTimeout(cb, 0),
     cancelAnimationFrame: (id) => clearTimeout(id),
+    setTimeout: (cb, ms) => setTimeout(cb, ms),
+    clearTimeout: (id) => clearTimeout(id),
     solShellData: {
       apps: [
         {
@@ -632,8 +638,8 @@ async function run() {
   const [weekdayRow, firstWeek, secondWeek] = dayGrid.children;
   assert.strictEqual(weekdayRow.querySelectorAll('[role="columnheader"]').length, 7, 'day grid has seven weekday headers');
   assert.strictEqual(firstWeek.children.length, 7, 'first week row fills seven columns');
-  assert.strictEqual(firstWeek.children.indexOf(cell20261001), 4, 'October 1, 2026 sits in the Thursday column');
-  assert.strictEqual(secondWeek.children[0].dataset.value, '20261004', 'second week starts on Sunday, October 4');
+  assert.strictEqual(firstWeek.children.indexOf(cell20261001.parentNode), 4, 'October 1, 2026 sits in the Thursday column');
+  assert.strictEqual(secondWeek.children[0].querySelector('[data-date-nav-cell]').dataset.value, '20261004', 'second week starts on Sunday, October 4');
 
   // Down keeps the column: from the 1st to the 8th.
   documentObj.querySelector('[data-date-nav-root]').dispatchEvent({
@@ -855,6 +861,114 @@ async function run() {
     assert.ok(panelPrev.disabled === true, 'a move onto the first month turns the previous month arrow off');
     assert.ok(documentObj.activeElement === title, `after a move onto the first month focus is on the title, not ${focusName()}`);
     documentObj.querySelector('[data-date-nav-trigger]').click();
+    windowObj.apiJson = savedApiJson;
+    documentObj.activeElement = body;
+  }
+
+  // By ear: the calendar opens on the day the page shows, that day says it is
+  // selected, and a day that changes in place is announced.
+  {
+    const { render } = context.window.JournalI18n;
+    const { dateLabel } = context.window.DateNav;
+    const baseFocus = MockElement.prototype.focus;
+    MockElement.prototype.focus = function () { documentObj.activeElement = this; };
+    const region = documentObj.createElement('div');
+    region.setAttribute('id', 'view-announcer');
+    body.appendChild(region);
+    documentObj.getElementById = (id) => (id === 'view-announcer' ? region : null);
+    const savedApiJson = windowObj.apiJson;
+    windowObj.apiJson = async (url) => {
+      if (url.includes('api/index')) return { coverage: { start: '20260801', end: '20260929' }, months: { 202608: 1, 202609: 2 } };
+      return url.includes('api/stats/202609') ? { 20260915: 1, 20260929: 1 } : {};
+    };
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 80));
+    const one = (selector) => documentObj.querySelector(selector);
+    const day = (value) => documentObj.querySelectorAll('[data-date-nav-cell="day"]').find((c) => c.dataset.value === value);
+    locationObj.pathname = '/app/memories/20260915';
+    locationObj.href = '';
+    documentObj.dispatchEvent({ type: 'workspace:mounted', detail: { appName: 'memories' } });
+    await settle();
+    const trigger = one('[data-date-nav-trigger]');
+    const popover = one('[data-date-nav-popover]');
+    const title = one('[data-date-nav-title]');
+    trigger.focus();
+    trigger.click();
+    await settle();
+
+    const shown = day('20260915');
+    assert.ok(documentObj.activeElement === shown, 'a month not yet read: the chosen day takes focus once it is drawn');
+    assert.strictEqual(shown.parentNode.getAttribute('role'), 'gridcell');
+    assert.strictEqual(shown.parentNode.getAttribute('aria-selected'), 'true');
+    assert.strictEqual(shown.getAttribute('role'), null, 'the button keeps its own role');
+    assert.strictEqual(documentObj.querySelectorAll('[aria-selected="true"]').length, 1, 'no other cell says anything about selection');
+    const holds = render('journal.window.view.memories.date.holds');
+    const named = (spoken) => render('journal.window.shared.date.nav.cell.date.and.count', [['day_label', spoken], ['quantity_label', holds]]);
+    assert.strictEqual(shown.getAttribute('aria-label'),
+      named(render('journal.window.shared.date.nav.cell.selected', [['day_label', dateLabel('20260915')]])));
+    assert.strictEqual(day('20260929').getAttribute('aria-label'), named(dateLabel('20260929')), 'every day says its whole date');
+    assert.strictEqual(popover.getAttribute('aria-label'), title.textContent, 'the calendar is named by its month');
+
+    // The day already on the page: nothing to load, so the calendar closes.
+    shown.click();
+    assert.strictEqual(locationObj.href, '', 'picking the day on the page loads nothing');
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'false');
+    assert.ok(documentObj.activeElement === trigger, 'focus is back on the date button');
+
+    // With a detail open on that day, the pick still goes to the day alone.
+    locationObj.hash = '#work/detail';
+    trigger.click();
+    await settle();
+    day('20260915').click();
+    assert.strictEqual(locationObj.href, '/app/memories/20260915', 'an open detail is cleared as before');
+    delete locationObj.hash;
+    locationObj.href = '';
+    trigger.click();
+
+    // Another day, taken in place by the view.
+    trigger.click();
+    await settle();
+    day('20260929').focus();
+    region.textContent = '';
+    context.window.DateNav.setDay('20260929');
+    await settle();
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'false');
+    assert.ok(documentObj.activeElement === trigger, 'focus does not fall off the closed calendar');
+    assert.strictEqual(region.textContent, dateLabel('20260929'), 'the new day is announced');
+    region.textContent = '';
+    context.window.DateNav.setDay('20260929');
+    await settle();
+    assert.strictEqual(region.textContent, '', 'the same day again says nothing');
+
+    // Picking a month redraws the cells and keeps the calendar open on it.
+    trigger.click();
+    await settle();
+    one('[data-date-nav-title]').click();
+    documentObj.querySelectorAll('[data-date-nav-cell="month"]').find((c) => c.dataset.value === '202608').click();
+    await settle();
+    assert.strictEqual(trigger.getAttribute('aria-expanded'), 'true', 'a month pick does not close the calendar');
+    assert.ok(day('20260801'), 'the month picked is shown');
+    // Browsing to a month chooses nothing: only the page's month says selected.
+    one('[data-date-nav-title]').click();
+    const month = (value) => documentObj.querySelectorAll('[data-date-nav-cell="month"]').find((c) => c.dataset.value === value);
+    assert.strictEqual(month('202608').parentNode.getAttribute('aria-selected'), null);
+    assert.strictEqual(month('202609').parentNode.getAttribute('aria-selected'), 'true');
+    trigger.click();
+
+    // The month arrows keep focus, so the month they reach is said.
+    trigger.click();
+    await settle();
+    const back = one('[data-date-nav-panel-prev]');
+    back.focus();
+    back.click();
+    await settle();
+    assert.ok(documentObj.activeElement === back, 'focus stays on the month arrow');
+    assert.strictEqual(region.textContent, title.textContent, 'the month it reached is said');
+    assert.strictEqual(popover.getAttribute('aria-label'), title.textContent);
+    trigger.click();
+
+    MockElement.prototype.focus = baseFocus;
+    documentObj.getElementById = () => null;
+    body.removeChild(region);
     windowObj.apiJson = savedApiJson;
     documentObj.activeElement = body;
   }

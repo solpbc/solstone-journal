@@ -1,0 +1,21 @@
+{
+  "description": "What a screen reader says for the highlighted cell in the date picker: the date, then a word saying it is the selected one.",
+  "context": "Date picker in the journal window. Spoken only, never shown. { $day_label } is a full date (\"Tuesday, March 10\") for the day on the page, or a month with its year (\"March 2026\") or a year in the zoomed-out views. \"selected\" is the state word for the highlighted cell, as a screen reader would say it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day_label",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "24d38ae1f5b86aa94331e5f1366d1acc10b25977e41d6aaf6eb6c339e4c7ca74",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2804,6 +2804,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = 前の日
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }、{ $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }、選択中
+
 journal.window.shared.date.nav.days.counting = 日数を数えています…
 
 journal.window.shared.date.nav.days.loading = 日付を読み込んでいます…

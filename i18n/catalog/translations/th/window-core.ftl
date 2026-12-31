@@ -3403,6 +3403,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = วันก่อ
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, เลือกแล้ว
+
 journal.window.shared.date.nav.days.counting = ยังคงนับจำนวนวัน…
 
 journal.window.shared.date.nav.days.loading = กำลังโหลดวัน…

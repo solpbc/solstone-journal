@@ -3661,6 +3661,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = మునుపట
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, ఎంపికైంది
+
 journal.window.shared.date.nav.days.counting = ఇంకా రోజులు లెక్కిస్తోంది…
 
 journal.window.shared.date.nav.days.loading = రోజులు లోడ్ అవుతున్నాయి…

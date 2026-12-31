@@ -6936,6 +6936,8 @@ journal.window.shared.date.format.imported.source.label = { $source_name }{ $slo
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, selected
+
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.list.and = { $leading } and { $last }

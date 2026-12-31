@@ -3630,6 +3630,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = पिछला �
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, चुना गया
+
 journal.window.shared.date.nav.days.counting = दिनों की गिनती अभी जारी है…
 
 journal.window.shared.date.nav.days.loading = दिन लोड हो रहे हैं…

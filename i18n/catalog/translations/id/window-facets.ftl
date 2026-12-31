@@ -2788,6 +2788,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = hari sebelumnya
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }, dipilih
+
 journal.window.shared.date.nav.days.counting = masih menghitung hari…
 
 journal.window.shared.date.nav.days.loading = memuat hari…

@@ -409,6 +409,8 @@ function makeDocument(location) {
     }, init);
     const chain = [];
     for (let at = target; at; at = at.parentNode) chain.push(at);
+    // Fixed when dispatch starts, as in a browser.
+    event.composedPath = () => chain.slice();
     chain.forEach((node) => {
       if (node.fire) node.fire(event);
       const inline = node.getAttribute && node.getAttribute('on' + event.type);

@@ -3545,6 +3545,8 @@ journal.window.shared.date.nav.accessible.name.previous.day = 上一天
 
 journal.window.shared.date.nav.cell.date.and.count = { $day_label }，{ $quantity_label }
 
+journal.window.shared.date.nav.cell.selected = { $day_label }，已选中
+
 journal.window.shared.date.nav.days.counting = 仍在统计天数…
 
 journal.window.shared.date.nav.days.loading = 正在加载日期…
