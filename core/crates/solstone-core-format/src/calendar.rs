@@ -751,7 +751,8 @@ fn is_date_shape(text: &str) -> bool {
 
 fn parse_floating(text: &str) -> Option<DateTime> {
     let bytes = text.as_bytes();
-    if bytes.len() < 19 || !is_date_shape(&text[..10]) || bytes[10] != b'T' {
+    // The `T` first: with it there, the slice can't cut through a character.
+    if bytes.len() < 19 || bytes[10] != b'T' || !is_date_shape(&text[..10]) {
         return None;
     }
     DateTime::strptime("%Y-%m-%dT%H:%M:%S%.f", text).ok()

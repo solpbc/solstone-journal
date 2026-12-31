@@ -128,6 +128,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - search left out a paragraph right before an empty table. now it finds it.
 - after a facet was merged or renamed more than once, some of what you recorded in it could end up in no facet. your journal now puts it in the facet it belongs to, soon after you update.
 - if your journal stopped while it was updating connections, guests from your calendar might not get linked to the people they are. your journal now links them the next time.
+- a damaged date in a calendar event could stop search from updating. your journal now skips that date.
 - on the memories view, one damaged part of an entry, such as its summary or topics, could hide the others. now you see the others, and the view names the file it couldn't read.
 - in a recording of only your computer's sound, an agent now reads a voice with no name as "someone else", so it isn't taken for you.
 - when an agent reads a WhatsApp chat you brought in, it's now told the chat is from WhatsApp.

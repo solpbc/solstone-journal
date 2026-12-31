@@ -296,17 +296,23 @@ fn event_day(value: Option<&Value>) -> Option<String> {
         return None;
     };
     let text = python_strip(value);
-    if text.len() >= 10
-        && text.as_bytes().get(4) == Some(&b'-')
-        && text.as_bytes().get(7) == Some(&b'-')
-        && text[..4].bytes().all(|byte| byte.is_ascii_digit())
-        && text[5..7].bytes().all(|byte| byte.is_ascii_digit())
-        && text[8..10].bytes().all(|byte| byte.is_ascii_digit())
+    let bytes = text.as_bytes();
+    // Slice the text only once these bytes are known to be digits: a slice that
+    // cuts through a character panics.
+    let digits = |range: std::ops::Range<usize>| {
+        bytes
+            .get(range)
+            .is_some_and(|part| part.iter().all(u8::is_ascii_digit))
+    };
+    if digits(0..4)
+        && bytes.get(4) == Some(&b'-')
+        && digits(5..7)
+        && bytes.get(7) == Some(&b'-')
+        && digits(8..10)
     {
         let day = format!("{}{}{}", &text[..4], &text[5..7], &text[8..10]);
         return super::valid_edge_day(&day).then_some(day);
     }
-    let bytes = text.as_bytes();
     if bytes.len() >= 8
         && bytes[..8].iter().all(|byte| byte.is_ascii_digit())
         && bytes.get(8).is_none_or(|byte| !byte.is_ascii_digit())
@@ -355,5 +361,16 @@ mod tests {
             number_timestamp_key(&negative_boundary),
             Ok(MessageTimestampKey::Int(value)) if value == i128::MIN
         ));
+    }
+
+    #[test]
+    fn a_date_cut_through_a_character_gives_no_day() {
+        for text in ["2026-03-0é", "2026-03-0é 09:00", "2026-03-é"] {
+            assert_eq!(event_day(Some(&Value::from(text))), None, "{text}");
+        }
+        assert_eq!(
+            event_day(Some(&Value::from("2026-03-04é"))),
+            Some("20260304".to_owned())
+        );
     }
 }

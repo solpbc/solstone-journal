@@ -936,3 +936,14 @@ fn a_calendar_is_shown_with_its_account_when_the_phone_sends_one() {
     let bad = with(GOLDEN_WITH_ACCOUNT, "account", json!(7));
     assert!(parse_calendar_note(&bad).is_err());
 }
+
+#[test]
+fn a_date_cut_through_a_character_is_no_date() {
+    for text in ["2026-03-0é12:00:00.0", "2026-03-0éT12:00:00"] {
+        assert_eq!(parse_when(text), None, "{text}");
+    }
+    assert!(matches!(
+        parse_when("2026-03-04T12:00:00"),
+        Some(When::Floating(_))
+    ));
+}
