@@ -1863,7 +1863,7 @@ fn pre_upgrade_index_automatically_queues_full_scan_once_and_marks_upgraded() {
     assert!(queue_upgrade_if_needed(journal.path()).unwrap());
     assert_eq!(
         inspect(journal.path()).unwrap().keys,
-        [Token::ScanFull.key()]
+        [Token::ScanGuarded.key()]
     );
     // Repeated ticks do not double-queue while the upgrade pass is pending.
     assert!(!queue_upgrade_if_needed(journal.path()).unwrap());
@@ -1934,7 +1934,7 @@ fn an_index_from_before_notes_had_days_is_upgraded_without_waiting_and_once() {
     forget_note_days(&journal);
 
     assert!(queue_upgrade_if_needed(root).unwrap());
-    assert_eq!(inspect(root).unwrap().keys, [Token::ScanFull.key()]);
+    assert_eq!(inspect(root).unwrap().keys, [Token::ScanGuarded.key()]);
     assert!(!queue_upgrade_if_needed(root).unwrap());
     let report = drain_now(root).unwrap();
     assert_eq!(report.failed, 0, "{report:?}");
@@ -1964,7 +1964,15 @@ fn an_upgrade_starts_no_full_pass_while_the_rows_of_missing_days_are_kept() {
     fs::rename(&chronicle, &away).unwrap();
     forget_note_days(&journal);
 
-    // Before a scan has said so, and after.
+    // Before a scan has said so, the pass itself finds out; after, none is asked
+    // for.
+    assert!(queue_upgrade_if_needed(root).unwrap());
+    let receipt =
+        |root: &Path| crate::generation::read_last_scan(&open_index(root).unwrap()).unwrap();
+    let before = receipt(root);
+    assert_eq!(drain_now(root).unwrap().failed, 0);
+    assert_eq!(receipt(root), before);
+    assert!(listed(root).is_empty());
     assert!(!queue_upgrade_if_needed(root).unwrap());
     assert!(scan_journal(root, false).unwrap().retained_prune_guarded);
     forget_note_days(&journal);

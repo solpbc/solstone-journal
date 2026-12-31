@@ -7,6 +7,8 @@ pub mod edges;
 pub mod entity_search;
 pub mod metadata;
 pub mod stream;
+#[cfg(feature = "test-hooks")]
+pub mod walk_hook;
 
 #[cfg(test)]
 pub(crate) mod test_support;

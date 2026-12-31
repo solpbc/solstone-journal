@@ -4,6 +4,7 @@
 //! The single search-index writer consumes the file-backed work list.
 
 use crate::StoreError;
+use crate::scan::TurnPlan;
 use crate::writer_admission::IndexAdmission;
 use serde::Serialize;
 pub use solstone_core_indexer_todo::{
@@ -343,7 +344,7 @@ fn run_drain(
         // The first time this drain reaches a full pass, its paths go first and
         // then it decides whether the pass takes turns. An unclaimed token is
         // the point: restarts during hours of turns must not read as failures.
-        let scan_token = (!scan_decided && snapshot.last().is_some_and(|e| e.rank() == Some(1)))
+        let scan_token = (!scan_decided && snapshot.last().is_some_and(Entry::is_full_pass))
             .then(|| snapshot.pop())
             .flatten();
         // Paths in bounded batches, then the token in a batch of its own.
@@ -414,12 +415,18 @@ fn run_drain(
             }
         }
         if let Some(token) = scan_token {
+            match begin_scan_run(journal, token, &mut list, &acquire, &check)? {
+                ScanStart::Turns(started) => run = Some(started),
+                // Under the threshold, or it can't take turns: the token comes
+                // back through the next snapshot and runs as it always has.
+                // Otherwise any save made during the walk goes before the first
+                // turn.
+                ScanStart::OneGo => pass_is_next = true,
+                // An upgrade's token is off the list. Another pass may still
+                // come, and decides for itself.
+                ScanStart::WaitsForDays => continue,
+            }
             scan_decided = true;
-            run = begin_scan_run(journal, token, &mut list, &acquire, &check)?;
-            // Under the threshold, or it can't take turns: the token comes back
-            // through the next snapshot and runs as it always has. Otherwise any
-            // save made during the walk goes before the first turn.
-            pass_is_next = run.is_none();
             continue;
         }
         let Some(active) = run.as_mut() else {
@@ -561,28 +568,50 @@ fn set_attempts(journal: &Path, token: &Entry, attempts: u32) -> io::Result<()> 
     Ok(())
 }
 
-/// Decide how a full pass runs. `None` sends it through the next snapshot and
-/// on to today's claim, including when it has died before it could commit:
-/// the attempt held here is what gets it there, and on to Health.
+/// How a full pass runs in this drain.
+enum ScanStart {
+    Turns(ScanRun),
+    /// Through the next snapshot and on to the claim.
+    OneGo,
+    /// Not at all: an upgrade leaves the index alone while its days are missing.
+    WaitsForDays,
+}
+
+/// Take an entry off the list. Only the drain does.
+fn unlist(journal: &Path, entry: &Entry) -> io::Result<()> {
+    match fs::remove_file(root(journal).join(entry.filename())) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
+/// Decide how a full pass runs. A pass that has died before it could commit
+/// goes to today's claim: the attempt held here is what gets it there, and on
+/// to Health.
 fn begin_scan_run(
     journal: &Path,
     token: Entry,
     list: &mut WorkList,
     lease: &dyn Fn() -> Result<Option<IndexAdmission>, StoreError>,
     check: &dyn Fn() -> Result<(), String>,
-) -> Result<Option<ScanRun>, StoreError> {
+) -> Result<ScanStart, StoreError> {
     if token.attempts >= 2 {
-        return Ok(None);
+        return Ok(ScanStart::OneGo);
     }
     set_attempts(journal, &token, token.attempts.saturating_add(1))?;
     list.forget(&token);
-    let planned = crate::scan::plan_scan_turns(journal, lease, check);
+    let planned = crate::scan::plan_scan_turns(journal, &token, lease, check);
     let plan = match planned {
-        Ok(Some(plan)) if plan.len() >= scan_limits().turns_min => plan,
-        Ok(_) => {
+        Ok(TurnPlan::Files(plan)) if plan.len() >= scan_limits().turns_min => plan,
+        Ok(TurnPlan::WaitsForDays) => {
+            unlist(journal, &token)?;
+            list.forget(&token);
+            return Ok(ScanStart::WaitsForDays);
+        }
+        Ok(TurnPlan::Files(_) | TurnPlan::Stopped) => {
             set_attempts(journal, &token, token.attempts)?;
             list.forget(&token);
-            return Ok(None);
+            return Ok(ScanStart::OneGo);
         }
         Err(error) => {
             log::warn!(
@@ -591,11 +620,11 @@ fn begin_scan_run(
             );
             set_attempts(journal, &token, token.attempts)?;
             list.forget(&token);
-            return Ok(None);
+            return Ok(ScanStart::OneGo);
         }
     };
     list.hold(&token);
-    Ok(Some(ScanRun {
+    Ok(ScanStart::Turns(ScanRun {
         unsettled: Some(token.attempts),
         token,
         plan,
@@ -739,7 +768,11 @@ impl WorkList {
         paths.sort_by(order);
         let token = tokens
             .into_iter()
-            .min_by_key(|entry| entry.rank())
+            .min_by_key(|entry| {
+                // The owner's own request goes first.
+                let asked = entry.key == Token::ClearRemoved.key();
+                (!entry.is_full_pass(), !asked, entry.rank())
+            })
             .filter(|_| !self.paths_only && token_room && !(force && !paths.is_empty()));
         let mut snapshot = paths
             .into_iter()
@@ -771,11 +804,21 @@ fn process(
             journal, &entry.key, admission, checkpoint, hides, edges,
         )
         .map(Some),
-        Some(1) => {
+        Some(1 | 7 | 8) => {
             // A pass that finishes has done this token's work. Files it could
             // not index stay on its receipt, show on Health, and are retried
             // by the daily check; only a pass that stopped keeps the token.
-            crate::scan::scan_queued_full_admitted(journal, admission, checkpoint)?;
+            let report = crate::scan::scan_queued_admitted(journal, entry, admission, checkpoint)?;
+            if report.waits_for_days {
+                return Ok(None);
+            }
+            // One that was asked for did whatever an upgrade's would have.
+            let listed = root(journal).join(Token::ScanGuarded.filename());
+            if entry.key != Token::ScanGuarded.key()
+                && let Some(upgrade) = read_entry(&listed, false)?
+            {
+                unlist(journal, &upgrade)?;
+            }
             Ok(Some("indexed"))
         }
         Some(2) => {
@@ -821,7 +864,7 @@ fn process(
             let left =
                 crate::scan::mark_names_left_to_others_admitted(journal, admission, checkpoint)?;
             if left.len() > scan_turns_min() {
-                enqueue_token(journal, Token::ScanFull)?;
+                enqueue_token(journal, Token::ScanGuarded)?;
             } else {
                 for day in left {
                     enqueue_path(journal, &journal.join(day))?;
@@ -849,27 +892,55 @@ fn process(
     }
 }
 
+/// Whether a full pass is queued or working through the index. One that keeps
+/// failing isn't getting anywhere, and Health says so instead. An upgrade's
+/// pass doesn't count when its days are known to be missing.
+///
+/// # Errors
+///
+/// The list can't be read.
+pub fn full_pass_working(journal: &Path, days_missing: bool) -> io::Result<bool> {
+    for token in [Token::ScanFull, Token::ClearRemoved, Token::ScanGuarded] {
+        if !(days_missing && token == Token::ScanGuarded)
+            && listed_attempts(journal, token)?.is_some_and(|attempts| attempts < 3)
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// Queue the full pass that builds the search index when its file is gone and
 /// the journal has something to index. Saves only queue their own paths, so
 /// without this nothing builds the rest before the daily check. Opens no
 /// index and takes no lease; the walk runs only while the file is absent and
 /// no full pass is listed. Returns whether it queued one.
 ///
+/// The walk can take minutes, so nothing that has to answer meanwhile may call
+/// this.
+///
 /// # Errors
 ///
-/// The index file can't be looked at, the journal can't be walked, or the
-/// pass can't be queued.
+/// The index file can't be looked at, or the pass can't be queued.
 pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
     match fs::symlink_metadata(crate::db::db_path(journal)) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
         Ok(_) => return Ok(false),
         Err(error) => return Err(error.into()),
     }
-    if listed_attempts(journal, Token::ScanFull)?.is_some()
-        || !can_queue(journal, Token::ScanFull)?
-        || solstone_core_indexer::discovery::discover_indexable_files(journal)?.is_empty()
+    if listed_attempts(journal, Token::ScanFull)?.is_some() || !can_queue(journal, Token::ScanFull)?
     {
         return Ok(false);
+    }
+    // A journal that can't be walked isn't an empty one. The pass finds the same
+    // error, and the list spaces its retries and shows them on Health.
+    match solstone_core_indexer::discovery::discover_indexable_files(journal) {
+        Ok(files) if files.is_empty() => return Ok(false),
+        Ok(_) => {}
+        Err(error) => log::warn!(
+            target: "solstone::indexer",
+            "search index is absent and the journal could not be read through: {error}"
+        ),
     }
     enqueue_token(journal, Token::ScanFull)?;
     log::info!(target: "solstone::indexer", "search index is absent; queued a full pass to build it");
@@ -883,7 +954,10 @@ pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
 /// are now admitted, or predates connection edge cleanup.
 ///
 /// Opens the index read-only and takes no writer lease. Steady-state healthy
-/// indexes return `Ok(false)` without touching facet declarations on disk.
+/// indexes return `Ok(false)` without touching facet declarations on disk. It
+/// never walks the journal: whether so many days are missing that the pass has
+/// to wait is decided by the pass, from its own listing. But it reads whole
+/// tables of the index, so nothing that has to answer meanwhile may call it.
 ///
 /// # Errors
 ///
@@ -893,10 +967,14 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
     if !crate::generation::has_sqlite_header(&path) {
         return Ok(false);
     }
-    let scan_full_listed = listed_attempts(journal, Token::ScanFull)?.is_some();
+    let pass_listed = listed_attempts(journal, Token::ScanFull)?.is_some()
+        || listed_attempts(journal, Token::ClearRemoved)?.is_some()
+        || listed_attempts(journal, Token::ScanGuarded)?.is_some();
+    // One that keeps failing holds up nothing else here.
+    let pass_working = full_pass_working(journal, false)?;
     let reclassify_listed = listed_attempts(journal, Token::Reclassify)?.is_some();
     let entity_search_listed = listed_attempts(journal, Token::EntitySearch)?.is_some();
-    if scan_full_listed && reclassify_listed {
+    if pass_working && reclassify_listed {
         return Ok(false);
     }
     let Ok(conn) =
@@ -916,31 +994,23 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
     if !stamp.writable() {
         return Ok(false);
     }
-    let need_scan_full = !scan_full_listed
-        && (matches!(
-            crate::generation::speech_transcripts_indexed(&conn),
-            Ok(false)
-        ) || matches!(crate::generation::older_files_found(&conn), Ok(false)))
+    let need_pass = !pass_listed
+        && crate::generation::upgrade_due(&conn, i64::try_from(now_ms()).unwrap_or(i64::MAX))
         && !crate::generation::gone_days_kept(&conn)
         && can_queue(journal, Token::ScanFull)?
-        && !crate::scan::days_missing(
-            &conn,
-            journal,
-            &solstone_core_indexer::discovery::discover_indexable_files(journal)?,
-        )
-        .unwrap_or(true);
+        && can_queue(journal, Token::ScanGuarded)?;
     let need_reclassify = !reclassify_listed
         && (crate::reconcile::has_healable_missing_facet_owned_memberships(&conn, journal)
             .unwrap_or(false)
             || crate::reconcile::has_healable_excluded_chats(&conn, journal).unwrap_or(false));
-    let need_edge_upgrade = !scan_full_listed
-        && !need_scan_full
+    let need_edge_upgrade = !pass_working
+        && !need_pass
         && !entity_search_listed
         && crate::edge_refresh::needs_edge_upgrade(&conn, journal);
     drop(conn);
     let mut queued = false;
-    if need_scan_full {
-        enqueue_token(journal, Token::ScanFull)?;
+    if need_pass {
+        enqueue_token(journal, Token::ScanGuarded)?;
         log::info!(
             target: "solstone::indexer",
             "search index was built by an older version; queued a full pass to upgrade it"
@@ -1028,3 +1098,7 @@ mod tests;
 #[cfg(all(test, feature = "full-tests"))]
 #[path = "todo_rebuild_tests.rs"]
 mod rebuild_tests;
+
+#[cfg(all(test, feature = "full-tests"))]
+#[path = "todo_upgrade_tests.rs"]
+mod upgrade_tests;

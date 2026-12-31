@@ -40,6 +40,6 @@ solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-journal-config.workspace = true
 
 [features]
-full-tests = []
-test-hooks = []
+full-tests = ["solstone-core-indexer/test-hooks"]
+test-hooks = ["solstone-core-indexer/test-hooks"]
 test-fixtures = []

@@ -26,7 +26,15 @@ pub const INDEX_CHECK_HOLD_CEILING_MS: u64 = 20 * 60 * 1000;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Token {
+    /// A full pass that was asked for. It also removes the rows of days that
+    /// are gone from disk, however many there are. From an older build it may be
+    /// an upgrade's.
     ScanFull,
+    /// The full pass the owner asks for to remove the rows of days that are gone.
+    ClearRemoved,
+    /// A full pass that an upgrade needs and nobody asked for. While so many
+    /// days are gone that a light scan would keep their rows, it changes nothing.
+    ScanGuarded,
     Reclassify,
     EntitySearch,
     /// Connections waiting to be brought current after a change they were
@@ -45,12 +53,20 @@ impl Token {
     pub fn key(self) -> &'static str {
         match self {
             Self::ScanFull => "@scan-full",
+            Self::ClearRemoved => "@clear-removed",
+            Self::ScanGuarded => "@scan-guarded",
             Self::Reclassify => "@reclassify",
             Self::EntitySearch => "@entity-search",
             Self::Edges => "@edges",
             Self::IndexCheck => "@index-check",
             Self::Rebuild => "@rebuild",
         }
+    }
+
+    /// The name of this token's file on the list.
+    #[must_use]
+    pub fn filename(self) -> String {
+        format!("{:x}.json", Sha256::digest(self.key().as_bytes()))
     }
 }
 
@@ -74,8 +90,16 @@ impl Entry {
             ("edges", "@edges") => Some(4),
             ("index-check", "@index-check") => Some(5),
             ("rebuild", "@rebuild") => Some(6),
+            ("scan-guarded", "@scan-guarded") => Some(7),
+            ("clear-removed", "@clear-removed") => Some(8),
             _ => None,
         }
+    }
+
+    /// Whether this entry is a full pass, of any kind.
+    #[must_use]
+    pub fn is_full_pass(&self) -> bool {
+        matches!(self.rank(), Some(1 | 7 | 8))
     }
 
     pub fn filename(&self) -> String {
@@ -376,10 +400,10 @@ pub fn enqueue_search_update(journal: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Queue an unguarded `@scan-full` pass to clear retained rows for removed days.
+/// Queue the full pass that clears retained rows for removed days.
 /// Never acquires the SQLite writer lease.
 pub fn enqueue_clear_removed(journal: &Path) -> io::Result<()> {
-    enqueue_token_now(journal, Token::ScanFull)
+    enqueue_token_now(journal, Token::ClearRemoved)
 }
 
 /// Queue an explicit owner-requested search index verify and rebuild on the next

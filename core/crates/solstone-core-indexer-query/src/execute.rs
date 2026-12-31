@@ -2687,11 +2687,7 @@ fn open_index_reader(
 /// isn't getting anywhere, and Health says so instead.
 #[must_use]
 pub fn full_pass_working(journal: &Path) -> bool {
-    solstone_core_indexer_store::todo::listed_attempts(
-        journal,
-        solstone_core_indexer_store::todo::Token::ScanFull,
-    )
-    .is_ok_and(|attempts| attempts.is_some_and(|attempts| attempts < 3))
+    solstone_core_indexer_store::todo::full_pass_working(journal, false).unwrap_or(false)
 }
 
 /// A bounded snapshot of one entry as stored in the search index.

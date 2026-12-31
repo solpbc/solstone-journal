@@ -85,9 +85,13 @@ impl From<GlobError> for DiscoveryError {
     }
 }
 
+/// Everything the index covers. The walk takes minutes on a large journal, so
+/// nothing that has to answer meanwhile may call it.
 pub fn discover_indexable_files(
     journal: &Path,
 ) -> Result<BTreeMap<String, PathBuf>, DiscoveryError> {
+    #[cfg(feature = "test-hooks")]
+    run_walk_hook(journal, crate::walk_hook::Walk::Started)?;
     let mut files = BTreeMap::new();
     for spec in patterns_for_root(PatternRoot::Structural) {
         discover_from_root(journal, journal, spec.pattern, &mut files)?;
@@ -102,6 +106,8 @@ pub fn discover_indexable_files(
     let mut day_files = BTreeMap::new();
     for spec in patterns_for_root(PatternRoot::DayRooted) {
         discover_from_root(day_root, day_root, spec.pattern, &mut day_files)?;
+        #[cfg(feature = "test-hooks")]
+        run_walk_hook(journal, crate::walk_hook::Walk::Found(day_files.len()))?;
     }
     // A segment the owner deleted is not searchable, whatever a late writer
     // left beside its tombstone. A row already indexed for it is then a
@@ -113,6 +119,14 @@ pub fn discover_indexable_files(
     });
     files.extend(day_files);
     Ok(files)
+}
+
+#[cfg(feature = "test-hooks")]
+fn run_walk_hook(journal: &Path, walk: crate::walk_hook::Walk) -> Result<(), DiscoveryError> {
+    crate::walk_hook::run(journal, walk).map_err(|error| DiscoveryError::Listing {
+        path: journal.to_path_buf(),
+        error,
+    })
 }
 
 /// Whether a day-rooted file sits under a segment the owner deleted: a

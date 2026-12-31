@@ -300,9 +300,17 @@ newer versions.
 The supervisor checks due hints every 30 seconds without relying on Callosum.
 The same check queues a full pass (`@scan-full`) when the index file is absent
 and the journal has something to index, so a missing index is rebuilt without a
-save or a command. Daily thinking first runs a forced drain with its own
-ten-minute budget, then continues its talents even if the wait expires, recording
-pending paths. Its later indexer phase drains hints too. The enabled
+save or a command. It queues a guarded one (`@scan-guarded`) when an older version
+built the index. That pass changes nothing while so many days are missing from
+disk that a light scan would keep their rows: it leaves the list, and the check
+may queue it again an hour later. An older version queued an upgrade's pass as
+`@scan-full`, so one from before this version first wrote the index is guarded
+too, and so is the pass that builds an index anew. The owner's request to clear
+removed days is `@clear-removed`, which never is. These questions can take
+minutes on a large journal, so they run on a thread beside the supervisor's loop,
+one at a time, and what they queue is found by a later check. Daily thinking first
+runs a forced drain with its own ten-minute budget, then continues its talents
+even if the wait expires, recording pending paths. Its later indexer phase drains hints too. The enabled
 `search-catch-all` schedule runs a light `indexer --rescan` daily with a two-hour
 cap, separately from daily thinking.
 

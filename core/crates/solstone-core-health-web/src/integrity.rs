@@ -2114,6 +2114,7 @@ mod tests {
 
         let todo = solstone_core_indexer_todo::inspect(root.path()).unwrap();
         assert!(todo.keys.iter().any(|k| k == "@scan-full"));
+        assert!(todo.keys.iter().any(|k| k == "@clear-removed"));
         assert!(todo.keys.iter().any(|k| k == "@rebuild"));
     }
 

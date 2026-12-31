@@ -380,6 +380,7 @@ pub(crate) async fn run(
             &state.journal,
             &state.queue,
             &mut state.last_index_todo_scan,
+            &mut state.index_checks,
             tick,
             wall.timestamp().as_millisecond() as u64,
             Duration::from_secs(30),
@@ -561,6 +562,7 @@ pub(crate) fn check_index_todo(
     journal: &Path,
     queue: &TaskQueue,
     last_scan: &mut Option<Instant>,
+    index_checks: &mut Option<std::thread::JoinHandle<()>>,
     tick: Instant,
     now_ms: u64,
     interval: Duration,
@@ -569,14 +571,7 @@ pub(crate) fn check_index_todo(
         return;
     }
     *last_scan = Some(tick);
-    // A missing index is built by a queued full pass, which this same check
-    // then finds due.
-    if let Err(error) = solstone_core_indexer_store::todo::queue_build_if_absent(journal) {
-        log::warn!(target: "solstone::indexer", "could not check for a missing search index: {error}");
-    }
-    if let Err(error) = solstone_core_indexer_store::todo::queue_upgrade_if_needed(journal) {
-        log::warn!(target: "solstone::indexer", "could not check for a search index upgrade: {error}");
-    }
+    start_index_checks(journal, index_checks);
     match solstone_core_indexer_store::todo::has_due(journal, now_ms) {
         Ok(true) if !queue.contains_reference("index-todo") => {
             submit_task(
@@ -591,6 +586,33 @@ pub(crate) fn check_index_todo(
         Ok(false) => {}
         Err(error) => {
             log::warn!(target: "solstone::indexer", "could not check queued search work: {error}")
+        }
+    }
+}
+
+/// Look for a search index that is missing or predates this build. What that
+/// finds goes on the list, for a later check to find due. It can read the whole
+/// index, and walks the journal when the index is missing, so it runs beside the
+/// loop, one at a time, and a stop doesn't wait for it.
+fn start_index_checks(journal: &Path, running: &mut Option<std::thread::JoinHandle<()>>) {
+    if running.as_ref().is_some_and(|checks| !checks.is_finished()) {
+        return;
+    }
+    let journal = journal.to_path_buf();
+    let started = std::thread::Builder::new()
+        .name("index-checks".to_owned())
+        .spawn(move || {
+            if let Err(error) = solstone_core_indexer_store::todo::queue_build_if_absent(&journal) {
+                log::warn!(target: "solstone::indexer", "could not check for a missing search index: {error}");
+            }
+            if let Err(error) = solstone_core_indexer_store::todo::queue_upgrade_if_needed(&journal) {
+                log::warn!(target: "solstone::indexer", "could not check for a search index upgrade: {error}");
+            }
+        });
+    match started {
+        Ok(checks) => *running = Some(checks),
+        Err(error) => {
+            log::warn!(target: "solstone::indexer", "could not start the search index checks: {error}");
         }
     }
 }
@@ -1633,6 +1655,7 @@ mod tests {
             last_scratch_sweep: None,
             last_disk_space_check: None,
             last_index_todo_scan: None,
+            index_checks: None,
             wedge: solstone_core_system::provider_runtime::WedgeState::default(),
             timing: super::super::runtime::SupervisorTiming {
                 tick_interval: Duration::from_secs(1),
@@ -1692,10 +1715,12 @@ mod tests {
         enqueue_path(journal.path(), Path::new("imports/one/summary.md")).unwrap();
         let origin = Instant::now();
         let mut last = None;
+        let mut index_checks = None;
         check_index_todo(
             journal.path(),
             &state.queue,
             &mut last,
+            &mut index_checks,
             origin,
             u64::MAX,
             Duration::from_secs(30),
@@ -1704,6 +1729,7 @@ mod tests {
             journal.path(),
             &state.queue,
             &mut last,
+            &mut index_checks,
             origin + Duration::from_secs(30),
             u64::MAX,
             Duration::from_secs(30),
@@ -1731,6 +1757,7 @@ mod tests {
             delayed.path(),
             &delayed_state.queue,
             &mut None,
+            &mut None,
             origin,
             1,
             Duration::from_secs(30),
@@ -1746,14 +1773,21 @@ mod tests {
         let note = journal.path().join("chronicle/20260101/talents/flow.md");
         fs::create_dir_all(note.parent().unwrap()).unwrap();
         fs::write(&note, "# Flow\n\nthe kestrel came back").unwrap();
-        check_index_todo(
-            journal.path(),
-            &state.queue,
-            &mut None,
-            Instant::now(),
-            u64::MAX,
-            Duration::from_secs(30),
-        );
+        // The first check finds the index missing, beside the loop. The next one
+        // finds the pass that queued.
+        let mut index_checks = None;
+        for _ in 0..2 {
+            check_index_todo(
+                journal.path(),
+                &state.queue,
+                &mut None,
+                &mut index_checks,
+                Instant::now(),
+                u64::MAX,
+                Duration::from_secs(30),
+            );
+            index_checks.take().unwrap().join().unwrap();
+        }
         assert!(state.queue.contains_reference("index-todo"));
         assert_eq!(
             solstone_core_indexer_store::todo::inspect(journal.path())
@@ -1761,6 +1795,111 @@ mod tests {
                 .keys,
             [solstone_core_indexer_store::todo::Token::ScanFull.key()]
         );
+    }
+
+    /// While a walk of the journal goes on for as long as it likes, the loop
+    /// sends its status and stops when told to.
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_walk_of_the_journal_holds_up_neither_status_nor_stop() {
+        use solstone_core_indexer_store::{db::open_index, scan::scan_journal, walk_hook};
+        use std::sync::{Condvar, Mutex};
+        use tokio::signal::unix::{SignalKind, signal};
+
+        // An index that an older build left, and one that is gone.
+        for missing in [false, true] {
+            let dir = TempDir::new().unwrap();
+            let journal = dir.path();
+            let note = journal.join("chronicle/20260101/talents/flow.md");
+            fs::create_dir_all(note.parent().unwrap()).unwrap();
+            fs::write(&note, "# Flow\n\nthe kestrel came back").unwrap();
+            if !missing {
+                scan_journal(journal, true).unwrap();
+                open_index(journal)
+                    .unwrap()
+                    .execute("DELETE FROM index_meta WHERE key='note_days'", [])
+                    .unwrap();
+            }
+
+            // Every walk from here on waits until the test is over.
+            let gate = Arc::new((Mutex::new(false), Condvar::new()));
+            let held = Arc::clone(&gate);
+            let _walks = walk_hook::install(journal, move |_| {
+                let (open, opened) = &*held;
+                let _open = opened
+                    .wait_while(open.lock().unwrap(), |open| !*open)
+                    .unwrap();
+                Ok(())
+            });
+
+            // A runtime of its own, because a loop that is stuck can hold up the
+            // timers of the one it runs on.
+            let (ready, supervising) = tokio::sync::oneshot::channel();
+            let (stopping, stopped) = tokio::sync::oneshot::channel();
+            let root = journal.to_path_buf();
+            let supervisor = std::thread::spawn(move || {
+                tokio::runtime::Runtime::new().unwrap().block_on(async {
+                    let mut state = queue_only_state(&root).await;
+                    state.timing.tick_interval = Duration::from_millis(20);
+                    state.timing.status_interval = Duration::from_millis(20);
+                    let mut lifecycle = SupervisorLifecycle::boot(
+                        &root,
+                        solstone_core_system::lifecycle::WriterId::parse(
+                            "0123456789abcdef0123456789abcdef",
+                        )
+                        .unwrap(),
+                    )
+                    .unwrap();
+                    // A signal of its own, so that no other test in this process
+                    // stops.
+                    let mut shutdown = ShutdownSignals {
+                        terminate: signal(SignalKind::user_defined2()).unwrap(),
+                        interrupt: signal(SignalKind::interrupt()).unwrap(),
+                    };
+                    ready.send(()).unwrap();
+                    let reason = run(&mut state, &mut lifecycle, &mut shutdown, None).await;
+                    let _ = stopping.send(reason);
+                    if let Some(checks) = state.index_checks.take() {
+                        checks.join().unwrap();
+                    }
+                    state.server.stop().await;
+                });
+            });
+            supervising.await.unwrap();
+            let mut observer =
+                CallosumSocketConnection::new(journal.join("callosum.sock"), Map::new());
+            observer.start();
+            // Generous: these limits only end a loop that is stuck.
+            let limit = Duration::from_secs(20);
+            let status = tokio::time::timeout(limit, async {
+                for _ in 0..3 {
+                    loop {
+                        let message = observer.next_message().await.unwrap();
+                        if message.tract == "supervisor" && message.event == "status" {
+                            break;
+                        }
+                    }
+                }
+            })
+            .await;
+            nix::sys::signal::raise(nix::sys::signal::Signal::SIGUSR2).unwrap();
+            let stopped = tokio::time::timeout(limit, stopped).await;
+
+            *gate.0.lock().unwrap() = true;
+            gate.1.notify_all();
+            observer.stop().await;
+            assert!(
+                status.is_ok() && stopped.is_ok(),
+                "index missing: {missing}, status: {}, stop: {}",
+                status.is_ok(),
+                stopped.is_ok()
+            );
+            supervisor.join().unwrap();
+            assert!(matches!(
+                stopped.unwrap().unwrap(),
+                SupervisorStopReason::Signal(SupervisorSignal::SigTerm)
+            ));
+        }
     }
 
     #[cfg(unix)]

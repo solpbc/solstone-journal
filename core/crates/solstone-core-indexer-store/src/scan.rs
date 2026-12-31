@@ -101,6 +101,8 @@ pub struct ScanReport {
     /// A light scan found a large difference while a full pass is working
     /// through it, so it left the difference to that pass.
     pub deferred_to_full: bool,
+    /// An upgrade's pass changed nothing, because too many days went at once.
+    pub waits_for_days: bool,
     /// The days this pass found indexed and gone from disk.
     pub gone_days: GoneDays,
     /// A light pass kept the rows of gone days because too many went at once.
@@ -252,6 +254,56 @@ impl GoneDays {
         self.gone > 0
             && (self.gone == self.indexed || (self.gone >= 2 && self.gone * 4 >= self.indexed))
     }
+}
+
+/// Whether an upgrade has to leave this index alone, because its pass would
+/// remove the rows of missing days. `files` is the listing the pass itself goes
+/// by, so a day that leaves after this answer is still on it. One that left while
+/// the listing was made may have only some of its files there, so the days are
+/// looked for once more. The wait is noted, so that the pass is asked for again,
+/// but not at once.
+fn upgrade_waits_for_days(
+    conn: &Connection,
+    journal: &Path,
+    files: &BTreeMap<String, PathBuf>,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<bool, StoreError> {
+    if !days_missing(conn, journal, files)?
+        && discovered_days(files)
+            .iter()
+            .all(|day| day_still_there(journal, day))
+    {
+        return Ok(false);
+    }
+    crate::db::admit_scan_journal(checkpoint)?;
+    crate::generation::note_upgrade_waits(conn, now_ms())?;
+    log::warn!(
+        target: "solstone::indexer",
+        "too many indexed days are missing from disk to upgrade the search index; their rows are kept and it waits"
+    );
+    Ok(true)
+}
+
+/// Whether a day that was listed still has its folder.
+fn day_still_there(journal: &Path, day: &str) -> bool {
+    let chronicle = journal.join(solstone_core_format::paths::CHRONICLE_DIR);
+    if chronicle.is_dir() {
+        chronicle.join(day).is_dir()
+    } else {
+        journal.join(day).is_dir()
+    }
+}
+
+/// The day whose recordings decide which rows this file has. An activity made
+/// from one that was removed has none.
+fn activity_day(rel: &str) -> Option<&str> {
+    let mut parts = rel.split('/');
+    let ("facets", _, "activities", day) =
+        (parts.next()?, parts.next()?, parts.next()?, parts.next()?)
+    else {
+        return None;
+    };
+    Some(day.strip_suffix(".jsonl").unwrap_or(day))
 }
 
 /// Whether so many indexed days are missing from disk that a light pass would
@@ -516,12 +568,58 @@ pub fn scan_journal_with_checkpoint(
 /// A full pass run by the to-do list. It leaves a large number of missing
 /// connection files to their own slices instead of extracting them under this
 /// one lease.
-pub(crate) fn scan_queued_full_admitted(
+pub(crate) fn scan_queued_admitted(
     journal: &Path,
+    pass: &solstone_core_indexer_todo::Entry,
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<ScanReport, StoreError> {
-    scan_journal_guarded(journal, true, true, admission, checkpoint)
+    let kind = PassKind::Queued {
+        rank: pass.rank(),
+        enqueued_ms: pass.enqueued_ms,
+    };
+    scan_journal_guarded(journal, kind, admission, checkpoint)
+}
+
+/// Whether a full pass on the list is an upgrade's, or may be. While too many
+/// days are missing it changes nothing.
+fn is_upgrade_pass(
+    conn: &Connection,
+    rank: Option<u8>,
+    enqueued_ms: u64,
+) -> Result<bool, StoreError> {
+    match rank {
+        Some(7) => Ok(true),
+        Some(8) => Ok(false),
+        _ => Ok(!crate::generation::pass_was_asked_for(conn, enqueued_ms)?),
+    }
+}
+
+/// Why a whole-journal pass runs, which decides what it may remove.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum PassKind {
+    /// The daily check. It keeps the rows of missing days when too many went at
+    /// once.
+    Light,
+    /// A full pass at the command line.
+    Full,
+    /// A full pass from the to-do list, before the index says which it is.
+    Queued { rank: Option<u8>, enqueued_ms: u64 },
+    /// One that was asked for.
+    QueuedFull,
+    /// One that an upgrade needs. It doesn't start while too many days are
+    /// missing.
+    QueuedUpgrade,
+}
+
+impl PassKind {
+    fn full(self) -> bool {
+        self != Self::Light
+    }
+
+    fn queued(self) -> bool {
+        !matches!(self, Self::Light | Self::Full)
+    }
 }
 
 pub(crate) fn scan_journal_admitted(
@@ -530,17 +628,21 @@ pub(crate) fn scan_journal_admitted(
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<ScanReport, StoreError> {
-    scan_journal_guarded(journal, full, false, admission, checkpoint)
+    let kind = if full {
+        PassKind::Full
+    } else {
+        PassKind::Light
+    };
+    scan_journal_guarded(journal, kind, admission, checkpoint)
 }
 
 fn scan_journal_guarded(
     journal: &Path,
-    full: bool,
-    hand_off_edges: bool,
+    kind: PassKind,
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<ScanReport, StoreError> {
-    let result = scan_journal_pass(journal, full, hand_off_edges, admission, checkpoint);
+    let result = scan_journal_pass(journal, kind, admission, checkpoint);
     if let Err(error) = &result {
         crate::recovery::report_if_damage(journal, error);
     }
@@ -557,7 +659,7 @@ fn scan_journal_guarded(
         // every night is visible rather than an old receipt aging quietly.
         // A checkpoint refusal is not that observation: it publishes nothing,
         // including under a root the admission no longer names.
-        record_failed_scan(journal, full, error, checkpoint);
+        record_failed_scan(journal, kind.full(), error, checkpoint);
     }
     result
 }
@@ -648,18 +750,31 @@ fn commit_scanned(
 
 fn scan_journal_pass(
     journal: &Path,
-    full: bool,
-    hand_off_edges: bool,
+    kind: PassKind,
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<ScanReport, StoreError> {
+    let full = kind.full();
     prune_authored_chat_paths_admitted(journal, admission, checkpoint)?;
     let mut conn = open_index_admitted(journal, admission, checkpoint)?;
     if !chunk_path_lookup_ready(&conn)? {
         return Err(StoreError::PathLookupRequired { cause: None });
     }
+    let kind = match kind {
+        PassKind::Queued { rank, enqueued_ms } if is_upgrade_pass(&conn, rank, enqueued_ms)? => {
+            PassKind::QueuedUpgrade
+        }
+        PassKind::Queued { .. } => PassKind::QueuedFull,
+        kind => kind,
+    };
     let mut report = ScanReport::default();
     let files = discover_indexable_files(journal)?;
+    if kind == PassKind::QueuedUpgrade
+        && upgrade_waits_for_days(&conn, journal, &files, checkpoint)?
+    {
+        report.waits_for_days = true;
+        return Ok(report);
+    }
 
     mark_once_reindexes(&mut conn, journal, &files, !full, checkpoint)?;
 
@@ -728,36 +843,11 @@ fn scan_journal_pass(
             .then_with(|| a.cmp(b))
     });
 
-    // A rebuild is working through a large difference in turns. Indexing it here
-    // would hold every save for as long as it takes. A failing token doesn't
-    // count, so the daily check is never left off by one that is stuck.
-    if !full
-        && to_index.len() > crate::todo::scan_turns_min()
-        && solstone_core_indexer_todo::listed_attempts(
-            journal,
-            solstone_core_indexer_todo::Token::ScanFull,
-        )?
-        .is_some_and(|attempts| attempts < 3)
-        && to_index
-            .iter()
-            .filter(|(rel, path, observed)| {
-                !db_stamps
-                    .get(rel)
-                    .is_some_and(|stamp| stamp.matches(*observed))
-                    && crate::status::eligible(path, rel)
-            })
-            .count()
-            > crate::todo::scan_turns_min()
-    {
-        report.deferred_to_full = true;
-        return Ok(report);
-    }
-
     // A light pass removes the rows of days that are gone, as a full one does,
     // unless so many went at once that the disk is the likelier cause.
     let edge_mtimes = edge_file_mtimes(&conn)?;
     let discovered = discovered_days(&files);
-    report.gone_days = GoneDays::measure(
+    let gone_days = GoneDays::measure(
         journal,
         db_stamps
             .keys()
@@ -765,7 +855,45 @@ fn scan_journal_pass(
             .map(String::as_str),
         |day| discovered.contains(day),
     );
+
+    // A rebuild is working through a large difference in turns. Indexing it here
+    // would hold every save for as long as it takes. A failing token doesn't
+    // count, so the daily check is never left off by one that is stuck. Nor does
+    // an upgrade's while too many days are missing, because it won't run. One
+    // that was put off for them goes on the list again once they are back.
+    if !full && to_index.len() > crate::todo::scan_turns_min() {
+        let working = || crate::todo::full_pass_working(journal, gone_days.guarded());
+        let put_off = !gone_days.guarded() && crate::generation::pass_put_off(&conn)?;
+        if (put_off || working()?)
+            && to_index
+                .iter()
+                .filter(|(rel, path, observed)| {
+                    !db_stamps
+                        .get(rel)
+                        .is_some_and(|stamp| stamp.matches(*observed))
+                        && crate::status::eligible(path, rel)
+                })
+                .count()
+                > crate::todo::scan_turns_min()
+        {
+            if put_off
+                && let Err(error) = solstone_core_indexer_todo::enqueue_token(
+                    journal,
+                    solstone_core_indexer_todo::Token::ScanGuarded,
+                )
+            {
+                log::warn!(target: "solstone::indexer", "full search pass not queued: {error}");
+            }
+            if working()? {
+                report.deferred_to_full = true;
+                return Ok(report);
+            }
+        }
+    }
+
+    report.gone_days = gone_days;
     report.retained_prune_guarded = !full && report.gone_days.guarded();
+    let indexed_days: HashSet<&str> = db_stamps.keys().filter_map(|rel| day_of(rel)).collect();
     let prune_gone_days = !report.retained_prune_guarded;
     if report.retained_prune_guarded {
         log::warn!(
@@ -793,6 +921,18 @@ fn scan_journal_pass(
             }
             ContentResolution::Unindexed(_) | ContentResolution::IndexedElsewhere => continue,
         };
+        // An activity of a missing day whose rows are kept keeps its own, and
+        // waits to be read again. So does one whose day left during an upgrade.
+        // One that the owner hid is still taken out.
+        if activity_day(rel).is_some_and(|day| {
+            (kind == PassKind::QueuedUpgrade && discovered.contains(day)
+                || report.retained_prune_guarded && indexed_days.contains(day))
+                && !day_still_there(journal, day)
+        }) && !hides.may_hide_activity(journal, rel)
+        {
+            report.skipped += 1;
+            continue;
+        }
         let memory_original = if family == Family::AgentMemory {
             match read_memory_original(journal, rel) {
                 Ok(original) => Some(original),
@@ -806,6 +946,12 @@ fn scan_journal_pass(
                             "state",
                             [("rel", &rel)],
                         ));
+                    continue;
+                }
+                // It was there when this pass listed it, so its disk may have
+                // left since. The daily check decides.
+                Err(OriginalRead::Absent) if kind == PassKind::QueuedUpgrade => {
+                    report.skipped += 1;
                     continue;
                 }
                 Err(result) => {
@@ -966,7 +1112,8 @@ fn scan_journal_pass(
         &mut conn,
         journal,
         prune_gone_days,
-        hand_off_edges,
+        (kind == PassKind::QueuedUpgrade).then_some(&discovered),
+        kind.queued(),
         checkpoint,
     )?;
     report.edges_indexed = edge_report.indexed;
@@ -1003,6 +1150,10 @@ fn scan_journal_pass(
     report.merge_steps_spent = merge_steps_spent;
     if let Some(warning) = merge_warning {
         report.warnings.push(warning);
+    }
+    if prune_gone_days {
+        crate::db::admit_scan_journal(checkpoint)?;
+        crate::generation::note_journal_covered(&conn, kind == PassKind::QueuedUpgrade)?;
     }
     // The receipt is an observation for status and health; failing to record it
     // never fails the scan.
@@ -1063,27 +1214,51 @@ fn record_scan_receipt(
 pub(crate) struct PlannedFile {
     rel: String,
     path: PathBuf,
+    /// An upgrade reads it only while this day, which its rows depend on, still
+    /// has the folder it was planned with.
+    day: Option<String>,
+}
+
+/// What a whole-journal pass still has to index.
+#[derive(Debug)]
+pub(crate) enum TurnPlan {
+    Files(VecDeque<PlannedFile>),
+    /// The drain was told to stop.
+    Stopped,
+    /// An upgrade has to leave this index alone while its days are missing.
+    WaitsForDays,
 }
 
 /// What a whole-journal pass still has to index, newest day first: every file
 /// the pass would give a row whose stored time differs from the file's. Files
 /// decided by their content while their time matches stay out, since those
 /// checks belong to the pass. `lease` is taken only to read the index: walking
-/// the journal needs no lease and holds up no save.
+/// the journal needs no lease and holds up no save. For an upgrade's `pass`,
+/// missing days are looked for before anything is marked or indexed.
 pub(crate) fn plan_scan_turns(
     journal: &Path,
+    pass: &solstone_core_indexer_todo::Entry,
     lease: &dyn Fn() -> Result<Option<IndexAdmission>, StoreError>,
     checkpoint: &dyn Fn() -> Result<(), String>,
-) -> Result<Option<VecDeque<PlannedFile>>, StoreError> {
+) -> Result<TurnPlan, StoreError> {
     let files = discover_indexable_files(journal)?;
+    let upgrade;
     let db_stamps = {
         let Some(admission) = lease()? else {
-            return Ok(None);
+            return Ok(TurnPlan::Stopped);
         };
         let mut conn = open_index_admitted(journal, &admission, checkpoint)?;
+        upgrade = is_upgrade_pass(&conn, pass.rank(), pass.enqueued_ms)?;
+        if upgrade && upgrade_waits_for_days(&conn, journal, &files, checkpoint)? {
+            return Ok(TurnPlan::WaitsForDays);
+        }
         mark_once_reindexes(&mut conn, journal, &files, false, checkpoint)?;
         load_file_stamps(&conn)?
     };
+    let days: HashSet<String> = discovered_days(&files)
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
     let mut planned = Vec::new();
     for (rel, path) in files {
         if FileStamp::observe(&path, is_memory_note(&rel)).is_ok_and(|observed| {
@@ -1092,7 +1267,10 @@ pub(crate) fn plan_scan_turns(
                 .is_some_and(|stamp| stamp.matches(observed))
         }) && crate::status::eligible(&path, &rel)
         {
-            planned.push(PlannedFile { rel, path });
+            let day = activity_day(&rel)
+                .filter(|day| upgrade && days.contains(*day))
+                .map(str::to_owned);
+            planned.push(PlannedFile { rel, path, day });
         }
     }
     let today = solstone_core_time::day_key(jiff::ZonedDateTime::now().date());
@@ -1101,7 +1279,7 @@ pub(crate) fn plan_scan_turns(
             .cmp(solstone_core_indexer_todo::sort_day(&a.rel, &today))
             .then_with(|| a.rel.cmp(&b.rel))
     });
-    Ok(Some(planned.into()))
+    Ok(TurnPlan::Files(planned.into()))
 }
 
 /// How much a turn did.
@@ -1170,6 +1348,14 @@ fn index_planned_file(
     let Ok(observed) = FileStamp::observe(path, is_memory_note(rel)) else {
         return Ok(false);
     };
+    if file
+        .day
+        .as_deref()
+        .is_some_and(|day| !day_still_there(journal, day))
+        && !hides.may_hide_activity(journal, rel)
+    {
+        return Ok(false);
+    }
     // A queued save got here first.
     if stored_file_stamp(conn, rel)?.is_some_and(|stamp| stamp.matches(observed)) {
         return Ok(false);
@@ -1799,20 +1985,28 @@ fn reconcile_edges(
     full: bool,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<EdgeScanReport, StoreError> {
-    reconcile_and_queue_edges(conn, journal, full, false, checkpoint)
+    reconcile_and_queue_edges(conn, journal, full, None, false, checkpoint)
 }
 
 /// `prune_gone_days` removes the rows of days discovery found nothing for, as
-/// a full pass does; without it they are kept.
+/// a full pass does; without it they are kept. They are also kept if one of the
+/// days `seen` before has gone since.
 fn reconcile_and_queue_edges(
     conn: &mut Connection,
     journal: &Path,
     prune_gone_days: bool,
+    seen: Option<&HashSet<&str>>,
     hand_off_edges: bool,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<EdgeScanReport, StoreError> {
-    let report =
-        reconcile_edges_handing_off(conn, journal, prune_gone_days, hand_off_edges, checkpoint)?;
+    let report = reconcile_edges_handing_off(
+        conn,
+        journal,
+        prune_gone_days,
+        seen,
+        hand_off_edges,
+        checkpoint,
+    )?;
     if report.remaining > 0
         && let Err(error) = solstone_core_indexer_todo::enqueue_token(
             journal,
@@ -1832,13 +2026,14 @@ fn reconcile_edges_with(
     full: bool,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<EdgeScanReport, StoreError> {
-    reconcile_edges_handing_off(conn, journal, full, false, checkpoint)
+    reconcile_edges_handing_off(conn, journal, full, None, false, checkpoint)
 }
 
 fn reconcile_edges_handing_off(
     conn: &mut Connection,
     journal: &Path,
     prune_gone_days: bool,
+    seen: Option<&HashSet<&str>>,
     hand_off_edges: bool,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<EdgeScanReport, StoreError> {
@@ -1867,6 +2062,9 @@ fn reconcile_edges_handing_off(
     }
 
     let files = discover_edge_files(journal)?;
+    // Asked after the listing, which would be missing them.
+    let prune_gone_days = prune_gone_days
+        && seen.is_none_or(|days| days.iter().all(|day| day_still_there(journal, day)));
 
     let db_mtimes = edge_file_mtimes(conn)?;
     let inputs = conn
@@ -2102,7 +2300,7 @@ fn mark_once_reindexes(
         && !days_missing(conn, journal, files)?
         && let Err(error) = solstone_core_indexer_todo::enqueue_token(
             journal,
-            solstone_core_indexer_todo::Token::ScanFull,
+            solstone_core_indexer_todo::Token::ScanGuarded,
         )
     {
         log::warn!(target: "solstone::indexer", "full search pass not queued: {error}");
@@ -9934,15 +10132,15 @@ mod tests {
             )
             .unwrap();
         }
-        // Incremental scan (`full = false`) marks all briefings and queues ScanFull.
+        // Incremental scan (`full = false`) marks all briefings and queues a full pass.
         let _ = scan_journal(&root, false).unwrap();
         let pending = crate::todo::inspect(&root).unwrap();
         assert!(
             pending
                 .keys
                 .iter()
-                .any(|key| key == solstone_core_indexer_todo::Token::ScanFull.key()),
-            "expected ScanFull queued when briefing reindex count ({count_needed}) exceeds scan_turns_min(): {pending:?}"
+                .any(|key| key == solstone_core_indexer_todo::Token::ScanGuarded.key()),
+            "expected a full pass queued when briefing reindex count ({count_needed}) exceeds scan_turns_min(): {pending:?}"
         );
         fs::remove_dir_all(root).expect("cleanup briefing full-pass root");
     }

@@ -49,6 +49,16 @@ pub(crate) const META_NOTE_DAYS: &str = "note_days";
 /// Set to `1` once every Markdown file was checked for a table whose
 /// introduction older builds left out, and before that to how far the check is.
 pub(crate) const META_TABLE_INTRODUCTIONS: &str = "table_introductions";
+/// When a pass that was put off for missing days may be asked for again, in
+/// milliseconds. It stays until a pass has covered the journal.
+const META_UPGRADE_NOT_BEFORE: &str = "upgrade_not_before";
+/// The version whose upgrade pass finished with something left over.
+const META_UPGRADE_TRIED: &str = "upgrade_tried";
+/// Since when a plain full pass on the list is one that was asked for, in
+/// milliseconds. Older builds queued an upgrade's the same way.
+const META_ASKED_SINCE: &str = "asked_passes_since";
+/// How long an upgrade waits for missing days before it looks again.
+const UPGRADE_DAYS_WAIT_MS: i64 = 60 * 60 * 1000;
 /// Set once segments that older builds lost the facet of were left to be sorted
 /// again, or there were none.
 pub(crate) const META_RETIRED_FACETS: &str = "retired_facets_followed";
@@ -172,6 +182,88 @@ pub(crate) fn older_files_found(conn: &Connection) -> Result<bool, StoreError> {
     Ok(true)
 }
 
+/// Whether this index predates something that a pass over the whole journal
+/// brings it. Reads the marks alone.
+pub(crate) fn upgrade_wanted(conn: &Connection) -> bool {
+    matches!(speech_transcripts_indexed(conn), Ok(false))
+        || matches!(older_files_found(conn), Ok(false))
+}
+
+/// Whether to ask for an upgrade's pass now: one that was put off, an hour
+/// later, or one this index needs and this version hasn't tried. A time further
+/// ahead than an hour means a clock moved.
+pub(crate) fn upgrade_due(conn: &Connection, now_ms: i64) -> bool {
+    let read = |key| {
+        matches!(sqlite_table_exists(conn, "index_meta"), Ok(true))
+            .then(|| read_meta(conn, key).ok().flatten())
+            .flatten()
+    };
+    match read(META_UPGRADE_NOT_BEFORE) {
+        Some(at) => !at
+            .parse::<i64>()
+            .is_ok_and(|at| at > now_ms && at - now_ms <= UPGRADE_DAYS_WAIT_MS),
+        None => upgrade_wanted(conn) && read(META_UPGRADE_TRIED).as_deref() != Some(WRITER_VERSION),
+    }
+}
+
+/// Whether an upgrade's pass was put off and none has covered the journal since.
+pub(crate) fn pass_put_off(conn: &Connection) -> Result<bool, StoreError> {
+    Ok(read_meta(conn, META_UPGRADE_NOT_BEFORE)?.is_some())
+}
+
+/// Record that an upgrade found days missing, so it looks again in an hour.
+pub(crate) fn note_upgrade_waits(conn: &Connection, now_ms: i64) -> Result<(), StoreError> {
+    let at = now_ms.saturating_add(UPGRADE_DAYS_WAIT_MS).to_string();
+    write_meta(conn, META_UPGRADE_NOT_BEFORE, &at)
+}
+
+/// Record that a pass covered the journal, so none is put off any more. What an
+/// upgrade's own pass leaves over, such as a transcript it can't read, the daily
+/// check tries again: another pass would do no better.
+pub(crate) fn note_journal_covered(conn: &Connection, upgrade: bool) -> Result<(), StoreError> {
+    if read_meta(conn, META_UPGRADE_NOT_BEFORE)?.is_some() {
+        conn.execute(
+            "DELETE FROM index_meta WHERE key=?",
+            [META_UPGRADE_NOT_BEFORE],
+        )?;
+    }
+    if upgrade && upgrade_wanted(conn) {
+        write_meta(conn, META_UPGRADE_TRIED, WRITER_VERSION)?;
+    }
+    Ok(())
+}
+
+/// Whether a plain full pass queued at `enqueued_ms` was asked for. One from
+/// before this index was first written by a build that tells the two apart may
+/// be an upgrade's.
+pub(crate) fn pass_was_asked_for(conn: &Connection, enqueued_ms: u64) -> Result<bool, StoreError> {
+    if let Some(since) = read_meta(conn, META_ASKED_SINCE)? {
+        return Ok(since.parse::<u64>().is_ok_and(|since| enqueued_ms >= since));
+    }
+    write_asked_since(conn)?;
+    Ok(false)
+}
+
+fn write_asked_since(conn: &Connection) -> Result<(), StoreError> {
+    conn.execute(
+        "INSERT OR IGNORE INTO index_meta(key, value) VALUES (?, ?)",
+        [
+            META_ASKED_SINCE,
+            &solstone_core_indexer_todo::now_ms().to_string(),
+        ],
+    )?;
+    Ok(())
+}
+
+fn write_meta(conn: &Connection, key: &str, value: &str) -> Result<(), StoreError> {
+    conn.execute(CREATE_INDEX_META, [])?;
+    conn.execute(
+        "REPLACE INTO index_meta(key, value) VALUES (?, ?)",
+        [key, value],
+    )?;
+    Ok(())
+}
+
 /// Whether the last light scan kept the rows of days gone from disk.
 pub(crate) fn gone_days_kept(conn: &Connection) -> bool {
     matches!(read_last_scan(conn), Ok(Some(scan)) if scan.retained_prune_guarded)
@@ -221,7 +313,7 @@ pub(crate) fn stamp_if_needed(conn: &Connection) -> Result<(), StoreError> {
             params![key, value],
         )?;
     }
-    Ok(())
+    write_asked_since(conn)
 }
 
 /// The writer-lease gate for an index file that already exists.

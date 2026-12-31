@@ -487,6 +487,7 @@ mod tests {
             last_scratch_sweep: None,
             last_disk_space_check: None,
             last_index_todo_scan: None,
+            index_checks: None,
             wedge: WedgeState::default(),
             timing: SupervisorTiming {
                 tick_interval: Duration::from_secs(1),
