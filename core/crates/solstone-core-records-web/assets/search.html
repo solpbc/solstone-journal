@@ -456,7 +456,8 @@
   const q=params.get('q')||'',from=params.get('from')||'',to=params.get('to')||'';
   const offset=Math.max(0,Number.parseInt(params.get('offset')||'0',10)||0);
   const exactDay=Boolean(from&&from===to);
-  return {search,params,q,from,to,offset,exactDay,transactions:params.get('transactions')==='true',limit:exactDay?100:5};
+  const show=['writing','reactions'].find((kind)=>kind===params.get('show'))||'all';
+  return {search,params,q,from,to,offset,exactDay,show,transactions:params.get('transactions')==='true',limit:exactDay?100:5};
  }
  const datesCross=(state)=>Boolean(state.from&&state.to&&state.from>state.to);
  // What a search asks the journal, or nothing when there is nothing to ask.
@@ -520,7 +521,7 @@
    transactions.checked=state.transactions;
   }
   const formShows=(state)=>query.value===state.q&&from.value===state.from&&to.value===state.to&&transactions.checked===state.transactions;
-  function pageUrl(state,changes){const p=new URLSearchParams(state.params);p.delete('offset');Object.entries(changes).forEach(([k,v])=>p.set(k,v));return path+'?'+p.toString();}
+  function pageUrl(state,changes){const p=new URLSearchParams(state.params);p.delete('offset');p.delete('show');if(socialFilter!=='all')p.set('show',socialFilter);Object.entries(changes).forEach(([k,v])=>p.set(k,v));return path+'?'+p.toString();}
   let progressTimeout=0;let progressInterval=0;
   function stopProgress(){if(progressTimeout){ctx.clearTimeout(progressTimeout);progressTimeout=0;}if(progressInterval){ctx.clearInterval(progressInterval);progressInterval=0;}}
   function abortRunning(){if(running)running.abort();}
@@ -738,20 +739,23 @@
     }
     for(const day of orderedDays(data.days)){
      const visibleHits=day.results.filter(matchesSocialFilter);
-     if(hasSocial&&socialFilter!=='all'&&visibleHits.length===0)continue;
+     // A day that holds more than was sent can hold some of this kind.
+     if(!visibleHits.length&&day.total<=day.showing)continue;
      const section=node('section','search-day');const heading=node('h2');heading.append(dayLink(day.day));section.append(heading);
-     if(day.total>day.showing)section.append(node('p','search-meta',shownResults(visibleHits.length,day.total)));
+     if(visibleHits.length&&day.total>day.showing)section.append(node('p','search-meta',shownResults(visibleHits.length,day.total)));
      const dayHref='/app/memories/'+encodeURIComponent(day.day);
      for(const hit of visibleHits)section.append(renderHit(hit,dayHref));
      if(day.total>day.showing&&!state.exactDay){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.day'));const date=day.day.replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3');a.href=pageUrl(state,{from:date,to:date});section.append(a);}
      else if(day.total>day.showing)section.append(node('p','search-meta',window.JournalI18n.render('journal.window.search.status.narrow')));
      results.append(section);
     }
+    if(socialFilter!=='all'&&!results.querySelector('.search-day'))results.append(node('p','search-meta',window.JournalI18n.render('journal.window.items.empty.filter')));
+    paging.replaceChildren();
+    if(state.offset>0){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.newer'));a.href=pageUrl(state,{offset:String(Math.max(0,state.offset-20))});paging.append(a);}
+    if(state.offset+data.days.length<data.total_days){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.older'));a.href=pageUrl(state,{offset:String(state.offset+20)});paging.append(a);}
+    if(state.offset>0&&!data.days.length){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.first'));a.href=pageUrl(state,{offset:'0'});paging.append(a);}
    };
    renderList();
-   if(state.offset>0){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.newer'));a.href=pageUrl(state,{offset:String(Math.max(0,state.offset-20))});paging.append(a);}
-   if(state.offset+data.days.length<data.total_days){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.older'));a.href=pageUrl(state,{offset:String(state.offset+20)});paging.append(a);}
-   if(state.offset>0&&!data.days.length){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.first'));a.href=pageUrl(state,{offset:'0'});paging.append(a);}
   }
 
   // What `state` asks the journal, or '' when there is nothing to read.
@@ -799,7 +803,7 @@
   function place(state,{id=entryId(),url='',data=null,error=null,moved=false,scroll=null}={}){
    epoch+=1;running=null;heldStatus=null;stopProgress();root.removeAttribute('aria-busy');
    const back=data?left:null;if(data)left=null;
-   socialFilter=back?.social||'all';
+   socialFilter=back?.social||state.show;
    if(formShows(shown)||formShows(state))fill(state);
    shown=state;
    results.replaceChildren();paging.replaceChildren();status.classList.remove('search-error');

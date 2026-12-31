@@ -1081,13 +1081,50 @@ module.exports = async function searchContractCases(env) {
     ]);
     const more = () => p.q('.search-day').querySelectorAll('a.search-link').at(-1).getAttribute('href');
     const wholeDay = more();
-    for (const [filter, shown] of [['all', 3], ['writing', 1], ['reactions', 2]]) {
+    for (const [filter, shown] of [['writing', 1], ['reactions', 2], ['all', 3]]) {
       p.q(`[data-social-filter=${filter}]`).click();
       assert.strictEqual(p.q('.search-day').querySelector('p.search-meta').textContent, count(shown), filter);
-      assert.strictEqual(more(), wholeDay, filter);
+      assert.strictEqual(new URLSearchParams(more().split('?')[1]).get('show'), filter === 'all' ? null : filter);
     }
+    assert.strictEqual(more(), wholeDay);
     assert.ok(p.q('.search-status').querySelector('[data-search-changed]'));
     assert.strictEqual(p.searches().length, 1);
+  });
+
+  await test('a social filter keeps a day that holds more than was sent, and says when nothing is left', async () => {
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    const like = (day, i) => ({
+      path: `${day}/import.bluesky.a/14000${i}_0/social_transcript.md`, stream: 'import.bluesky.a',
+      day, text: `post ${i}`, entry_id: `${day}${i}`, idx: i, social_item: { item_kind: 'like' },
+    });
+    p.searches()[0].answer(answer([
+      { day: '20260404', total: 9, showing: 2, results: [like('20260404', 0), like('20260404', 1)] },
+      { day: '20260403', total: 1, showing: 1, results: [like('20260403', 0)] },
+    ]));
+    await settle();
+    const days = () => p.q('.search-results').querySelectorAll('.search-day');
+    const nothing = p.window.JournalI18n.render('journal.window.items.empty.filter');
+    assert.strictEqual(days().length, 2);
+    p.q('[data-social-filter=writing]').click();
+    assert.strictEqual(days().length, 1);
+    assert.strictEqual(days()[0].querySelectorAll('.search-result').length, 0);
+    assert.strictEqual(days()[0].querySelectorAll('.search-meta').length, 0);
+    const link = days()[0].querySelectorAll('a.search-link').at(-1).getAttribute('href');
+    assert.match(link, /from=2026-04-04&to=2026-04-04/);
+    assert.match(link, /show=writing/);
+    assert.ok(!p.q('.search-results').textContent.includes(nothing));
+
+    // The day it opens keeps the choice, and here has none of that kind.
+    const all = page(`/app/search/${link.slice(link.indexOf('?'))}`);
+    await all.mount();
+    all.searches()[0].answer(answer([
+      { day: '20260404', total: 2, showing: 2, results: [like('20260404', 0), like('20260404', 1)] },
+    ]));
+    await settle();
+    assert.strictEqual(all.q('[data-social-filter=writing]').getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(all.q('.search-results').querySelectorAll('.search-day').length, 0);
+    assert.ok(all.q('.search-results').textContent.includes(nothing));
   });
 
   await test('a note opens the person it is about, and an experience its own place', async () => {

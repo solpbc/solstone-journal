@@ -126,6 +126,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone call journal read briefing` looked for an older file name and checked today even when today had no summary yet. it now opens the daily summary file, and when you leave out `-d`, it opens the latest daily summary.
 - in search, the marked words in a result could be ones your search didn't look for, and a word with an accent often wasn't marked. now the words your search matched are marked.
 - in search, you now see a person at the top of the results when you type a Vietnamese name without its marks, or a Japanese or Korean name with a polite ending like さん or 님. a Japanese name with an ending like さん also finds entries that have only the name. an agent can now look someone up by name the same way.
+- in search, choosing "writing only" or "reactions" could hide days that had more to show. those days now stay, and "more from this day" keeps your choice.
 - in search, an experience now has a link that opens it.
 - in search, a company's type now reads "organization", as it does elsewhere in your journal.
 - a description of a person or thing could be cut off in search when its last paragraph started with bold words. now you see all of it.
