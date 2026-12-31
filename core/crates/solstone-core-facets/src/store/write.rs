@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use serde_json::{Map, Value};
+use solstone_core_indexer_store::todo::{Token, enqueue_token};
 use solstone_core_journal_io::{JsonWriteOptions, write_json};
 use solstone_core_removals::Removal;
 
@@ -267,7 +268,20 @@ pub fn save_facet_entity_link(
     );
     let path = facet_entity_link_path(journal_root, facet_dir, entity_dir)?;
     write_json(&path, &Value::Object(relationship), json_options())
-        .map_err(FacetWriteError::EntityLinkWrite)
+        .map_err(FacetWriteError::EntityLinkWrite)?;
+    queue_for_search(journal_root, Token::EntitySearch);
+    Ok(())
+}
+
+/// Tell search about a change that is already saved. The change stands without
+/// it, and making it again would find nothing to do, so a failure is logged.
+pub(super) fn queue_for_search(journal_root: &Path, token: Token) {
+    if let Err(error) = enqueue_token(journal_root, token) {
+        log::warn!(
+            "a facet change was saved but {} was not queued: {error}",
+            token.key()
+        );
+    }
 }
 
 /// Remove only `detached_by` without altering any other field.
@@ -337,6 +351,7 @@ pub fn set_facet_entity_link_detached(
     }
     let path = facet_entity_link_path(journal_root, facet_dir, entity_dir)?;
     write_json(&path, &relationship, json_options()).map_err(FacetWriteError::EntityLinkWrite)?;
+    queue_for_search(journal_root, Token::EntitySearch);
     Ok(true)
 }
 
@@ -585,5 +600,58 @@ mod default_facet_tests {
             )
             .unwrap()
         );
+    }
+}
+
+#[cfg(test)]
+mod search_queue_tests {
+    use std::path::Path;
+
+    use solstone_core_indexer_store::todo::{Token, inspect};
+
+    use super::{create_facet, set_facet_entity_link_detached};
+    use crate::{attach_or_reactivate_entity, update_facet_entity_description};
+
+    /// Whether `change` leaves `token` for search to act on.
+    fn queues(root: &Path, token: Token, change: impl FnOnce()) -> bool {
+        let queue = root.join("indexer").join("todo");
+        if queue.exists() {
+            std::fs::remove_dir_all(&queue).unwrap();
+        }
+        change();
+        let queued = inspect(root).unwrap().keys;
+        queued.iter().any(|key| key == token.key())
+    }
+
+    #[test]
+    fn search_is_told_when_someones_place_in_a_facet_changes() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        for facet in ["garden", "kitchen"] {
+            create_facet(root, facet, facet, "", "", "", None).unwrap();
+        }
+        let attach = |facet: &str| {
+            attach_or_reactivate_entity(root, facet, "Person", "Ada Wong", "").unwrap();
+        };
+        let detach = |detached: bool| {
+            let link = ("garden", "ada_wong");
+            assert!(set_facet_entity_link_detached(root, link.0, link.1, detached, None).unwrap());
+        };
+        attach("garden");
+        let changes: [(&str, &dyn Fn()); 4] = [
+            ("attached to another facet", &|| attach("kitchen")),
+            ("described", &|| {
+                update_facet_entity_description(root, "garden", "ada_wong", "grows tomatoes")
+                    .unwrap();
+            }),
+            ("detached", &|| detach(true)),
+            ("put back", &|| detach(false)),
+        ];
+        let missed: Vec<_> = changes
+            .into_iter()
+            .filter(|(_, change)| !queues(root, Token::EntitySearch, change))
+            .map(|(what, _)| what)
+            .collect();
+        assert!(missed.is_empty(), "search wasn't told: {missed:?}");
     }
 }

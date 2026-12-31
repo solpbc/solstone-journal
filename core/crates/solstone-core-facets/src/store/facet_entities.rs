@@ -27,7 +27,7 @@ use solstone_core_entity::facet_links::LinkDirs;
 use super::error::FacetEntityWriteError;
 use super::identity::read_facet_entity_link;
 use super::map::list_facet_entity_directories;
-use super::write::{save_facet_entity_link, set_facet_entity_link_detached};
+use super::write::{queue_for_search, save_facet_entity_link, set_facet_entity_link_detached};
 
 /// One facet relationship enriched with its resolved journal identity.
 #[derive(Debug, Clone, PartialEq)]
@@ -2487,6 +2487,10 @@ fn place_link_with_adoption(
         link,
         &mut |_| Ok(()),
     )?;
+    queue_for_search(
+        journal_root,
+        solstone_core_indexer_store::todo::Token::EntitySearch,
+    );
     Ok(relationship_dir)
 }
 
