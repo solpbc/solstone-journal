@@ -26,6 +26,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the solstone app, the words around a glow could still include a name you'd hidden, as part of a phrase such as "Bob's birthday". now your journal leaves those out too. while it can't read what you've hidden, it sends no words.
 - in the curation view, if your journal stopped while it was making a facet from a suggestion, trying again said the facet already existed. trying again now finishes it.
 - suggestions from agents now show each entity's type in your language.
 - after you edited an entity or changed its photo, the list could still show the old name or photo. it now changes right away.
@@ -171,6 +172,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when an agent asked how many memories match, the ones shared with you weren't counted properly. now they're all in the total. when it asks for short results, the shared ones are short too.
 - when an agent is shown places, the agents view now says which days they came from. for a week of body data, it now lists only the body entries the answer used.
 - a recording in a language with its own speech files, such as Korean or Hindi, could be left without its words if your journal restarted while working on it. your journal now tries it again.
+- when an agent looked for a place by name and left out its accents or tone marks, your journal could miss it. now "pho thin" finds "Phở Thìn".
+- on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.
 
 ## [2.0.126] - 2026-12-30
 
