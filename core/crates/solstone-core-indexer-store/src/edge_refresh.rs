@@ -24,7 +24,7 @@ use solstone_core_indexer::edges::candidates::{EdgeResolver, LookupMode, is_owne
 use solstone_core_indexer::edges::registry::{EdgeSourceKind, edge_source_for_rel};
 
 use crate::StoreError;
-use crate::scan::CALENDAR_PEOPLE_EDGES_PATH;
+use crate::scan::{CALENDAR_PEOPLE_EDGES_PATH, calendar_people_linked};
 
 /// The `edge_files.mtime` of a file whose rows wait to be re-extracted
 /// because something it was resolved against changed. No real file has it.
@@ -50,8 +50,6 @@ const SPEAKER_LABELS_SUFFIX: &str = "/talents/speaker_labels.json";
 pub struct EdgeInvalidation {
     /// Edge files newly marked stale.
     pub marked: usize,
-    /// The journal's people changed, so calendar invitees were linked again.
-    pub people_changed: bool,
 }
 
 /// What one refresh pass did.
@@ -83,6 +81,28 @@ fn set_marker(conn: &Connection, path: &str, value: i64) -> Result<(), StoreErro
         params![path, value],
     )?;
     Ok(())
+}
+
+/// Calendar guests are matched to people too, and aren't in a marked file. With
+/// each change that reaches them, forget that they were linked: whichever pass
+/// next finds the mark gone links them again.
+fn forget_linked_guests(conn: &Connection) -> Result<(), StoreError> {
+    conn.execute(
+        "DELETE FROM edge_files WHERE path = ?",
+        [CALENDAR_PEOPLE_EDGES_PATH],
+    )?;
+    Ok(())
+}
+
+/// The facets edge files looked names up in, and the journal as a whole.
+fn facets_looked_up(conn: &Connection) -> Result<Vec<String>, StoreError> {
+    let mut statement = conn.prepare("SELECT DISTINCT facet FROM edge_lookups")?;
+    let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+    let mut facets = rows.collect::<Result<Vec<_>, _>>()?;
+    if !facets.iter().any(String::is_empty) {
+        facets.push(String::new());
+    }
+    Ok(facets)
 }
 
 fn mark_where(
@@ -119,15 +139,9 @@ pub(crate) fn invalidate_edges(
         report.marked += mark_where(&tx, "1", &[])?;
         set_marker(&tx, EXTRACTOR_PATH, EDGE_EXTRACTOR_VERSION)?;
         set_marker(&tx, TIMEZONE_PATH, timezone)?;
-        // Calendar guests are matched the same way, and aren't in a marked file.
-        // Until they are linked again, a pass that finds this gone does it.
-        tx.execute(
-            "DELETE FROM edge_files WHERE path = ?",
-            [CALENDAR_PEOPLE_EDGES_PATH],
-        )?;
+        forget_linked_guests(&tx)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
-        report.people_changed = true;
     }
 
     // Retire old identity edges before the bounded refresh. A missing or
@@ -225,9 +239,9 @@ pub(crate) fn invalidate_edges(
             report.marked += mark_where(&tx, "path = ?", &[path])?;
         }
         set_marker(&tx, PRINCIPAL_PATH, principal)?;
+        forget_linked_guests(&tx)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
-        report.people_changed = true;
     }
 
     let speakers = resolver.speakers_digest().map_err(edge_error)?;
@@ -235,23 +249,15 @@ pub(crate) fn invalidate_edges(
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         report.marked += mark_where(&tx, "path LIKE ?", &[&format!("%{SPEAKER_LABELS_SUFFIX}")])?;
         set_marker(&tx, SPEAKERS_PATH, speakers)?;
+        forget_linked_guests(&tx)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
-        report.people_changed = true;
     }
 
     // Each facet resolves against its own entities. A facet whose entities
     // are unchanged answers every name as before; for one that changed, ask
     // again only the names its files looked up.
-    let mut facets = {
-        let mut statement = conn.prepare("SELECT DISTINCT facet FROM edge_lookups")?;
-        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
-        rows.collect::<Result<Vec<_>, _>>()?
-    };
-    if !facets.iter().any(String::is_empty) {
-        facets.push(String::new());
-    }
-    for facet in facets {
+    for facet in facets_looked_up(conn)? {
         crate::db::admit_scan_journal(checkpoint)?;
         let marker = format!("{CANDIDATES_PREFIX}{facet}");
         let meta_marker = format!("{CANDIDATE_POLITE_META_PREFIX}{facet}");
@@ -298,14 +304,15 @@ pub(crate) fn invalidate_edges(
         }
         set_marker(&tx, &marker, digest)?;
         set_marker(&tx, &meta_marker, meta_digest)?;
+        if facet.is_empty() {
+            forget_linked_guests(&tx)?;
+        }
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
-        if facet.is_empty() {
-            report.people_changed = true;
-        }
     }
 
-    if report.people_changed {
+    // Also for an earlier refresh that was stopped before it got here.
+    if !calendar_people_linked(conn)? {
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         crate::calendar_schedule::relink_all_people(&tx, journal)?;
         set_marker(&tx, CALENDAR_PEOPLE_EDGES_PATH, 1)?;
@@ -315,8 +322,9 @@ pub(crate) fn invalidate_edges(
     Ok(report)
 }
 
-/// Whether an existing writable index predates speaker-mention retirement or
-/// principal tracking and can safely run `invalidate_edges` on startup.
+/// Whether an existing writable index predates speaker-mention retirement,
+/// principal tracking, activity ids or a facet's record of how its people are
+/// named, and can safely run `invalidate_edges` on startup.
 ///
 /// Steady-state healthy indexes return `false` from read-only SQLite lookups
 /// without touching the filesystem.
@@ -334,17 +342,69 @@ pub(crate) fn needs_edge_upgrade(conn: &Connection, journal: &Path) -> bool {
     }
     let missing_marker = conn
         .query_row(
-            "SELECT (SELECT count(*) FROM edge_files WHERE path IN (?1, ?2)) < 2",
-            [RETIRE_SPEAKER_MENTIONS_PATH, PRINCIPAL_PATH],
+            "SELECT (SELECT count(*) FROM edge_files WHERE path IN (?1, ?2, ?3)) < 3",
+            [
+                RETIRE_SPEAKER_MENTIONS_PATH,
+                PRINCIPAL_PATH,
+                ACTIVITY_IDS_PATH,
+            ],
             |row| row.get::<_, bool>(0),
         )
         .unwrap_or(false);
-    if !missing_marker {
+    let mut unmarked = facets_without_polite_marker(conn).unwrap_or_default();
+    // A facet whose hidden names can't be read gets no mark until they can.
+    unmarked.retain(|facet| {
+        facet.is_empty()
+            || solstone_core_entity::hidden_names::facet_hidden_keys(journal, facet).is_ok()
+    });
+    if !missing_marker && unmarked.is_empty() {
         return false;
     }
     // Guard against re-enqueue loops when journal config or entities are unreadable.
     let mut resolver = EdgeResolver::new(journal);
-    resolver.preflight_owner_timezone().is_ok() && resolver.principal_digest().is_ok()
+    resolver.preflight_owner_timezone().is_ok()
+        && resolver.principal_digest().is_ok()
+        && (missing_marker || refresh_reaches_one_of(conn, &mut resolver, &unmarked))
+}
+
+/// The facets that names were last looked up in by a build that kept no record
+/// of how its people are named. One that no file looks names up in any more is
+/// never refreshed, so it isn't missing anything.
+fn facets_without_polite_marker(conn: &Connection) -> Result<Vec<String>, StoreError> {
+    let mut statement = conn.prepare(
+        "SELECT facet FROM (SELECT substr(path, length(?1) + 1) AS facet FROM edge_files \
+         WHERE path >= ?1 AND path < 'edges:candidates;' \
+         AND substr(path, 1, length(?2)) != ?2) AS marked \
+         WHERE NOT EXISTS (SELECT 1 FROM edge_files WHERE path = ?2 || marked.facet) \
+         AND (facet = '' OR EXISTS (SELECT 1 FROM edge_lookups WHERE facet = marked.facet))",
+    )?;
+    let rows = statement.query_map([CANDIDATES_PREFIX, CANDIDATE_POLITE_META_PREFIX], |row| {
+        row.get(0)
+    })?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// Whether `invalidate_edges` would get as far as one of `facets`: it stops at
+/// the first thing it can't read, and passes over only unreadable hidden names.
+fn refresh_reaches_one_of(
+    conn: &Connection,
+    resolver: &mut EdgeResolver,
+    facets: &[String],
+) -> bool {
+    if resolver.speakers_digest().is_err() {
+        return false;
+    }
+    for facet in facets_looked_up(conn).unwrap_or_default() {
+        if resolver.candidates_digest(&facet).is_err() {
+            return false;
+        }
+        match resolver.polite_meta_digest(&facet) {
+            Ok(_) if facets.contains(&facet) => return true,
+            Ok(_) | Err(EdgeError::HiddenNames(_)) => {}
+            Err(_) => return false,
+        }
+    }
+    false
 }
 
 fn edge_error(error: EdgeError) -> StoreError {
@@ -407,6 +467,7 @@ pub(crate) fn refresh_stale_edges(
         if in_deleted_segment(journal, rel) {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
             crate::scan::delete_edges_for_path(&tx, rel)?;
+            crate::db::admit_scan_journal(checkpoint)?;
             tx.commit()?;
             report.refreshed += 1;
             continue;
@@ -417,12 +478,12 @@ pub(crate) fn refresh_stale_edges(
             // A missing file is the scan's to remove, under its rules for
             // days whose files are all missing; its rows stay until then.
             Err(StoreError::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => {
-                hand_to_scan(conn, rel)?;
+                hand_to_scan(conn, rel, checkpoint)?;
                 report.missing += 1;
                 continue;
             }
             Err(error) => {
-                hand_to_scan(conn, rel)?;
+                hand_to_scan(conn, rel, checkpoint)?;
                 report.failed.push(rel.clone());
                 report.warnings.push(error.diagnostic().context_slot(
                     "journal.cli.journal.indexer.edge.refresh",
@@ -437,11 +498,12 @@ pub(crate) fn refresh_stale_edges(
             crate::scan::replace_edge_file_edges(&tx, journal, rel, &path, mtime, resolver)?;
         if result.failed {
             tx.rollback()?;
-            hand_to_scan(conn, rel)?;
+            hand_to_scan(conn, rel, checkpoint)?;
             report.failed.push(rel.clone());
             report.warnings.extend(result.warnings);
             continue;
         }
+        crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
         report.refreshed += 1;
         report.rows_inserted += result.rows_inserted;
@@ -469,7 +531,16 @@ pub(crate) fn stale_edge_count(conn: &Connection) -> Result<usize, StoreError> {
 
 /// Leave a file to the scan's changed-file pass: an mtime no file has that
 /// is not the stale mark, so the scan retries it and nothing here does.
-fn hand_to_scan(conn: &Connection, rel: &str) -> Result<(), StoreError> {
+fn hand_to_scan(
+    conn: &Connection,
+    rel: &str,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), StoreError> {
+    crate::db::admit_scan_journal(checkpoint)?;
     conn.execute("UPDATE edge_files SET mtime = 0 WHERE path = ?", [rel])?;
     Ok(())
 }
+
+#[cfg(all(test, feature = "full-tests"))]
+#[path = "edge_refresh_tests.rs"]
+mod tests;

@@ -2592,7 +2592,7 @@ const RETIRED_PLAN_EDGES_VERSION: i64 = 2;
 /// Calendar notes indexed before people links existed get theirs once.
 pub(crate) const CALENDAR_PEOPLE_EDGES_PATH: &str = "edges:calendar-people";
 
-fn calendar_people_linked(conn: &Connection) -> Result<bool, StoreError> {
+pub(crate) fn calendar_people_linked(conn: &Connection) -> Result<bool, StoreError> {
     Ok(conn
         .query_row(
             "SELECT 1 FROM edge_files WHERE path = ?",

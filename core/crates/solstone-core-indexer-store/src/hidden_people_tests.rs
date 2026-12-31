@@ -298,14 +298,15 @@ fn a_hide_between_two_slices_of_a_rebuild_reaches_the_files_still_waiting() {
         .unwrap();
     };
 
-    // In one slice, the last two steps are the two files.
+    // In one slice, the last four steps are the two files, each asked about
+    // before it is read and before its rows are kept.
     rebuild(&|| {});
     let last = step.get();
     rebuild(&|| {
-        if step.get() == last - 1 {
+        if step.get() == last - 3 {
             // The first takes a whole slice, which leaves the second waiting.
             std::thread::sleep(REBUILD_EDGE_SLICE);
-        } else if step.get() == last {
+        } else if step.get() == last - 1 {
             assert_eq!(stale_edge_count(&conn).unwrap(), 1);
             set_sam_rivera_hidden(&journal, true);
             let admission = IndexAdmission::acquire(journal.path(), "scan").unwrap();
