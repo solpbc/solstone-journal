@@ -93,6 +93,7 @@ fn producer_week_opens_in_the_reader() {
             slots: Vec::new(),
             all_candidates: Vec::new(),
             said,
+            has_experiences: false,
             kept: None,
         };
         let (_markdown, document) =
@@ -133,4 +134,127 @@ fn producer_week_opens_in_the_reader() {
             assert!(!phrase.is_empty());
         }
     }
+}
+
+#[test]
+fn producer_experiences_only_and_direct_weeks_open_in_home_reader() {
+    let root = tempfile::tempdir().unwrap();
+    let facet_dir = root.path().join("facets/personal");
+    fs::create_dir_all(facet_dir.join("experiences")).unwrap();
+    fs::write(facet_dir.join("facet.json"), r#"{"title":"Personal"}"#).unwrap();
+
+    // 1. Experiences-only week produced with selection="none", memories=[], has_experiences=true.
+    let exp_week = "20260308";
+    fs::write(
+        facet_dir.join("experiences/20260308.jsonl"),
+        serde_json::json!({
+            "id": "exp_sun",
+            "primary_facet": "personal",
+            "anchor_day": "20260308",
+            "started_at": "2026-03-08T10:00:00",
+            "ended_at": "2026-03-08T12:00:00",
+            "hidden": false,
+            "title": "Coast *hike*\nloop",
+            "summary": "Walked the ridge trail.",
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let exp_days: Vec<DayReport> = (0..7)
+        .map(|i| DayReport {
+            day: format!("202603{:02}", 8 + i),
+            classification: if i == 0 {
+                DayClassification::NotOnPage
+            } else {
+                DayClassification::NothingShared
+            },
+        })
+        .collect();
+    let exp_state = WeeklyReflectionState {
+        start_day: exp_week.to_owned(),
+        end_day: "20260314".to_owned(),
+        today: jiff::civil::date(2026, 3, 16),
+        generated_at: "2026-03-15T18:00:00Z".to_owned(),
+        day_reports: exp_days,
+        slots: Vec::new(),
+        all_candidates: Vec::new(),
+        said: Vec::new(),
+        has_experiences: true,
+        kept: None,
+    };
+    let (exp_md, exp_json) = assemble_reflection(&exp_state, "none", None, &[]).unwrap();
+    assert!(exp_md.is_empty());
+    let exp_path = root
+        .path()
+        .join(format!("reflections/weekly/{exp_week}.json"));
+    fs::create_dir_all(exp_path.parent().unwrap()).unwrap();
+    fs::write(&exp_path, &exp_json).unwrap();
+
+    assert!(matches!(
+        judge(root.path(), exp_week),
+        WeekJudgment::Page(_)
+    ));
+    let exp_model = page_model(root.path(), exp_week, 2026, &|_| false).unwrap();
+    assert!(exp_model["rows"].as_array().unwrap().is_empty());
+    assert_eq!(exp_model["cells"][0]["state"], "memory");
+    assert_eq!(exp_model["intro"], "your week, a memory from one day.");
+    assert_eq!(exp_model["week_days"][0]["experiences"][0]["id"], "exp_sun");
+
+    let now = jiff::Timestamp::from_second(1773700000).unwrap();
+    let ctx = solstone_core_home::HomeContext::new(root.path(), now);
+    let exp_card = solstone_core_home::weekly::card(&ctx);
+    assert_eq!(exp_card["state"], "week");
+    assert_eq!(
+        exp_card["memory"],
+        "**Coast \\*hike\\* loop**\n\nWalked the ridge trail."
+    );
+
+    // 2. Single-choice direct week produced with selection="direct", model=None.
+    let direct_week = "20260315";
+    let direct_cand = Candidate {
+        day: "20260316".to_owned(),
+        position: 0,
+        text: "Reviewed the Q2 budget notes.".to_owned(),
+        placeholder: false,
+        word_count: 5,
+    };
+    let direct_days: Vec<DayReport> = (0..7)
+        .map(|i| DayReport {
+            day: format!("202603{:02}", 15 + i),
+            classification: if i == 1 {
+                DayClassification::Memory
+            } else {
+                DayClassification::NothingShared
+            },
+        })
+        .collect();
+    let direct_state = WeeklyReflectionState {
+        start_day: direct_week.to_owned(),
+        end_day: "20260321".to_owned(),
+        today: jiff::civil::date(2026, 3, 23),
+        generated_at: "2026-03-22T18:00:00Z".to_owned(),
+        day_reports: direct_days,
+        slots: Vec::new(),
+        all_candidates: Vec::new(),
+        said: Vec::new(),
+        has_experiences: false,
+        kept: None,
+    };
+    let (_direct_md, direct_json) =
+        assemble_reflection(&direct_state, "direct", None, &[direct_cand]).unwrap();
+    let direct_path = root
+        .path()
+        .join(format!("reflections/weekly/{direct_week}.json"));
+    fs::write(&direct_path, &direct_json).unwrap();
+
+    assert!(matches!(
+        judge(root.path(), direct_week),
+        WeekJudgment::Page(_)
+    ));
+    let direct_model = page_model(root.path(), direct_week, 2026, &|_| false).unwrap();
+    assert_eq!(direct_model["rows"][0]["day"], "20260316");
+    assert_eq!(
+        direct_model["rows"][0]["text"],
+        "Reviewed the Q2 budget notes."
+    );
 }

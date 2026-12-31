@@ -18292,6 +18292,7 @@ fn quoted_week_journal() -> tempfile::TempDir {
                 ),
             ),
         ],
+        has_experiences: false,
         kept: None,
     };
     let memory = week::Candidate {

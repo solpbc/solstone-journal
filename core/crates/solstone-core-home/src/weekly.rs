@@ -1209,14 +1209,19 @@ pub fn page_model_in(
     let empty_set = BTreeSet::new();
     let left_out_keys = left_out.known_keys().unwrap_or(&empty_set);
 
+    let walk = walk_week_activities(journal, start_date, locale, false);
+    let days_with_experiences = &walk.displayable_experience_days;
+
     let mut rows = Vec::new();
-    let mut shown_count = 0_usize;
     let mut memory_by_id = std::collections::BTreeMap::new();
     for m in &trusted.memories {
         memory_by_id.insert(m.id.as_str(), m);
     }
 
     for d in &trusted.days {
+        if days_with_experiences.contains(&d.day) {
+            continue;
+        }
         if d.state != "memory" {
             continue;
         }
@@ -1225,16 +1230,16 @@ pub fn page_model_in(
             .as_deref()
             .and_then(|id| memory_by_id.get(id).copied())
         {
+            let mem_date = week_day(&mem.day).unwrap_or(start_date);
+            let day_label = short_day_label(mem_date, locale);
             if left_out_keys.contains(&mem.key) {
                 rows.push(json!({
+                    "day": d.day,
+                    "day_label": day_label,
                     "left_out": true,
                     "key": mem.key,
                 }));
             } else {
-                shown_count += 1;
-                let mem_date = week_day(&mem.day).unwrap_or(start_date);
-                let day_label = short_day_label(mem_date, locale);
-
                 let moment = mem.source.refs.iter().find(|r| is_moment(r.as_str()));
                 let (peek_ref, peek_label) = moment.map_or_else(
                     || {
@@ -1294,6 +1299,7 @@ pub fn page_model_in(
                 };
 
                 rows.push(json!({
+                    "day": d.day,
                     "key": mem.key,
                     "text": mem.text,
                     "day_label": day_label,
@@ -1310,12 +1316,10 @@ pub fn page_model_in(
     }
 
     let shown_quotes = shown_quote_count(&trusted.said, left_out_keys);
-    let intro = format_week_intro_in(shown_count, shown_quotes, locale)
-        .map(Value::String)
-        .unwrap_or(Value::Null);
     let said_model = said_model(&trusted.said, left_out_keys, start_date, locale);
 
     let mut cells = Vec::with_capacity(7);
+    let mut shown_days = 0_usize;
     let mut left_out_day_names = Vec::new();
     let mut nothing_shared_day_names = Vec::new();
     let mut unreadable_day_names = Vec::new();
@@ -1331,10 +1335,17 @@ pub fn page_model_in(
             .as_deref()
             .and_then(|id| memory_by_id.get(id))
             .map(|m| m.key.as_str());
-        let cell_state = resolve_day_cell_state(d.state.as_str(), memory_key, left_out_keys);
+        let cell_state = if days_with_experiences.contains(&d.day) && d.state != "unreadable" {
+            "memory"
+        } else {
+            resolve_day_cell_state(d.state.as_str(), memory_key, left_out_keys)
+        };
 
         let accessible_status = match cell_state {
-            "memory" => "memory",
+            "memory" => {
+                shown_days += 1;
+                "memory"
+            }
             "not_on_page" => {
                 left_out_day_names.push(weekday.clone());
                 "left.out"
@@ -1362,11 +1373,15 @@ pub fn page_model_in(
         }));
     }
 
+    let intro = format_week_intro_in(shown_days, shown_quotes, locale)
+        .map(Value::String)
+        .unwrap_or(Value::Null);
+
     // Only the days without a memory are named: the dots and the rows below
     // already show the others. An empty week says so in its intro, so there
     // only a day with something wrong is worth naming.
     let mut missing_parts = Vec::new();
-    if shown_count > 0 || shown_quotes > 0 {
+    if shown_days > 0 || shown_quotes > 0 {
         for (id, names) in [
             (
                 "journal.window.home.week.days.no.memory",
@@ -1449,8 +1464,6 @@ pub fn page_model_in(
         (Value::Null, Value::Null)
     };
 
-    let week_days = walk_week_activities(journal, start_date, locale, false).week_days;
-
     Ok(json!({
         "title": title,
         "day": day,
@@ -1458,7 +1471,7 @@ pub fn page_model_in(
         "cells": cells,
         "missing_line": missing_line,
         "rows": rows,
-        "week_days": week_days,
+        "week_days": walk.week_days,
         "said": said_model,
         "left_out_notice": left_out_notice,
         "prev_label": prev_label,
@@ -1484,9 +1497,13 @@ impl<'a> WeekInputs<'a> {
         if !journal.is_dir() {
             return None;
         }
-        let enabled_facets = solstone_core_facets::observe_declared_facet_inventory(journal)
-            .map(|inv| inv.enabled)
-            .unwrap_or_default();
+        let enabled_facets = match solstone_core_facets::observe_declared_facet_inventory(journal) {
+            Ok(inv) => inv.enabled,
+            Err(error) => {
+                log::warn!("week inputs facet inventory failed: {error}");
+                return None;
+            }
+        };
         if enabled_facets.is_empty() {
             return None;
         }
@@ -1510,10 +1527,14 @@ impl<'a> WeekInputs<'a> {
         facet: &str,
         day: &str,
     ) -> impl Iterator<Item = solstone_core_facets::ExperienceRecord> {
-        solstone_core_facets::load_experiences(self.journal, facet, day, false)
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|exp| !exp.hidden)
+        let rows = match solstone_core_facets::load_experiences(self.journal, facet, day, false) {
+            Ok(rows) => rows,
+            Err(error) => {
+                log::warn!("week inputs experience read failed for {facet}/{day}: {error}");
+                Vec::new()
+            }
+        };
+        rows.into_iter().filter(|exp| !exp.hidden)
     }
 
     fn activities<'b>(
@@ -1560,6 +1581,7 @@ struct FactualWeekWalk {
     admitted: bool,
     rows: Vec<Value>,
     shown: BTreeSet<Date>,
+    displayable_experience_days: BTreeSet<String>,
     week_days: Vec<Value>,
 }
 
@@ -1579,6 +1601,7 @@ fn walk_week_activities(
 
     for (date, d, body_hidden) in inputs.days(start_date) {
         let mut day_experiences = Vec::new();
+        let mut day_has_displayable_experience = false;
         let mut day_activities = Vec::new();
         let mut seen_ids = BTreeSet::new();
         let mut seen_stretches = BTreeSet::new();
@@ -1586,7 +1609,11 @@ fn walk_week_activities(
 
         for facet in &inputs.enabled_facets {
             for exp in inputs.experiences(facet, &d) {
+                if !solstone_core_facets::is_displayable_experience(&exp) {
+                    continue;
+                }
                 walk.admitted = true;
+                day_has_displayable_experience = true;
                 let (facet_title, facet_color) =
                     facet_display_meta(&mut facet_meta, journal, facet);
                 day_experiences.push((
@@ -1684,13 +1711,17 @@ fn walk_week_activities(
             }
         }
 
-        if let (Some((_, id, facet, summary_text)), Some(peek_label)) = (
+        if day_has_displayable_experience {
+            walk.displayable_experience_days.insert(d.clone());
+            walk.shown.insert(date);
+        } else if let (Some((_, id, facet, summary_text)), Some(peek_label)) = (
             best_highlight.filter(|(_, _, _, text)| !text.trim().is_empty()),
             peek_label.as_deref(),
         ) {
             walk.shown.insert(date);
             let peek_href = activity_href(&facet, &d, &id, false);
             walk.rows.push(json!({
+                "day": d,
                 "key": Value::Null,
                 "text": summary_text,
                 "day_label": short_day_label(date, locale),
@@ -1732,7 +1763,9 @@ pub fn has_factual_week_data(journal: &Path, sunday: &str) -> bool {
     };
     for (_, d, body_hidden) in inputs.days(start_date) {
         for facet in &inputs.enabled_facets {
-            if inputs.experiences(facet, &d).next().is_some()
+            if inputs
+                .experiences(facet, &d)
+                .any(|exp| solstone_core_facets::is_displayable_experience(&exp))
                 || inputs.activities(facet, &d, body_hidden).any(|row| {
                     has_probe_text(
                         &record_string(&row, "title"),
@@ -1899,7 +1932,7 @@ pub fn card(context: &HomeContext) -> Value {
         let stem_date = week_day(&newest).unwrap();
 
         match judge(context.journal_root(), &newest) {
-            WeekJudgment::Page(trusted) => week_card(context, stem_date, trusted),
+            WeekJudgment::Page(trusted) => week_card(context, stem_date, trusted, None),
             WeekJudgment::CantShow | WeekJudgment::Untrusted | WeekJudgment::CouldntCheck => {
                 let line = format_unreadable_line(stem_date, current_year, context.locale());
                 json!({
@@ -1952,18 +1985,114 @@ pub(crate) fn card_at(context: &HomeContext) -> Value {
         if let Ok(WeekJudgment::Page(week)) =
             read_week_json(&root, stem, date, Some(context.now_utc))
         {
-            return week_card(context, date, week);
+            return week_card(context, date, week, Some(context.now_utc));
         }
     }
     first_card(context)
 }
 
-fn week_card(context: &HomeContext, stem_date: Date, mut trusted: TrustedWeek) -> Value {
-    recheck_said(context.journal_root(), &mut trusted.said);
+fn experience_duration_secs(exp: &solstone_core_facets::ExperienceRecord) -> i64 {
+    let parse = |s: &str| {
+        solstone_core_time::parse_rfc3339(s)
+            .ok()
+            .map(|z| z.timestamp().as_second())
+            .or_else(|| {
+                s.parse::<jiff::civil::DateTime>()
+                    .ok()
+                    .and_then(|dt| jiff::tz::Offset::UTC.to_timestamp(dt).ok())
+                    .map(|ts| ts.as_second())
+            })
+    };
+    match (parse(&exp.started_at), parse(&exp.ended_at)) {
+        (Some(start), Some(end)) => (end - start).max(0),
+        _ => 0,
+    }
+}
+
+fn escape_markdown_inline_title(title: &str) -> String {
+    let collapsed = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut out = String::with_capacity(collapsed.len());
+    for ch in collapsed.chars() {
+        if matches!(ch, '\\' | '*' | '_' | '[' | ']' | '`') {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+fn format_experience_card_text(exp: &solstone_core_facets::ExperienceRecord) -> String {
+    let title = escape_markdown_inline_title(&exp.title);
+    let summary = exp.summary.trim();
+    match (title.is_empty(), summary.is_empty()) {
+        (false, false) => format!("**{title}**\n\n{summary}"),
+        (false, true) => format!("**{title}**"),
+        (true, false) => summary.to_owned(),
+        (true, true) => String::new(),
+    }
+}
+
+fn leading_week_experience(
+    journal: &Path,
+    sunday: &str,
+    as_of: Option<Timestamp>,
+) -> Option<solstone_core_facets::ExperienceRecord> {
+    let experiences = match solstone_core_facets::load_live_experiences_in_week(journal, sunday) {
+        Ok(rows) => rows,
+        Err(error) => {
+            log::warn!("week card experience lookup failed for {sunday}: {error}");
+            return None;
+        }
+    };
+    experiences
+        .into_iter()
+        .filter(solstone_core_facets::is_displayable_experience)
+        .filter(|exp| {
+            let Some(cutoff) = as_of else {
+                return true;
+            };
+            !exp.created_at
+                .as_deref()
+                .and_then(|s| solstone_core_time::parse_rfc3339(s).ok())
+                .is_some_and(|at| at.timestamp() > cutoff)
+        })
+        .min_by(|a, b| {
+            let rich_a = a.activities.len() + a.moments.len();
+            let rich_b = b.activities.len() + b.moments.len();
+            rich_b
+                .cmp(&rich_a)
+                .then_with(|| experience_duration_secs(b).cmp(&experience_duration_secs(a)))
+                .then_with(|| a.started_at.cmp(&b.started_at))
+                .then_with(|| a.id.cmp(&b.id))
+        })
+}
+
+fn week_card(
+    context: &HomeContext,
+    stem_date: Date,
+    mut trusted: TrustedWeek,
+    as_of: Option<Timestamp>,
+) -> Value {
     let locale = context.locale();
     let title = format_week_title(stem_date, i32::from(context.local_date().year()), locale);
     let day = solstone_core_time::day_key(stem_date);
     let url = format!("/app/home/week/{day}");
+
+    if let Some(exp) = leading_week_experience(context.journal_root(), &day, as_of) {
+        let exp_day =
+            solstone_core_time::parse_day(&exp.anchor_day).map(|d| short_day_label(d, locale));
+        return json!({
+            "state": "week",
+            "title": title,
+            "url": url,
+            "memory": Value::String(format_experience_card_text(&exp)),
+            "memory_day": json!(exp_day),
+            "empty": Value::Null,
+            "line": Value::Null,
+        });
+    }
+
+    recheck_said(context.journal_root(), &mut trusted.said);
 
     let left_out = read_left_out(context.journal_root());
     let empty_set = BTreeSet::new();
@@ -3837,7 +3966,8 @@ mod tests {
             if expect_ok {
                 let model = res.unwrap();
                 assert!(model["rows"].as_array().unwrap().is_empty());
-                assert!(model["missing_line"].is_null());
+                assert_eq!(model["intro"], "your week, a memory from one day.");
+                assert!(model["missing_line"].is_string());
                 assert_eq!(
                     model["week_days"][0]["experiences"][0]["facet_title"],
                     "Studio"
@@ -4302,5 +4432,420 @@ mod tests {
         );
         assert_eq!(m["week_days"][0]["experiences"][0]["id"], "exp_1");
         assert_eq!(m["week_days"][0]["activities"][0]["id"], "meeting_1");
+    }
+
+    #[test]
+    fn week_card_leads_with_richest_displayable_live_experience_and_respects_as_of_and_left_out() {
+        let root = TempDir::new().unwrap();
+        let sunday = "20260308";
+        write(
+            root.path(),
+            "facets/personal/facet.json",
+            r#"{"title":"Personal"}"#,
+        );
+        write(
+            root.path(),
+            "facets/muted/facet.json",
+            r#"{"title":"Muted","muted":true}"#,
+        );
+        write(
+            root.path(),
+            "reflections/weekly/20260308.json",
+            &json!({
+                "version": 1,
+                "week": {"start": sunday, "end": "20260314"},
+                "generated_at": "2026-03-15T10:00:00Z",
+                "days": (0..7).map(|i| {
+                    let d = format!("202603{:02}", 8 + i);
+                    if i == 0 {
+                        json!({"day": d, "state": "memory", "memory_id": "m0"})
+                    } else {
+                        json!({"day": d, "state": "nothing_shared"})
+                    }
+                }).collect::<Vec<_>>(),
+                "memories": [{
+                    "id": "m0",
+                    "key": "k0",
+                    "day": sunday,
+                    "text": "Fixed a settings file on Sunday.",
+                    "source": {
+                        "kind": "briefing",
+                        "uri": "sol://chronicle/20260308/talents/morning_briefing",
+                        "briefing_day": sunday,
+                        "refs": []
+                    }
+                }]
+            })
+            .to_string(),
+        );
+        // Seed a hidden experience, a blank experience, a muted experience,
+        // a small experience, a richer experience, and a future-created experience.
+        write(
+            root.path(),
+            "facets/personal/experiences/20260310.jsonl",
+            &[
+                json!({
+                    "id": "exp_hidden",
+                    "primary_facet": "personal",
+                    "anchor_day": "20260310",
+                    "started_at": "2026-03-10T09:00:00",
+                    "ended_at": "2026-03-10T12:00:00",
+                    "hidden": true,
+                    "title": "Hidden marathon",
+                    "summary": "Should never lead.",
+                    "activities": [{"day":"20260310","stream":"s","id":"a1"},{"day":"20260310","stream":"s","id":"a2"},{"day":"20260310","stream":"s","id":"a3"}],
+                })
+                .to_string(),
+                json!({
+                    "id": "exp_blank",
+                    "primary_facet": "personal",
+                    "anchor_day": "20260310",
+                    "started_at": "2026-03-10T13:00:00",
+                    "ended_at": "2026-03-10T17:00:00",
+                    "hidden": false,
+                    "title": "  ",
+                    "summary": "",
+                    "activities": [{"day":"20260310","stream":"s","id":"b1"},{"day":"20260310","stream":"s","id":"b2"},{"day":"20260310","stream":"s","id":"b3"}],
+                })
+                .to_string(),
+                json!({
+                    "id": "exp_small",
+                    "primary_facet": "personal",
+                    "anchor_day": "20260310",
+                    "started_at": "2026-03-10T18:00:00",
+                    "ended_at": "2026-03-10T18:30:00",
+                    "hidden": false,
+                    "title": "Quick coffee",
+                    "summary": "Brief chat.",
+                    "created_at": "2026-03-11T08:00:00Z",
+                    "activities": [{"day":"20260310","stream":"s","id":"c1"}],
+                })
+                .to_string(),
+            ]
+            .join("\n"),
+        );
+        write(
+            root.path(),
+            "facets/personal/experiences/20260312.jsonl",
+            &json!({
+                "id": "exp_rich",
+                "primary_facet": "personal",
+                "anchor_day": "20260312",
+                "started_at": "2026-03-12T17:00:00",
+                "ended_at": "2026-03-12T20:00:00",
+                "hidden": false,
+                "title": "Family dinner",
+                "summary": "Cooked together and caught up.",
+                "created_at": "2026-03-16T08:00:00Z",
+                "activities": [{"day":"20260312","stream":"s","id":"d1"},{"day":"20260312","stream":"s","id":"d2"}],
+            })
+            .to_string(),
+        );
+        write(
+            root.path(),
+            "facets/muted/experiences/20260312.jsonl",
+            &json!({
+                "id": "exp_muted",
+                "primary_facet": "muted",
+                "anchor_day": "20260312",
+                "started_at": "2026-03-12T10:00:00",
+                "ended_at": "2026-03-12T16:00:00",
+                "hidden": false,
+                "title": "Muted giant",
+                "summary": "Must not appear.",
+                "activities": [{"day":"20260312","stream":"s","id":"m1"},{"day":"20260312","stream":"s","id":"m2"},{"day":"20260312","stream":"s","id":"m3"}],
+            })
+            .to_string(),
+        );
+
+        let now_live = Timestamp::from_second(1773700000).unwrap(); // 2026-03-16T22:26:40Z
+        let ctx_live = HomeContext::new(root.path(), now_live);
+        let live_card = card(&ctx_live);
+        assert_eq!(live_card["state"], "week");
+        assert_eq!(
+            live_card["memory"],
+            "**Family dinner**\n\nCooked together and caught up."
+        );
+        assert_eq!(live_card["memory_day"], "thu 12");
+        assert!(live_card["empty"].is_null());
+
+        // Historical replay before exp_rich's created_at (2026-03-16T08:00:00Z) picks exp_small instead.
+        let now_earlier = Timestamp::from_second(1773580800).unwrap(); // 2026-03-15T13:20:00Z
+        let ctx_earlier = HomeContext::new(root.path(), now_earlier);
+        let historical_card = card_at(&ctx_earlier);
+        assert_eq!(historical_card["memory"], "**Quick coffee**\n\nBrief chat.");
+        assert_eq!(historical_card["memory_day"], "tue 10");
+
+        // Unreadable week-left-out does NOT block a live experience on week_card...
+        write(root.path(), "health/week-left-out.json", "{not json");
+        let card_with_unreadable_left_out = card(&ctx_live);
+        assert_eq!(
+            card_with_unreadable_left_out["memory"],
+            "**Family dinner**\n\nCooked together and caught up."
+        );
+
+        // ...but once experiences are gone, summary-only fallback fails closed on LeftOut::Unreadable.
+        fs::remove_dir_all(root.path().join("facets")).unwrap();
+        let summary_only_unreadable = card(&ctx_live);
+        assert!(summary_only_unreadable["memory"].is_null());
+        assert!(summary_only_unreadable["empty"].is_null());
+    }
+
+    #[test]
+    fn mixed_week_page_suppresses_experience_day_summaries_preserves_unreadable_and_marks_cells() {
+        let root = TempDir::new().unwrap();
+        let sunday = "20260308";
+        write(
+            root.path(),
+            "facets/personal/facet.json",
+            r#"{"title":"Personal"}"#,
+        );
+        // Day A (Sun 08): displayable experience + legacy left-out briefing memory -> suppress undo stub, cell="memory".
+        // Day B (Mon 09): displayable experience + shown briefing memory -> suppress summary row, cell="memory".
+        // Day C (Tue 10): NO experience + shown briefing memory -> keep summary row with day="20260310", cell="memory".
+        // Day D (Wed 11): displayable experience + stored state="unreadable" -> suppress summary, PRESERVE cell="unreadable"!
+        write(
+            root.path(),
+            "facets/personal/experiences/20260308.jsonl",
+            &exp_line(
+                "exp_sun",
+                "personal",
+                "20260308",
+                "2026-03-08T10:00:00",
+                "Sunday walk",
+                false,
+            ),
+        );
+        write(
+            root.path(),
+            "facets/personal/experiences/20260309.jsonl",
+            &exp_line(
+                "exp_mon",
+                "personal",
+                "20260309",
+                "2026-03-09T10:00:00",
+                "Monday lunch",
+                false,
+            ),
+        );
+        write(
+            root.path(),
+            "facets/personal/experiences/20260311.jsonl",
+            &exp_line(
+                "exp_wed",
+                "personal",
+                "20260311",
+                "2026-03-11T10:00:00",
+                "Wednesday hike",
+                false,
+            ),
+        );
+        write(
+            root.path(),
+            "reflections/weekly/20260308.json",
+            &json!({
+                "version": 1,
+                "week": {"start": sunday, "end": "20260314"},
+                "days": [
+                    {"day": "20260308", "state": "memory", "memory_id": "m0"},
+                    {"day": "20260309", "state": "memory", "memory_id": "m1"},
+                    {"day": "20260310", "state": "memory", "memory_id": "m2"},
+                    {"day": "20260311", "state": "unreadable", "memory_id": null},
+                    {"day": "20260312", "state": "nothing_shared", "memory_id": null},
+                    {"day": "20260313", "state": "nothing_shared", "memory_id": null},
+                    {"day": "20260314", "state": "nothing_shared", "memory_id": null}
+                ],
+                "memories": [
+                    {
+                        "id": "m0", "key": "k0", "day": "20260308",
+                        "text": "Legacy left-out Sunday summary.",
+                        "source": {"kind": "briefing", "uri": "sol://chronicle/20260308/talents/morning_briefing", "briefing_day": "20260308", "refs": []}
+                    },
+                    {
+                        "id": "m1", "key": "k1", "day": "20260309",
+                        "text": "Legacy shown Monday summary.",
+                        "source": {"kind": "briefing", "uri": "sol://chronicle/20260309/talents/morning_briefing", "briefing_day": "20260309", "refs": []}
+                    },
+                    {
+                        "id": "m2", "key": "k2", "day": "20260310",
+                        "text": "Tuesday summary without experiences.",
+                        "source": {"kind": "briefing", "uri": "sol://chronicle/20260310/talents/morning_briefing", "briefing_day": "20260310", "refs": []}
+                    }
+                ]
+            })
+            .to_string(),
+        );
+        let mut hidden = BTreeSet::new();
+        hidden.insert("k0".to_string());
+        write(
+            root.path(),
+            "health/week-left-out.json",
+            &String::from_utf8(left_out_bytes(&hidden)).unwrap(),
+        );
+
+        let model = page_model(root.path(), sunday, 2026, &|_| false).unwrap();
+        let rows = model["rows"].as_array().unwrap();
+        assert_eq!(
+            rows.len(),
+            1,
+            "only experience-less Tuesday stays in rows: {rows:?}"
+        );
+        assert_eq!(rows[0]["day"], "20260310");
+        assert_eq!(rows[0]["text"], "Tuesday summary without experiences.");
+
+        let cells = model["cells"].as_array().unwrap();
+        assert_eq!(cells[0]["state"], "memory", "Sun experience covers day");
+        assert_eq!(cells[1]["state"], "memory", "Mon experience covers day");
+        assert_eq!(cells[2]["state"], "memory", "Tue summary covers day");
+        assert_eq!(
+            cells[3]["state"], "unreadable",
+            "Wed unreadable state must not be masked"
+        );
+        assert_eq!(model["intro"], "your week, a memory from each of 3 days.");
+    }
+
+    #[test]
+    fn factual_week_suppresses_highlight_rows_on_experience_days() {
+        let root = TempDir::new().unwrap();
+        let sunday = "20260308";
+        write(
+            root.path(),
+            "facets/personal/facet.json",
+            r#"{"title":"Personal"}"#,
+        );
+        // Sun 08 has an experience + an activity; Mon 09 has only an activity.
+        write(
+            root.path(),
+            "facets/personal/experiences/20260308.jsonl",
+            &exp_line(
+                "exp_sun",
+                "personal",
+                "20260308",
+                "2026-03-08T10:00:00",
+                "Park picnic",
+                false,
+            ),
+        );
+        write(
+            root.path(),
+            "facets/personal/activities/20260308.jsonl",
+            r#"{"id":"a_sun","title":"Walk","description":"Walked in the park"}"#,
+        );
+        write(
+            root.path(),
+            "facets/personal/activities/20260309.jsonl",
+            r#"{"id":"a_mon","title":"Dentist","description":"Routine cleaning"}"#,
+        );
+
+        let model = page_model(root.path(), sunday, 2026, &|_| false).unwrap();
+        let rows = model["rows"].as_array().unwrap();
+        assert_eq!(
+            rows.len(),
+            1,
+            "Sun experience suppresses highlight row: {rows:?}"
+        );
+        assert_eq!(rows[0]["day"], "20260309");
+        assert_eq!(rows[0]["text"], "Routine cleaning");
+        assert_eq!(model["intro"], "your week, a memory from each of 2 days.");
+    }
+
+    #[test]
+    fn uncomposed_experience_is_omitted_from_week_days_and_factual_admission() {
+        let sunday = "20260308";
+        let today = jiff::civil::date(2026, 3, 16);
+        let blank_exp = json!({
+            "id": "exp_blank",
+            "primary_facet": "personal",
+            "anchor_day": "20260308",
+            "started_at": "2026-03-08T09:00:00",
+            "ended_at": "2026-03-08T10:00:00",
+            "hidden": false,
+            "title": "   ",
+            "summary": "",
+        })
+        .to_string();
+
+        // 1. Factual week with only an uncomposed experience is absent in both probe and page.
+        let factual = TempDir::new().unwrap();
+        write(
+            factual.path(),
+            "facets/personal/facet.json",
+            r#"{"title":"Personal"}"#,
+        );
+        write(
+            factual.path(),
+            "facets/personal/experiences/20260308.jsonl",
+            &blank_exp,
+        );
+        assert!(!has_factual_week_data(factual.path(), sunday));
+        assert_eq!(
+            page_model_in(factual.path(), sunday, today, &|_| false, ENGLISH),
+            Err(WeekJudgment::Absent)
+        );
+
+        // 2. Stored week with an uncomposed experience on Sun + summary on Sun + displayable
+        //    experience on Mon omits the blank experience so Sun's summary renders once inline.
+        let stored = TempDir::new().unwrap();
+        write(
+            stored.path(),
+            "facets/personal/facet.json",
+            r#"{"title":"Personal"}"#,
+        );
+        write(
+            stored.path(),
+            "facets/personal/experiences/20260308.jsonl",
+            &blank_exp,
+        );
+        write(
+            stored.path(),
+            "facets/personal/experiences/20260309.jsonl",
+            &exp_line(
+                "exp_mon",
+                "personal",
+                "20260309",
+                "2026-03-09T11:00:00",
+                "Monday walk",
+                false,
+            ),
+        );
+        write(
+            stored.path(),
+            "reflections/weekly/20260308.json",
+            &json!({
+                "version": 1,
+                "week": {"start": sunday, "end": "20260314"},
+                "days": [
+                    {"day": "20260308", "state": "memory", "memory_id": "m0"},
+                    {"day": "20260309", "state": "not_on_page", "memory_id": null},
+                    {"day": "20260310", "state": "nothing_shared", "memory_id": null},
+                    {"day": "20260311", "state": "nothing_shared", "memory_id": null},
+                    {"day": "20260312", "state": "nothing_shared", "memory_id": null},
+                    {"day": "20260313", "state": "nothing_shared", "memory_id": null},
+                    {"day": "20260314", "state": "nothing_shared", "memory_id": null}
+                ],
+                "memories": [{
+                    "id": "m0",
+                    "key": "k0",
+                    "day": "20260308",
+                    "text": "Sunday fallback summary.",
+                    "source": {
+                        "kind": "briefing",
+                        "uri": "sol://chronicle/20260308/talents/morning_briefing",
+                        "briefing_day": "20260308",
+                        "refs": []
+                    }
+                }]
+            })
+            .to_string(),
+        );
+
+        let model = page_model(stored.path(), sunday, 2026, &|_| false).unwrap();
+        let week_days = model["week_days"].as_array().unwrap();
+        assert_eq!(week_days.len(), 1);
+        assert_eq!(week_days[0]["day"], "20260309");
+        let rows = model["rows"].as_array().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["day"], "20260308");
+        assert_eq!(rows[0]["text"], "Sunday fallback summary.");
     }
 }

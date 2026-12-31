@@ -1839,6 +1839,7 @@ fn finish_unavailable(
             | "no_candidates"
             | "inline_sense_detection"
             | crate::weekly_reflection::ALL_KEPT
+            | crate::weekly_reflection::SINGLE_CHOICE
     ) {
         emit(
             writer,

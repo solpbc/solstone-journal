@@ -321,6 +321,16 @@ h2.week-title {
 .week-said .week-row {
   min-width: 0;
 }
+.week-day-block .week-row {
+  min-width: 0;
+}
+.week-day-block .week-row-header {
+  float: right;
+  margin: -0.25rem -0.25rem 0.25rem 0.75rem;
+}
+.week-day-block .week-row-text {
+  display: flow-root;
+}
 
 /* Week chronological experiences & per-day activities */
 .week-days-section {

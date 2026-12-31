@@ -97,22 +97,90 @@
 
   const rowPlace = (key) => (key ? ' data-place="' + esc(key) + '"' : '');
 
-  // The days with something to show, each of which has its own block.
-  function populatedDays(weekDays) {
-    return (Array.isArray(weekDays) ? weekDays : []).filter(function (day) {
-      return (Array.isArray(day.experiences) && day.experiences.length)
-        || (Array.isArray(day.activities) && day.activities.length);
-    });
+  function renderSummaryRowHtml(r, inline) {
+    if (r.left_out) {
+      let html = '<div class="week-row week-row--left-out" data-memory-key="' + esc(r.key) + '"' + rowPlace(r.key) + '>';
+      html += `<span class="week-left-out-text">${window.JournalI18n.renderHtml('journal.window.home.visible.text.left.out.of.this.week')} </span>`;
+      html += '<button type="button" class="week-undo-btn" data-action="undo" data-key="' + esc(r.key) + `">${window.JournalI18n.renderHtml('journal.window.home.action.undo')}</button>`;
+      html += '</div>';
+      return html;
+    }
+    let html = '<div class="week-row" data-memory-key="' + esc(r.key) + '"' + rowPlace(r.key) + '>';
+    html += '<div class="week-row-header">';
+    if (!inline) {
+      html += '<span class="week-row-day">' + esc(r.day_label) + '</span>';
+    }
+    html += '<div class="week-row-actions">';
+    html += '<div class="week-menu-wrapper">';
+    html += '<button type="button" class="week-menu-btn" data-place-part="menu" aria-expanded="false" aria-label="' + window.JournalI18n.renderHtml('journal.window.home.week.menu.accessible.name', [['day', String(r.day_label)]]) + '">···</button>';
+    html += '<div class="week-menu-dropdown" hidden style="display:none;">';
+    if (r.key) {
+      html += '<button type="button" class="week-menu-item week-leave-out-btn" data-action="leave-out" data-key="' + esc(r.key) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.leave.out.of.this.week')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.only.this.week.changes.the.memory')}</span></button>`;
+    }
+    html += '<a class="week-menu-item" data-place-part="menu" href="' + esc(r.menu_href) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.this.isn.t.right')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.opens.where.it.came.from.so')}</span></a>`;
+    html += '</div>';
+    html += '</div>'; // week-menu-wrapper
+    html += '</div>'; // week-row-actions
+    html += '</div>'; // week-row-header
+    html += '<div class="week-row-text">' + markdown(r.text) + '</div>';
+    if (r.peek_caption) {
+      html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + '>' + esc(r.peek_caption) + ' · ' + esc(r.peek_label) + '</a></div>';
+    } else if (r.peek_href && r.peek_label) {
+      // The card's heading shows the day. The link's own name says it too,
+      // for a list of links read without their headings.
+      const name = r.peek_name ? ' aria-label="' + esc(r.peek_name) + '"' : '';
+      html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + name + '>' + esc(r.peek_label) + '</a></div>';
+    }
+    html += '</div>'; // week-row
+    return html;
   }
 
-  function renderWeekDaysHtml(weekDays) {
-    const populated = populatedDays(weekDays);
+  // The days with something to show, each of which has its own block.
+  // When the week has at least one day block (experiences or activities),
+  // summary-only days from model.rows merge in chronologically so every day
+  // appears in order under the same section instead of falling below it.
+  function populatedDays(weekDays, rowsByDay, cells) {
+    const base = (Array.isArray(weekDays) ? weekDays : []).filter(function (day) {
+      return (Array.isArray(day.experiences) && day.experiences.length)
+        || (Array.isArray(day.activities) && day.activities.length)
+        || Boolean(rowsByDay && rowsByDay.has(day.day));
+    });
+    if (!base.length || !rowsByDay || !rowsByDay.size) return base;
+    const seen = new Set(base.map(function (day) { return day.day; }));
+    const cellByDay = new Map();
+    (Array.isArray(cells) ? cells : []).forEach(function (c) {
+      if (c && typeof c.day === 'string') cellByDay.set(c.day, c);
+    });
+    const merged = base.slice();
+    rowsByDay.forEach(function (rows, dayKey) {
+      if (seen.has(dayKey)) return;
+      const labelled = rows.find(function (r) { return r && r.day_label; });
+      const cell = cellByDay.get(dayKey);
+      const dayLabel = labelled
+        ? labelled.day_label
+        : (cell ? [cell.weekday, cell.day_number].filter(Boolean).join(' ') : '');
+      merged.push({
+        day: dayKey,
+        day_label: dayLabel,
+        activities_href: '',
+        experiences: [],
+        activities: []
+      });
+    });
+    if (merged.length > base.length) {
+      merged.sort(function (a, b) { return String(a.day).localeCompare(String(b.day)); });
+    }
+    return merged;
+  }
+
+  function renderWeekDaysHtml(populated, rowsByDay) {
     if (!populated.length) return '';
     let html = '<section class="week-days-section" data-week-days>';
     html += `<h2 class="week-days-heading">${window.JournalI18n.renderHtml('journal.window.home.week.days.heading')}</h2>`;
     populated.forEach(function (day) {
       const exps = Array.isArray(day.experiences) ? day.experiences : [];
       const acts = Array.isArray(day.activities) ? day.activities : [];
+      const inlineRows = rowsByDay && rowsByDay.get(day.day) ? rowsByDay.get(day.day) : [];
       html += '<div class="week-day-block" data-week-day-entry="' + esc(day.day) + '" data-place="' + esc(day.day) + '">';
       html += '<div class="week-day-head">';
       html += '<h3 class="week-day-label" tabindex="-1">' + esc(day.day_label) + '</h3>';
@@ -140,6 +208,11 @@
           html += '</a>';
         });
         html += '</div>';
+      }
+      if (!exps.length && inlineRows.length) {
+        inlineRows.forEach(function (r) {
+          html += renderSummaryRowHtml(r, true);
+        });
       }
       if (acts.length) {
         const summaryText = window.JournalI18n.render('journal.window.home.week.day.activities.summary', [
@@ -252,12 +325,29 @@
     }
     html += '</div>';
 
+    const rowsByDay = new Map();
+    (model.rows || []).forEach(function (r) {
+      if (r && typeof r.day === 'string' && r.day) {
+        if (!rowsByDay.has(r.day)) rowsByDay.set(r.day, []);
+        rowsByDay.get(r.day).push(r);
+      }
+    });
+    const populated = populatedDays(model.week_days, rowsByDay, model.cells);
+    const shownDays = new Set(populated.map(function (day) { return day.day; }));
+    const inlineDays = new Set();
+    populated.forEach(function (day) {
+      const exps = Array.isArray(day.experiences) ? day.experiences : [];
+      if (!exps.length && rowsByDay.has(day.day)) inlineDays.add(day.day);
+    });
+    const standaloneRows = (model.rows || []).filter(function (r) {
+      return !(r && typeof r.day === 'string' && inlineDays.has(r.day));
+    });
+
     // Grid (omitted on factual historical weeks that carry no reflection day states)
     if (Array.isArray(model.cells) && model.cells.length > 0) {
       html += `<div class="week-grid" role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.home.accessible.name.days.of.the.week')}">`;
       // A day with a block further down goes to it. The others only say
       // how the day was.
-      const shownDays = new Set(populatedDays(model.week_days).map(function (day) { return day.day; }));
       model.cells.forEach(function (c) {
         const goes = shownDays.has(c.day);
         html += goes
@@ -281,45 +371,17 @@
       html += '<p class="week-left-out-notice">' + esc(model.left_out_notice) + '</p>';
     }
 
-    // Rows
-    html += '<div class="week-rows">';
-    (model.rows || []).forEach(function (r) {
-      if (r.left_out) {
-        html += '<div class="week-row week-row--left-out" data-memory-key="' + esc(r.key) + '"' + rowPlace(r.key) + '>';
-        html += `<span class="week-left-out-text">${window.JournalI18n.renderHtml('journal.window.home.visible.text.left.out.of.this.week')} </span>`;
-        html += '<button type="button" class="week-undo-btn" data-action="undo" data-key="' + esc(r.key) + `">${window.JournalI18n.renderHtml('journal.window.home.action.undo')}</button>`;
-        html += '</div>';
-      } else {
-        html += '<div class="week-row" data-memory-key="' + esc(r.key) + '"' + rowPlace(r.key) + '>';
-        html += '<div class="week-row-header">';
-        html += '<span class="week-row-day">' + esc(r.day_label) + '</span>';
-        html += '<div class="week-row-actions">';
-        html += '<div class="week-menu-wrapper">';
-        html += '<button type="button" class="week-menu-btn" data-place-part="menu" aria-expanded="false" aria-label="' + window.JournalI18n.renderHtml('journal.window.home.week.menu.accessible.name', [['day', String(r.day_label)]]) + '">···</button>';
-        html += '<div class="week-menu-dropdown" hidden style="display:none;">';
-        if (r.key) {
-          html += '<button type="button" class="week-menu-item week-leave-out-btn" data-action="leave-out" data-key="' + esc(r.key) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.leave.out.of.this.week')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.only.this.week.changes.the.memory')}</span></button>`;
-        }
-        html += '<a class="week-menu-item" data-place-part="menu" href="' + esc(r.menu_href) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.this.isn.t.right')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.opens.where.it.came.from.so')}</span></a>`;
-        html += '</div>';
-        html += '</div>'; // week-menu-wrapper
-        html += '</div>'; // week-row-actions
-        html += '</div>'; // week-row-header
-        html += '<div class="week-row-text">' + markdown(r.text) + '</div>';
-        if (r.peek_caption) {
-          html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + '>' + esc(r.peek_caption) + ' · ' + esc(r.peek_label) + '</a></div>';
-        } else if (r.peek_href && r.peek_label) {
-          // The card's heading shows the day. The link's own name says it too,
-          // for a list of links read without their headings.
-          const name = r.peek_name ? ' aria-label="' + esc(r.peek_name) + '"' : '';
-          html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + name + '>' + esc(r.peek_label) + '</a></div>';
-        }
-        html += '</div>'; // week-row
-      }
-    });
-    html += '</div>'; // week-rows
+    // Experiences lead the week, with inline summary rows for experience-less days.
+    html += renderWeekDaysHtml(populated, rowsByDay);
 
-    html += renderWeekDaysHtml(model.week_days);
+    // Standalone summary rows (e.g. summary-only weeks with no day blocks on disk).
+    if (standaloneRows.length) {
+      html += '<div class="week-rows">';
+      standaloneRows.forEach(function (r) {
+        html += renderSummaryRowHtml(r, false);
+      });
+      html += '</div>';
+    }
 
     html += renderSaidHtml(model.said);
 
@@ -556,7 +618,7 @@
       if (!before.length) return;
       const line = window.innerHeight * READING_LINE;
       const off = (place) => Math.max(place.top - line, line - place.bottom, 0);
-      const read = before.find((place) => place.name === ' ' + pressed && place.top >= 0 && place.top < window.innerHeight)
+      const read = (pressed && before.find((place) => (place.name === ' ' + pressed || place.name.endsWith(' ' + pressed)) && place.top >= 0 && place.top < window.innerHeight))
         || before.reduce((nearest, place) => (off(place) < off(nearest) ? place : nearest));
       const after = places();
       const held = before.slice(0, before.indexOf(read) + 1).reverse().find((place) => after.get(place.name));

@@ -1,7 +1,7 @@
 {
   "type": "generate",
   "title": "Weekly Reflection",
-  "description": "selects one memory from each day of a finished week, out of that day's daily briefing",
+  "description": "selects one memory from each day of a finished week without experiences, out of that day's daily summary",
   "schedule": "weekly",
   "priority": 90,
   "output": "md",

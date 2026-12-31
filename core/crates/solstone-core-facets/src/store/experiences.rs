@@ -636,6 +636,73 @@ pub fn load_experiences_overlapping_day(
     Ok(out)
 }
 
+/// Whether an Experience record is live and carries owner-readable text
+/// (a non-empty title or summary).
+#[must_use]
+pub fn is_displayable_experience(record: &ExperienceRecord) -> bool {
+    !record.hidden && (!record.title.trim().is_empty() || !record.summary.trim().is_empty())
+}
+
+/// Load all live (non-hidden, unmuted-facet) Experiences anchored on `day`
+/// across declared enabled facets using fail-closed inventory observation.
+pub fn load_live_experiences_on_day(
+    root: &Path,
+    day: &str,
+) -> Result<Vec<ExperienceRecord>, ExperienceStoreError> {
+    validate_day(day)?;
+    let inventory = crate::observe_declared_facet_inventory(root)?;
+    let mut out = Vec::new();
+    for facet in inventory.enabled {
+        match load_experiences(root, &facet, day, false) {
+            Ok(rows) => out.extend(rows),
+            Err(error) => {
+                log::warn!(
+                    "load_live_experiences_on_day: skipping unreadable {facet}/{day}: {error}"
+                );
+            }
+        }
+    }
+    out.sort_by(|a, b| a.started_at.cmp(&b.started_at).then(a.id.cmp(&b.id)));
+    Ok(out)
+}
+
+/// Load all live (non-hidden, unmuted-facet) Experiences anchored on any day
+/// in the 7-day Sunday-to-Saturday week starting at `start_day` (`YYYYMMDD`).
+pub fn load_live_experiences_in_week(
+    root: &Path,
+    start_day: &str,
+) -> Result<Vec<ExperienceRecord>, ExperienceStoreError> {
+    validate_day(start_day)?;
+    let Some(start) = solstone_core_time::parse_day(start_day) else {
+        return Err(ExperienceStoreError::InvalidDay(start_day.to_owned()));
+    };
+    let inventory = crate::observe_declared_facet_inventory(root)?;
+    let mut out = Vec::new();
+    for offset in 0..7_i64 {
+        let Ok(date) = start.checked_add(Span::new().days(offset)) else {
+            continue;
+        };
+        let day = solstone_core_time::day_key(date);
+        for facet in &inventory.enabled {
+            match load_experiences(root, facet, &day, false) {
+                Ok(rows) => out.extend(rows),
+                Err(error) => {
+                    log::warn!(
+                        "load_live_experiences_in_week: skipping unreadable {facet}/{day}: {error}"
+                    );
+                }
+            }
+        }
+    }
+    out.sort_by(|a, b| {
+        a.anchor_day
+            .cmp(&b.anchor_day)
+            .then_with(|| a.started_at.cmp(&b.started_at))
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    Ok(out)
+}
+
 /// Load all Experiences in `facet` whose `anchor_day` is within `[from_day, to_day]` inclusive.
 pub fn list_experiences_in_range(
     root: &Path,
@@ -5346,5 +5413,121 @@ mod tests {
         let first = vec![walk("m1", 8, "first again", &["a"])];
         let after = rewrite(&dir, &id, &untold_of_the_second(&dir, &id), first);
         assert_eq!(told(&after), [("m1", "first again")]);
+    }
+
+    #[test]
+    fn live_experience_helpers_exclude_hidden_muted_and_malformed_facets_fail_closed() {
+        let dir = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| {
+            let path = dir.path().join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        write("facets/personal/facet.json", r#"{"title":"Personal"}"#);
+        write(
+            "facets/muted_one/facet.json",
+            r#"{"title":"Muted","muted":true}"#,
+        );
+        write("facets/broken/facet.json", "{not json");
+
+        let make_row =
+            |id: &str, facet: &str, day: &str, title: &str, summary: &str, hidden: bool| {
+                json!({
+                    "id": id,
+                    "primary_facet": facet,
+                    "anchor_day": day,
+                    "started_at": format!("{}-{}-{}T10:00:00", &day[0..4], &day[4..6], &day[6..8]),
+                    "ended_at": format!("{}-{}-{}T11:00:00", &day[0..4], &day[4..6], &day[6..8]),
+                    "hidden": hidden,
+                    "title": title,
+                    "summary": summary,
+                })
+                .to_string()
+            };
+        write(
+            "facets/personal/experiences/20260308.jsonl",
+            &[
+                make_row(
+                    "exp_shown",
+                    "personal",
+                    "20260308",
+                    "Sunday brunch",
+                    "Pancakes with friends.",
+                    false,
+                ),
+                make_row(
+                    "exp_hidden",
+                    "personal",
+                    "20260308",
+                    "Hidden event",
+                    "Should stay out.",
+                    true,
+                ),
+                make_row("exp_blank", "personal", "20260308", "   ", "", false),
+            ]
+            .join("\n"),
+        );
+        write(
+            "facets/personal/experiences/20260314.jsonl",
+            &make_row(
+                "exp_sat",
+                "personal",
+                "20260314",
+                "",
+                "Saturday market walk.",
+                false,
+            ),
+        );
+        write(
+            "facets/personal/experiences/20260315.jsonl",
+            &make_row(
+                "exp_next_week",
+                "personal",
+                "20260315",
+                "Next Sunday",
+                "Outside week.",
+                false,
+            ),
+        );
+        write(
+            "facets/muted_one/experiences/20260308.jsonl",
+            &make_row(
+                "exp_muted",
+                "muted_one",
+                "20260308",
+                "Muted event",
+                "Must stay out.",
+                false,
+            ),
+        );
+        write(
+            "facets/broken/experiences/20260308.jsonl",
+            &make_row(
+                "exp_broken",
+                "broken",
+                "20260308",
+                "Malformed facet",
+                "Must stay out.",
+                false,
+            ),
+        );
+
+        let day = load_live_experiences_on_day(dir.path(), "20260308").unwrap();
+        let day_ids: Vec<&str> = day.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(day_ids, vec!["exp_blank", "exp_shown"]);
+        let day_displayable: Vec<&str> = day
+            .iter()
+            .filter(|e| is_displayable_experience(e))
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(day_displayable, vec!["exp_shown"]);
+
+        let week = load_live_experiences_in_week(dir.path(), "20260308").unwrap();
+        let week_displayable: Vec<&str> = week
+            .iter()
+            .filter(|e| is_displayable_experience(e))
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(week_displayable, vec!["exp_shown", "exp_sat"]);
     }
 }

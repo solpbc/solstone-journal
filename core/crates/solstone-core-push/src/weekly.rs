@@ -59,8 +59,31 @@ fn lock_path(journal: &Path) -> PathBuf {
     journal.join("health/weekly-heads-up.lock")
 }
 
+const EXPERIENCE_ONLY_RECENCY_DAYS: i64 = 14;
+
+/// Whether the Sunday-to-Saturday week starting at `day` ended within
+/// `EXPERIENCE_ONLY_RECENCY_DAYS` of `now` in the owner's timezone. Keeps
+/// startup/reconnect scans from sending retroactive notifications for old
+/// pre-upgrade weeks whose JSON held `memories: []`.
+fn is_recent_week(journal: &Path, day: &str, now: OffsetDateTime) -> bool {
+    let Some(start) = solstone_core_time::parse_day(day) else {
+        return false;
+    };
+    let Ok(week_end) = start.checked_add(jiff::Span::new().days(6)) else {
+        return false;
+    };
+    let Some((_, local)) = owner_local(journal, now) else {
+        return false;
+    };
+    let Ok(cutoff) = week_end.checked_add(jiff::Span::new().days(EXPERIENCE_ONLY_RECENCY_DAYS))
+    else {
+        return false;
+    };
+    local.date() <= cutoff
+}
+
 /// Check whether reflections/weekly/<day>.json qualifies for heads-up notification.
-fn qualifies(journal: &Path, day: &str) -> bool {
+fn qualifies(journal: &Path, day: &str, now: OffsetDateTime) -> bool {
     let week_file = journal.join(format!("reflections/weekly/{day}.json"));
     let content = match fs::read_to_string(&week_file) {
         Ok(c) => c,
@@ -72,7 +95,21 @@ fn qualifies(journal: &Path, day: &str) -> bool {
     let Some(memories) = json_val.get("memories").and_then(Value::as_array) else {
         return false;
     };
-    !memories.is_empty()
+    if !memories.is_empty() {
+        return true;
+    }
+    if !is_recent_week(journal, day, now) {
+        return false;
+    }
+    match solstone_core_facets::load_live_experiences_in_week(journal, day) {
+        Ok(experiences) => experiences
+            .iter()
+            .any(solstone_core_facets::is_displayable_experience),
+        Err(error) => {
+            log::warn!("weekly heads-up experience check failed for {day}: {error}");
+            false
+        }
+    }
 }
 
 /// `now` read in the owner's zone, or `None` when the instant is out of range.
@@ -187,7 +224,7 @@ pub(crate) fn observe_with_transport(
         return;
     }
 
-    if !qualifies(journal, day) {
+    if !qualifies(journal, day, now) {
         return;
     }
 
@@ -2242,6 +2279,182 @@ mod tests {
         assert_eq!(
             stored["items"][0]["target"],
             format!("/app/home/week/{day}")
+        );
+    }
+
+    #[test]
+    fn experiences_only_week_qualifies_when_recent_and_ignores_stale_or_non_displayable() {
+        let root = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| {
+            let path = root.path().join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write("facets/personal/facet.json", r#"{"title":"Personal"}"#);
+        write(
+            "facets/muted/facet.json",
+            r#"{"title":"Muted","muted":true}"#,
+        );
+
+        let empty_week = serde_json::json!({
+            "version": 1,
+            "week": {"start": "20260308", "end": "20260314"},
+            "generated_at": "2026-03-15T09:00:00Z",
+            "selection": {"status": "none", "model": null},
+            "intro": [],
+            "memories": [],
+            "days": (0..7).map(|i| serde_json::json!({
+                "day": format!("202603{:02}", 8 + i),
+                "state": "not_on_page",
+                "memory_id": null
+            })).collect::<Vec<_>>(),
+            "said": []
+        })
+        .to_string();
+
+        let recent = OffsetDateTime::from_unix_timestamp(1773580800).unwrap(); // 2026-03-15T13:20:00Z
+        let stale = OffsetDateTime::from_unix_timestamp(1775049600).unwrap(); // 2026-04-01T13:20:00Z (>14d after Mar 14)
+
+        // Missing weekly json never qualifies, even with live experience.
+        let exp = |id: &str, facet: &str, day: &str, title: &str, summary: &str, hidden: bool| {
+            serde_json::json!({
+                "id": id,
+                "primary_facet": facet,
+                "anchor_day": day,
+                "started_at": format!("{}-{}-{}T10:00:00", &day[0..4], &day[4..6], &day[6..8]),
+                "ended_at": format!("{}-{}-{}T11:00:00", &day[0..4], &day[4..6], &day[6..8]),
+                "hidden": hidden,
+                "title": title,
+                "summary": summary,
+            })
+            .to_string()
+        };
+        write(
+            "facets/personal/experiences/20260310.jsonl",
+            &exp(
+                "exp_1",
+                "personal",
+                "20260310",
+                "Mountain hike",
+                "Trail loop.",
+                false,
+            ),
+        );
+        assert!(!qualifies(root.path(), "20260308", recent));
+
+        // Malformed weekly json never qualifies.
+        write("reflections/weekly/20260308.json", "{bad");
+        assert!(!qualifies(root.path(), "20260308", recent));
+
+        // Valid experiences-only weekly json qualifies when recent, not when stale (>14d).
+        write("reflections/weekly/20260308.json", &empty_week);
+        assert!(qualifies(root.path(), "20260308", recent));
+        assert!(!qualifies(root.path(), "20260308", stale));
+
+        // Negative twins: hidden, muted, untitled+unsummarized, or outside the 7-day week.
+        write(
+            "facets/personal/experiences/20260310.jsonl",
+            &[
+                exp("exp_hidden", "personal", "20260310", "Hidden", "Out.", true),
+                exp("exp_blank", "personal", "20260310", "  ", "", false),
+            ]
+            .join("\n"),
+        );
+        write(
+            "facets/muted/experiences/20260310.jsonl",
+            &exp("exp_muted", "muted", "20260310", "Muted", "Out.", false),
+        );
+        write(
+            "facets/personal/experiences/20260315.jsonl",
+            &exp(
+                "exp_next",
+                "personal",
+                "20260315",
+                "Next week",
+                "Out of range.",
+                false,
+            ),
+        );
+        assert!(!qualifies(root.path(), "20260308", recent));
+    }
+
+    #[test]
+    fn scan_fires_for_recent_experiences_only_week_and_skips_stale_one() {
+        let root = setup_test_journal();
+        let cid = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let token = "0123456789abcdef";
+        let reg_time = "2026-03-01T12:00:00Z";
+        write_device_and_ledger(root.path(), cid, token, reg_time);
+
+        let write = |rel: &str, text: &str| {
+            let path = root.path().join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write("facets/personal/facet.json", r#"{"title":"Personal"}"#);
+
+        let write_exp_only_week = |sunday: &str, end: &str, exp_day: &str, exp_id: &str| {
+            let iso_day = format!("{}-{}-{}", &exp_day[0..4], &exp_day[4..6], &exp_day[6..8]);
+            write(
+                &format!("facets/personal/experiences/{exp_day}.jsonl"),
+                &serde_json::json!({
+                    "id": exp_id,
+                    "primary_facet": "personal",
+                    "anchor_day": exp_day,
+                    "started_at": format!("{iso_day}T10:00:00"),
+                    "ended_at": format!("{iso_day}T11:00:00"),
+                    "hidden": false,
+                    "title": "Trail loop",
+                    "summary": "Morning walk outside.",
+                })
+                .to_string(),
+            );
+            write(
+                &format!("reflections/weekly/{sunday}.json"),
+                &serde_json::json!({
+                    "version": 1,
+                    "week": {"start": sunday, "end": end},
+                    "generated_at": "2026-03-29T09:00:00Z",
+                    "selection": {"status": "none", "model": null},
+                    "intro": [],
+                    "memories": [],
+                    "days": [
+                        {"day": sunday, "state": "not_on_page", "memory_id": null}
+                    ],
+                    "said": []
+                })
+                .to_string(),
+            );
+            write(
+                &format!("talents/weekly_reflection/{sunday}.jsonl"),
+                &format!(
+                    "{{\"event\":\"start\",\"day\":\"{sunday}\",\"name\":\"weekly_reflection\"}}\n\
+                     {{\"event\":\"finish\",\"day\":\"{sunday}\",\"name\":\"weekly_reflection\",\"output\":\"done\"}}\n"
+                ),
+            );
+        };
+
+        // Stale experiences-only week (ended 2026-03-14, 18 days before 2026-04-01)
+        // and recent experiences-only week (ended 2026-03-28, 4 days before 2026-04-01).
+        write_exp_only_week("20260308", "20260314", "20260310", "exp_stale");
+        write_exp_only_week("20260322", "20260328", "20260324", "exp_recent");
+
+        let transport = MockTransport::new(200, Vec::new());
+        // 2026-04-01 21:00 UTC = 14:00 MST (past Monday 10:00 local due time for 20260322).
+        let now = utc_dt(2026, 4, 1, 21, 0, 0);
+        scan_with_transport(root.path(), "https://portal.test", now, &transport);
+
+        assert!(
+            !record_path(root.path(), "20260308").exists(),
+            "stale experiences-only week must not create a retroactive push record on scan"
+        );
+        assert!(
+            record_path(root.path(), "20260322").exists(),
+            "recent experiences-only week must create a push record on scan"
+        );
+        assert!(
+            transport.calls.load(Ordering::SeqCst) > 0,
+            "recent experiences-only week must attempt push dispatch"
         );
     }
 

@@ -151,6 +151,11 @@ pub struct WeeklyReflectionState {
     pub slots: Vec<Slot>,
     pub all_candidates: Vec<(String, Candidate)>, // (memory_id, candidate)
     pub said: Vec<Said>,
+    /// True when at least one day in the week holds a displayable live
+    /// experience. Suppresses `Message::WeekEmpty` in weekly markdown without
+    /// duplicating mutable experience prose (which is indexed live under
+    /// `facets/` with full hide enforcement).
+    pub has_experiences: bool,
     /// Set when the week already had a page and every slot keeps that page's
     /// memory: the page is remade with this selection and no model call.
     pub kept: Option<KeptSelection>,
@@ -165,6 +170,10 @@ pub struct KeptSelection {
 
 /// The reason a remade week whose every slot is kept makes no model call.
 pub const ALL_KEPT: &str = "all_kept";
+
+/// The reason a week whose every experience-less slot has only one candidate
+/// selects directly in code without calling the model.
+pub const SINGLE_CHOICE: &str = "single_choice";
 
 /// One day of a week's existing page: its state, and the key and words of
 /// the memory it shows, if any.
@@ -338,6 +347,7 @@ pub fn build(
     let mut slots = Vec::new();
     let mut all_candidates = Vec::new();
     let mut said = Vec::new();
+    let mut has_experiences = false;
     let mut slot_counter = 0usize;
     let mut memory_counter = 0usize;
     let facets = enabled_facet_names(&HomeContext::new(&context.journal, utc));
@@ -357,13 +367,41 @@ pub fn build(
     let mut curr = start_date;
     while curr <= end_date {
         let curr_str = solstone_core_time::day_key(curr);
-        let (mut classif, candidates) = assess_day(&context.journal, &curr_str);
         said.extend(said_on_day(
             &context.journal,
             &facets,
             &curr_str,
             voices.as_ref(),
         ));
+
+        let has_day_experience =
+            match solstone_core_facets::load_live_experiences_on_day(&context.journal, &curr_str) {
+                Ok(rows) => rows
+                    .iter()
+                    .any(solstone_core_facets::is_displayable_experience),
+                Err(error) => {
+                    log::warn!(
+                        "weekly_reflection: live experience lookup failed for {curr_str}: {error}"
+                    );
+                    false
+                }
+            };
+
+        if has_day_experience {
+            has_experiences = true;
+            // Experiences lead this day; skip daily-summary slot generation.
+            day_reports.push(DayReport {
+                day: curr_str,
+                classification: DayClassification::NotOnPage,
+            });
+            let Ok(next) = curr.tomorrow() else {
+                break;
+            };
+            curr = next;
+            continue;
+        }
+
+        let (mut classif, candidates) = assess_day(&context.journal, &curr_str);
 
         let prior = existing
             .as_ref()
@@ -440,6 +478,7 @@ pub fn build(
         slots,
         all_candidates,
         said,
+        has_experiences,
         kept,
     };
 
@@ -450,6 +489,11 @@ pub fn unavailable_before_generate(state: &PrePostState) -> Option<&'static str>
     match state {
         PrePostState::WeeklyReflection(state) if state.slots.is_empty() => Some("zero_slots"),
         PrePostState::WeeklyReflection(state) if state.kept.is_some() => Some(ALL_KEPT),
+        PrePostState::WeeklyReflection(state)
+            if state.slots.iter().all(|slot| slot.candidates.len() == 1) =>
+        {
+            Some(SINGLE_CHOICE)
+        }
         _ => None,
     }
 }
@@ -723,6 +767,20 @@ pub fn unavailable_commit(
 
     if reason == "zero_slots" {
         let (markdown, document) = assemble_page(state, "none", None, &[])?;
+        return Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
+            start: state.start_day.clone(),
+            markdown,
+            document,
+        }));
+    }
+
+    if reason == SINGLE_CHOICE {
+        let candidates = state
+            .slots
+            .iter()
+            .filter_map(|slot| slot.candidates.first().cloned())
+            .collect::<Vec<_>>();
+        let (markdown, document) = assemble_page(state, "direct", None, &candidates)?;
         return Ok(CommitPlan::Write(WriteIntent::WeeklyReflection {
             start: state.start_day.clone(),
             markdown,
@@ -1257,7 +1315,7 @@ fn assemble_page(
     })?;
 
     let mut markdown_str = Document::default();
-    if n == 0 && state.said.is_empty() {
+    if n == 0 && state.said.is_empty() && !state.has_experiences {
         markdown_str.push_message(Message::WeekEmpty);
         markdown_str.push_str("\n");
     }
@@ -2411,6 +2469,7 @@ mod tests {
             slots: vec![],
             all_candidates: vec![],
             said: vec![],
+            has_experiences: false,
             kept: None,
         };
 
@@ -2846,6 +2905,7 @@ mod tests {
                 record_id: "meeting_1".to_owned(),
                 quote: "I'll get you the deck by friday".to_owned(),
             }],
+            has_experiences: false,
             kept: None,
         };
 
@@ -3077,7 +3137,8 @@ Weekly prompt
         use std::sync::{Arc, Condvar, Mutex};
 
         let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-        let (_root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+        let (_root, paths, context) =
+            test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
         let arrived = Arc::new((Mutex::new(false), Condvar::new()));
         let release = Arc::new((Mutex::new(false), Condvar::new()));
@@ -3437,7 +3498,8 @@ Weekly prompt
         #[test]
         fn test_full_schema_invalid_twice() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             let stub = sequenced_one_shot_stub(
                 root.path(),
@@ -3502,7 +3564,8 @@ Weekly prompt
         #[test]
         fn test_full_refusal_context_budget_exceeded() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             let stub = sequenced_one_shot_stub(
                 root.path(),
@@ -3558,7 +3621,8 @@ Weekly prompt
         #[test]
         fn test_full_refusal_incomplete_json_length_twice() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             let stub = sequenced_one_shot_stub(
                 root.path(),
@@ -3623,7 +3687,8 @@ Weekly prompt
         #[test]
         fn test_full_transport_error() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             let stub = sequenced_one_shot_stub(root.path(), &[]);
             let generate = OneShotClient::at_path(&stub);
@@ -3785,7 +3850,8 @@ Weekly prompt
         #[test]
         fn test_full_parse_failure_null_schema_validation() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             let stub = sequenced_one_shot_stub(
                 root.path(),
@@ -3913,8 +3979,14 @@ Weekly prompt
         #[test]
         fn test_full_template_variables_preserved_in_request() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
-            let (root, paths, context) =
-                test_fixture("20260308", &["Memory with $name and $$ dollars."], true);
+            let (root, paths, context) = test_fixture(
+                "20260308",
+                &[
+                    "Memory with $name and $$ dollars.",
+                    "Second longer memory from the afternoon.",
+                ],
+                true,
+            );
 
             let resp = generated_response_value(r#"{"selections":{"S00":"M000"}}"#, Value::Null);
             let stub = sequenced_one_shot_stub(root.path(), &[resp]);
@@ -3972,7 +4044,8 @@ Weekly prompt
                 }),
             ];
             for req in forged_cases {
-                let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+                let (root, paths, context) =
+                    test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
                 let resp =
                     generated_response_value(r#"{"selections":{"S00":"M000"}}"#, Value::Null);
                 let stub = sequenced_one_shot_stub(root.path(), &[resp]);
@@ -4136,7 +4209,14 @@ Weekly prompt
         fn test_full_weekly_reflection_placeholder_only_slot() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
             let placeholder_bullet = "speaker 1 arrived early";
-            let (root, paths, context) = test_fixture("20260308", &[placeholder_bullet], true);
+            let (root, paths, context) = test_fixture(
+                "20260308",
+                &[
+                    placeholder_bullet,
+                    "speaker 2 left much later in the afternoon",
+                ],
+                true,
+            );
 
             let resp = generated_response_value(r#"{"selections":{"S00":"M000"}}"#, Value::Null);
             let stub = sequenced_one_shot_stub(root.path(), &[resp]);
@@ -4193,7 +4273,8 @@ Weekly prompt
         fn test_full_weekly_reflection_index_success() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
             crate::writers::reset_index_warning_count();
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             let resp = generated_response_value(r#"{"selections":{"S00":"M000"}}"#, Value::Null);
             let stub = sequenced_one_shot_stub(root.path(), &[resp]);
@@ -4258,7 +4339,8 @@ Weekly prompt
         fn test_full_weekly_reflection_index_error_retains_output_and_warns() {
             let _guard = pin_stage_now("2026-03-15T18:00:00Z");
             crate::writers::reset_index_warning_count();
-            let (root, paths, context) = test_fixture("20260308", &["Alpha memory."], true);
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
 
             // Block directory creation by making indexer a regular file
             fs::write(context.journal.join("indexer"), b"not a directory").unwrap();
@@ -4294,6 +4376,241 @@ Weekly prompt
             assert!(md_path.exists());
             assert!(json_path.exists());
             assert!(crate::writers::index_warning_count() >= 1);
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn test_full_experiences_only_week_skips_model_and_omits_empty_markdown() {
+            let _guard = pin_stage_now("2026-03-15T18:00:00Z");
+            let (root, paths, context) =
+                test_fixture("20260308", &["Alpha memory.", "Beta longer memory."], true);
+
+            let facet_dir = context.journal.join("facets/personal");
+            fs::create_dir_all(facet_dir.join("experiences")).unwrap();
+            fs::write(facet_dir.join("facet.json"), r#"{"title":"Personal"}"#).unwrap();
+            fs::write(
+                facet_dir.join("experiences/20260308.jsonl"),
+                json!({
+                    "id": "exp_sun",
+                    "primary_facet": "personal",
+                    "anchor_day": "20260308",
+                    "started_at": "2026-03-08T10:00:00",
+                    "ended_at": "2026-03-08T12:00:00",
+                    "hidden": false,
+                    "title": "Coast drive",
+                    "summary": "Drove up the coast road.",
+                })
+                .to_string(),
+            )
+            .unwrap();
+
+            let stub = sequenced_one_shot_stub(root.path(), &[]);
+            let generate = OneShotClient::at_path(&stub);
+            let mut output = Vec::new();
+            let outcome = execute_request(
+                json!({"name": "weekly_reflection", "day": "20260308", "today": "20260316"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                &paths,
+                &context,
+                &generate,
+                &mut output,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert!(
+                matches!(outcome, RuntimeOutcome::Finished { .. }),
+                "{outcome:?}"
+            );
+            assert_eq!(
+                stub_invocation_count(&stub),
+                0,
+                "no model call on experiences-only week"
+            );
+
+            let events = parse_events(&output);
+            assert_eq!(
+                events
+                    .iter()
+                    .filter(|e| e["event"] == "unavailable_selection")
+                    .count(),
+                0
+            );
+            let doc: Value = serde_json::from_str(
+                &fs::read_to_string(context.journal.join("reflections/weekly/20260308.json"))
+                    .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(doc["selection"]["status"], "none");
+            assert!(doc["memories"].as_array().unwrap().is_empty());
+
+            let md =
+                fs::read_to_string(context.journal.join("reflections/weekly/20260308.md")).unwrap();
+            assert!(
+                !md.contains("nothing from this week is on this page."),
+                "must not write WeekEmpty when experiences exist: {md}"
+            );
+            assert!(
+                !md.contains("Coast drive"),
+                "must not duplicate mutable experience prose into weekly markdown: {md}"
+            );
+            assert!(
+                md.is_empty(),
+                "experiences-only week without said quotes leaves markdown empty: {md:?}"
+            );
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn test_full_uncomposed_experience_does_not_suppress_daily_summary_slot() {
+            let _guard = pin_stage_now("2026-03-15T18:00:00Z");
+            let (root, paths, context) =
+                test_fixture("20260308", &["Single bullet fallback."], true);
+
+            let facet_dir = context.journal.join("facets/personal");
+            fs::create_dir_all(facet_dir.join("experiences")).unwrap();
+            fs::write(facet_dir.join("facet.json"), r#"{"title":"Personal"}"#).unwrap();
+            fs::write(
+                facet_dir.join("experiences/20260308.jsonl"),
+                json!({
+                    "id": "exp_blank",
+                    "primary_facet": "personal",
+                    "anchor_day": "20260308",
+                    "started_at": "2026-03-08T10:00:00",
+                    "ended_at": "2026-03-08T12:00:00",
+                    "hidden": false,
+                    "title": "  ",
+                    "summary": "",
+                })
+                .to_string(),
+            )
+            .unwrap();
+
+            let stub = sequenced_one_shot_stub(root.path(), &[]);
+            let generate = OneShotClient::at_path(&stub);
+            let mut output = Vec::new();
+            let outcome = execute_request(
+                json!({"name": "weekly_reflection", "day": "20260308", "today": "20260316"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                &paths,
+                &context,
+                &generate,
+                &mut output,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert!(
+                matches!(outcome, RuntimeOutcome::Finished { .. }),
+                "{outcome:?}"
+            );
+            assert_eq!(
+                stub_invocation_count(&stub),
+                0,
+                "single candidate uses direct path"
+            );
+            let events = parse_events(&output);
+            assert_eq!(
+                events
+                    .iter()
+                    .filter(|e| e["event"] == "unavailable_selection")
+                    .count(),
+                0
+            );
+            let doc: Value = serde_json::from_str(
+                &fs::read_to_string(context.journal.join("reflections/weekly/20260308.json"))
+                    .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(doc["selection"]["status"], "direct");
+            assert!(doc["selection"]["model"].is_null());
+            assert_eq!(doc["memories"][0]["text"], "Single bullet fallback.");
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn test_full_single_choice_direct_vs_multi_candidate_model_and_all_kept_precedence() {
+            let _guard = pin_stage_now("2026-03-15T18:00:00Z");
+            // 1. Mixed 1-candidate (Sun) + 2-candidate (Mon) must call Generate.
+            let (root, paths, context) = test_fixture("20260308", &["Sunday solo."], true);
+            fs::create_dir_all(context.journal.join("chronicle/20260309/mic/090000_60")).unwrap();
+            fs::create_dir_all(context.journal.join("chronicle/20260309/talents")).unwrap();
+            fs::write(
+                context
+                    .journal
+                    .join("chronicle/20260309/talents/morning_briefing.json"),
+                json!({
+                    "metadata": {"generated": "2026-03-10T07:00:00", "model": "test"},
+                    "yesterday": ["Monday first.", "Monday second longer option."]
+                })
+                .to_string(),
+            )
+            .unwrap();
+
+            let resp = generated_response_value(
+                r#"{"selections":{"S00":"M000","S01":"M001"}}"#,
+                Value::Null,
+            );
+            let stub = sequenced_one_shot_stub(root.path(), &[resp]);
+            let generate = OneShotClient::at_path(&stub);
+            let mut output = Vec::new();
+            let outcome = execute_request(
+                json!({"name": "weekly_reflection", "day": "20260308", "today": "20260316"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                &paths,
+                &context,
+                &generate,
+                &mut output,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert!(
+                matches!(outcome, RuntimeOutcome::Finished { .. }),
+                "{outcome:?}"
+            );
+            assert_eq!(
+                stub_invocation_count(&stub),
+                1,
+                "2-candidate slot requires model"
+            );
+            let doc: Value = serde_json::from_str(
+                &fs::read_to_string(context.journal.join("reflections/weekly/20260308.json"))
+                    .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(doc["selection"]["status"], "model");
+
+            // 2. Re-running the same week takes ALL_KEPT and preserves selection.status="model"
+            //    (must NOT overwrite with "direct" even though kept slots narrow to 1 candidate).
+            let stub2_dir = root.path().join("rerun");
+            fs::create_dir_all(&stub2_dir).unwrap();
+            let stub2 = sequenced_one_shot_stub(&stub2_dir, &[]);
+            let generate2 = OneShotClient::at_path(&stub2);
+            let mut output2 = Vec::new();
+            let outcome2 = execute_request(
+                json!({"name": "weekly_reflection", "day": "20260308", "today": "20260316"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                &paths,
+                &context,
+                &generate2,
+                &mut output2,
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert!(
+                matches!(outcome2, RuntimeOutcome::Finished { .. }),
+                "{outcome2:?}"
+            );
+            assert_eq!(stub_invocation_count(&stub2), 0, "ALL_KEPT skips model");
+            let doc2: Value = serde_json::from_str(
+                &fs::read_to_string(context.journal.join("reflections/weekly/20260308.json"))
+                    .unwrap(),
+            )
+            .unwrap();
+            assert_eq!(doc2["selection"]["status"], "model");
+            assert_eq!(doc2["selection"]["model"], "google/gemini");
         }
     }
 }

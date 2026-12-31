@@ -934,3 +934,106 @@ async fn a_retried_stop_waits_for_a_cancelled_stops_calendar_join() {
     second.await.unwrap();
     assert_eq!(hooks::folds(identity), folds_when_parked);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn embedded_experiences_only_weekly_reflection_qualifies_and_delivers_push() {
+    use jiff::ToSpan;
+    use solstone_core_cortex::{CallableCortex, CallableRoots};
+    use solstone_core_generate::{ClientError, GenerateRequest, GenerateResponse};
+
+    let (root, portal, receiver, server) = weekly_fixture().await;
+    let now_ts = jiff::Timestamp::now();
+    let offset = 12_i32 - i32::from(now_ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).hour());
+    let zone = jiff::tz::TimeZone::get(&format!("Etc/GMT{:+}", -offset)).unwrap();
+    let local_today = now_ts.to_zoned_datetime(zone).date();
+    let days_since_sunday = i64::from(local_today.weekday().to_sunday_zero_offset());
+    let sunday_date = local_today
+        .checked_sub((days_since_sunday + 7).days())
+        .unwrap();
+    let sunday = solstone_core_time::day_key(sunday_date);
+    let today_str = solstone_core_time::day_key(local_today);
+    let iso_sun = format!("{}-{}-{}", &sunday[0..4], &sunday[4..6], &sunday[6..8]);
+
+    write(
+        root.path(),
+        "facets/personal/facet.json",
+        r#"{"title":"Personal"}"#,
+    );
+    write(
+        root.path(),
+        &format!("facets/personal/experiences/{sunday}.jsonl"),
+        json!({
+            "id": "exp_real",
+            "primary_facet": "personal",
+            "anchor_day": sunday,
+            "started_at": format!("{iso_sun}T10:00:00"),
+            "ended_at": format!("{iso_sun}T12:00:00"),
+            "hidden": false,
+            "title": "Park walk",
+            "summary": "Walked the south loop.",
+        })
+        .to_string(),
+    );
+
+    let payload = root.path().join("real-payload");
+    let shipped_talent = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../payload/solstone/talent/weekly_reflection.md");
+    write(
+        &payload,
+        "talent/weekly_reflection.md",
+        std::fs::read_to_string(&shipped_talent).unwrap(),
+    );
+
+    let generate = |_: &GenerateRequest| -> Result<GenerateResponse, ClientError> {
+        panic!("experiences-only weekly_reflection must not call Generate");
+    };
+    let owner = CallableCortex::open(root.path()).unwrap();
+    let completed = owner
+        .execute(
+            CallableRoots {
+                talent_root: &payload.join("talent"),
+                apps_root: &payload.join("apps"),
+                templates_dir: &payload.join("templates"),
+            },
+            serde_json::Map::from_iter([
+                ("name".into(), json!("weekly_reflection")),
+                ("day".into(), json!(sunday)),
+                ("today".into(), json!(today_str)),
+            ]),
+            &generate,
+            now_ts.as_millisecond(),
+            &|| false,
+        )
+        .unwrap();
+    assert!(completed.completed);
+
+    let doc: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            root.path()
+                .join(format!("reflections/weekly/{sunday}.json")),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(doc["selection"]["status"], "none");
+    assert!(doc["memories"].as_array().unwrap().is_empty());
+
+    let journal_path = root.path().to_path_buf();
+    let portal_clone = portal.clone();
+    let sunday_clone = sunday.clone();
+    tokio::task::spawn_blocking(move || {
+        solstone_core_push::weekly::observe(
+            &journal_path,
+            &portal_clone,
+            "weekly_reflection",
+            &sunday_clone,
+            time::OffsetDateTime::now_utc(),
+        );
+    })
+    .await
+    .unwrap();
+
+    assert_eq!(state(root.path(), &sunday).as_deref(), Some("done"));
+    assert_eq!(receiver.count.load(Ordering::SeqCst), 1);
+    server.abort();
+}

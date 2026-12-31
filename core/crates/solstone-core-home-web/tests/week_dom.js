@@ -984,7 +984,7 @@ const weekCases = {
     assert.deepStrictEqual([page.top(READ), page.moves], [240, 2]);
   },
   async 'what is being read stays where it is when the week is drawn again on a return'() {
-    const longer = (week) => { week.rows[0].text = 'more words above '.repeat(20); };
+    const longer = (week) => { week.week_days[0].experiences[0].summary = 'more words above '.repeat(20); };
     const another = (week) => { week.week_days[0].experiences.unshift({ href: '/app/experiences/new', title: 'one more', summary: 'and what it was '.repeat(9) }); };
     const day = (week) => week.week_days[2];
     const changes = {
@@ -1735,6 +1735,155 @@ async function runTests() {
     block.querySelector('.week-day-label').focus = () => moved.push('focused');
     going[0].click();
     assert.deepStrictEqual(moved, ['scrolled', 'focused']);
+  }
+
+  // Experiences-only week omits empty .week-rows and renders experiences first.
+  {
+    caseCount++;
+    const model = Object.assign({}, quoteTwin('your week, a memory from each of 1 days.'), {
+      rows: [],
+      said: null,
+      week_days: [{
+        day: '20260308',
+        day_label: 'sun 8',
+        activities_href: '/app/activities/20260308',
+        experiences: [{
+          id: 'exp-only',
+          primary_facet: 'personal',
+          facet_title: 'Personal',
+          anchor_day: '20260308',
+          title: 'Trail hike',
+          summary: 'Morning loop with Maya.',
+          started_at: '2026-03-08T09:00:00',
+          ended_at: '2026-03-08T11:00:00',
+          href: '/app/experiences/20260308#personal/exp-only'
+        }],
+        activities: []
+      }]
+    });
+    const { surface } = render(model);
+    assert.strictEqual(surface.querySelector('.week-rows'), null, 'empty .week-rows omitted');
+    assert.strictEqual(surface.querySelectorAll('.week-day-exp').length, 1);
+  }
+
+  // Mixed week renders experience-less day summary inline inside its day block and omits .week-rows.
+  {
+    caseCount++;
+    const mixed = Object.assign({}, quoteTwin('your week, a memory from each of 2 days.'), {
+      cells: [
+        { day: '20260308', state: 'memory', day_number: '8', weekday: 'sun', accessible_name: 'sunday 8, a memory from this day' },
+        { day: '20260309', state: 'memory', day_number: '9', weekday: 'mon', accessible_name: 'monday 9, a memory from this day' }
+      ],
+      rows: [{
+        day: '20260309',
+        key: 'row-mon',
+        day_label: 'mon 9',
+        text: 'Reviewed sprint budget.',
+        peek_href: '/source?ref=briefing',
+        peek_label: 'open the daily summary →',
+        peek_caption: null,
+        peek_name: 'open the daily summary for mon 9',
+        menu_href: '/app/activities/20260309',
+        left_out: false
+      }],
+      said: null,
+      week_days: [
+        {
+          day: '20260308',
+          day_label: 'sun 8',
+          activities_href: '/app/activities/20260308',
+          experiences: [{
+            id: 'exp-sun',
+            primary_facet: 'personal',
+            facet_title: 'Personal',
+            anchor_day: '20260308',
+            title: 'Family dinner',
+            summary: 'Dinner together.',
+            started_at: '2026-03-08T18:00:00',
+            ended_at: '2026-03-08T20:00:00',
+            href: '/app/experiences/20260308#personal/exp-sun'
+          }],
+          activities: []
+        },
+        {
+          day: '20260309',
+          day_label: 'mon 9',
+          activities_href: '/app/activities/20260309',
+          experiences: [],
+          activities: [{
+            id: 'act-mon',
+            facet: 'work',
+            facet_title: 'Work',
+            title: 'Budget review',
+            time: '10:00',
+            href: '/app/activities/20260309?facet=work#work/act-mon'
+          }]
+        }
+      ]
+    });
+    const hiddenMixed = JSON.parse(JSON.stringify(mixed));
+    hiddenMixed.rows[0] = { day: '20260309', key: 'row-mon', left_out: true };
+    const page = await openWeek({ saved: mixed, hidden: hiddenMixed });
+    assert.strictEqual(page.surface.querySelector('.week-rows'), null, 'no standalone .week-rows when all rows are inline');
+    const monBlock = page.surface.querySelector('[data-week-day-entry="20260309"]');
+    assert.ok(monBlock, 'Monday day block rendered');
+    assert.ok(monBlock.querySelector('[data-memory-key="row-mon"]'), 'summary row sits inline inside Monday block');
+    assert.strictEqual(monBlock.querySelector('.week-row-day'), null, 'inline summary row omits duplicate day heading');
+    assert.ok(monBlock.querySelector('.week-menu-btn').getAttribute('aria-label').includes('mon 9'), 'inline menu retains day label for accessibility');
+    const going = page.surface.querySelectorAll('[data-week-go]').map((el) => el.getAttribute('data-week-go'));
+    assert.deepStrictEqual(going, ['20260308', '20260309']);
+    await page.press('[data-memory-key="row-mon"] .week-leave-out-btn');
+    assert.ok(page.surface.querySelector('[data-week-day-entry="20260309"] [data-action="undo"][data-key="row-mon"]'));
+    await page.press('[data-action="undo"][data-key="row-mon"]');
+    assert.ok(page.surface.querySelector('[data-week-day-entry="20260309"] [data-memory-key="row-mon"] .week-row-text'));
+  }
+
+  // Mixed week merges a summary-only day (absent from week_days) chronologically ahead of later experience days.
+  {
+    caseCount++;
+    const mergedMixed = Object.assign({}, quoteTwin('your week, a memory from each of 2 days.'), {
+      cells: [
+        { day: '20260308', state: 'memory', day_number: '8', weekday: 'sun', accessible_name: 'sunday 8, a memory from this day' },
+        { day: '20260309', state: 'memory', day_number: '9', weekday: 'mon', accessible_name: 'monday 9, a memory from this day' }
+      ],
+      rows: [{
+        day: '20260308',
+        key: 'row-sun',
+        day_label: 'sun 8',
+        text: 'Quiet Sunday reading at home.',
+        peek_href: '/source?ref=briefing',
+        peek_label: 'open the daily summary →',
+        peek_caption: null,
+        peek_name: 'open the daily summary for sun 8',
+        menu_href: '/app/activities/20260308',
+        left_out: false
+      }],
+      said: null,
+      week_days: [{
+        day: '20260309',
+        day_label: 'mon 9',
+        activities_href: '/app/activities/20260309',
+        experiences: [{
+          id: 'exp-mon',
+          primary_facet: 'work',
+          facet_title: 'Work',
+          anchor_day: '20260309',
+          title: 'Design review',
+          summary: 'Walked through the week layout.',
+          started_at: '2026-03-09T10:00:00',
+          ended_at: '2026-03-09T11:00:00',
+          href: '/app/experiences/20260309#work/exp-mon'
+        }],
+        activities: []
+      }]
+    });
+    const { surface } = render(mergedMixed);
+    assert.strictEqual(surface.querySelector('.week-rows'), null, 'no standalone .week-rows when summary-only day merges chronologically');
+    const entries = surface.querySelectorAll('[data-week-day-entry]').map((el) => el.getAttribute('data-week-day-entry'));
+    assert.deepStrictEqual(entries, ['20260308', '20260309'], 'summary-only Sunday precedes Monday experience chronologically');
+    assert.ok(surface.querySelector('[data-week-day-entry="20260308"] [data-memory-key="row-sun"]'));
+    const going = surface.querySelectorAll('[data-week-go]').map((el) => el.getAttribute('data-week-go'));
+    assert.deepStrictEqual(going, ['20260308', '20260309']);
   }
 
   console.log(`DOM CASES: ${caseCount} passed`);
