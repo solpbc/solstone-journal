@@ -595,8 +595,14 @@ fn what_the_owner_hid_on_a_missing_day_leaves_search() {
         journal.count("SELECT count(*) FROM chunks WHERE path GLOB 'facets/*/20260101/a/*'"),
         0
     );
-    // The day's list is taken out with it. The story of the other activity stays.
-    assert_eq!(journal.day_rows()[2], DAY_ROWS[2] - 1);
+    // The other activity stays, with its story and its own entry in the day's list.
+    assert_eq!(
+        journal.count(
+            "SELECT count(*) FROM chunks WHERE path='facets/work/activities/20260101.jsonl'"
+        ),
+        1
+    );
+    assert_eq!(journal.day_rows()[2], DAY_ROWS[2]);
 }
 
 #[test]
