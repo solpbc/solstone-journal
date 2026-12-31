@@ -9040,13 +9040,14 @@ pub(crate) fn available_facets(
         };
         facets.push((id, name, Some(declaration)));
     }
+    // An ID two folders declare names neither of them, as in the index.
+    let mut folders = BTreeMap::<String, usize>::new();
+    for (id, _, _) in &facets {
+        *folders.entry(id.clone()).or_default() += 1;
+    }
+    facets.retain(|(id, _, _)| folders[id] == 1);
     if let ConnectionScope::ChosenFacets { ids } = &snapshot.scope {
-        // An ID two folders declare names neither of them, as in the index.
-        let mut folders = BTreeMap::<String, usize>::new();
-        for (id, _, _) in &facets {
-            *folders.entry(id.clone()).or_default() += 1;
-        }
-        facets.retain(|(id, _, _)| ids.contains(id) && folders[id] == 1);
+        facets.retain(|(id, _, _)| ids.contains(id));
     }
     Ok(facets)
 }

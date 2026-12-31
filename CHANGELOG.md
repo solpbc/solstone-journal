@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - an agent you hadn't given your body data could be told a search had matches there when something else had matched. now it's told only when that's so.
+- when two facets had the same id, for example if you'd copied a facet's folder by hand, an agent that can read your whole journal could be given links that didn't open. now no agent sees either facet until one of them has its own id.
 - on the status view, the line at the top now tells you about a device problem even while a model downloads. a quiet device no longer hides a failed backup or a problem with search. the connection details below no longer give a second answer about your devices.
 - in lists, photo titles and text from your screen could show `&amp;` in place of an ampersand. a long first line from your screen could also appear twice.
 - sources, notifications and the map now use your journal's time zone for dates, even when your browser is on a different day.

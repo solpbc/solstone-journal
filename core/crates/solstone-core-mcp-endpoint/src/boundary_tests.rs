@@ -30978,12 +30978,21 @@ fn activity_entity_sense_fallback_scope_deletion_containment_and_exclusions() {
         );
     }
 
-    // 4. Duplicate facet.json fails closed for every segment assigned to the duplicated facet
+    // 4. Duplicate facet.json fails closed: neither folder's activities are listed. Read through a
+    // facet of its own, the activity names nothing from a segment assigned to the duplicated facet
     // (North Bridge, Sam, Cross Facet Entity all vanish), leaving only the unaffected unassigned segment.
     fs::create_dir_all(root.join("facets/dup")).unwrap();
     fs::write(
         root.join("facets/dup/facet.json"),
         json!({"id": FACET_A, "title": "Dup"}).to_string(),
+    )
+    .unwrap();
+    let after_dup = probe(&journal, "list_activities", json!({"day": day})).unwrap();
+    assert_eq!(after_dup["activities"], json!([]));
+    fs::create_dir_all(root.join("facets/beta/activities")).unwrap();
+    fs::copy(
+        root.join(format!("facets/alpha/activities/{day}.jsonl")),
+        root.join(format!("facets/beta/activities/{day}.jsonl")),
     )
     .unwrap();
     let after_dup = probe(&journal, "list_activities", json!({"day": day})).unwrap();
@@ -34371,10 +34380,13 @@ fn two_folders_with_one_facet_id_are_both_out_of_a_chosen_grant() {
     assert_eq!(listed(), (one(), one(), vec![FACET_A.to_owned()]));
     assert!(offers_facet_a() && opens());
 
-    // An agent allowed the whole journal reads both folders either way.
-    declare_beta(FACET_A);
+    // An agent allowed the whole journal reads both folders until then, too.
     grant(ReadScope::WholeJournal);
-    assert_eq!((listed().0, listed().1), (both(), both()));
+    let ids = vec![FACET_A.to_owned(), FACET_B.to_owned()];
+    assert_eq!(listed(), (both(), both(), ids));
+    declare_beta(FACET_A);
+    assert_eq!(listed(), (vec![], vec![], vec![]));
+    assert!(!offers_facet_a());
 }
 
 #[test]
@@ -34868,6 +34880,55 @@ fn a_range_listing_places_records_the_days_of_those_places_alone() {
         days
     });
     assert_eq!(recorded, [["20260308", "20260309", "20260310"]; 2]);
+}
+
+#[test]
+fn two_folders_with_one_facet_id_give_no_agent_a_link_it_cant_open() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let facet_c = "323e4567-e89b-42d3-a456-426614174002";
+    for (facet, id, title) in [("beta", FACET_A, "Beta"), ("gamma", facet_c, "Gamma")] {
+        let dir = root.join("facets").join(facet);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("facet.json"),
+            json!({"id": id, "title": title}).to_string(),
+        )
+        .unwrap();
+    }
+    for (facet, name) in [("alpha", "One"), ("beta", "Two"), ("gamma", "Three")] {
+        let id = name.to_lowercase();
+        write_entity_fixture(root, facet, &id, &id, name, Some("Person"), None, None);
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    for scope in [
+        ReadScope::WholeJournal,
+        ReadScope::Facets {
+            ids: vec![FACET_A.to_owned(), facet_c.to_owned()],
+        },
+    ] {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: ["facets", "entities", "transcripts"].map(Into::into).into(),
+                    scope: scope.clone(),
+                },
+            )
+            .unwrap();
+        let list = probe(&journal, "list_entities", json!({})).unwrap();
+        let rows = list["entities"].as_array().unwrap();
+        for row in rows {
+            let read = probe(
+                &journal,
+                "get_entity",
+                json!({"reference": row["reference"]}),
+            );
+            assert!(read.is_ok(), "{scope:?}: {row} can't be opened: {read:?}");
+        }
+        let names: Vec<_> = rows.iter().map(|row| &row["name"]).collect();
+        assert_eq!(names, ["Three"], "{scope:?}");
+    }
 }
 
 #[cfg(feature = "glow-dev")]
