@@ -67,14 +67,19 @@ pub fn create_facet(
     if let Some(icon) = icon.filter(|icon| !icon.is_empty()) {
         declaration.insert("icon".to_owned(), Value::String(icon.to_owned()));
     }
-    save_facet_declaration(journal_root, facet_dir, &Value::Object(declaration))
+    save_facet_declaration(journal_root, facet_dir, &Value::Object(declaration))?;
+    // Segments name facets by name, so a new facet given an earlier facet's
+    // name holds that name's segments once their stored classifications are
+    // put right.
+    queue_for_search(journal_root, Token::Reclassify);
+    Ok(())
 }
 
 /// Declare an existing undeclared facet folder (`facets/<slug>/` without `facet.json`).
 ///
 /// Refuses missing folders, symlinks, non-directories, already-declared facets,
-/// malformed declarations, and retired-redirected names. Queues search rescan and
-/// reclassification so existing files in the folder become searchable.
+/// malformed declarations, and retired-redirected names. Queues a search rescan so
+/// existing files in the folder become searchable.
 pub fn declare_undeclared_facet(
     journal_root: &Path,
     facet_dir: &str,
@@ -103,14 +108,7 @@ pub fn declare_undeclared_facet(
         .map(str::to_owned)
         .unwrap_or_else(|| crate::humanize_facet_title(facet_dir));
     create_facet(journal_root, facet_dir, &resolved_title, "", "", "", None)?;
-    for token in [
-        solstone_core_indexer_store::todo::Token::ScanFull,
-        solstone_core_indexer_store::todo::Token::Reclassify,
-    ] {
-        if let Err(error) = solstone_core_indexer_store::todo::enqueue_token(journal_root, token) {
-            log::warn!("declare undeclared facet {facet_dir}: search was not queued: {error}");
-        }
-    }
+    queue_for_search(journal_root, Token::ScanFull);
     Ok(())
 }
 
@@ -610,7 +608,10 @@ mod search_queue_tests {
     use solstone_core_indexer_store::todo::{Token, inspect};
 
     use super::{create_facet, set_facet_entity_link_detached};
-    use crate::{attach_or_reactivate_entity, update_facet_entity_description};
+    use crate::{
+        TitledFacet, attach_or_reactivate_entity, create_titled_facet,
+        update_facet_entity_description,
+    };
 
     /// Whether `change` leaves `token` for search to act on.
     fn queues(root: &Path, token: Token, change: impl FnOnce()) -> bool {
@@ -653,5 +654,15 @@ mod search_queue_tests {
             .map(|(what, _)| what)
             .collect();
         assert!(missed.is_empty(), "search wasn't told: {missed:?}");
+    }
+
+    #[test]
+    fn a_new_facet_has_its_segments_classified_again() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        assert!(queues(root, Token::Reclassify, || {
+            let made = create_titled_facet(root, "Garden", "", "", "", None).unwrap();
+            assert_eq!(made, TitledFacet::Created("garden".to_owned()));
+        }));
     }
 }

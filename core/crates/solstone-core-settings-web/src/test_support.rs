@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use axum::Router;
@@ -54,6 +54,11 @@ static CORPUS: LazyLock<Value> = LazyLock::new(|| {
 
 pub fn corpus() -> Value {
     CORPUS.clone()
+}
+
+/// Where a journal keeps its trash.
+pub fn trash_dir(root: &Path) -> PathBuf {
+    root.join(solstone_core_trash::TRASH_DIR)
 }
 
 pub fn established_root() -> TempDir {

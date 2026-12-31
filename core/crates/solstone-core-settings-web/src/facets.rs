@@ -266,26 +266,16 @@ pub async fn create(locale: &str, journal_root: PathBuf, body: Bytes) -> Respons
             if consent {
                 params.insert("consent".to_owned(), Value::Bool(true));
             }
-            if solstone_core_facets::append_action_log(
+            // The facet is made: an error here would have the owner make it again.
+            if let Err(error) = solstone_core_facets::append_action_log(
                 &journal_root,
                 Some(&slug),
                 "call",
                 "agent",
                 "facet_create",
                 Value::Object(params),
-            )
-            .is_err()
-            {
-                return settings_operation_failed(locale);
-            }
-            // Segments name facets by name, so a new facet given an earlier
-            // facet's name holds that name's segments once their stored
-            // classifications are put right.
-            if let Err(error) = solstone_core_indexer_store::todo::enqueue_token(
-                &journal_root,
-                solstone_core_indexer_store::todo::Token::Reclassify,
             ) {
-                log::warn!("facet {slug} was created but search was not queued: {error}");
+                log::warn!("facet {slug} was created but its history was not written: {error}");
             }
             let mut config = [
                 ("title".to_owned(), json!(title)),
@@ -525,24 +515,11 @@ pub async fn delete(
     if facet(&journal_root, &facet_name).is_none() {
         return delete_refused(locale, StatusCode::NOT_FOUND, "gone");
     }
-    // Refuse before logging a delete that will not happen; the trash re-checks
-    // under the facet lock.
+    // The trash re-checks this under the facet lock.
     if solstone_core_facets::observe_declared_facet_inventory(&journal_root)
         .is_ok_and(|inventory| inventory.enabled == [facet_name.as_str()])
     {
         return delete_refused(locale, StatusCode::CONFLICT, "last_facet");
-    }
-    if solstone_core_facets::append_action_log(
-        &journal_root,
-        None,
-        "call",
-        "agent",
-        "facet_delete",
-        json!({"name": facet_name, "consent": true}),
-    )
-    .is_err()
-    {
-        return settings_operation_failed(locale);
     }
     // No page calls this route yet; the command line does, so the surface is
     // read from the request rather than assumed.
@@ -555,12 +532,26 @@ pub async fn delete(
     let root = journal_root.clone();
     let outcome = tokio::task::spawn_blocking(move || {
         let index = solstone_core_indexer_store::RetentionIndex::new(&root);
-        let item = match solstone_core_facets::facet_trash::Facets::new(&index).trash(
+        let trashed = solstone_core_facets::facet_trash::Facets::new(&index).trash(
             &root,
             &facet_name,
             Action::FacetDelete,
             surface,
-        ) {
+        );
+        // Written once the facet has left, and before anything else can fail.
+        if matches!(trashed, Ok(_) | Err(TrashError::Unfinished(_)))
+            && let Err(error) = solstone_core_facets::append_action_log(
+                &root,
+                None,
+                "call",
+                "agent",
+                "facet_delete",
+                json!({"name": facet_name, "consent": true}),
+            )
+        {
+            log::warn!("facet {facet_name} was deleted but its history was not written: {error}");
+        }
+        let item = match trashed {
             Ok(item) => item,
             // It left the journal; the trash finishes putting it away.
             Err(TrashError::Unfinished(id)) => {
@@ -807,6 +798,32 @@ mod tests {
         let auto = call(Some(json!({"description":""})), 200).await;
         assert_eq!(auto["description"], "illustration");
         assert_eq!(auto["description_automatic"], true);
+    }
+
+    async fn send(root: &std::path::Path, method: &str, path: &str, body: Value) -> (u16, Value) {
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let response = shell_router(root).oneshot(request).await.unwrap();
+        let status = response.status().as_u16();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, serde_json::from_slice(&body).unwrap())
+    }
+
+    #[tokio::test]
+    async fn a_facet_that_was_made_is_reported_made_when_its_history_cant_be_written() {
+        let root = populated_root();
+        let folder = root.path().join("facets").join("garden");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("logs"), "a file").unwrap();
+        let garden = json!({"title": "Garden"});
+        let (status, body) = send(root.path(), "POST", "/app/settings/api/facet", garden).await;
+        assert_eq!(status, 201, "{body}");
+        assert_eq!(body["facet"], "garden");
+        assert!(folder.join("facet.json").is_file());
     }
 
     #[tokio::test]

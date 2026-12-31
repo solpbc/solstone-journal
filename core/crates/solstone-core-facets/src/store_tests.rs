@@ -1044,9 +1044,17 @@ fn facet_id_assignment_enqueues_reclassification_only_when_committed() {
     // When a facet already carries a valid id, ensure_daily_facet_id does not re-queue.
     let temporary3 = TempDir::new();
     let root3 = temporary3.path();
-    create_facet(root3, "ready", "Ready", "", "#667eea", "📦", None).unwrap();
+    let ready = root3.join("facets/ready");
+    fs::create_dir_all(&ready).unwrap();
+    let id = "11111111-1111-4111-8111-111111111111";
+    fs::write(
+        ready.join("facet.json"),
+        json!({"id": id, "title": "Ready", "description": "", "color": "#667eea", "emoji": "📦"})
+            .to_string(),
+    )
+    .unwrap();
     let existing = crate::ensure_daily_facet_id(root3, "ready").unwrap();
-    assert!(crate::is_well_formed_facet_id(&existing));
+    assert_eq!(existing, id);
     assert!(
         solstone_core_indexer_store::todo::inspect(root3)
             .unwrap()

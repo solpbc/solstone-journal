@@ -1181,8 +1181,10 @@ fn bulk_hide_and_undo_handle_cache_and_search_obstructions_and_noop_untouched() 
         write_entity(j.path(), "e1", json!({"id": "e1", "name": "E1"}));
         let cache = j.path().join("entities/.identity-map-cache.json");
         fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+        let queue = solstone_core_indexer_todo::root(j.path());
+        let _ = fs::remove_dir_all(&queue);
         fs::create_dir_all(j.path().join("indexer")).unwrap();
-        fs::write(j.path().join("indexer/todo"), b"obstructed").unwrap();
+        fs::write(&queue, b"obstructed").unwrap();
 
         let rep =
             block_journal_entities(j.path(), "bulk-obstruct-todo", &["e1".to_owned()]).unwrap();

@@ -902,6 +902,66 @@ async fn a_facet_delete_can_erase_at_once_and_never_takes_the_last_facet() {
     assert!(root.path().join("facets/home/facet.json").is_file());
 }
 
+/// The facets the journal's history says were deleted.
+fn deletes_in_history(root: &std::path::Path) -> Vec<Value> {
+    fs::read_dir(root.join("config").join("actions"))
+        .into_iter()
+        .flatten()
+        .map(|entry| fs::read_to_string(entry.expect("entry").path()).expect("history"))
+        .flat_map(|day| day.lines().map(str::to_owned).collect::<Vec<_>>())
+        .filter_map(|line| serde_json::from_str::<Value>(&line).ok())
+        .filter(|row| row["action"] == "facet_delete")
+        .map(|row| row["params"]["name"].clone())
+        .collect()
+}
+
+#[tokio::test]
+async fn only_a_facet_that_went_is_deleted_in_the_history() {
+    let root = crate::test_support::populated_root();
+    let delete = async || {
+        request(
+            crate::test_support::shell_router(root.path()),
+            "DELETE",
+            "/app/settings/api/facet/work-life",
+            Some(&json!({"consent": true})),
+        )
+        .await
+    };
+    // The trash can't be opened, so nothing can be moved to it.
+    let trash = crate::test_support::trash_dir(root.path());
+    assert!(!trash.exists());
+    fs::write(&trash, "a file").expect("a file");
+    let (status, body) = delete().await;
+    assert_ne!(status, StatusCode::OK, "{body}");
+    assert!(root.path().join("facets/work-life/facet.json").is_file());
+    assert!(deletes_in_history(root.path()).is_empty());
+
+    fs::remove_file(&trash).expect("the file");
+    let (status, body) = delete().await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(deletes_in_history(root.path()), ["work-life"]);
+}
+
+#[tokio::test]
+async fn a_facet_still_goes_when_its_delete_cant_be_added_to_the_history() {
+    let root = crate::test_support::populated_root();
+    let history = root.path().join("config").join("actions");
+    if history.exists() {
+        fs::remove_dir_all(&history).expect("history");
+    }
+    fs::write(&history, "a file").expect("a file");
+    let (status, body) = request(
+        crate::test_support::shell_router(root.path()),
+        "DELETE",
+        "/app/settings/api/facet/work-life",
+        Some(&json!({"consent": true})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body["trash"]["id"].is_string());
+    assert!(!root.path().join("facets/work-life").exists());
+}
+
 #[tokio::test]
 async fn ac7_always_on_activity_is_protected() {
     let root = crate::test_support::populated_root();
