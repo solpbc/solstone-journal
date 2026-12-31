@@ -144,6 +144,9 @@ allow = [
     # via doctest-file and recvmsg (transitive dependencies of interprocess, the
     # Windows Callosum named-pipe transport). OSI-approved public-domain-equivalent.
     "0BSD",
+    # via libbz2-rs-sys (the Rust port of bzip2 behind the `bzip2` crate). It keeps
+    # bzip2's own BSD-style license: keep the notice, don't claim to be the original.
+    "bzip2-1.0.6",
 ]
 
 [bans]

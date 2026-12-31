@@ -52,6 +52,7 @@ members = [
     "crates/solstone-core-doctor",
     "crates/solstone-core-setup",
     "crates/solstone-core-brain-cli",
+    "crates/solstone-core-bundles",
     "crates/solstone-core-callosum",
     "crates/solstone-core-cortex-client",
     "crates/solstone-core-possible-names",
@@ -523,7 +524,8 @@ lzma-rs = "0.3"
 # adds only `twox-hash` 2.1.5 (MIT, `build = false`, MSRV 1.81, `xxhash64` only,
 # zero transitive dependencies). Pure Rust with no C/C++ or FFI step, so musl
 # x86_64/aarch64 and cross targets stay eligible and native-dependency proof does
-# not apply. Platform-gated to Linux and macOS only (0 B on Windows and iOS).
+# not apply. The speech component gates it to Linux and macOS;
+# `solstone-core-bundles` reads .zst on every platform.
 ruzstd = { version = "=0.9.1", default-features = false, features = ["std", "hash"] }
 
 # Dev-profile debug info. The cargo default (`debug = 2` for the workspace and

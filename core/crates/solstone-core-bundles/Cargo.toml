@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-bundles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# Every decompressor here is native Rust. `bzip2` uses its default Rust
+# backend, `lzma-rust2` is built without its encoder and without
+# `optimization` (its only unsafe code), and none of them builds C.
+# The workspace's `bzip2-rs` and `lzma-rs` unpack our own downloads. They don't
+# read every file an owner can have, so they aren't used here.
+bzip2 = "=0.6.1"
+crc32fast = "1.5.0"
+deflate64 = "=0.1.12"
+flate2.workspace = true
+jiff.workspace = true
+lzma-rust2 = { version = "=0.27.0", default-features = false, features = ["std", "xz"] }
+ruzstd.workspace = true
+serde.workspace = true
+# 0.11 fingerprints with the chip's own support on Apple silicon, where 0.10
+# doesn't. Everything a bundle holds goes through it.
+sha2 = "0.11.0"
+tar.workspace = true
+tempfile = "3.24.0"
+thiserror.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
