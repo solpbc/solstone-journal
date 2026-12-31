@@ -587,10 +587,9 @@ fn queue_daily(
             ));
         }
     };
-    let mut reservation_error = None;
-    let mut conflict_exhausted = false;
     let checkpoint = || context.rebuild_admission_checkpoint();
-    let mut prepare = |reserved_use: &str| -> std::io::Result<()> {
+    let reserve = |reserved_use: &str| -> Result<(), ReserveAttemptError> {
+        let refused = |error: std::io::Error| ReserveAttemptError::Stopped(error.to_string());
         if let Some(plan) = &plan
             && !plan.first_reset
         {
@@ -599,44 +598,43 @@ fn queue_daily(
                 &identity,
                 &plan.token,
                 reserved_use,
-                existing_record
-                    .as_ref()
-                    .ok_or_else(|| std::io::Error::other("missing planned daily record"))?,
+                existing_record.as_ref().ok_or_else(|| {
+                    ReserveAttemptError::Stopped("missing planned daily record".into())
+                })?,
+            )
+            .map_err(refused)?;
+        } else {
+            reserve_daily_attempt_inner(
+                &context.journal,
+                &identity,
+                &evidence_rev,
+                &contract_dig,
+                &frozen_packet,
+                &today,
+                reserved_use,
+                from_scratch,
+                retry,
+                context.event_now_ms(),
+                &checkpoint,
+                plan.as_ref(),
             )?;
-            return crate::daily_rebuild::mark_dispatch(context, &identity, &plan.token);
         }
-        match reserve_daily_attempt_inner(
-            &context.journal,
-            &identity,
-            &evidence_rev,
-            &contract_dig,
-            &frozen_packet,
-            &today,
-            reserved_use,
-            from_scratch,
-            retry,
-            context.event_now_ms(),
-            &checkpoint,
-            plan.as_ref(),
-        ) {
-            Ok(()) => match &plan {
-                Some(plan) => crate::daily_rebuild::mark_dispatch(context, &identity, &plan.token),
-                None => Ok(()),
-            },
-            Err(ReserveAttemptError::Unit(
-                solstone_core_journal_io::DailyUnitError::OwnerConflictExhausted,
-            )) => {
-                conflict_exhausted = true;
-                Err(std::io::Error::other("owner conflict retry exhausted"))
-            }
-            Err(error) => {
-                reservation_error = Some(error.to_string());
-                Err(std::io::Error::other(error.to_string()))
-            }
+        match &plan {
+            Some(plan) => crate::daily_rebuild::mark_dispatch(context, &identity, &plan.token)
+                .map_err(refused),
+            None => Ok(()),
         }
     };
+    let mut refusal = None;
+    let mut prepare = |reserved_use: &str| -> std::io::Result<()> {
+        reserve(reserved_use).map_err(|error| {
+            let message = error.to_string();
+            refusal = Some(error);
+            std::io::Error::other(message)
+        })
+    };
 
-    match dispatch_prepared(
+    let sent = dispatch_prepared(
         context,
         runtime,
         config,
@@ -647,7 +645,16 @@ fn queue_daily(
             extra,
         },
         &mut prepare,
-    ) {
+    );
+    // A unit refused here was never sent, so it isn't logged as a failed send.
+    match refusal {
+        None => {}
+        Some(ReserveAttemptError::Unit(
+            solstone_core_journal_io::DailyUnitError::OwnerConflictExhausted,
+        )) => return Ok(()),
+        Some(error) => return Err(error.to_string().into()),
+    }
+    match sent {
         Ok(item) => {
             let mut fields = Map::new();
             fields.insert("mode".to_owned(), Value::String("daily".to_owned()));
@@ -697,12 +704,6 @@ fn queue_daily(
                 .failed_names
                 .push(label(&config.key, facet, "send").into());
         }
-    }
-    if conflict_exhausted {
-        return Ok(());
-    }
-    if let Some(error) = reservation_error {
-        return Err(error.into());
     }
     Ok(())
 }
@@ -4509,6 +4510,205 @@ cat "${0%/*}/review-response.json"
         assert_eq!(day.sent(REVIEW), 1);
         conflict(2, &today);
         assert_eq!(day.sent(REVIEW), 0);
+    }
+
+    /// Something else changes the journal between the entity review's check and
+    /// its send, or the send itself fails.
+    struct Meanwhile {
+        change: Box<dyn Fn() + Send + Sync>,
+        sends: bool,
+    }
+    impl crate::context::CortexBoundary for Meanwhile {
+        fn dispatch(
+            &self,
+            _: &tokio::runtime::Runtime,
+            _: &solstone_core_cortex_client::CortexRequest,
+        ) -> Result<String, DispatchFailure> {
+            panic!("daily must reserve before send")
+        }
+        fn dispatch_prepared(
+            &self,
+            runtime: &tokio::runtime::Runtime,
+            request: &solstone_core_cortex_client::CortexRequest,
+            reserved: Option<&str>,
+            prepare: &mut (dyn FnMut(&str) -> std::io::Result<()> + Send),
+        ) -> Result<String, DispatchFailure> {
+            if request.name == REVIEW {
+                (self.change)();
+            }
+            let sent = OnlyReserves.dispatch_prepared(runtime, request, reserved, prepare)?;
+            self.sends
+                .then_some(sent)
+                .ok_or(DispatchFailure::Unavailable)
+        }
+        fn wait(
+            &self,
+            runtime: &tokio::runtime::Runtime,
+            uses: &[String],
+            deadline: Option<std::time::Duration>,
+        ) -> Result<solstone_core_cortex_client::WaitForUsesReport, String> {
+            OnlyReserves.wait(runtime, uses, deadline)
+        }
+    }
+
+    /// Run the day, and return the failures it logged for the entity review,
+    /// how many it counted, and what it returned.
+    fn review_failures(
+        day: &PastDay,
+        context: &ThinkContext,
+        name: &str,
+        sends: bool,
+        change: impl Fn() + Send + Sync + 'static,
+    ) -> (Vec<Value>, u64, Result<ModeResult, String>) {
+        let context = context
+            .clone()
+            .with_boundary(std::sync::Arc::new(Meanwhile {
+                change: Box::new(change),
+                sends,
+            }));
+        let mut log = RunLogWriter::open(day.journal(), &context.day, name);
+        let ended = run(&context, &mut log, None, context.rebuild.is_some(), 1);
+        log.finish().unwrap();
+        let rows = crate::tests::oplog_records(day.journal(), &context.day, name);
+        let counted = rows
+            .iter()
+            .find(|row| row["event"] == "group.complete" && row["priority"] == 56)
+            .unwrap()["failed"]
+            .as_u64()
+            .unwrap();
+        let failures = rows
+            .into_iter()
+            .filter(|row| row["event"] == "talent.fail" && row["name"] == REVIEW)
+            .collect();
+        (failures, counted, ended.map_err(|error| error.to_string()))
+    }
+
+    /// A unit refused after its check was never sent, so it isn't a failed
+    /// send, and it is said once at most.
+    #[test]
+    fn a_unit_refused_as_it_is_reserved_is_not_logged_as_a_failed_send() {
+        use solstone_core_journal_io::DailyUnitStatus;
+        let day = || PastDay::with_every_talent(&[("notes", &["work"])]);
+        let save = |day: &PastDay, record: solstone_core_journal_io::DailyUnitRecord| {
+            let journal = day.journal().to_path_buf();
+            move || save_daily_unit_record(&journal, &record).unwrap()
+        };
+
+        // The owner has to settle its conflict, and nothing failed.
+        let past = day();
+        let mut conflict =
+            past.unaccepted(REVIEW, DailyUnitStatus::Conflicting, "daily_owner_conflict");
+        conflict.owner_conflict_kind = Some("alias_claimed".into());
+        conflict.failure_count = 2;
+        let (failures, counted, ended) = review_failures(
+            &past,
+            &past.context,
+            "conflict",
+            true,
+            save(&past, conflict),
+        );
+        assert_eq!((failures, counted), (Vec::new(), 0));
+        let unit = (REVIEW.to_owned(), Some("work".to_owned()));
+        let ended = ended.unwrap();
+        assert!(ended.applicable_units.contains(&unit));
+        assert!(!ended.terminal_units.contains(&unit));
+
+        // Another run used its last retry.
+        let past = day();
+        let mut spent = past.unaccepted(REVIEW, DailyUnitStatus::Capped, "schema_invalid");
+        spent.failure_count = 3;
+        let (failures, counted, _) =
+            review_failures(&past, &past.context, "spent", true, save(&past, spent));
+        assert_eq!((failures.len(), counted), (1, 1), "{failures:?}");
+        assert_eq!(failures[0]["reason_code"], "daily_preparation_failed");
+
+        // It was reserved, and the send failed.
+        let past = day();
+        let (failures, counted, _) = review_failures(&past, &past.context, "offline", false, || ());
+        assert_eq!((failures.len(), counted), (1, 1), "{failures:?}");
+        assert_eq!(failures[0]["reason_code"], "unavailable");
+    }
+
+    /// Each way a rebuild can lose its unit as it reserves it says so itself.
+    #[test]
+    fn a_rebuild_refused_as_it_reserves_a_unit_says_why() {
+        let day = PastDay::with_every_talent(&[("notes", &["work"])]);
+        let identity = day.identity(REVIEW);
+        let journal = day.journal().to_path_buf();
+        let refused = |name: &str, (failures, counted, ended): (Vec<Value>, u64, _)| {
+            let ended: Result<ModeResult, String> = ended;
+            assert!(ended.is_err(), "{name}");
+            assert_eq!((failures.len(), counted), (1, 1), "{name}: {failures:?}");
+            assert_eq!(
+                failures[0]["reason_code"], "daily_preparation_failed",
+                "{name}"
+            );
+            failures[0]["detail"].as_str().unwrap().to_owned()
+        };
+        let take_over = |context: &ThinkContext| {
+            let (context, identity) = (context.clone(), identity.clone());
+            move || {
+                solstone_core_system::work_intent::update_rebuild(
+                    &context.journal,
+                    &context.day,
+                    &context.rebuild.as_ref().unwrap().id,
+                    &|| Ok(()),
+                    |progress| {
+                        let mut targets = progress.daily.iter_mut().flatten();
+                        let target = targets.find(|target| target.identity == identity);
+                        target.unwrap().token = Some("another".into());
+                        Ok(())
+                    },
+                )
+                .unwrap();
+            }
+        };
+
+        // Another run replaced its record.
+        let context = crate::daily_rebuild::tests::rebuilding(day.context.clone());
+        let record = day.unaccepted(
+            REVIEW,
+            solstone_core_journal_io::DailyUnitStatus::Failed,
+            "schema_invalid",
+        );
+        let replace = {
+            let journal = journal.clone();
+            move || save_daily_unit_record(&journal, &record).unwrap()
+        };
+        refused(
+            "replaced",
+            review_failures(&day, &context, "replaced", true, replace),
+        );
+
+        // Its request was taken over once it was reserved.
+        let day = PastDay::with_every_talent(&[("notes", &["work"])]);
+        let context = crate::daily_rebuild::tests::rebuilding(day.context.clone());
+        let taken_over = take_over(&context);
+        let detail = refused(
+            "taken over",
+            review_failures(&day, &context, "taken", true, taken_over),
+        );
+        let own = crate::daily_rebuild::mark_dispatch(&context, &identity, "not its token");
+        assert_eq!(detail, own.unwrap_err().to_string());
+
+        // It was reserved and made earlier, and is changed as it goes on.
+        let day = PastDay::with_every_talent(&[("notes", &["work"])]);
+        let context = crate::daily_rebuild::tests::rebuilding(day.context.clone());
+        let (failures, ..) = review_failures(&day, &context, "first", false, || ());
+        assert_eq!(failures[0]["reason_code"], "unavailable");
+        let mut made = day.record(REVIEW).unwrap();
+        made.generated_result = Some(json!({"response": "[]", "output": "[]"}));
+        save_daily_unit_record(day.journal(), &made).unwrap();
+        let journal = day.journal().to_path_buf();
+        let touch = move || {
+            let mut record = made.clone();
+            record.updated_at_ms += 1;
+            save_daily_unit_record(&journal, &record).unwrap();
+        };
+        refused(
+            "changed",
+            review_failures(&day, &context, "changed", true, touch),
+        );
     }
 
     #[test]
