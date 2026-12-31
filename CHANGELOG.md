@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when two devices were active at once, a link to an activity could lead nowhere or open the wrong memory. the link now uses the device the activity names.
 - when an activity left out the device name, photos and summaries could be missing from an experience. they now appear when just one device matches. you can also save who spoke, even when your journal has recordings of the conversation from two devices.
 - if you removed a speech language while it was in use, its files could stay on disk. your journal now checks for those files when it starts and frees the space when it can.
 - on linux, old versions of the software that runs local models could pile up after updates. your journal now clears out older versions once the current one is ready. depending on your computer, the download for that software is about 30 or 37 MB with Vulkan and about 665 or 776 MB with CUDA, before unpacking.

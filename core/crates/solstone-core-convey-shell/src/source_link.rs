@@ -626,9 +626,15 @@ fn resolve_activity(
     let day_segments = reads.read_day_segments(journal, day, now)?;
     let mut saw_ambiguity = false;
 
+    let device = row
+        .get("stream")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty());
     for key in candidate_keys {
-        let matching_day_segs: Vec<&DaySegmentRef> =
-            day_segments.iter().filter(|s| s.key == key).collect();
+        let matching_day_segs: Vec<&DaySegmentRef> = day_segments
+            .iter()
+            .filter(|s| s.key == key && device.is_none_or(|name| s.stream == name))
+            .collect();
         if matching_day_segs.is_empty() {
             continue;
         }

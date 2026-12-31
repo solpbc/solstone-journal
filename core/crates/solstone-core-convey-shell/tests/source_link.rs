@@ -950,3 +950,44 @@ async fn a_body_window_never_answers_an_activity_source_link() {
         );
     }
 }
+
+#[tokio::test]
+async fn activity_device_link() {
+    for present in [false, true] {
+        let temp = tempdir().unwrap();
+        let root = temp.path();
+        write_file(
+            &root.join("facets/work/activities/20260901.jsonl"),
+            r#"{"id":"act1","stream":"desk","segments":["100000_300"]}"#,
+        );
+        write_json(
+            &root.join("facets/work/facet.json"),
+            &json!({"id":"a0000000-0000-4000-8000-000000000001"}),
+        );
+        for stream in if present {
+            vec!["phone", "desk"]
+        } else {
+            vec!["phone"]
+        } {
+            write_file(
+                &root.join(format!(
+                    "chronicle/20260901/{stream}/100000_300/audio.jsonl"
+                )),
+                "{\"start\":0.0}\n",
+            );
+        }
+        let app = source_link_router(root.to_path_buf(), Arc::new(FilesystemReads));
+        let (status, body, location) =
+            get_source(app, "sol://facets/work/activities/20260901#act1").await;
+        if present {
+            assert_eq!(
+                location.as_deref(),
+                Some("/app/memories/20260901?stream=desk#100000_300"),
+                "{body}"
+            );
+        } else {
+            assert_eq!(status, StatusCode::NOT_FOUND);
+            assert!(location.is_none());
+        }
+    }
+}
