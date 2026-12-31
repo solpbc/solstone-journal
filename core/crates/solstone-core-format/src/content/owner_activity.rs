@@ -17,6 +17,7 @@ use solstone_core_window_catalog::{ENGLISH, strings, text};
 
 use super::{Family, activities, parse_jsonl_objects, resolve_spec};
 use crate::reaction_display;
+use crate::stored_markdown::Message;
 
 const KIND: usize = 0;
 const TIME: usize = 4;
@@ -132,9 +133,29 @@ fn read(content: &str, locale: &str) -> Entry {
     let omitted =
         [locale, ENGLISH].map(|locale| text(locale, "journal.window.content.activity.omitted"));
 
+    // A description and its details can have blank lines of their own. One goes
+    // on past a blank line only when a stored line comes later: the details, or
+    // who was there, each written right under the last line of what is before it.
+    // A story can have topics too, so those never say that a value goes on.
+    let goes_on_to = |rest: &[&str], next: usize| {
+        let field = |line: &str| (next..FIELDS.len()).find(|&at| value(line, &known[at]).is_some());
+        (1..rest.len()).find(|&at| {
+            !rest[at - 1].is_empty()
+                && match field(rest[at]) {
+                    None | Some(TOPICS) => false,
+                    Some(DETAILS) => true,
+                    // Nothing but stored lines comes under who was there.
+                    Some(_) => rest[at..]
+                        .iter()
+                        .take_while(|line| !line.is_empty())
+                        .all(|line| field(line).is_some()),
+                }
+        })
+    };
+
     let mut entry = Entry::default();
-    let mut lines = content.lines();
-    let heading = lines.next().unwrap_or_default();
+    let lines = content.lines().collect::<Vec<_>>();
+    let heading = lines.first().copied().unwrap_or_default();
     heading
         .strip_prefix("### ")
         .unwrap_or(heading)
@@ -143,11 +164,28 @@ fn read(content: &str, locale: &str) -> Entry {
     // like an earlier label keeps it.
     let mut last = None;
     let mut ends = BTreeMap::new();
-    for line in lines.by_ref() {
+    let mut at_line = 1;
+    while let Some(&line) = lines.get(at_line) {
         let next = last.map_or(0, |at| at + 1);
-        if line.is_empty() && last.is_some() {
-            break;
+        if line.is_empty()
+            && let Some(at) = last
+        {
+            let rest = &lines[at_line..];
+            let Some(end) = matches!(at, DESCRIPTION | DETAILS)
+                .then(|| goes_on_to(rest, next))
+                .flatten()
+            else {
+                break;
+            };
+            let value: &mut String = entry.fields.entry(at).or_default();
+            for line in &rest[..end] {
+                value.push('\n');
+                value.push_str(line);
+            }
+            at_line += end;
+            continue;
         }
+        at_line += 1;
         let field = (next..FIELDS.len()).find_map(|at| Some((at, value(line, &known[at])?)));
         if let Some((at, (value, after))) = field {
             entry.fields.insert(at, value.to_owned());
@@ -171,14 +209,7 @@ fn read(content: &str, locale: &str) -> Entry {
             }
         }
     }
-    let mut story = lines.collect::<Vec<_>>();
-    if let Some(at) = story
-        .iter()
-        .rposition(|line| value(line, &known[TOPICS]).is_some())
-        && story.get(at + 1).is_none_or(|line| line.is_empty())
-    {
-        entry.beside.push(story.remove(at).to_owned());
-    }
+    let mut story = lines.get(at_line + 1..).unwrap_or_default().to_vec();
     // A saved relation is one line of JSON.
     let record = |line: &str| {
         value(line, &saved).is_some_and(|(value, after)| {
@@ -186,13 +217,30 @@ fn read(content: &str, locale: &str) -> Entry {
             serde_json::from_str::<IgnoredAny>(value).is_ok()
         })
     };
+    let notice = |line: &str| omitted.iter().any(|omitted| line == omitted);
+    // Said last, when the entry was written from only a part of the activity.
+    let partial = [locale, ENGLISH].map(|locale| {
+        [Message::PartialStory, Message::PartialInput].map(|note| note.render(locale))
+    });
+    // The topics end the story, and only what is saved with it can follow them.
+    // A line like them with more story after it is the story's own.
+    if let Some(at) = story
+        .iter()
+        .rposition(|line| value(line, &known[TOPICS]).is_some())
+        && story[at + 1..]
+            .iter()
+            .take_while(|line| partial.iter().flatten().all(|note| *line != note))
+            .all(|line| line.is_empty() || value(line, &saved).is_some() || notice(line))
+    {
+        entry.beside.push(story.remove(at).to_owned());
+    }
     let mut kept: Vec<&str> = Vec::new();
     for line in story {
         let record = record(line);
         if record {
             entry.beside.push(line.to_owned());
         }
-        if !record && omitted.iter().all(|omitted| line != omitted) {
+        if !record && !notice(line) {
             kept.push(line);
         } else if kept.last().is_some_and(|line| line.is_empty()) {
             // The blank line that set it apart goes too.
@@ -423,6 +471,97 @@ mod tests {
             // Kind, facet, day, time, level, two of people, topics, a relation.
             assert_eq!(shown.beside.len(), 9, "{locale}: {:?}", shown.beside);
         }
+    }
+
+    #[test]
+    fn a_description_and_details_of_several_paragraphs_are_read_whole() {
+        let stored = row(json!({
+            "id": "a1", "activity": "meeting", "facet": "work", "day": "20260202",
+            "title": "Porch plans",
+            "description": "Planned the porch.\n\nTo bring:\n\n- Attendees: two chairs\n- Wood: six boards",
+            "details": "The rail comes first.\n\nThen the steps.",
+            "segments": ["091500_300"],
+            "participation": [
+                {"name": "Ada Example", "role": "attendee"},
+                {"name": "Tom Sample", "role": "heard"},
+            ],
+            "story": {"body": "You drew the rail.\n\nThen you left.", "topics": ["porch", "wood"]},
+        }));
+        for locale in [ENGLISH, "fr", "ja", "my", "te"] {
+            let shown = owner_activity(&written(&stored, locale), locale);
+            assert_eq!(
+                shown.text,
+                "### Porch plans\n\n\
+                 Planned the porch.\n\nTo bring:\n\n- Attendees: two chairs\n- Wood: six boards\n\n\
+                 The rail comes first.\n\nThen the steps.\n\n\
+                 You drew the rail.\n\nThen you left.",
+                "{locale}"
+            );
+            // Kind, facet, day, time, one there, one heard, topics.
+            assert_eq!(shown.beside.len(), 7, "{locale}: {:?}", shown.beside);
+        }
+        // With no one in it, the details still end the description.
+        let mut alone = stored;
+        alone.remove("participation");
+        let shown = owner_activity(&written(&alone, ENGLISH), ENGLISH);
+        assert!(!shown.text.contains("- Details:"), "{}", shown.text);
+        assert!(
+            shown.text.contains("Then the steps.\n\nYou drew the rail."),
+            "{}",
+            shown.text
+        );
+    }
+
+    #[test]
+    fn a_topics_line_with_more_story_after_it_stays_in_the_story() {
+        let body = "You drew the rail.\nTopics: none settled.\n\nThen you left.";
+        let mut stored = row(json!({
+            "id": "a1", "activity": "meeting", "title": "Porch plans", "story": {"body": body},
+        }));
+        let shown = |stored: &JsonObject| owner_activity(&written(stored, ENGLISH), ENGLISH);
+        assert_eq!(shown(&stored).text, format!("### Porch plans\n\n{body}"));
+        // What is saved with the activity comes after the story and isn't more of it.
+        stored.insert(
+            "story".into(),
+            json!({"body": body, "topics": ["porch"], "partial_input": {}}),
+        );
+        stored.insert("relations".into(), json!([{"from_entity_id": "ada"}]));
+        let shown = shown(&stored);
+        assert!(shown.text.contains(body), "{}", shown.text);
+        assert!(!shown.text.contains("Topics: porch"), "{}", shown.text);
+        assert!(
+            shown.beside.contains(&"Topics: porch".to_owned()),
+            "{shown:?}"
+        );
+    }
+
+    #[test]
+    fn a_story_is_kept_apart_from_a_description_with_no_one_after_it() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join(REL);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let make = |body: &str| {
+            row(json!({
+                "id": "a1", "activity": "chores", "title": "Porch", "segments": ["091500_300"],
+                "description": "Swept it.",
+                "story": {"body": body, "topics": ["porch"]},
+            }))
+        };
+        // A story can list people the way a stored line does.
+        let body =
+            "You swept.\n\nWho helped:\n- Attendees: Ada Example\n- Next: paint\n\nThen you left.";
+        let entry = written(&make(body), ENGLISH);
+        let shown = owner_activity(&entry, ENGLISH);
+        assert_eq!(shown.text, format!("### Porch\n\nSwept it.\n\n{body}"));
+        assert_eq!(read(&entry, ENGLISH).field(DESCRIPTION), "Swept it.");
+        // Its story was written again since the entry was indexed.
+        std::fs::write(
+            &path,
+            Value::Object(make("You swept twice.\n\nThen you left.")).to_string(),
+        )
+        .unwrap();
+        let named = owner_activity_ids(root.path(), REL, [(0, entry.as_str())]);
+        assert_eq!(named.get(&0).map(String::as_str), Some("a1"));
     }
 
     #[test]
