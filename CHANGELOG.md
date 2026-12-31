@@ -122,6 +122,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, the list to choose a speaker could say there were no people in your journal yet while it was still loading them. it now waits until the names have loaded.
 - on the memories view, with the list to choose a speaker open, pressing escape could also close the recording you were looking at. now it closes only the list.
 - in the terminal, `solstone call journal read briefing` looked for an older file name and checked today even when today had no summary yet. it now opens the daily summary file, and when you leave out `-d`, it opens the latest daily summary.
+- a description of a person or thing could be cut off in search when its last paragraph started with bold words. now you see all of it.
 
 ## [2.0.126] - 2026-12-30
 

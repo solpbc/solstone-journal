@@ -167,14 +167,18 @@ fn owner_lines<'a>(content: &'a str, locale: &str) -> (Vec<&'a str>, Vec<&'a str
         .filter(|label| !label.is_empty())
         .collect::<Vec<_>>();
     let kept = |line: &str| labels.iter().any(|label| line.starts_with(label));
+    let filed = ["described_by", "segments"].map(|field| format!("**{}:**", titleize(field)));
+    let ours = |line: &str| kept(line) || filed.iter().any(|label| line.starts_with(label));
     let mut said = content.lines().collect::<Vec<_>>();
     // Heading, blank, description, blank, fields. A description can hold a
-    // paragraph that looks like a field, so the last such block is theirs.
+    // paragraph that looks like a field, so the last such block is the fields,
+    // and only when it has a line that the journal writes.
     let fields = (3..said.len())
         .rfind(|&at| {
             said[at - 1].is_empty()
-                && (kept(said[at]) || (said[at].starts_with("**") && said[at].contains(":** ")))
+                && (ours(said[at]) || (said[at].starts_with("**") && said[at].contains(":** ")))
         })
+        .filter(|&at| said[at..].iter().any(|line| ours(line)))
         .map(|at| said.split_off(at))
         .unwrap_or_default();
     (said, fields.into_iter().filter(|line| kept(line)).collect())
@@ -341,6 +345,56 @@ mod tests {
             owner_facet_entity_excerpt("### Person: Ada Reyes\n\nPaints.", ENGLISH),
             "Person: Ada Reyes · Paints."
         );
+    }
+
+    #[test]
+    fn a_description_that_ends_on_a_bold_label_is_read_to_its_end() {
+        let said = "Runs the workshop.\n\n**Next:** call back";
+        let row = |more: Value| {
+            let mut row = record(json!({
+                "id": "ada_reyes", "type": "Person", "name": "Ada Reyes", "description": said,
+            }));
+            row.extend(record(more));
+            row
+        };
+        for locale in [ENGLISH, "fr"] {
+            let shown = |more: Value| {
+                let indexed = render_record(&row(more), Some("20260101"), locale).content;
+                [
+                    owner_facet_entity_text(indexed.trim(), locale),
+                    owner_facet_entity_excerpt(indexed.trim(), locale),
+                ]
+            };
+            let filed = json!({
+                "described_by": "20260101/desk/120000_65", "segments": ["20260101/desk/120000_65"],
+            });
+            for more in [json!({}), filed.clone(), json!({"segments": []})] {
+                let [text, excerpt] = shown(more);
+                assert!(text.ends_with(&format!("\n\n{said}")), "{locale}: {text}");
+                assert!(
+                    excerpt.ends_with("Runs the workshop.\n**Next:** call back"),
+                    "{locale}: {excerpt}"
+                );
+            }
+            let mut tagged = record(filed);
+            tagged.insert("tags".into(), json!(["neighbor"]));
+            tagged.insert("aka".into(), json!(["Addie"]));
+            let [text, excerpt] = shown(Value::Object(tagged));
+            for kept in ["**Next:** call back", "neighbor", "Addie"] {
+                assert!(text.contains(kept), "{locale}: {text}");
+                assert!(excerpt.contains(kept), "{locale}: {excerpt}");
+            }
+            // The tags and the other names are each set apart from what is said.
+            assert_eq!(
+                excerpt.matches(" \u{b7} ").count(),
+                3,
+                "{locale}: {excerpt}"
+            );
+            for stored in ["Described By", "Segments", "20260101"] {
+                assert!(!text.contains(stored), "{locale}: {text}");
+                assert!(!excerpt.contains(stored), "{locale}: {excerpt}");
+            }
+        }
     }
 
     #[test]
