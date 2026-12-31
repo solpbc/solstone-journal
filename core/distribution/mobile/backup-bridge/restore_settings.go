@@ -26,28 +26,31 @@ var (
 	errMissingKey          = errors.New("missing journal recovery material")
 )
 
+// What else the journal's recovery key opens. No restore may drop one.
+var recoveryBindings = [...]string{"pds_recovery_bound", "bundles_recovery_bound"}
+
 // A retry can outlive the snapshot that supplied the binding. A matching
 // password alone does not prove that the journal was never bound.
-func retainedBinding(root *os.Root) (bool, error) {
+func retainedSettings(root *os.Root) (journalSettings, error) {
 	file, err := root.Open("config/journal.json")
 	if os.IsNotExist(err) {
-		return false, nil
+		return nil, nil
 	}
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil || !info.Mode().IsRegular() || info.Size() > 1024*1024 {
-		return false, errRestoreSettings
+		return nil, errRestoreSettings
 	}
 	var doc struct {
 		Backup journalSettings `json:"backup"`
 	}
 	if json.NewDecoder(file).Decode(&doc) != nil {
-		return false, errRestoreSettings
+		return nil, errRestoreSettings
 	}
-	return doc.Backup["pds_recovery_bound"] != nil, nil
+	return doc.Backup, nil
 }
 
 type journalSettings map[string]json.RawMessage
@@ -187,10 +190,11 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, id restic
 			}
 		}
 	}
-	bound, err := retainedBinding(root)
+	retained, err := retainedSettings(root)
 	if err != nil {
 		return nil, err
 	}
+	known := []journalSettings{retained}
 	newer, current := backup, key
 	if latestID != id {
 		_, newer, current, err = readSettings(ctx, repo, latestID, latest)
@@ -212,13 +216,17 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, id restic
 		if subtle.ConstantTimeCompare([]byte(priorKey), password) != 1 {
 			return nil, errRetiredKey
 		}
-		bound = bound || prior["pds_recovery_bound"] != nil
+		known = append(known, prior)
 	}
 	// Even matching settings must never be truncated in place. A crash
 	// must leave either a readable prior binding or the entire new config.
 	backup["recovery_key"] = newer["recovery_key"]
-	if bound || newer["pds_recovery_bound"] != nil || backup["pds_recovery_bound"] != nil {
-		backup["pds_recovery_bound"] = json.RawMessage("true")
+	for _, settings := range append(known, newer, backup) {
+		for _, binding := range recoveryBindings {
+			if settings[binding] != nil {
+				backup[binding] = json.RawMessage("true")
+			}
+		}
 	}
 	doc["backup"], err = json.Marshal(backup)
 	if err != nil {

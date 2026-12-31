@@ -12,6 +12,8 @@ mod formats;
 mod hostile;
 mod kit;
 mod missing;
+#[cfg(unix)]
+mod places;
 mod resume;
 mod source;
 mod workspace;

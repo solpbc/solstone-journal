@@ -115,6 +115,12 @@ fn it_isnt_there_until_the_journal_has_bundles() {
             &["show", id],
             &["files", id],
             &["stop", id],
+            &["save", id, id],
+            &["saved"],
+            &["place", "add", source],
+            &["place", "list"],
+            &["check", id],
+            &["recover", source, "--to", source],
             &["--help"],
         ] {
             for program in ["solstone-core-journal", "solstone-core"] {
@@ -198,6 +204,40 @@ fn bringing_a_bundle_in_and_clearing_it() {
     let gone = json!({"error": {"code": "no_such_bundle"}});
     assert_eq!(programs.bundles(&["show", id]), (Some(1), gone));
     assert_eq!((everything_in(&source), dates()), before);
+}
+
+/// A real second drive isn't there in a test. That one on the journal's own
+/// disk is refused is all that can be seen here.
+#[test]
+fn a_folder_on_the_journals_disk_is_no_drive() {
+    let programs = Programs::new();
+    programs.set(r#"{"bundles":{"released":true}}"#);
+    let folder = programs.folder.path().join("canary-drive");
+    fs::create_dir(&folder).unwrap();
+    let before = everything_in(&programs.journal());
+    let (code, answer) = programs.bundles(&["place", "add", folder.to_str().unwrap()]);
+    let answer = answer["error"]["code"].as_str().unwrap();
+    assert_eq!(code, Some(1));
+    // Some build hosts' disks can't be told apart, and that's a no as well.
+    assert!(matches!(
+        answer,
+        "place_on_journal_disk" | "place_disk_unknown"
+    ));
+    assert!(everything_in(&folder).is_empty());
+    assert_eq!(
+        programs.bundles(&["place", "list"]).1,
+        json!({"places": []})
+    );
+    assert_eq!(programs.bundles(&["saved"]).1, json!({"saved": []}));
+    let nowhere = programs.bundles(&["check", "canary"]);
+    assert_eq!(nowhere.1, json!({"error": {"code": "no_such_place"}}));
+    let recover = programs.bundles(&["recover", folder.to_str().unwrap(), "--to", "canary"]);
+    assert_eq!(recover.1, json!({"error": {"code": "wrong_recovery_key"}}));
+    let mut after = everything_in(&programs.journal());
+    // Only the folder with the lease is new.
+    let new = programs.journal().join("bundles");
+    after.retain(|path, _| *path != new && !path.starts_with(new.join(".workspace")));
+    assert_eq!(after, before);
 }
 
 /// Ctrl-C, and what a service manager sends.

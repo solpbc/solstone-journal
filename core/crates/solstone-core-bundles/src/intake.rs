@@ -184,22 +184,27 @@ fn missing(names: &[String]) -> Vec<String> {
 }
 
 /// The folders of a source that are a drive of their own: what was handed over,
-/// and what's right inside a folder, as with one that holds every drive.
+/// and what's up to two folders down, as with one that holds every drive or
+/// every user's drives.
 ///
 /// This has to be remembered. Without its drive, a folder like that can still
 /// be there, empty, and looks like one that has nothing in it.
 pub(crate) fn drives(source: &Source) -> Vec<PathBuf> {
     let mut folders = given(source).to_vec();
-    for folder in given(source) {
-        let inside = fs::read_dir(folder).into_iter().flatten().flatten();
-        let inside = inside.filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()));
-        folders.extend(inside.map(|entry| entry.path()));
+    let mut above = 0..0;
+    for _ in 0..2 {
+        above = above.end..folders.len();
+        for n in above.clone() {
+            let inside = fs::read_dir(&folders[n]).into_iter().flatten().flatten();
+            let inside = inside.filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()));
+            folders.extend(inside.map(|entry| entry.path()));
+        }
     }
     folders.retain(|folder| is_drive(folder));
     folders
 }
 
-fn given(source: &Source) -> &[PathBuf] {
+pub(crate) fn given(source: &Source) -> &[PathBuf] {
     match source {
         Source::Folder(folder) => std::slice::from_ref(folder),
         Source::Files(files) => files,
@@ -228,10 +233,12 @@ struct Place {
     path: PathBuf,
     #[cfg(unix)]
     volume: u64,
-    /// Whether the system listed its disk when the run began. It doesn't list
-    /// one for a network drive, or for a file system that spans several.
+    /// The disks it was on when the run began. Files can still open from
+    /// memory once one is pulled out, and the system doesn't list it any more.
+    /// Empty when that had happened before. None for a network drive, and
+    /// others that have no disk to list.
     #[cfg(target_os = "linux")]
-    listed: bool,
+    disks: Option<std::collections::BTreeSet<String>>,
 }
 
 impl Whereabouts {
@@ -253,6 +260,38 @@ impl Whereabouts {
     }
 }
 
+/// The same for a save, which goes on with what is there.
+pub(crate) struct Sources(Vec<(PathBuf, Option<Place>)>);
+
+impl Sources {
+    pub(crate) fn of(source: &Source, drives: &[PathBuf]) -> Self {
+        let there = |path: &PathBuf| match drives.contains(path) && !is_drive(path) {
+            true => None,
+            false => Place::of(path.clone()).ok(),
+        };
+        let all = given(source).iter().chain(drives);
+        Self(all.map(|path| (path.clone(), there(path))).collect())
+    }
+
+    /// What was handed over, or a drive in it, that isn't there. One that
+    /// comes back during a run is for the next one.
+    pub(crate) fn away(&self) -> Vec<PathBuf> {
+        let away = self.0.iter().filter(|(_, place)| is_away(place));
+        away.map(|(path, _)| path.clone()).collect()
+    }
+
+    /// The one that isn't there and this file is in.
+    pub(crate) fn away_with(&self, file: &Path) -> Option<PathBuf> {
+        let mut around = self.0.iter().filter(|(path, _)| file.starts_with(path));
+        let away = around.find(|(_, place)| is_away(place));
+        away.map(|(path, _)| path.clone())
+    }
+}
+
+fn is_away(place: &Option<Place>) -> bool {
+    !place.as_ref().is_some_and(Place::still_there)
+}
+
 impl Place {
     fn of(path: PathBuf) -> io::Result<Self> {
         let metadata = fs::metadata(&path)?;
@@ -272,11 +311,11 @@ impl Place {
         #[cfg(unix)]
         let volume = std::os::unix::fs::MetadataExt::dev(&metadata);
         Ok(Self {
+            #[cfg(target_os = "linux")]
+            disks: crate::disk::disks_under(&path),
             path,
             #[cfg(unix)]
             volume,
-            #[cfg(target_os = "linux")]
-            listed: is_listed(volume),
         })
     }
 
@@ -289,7 +328,9 @@ impl Place {
             return false;
         }
         #[cfg(target_os = "linux")]
-        if self.listed && !now.listed {
+        if let Some(disks) = &self.disks
+            && (disks.is_empty() || now.disks != self.disks)
+        {
             return false;
         }
         let _ = now;
@@ -308,12 +349,6 @@ fn is_kept_from_us(error: &io::Error) -> bool {
             kind,
             PermissionDenied | ResourceBusy | WouldBlock | ExecutableFileBusy
         )
-}
-
-#[cfg(target_os = "linux")]
-fn is_listed(volume: u64) -> bool {
-    let (major, minor) = (rustix::fs::major(volume), rustix::fs::minor(volume));
-    Path::new(&format!("/sys/dev/block/{major}:{minor}")).exists()
 }
 
 #[cfg(test)]
@@ -489,6 +524,13 @@ mod tests {
             other.0[at].volume += 1;
             assert!(!other.still_there(), "{at}");
         }
+        // The system doesn't list its disk any more.
+        #[cfg(target_os = "linux")]
+        for at in 0..3 {
+            let mut other = Whereabouts::of(&source, &[]).unwrap();
+            other.0[at].disks = Some(["pulled".to_owned()].into());
+            assert!(!other.still_there(), "{at}");
+        }
     }
 
     #[cfg(unix)]
@@ -506,6 +548,9 @@ mod tests {
         // With something else as well.
         let both = Source::Files(vec![folder.path().to_path_buf(), PathBuf::from("/")]);
         assert!(drives(&both).contains(&dev));
+        // One that's two folders down.
+        #[cfg(target_os = "linux")]
+        assert!(drives(&whole).contains(&PathBuf::from("/dev/pts")));
         let given = Source::Files(vec![dev]);
         let found = drives(&given);
         // It can have more of them inside.

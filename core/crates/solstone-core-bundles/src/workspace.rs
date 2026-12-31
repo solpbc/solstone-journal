@@ -25,15 +25,22 @@ use solstone_core_journal_io::lease::{
 };
 use solstone_core_journal_io::{JsonWriteOptions, remove_contained_tree, write_json};
 
+use crate::disk::{Disks, ThisComputer};
 use crate::entry::{Entry, Kind, Problem, What};
 use crate::intake::{Refused, Whereabouts, drives, look};
 use crate::limits::Limits;
 use crate::list::{Checkpoint, Finished, ListError, Options, Resume, Sink, Source, list};
 use crate::meter::hex;
+use crate::place::{NotBound, Place, Recovery, Trouble};
+use crate::save::Sizes;
+use crate::saved::{self, Key};
+use crate::seal::Secret;
 
 const VERSION: u32 = 1;
 const FOLDER: &str = "bundles/.workspace";
 const REMOVING: &str = ".removing_";
+/// Names what the last save ended for want of.
+pub(crate) const LEFT: &str = "left";
 const MIB: u64 = 1024 * 1024;
 /// What a run wants before it starts, above the space the journal keeps.
 const ROOM_TO_START: u64 = 64 * MIB;
@@ -54,6 +61,47 @@ pub enum WorkError {
     AlreadyListed,
     #[error("damaged")]
     Damaged,
+    /// Its list has to be whole first.
+    #[error("not_listed")]
+    NotListed,
+    #[error("already_saved")]
+    AlreadySaved,
+    /// This place has some of its pieces.
+    #[error("saving_elsewhere")]
+    SavingElsewhere(String),
+    #[error("no_such_place")]
+    NoSuchPlace,
+    #[error("place_not_there")]
+    PlaceNotThere,
+    #[error("place_on_journal_disk")]
+    PlaceOnJournalDisk,
+    #[error("place_on_source_disk")]
+    PlaceOnSourceDisk,
+    /// Which disk it's on can't be told, and then the answer is no.
+    #[error("place_disk_unknown")]
+    PlaceDiskUnknown,
+    /// Something is there that isn't ours, and none of it opens.
+    #[error("place_not_ours")]
+    PlaceNotOurs,
+    /// Another drive is where it was, or it was wiped.
+    #[error("place_is_another")]
+    PlaceIsAnother,
+    #[error("place_gone")]
+    PlaceGone,
+    #[error("place_full")]
+    PlaceFull,
+    #[error("place_failing")]
+    PlaceFailing,
+    /// It can't be asked what it really has. The computer would answer for it.
+    #[error("place_cant_be_checked")]
+    PlaceUnproven,
+    #[error("recovery_key_not_confirmed")]
+    KeyNotConfirmed,
+    #[error("recovery_key_changing")]
+    KeyChanging,
+    /// The journal's list of keys was sealed with another one.
+    #[error("keys_need_another_recovery_key")]
+    KeysNeedAnotherKey,
     #[error("workspace_failed")]
     Workspace(#[source] io::Error),
 }
@@ -64,7 +112,7 @@ impl From<io::Error> for WorkError {
     }
 }
 
-type Done<T> = Result<T, WorkError>;
+pub(crate) type Done<T> = Result<T, WorkError>;
 
 /// How a bundle rests while nothing works on it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,31 +145,101 @@ pub enum Wait {
     SourceGone,
     /// What's there now isn't what was being listed.
     SourceChanged,
+    PlaceGone,
+    /// This many bytes have to be freed on it.
+    PlaceFull {
+        free_up: u64,
+    },
+    /// It takes things, and doesn't give them back.
+    PlaceFailing,
+    /// None of its files could be read.
+    NothingSaved,
+    /// Everything else is there. `Saving::left` says how many they are, and
+    /// it's for the owner to say whether to go on without them.
+    CouldNotRead,
+    /// These didn't open when the bundle was listed, so nothing says what's in
+    /// them. Trying again doesn't change that, and listing it again does.
+    FoldersClosed,
+}
+
+/// How far a listed bundle is on its way to a place.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Saving {
+    pub place: String,
+    /// It's being worked on right now. Never written down.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub now: bool,
+    #[serde(flatten)]
+    pub rest: Rest,
+    pub done: Progress,
+    /// What it waits for, when it couldn't be read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub left: Option<Left>,
+}
+
+/// The source's own files, and not what's packed inside them.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Progress {
+    pub files: u64,
+    pub bytes: u64,
+    /// Files, links and folders that the owner went on without.
+    pub not_saved: u64,
+}
+
+/// What a save ended for want of. [`Workspace::left`] names it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Left {
+    /// For [`Workspace::save_without`]. Another list has another one, and
+    /// there's none when nothing would be left without these.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// Files, links and folders.
+    pub count: u64,
+}
+
+/// One of them.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Named {
+    /// As it's listed. Several of what was handed over can have the same one.
+    pub path: String,
+    /// The original name's bytes in hex, when they aren't UTF-8.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw_path: Option<String>,
+    /// Where it is on this computer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    pub what: What,
+    /// None when what it's in isn't there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<Problem>,
+    pub(crate) key: Key,
 }
 
 /// `job.json`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct Job {
+pub(crate) struct Job {
     version: u32,
-    name: String,
-    added: String,
+    pub(crate) name: String,
+    pub(crate) added: String,
     source: Vec<StoredPath>,
     is_folder: bool,
     /// The folders in it that were a drive of their own.
-    drives: Vec<StoredPath>,
+    pub(crate) drives: Vec<StoredPath>,
     /// The journal was inside the source, and isn't in the list.
-    left_out_journal: bool,
+    pub(crate) left_out_journal: bool,
     /// The owner went ahead although these were missing.
-    as_is: Vec<String>,
-    rest: Rest,
+    pub(crate) as_is: Vec<String>,
+    pub(crate) rest: Rest,
     /// How long a finished list is.
-    length: u64,
+    pub(crate) length: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) saving: Option<Saving>,
 }
 
 /// A path as it is. Not every one is text.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
-enum StoredPath {
+pub(crate) enum StoredPath {
     Text(String),
     Raw(OsString),
 }
@@ -136,7 +254,7 @@ impl From<&PathBuf> for StoredPath {
 }
 
 impl StoredPath {
-    fn path(&self) -> PathBuf {
+    pub(crate) fn path(&self) -> PathBuf {
         match self {
             Self::Text(text) => text.into(),
             Self::Raw(raw) => raw.into(),
@@ -145,7 +263,7 @@ impl StoredPath {
 }
 
 impl Job {
-    fn source(&self) -> Option<Source> {
+    pub(crate) fn source(&self) -> Option<Source> {
         let mut paths = self.source.iter().map(StoredPath::path);
         if self.is_folder {
             return paths.next().map(Source::Folder);
@@ -165,7 +283,7 @@ pub struct Counts {
 }
 
 impl Counts {
-    fn add(&mut self, entry: &Entry) {
+    pub(crate) fn add(&mut self, entry: &Entry) {
         self.entries += 1;
         if entry.what == What::File {
             *self.files.entry(entry.kind).or_default() += 1;
@@ -203,6 +321,8 @@ pub struct Bundle {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub as_is: Vec<String>,
     pub counts: Counts,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub saving: Option<Saving>,
 }
 
 /// Part of a list.
@@ -234,13 +354,29 @@ impl Room for JournalDisk {
     }
 }
 
+/// A journal without a recovery key.
+struct NoKey;
+
+impl Recovery for NoKey {
+    fn key(&self) -> io::Result<Option<String>> {
+        Ok(None)
+    }
+
+    fn bind(&self) -> Result<String, NotBound> {
+        Err(NotBound::NotConfirmed)
+    }
+}
+
 pub struct Workspace<'a> {
-    journal: PathBuf,
-    folder: PathBuf,
-    room: &'a dyn Room,
+    pub(crate) journal: PathBuf,
+    pub(crate) folder: PathBuf,
+    pub(crate) room: &'a dyn Room,
     /// Set this to stop, from any thread.
-    stop: Arc<AtomicBool>,
-    every: Duration,
+    pub(crate) stop: Arc<AtomicBool>,
+    pub(crate) every: Duration,
+    pub(crate) disks: &'a dyn Disks,
+    pub(crate) recovery: &'a dyn Recovery,
+    pub(crate) sizes: Sizes,
 }
 
 impl<'a> Workspace<'a> {
@@ -251,7 +387,26 @@ impl<'a> Workspace<'a> {
             room,
             stop,
             every: Duration::from_secs(5),
+            disks: &ThisComputer,
+            recovery: &NoKey,
+            sizes: Sizes::default(),
         }
+    }
+
+    /// What it needs to save anything.
+    pub fn with_places(self, disks: &'a dyn Disks, recovery: &'a dyn Recovery) -> Self {
+        Self {
+            disks,
+            recovery,
+            ..self
+        }
+    }
+
+    /// For tests: a piece of 256 MiB takes a while to fill.
+    #[doc(hidden)]
+    pub fn in_pieces_of(self, piece: u64, alone: u64, most: usize) -> Self {
+        let sizes = Sizes { piece, alone, most };
+        Self { sizes, ..self }
     }
 
     /// How often a list is made safe while it grows. At zero, whenever it can be.
@@ -298,13 +453,14 @@ impl<'a> Workspace<'a> {
             as_is: if as_is { intake.missing } else { Vec::new() },
             rest,
             length: 0,
+            saving: None,
         };
         // It isn't a bundle until its job is written down. What a crash leaves
         // before that is cleared up like one that was being removed.
         let id = new_id()?;
         let coming = format!("{REMOVING}{id}");
         create_private(&self.folder.join(&coming))?;
-        self.save(&coming, "job.json", &job)?;
+        self.write(&coming, "job.json", &job)?;
         fs::rename(self.folder.join(&coming), self.folder.join(&id))?;
         if goes_ahead {
             self.work(&lease, &id, job)?;
@@ -341,8 +497,50 @@ impl<'a> Workspace<'a> {
             // Getting the lease cleared it up.
             return Ok(());
         }
+        if self.is_finished(id) {
+            return Err(WorkError::AlreadySaved);
+        }
+        // Its pieces are on record before anything goes that knows about them.
+        let mut places = self.leaves_pieces(id)?;
         fs::rename(self.folder.join(id), &going)?;
-        self.remove(&going)
+        self.remove(&going)?;
+        for place in &mut places {
+            // Whatever can't be removed now is when the drive's next seen.
+            let _ = self.tidy(place);
+        }
+        Ok(())
+    }
+
+    /// Writes down which pieces of a bundle are left, with the places that can
+    /// have them.
+    fn leaves_pieces(&self, id: &str) -> Done<Vec<Place>> {
+        let names = saved::names(&self.folder.join(id).join("pieces"))?;
+        if names.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut places = self.places_on_record()?;
+        if let Some(saving) = self.job(id).ok().and_then(|job| job.saving) {
+            places.retain(|place| place.id == saving.place);
+        }
+        for place in &mut places {
+            place.to_remove.insert(id.to_owned(), names.clone());
+            self.save_place(place)?;
+        }
+        Ok(places)
+    }
+
+    fn tidy(&self, place: &mut Place) -> Done<()> {
+        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
+        let mut drive = self.find(place, &Secret::new(&key))?;
+        // Without its label, there's no asking whether it's still there.
+        let set_up = drive.set_up(place).map_err(Trouble::Drive);
+        set_up.map_err(|trouble| drive.why(trouble))?;
+        self.remove_left(&drive, place)
+    }
+
+    /// Whether the journal has it for good.
+    pub(crate) fn is_finished(&self, id: &str) -> bool {
+        is_id(id) && is_folder(&self.journal.join("bundles").join(id))
     }
 
     pub fn list(&self) -> Done<Vec<Bundle>> {
@@ -381,12 +579,18 @@ impl<'a> Workspace<'a> {
             left_out_journal: false,
             as_is: Vec::new(),
             counts: Counts::default(),
+            saving: None,
         };
         match self.job(id) {
             Ok(job) => {
                 bundle.name = job.name;
                 bundle.added = job.added;
-                bundle.reading = working && job.rest == Rest::Paused(Pause::Stopped);
+                let is_open = |rest: &Rest| working && *rest == Rest::Paused(Pause::Stopped);
+                bundle.reading = is_open(&job.rest);
+                bundle.saving = job.saving.map(|saving| Saving {
+                    now: is_open(&saving.rest),
+                    ..saving
+                });
                 bundle.rest = job.rest;
                 bundle.left_out_journal = job.left_out_journal;
                 bundle.as_is = job.as_is;
@@ -426,7 +630,20 @@ impl<'a> Workspace<'a> {
         Ok(page)
     }
 
-    fn known(&self, id: &str) -> Done<()> {
+    /// What the last save ended for want of, from the `after`th on.
+    pub fn left(&self, id: &str, after: usize, limit: usize) -> Done<Vec<Named>> {
+        self.known(id)?;
+        let file = match File::open(self.folder.join(id).join(LEFT)) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            file => file?,
+        };
+        let lines = BufReader::new(file).lines().skip(after).take(limit);
+        lines
+            .map(|line| Ok(serde_json::from_str(&line?).map_err(io::Error::from)?))
+            .collect()
+    }
+
+    pub(crate) fn known(&self, id: &str) -> Done<()> {
         if is_id(id) && is_folder(&self.folder.join(id)) {
             Ok(())
         } else {
@@ -436,7 +653,7 @@ impl<'a> Workspace<'a> {
 
     /// One bundle at a time. Whoever gets the lease clears up what a crash
     /// left half removed.
-    fn lease(&self) -> Done<FileLease> {
+    pub(crate) fn lease(&self) -> Done<FileLease> {
         // Through a link, this would write outside the journal.
         for folder in [&self.journal.join("bundles"), &self.folder] {
             if fs::symlink_metadata(folder).is_ok_and(|metadata| !metadata.is_dir()) {
@@ -454,7 +671,8 @@ impl<'a> Workspace<'a> {
             let entry = entry?;
             let name = entry.file_name();
             let id = name.to_str().and_then(|name| name.strip_prefix(REMOVING));
-            if id.is_some_and(is_id) {
+            // Or of one that the journal got since.
+            if id.is_some_and(is_id) || name.to_str().is_some_and(|id| self.is_finished(id)) {
                 self.remove(&entry.path())?;
             }
         }
@@ -465,12 +683,12 @@ impl<'a> Workspace<'a> {
         clippy::disallowed_methods,
         reason = "system-internal: the workspace only holds what can be made again"
     )]
-    fn remove(&self, path: &Path) -> Done<()> {
+    pub(crate) fn remove(&self, path: &Path) -> Done<()> {
         let removed = remove_contained_tree(&self.journal, path);
         removed.map_err(|error| io::Error::other(error.to_string()).into())
     }
 
-    fn works_on_nothing(&self) -> io::Result<()> {
+    pub(crate) fn works_on_nothing(&self) -> io::Result<()> {
         match fs::remove_file(self.folder.join("working")) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
             _ => Ok(()),
@@ -485,17 +703,11 @@ impl<'a> Workspace<'a> {
         fs::read_to_string(self.folder.join("working")).ok()
     }
 
-    fn save(&self, id: &str, name: &str, value: &impl Serialize) -> Done<()> {
-        let options = JsonWriteOptions {
-            mode: Some(0o600),
-            indent: None,
-            sort_keys: false,
-        };
-        write_json(self.folder.join(id).join(name), value, options)
-            .map_err(|error| io::Error::other(error.to_string()).into())
+    pub(crate) fn write(&self, id: &str, name: &str, value: &impl Serialize) -> Done<()> {
+        write_private_json(&self.folder.join(id).join(name), value)
     }
 
-    fn job(&self, id: &str) -> Done<Job> {
+    pub(crate) fn job(&self, id: &str) -> Done<Job> {
         let mut job: Job =
             read_json(&self.folder.join(id).join("job.json")).ok_or(WorkError::Damaged)?;
         if job.version != VERSION {
@@ -525,12 +737,12 @@ impl<'a> Workspace<'a> {
     fn work(&self, _lease: &FileLease, id: &str, mut job: Job) -> Done<()> {
         // Whatever happens from here, this is how it's found if it's cut off.
         job.rest = Rest::Paused(Pause::Stopped);
-        self.save(id, "job.json", &job)?;
+        self.write(id, "job.json", &job)?;
         fs::write(self.folder.join("working"), id)?;
         let done = self.read(id, &job).and_then(|rest| {
             job.rest = rest;
             job.length = self.mark(id).map_or(0, |mark| mark.length);
-            self.save(id, "job.json", &job)
+            self.write(id, "job.json", &job)
         });
         self.works_on_nothing()?;
         done
@@ -539,7 +751,7 @@ impl<'a> Workspace<'a> {
     fn read(&self, id: &str, job: &Job) -> Done<Rest> {
         let spare = self.room.spare()?;
         if spare < signed(ROOM_TO_START) {
-            return Ok(no_room(spare));
+            return Ok(no_room(spare, ROOM_TO_START));
         }
         let source = job.source().ok_or(WorkError::Damaged)?;
         let drives: Vec<_> = job.drives.iter().map(StoredPath::path).collect();
@@ -573,7 +785,9 @@ impl<'a> Workspace<'a> {
             Err(ListError::Stopped) => Rest::Paused(Pause::Stopped),
             Err(ListError::SourceGone) => Rest::Waiting(Wait::SourceGone),
             Err(ListError::SourceChanged) => Rest::Waiting(Wait::SourceChanged),
-            Err(ListError::Sink(_)) if short.is_some() => no_room(short.unwrap_or(0)),
+            Err(ListError::Sink(_)) if short.is_some() => {
+                no_room(short.unwrap_or(0), ROOM_TO_START)
+            }
             Err(ListError::Sink(error)) => return Err(error.into()),
         };
         kept?;
@@ -639,17 +853,17 @@ fn finished(path: &Path, mark: &Mark, limits: &Limits) -> io::Result<Option<Fini
 }
 
 /// Entries, one line each.
-struct Lines {
+pub(crate) struct Lines {
     from: BufReader<File>,
     line: Vec<u8>,
     /// Where the last line began, and where the next one does.
     before: u64,
     at: u64,
-    end: u64,
+    pub(crate) end: u64,
 }
 
 impl Lines {
-    fn open(path: &Path, at: u64) -> io::Result<Self> {
+    pub(crate) fn open(path: &Path, at: u64) -> io::Result<Self> {
         let mut from = File::open(path)?;
         // A line starts after another, or at the beginning.
         let mut newline = *b"\n";
@@ -669,7 +883,7 @@ impl Lines {
         })
     }
 
-    fn next(&mut self) -> io::Result<Option<Entry>> {
+    pub(crate) fn next(&mut self) -> io::Result<Option<Entry>> {
         if self.at >= self.end {
             return Ok(None);
         }
@@ -711,7 +925,7 @@ impl Keeper<'_> {
         };
         self.entries.flush()?;
         sync_file(self.entries.get_ref())?;
-        self.workspace.save(&self.id, "mark.json", &mark)?;
+        self.workspace.write(&self.id, "mark.json", &mark)?;
         self.saved_at = Instant::now();
         self.saved_entries = mark.counts.entries;
         Ok(())
@@ -765,35 +979,44 @@ impl Sink for Keeper<'_> {
     }
 }
 
-fn no_room(spare: i64) -> Rest {
-    let free_up = signed(ROOM_TO_START).saturating_sub(spare).unsigned_abs();
+pub(crate) fn no_room(spare: i64, wanted: u64) -> Rest {
+    let free_up = signed(wanted).saturating_sub(spare).unsigned_abs();
     Rest::Paused(Pause::NoRoom { free_up })
 }
 
-fn signed(bytes: u64) -> i64 {
+pub(crate) fn signed(bytes: u64) -> i64 {
     i64::try_from(bytes).unwrap_or(i64::MAX)
 }
 
-fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {
+pub(crate) fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()
 }
 
-fn new_id() -> io::Result<String> {
+pub(crate) fn write_private_json(path: &Path, value: &impl Serialize) -> Done<()> {
+    let options = JsonWriteOptions {
+        mode: Some(0o600),
+        indent: None,
+        sort_keys: false,
+    };
+    write_json(path, value, options).map_err(|error| io::Error::other(error.to_string()).into())
+}
+
+pub(crate) fn new_id() -> io::Result<String> {
     let mut id = [0; 16];
     getrandom::fill(&mut id).map_err(|error| io::Error::other(error.to_string()))?;
     Ok(hex(&id))
 }
 
-fn is_folder(path: &Path) -> bool {
+pub(crate) fn is_folder(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_dir())
 }
 
-fn is_id(id: &str) -> bool {
+pub(crate) fn is_id(id: &str) -> bool {
     id.len() == 32 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// A folder only the owner can look into.
-fn create_private(folder: &Path) -> io::Result<()> {
+pub(crate) fn create_private(folder: &Path) -> io::Result<()> {
     let mut builder = fs::DirBuilder::new();
     builder.recursive(true);
     #[cfg(unix)]

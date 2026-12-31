@@ -17,7 +17,7 @@ use std::path::PathBuf;
 #[ignore = "requires native restic; set SOLSTONE_NATIVE_RESTIC"]
 fn custody_round_trip_after_off_with_and_without_server() {
     use solstone_core_backup::{
-        clear_backup_config, generate_and_store_keys, set_recovery_key_confirmed,
+        RECOVERY_BINDINGS, clear_backup_config, generate_and_store_keys, set_recovery_key_confirmed,
     };
     let binary = PathBuf::from(std::env::var_os("SOLSTONE_NATIVE_RESTIC").unwrap());
     for bound in [false, true] {
@@ -47,7 +47,9 @@ fn custody_round_trip_after_off_with_and_without_server() {
             .unwrap();
             let path = source.join("config/journal.json");
             let mut cfg: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-            cfg["backup"]["pds_recovery_bound"] = true.into();
+            for binding in RECOVERY_BINDINGS {
+                cfg["backup"][binding] = true.into();
+            }
             fs::write(path, serde_json::to_vec(&cfg).unwrap()).unwrap();
         }
         clear_backup_config(&source).unwrap();
@@ -71,7 +73,9 @@ fn custody_round_trip_after_off_with_and_without_server() {
             let mut doc: Value = serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
             doc["test_label"] = json!(label);
             if bound {
-                doc["backup"]["pds_recovery_bound"] = true.into();
+                for binding in RECOVERY_BINDINGS {
+                    doc["backup"][binding] = true.into();
+                }
             }
             fs::write(&config, serde_json::to_vec(&doc).unwrap()).unwrap();
         };
@@ -116,7 +120,9 @@ fn custody_round_trip_after_off_with_and_without_server() {
         let backup = get_backup_config(&fresh).unwrap();
         assert_eq!(backup["recovery_key"], key.recovery_key);
         assert_eq!(backup["confirmed_recovery_key"], true);
-        assert_eq!(backup.contains_key("pds_recovery_bound"), bound);
+        for binding in RECOVERY_BINDINGS {
+            assert_eq!(backup.contains_key(binding), bound);
+        }
         assert!(!fresh.join("pds").exists());
         assert!(!fresh.join(".pds-restore-synthetic").exists());
         let fresh = temp.path().join("journal-restore");
@@ -188,7 +194,9 @@ fn custody_round_trip_after_off_with_and_without_server() {
                 serde_json::from_slice(&fs::read(older.join("config/journal.json")).unwrap())
                     .unwrap();
             assert_eq!(doc["test_label"], "selected");
-            assert_eq!(doc["backup"]["pds_recovery_bound"], true);
+            for binding in RECOVERY_BINDINGS {
+                assert_eq!(doc["backup"][binding], true);
+            }
             assert_eq!(doc["backup"]["recovery_key"], active);
             assert_eq!(doc["backup"]["confirmed_recovery_key"], true);
             assert_ne!(crate::rotate_recovery_key(&older, &tools).status, "ok");
@@ -201,7 +209,9 @@ fn custody_round_trip_after_off_with_and_without_server() {
         let backup = get_backup_config(&fresh).unwrap();
         assert_eq!(backup["recovery_key"], active);
         assert_eq!(backup["confirmed_recovery_key"], true);
-        assert_eq!(backup["pds_recovery_bound"], true);
+        for binding in RECOVERY_BINDINGS {
+            assert_eq!(backup[binding], true);
+        }
         if !bound {
             assert_eq!(read(&fresh, "notes/example.txt"), "newer memory");
         }

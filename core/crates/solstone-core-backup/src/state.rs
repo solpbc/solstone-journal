@@ -91,6 +91,48 @@ pub fn journal_recovery_key(journal: &Path) -> Result<Option<String>, BackupErro
     }
 }
 
+/// What else the journal's recovery key opens: its server's recovery, and the
+/// keys of sealed bundles. While one of these is in the backup settings, the
+/// key can't be replaced, and the settings can't be cleared or restored
+/// without it.
+pub const RECOVERY_BINDINGS: [&str; 2] = ["pds_recovery_bound", "bundles_recovery_bound"];
+
+/// The bindings that a journal's backup settings have.
+pub fn recovery_bindings(backup: Option<&Map<String, Value>>) -> Vec<&'static str> {
+    let has = |binding: &&str| backup.is_some_and(|backup| backup.contains_key(*binding));
+    RECOVERY_BINDINGS.into_iter().filter(has).collect()
+}
+
+/// Whether the recovery key can be bound to something now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecoveryKeyRefusal {
+    /// There's none, or its owner never confirmed having it.
+    NotConfirmed,
+    /// It's being replaced, or that was cut off half way.
+    Changing,
+}
+
+/// Binds the recovery key to the journal's sealed bundles, and gives it. That's
+/// in one write, so no replacement can come in between.
+pub fn bind_recovery_key_to_bundles(
+    journal: &Path,
+) -> Result<Result<String, RecoveryKeyRefusal>, BackupError> {
+    mutate_backup_section(journal, |backup| {
+        if backup.contains_key("pending_key_revocation") {
+            return Ok((false, Err(RecoveryKeyRefusal::Changing)));
+        }
+        let confirmed = backup.get("confirmed_recovery_key") == Some(&Value::Bool(true));
+        let key = backup.get("recovery_key").and_then(Value::as_str);
+        let Some(key) = key.filter(|_| confirmed).map(str::to_owned) else {
+            return Ok((false, Err(RecoveryKeyRefusal::NotConfirmed)));
+        };
+        format_recovery_key_display(&key)?;
+        backup.insert("bundles_recovery_bound".to_owned(), Value::Bool(true));
+        // Written again on a retry too, in case the first one never got safe.
+        Ok((true, Ok(key)))
+    })
+}
+
 /// Complete an existing confirmed setup after a destination was cleared.
 pub fn prepare_daily_key(journal: &Path) -> Result<(), BackupError> {
     mutate_backup_section(journal, |backup| {
@@ -314,9 +356,11 @@ pub(crate) fn cleared_settings(backup: &Map<String, Value>) -> Map<String, Value
     for field in [
         "recovery_key",
         "confirmed_recovery_key",
-        "pds_recovery_bound",
         "pending_key_revocation",
-    ] {
+    ]
+    .into_iter()
+    .chain(RECOVERY_BINDINGS)
+    {
         if let Some(value) = backup.get(field) {
             cleared.insert(field.into(), value.clone());
         }
@@ -1391,6 +1435,36 @@ mod tests {
         let path = root.join("config/journal.json");
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn bundles_are_only_bound_to_a_confirmed_key_that_stays() {
+        let journal = tempfile::tempdir().unwrap();
+        let bind = || bind_recovery_key_to_bundles(journal.path()).unwrap();
+        let bound = || recovery_bindings(get_backup_config(journal.path()).ok().as_ref());
+        assert_eq!(bind(), Err(RecoveryKeyRefusal::NotConfirmed));
+        let key = generate_and_store_keys(journal.path())
+            .unwrap()
+            .recovery_key;
+        assert_eq!(bind(), Err(RecoveryKeyRefusal::NotConfirmed));
+        set_recovery_key_confirmed(journal.path(), true).unwrap();
+        let path = config_path(journal.path());
+        let before = fs::read(&path).unwrap();
+        let mut config: Value = serde_json::from_slice(&before).unwrap();
+        // Whatever it holds, a replacement isn't over while it's there.
+        config["backup"]["pending_key_revocation"] = Value::Null;
+        fs::write(&path, serde_json::to_vec(&config).unwrap()).unwrap();
+        assert_eq!(bind(), Err(RecoveryKeyRefusal::Changing));
+        assert!(bound().is_empty());
+        fs::write(&path, before).unwrap();
+        for _ in 0..2 {
+            assert_eq!(bind(), Ok(key.clone()));
+            assert_eq!(bound(), ["bundles_recovery_bound"]);
+        }
+        // It outlives the backup, and the one of the server is another.
+        clear_backup_config(journal.path()).unwrap();
+        assert_eq!(bound(), ["bundles_recovery_bound"]);
+        assert_eq!(journal_recovery_key(journal.path()).unwrap(), Some(key));
     }
 
     fn config_path(root: &Path) -> std::path::PathBuf {

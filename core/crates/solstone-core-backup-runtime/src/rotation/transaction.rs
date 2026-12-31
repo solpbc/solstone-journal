@@ -251,8 +251,8 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
     // Serialize with server creation and archive adoption, even in builds
     // without the server. A restored journal can lack the local server tree.
-    if backup.contains_key("pds_recovery_bound") {
-        return error("pds_recovery_bound");
+    if let Some(binding) = solstone_core_backup::recovery_bindings(Some(backup)).first() {
+        return error(*binding);
     }
     let Ok(file) = std::fs::File::options()
         .read(true)
@@ -275,6 +275,16 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(_) => return stopped("reading the pds folder"),
         Ok(_) => return error("pds_recovery_bound"),
+    }
+    // A copy of the journal can have these and not the mark in its settings.
+    match root
+        .canonical_path()
+        .join("bundles/keys.age")
+        .symlink_metadata()
+    {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => return stopped("reading the bundles folder"),
+        Ok(_) => return error("bundles_recovery_bound"),
     }
     let pending_intent = match backup.get("pending_key_revocation") {
         None => None,
@@ -955,6 +965,8 @@ mod tests {
         for state in [
             "live",
             "restored",
+            "bundles",
+            "bundles without the mark",
             #[cfg(unix)]
             "unavailable",
         ] {
@@ -968,6 +980,13 @@ mod tests {
                     serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
                 state["backup"]["pds_recovery_bound"] = true.into();
                 std::fs::write(&config, serde_json::to_vec(&state).unwrap()).unwrap();
+            } else if state == "bundles" {
+                solstone_core_backup::set_recovery_key_confirmed(dir.path(), true).unwrap();
+                let bound = solstone_core_backup::bind_recovery_key_to_bundles(dir.path());
+                assert!(bound.unwrap().is_ok());
+            } else if state == "bundles without the mark" {
+                std::fs::create_dir(dir.path().join("bundles")).unwrap();
+                std::fs::write(dir.path().join("bundles/keys.age"), "sealed").unwrap();
             } else {
                 let live = dir.path().join("pds/live");
                 std::fs::create_dir_all(&live).unwrap();
@@ -987,6 +1006,8 @@ mod tests {
                 &services(&runner, &Http, &TestClock, &Maintenance),
             );
             assert_eq!(result.status, "error");
+            let bundles = result.reason_code.as_deref() == Some("bundles_recovery_bound");
+            assert_eq!(bundles, state.starts_with("bundles"));
             assert!(runner.commands.borrow().is_empty());
             assert_eq!(std::fs::read(config).unwrap(), before);
         }
@@ -1061,6 +1082,76 @@ mod tests {
             vec!["key list", "key add", "cat config", "key remove"]
         );
     }
+    /// Bundles need the key to stay, so binding them stops a change that's under
+    /// way, until the new key is in the settings. Then binding is refused.
+    #[test]
+    fn a_change_under_way_never_takes_the_key_from_bundles() {
+        struct Binding<'a> {
+            inner: Script,
+            journal: &'a Path,
+            during: &'a str,
+            bound: RefCell<Option<bool>>,
+        }
+        impl ToolRunner for Binding<'_> {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                if self.during.split(' ').eq(request.argv.iter().take(2)) {
+                    let bound = solstone_core_backup::bind_recovery_key_to_bundles(self.journal);
+                    *self.bound.borrow_mut() = Some(bound.unwrap().is_ok());
+                }
+                self.inner.run(request)
+            }
+            fn run_cancellable(
+                &self,
+                request: &ToolRequest<'_>,
+                _: &ArchiveCancellation,
+            ) -> io::Result<ToolOutput> {
+                self.run(request)
+            }
+        }
+        for (during, binds) in [
+            ("key list", true),
+            ("key add", true),
+            ("cat config", true),
+            ("key remove", false),
+        ] {
+            let journal = journal();
+            solstone_core_backup::set_recovery_key_confirmed(journal.path(), true).unwrap();
+            let key = || {
+                let keys = solstone_core_backup::get_keys(journal.path()).unwrap();
+                keys.unwrap().recovery_key
+            };
+            let before = key();
+            let runner = Binding {
+                inner: Script {
+                    outputs: RefCell::new(VecDeque::from([
+                        output(0, "[{\"id\":\"old\",\"current\":true}]"),
+                        output(0, ""),
+                        output(0, ""),
+                        output(0, ""),
+                    ])),
+                    commands: RefCell::new(vec![]),
+                },
+                journal: journal.path(),
+                during,
+                bound: RefCell::new(None),
+            };
+            let result = rotate_recovery_key(
+                journal.path(),
+                &services(&runner, &Http, &TestClock, &Maintenance),
+            );
+            assert_eq!(*runner.bound.borrow(), Some(binds), "{during}");
+            assert_eq!(result.status == "ok", !binds, "{during}");
+            assert_eq!(key() == before, binds, "{during}");
+            let config = solstone_core_backup::get_backup_config(journal.path()).unwrap();
+            assert_eq!(config["confirmed_recovery_key"], binds, "{during}");
+            let marks = solstone_core_backup::recovery_bindings(Some(&config));
+            assert_eq!(!marks.is_empty(), binds, "{during}");
+            let commands = runner.inner.commands.borrow();
+            let removed = commands.iter().any(|argv| argv[1] == "remove");
+            assert_eq!(removed, !binds, "{during}");
+        }
+    }
+
     // What restic says when S3 storage doesn't know the credentials. It keeps
     // trying until it's stopped, so the exit is the limit's.
     const REFUSED: &str = "Stat(<config/>) returned error, retrying after 1.3s: Stat: The Access Key Id you provided does not exist in our records.\n";

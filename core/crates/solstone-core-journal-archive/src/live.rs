@@ -121,6 +121,8 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
             | "entities" | "facets" | "speakers" | "mcp-endpoint",
             ..,
         ] => true,
+        // A saved bundle never changes. Its keys and the drives it's on do.
+        ["bundles", "keys.age"] | ["bundles", "places", _] => true,
         // A week is written again when its corrections ask for it.
         ["reflections", "weekly", _] => true,
         // A tile's blobs and manifests are named by their content and never rewritten.
@@ -195,6 +197,22 @@ pub(crate) fn is_live_append_only_jsonl(member: &str) -> bool {
 )]
 mod tests {
     use std::collections::BTreeSet;
+
+    #[test]
+    fn a_bundles_keys_and_drives_change_and_the_bundle_doesnt() {
+        for (member, changes) in [
+            ("bundles/keys.age", true),
+            ("bundles/places/0123.json", true),
+            ("bundles/0123/bundle.json", false),
+            ("bundles/0123/batches/1/pieces", false),
+        ] {
+            assert_eq!(
+                super::is_live_atomic_rewritable(member),
+                changes,
+                "{member}"
+            );
+        }
+    }
 
     #[test]
     fn notifications_history_is_live_snapshottable_metadata() {

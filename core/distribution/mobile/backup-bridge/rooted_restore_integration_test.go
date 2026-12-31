@@ -690,7 +690,9 @@ func writeJournalSettings(t *testing.T, f *rootedTestFixture, key, label string,
 	t.Helper()
 	backup := map[string]any{"recovery_key": key}
 	if bound {
-		backup["pds_recovery_bound"] = true
+		for _, binding := range recoveryBindings {
+			backup[binding] = true
+		}
 	}
 	body, err := json.Marshal(map[string]any{"label": label, "backup": backup})
 	if err != nil {
@@ -722,11 +724,12 @@ func TestRootedRestoreCurrentKeyFromNewerJournalOnly(t *testing.T) {
 	var doc struct {
 		Label  string
 		Backup struct {
-			Key   string `json:"recovery_key"`
-			Bound bool   `json:"pds_recovery_bound"`
+			Key     string `json:"recovery_key"`
+			Bound   bool   `json:"pds_recovery_bound"`
+			Bundles bool   `json:"bundles_recovery_bound"`
 		}
 	}
-	if err != nil || json.Unmarshal(body, &doc) != nil || doc.Label != "selected" || doc.Backup.Key != string(f.recovery) || !doc.Backup.Bound {
+	if err != nil || json.Unmarshal(body, &doc) != nil || doc.Label != "selected" || doc.Backup.Key != string(f.recovery) || !doc.Backup.Bound || !doc.Backup.Bundles {
 		t.Fatal("incorrect settings")
 	}
 	if content, err := os.ReadFile(filepath.Join(target, "owner.txt")); err != nil || string(content) != "original record" {
@@ -746,8 +749,8 @@ func TestRootedRestoreCurrentKeyFromNewerJournalOnly(t *testing.T) {
 	id, h := rootedTestStart(t, f, rootedTestRequest(t, f, target, unbound.snapshotID, f.recovery))
 	actual, _, _ := rootedTestWait(t, id, h)
 	body, err = os.ReadFile(filepath.Join(target, "config", "journal.json"))
-	doc.Backup.Bound = false
-	if actual.status != StatusOk || err != nil || json.Unmarshal(body, &doc) != nil || !doc.Backup.Bound || doc.Label != "unbound" {
+	doc.Backup.Bound, doc.Backup.Bundles = false, false
+	if actual.status != StatusOk || err != nil || json.Unmarshal(body, &doc) != nil || !doc.Backup.Bound || !doc.Backup.Bundles || doc.Label != "unbound" {
 		t.Fatal("retry forgot local binding", actual.status)
 	}
 	writeJournalSettings(t, f, strings.Repeat("C", 64), "later", true)
@@ -793,11 +796,12 @@ func TestRootedRestoreMatchingJournalInterruptedBeforeSettings(t *testing.T) {
 	body, err := os.ReadFile(cfg)
 	var doc struct {
 		Backup struct {
-			Key   string `json:"recovery_key"`
-			Bound bool   `json:"pds_recovery_bound"`
+			Key     string `json:"recovery_key"`
+			Bound   bool   `json:"pds_recovery_bound"`
+			Bundles bool   `json:"bundles_recovery_bound"`
 		}
 	}
-	if err != nil || json.Unmarshal(body, &doc) != nil || !doc.Backup.Bound || doc.Backup.Key != string(f.recovery) {
+	if err != nil || json.Unmarshal(body, &doc) != nil || !doc.Backup.Bound || !doc.Backup.Bundles || doc.Backup.Key != string(f.recovery) {
 		t.Fatal("lost binding or key after retry")
 	}
 }

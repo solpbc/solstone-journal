@@ -103,7 +103,7 @@ impl InitRestore<'_> {
         latest: &JournalSnapshot,
         authorities: &[&JournalSnapshot],
         snapshot: &JournalSnapshot,
-        already_bound: bool,
+        already_bound: &[&'static str],
     ) -> Result<Config, RestoreStop> {
         let mut selected = self.settings(&snapshot.id, self.tree_path)?;
         let mut donor = if latest.id == snapshot.id {
@@ -121,7 +121,8 @@ impl InitRestore<'_> {
         if current["backup"]["recovery_key"] != self.key {
             return Err("restore_retired_key".into());
         }
-        let mut bound = already_bound || current["backup"].get("pds_recovery_bound").is_some();
+        let mut bound = already_bound.to_vec();
+        bound.extend(recovery_bindings(current["backup"].as_object()));
         for authority in authorities {
             if authority.id == latest.id || authority.id == snapshot.id {
                 continue;
@@ -133,18 +134,17 @@ impl InitRestore<'_> {
             if prior["backup"]["recovery_key"] != self.key {
                 return Err("restore_retired_key".into());
             }
-            bound |= prior["backup"].get("pds_recovery_bound").is_some();
+            bound.extend(recovery_bindings(prior["backup"].as_object()));
         }
         let backup = selected
             .get_mut("backup")
             .and_then(Value::as_object_mut)
             .ok_or("restore_key_invalid")?;
-        let bind = bound && !backup.contains_key("pds_recovery_bound");
         if let Some(ref mut doc) = donor {
             backup.insert("recovery_key".into(), doc["backup"]["recovery_key"].take());
         }
-        if bind {
-            backup.insert("pds_recovery_bound".into(), Value::Bool(true));
+        for binding in bound {
+            backup.entry(binding).or_insert(Value::Bool(true));
         }
         Ok(selected)
     }
@@ -165,8 +165,9 @@ impl InitRestore<'_> {
                     !b.contains_key("pending_key_revocation")
                         && b.get("recovery_key")
                             .is_none_or(|v| v.is_null() || v == self.key)
-                        && (!b.contains_key("pds_recovery_bound")
-                            || settings["backup"].get("pds_recovery_bound").is_some())
+                        && recovery_bindings(Some(b))
+                            .iter()
+                            .all(|binding| settings["backup"].get(binding).is_some())
                 });
                 if allowed {
                     *existing = settings;

@@ -13,6 +13,9 @@ publish = false
 workspace = true
 
 [dependencies]
+# Seals what goes to a drive, in a format the official `age` program opens.
+# Its default features would only add other kinds of keys.
+age = { version = "=0.13.0", default-features = false }
 # Every decompressor here is native Rust. `bzip2` uses its default Rust
 # backend, `lzma-rust2` is built without its encoder and without
 # `optimization` (its only unsafe code), and none of them builds C.
@@ -32,6 +35,7 @@ serde_json.workspace = true
 # doesn't. Everything a bundle holds goes through it.
 sha2 = "0.11.0"
 signal-hook = "0.3.18"
+solstone-core-backup.workspace = true
 solstone-core-journal-io = { path = "../solstone-core-journal-io" }
 tar.workspace = true
 tempfile = "3.24.0"
@@ -39,6 +43,9 @@ thiserror.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 rustix.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+plist.workspace = true
 
 [dev-dependencies]
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

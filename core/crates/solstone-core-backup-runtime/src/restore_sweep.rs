@@ -138,7 +138,7 @@ pub fn mark_init_restore(journal: &Path) -> io::Result<()> {
     }
     let cfg = solstone_core_backup::get_backup_config(journal).map_err(io::Error::other)?;
     if !server_absent(journal)
-        || cfg.contains_key("pds_recovery_bound")
+        || !solstone_core_backup::recovery_bindings(Some(&cfg)).is_empty()
         || cfg.contains_key("pending_key_revocation")
         || !cfg["recovery_key"].is_null()
     {
@@ -196,7 +196,7 @@ fn abandon_with(journal: &Path, before_remove: impl FnOnce()) -> io::Result<()> 
     }
     let cfg = solstone_core_backup::get_backup_config(journal).map_err(io::Error::other)?;
     let allowed = match &cfg["recovery_key"] {
-        Value::Null => !cfg.contains_key("pds_recovery_bound"),
+        Value::Null => solstone_core_backup::recovery_bindings(Some(&cfg)).is_empty(),
         Value::String(key) => recorded_copy(journal, key),
         _ => false,
     };

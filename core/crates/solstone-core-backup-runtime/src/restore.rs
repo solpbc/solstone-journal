@@ -12,8 +12,8 @@ use std::time::Duration;
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
     Destination, FilesUntold, HostedBinding, assemble_backend_env, get_backup_config,
-    load_hosted_binding, parse_recovery_key, save_hosted_binding, set_destination,
-    set_recovery_key_confirmed,
+    load_hosted_binding, parse_recovery_key, recovery_bindings, save_hosted_binding,
+    set_destination, set_recovery_key_confirmed,
 };
 
 use crate::check_verdict::proves_damage;
@@ -1527,9 +1527,8 @@ fn restore_journal_with(
     }
     // A whole-journal restore cannot replace a server or its key. The
     // live server is deliberately absent from ordinary backups.
-    let already_bound =
-        get_backup_config(journal).is_ok_and(|b| b.contains_key("pds_recovery_bound"));
-    if !restore_sweep::server_absent(journal) || (!adopted && already_bound) {
+    let already_bound = recovery_bindings(get_backup_config(journal).ok().as_ref());
+    if !restore_sweep::server_absent(journal) || (!adopted && !already_bound.is_empty()) {
         return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
     }
     let active_binding = std::cell::RefCell::new(load_hosted_binding(journal));
@@ -1776,7 +1775,8 @@ fn restore_journal_with(
         );
     }
     #[cfg(not(target_os = "ios"))]
-    let replacement = match operation.replacement(&latest, &authorities, &snapshot, already_bound) {
+    let replacement = match operation.replacement(&latest, &authorities, &snapshot, &already_bound)
+    {
         Ok(value) => value,
         Err(stop) => return unrecorded_outcome(stop.draft()),
     };

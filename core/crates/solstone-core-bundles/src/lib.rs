@@ -14,27 +14,43 @@
 //! - **One bad item doesn't stop the rest.** It's reported with a [`Problem`].
 //! - **Nothing is changed in the source,** and links are never followed.
 
+mod batch;
+mod check;
 mod command;
 mod decode;
+mod disk;
 mod entry;
 mod intake;
+mod keys;
 mod kind;
 mod limits;
 mod list;
 mod meter;
+mod piece;
+mod place;
 mod readat;
+mod recover;
+mod save;
+mod saved;
 mod scratch;
+mod seal;
 mod tarball;
 mod walk;
 mod workspace;
 mod zipfile;
 
+pub use batch::{Saved, SavedBundles};
+pub use check::Checked;
 pub use command::run_command;
+pub use disk::{Disks, Step, ThisComputer};
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};
 pub use limits::Limits;
 pub use list::{
     Checkpoint, Finished, ListError, Locks, Options, Resume, Sink, Source, Summary, list, locks,
 };
+pub use place::{DriveKind, JournalKey, NotBound, Recovery, ShownPlace};
+pub use recover::{RecoverError, Recovered, recover};
 pub use workspace::{
-    Bundle, Counts, JournalDisk, Page, Pause, Rest, Room, Wait, WorkError, Workspace,
+    Bundle, Counts, JournalDisk, Left, Named, Page, Pause, Progress, Rest, Room, Saving, Wait,
+    WorkError, Workspace,
 };
