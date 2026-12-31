@@ -31,6 +31,7 @@ use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
 use super::detected_entities::{read_detected_entities, read_detected_entities_strict};
 use super::error::{FacetEntityWriteError, FacetStoreError};
 use super::facet_entities::list_scoped_facet_entities;
+use super::map::list_facet_directories;
 use super::relationship_scans::enrich_relationship_with_journal;
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -292,14 +293,7 @@ pub fn iter_detected_entity_names_and_types_since_strict(
     let facet_dirs = if let Some(facet) = facet {
         vec![facet.to_owned()]
     } else {
-        let facets = contained_path(journal_root, "facets")
-            .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))?;
-        list_dir_entries(&facets)
-            .map_err(FacetStoreError::from)?
-            .into_iter()
-            .filter(|facet| facet.kind == DirEntryKind::Directory)
-            .map(|facet| facet.name.to_string_lossy().into_owned())
-            .collect()
+        list_facet_directories(journal_root)?
     };
     for facet_dir in facet_dirs {
         for day in detected_days(journal_root, &facet_dir)? {
@@ -346,14 +340,7 @@ fn iter_detected_entity_names_since_with_reader(
     let facet_dirs = if let Some(facet) = requested_facet {
         vec![facet.to_owned()]
     } else {
-        let facets = contained_path(journal_root, "facets")
-            .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))?;
-        list_dir_entries(&facets)
-            .map_err(FacetStoreError::from)?
-            .into_iter()
-            .filter(|facet| facet.kind == DirEntryKind::Directory)
-            .map(|facet| facet.name.to_string_lossy().into_owned())
-            .collect()
+        list_facet_directories(journal_root)?
     };
     for facet_dir in facet_dirs {
         for day in detected_days(journal_root, &facet_dir)? {

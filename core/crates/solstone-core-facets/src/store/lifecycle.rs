@@ -47,8 +47,7 @@ use crate::{FacetTrustLockError, hold_facet_trust_lock};
 
 use super::error::{FacetStoreError, FacetWriteError};
 use super::identity::{FacetEntityLinkSnapshot, read_facet_entity_link};
-use super::map::list_facet_entity_directories;
-use super::paths::facets_dir;
+use super::map::{list_facet_directories, list_facet_entity_directories};
 use super::reference_scan::{EntityReferenceBreakdown, scan_entity_references};
 use super::write::{
     delete_facet_entity_link, mutate_detach_link, mutate_reattach_link, mutate_strip_detached_by,
@@ -445,13 +444,7 @@ fn walk_facet_entity_relationships(
     mut on_link: impl FnMut(&str, String, FacetEntityLinkSnapshot),
 ) -> Result<Vec<String>, FacetStoreError> {
     let mut damaged_paths = Vec::new();
-    let facet_entries =
-        list_dir_entries(&facets_dir(journal_root)?).map_err(FacetStoreError::from)?;
-    for entry in facet_entries
-        .into_iter()
-        .filter(|entry| entry.kind == DirEntryKind::Directory)
-    {
-        let facet_dir = entry.name.to_string_lossy().into_owned();
+    for facet_dir in list_facet_directories(journal_root)? {
         let entities_rel = format!("facets/{facet_dir}/entities");
         let entities_path = match contained_path(journal_root, &entities_rel) {
             Ok(p) => p,
@@ -794,12 +787,7 @@ fn delete_journal_entity_inner(
     }
     let references = scan_entity_references(journal_root, entity_id, &entity_dir, None)?;
     let mut facets_deleted = Vec::new();
-    for entry in list_dir_entries(&facets_dir(journal_root)?)
-        .map_err(FacetStoreError::from)?
-        .into_iter()
-        .filter(|entry| entry.kind == DirEntryKind::Directory)
-    {
-        let facet_dir = entry.name.to_string_lossy().into_owned();
+    for facet_dir in list_facet_directories(journal_root)? {
         let mut deleted_here = false;
         for relationship_dir in list_facet_entity_directories(journal_root, &facet_dir)? {
             let Some(link) = read_facet_entity_link(journal_root, &facet_dir, &relationship_dir)?

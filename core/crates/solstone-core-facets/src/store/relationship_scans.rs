@@ -7,13 +7,11 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::Value;
-use solstone_core_journal_io::{DirEntryKind, list_dir_entries};
 
 use super::error::{FacetEntityWriteError, FacetStoreError};
 use super::facet_entities::list_scoped_facet_entities;
 use super::identity::read_facet_entity_link;
-use super::map::list_facet_entity_directories;
-use super::paths::facets_dir;
+use super::map::{list_facet_directories, list_facet_entity_directories};
 
 /// One facet relationship associated with a resolved journal entity.
 #[derive(Debug, Clone, PartialEq)]
@@ -50,11 +48,7 @@ pub fn load_all_facet_relationships_across_facets(
     journal_root: &Path,
 ) -> Result<BTreeMap<String, Vec<FacetRelationshipRecord>>, FacetEntityWriteError> {
     let mut relationships = BTreeMap::new();
-    for entry in list_dir_entries(&facets_dir(journal_root)?).map_err(FacetStoreError::from)? {
-        if entry.kind != DirEntryKind::Directory {
-            continue;
-        }
-        let facet_dir = entry.name.to_string_lossy().into_owned();
+    for facet_dir in list_facet_directories(journal_root)? {
         for entity in list_scoped_facet_entities(journal_root, &facet_dir, true, true)? {
             relationships
                 .entry(entity.entity_dir)

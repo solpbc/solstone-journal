@@ -15,7 +15,7 @@ use solstone_core_journal_io::{
 
 use super::error::FacetStoreError;
 use super::identity::read_facet_entity_link;
-use super::map::list_facet_entity_directories;
+use super::map::{list_facet_directories, list_facet_entity_directories};
 use super::paths::{facet_entity_observations_path, facets_dir};
 
 /// Fixed per-surface counts observed before an entity deletion starts.
@@ -156,11 +156,7 @@ fn count_facet_relationships_and_observations(
     entity_id: &str,
     counts: &mut EntityReferenceBreakdown,
 ) -> Result<(), FacetStoreError> {
-    for entry in list_dir_entries(&facets_dir(root)?)? {
-        if entry.kind != DirEntryKind::Directory {
-            continue;
-        }
-        let facet = entry.name.to_string_lossy().into_owned();
+    for facet in list_facet_directories(root)? {
         for entity_dir in list_facet_entity_directories(root, &facet)? {
             let Some(link) = read_facet_entity_link(root, &facet, &entity_dir)? else {
                 continue;
@@ -198,11 +194,9 @@ fn count_activities(
     entity_id: &str,
     counts: &mut EntityReferenceBreakdown,
 ) -> Result<(), FacetStoreError> {
-    for entry in list_dir_entries(&facets_dir(root)?)? {
-        if entry.kind != DirEntryKind::Directory {
-            continue;
-        }
-        let activity_dir = entry.path.join("activities");
+    let facets = facets_dir(root)?;
+    for facet in list_facet_directories(root)? {
+        let activity_dir = facets.join(&facet).join("activities");
         for activity in list_dir_entries(&activity_dir)? {
             if activity.kind != DirEntryKind::File
                 || activity.path.extension() != Some("jsonl".as_ref())
@@ -226,7 +220,7 @@ fn count_activities(
                 }
             }
         }
-        let experience_dir = entry.path.join("experiences");
+        let experience_dir = facets.join(&facet).join("experiences");
         for experience in list_dir_entries(&experience_dir)? {
             if experience.kind != DirEntryKind::File
                 || experience.path.extension() != Some("jsonl".as_ref())

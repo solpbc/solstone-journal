@@ -9,7 +9,7 @@ use std::path::Path;
 
 use crate::{
     FacetEntityLifecycleError, block_journal_entity, block_journal_entity_with_hook, create_facet,
-    detach_facet_entity, move_facet_entity, plan_facet_entity_relationships,
+    delete_journal_entity, detach_facet_entity, move_facet_entity, plan_facet_entity_relationships,
     unblock_journal_entity, unblock_journal_entity_with_hook,
 };
 use serde_json::{Map, Value, json};
@@ -696,13 +696,14 @@ fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates
     create_test_facet(temporary.path(), "alpha");
     create_test_facet(temporary.path(), "zeta");
 
-    // Dot facet directory + dot relationship directory.
-    write_facet_relationship(
-        temporary.path(),
-        ".dot_facet",
-        ".dot_rel",
-        json!({"entity_id": "target", "detached": true, "detached_by": "hide"}),
-    );
+    // Dot relationship directory. A dot directory beside the facets isn't a facet.
+    let hidden_link = json!({"entity_id": "target", "detached": true, "detached_by": "hide"});
+    write_facet_relationship(temporary.path(), "alpha", ".dot_rel", hidden_link.clone());
+    write_facet_relationship(temporary.path(), ".dot_facet", ".dot_rel", hidden_link);
+    let not_a_facet = temporary
+        .path()
+        .join("facets/.dot_facet/entities/.dot_rel/entity.json");
+    let not_a_facet_before = fs::read(&not_a_facet).unwrap();
     // Effective-ID fallback (no explicit `entity_id`, folder name is `target`).
     write_facet_relationship(
         temporary.path(),
@@ -762,7 +763,7 @@ fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates
             ))
             .collect::<Vec<_>>(),
         vec![
-            (".dot_facet", ".dot_rel", "target", true, Some("hide")),
+            ("alpha", ".dot_rel", "target", true, Some("hide")),
             ("alpha", "rel_manual", "target", true, None),
             ("alpha", "rel_stale", "target", false, Some("hide")),
             ("alpha", "target", "target", true, Some("hide")),
@@ -770,14 +771,14 @@ fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates
     );
 
     let report = unblock_journal_entity(temporary.path(), "target").unwrap();
-    assert_eq!(report.facets_reattached, vec![".dot_facet", "alpha"]);
+    assert_eq!(report.facets_reattached, vec!["alpha"]);
     assert_eq!(report.relationships_unreadable, expected_damage);
     assert_eq!(
         journal_entity_value(temporary.path(), "target").get("blocked"),
         None
     );
     for (facet, rel) in [
-        (".dot_facet", ".dot_rel"),
+        ("alpha", ".dot_rel"),
         ("alpha", "target"),
         ("alpha", "rel_stale"),
     ] {
@@ -791,7 +792,7 @@ fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates
     let identity_file = temporary.path().join("entities/target/entity.json");
     let dot_file = temporary
         .path()
-        .join("facets/.dot_facet/entities/.dot_rel/entity.json");
+        .join("facets/alpha/entities/.dot_rel/entity.json");
     let identity_before = fs::read(&identity_file).unwrap();
     let dot_before = fs::read(&dot_file).unwrap();
     let err = block_journal_entity(temporary.path(), "target").unwrap_err();
@@ -807,9 +808,9 @@ fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates
     fs::remove_dir_all(bad_alpha.parent().unwrap()).unwrap();
     fs::remove_dir_all(bad_zeta.parent().unwrap()).unwrap();
     let hide_report = block_journal_entity(temporary.path(), "target").unwrap();
-    assert_eq!(hide_report.facets_detached, vec![".dot_facet", "alpha"]);
+    assert_eq!(hide_report.facets_detached, vec!["alpha"]);
     assert_eq!(
-        relationship_value(temporary.path(), ".dot_facet", ".dot_rel")["detached_by"],
+        relationship_value(temporary.path(), "alpha", ".dot_rel")["detached_by"],
         "hide"
     );
     assert_eq!(
@@ -817,6 +818,7 @@ fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates
         "hide"
     );
     assert_eq!(fs::read(&manual_file).unwrap(), manual_before);
+    assert_eq!(fs::read(&not_a_facet).unwrap(), not_a_facet_before);
 }
 
 #[cfg(unix)]
@@ -958,4 +960,27 @@ fn outer_facets_failure_propagates_from_plan_and_unhide() {
             true
         );
     }
+}
+
+#[test]
+fn a_damaged_link_in_a_merge_leftover_stops_no_hide_and_no_delete() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path();
+    create_test_facet(root, "garden");
+    write_journal_entity_with_fields(
+        root,
+        "ada_wong",
+        json!({"id": "ada_wong", "name": "Ada Wong", "type": "Person"}),
+    );
+    let leftover = root.join("facets").join(".facet-merge-x1.source");
+    let folder = leftover.join("entities").join("ada_wong");
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(folder.join("entity.json"), "{ damaged").unwrap();
+
+    block_journal_entity(root, "ada_wong").unwrap();
+    assert_eq!(journal_entity_value(root, "ada_wong")["blocked"], true);
+    unblock_journal_entity(root, "ada_wong").unwrap();
+    let deleted = delete_journal_entity(root, "ada_wong").unwrap();
+    assert!(deleted.facets_deleted.is_empty());
+    assert_eq!(fs::read(folder.join("entity.json")).unwrap(), b"{ damaged");
 }

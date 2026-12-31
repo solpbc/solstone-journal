@@ -15,9 +15,11 @@ use serde_json::{Value, json};
 use crate::{
     DetectedEntityInput, DetectedLinkRef, FacetEntityCreateOutcome, FacetEntityWriteError,
     add_entity_aka, attach_or_reactivate_entity_for_owner, create_facet,
-    create_facet_entity_if_absent, load_detected_entities_recent_at, load_detected_link_days,
-    narrow_detections, read_detected_entities, restore_detections, update_detected_entity,
-    update_facet_entity_identity, upsert_detection_segment,
+    create_facet_entity_if_absent, iter_detected_entity_names_and_types_since_strict,
+    iter_detected_entity_names_since_strict, load_all_attached_entities,
+    load_all_facet_relationships_across_facets, load_detected_entities_recent_at,
+    load_detected_link_days, narrow_detections, read_detected_entities, restore_detections,
+    update_detected_entity, update_facet_entity_identity, upsert_detection_segment,
 };
 
 const DAY: &str = "20260105";
@@ -607,4 +609,25 @@ fn a_day_is_one_of_whoever_has_its_name_in_another_spelling() {
             assert_eq!(days, expected, "{heard} at {own_id}");
         }
     }
+}
+
+#[test]
+fn what_a_stopped_merge_left_behind_is_listed_nowhere() {
+    let journal = Journal::new();
+    let ada = json!({"id": "ada_wong", "name": "Ada Wong", "type": "Person"});
+    journal.write("entities/ada_wong/entity.json", &ada);
+    let leftover = "facets/.facet-merge-x1.source/entities";
+    let link = json!({"entity_id": "ada_wong"});
+    journal.write(&format!("{leftover}/ada_wong/entity.json"), &link);
+    let found = json!({"type": "Person", "name": "Ben Okri", "description": ""});
+    let day = journal.0.join(leftover).join(format!("{DAY}.jsonl"));
+    fs::write(day, format!("{found}\n")).unwrap();
+
+    let root = &journal.0;
+    let typed = iter_detected_entity_names_and_types_since_strict(root, DAY, None).unwrap();
+    let named = iter_detected_entity_names_since_strict(root, DAY, None).unwrap();
+    let attached = load_all_attached_entities(root, false, None).unwrap();
+    let links = load_all_facet_relationships_across_facets(root).unwrap();
+    let listed = [typed.len(), named.len(), attached.len(), links.len()];
+    assert_eq!(listed, [0; 4]);
 }

@@ -9,11 +9,10 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_entity::entity_last_active_ts;
-use solstone_core_journal_io::{DirEntryKind, list_dir_entries};
 
-use super::error::{FacetEntityWriteError, FacetStoreError};
+use super::error::FacetEntityWriteError;
 use super::facet_entities::list_scoped_facet_entities;
-use super::paths::facets_dir;
+use super::map::list_facet_directories;
 use super::relationship_scans::enrich_relationship_with_journal;
 
 /// Load attached entities from every facet, keeping the first occurrence of each id.
@@ -24,11 +23,7 @@ pub fn load_all_attached_entities(
 ) -> Result<Vec<Value>, FacetEntityWriteError> {
     let mut entities = Vec::new();
     let mut seen_ids = HashSet::new();
-    for entry in list_dir_entries(&facets_dir(journal_root)?).map_err(FacetStoreError::from)? {
-        if entry.kind != DirEntryKind::Directory {
-            continue;
-        }
-        let facet_dir = entry.name.to_string_lossy().into_owned();
+    for facet_dir in list_facet_directories(journal_root)? {
         for scoped in list_scoped_facet_entities(journal_root, &facet_dir, false, false)? {
             let enriched =
                 enrich_relationship_with_journal(&scoped.relationship, Some(&scoped.identity));
