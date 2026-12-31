@@ -257,10 +257,7 @@ mod tests {
     #[test]
     fn name_variant_matching_accepts_first_word_and_token_subset() {
         assert!(is_name_variant_match("John Smith", "John"));
-        assert!(is_name_variant_match(
-            "Jones Dilworth",
-            "Josh Jones Dilworth"
-        ));
+        assert!(is_name_variant_match("Vega Holloway", "Sam Vega Holloway"));
     }
 
     #[test]

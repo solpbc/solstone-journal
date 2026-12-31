@@ -1843,32 +1843,27 @@ mod tests {
     #[test]
     fn token_subset_matches_both_directions_tier_6() {
         let long_name = [candidate(
-            Some("josh_jones_dilworth"),
-            "Josh Jones Dilworth",
+            Some("sam_vega_holloway"),
+            "Sam Vega Holloway",
             &[],
             &[],
         )];
         assert_match(
-            "Jones Dilworth",
+            "Vega Holloway",
             &long_name,
             100.0,
             0,
-            Some("josh_jones_dilworth"),
+            Some("sam_vega_holloway"),
             MatchTier::TokenSubset,
         );
 
-        let short_name = [candidate(
-            Some("jones_dilworth"),
-            "Jones Dilworth",
-            &[],
-            &[],
-        )];
+        let short_name = [candidate(Some("vega_holloway"), "Vega Holloway", &[], &[])];
         assert_match(
-            "Josh Jones Dilworth",
+            "Sam Vega Holloway",
             &short_name,
             100.0,
             0,
-            Some("jones_dilworth"),
+            Some("vega_holloway"),
             MatchTier::TokenSubset,
         );
     }
@@ -1876,21 +1871,21 @@ mod tests {
     #[test]
     fn token_subset_single_token_non_first_token_returns_none_at_default_threshold() {
         let candidates = [candidate(
-            Some("josh_jones_dilworth"),
-            "Josh Jones Dilworth",
+            Some("sam_vega_holloway"),
+            "Sam Vega Holloway",
             &[],
             &[],
         )];
-        assert_no_match("Dilworth", &candidates, 90.0);
+        assert_no_match("Holloway", &candidates, 90.0);
     }
 
     #[test]
     fn ambiguous_token_subset_returns_none() {
         let candidates = [
-            candidate(Some("josh"), "Josh Jones Dilworth", &[], &[]),
-            candidate(Some("mary"), "Mary Jones Dilworth", &[], &[]),
+            candidate(Some("sam"), "Sam Vega Holloway", &[], &[]),
+            candidate(Some("nora"), "Nora Vega Holloway", &[], &[]),
         ];
-        assert_no_match("Jones Dilworth", &candidates, 100.0);
+        assert_no_match("Vega Holloway", &candidates, 100.0);
     }
 
     #[test]
@@ -2072,10 +2067,10 @@ mod tests {
         let candidates = [candidate(
             Some("r"),
             "Robert Johnson",
-            &["Josh Jones Dilworth"],
+            &["Sam Vega Holloway"],
             &[],
         )];
-        assert_no_match("Jones Dilworth", &candidates, 100.0);
+        assert_no_match("Vega Holloway", &candidates, 100.0);
     }
 
     #[test]

@@ -540,10 +540,10 @@ fn low_confidence_tiers_are_ambiguous_without_matcher_uniqueness_guards() {
             2,
         ),
         (
-            "Jones Dilworth",
+            "Vega Holloway",
             vec![
-                entity(Some("josh"), "Josh Jones Dilworth", false),
-                entity(Some("mary"), "Mary Jones Dilworth", false),
+                entity(Some("sam"), "Sam Vega Holloway", false),
+                entity(Some("nora"), "Nora Vega Holloway", false),
             ],
             MatchTier::TokenSubset,
             true,
