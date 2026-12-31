@@ -545,7 +545,6 @@ fn search_connection_on_open(
         results,
         order,
         relaxed: retry.is_some(),
-        retry,
         cleaned_query,
         coverage_complete: word_coverage && resolve_coverage(connection)?,
         speech_transcripts_indexed: connection.speech_transcripts_indexed(),
@@ -560,7 +559,6 @@ fn empty_connection_response(cleaned_query: String) -> ConnectionSearchResponse 
         results: Vec::new(),
         order: Order::Recency,
         relaxed: false,
-        retry: None,
         cleaned_query,
         coverage_complete: false,
         speech_transcripts_indexed: false,
@@ -2070,13 +2068,20 @@ pub(crate) fn register_visibility(
     )
 }
 
+/// A body window's, a Strava workout's or a body document's row.
+macro_rules! body_day_rows {
+    () => {
+        "(path GLOB '*/import.apple_health/*' OR path GLOB '*/import.oura/*' \
+         OR path GLOB '*/import.garmin/*' OR path GLOB '*/import.strava/*' \
+         OR path GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/body.md')"
+    };
+}
+
 /// While the owner's hidden body days can't be read, no body window's,
 /// Strava workout's or body document's entry is returned: what is already in
 /// the index may be a day the owner hid. Every other row passes untouched.
-const BODY_DATA_ROWS_OPEN: &str = "(solstone_body_data_open() \
-     OR NOT (path GLOB '*/import.apple_health/*' OR path GLOB '*/import.oura/*' \
-     OR path GLOB '*/import.garmin/*' OR path GLOB '*/import.strava/*' \
-     OR path GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/body.md'))";
+const BODY_DATA_ROWS_OPEN: &str =
+    concat!("(solstone_body_data_open() OR NOT ", body_day_rows!(), ")");
 
 /// Register `solstone_body_data_open()`: whether the owner's hidden body days
 /// can be read, asked once when the reader opens.
@@ -2236,18 +2241,20 @@ fn register_speech_line_admission(
 }
 
 /// A query plan returns a body record's entry only as the session's setting
-/// says, and a line of a body day's document or of an import's summary too. The
-/// path test comes first, and the function looks at a row's own words before
+/// says, and a body window's, a body document's or an import summary's row too.
+/// The path test comes first, and the function looks at a row's own words before
 /// opening any file, so no other row pays for it.
-const BODY_ENTRY_ROWS_ADMITTED: &str = " AND ((chunks.path NOT LIKE 'facets/%/activities/%.jsonl' \
-     AND chunks.path NOT GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/body.md' \
-     AND chunks.path NOT GLOB 'imports/*/summary.md') \
-     OR solstone_body_entry_admitted(chunks.path, chunks.idx, chunks.content))";
+const BODY_ENTRY_ROWS_ADMITTED: &str = concat!(
+    " AND ((chunks.path NOT LIKE 'facets/%/activities/%.jsonl' AND NOT ",
+    body_day_rows!(),
+    " AND chunks.path NOT GLOB 'imports/*/summary.md') \
+     OR solstone_body_entry_admitted(chunks.path, chunks.idx, chunks.content))"
+);
 const BODY_ENTRY_ADMISSION_FUNCTION: &str = "solstone_body_entry_admitted";
 
-/// Decides whether a connection may be given one body record's entry, or one line
-/// of a body day's document or of an import's summary: its stored path, position
-/// and content.
+/// Decides whether a connection may be given one body record's entry, or one row
+/// of a body window, a body day's document or an import's summary: its stored
+/// path, position and content.
 pub type BodyEntryAdmission = std::sync::Arc<dyn Fn(&str, i64, &str) -> bool + Send + Sync>;
 
 /// What a query does with body records' entries, and the day files it has read
@@ -2422,9 +2429,11 @@ fn register_body_entry_admission(
     journal: Option<PathBuf>,
     state: Arc<Mutex<BodyEntryState>>,
 ) -> rusqlite::Result<()> {
+    use solstone_core_format::content::body_hidden_days::read_hidden_days;
+    let hidden = journal.as_deref().map(read_hidden_days);
     // While the hidden body days can't be read, no body record's entry is
     // returned to anyone.
-    let body_open = body_data_open(journal.as_deref());
+    let body_open = hidden.as_ref().is_none_or(|days| days.days().is_some());
     connection.create_scalar_function(
         BODY_ENTRY_ADMISSION_FUNCTION,
         3,
@@ -2433,7 +2442,7 @@ fn register_body_entry_admission(
         move |context| {
             let content = context.get_raw(2).as_str().unwrap_or_default();
             let path = context.get_raw(0).as_str().unwrap_or_default();
-            // A line of a document or summary. Only a connection may be refused one.
+            // A window, document or summary. Only a connection may be refused one.
             if !path.starts_with("facets/") {
                 let entries = state
                     .lock()
@@ -2458,14 +2467,20 @@ fn register_body_entry_admission(
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner);
                 // A connection without the body permission is shown no Strava
-                // line. A file that can't be read can't vouch that a row isn't one.
-                let withhold_strava = matches!(
-                    state.entries,
+                // line, and none is shown one of a day the owner hid. A file that
+                // can't be read can't vouch that a row isn't one.
+                let withhold_strava = match &state.entries {
+                    BodyEntries::None | BodyEntries::All => false,
                     BodyEntries::Admitted {
                         strava_lines: false,
                         ..
+                    } => true,
+                    BodyEntries::Admitted { .. } | BodyEntries::OnlyBody(_) => {
+                        activity_day_of(path)
+                            .zip(hidden.as_ref())
+                            .is_some_and(|((_, day), hidden)| hidden.hides(day) != Some(false))
                     }
-                );
+                };
                 let only_body = matches!(state.entries, BodyEntries::OnlyBody(_));
                 let may_fold = *state.may_fold.get_or_insert_with(|| {
                     solstone_core_facets::strava_lines_may_be_folded(journal)

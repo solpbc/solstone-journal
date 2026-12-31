@@ -1956,8 +1956,8 @@ pub(crate) fn body_entry_face(
     crate::dispatch::body_face_for(journal_root, snapshot, &facet, &day, record).ok()
 }
 
-/// What the body days' records let a connection without women's health find,
-/// each read once for a request.
+/// The days whose body data the owner hid, and what the others' records let a
+/// connection without women's health find, each read once for a request.
 #[derive(Clone, Default)]
 pub(crate) struct BodyDayEntries(Arc<Mutex<DayEntries>>);
 
@@ -1968,23 +1968,32 @@ struct DayEntries {
 }
 
 impl BodyDayEntries {
-    fn hold(&self, journal_root: &Path, day: &str, entry: &str) -> bool {
+    /// Whether `day`'s body data is there to find. `line` is a line of its
+    /// document, when only one left without women's health may be found.
+    fn hold(&self, journal_root: &Path, day: &str, line: Option<&str>) -> bool {
         let mut read = self
             .0
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let DayEntries { hidden, days } = &mut *read;
         let hidden = hidden.get_or_insert_with(|| read_hidden_days(journal_root));
+        if hidden.hides(day) != Some(false) {
+            return false;
+        }
+        let Some(line) = line else {
+            return true;
+        };
         days.entry(day.to_owned())
             .or_insert_with(|| VisibleEntries::read(journal_root, day, hidden.days()?))
             .as_ref()
-            .is_some_and(|entries| entries.holds(entry))
+            .is_some_and(|entries| entries.holds(line))
     }
 }
 
-/// Admits a body record's search entry for this connection, or a line of a body
-/// day's document or of an import's summary, inside the query. A refused one
-/// then never matches, counts, relaxes the query or takes a place on a page.
+/// Admits a body record's search entry for this connection, or a row of a body
+/// window, a body day's document or an import's summary, inside the query. A
+/// refused one then never matches, counts, relaxes the query or takes a place on
+/// a page.
 pub(crate) fn body_entry_admission(
     journal_root: &Path,
     snapshot: &ConnectionReadSnapshot,
@@ -1992,7 +2001,8 @@ pub(crate) fn body_entry_admission(
     days: BodyDayEntries,
 ) -> solstone_core_indexer_query::BodyEntryAdmission {
     use solstone_core_format::content::{
-        body_material::is_body_import_summary, body_records::is_womens_health_summary_line,
+        body_material::{is_body_import_summary, is_body_path},
+        body_records::is_womens_health_summary_line,
     };
     let journal = journal_root.to_path_buf();
     let snapshot = snapshot.clone();
@@ -2000,14 +2010,20 @@ pub(crate) fn body_entry_admission(
         if path.starts_with("facets/") {
             return body_entry_face(&journal, &snapshot, &files, path, idx).is_some();
         }
-        holds_womens_health(&snapshot)
-            || match crate::dispatch::body_file_day(path) {
-                Some(day) => days.hold(&journal, day, content),
-                None => {
-                    !content.lines().any(is_womens_health_summary_line)
-                        || !is_body_import_summary(&journal, path)
-                }
-            }
+        let womens_health = holds_womens_health(&snapshot);
+        if is_body_path(path) {
+            let day = path.strip_prefix("chronicle/").unwrap_or(path);
+            let day = day.split('/').next().unwrap_or_default();
+            let document = crate::dispatch::body_file_day(path).is_some();
+            return days.hold(
+                &journal,
+                day,
+                (document && !womens_health).then_some(content),
+            );
+        }
+        womens_health
+            || !content.lines().any(is_womens_health_summary_line)
+            || !is_body_import_summary(&journal, path)
     })
 }
 

@@ -48,7 +48,7 @@ pub use execute::{
     search_connection_with_admissions, search_connection_with_possible_names, search_counts,
     search_counts_connection,
 };
-pub use ladder::{Retry, retries_whole_word_prefix};
+pub use ladder::retries_whole_word_prefix;
 pub use own_memory::{
     MemoryOriginalRow, OwnMemoryDateFilters, OwnMemoryOpenError, OwnMemoryQuery,
     OwnMemoryQueryMode, compile_own_memory_query, inspect_own_memory_index,

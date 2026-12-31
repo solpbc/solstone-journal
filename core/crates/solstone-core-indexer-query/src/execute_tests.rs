@@ -7929,8 +7929,7 @@ fn vietnamese_search_finds_marked_words_typed_without_marks_and_never_a_part_of_
 }
 
 #[test]
-fn a_search_says_which_retry_found_its_results() {
-    use crate::Retry::{AnyWord, Beginnings, FewerWords, WithoutMarks};
+fn a_search_says_when_a_retry_found_its_results() {
     let (root, connection) = seeded_root("which-retry");
     for (index, text) in ["weather report", "Mò têp mói", "running shoes"]
         .into_iter()
@@ -7943,12 +7942,12 @@ fn a_search_says_which_retry_found_its_results() {
     finish_classification(&connection);
     drop(connection);
     let boundary = connection_boundary(&["Transcripts"], ConnectionScope::WholeJournal);
-    for (query, retry) in [
-        ("weather report", None),
-        ("mở tệp mới", Some(WithoutMarks)),
-        ("what is the weather", Some(FewerWords)),
-        ("weather umbrella", Some(AnyWord)),
-        ("runn", Some(Beginnings)),
+    for (query, relaxed) in [
+        ("weather report", false),
+        ("mở tệp mới", true),
+        ("what is the weather", true),
+        ("weather umbrella", true),
+        ("runn", true),
     ] {
         let response = crate::search_connection(
             &root,
@@ -7962,7 +7961,7 @@ fn a_search_says_which_retry_found_its_results() {
         )
         .expect("connection search");
         assert_eq!(response.results.len(), 1, "{query}");
-        assert_eq!(response.retry, retry, "{query}");
+        assert_eq!(response.relaxed, relaxed, "{query}");
     }
     fs::remove_dir_all(root).expect("cleanup which retry");
 }

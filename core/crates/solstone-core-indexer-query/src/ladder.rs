@@ -24,7 +24,7 @@ const RELAX_STOPWORDS: &[&str] = &[
 
 /// Which retry found the results, in the order they are tried.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Retry {
+pub(crate) enum Retry {
     /// Every word, and Vietnamese ones whatever their marks.
     WithoutMarks,
     /// Every word but the common ones.

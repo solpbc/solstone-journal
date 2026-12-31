@@ -5504,28 +5504,102 @@ fn a_withheld_entry_with_the_same_words_as_a_visible_one_adds_no_result() {
     }
 }
 
-/// Hiding a day holds at once. Its document, and that of the day its night runs
-/// into, are only written again on upkeep's next pass.
+/// How many results the owner's own search has.
+fn owner_finds(root: &Path, query: &str) -> usize {
+    solstone_core_indexer_query::search(
+        root,
+        solstone_core_indexer_query::OwnerBoundary,
+        &solstone_core_indexer_query::SearchRequest {
+            query: query.to_owned(),
+            limit: 5,
+            body_owner_words: true,
+            ..Default::default()
+        },
+        solstone_core_time::parse_day(NEXT).unwrap(),
+    )
+    .unwrap()
+    .results
+    .len()
+}
+
+/// Hiding a day holds at once for every connection. Its document, that of the day
+/// its night runs into, and what the index has of both follow on upkeep's next pass.
 #[test]
 fn a_day_hidden_since_it_was_indexed_answers_like_one_that_isnt_there() {
-    let journal = journal();
-    let root = journal.path();
-    a_day_of_logged_words(root, DAY, &["postpartum"], &["aura"]);
-    a_day_of_logged_words(root, NEXT, &["postpartum"], &["lantern"]);
-    grant_kinds(root, &["body"], ReadScope::WholeJournal);
-    for query in ["aura", "lantern"] {
-        let found = call(root, "search", json!({"query": query}));
-        assert_eq!(found["returned"], 1, "{query}: {found}");
+    let whole = &["transcripts", "facets", "body", "womens_health"][..];
+    let body = &["transcripts", "facets", "body"][..];
+    let neither = &["transcripts", "facets"][..];
+    for kinds in [whole, body, neither] {
+        let journal = journal();
+        let root = journal.path();
+        // One word each: a logged entry's, a workout's, a night's, a Strava
+        // workout's, and one of a line from before Strava's were converted.
+        let words = ["aura", "riverside", "lullaby", "morning", "kestrel"];
+        let mut run = workout();
+        run.words = vec!["riverside".into()];
+        window(root, DAY, "060000_3600", &[run], None);
+        let mut night = night_piece(RowKind::Experience, "night", None);
+        night.words = vec!["lullaby".into()];
+        window(root, DAY, "230000_3600", &[night], None);
+        let strava = strava_tile(root, "100000_300", &[]);
+        fs::remove_file(strava.join("talents/sense.json")).unwrap();
+        let line = json!({"id": "exercise_1", "activity": "exercise", "title": "Loop",
+            "description": "kestrel ridge", "stream": "import.strava",
+            "segments": ["070000_300"], "created_at": 1});
+        let other = json!({"id": "meeting_1", "activity": "meeting", "title": "Standup",
+            "segments": ["090000_300"], "created_at": 2});
+        let path = root.join(format!("facets/health/activities/{DAY}.jsonl"));
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, format!("{line}\n{other}\n")).unwrap();
+        a_day_of_logged_words(root, DAY, &["postpartum"], &["aura"]);
+        let rest = night_piece(RowKind::ExperienceTile, "night:1", Some(1));
+        window(root, NEXT, "000000_3600", &[rest], None);
+        a_day_of_logged_words(root, NEXT, &["postpartum"], &["lantern"]);
+        grant_kinds(root, kinds, ReadScope::WholeJournal);
+        let search = |query: &str| call(root, "search", json!({"query": query}));
+        for word in words {
+            let found = search(word);
+            if kinds == neither {
+                assert_eq!(found["body_note"], BODY_WORDS, "{word}: {found}");
+            } else {
+                assert_ne!(found["returned"], 0, "{word}, {kinds:?}: {found}");
+            }
+        }
+        let owners: Vec<usize> = words.iter().map(|word| owner_finds(root, word)).collect();
+        assert!(!owners.contains(&0), "{owners:?}");
+
+        hide_days(root, &[DAY]);
+        let mut told = Vec::new();
+        for word in words {
+            told.extend(told_apart(root, word, "zeppelin"));
+        }
+        // Without women's health, the next day's lines wait for its new document.
+        if kinds == body {
+            told.extend(told_apart(root, "lantern", "zeppelin"));
+            told.extend(told_apart(root, "sleep", "zeppelin"));
+        }
+        assert!(told.is_empty(), "{kinds:?}: {told:#?}");
+        // What isn't hidden is found, on that day too.
+        assert_ne!(search("standup")["returned"], 0, "{kinds:?}");
+        if kinds == whole {
+            assert_eq!(search("lantern")["returned"], 1);
+        }
+        // The owner's own search follows the index.
+        let after: Vec<usize> = words.iter().map(|word| owner_finds(root, word)).collect();
+        assert_eq!(after, owners, "{kinds:?}");
+
+        build_days(root);
+        for word in words {
+            told.extend(told_apart(root, word, "zeppelin"));
+        }
+        assert!(told.is_empty(), "{kinds:?}, indexed again: {told:#?}");
+        let found = search("lantern");
+        if kinds == neither {
+            assert_eq!(found["body_note"], BODY_WORDS, "{found}");
+        } else {
+            assert_eq!(found["returned"], 1, "{kinds:?}: {found}");
+        }
     }
-    hide_days(root, &[DAY]);
-    let mut told = told_apart(root, "aura", "zeppelin");
-    told.extend(told_apart(root, "lantern", "zeppelin"));
-    assert!(told.is_empty(), "{told:#?}");
-    build_days(root);
-    let told = told_apart(root, "aura", "zeppelin");
-    assert!(told.is_empty(), "{told:#?}");
-    let found = call(root, "search", json!({"query": "lantern"}));
-    assert_eq!(found["returned"], 1, "{found}");
 }
 
 /// The version before kept a source's logged words on one line, and said nothing
@@ -5553,19 +5627,7 @@ fn a_day_from_the_version_before_is_refused_until_it_is_written_again() {
         grant_kinds(root, &["body", "womens_health"], ReadScope::WholeJournal);
         let whole = finds_the_day(root, query);
         grant_kinds(root, &["body"], ReadScope::WholeJournal);
-        let owners = solstone_core_indexer_query::search(
-            root,
-            solstone_core_indexer_query::OwnerBoundary,
-            &solstone_core_indexer_query::SearchRequest {
-                query: query.to_owned(),
-                limit: 5,
-                body_owner_words: true,
-                ..Default::default()
-            },
-            solstone_core_time::parse_day(NEXT).unwrap(),
-        )
-        .unwrap();
-        (owners.results.len(), whole, finds_the_day(root, query))
+        (owner_finds(root, query), whole, finds_the_day(root, query))
     };
     assert_eq!(finds("aura"), (1, true, false));
     assert_eq!(finds("cramps"), (1, true, false));

@@ -211,7 +211,7 @@ The owner can hide a journal day of body data. It's kept as `{"days": ["YYYYMMDD
 - **Day readers** (the body app, `body.md`, search entries for body windows and Strava workouts, agents' span reads and `list_transcripts`, a body window's segment page) leave out the rows a hidden day takes. A hidden day has no `body.md`.
 - **Group readers** (Home, the activities day view, `list_activities`, `get_week`, `fetch`, `get_activity_sources`, a body record's search entry) hide a group whose anchor's day is hidden, worked out over every record, whatever a connection may read. A face says `hidden_day` and `hidden_self` apart. A record whose group has a hidden member is hidden when the owner writes words on it.
 - **When the file can't be read,** the owner's pages show everything, search and connections leave out all body data, a hide or unhide refuses, and `body.md` waits.
-- Search is decided when a file is indexed: each hide and unhide queues the day's body streams, its `body.md` and each facet's activities for that day, and `body.md` rebuilds the days after it that a night or longer experience reaches.
+- A connection's search leaves out a hidden day's rows from the moment it's hidden. Until the next day's `body.md` is rebuilt, a connection with women's health can still find the line there for a night that started on the hidden day. The owner's own search is decided when a file is indexed: each hide and unhide queues the day's body streams, its `body.md` and each facet's activities for that day, and `body.md` rebuilds the days after it that a night or longer experience reaches.
 
 ## Deleting an import
 

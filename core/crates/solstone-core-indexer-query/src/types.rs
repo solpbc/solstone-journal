@@ -8,8 +8,6 @@ use serde::{Deserialize, Deserializer, Serialize};
 pub use solstone_core_format::content::AdmittedCategory;
 use solstone_core_indexer_store::db::ChunkClassification;
 
-use crate::ladder::Retry;
-
 /// Explicit owner token. Owner access is not a widest connection boundary.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct OwnerBoundary;
@@ -548,9 +546,6 @@ pub struct ConnectionSearchResponse {
     pub results: Vec<ConnectionSearchHit>,
     pub order: Order,
     pub relaxed: bool,
-    /// The retry behind `relaxed`.
-    #[serde(skip)]
-    pub retry: Option<Retry>,
     pub cleaned_query: String,
     pub coverage_complete: bool,
     pub speech_transcripts_indexed: bool,
