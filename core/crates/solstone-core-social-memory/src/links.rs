@@ -86,7 +86,11 @@ pub(crate) fn lock(root: &Path) -> Result<FileLock, Error> {
             "journal.window.facets.experiences.error.open.sharing.settings",
         )
     })?;
-    hold_lock(dir.join("experiences"), LockOptions::default()).map_err(|_| {
+    hold_lock(
+        solstone_core_facets::experience_shares_lock(root),
+        LockOptions::default(),
+    )
+    .map_err(|_| {
         Error(
             409,
             "journal.window.facets.experiences.error.another.sharing.change.still.progress",

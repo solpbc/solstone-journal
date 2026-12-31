@@ -3905,15 +3905,9 @@ fn facet_merge_transaction_in_journal(
         post_commit_failure,
         source_removed,
     } = committed;
-    // The moved Experiences are the destination's now, however the rest went.
-    solstone_core_facets::save_moved_experiences(journal, destination);
-    if post_commit_failure.is_some() {
-        return Ok(FacetMergeCommit {
-            report,
-            post_commit_failure,
-            source_removed,
-        });
-    }
+    // The merge is done, however its last steps went, so each of these runs and the
+    // first failure is the one reported.
+    solstone_core_facets::wake_experience_shares(journal);
     // The destination's detected days are rendered again under the hidden
     // names it now holds. This writes a hint for the indexer and runs none,
     // so the doctor queues it too.
@@ -3924,7 +3918,7 @@ fn facet_merge_transaction_in_journal(
     if mode == FacetMergeMode::DoctorOrphan {
         return Ok(FacetMergeCommit {
             report,
-            post_commit_failure: None,
+            post_commit_failure,
             source_removed,
         });
     }
@@ -3932,36 +3926,23 @@ fn facet_merge_transaction_in_journal(
     // guard is gone: the rebuild refreshes the moved files, and the reconcile
     // brings stored classifications for material that still names SOURCE onto
     // DEST. The doctor does not index here.
-    if let Err(error) = solstone_core_indexer_store::todo::enqueue_token(
+    let scan_queued = solstone_core_indexer_store::todo::enqueue_token(
         journal,
         solstone_core_indexer_store::todo::Token::ScanFull,
-    ) {
-        return Ok(FacetMergeCommit {
-            report,
-            source_removed,
-            post_commit_failure: Some(failure(
-                "facet merge",
-                &cli_copy::display_for(
-                    crate::terminal_language(),
-                    "journal.cli.journal.facet.merge.queue.failed",
-                    [("error", &(error))],
-                ),
-                EXIT_FAILED,
-            )),
-        });
-    }
-    let post_commit_failure = crate::facet_names::enqueue_facet_classifications(journal)
-        .err()
-        .or_else(|| {
-            (!detections_queued).then(|| {
-                cli_copy::render_for(
-                    crate::terminal_language(),
-                    "journal.cli.journal.facet.merge.detections.failed",
-                    &[],
-                )
-            })
+    )
+    .map_err(|error| error.to_string());
+    let classifications_queued = crate::facet_names::enqueue_facet_classifications(journal);
+    let unqueued = scan_queued.and(classifications_queued).err().or_else(|| {
+        (!detections_queued).then(|| {
+            cli_copy::render_for(
+                crate::terminal_language(),
+                "journal.cli.journal.facet.merge.detections.failed",
+                &[],
+            )
         })
-        .map(|error| {
+    });
+    let post_commit_failure = post_commit_failure.or_else(|| {
+        unqueued.map(|error| {
             failure(
                 "facet merge",
                 &cli_copy::display_for(
@@ -3971,7 +3952,8 @@ fn facet_merge_transaction_in_journal(
                 ),
                 EXIT_FAILED,
             )
-        });
+        })
+    });
     Ok(FacetMergeCommit {
         report,
         post_commit_failure,
@@ -4060,6 +4042,11 @@ fn facet_merge_commit_locked(
             ));
         }
     }
+    // What is shared goes along, and nothing is shared or taken back meanwhile. A
+    // record that can't be read refuses too: sync would find nothing at the old name
+    // and take back what the other person has.
+    let mut shares = solstone_core_facets::SharesMove::prepare(journal, source, destination)
+        .map_err(|error| failure("facet merge", &facet_copy::experience(&error), EXIT_DATA))?;
     let transaction = transaction_id();
     let facets = journal.join("facets");
     let stage_name = format!(".facet-merge-{transaction}.stage");
@@ -4093,12 +4080,13 @@ fn facet_merge_commit_locked(
     }
     // Attempt each independent restoration even if another failed. Leave
     // scratch for recovery if the rollback itself cannot complete.
-    let rollback = |changes: FacetPublication| {
+    let rollback = |changes: FacetPublication, shares: &solstone_core_facets::SharesMove| {
+        let shared = shares.undo().map_err(|e| facet_copy::publication(&e));
         let source = publish_facet_entry(&source_backup, &source_path);
         let trees = changes.undo();
         let retired = solstone_core_facets::restore_retired_files(journal, &retired_before)
             .map_err(|e| facet_copy::write(&e));
-        let errors: Vec<_> = [source, trees, retired]
+        let errors: Vec<_> = [shared, source, trees, retired]
             .into_iter()
             .filter_map(Result::err)
             .collect();
@@ -4115,7 +4103,14 @@ fn facet_merge_commit_locked(
         return Err(transaction_failure(
             "facet merge",
             &facet_copy::write(&error),
-            rollback(changes),
+            rollback(changes, &shares),
+        ));
+    }
+    if let Err(error) = shares.save() {
+        return Err(transaction_failure(
+            "facet merge",
+            &facet_copy::publication(&error),
+            rollback(changes, &shares),
         ));
     }
     let mut params = json!({
@@ -4131,10 +4126,30 @@ fn facet_merge_commit_locked(
         return Err(transaction_failure(
             "facet merge",
             &error.to_string(),
-            rollback(changes),
+            rollback(changes, &shares),
         ));
     }
-    // The merge has committed. The source's copy of each file both facets
+    // The merge has committed. Until the shares are let go nothing is sent, so an
+    // Experience never names an activity one way and its share another.
+    let unsaved = solstone_core_facets::save_moved_experiences(journal, source, destination)
+        .err()
+        .map(|error| {
+            let complete = cli_copy::display_for(
+                crate::terminal_language(),
+                "journal.cli.journal.facet.merge.complete",
+                [("source", &(source)), ("destination", &(destination))],
+            );
+            match failure("facet merge", &facet_copy::experience(&error), EXIT_IO) {
+                Outcome::LocalFailure { stderr, exit, .. } => Outcome::LocalFailure {
+                    stdout: format!("{complete}\n"),
+                    stderr,
+                    exit,
+                },
+                outcome => outcome,
+            }
+        });
+    drop(shares);
+    // The source's copy of each file both facets
     // had goes to the trash as one item before the source tree goes.
     let dropped = format!(".facet-merge-{transaction}.dropped");
     if let Err(error) = trash_dropped_files(
@@ -4148,7 +4163,7 @@ fn facet_merge_commit_locked(
         return Ok(FacetMergeCommit {
             report,
             source_removed: false,
-            post_commit_failure: Some(failure(
+            post_commit_failure: unsaved.or(Some(failure(
                 "facet merge",
                 &cli_copy::display_for(
                     crate::terminal_language(),
@@ -4156,14 +4171,14 @@ fn facet_merge_commit_locked(
                     [("error", &(error))],
                 ),
                 EXIT_IO,
-            )),
+            ))),
         });
     }
     if let Err(error) = remove_merge_scratch(journal, &[&stage, &backup, &source_backup]) {
         return Ok(FacetMergeCommit {
             report,
             source_removed: false,
-            post_commit_failure: Some(failure(
+            post_commit_failure: unsaved.or(Some(failure(
                 "facet merge",
                 &cli_copy::display_for(
                     crate::terminal_language(),
@@ -4171,12 +4186,12 @@ fn facet_merge_commit_locked(
                     [("error", &(error))],
                 ),
                 EXIT_IO,
-            )),
+            ))),
         });
     }
     Ok(FacetMergeCommit {
         report,
-        post_commit_failure: None,
+        post_commit_failure: unsaved,
         source_removed: true,
     })
 }
@@ -4655,6 +4670,7 @@ mod facet_merge_tests {
     fn without_locks(tree: BTreeMap<PathBuf, Vec<u8>>) -> BTreeMap<PathBuf, Vec<u8>> {
         tree.into_iter()
             .filter(|(path, _)| !path.starts_with("health/locks"))
+            .filter(|(path, _)| path.extension().is_none_or(|kind| kind != "lock"))
             .collect()
     }
 
@@ -4808,6 +4824,250 @@ mod facet_merge_tests {
         )
         .expect("cascade");
         assert!(cascade.changed_files.is_empty());
+    }
+
+    const SHARED_DAY: &str = "20260304";
+    const WALK: &str = "walk_180000_300";
+    const LUNCH: &str = "lunch_120000_300";
+
+    fn act(facet: Option<&str>, id: &str) -> solstone_core_facets::ActivityRef {
+        solstone_core_facets::ActivityRef {
+            day: SHARED_DAY.to_owned(),
+            stream: "watch".to_owned(),
+            id: id.to_owned(),
+            facet: facet.map(str::to_owned),
+        }
+    }
+
+    fn day_file(root: &Path, facet: &str, folder: &str) -> PathBuf {
+        let day = format!("{SHARED_DAY}.jsonl");
+        root.join("facets").join(facet).join(folder).join(day)
+    }
+
+    fn sent(root: &Path) -> PathBuf {
+        root.join("social").join("sent")
+    }
+
+    /// Two shared Experiences: one of the source's, and one of another facet's that holds
+    /// an activity of the source's, which its share leaves out.
+    fn seed_shares(root: &Path) {
+        fs::create_dir_all(root.join("facets").join("other")).expect("other facet");
+        fs::write(
+            root.join("facets").join("other").join("facet.json"),
+            br#"{"id":"33333333-3333-4333-8333-333333333333","title":"Other"}"#,
+        )
+        .expect("other declaration");
+        for (facet, id, segment) in [
+            ("source", WALK, "180000_300"),
+            ("other", LUNCH, "120000_300"),
+        ] {
+            let day = day_file(root, facet, "activities");
+            fs::create_dir_all(day.parent().expect("folder")).expect("folder");
+            let row = serde_json::json!({
+                "id": id, "stream": "watch", "activity": "social", "segments": [segment],
+            });
+            fs::write(day, format!("{row}\n")).expect("activity");
+        }
+        let create = |facet: &str, activities| {
+            solstone_core_facets::create_owner_experience(
+                root,
+                facet,
+                activities,
+                Some(format!("From {facet}")),
+                None,
+                "owner:create",
+                "2026-03-04T21:00:00Z",
+            )
+            .expect("experience")
+            .id
+        };
+        let moved = create("source", vec![act(None, WALK)]);
+        let across = create("other", vec![act(None, LUNCH), act(Some("source"), WALK)]);
+        let share = |facet: &str, id: &str, left_out: &[solstone_core_facets::ActivityRef]| {
+            serde_json::json!({
+                "link_id": "friend",
+                "address": {"facet": facet, "anchor_day": SHARED_DAY, "exp_id": id},
+                "mask": {"activities": left_out},
+                "unlisted": [],
+                "kept_by_a_newer_version": true,
+            })
+        };
+        fs::create_dir_all(sent(root)).expect("sharing");
+        let shares = serde_json::json!([
+            share("source", &moved, &[]),
+            share("other", &across, &[act(Some("source"), WALK)]),
+            share(
+                "elsewhere",
+                "exp_none",
+                &[act(Some("nowhere"), "nap_090000_300")]
+            ),
+        ]);
+        fs::write(
+            sent(root).join("experience-shares.json"),
+            shares.to_string(),
+        )
+        .expect("shares");
+        let older = |facet: &str, id: &str| {
+            serde_json::json!({
+                "space": "at:space",
+                "activity": {"facet": facet, "day": SHARED_DAY, "id": id},
+            })
+        };
+        let shares = serde_json::json!({"shares": [older("source", WALK), older("other", LUNCH)]});
+        fs::write(sent(root).join("shares.json"), shares.to_string()).expect("older shares");
+    }
+
+    fn sent_file(root: &Path, name: &str) -> serde_json::Value {
+        let bytes = fs::read(sent(root).join(name)).expect("share record");
+        serde_json::from_slice(&bytes).expect("share record is JSON")
+    }
+
+    #[test]
+    fn facet_merge_keeps_what_is_shared_and_what_was_left_out_of_it() {
+        let journal = TempJournal::new();
+        let root = journal.path();
+        seed_shares(root);
+        let shares = sent_file(root, "experience-shares.json");
+        let older = sent_file(root, "shares.json");
+
+        let outcome = facet_merge_in_journal(root, "source", "destination", false);
+
+        assert!(
+            matches!(outcome, Outcome::LocalSuccess { .. }),
+            "{outcome:?}"
+        );
+        let mut expected = shares;
+        expected[0]["address"]["facet"] = "destination".into();
+        expected[1]["mask"]["activities"][0]["facet"] = "destination".into();
+        assert_eq!(sent_file(root, "experience-shares.json"), expected);
+        let mut expected = older;
+        expected["shares"][0]["activity"]["facet"] = "destination".into();
+        assert_eq!(sent_file(root, "shares.json"), expected);
+        // The other facet's Experience names it the way its share leaves it out.
+        let across = solstone_core_facets::load_experiences(root, "other", SHARED_DAY, true)
+            .expect("experiences");
+        assert_eq!(
+            across[0].activities,
+            [act(None, LUNCH), act(Some("destination"), WALK)]
+        );
+    }
+
+    #[test]
+    fn facet_merge_refuses_when_what_is_shared_cant_be_read() {
+        for unreadable in [
+            Path::new("social")
+                .join("sent")
+                .join("experience-shares.json"),
+            Path::new("social").join("sent").join("shares.json"),
+            day_file(Path::new(""), "source", "activities"),
+        ] {
+            let journal = TempJournal::new();
+            let root = journal.path();
+            seed_shares(root);
+            fs::write(root.join(&unreadable), [0xff, 0xfe, 0x00, 0xff]).expect("damage");
+            let before = without_locks(tree_bytes(root));
+
+            let outcome = facet_merge_in_journal(root, "source", "destination", false);
+
+            let case = unreadable.display();
+            assert!(
+                matches!(outcome, Outcome::LocalFailure { .. }),
+                "{case}: {outcome:?}"
+            );
+            assert_eq!(without_locks(tree_bytes(root)), before, "{case}");
+        }
+    }
+
+    #[test]
+    fn facet_merge_that_fails_after_the_shares_moved_puts_them_back() {
+        let journal = TempJournal::new();
+        let root = journal.path();
+        seed_shares(root);
+        // The action log is written after the shares, and can't be.
+        let log = root.join("config").join("actions");
+        let _ = fs::remove_dir_all(&log);
+        fs::write(log, b"block action log").expect("action log conflict");
+        let before = without_locks(tree_bytes(root));
+
+        let outcome = facet_merge_in_journal(root, "source", "destination", false);
+
+        assert!(
+            matches!(outcome, Outcome::LocalFailure { .. }),
+            "{outcome:?}"
+        );
+        assert_eq!(without_locks(tree_bytes(root)), before);
+    }
+
+    #[test]
+    fn facet_merge_makes_no_sharing_folder() {
+        let journal = TempJournal::new();
+        assert!(matches!(
+            facet_merge_in_journal(journal.path(), "source", "destination", false),
+            Outcome::LocalSuccess { .. }
+        ));
+        assert!(!journal.path().join("social").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn facet_merge_says_which_experience_day_it_couldnt_save_and_stays_done() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let journal = TempJournal::new();
+        let root = journal.path();
+        seed_shares(root);
+        let day = day_file(root, "other", "experiences");
+        let folder = day.parent().expect("folder");
+        let set = |mode| fs::set_permissions(folder, fs::Permissions::from_mode(mode)).unwrap();
+        set(0o500);
+        if fs::write(folder.join("probe"), b"").is_ok() {
+            // Root writes anywhere.
+            set(0o700);
+            return;
+        }
+
+        let outcome = facet_merge_in_journal(root, "source", "destination", false);
+
+        set(0o700);
+        let Outcome::LocalFailure { stdout, stderr, .. } = outcome else {
+            panic!("the day that couldn't be saved is reported");
+        };
+        assert!(!stdout.is_empty());
+        assert!(stderr.contains("experiences"), "{stderr}");
+        assert!(!root.join("facets").join("source").exists());
+        assert!(merge_leftovers(root).is_empty());
+        assert_eq!(
+            sent_file(root, "experience-shares.json")[0]["address"]["facet"],
+            "destination"
+        );
+        assert!(queued(root).contains(&"@scan-full".to_owned()));
+    }
+
+    fn queued(root: &Path) -> Vec<String> {
+        let queue = solstone_core_indexer_store::todo::inspect(root).expect("queue");
+        queue.keys.into_iter().collect()
+    }
+
+    #[test]
+    fn facet_merge_brings_search_up_to_date_when_its_tidying_failed() {
+        let journal = TempJournal::new();
+        let root = journal.path();
+        for facet in ["source", "destination"] {
+            let file = root.join("facets").join(facet).join("collision.md");
+            fs::write(file, facet).expect("collision");
+        }
+        fs::write(root.join(solstone_core_trash::TRASH_DIR), b"in the way").expect("no trash");
+
+        let outcome = facet_merge_in_journal(root, "source", "destination", false);
+
+        assert!(
+            matches!(outcome, Outcome::LocalFailure { .. }),
+            "{outcome:?}"
+        );
+        assert!(!root.join("facets").join("source").exists());
+        let queued = queued(root);
+        for key in ["@scan-full", "@reclassify", "facets/destination/entities"] {
+            assert!(queued.contains(&key.to_owned()), "{key}: {queued:?}");
+        }
     }
 
     #[test]

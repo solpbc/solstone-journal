@@ -875,6 +875,7 @@ pub fn sync(root: &Path) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
+    mod facet_merges;
     mod leave_outs;
 
     use super::*;

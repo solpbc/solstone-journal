@@ -38,12 +38,15 @@ mod days;
 mod merge;
 mod moments;
 mod restore;
+mod shared;
 
 pub use days::ExperienceDays;
 use days::named_days;
 pub use merge::ReturningActivities;
 pub use moments::moment_taken_out;
 pub use restore::{ExperienceLosses, drop_unwritten_words, restore_experiences_snapshot};
+pub use shared::{SharesMove, activity_shares_lock, experience_shares_lock};
+use shared::{rename_facet, shares_of_day};
 
 /// Errors returned by Experience store reads and mutations.
 #[derive(Debug)]
@@ -354,7 +357,8 @@ fn read_facet_day(
 /// nothing.
 ///
 /// Only whose the row is changes. ⛔ Its references stay as written: a share
-/// remembers what the owner left out by the facet each one names.
+/// remembers what the owner left out by the facet each one names, and the two are
+/// renamed together, by [`SharesMove`] and [`save_moved_experiences`].
 fn adopt_moved_experiences(root: &Path, facet: &str, rows: &mut [ExperienceRecord]) -> usize {
     if rows.iter().all(|row| row.primary_facet == facet) {
         return 0;
@@ -387,39 +391,75 @@ fn adopt_moved_experiences(root: &Path, facet: &str, rows: &mut [ExperienceRecor
     adopted
 }
 
-/// Save the Experiences a facet merge moved into `facet` as that facet's, and
-/// count them. Each day is saved on its own. One that can't be is only logged:
-/// it is still read as this facet's, and its next change saves it.
-pub fn save_moved_experiences(root: &Path, facet: &str) -> usize {
-    let save_day = |day: &str| -> Result<usize, ExperienceStoreError> {
+/// Save what a merge of `source` into `destination` changes in every facet's
+/// Experiences, and count them: the ones that moved are the destination's, and an
+/// activity any of them names in `source` is the destination's too.
+///
+/// Call it once the merge has committed, with the [`SharesMove`] still held, and
+/// wake sharing after. Nothing about an Experience changed, so its revision stays.
+///
+/// # Errors
+///
+/// Each day is saved on its own, and every one is tried. The first that couldn't be
+/// is returned. Until something saves it, what it names in `source` can't be found.
+pub fn save_moved_experiences(
+    root: &Path,
+    source: &str,
+    destination: &str,
+) -> Result<usize, ExperienceStoreError> {
+    let _facet_lock = crate::hold_facet_trust_lock(root)?;
+    let save_day = |facet: &str, day: &str| -> Result<usize, ExperienceStoreError> {
+        let rename = |rows: &mut Vec<ExperienceRecord>| -> Result<(), ExperienceStoreError> {
+            for row in rows {
+                let mut value = serde_json::to_value(&*row)?;
+                if rename_facet(&mut value, source, destination, facet) {
+                    *row = serde_json::from_value(value)?;
+                }
+            }
+            Ok(())
+        };
         let path = experience_day_path(root, facet, day)?;
-        let (_, moved) = read_facet_day(root, facet, &path)?;
-        if moved > 0 {
-            locked_modify_experiences_inner(root, facet, day, false, true, false, |rows, _| {
-                Ok((rows, true, ()))
-            })?;
+        let before = read_day_lines_tolerant(&path)?.rows;
+        let mut after = read_facet_day(root, facet, &path)?.0.rows;
+        rename(&mut after)?;
+        let changed = after.iter().zip(&before).filter(|(now, was)| now != was);
+        let changed = changed.count();
+        if changed > 0 {
+            locked_modify_experiences_inner(
+                root,
+                facet,
+                day,
+                false,
+                true,
+                false,
+                |mut rows, _| {
+                    rename(&mut rows)?;
+                    Ok((rows, true, ()))
+                },
+            )?;
         }
-        Ok(moved)
+        Ok(changed)
     };
-    let unsaved = |error: ExperienceStoreError| {
-        log::warn!("facet {facet}: an experience moved to it isn't saved yet: {error}");
-        0
+    let mut saved = 0;
+    let mut unsaved = None;
+    let mut keep = |facet: &str, error: ExperienceStoreError| {
+        log::warn!("facet {facet}: an experience isn't saved after a merge: {error}");
+        unsaved.get_or_insert(error);
     };
-    let _facet_lock = match crate::hold_facet_trust_lock(root) {
-        Ok(lock) => lock,
-        Err(error) => return unsaved(error.into()),
-    };
-    let saved: usize = match list_experience_day_stems(root, facet) {
-        Ok(days) => days
-            .iter()
-            .map(|day| save_day(day).unwrap_or_else(unsaved))
-            .sum(),
-        Err(error) => return unsaved(error),
-    };
-    if saved > 0 {
-        crate::wake_experience_shares(root);
+    for facet in super::map::list_declared_facet_names(root)? {
+        match list_experience_day_stems(root, &facet) {
+            Ok(days) => {
+                for day in days {
+                    match save_day(&facet, &day) {
+                        Ok(count) => saved += count,
+                        Err(error) => keep(&facet, error),
+                    }
+                }
+            }
+            Err(error) => keep(&facet, error),
+        }
     }
-    saved
+    unsaved.map_or(Ok(saved), Err)
 }
 
 fn write_day_lines(
@@ -1236,9 +1276,6 @@ pub fn upsert_detected_experience_outcome(
         .filter(|value| !value.is_empty())
         .map(str::to_owned)
         .unwrap_or_else(|| deterministic_experience_id(primary_facet, anchor_day, &activities));
-    // Rows a share names may not be absorbed; an unreadable share record absorbs nothing.
-    let shared = shared_experience_ids(root, primary_facet, anchor_day);
-
     locked_modify_experiences(
         root,
         primary_facet,
@@ -1246,6 +1283,9 @@ pub fn upsert_detected_experience_outcome(
         true,
         false,
         |mut rows, facet_id| {
+            // Rows a share names may not be absorbed; an unreadable share record absorbs
+            // nothing. Read under the lock: a facet merge brings shares here with the rows.
+            let shared = shared_experience_ids(root, primary_facet, anchor_day);
             // Check whether any existing Experience (including hidden: true muted ones!)
             // already covers or explicitly excludes these activities.
             let incoming_keys: BTreeSet<(String, String, String, String)> = activities
@@ -1596,39 +1636,6 @@ fn shared_experience_ids(root: &Path, facet: &str, anchor_day: &str) -> Option<B
     )
 }
 
-/// As [`shared_experience_ids`], each with the latest revision the owner looked
-/// over for any of its shares.
-fn shares_of_day(root: &Path, facet: &str, anchor_day: &str) -> Option<BTreeMap<String, u64>> {
-    let path = root.join("social/sent/experience-shares.json");
-    let bytes = match std::fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Some(BTreeMap::new());
-        }
-        Err(_) => return None,
-    };
-    let value: Value = serde_json::from_slice(&bytes).ok()?;
-    let shares = value
-        .as_array()
-        .or_else(|| value.get("shares").and_then(Value::as_array))?;
-    let mut out = BTreeMap::new();
-    for share in shares {
-        let Some(address) = share.get("address") else {
-            continue;
-        };
-        let is = |part, name| address.get(part).and_then(Value::as_str) == Some(name);
-        if is("facet", facet)
-            && is("anchor_day", anchor_day)
-            && let Some(id) = address.get("exp_id").and_then(Value::as_str)
-        {
-            let reviewed = share.get("reviewed_revision").and_then(Value::as_u64);
-            let latest = out.entry(id.to_owned()).or_insert(0);
-            *latest = reviewed.unwrap_or(0).max(*latest);
-        }
-    }
-    Some(out)
-}
-
 /// The revision a row made again under `id` starts from. A share outlives the row
 /// it was made from: from zero, what is written next would pass for what the owner
 /// looked over before, and a moment could get an id they left out.
@@ -1665,9 +1672,6 @@ pub fn retire_regrouped_auto_experiences(
                 .collect::<BTreeSet<_>>(),
         );
     }
-    let Some(shared) = shared_experience_ids(root, primary_facet, anchor_day) else {
-        return Ok(Vec::new());
-    };
     locked_modify_experiences(
         root,
         primary_facet,
@@ -1675,6 +1679,10 @@ pub fn retire_regrouped_auto_experiences(
         true,
         false,
         |rows, _facet_id| {
+            // Under the lock, as in the upsert.
+            let Some(shared) = shared_experience_ids(root, primary_facet, anchor_day) else {
+                return Ok((rows, false, Vec::new()));
+            };
             let mut retired = Vec::new();
             let mut kept = Vec::with_capacity(rows.len());
             for row in rows {
@@ -3860,8 +3868,9 @@ mod tests {
             // Reading writes nothing.
             assert_eq!(std::fs::read_to_string(&path).unwrap(), text, "{case}");
 
-            let saved = save_moved_experiences(dir.path(), "personal");
-            assert_eq!(saved, usize::from(moved), "{case}");
+            // Another facet was merged, and no row names it.
+            let save = || save_moved_experiences(dir.path(), "last", "personal").unwrap();
+            assert_eq!(save(), usize::from(moved), "{case}");
             let lines = [
                 serde_json::to_string(&own).unwrap(),
                 serde_json::to_string(&expected).unwrap(),
@@ -3873,7 +3882,7 @@ mod tests {
                 lines.join("\n"),
                 "{case}"
             );
-            assert_eq!(save_moved_experiences(dir.path(), "personal"), 0);
+            assert_eq!(save(), 0);
         }
     }
 
@@ -4639,6 +4648,54 @@ mod tests {
             15,
             12
         ));
+    }
+
+    #[test]
+    fn detection_leaves_a_shared_experience_a_facet_merge_brought() {
+        for shared in [false, true] {
+            let dir = test_journal();
+            let root = dir.path();
+            write_activities(&dir, &[("a", "080000_900"), ("b", "090000_900")]);
+            let (from, to) = ("2026-03-04T08:00:00", "2026-03-04T09:15:00");
+            let row = detect(&dir, &["a", "b"], from, to);
+            let sent = root.join("social").join("sent");
+            std::fs::create_dir_all(&sent).unwrap();
+            let address = json!({"facet": "personal", "anchor_day": "20260304", "exp_id": row.id});
+            let share = json!({"link_id": "friend", "address": address, "unlisted": []});
+            let shares = if shared { vec![share] } else { Vec::new() };
+            std::fs::write(
+                sent.join("experience-shares.json"),
+                json!(shares).to_string(),
+            )
+            .unwrap();
+
+            // `personal` is merged into `work`.
+            let mut shares = SharesMove::prepare(root, "personal", "work").unwrap();
+            let facets = root.join("facets");
+            let id = |facet: &str| crate::observe_facet_write_identity(root, facet).unwrap();
+            let retired = json!({"names": {"personal": {
+                "state": "merged", "id": id("personal"), "successor": id("work"),
+            }}});
+            for folder in ["activities", "experiences"] {
+                let to = facets.join("work").join(folder);
+                let _ = std::fs::remove_dir_all(&to);
+                std::fs::rename(facets.join("personal").join(folder), to).unwrap();
+            }
+            std::fs::remove_dir_all(facets.join("personal")).unwrap();
+            std::fs::write(facets.join("retired.json"), retired.to_string()).unwrap();
+            shares.save().unwrap();
+            save_moved_experiences(root, "personal", "work").unwrap();
+            drop(shares);
+
+            let candidates = [vec![act("a")]];
+            let gone = retire_regrouped_auto_experiences(root, "work", "20260304", &candidates);
+
+            let expected = if shared { vec![] } else { vec![row.id.clone()] };
+            assert_eq!(gone.unwrap(), expected);
+            let left = get_experience(root, "work", "20260304", &row.id).unwrap();
+            let left = left.map(|left| left.activities);
+            assert_eq!(left, shared.then_some(row.activities));
+        }
     }
 
     const REWRITTEN_AT: &str = "2026-03-04T23:30:00Z";

@@ -148,7 +148,8 @@ pub(crate) fn new_rkey(now: Timestamp) -> String {
 fn sent_lock(journal: &Path) -> Result<solstone_core_journal_io::FileLock, StoreError> {
     let dir = journal.join(SOCIAL_DIR).join("sent");
     fs::create_dir_all(&dir).map_err(|err| StoreError::Io(dir.clone(), err.to_string()))?;
-    solstone_core_journal_io::hold_lock(dir.join("activity-sends"), Default::default())
+    let lock = solstone_core_facets::activity_shares_lock(journal);
+    solstone_core_journal_io::hold_lock(lock, Default::default())
         .map_err(|err| StoreError::Io(dir, err.to_string()))
 }
 

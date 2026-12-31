@@ -5,6 +5,8 @@ use crate::terminal_language;
 use solstone_core_facets::{
     FacetStoreError, FacetTrustLockError, FacetWriteError, RetiredRecordError,
 };
+#[cfg(not(target_os = "ios"))]
+use solstone_core_journal_io::cli_diagnostics::lock_detail;
 use solstone_core_journal_io::cli_diagnostics::{path_detail, read_detail};
 
 pub(super) fn publication(error: &solstone_core_journal_io::AtomicWriteError) -> String {
@@ -25,6 +27,20 @@ pub(super) fn store(error: &FacetStoreError) -> String {
 
 pub(super) fn write(error: &FacetWriteError) -> String {
     solstone_core_facets::cli_copy::write(terminal_language(), error)
+}
+
+#[cfg(not(target_os = "ios"))]
+pub(super) fn experience(error: &solstone_core_facets::ExperienceStoreError) -> String {
+    use solstone_core_facets::ExperienceStoreError as E;
+    match error {
+        E::Path(e) => path_detail(terminal_language(), e),
+        E::Lock(e) => lock_detail(terminal_language(), e),
+        E::Read(e) => read_detail(terminal_language(), e),
+        E::Write(e) => publication(e),
+        E::Facet(e) => store(e),
+        E::TrustLock(e) => trust(e),
+        other => other.to_string(),
+    }
 }
 
 #[cfg(not(target_os = "ios"))]
