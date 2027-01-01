@@ -13018,6 +13018,8 @@ journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } cache
 
 journal.cli.setup.clean.confirm.label.package.receipt = package install receipt
 
+journal.cli.setup.clean.confirm.label.recognition.files = speech and text recognition files
+
 journal.cli.setup.clean.confirm.label.setup.backups = setup launcher backups
 
 journal.cli.setup.clean.confirm.label.agent.skill = agent skill
@@ -13068,7 +13070,7 @@ journal.cli.setup.clean.confirm.keep.journal = { $indent }- your journal: { $pat
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, except what is marked to remove above
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos microphone or screen recording permissions
 
@@ -13111,6 +13113,8 @@ journal.cli.setup.clean.reason.skill.preserved = your own skill content is prese
 journal.cli.setup.clean.reason.skill.foreign = symlink target is foreign
 
 journal.cli.setup.clean.reason.skipped.after.failure = step was not run after an earlier failure
+
+journal.cli.setup.clean.reason.journal.running = your journal is still running. quit the journal app, or stop your journal if you started it in a terminal, then run this command again
 
 journal.cli.setup.clean.reason.no.owned.path.known = no owned path is known
 

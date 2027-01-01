@@ -19,7 +19,9 @@ use crate::wrapper::{
     AliasState, WrapperCommand, WrapperEnvironment, uninstall_wrappers, wrapper_paths,
 };
 
-pub const CLEAN_UNINSTALL_STEP_NAMES: [&str; 8] = [
+const RECOGNITION_STEP: &str = "recognition-files";
+
+pub const CLEAN_UNINSTALL_STEP_NAMES: [&str; 9] = [
     "service",
     "wrapper",
     "config",
@@ -28,6 +30,7 @@ pub const CLEAN_UNINSTALL_STEP_NAMES: [&str; 8] = [
     "package-receipt",
     "setup-backups",
     "user-skill",
+    RECOGNITION_STEP,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -109,6 +112,10 @@ pub struct CleanUninstallContext<'a> {
     pub artifact_evidence: ArtifactBindingEvidence,
     pub curdir: PathBuf,
     pub executable_dir: PathBuf,
+    /// The account's downloaded speech and text recognition folders. Passed in, so
+    /// a run against another home can't reach this account's real ones.
+    pub recognition_dirs: Vec<PathBuf>,
+    pub journal_running: fn(&Path) -> bool,
     pub yes: bool,
     pub stdin_is_tty: bool,
     pub confirm: &'a mut dyn FnMut() -> bool,
@@ -1171,6 +1178,15 @@ fn clean_uninstall_confirmation_lines_with(
         preview_user_skill_row(context, &skill_path, &mut rows);
     }
 
+    for path in &context.recognition_dirs {
+        preview_shared_directory_row(
+            context,
+            "journal.cli.setup.clean.confirm.label.recognition.files",
+            path,
+            &mut rows,
+        );
+    }
+
     let remove_word = solstone_core_cli_copy::render_for(
         locale,
         "journal.cli.setup.clean.confirm.marker.remove",
@@ -1391,7 +1407,20 @@ fn clean_uninstall_has_managed_paths_with(
         || user_skill_paths(&context.home_dir)
             .iter()
             .any(|path| present(path) && policy(path, CleanupTargetKind::PerInstall, false))
+        || has_removable_recognition_dir(context)
         || windows_managed
+}
+
+fn has_removable_recognition_dir(context: &CleanUninstallContext<'_>) -> bool {
+    context.recognition_dirs.iter().any(|path| {
+        fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_dir())
+            && cleanup_decision(
+                context,
+                path,
+                CleanupTargetKind::Shared,
+                context.plan.remove_owner_config,
+            ) == CleanupTargetDecision::Remove
+    })
 }
 
 #[must_use]
@@ -1937,6 +1966,29 @@ fn remove_shared_directory(
     }
 }
 
+/// Every folder gets a turn: one that won't go is no reason to leave the rest.
+///
+/// The service step doesn't stop the Mac journal app, or a journal started by
+/// hand. Either would download these files again, so a journal that is still
+/// running keeps them until the owner quits it and runs the command again.
+fn remove_recognition_dirs(context: &CleanUninstallContext<'_>) -> Vec<CleanUninstallStepResult> {
+    if has_removable_recognition_dir(context) && (context.journal_running)(&context.journal_path) {
+        return vec![result(
+            RECOGNITION_STEP,
+            CleanUninstallState::Failed,
+            None,
+            Some(solstone_core_cli_copy::text(
+                "journal.cli.setup.clean.reason.journal.running",
+            )),
+        )];
+    }
+    context
+        .recognition_dirs
+        .iter()
+        .map(|path| remove_shared_directory(RECOGNITION_STEP, path.clone(), context))
+        .collect()
+}
+
 fn remove_manifest(context: &CleanUninstallContext<'_>) -> CleanUninstallStepResult {
     marked_result(
         "manifest",
@@ -2194,6 +2246,12 @@ fn cleanup_step_inventory(
             .into_iter()
             .map(|path| ("user-skill", Some(path))),
     );
+    steps.extend(
+        context
+            .recognition_dirs
+            .iter()
+            .map(|path| (RECOGNITION_STEP, Some(path.clone()))),
+    );
     steps
 }
 
@@ -2389,12 +2447,24 @@ pub fn run_clean_uninstall(context: &mut CleanUninstallContext<'_>) -> CleanUnin
             return stop_after_failed_step(context, results, 7 + index, service);
         }
     }
-    let failed = results
+    results.extend(remove_recognition_dirs(context));
+    if results
         .iter()
-        .any(|result| result.state == CleanUninstallState::Failed);
-    if !failed {
-        results.extend(macos_preserved_results(context.platform));
+        .any(|result| result.state == CleanUninstallState::Failed)
+    {
+        return outcome(
+            context,
+            1,
+            solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.setup.clean.outcome.stopped.failed",
+                &[],
+            ),
+            results,
+            false,
+        );
     }
+    results.extend(macos_preserved_results(context.platform));
     let counts = |state| {
         results
             .iter()
@@ -2417,7 +2487,7 @@ pub fn run_clean_uninstall(context: &mut CleanUninstallContext<'_>) -> CleanUnin
             ("failed", &failed_count),
         ],
     );
-    outcome(context, i32::from(failed), message, results, false)
+    outcome(context, 0, message, results, false)
 }
 
 #[cfg(test)]
@@ -2602,6 +2672,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -2643,6 +2715,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -2694,6 +2768,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm,
@@ -2873,6 +2949,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -2965,6 +3043,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: runtime,
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -3072,6 +3152,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: runtime,
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -3147,6 +3229,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
             curdir: root.join("repo"),
             executable_dir: runtime,
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -3199,6 +3283,8 @@ mod tests {
             artifact_evidence,
             curdir: root.to_path_buf(),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm,
@@ -3404,6 +3490,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -3465,6 +3553,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -3927,6 +4017,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
             curdir: root.join("repo"),
             executable_dir: root.join("current/bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -4148,6 +4240,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: false,
                 stdin_is_tty: true,
                 confirm: &mut confirm,
@@ -4191,6 +4285,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -4247,6 +4343,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -4322,6 +4420,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Foreign,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -4393,6 +4493,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -4509,6 +4611,8 @@ mod tests {
             )),
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -4809,6 +4913,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -4933,6 +5039,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Foreign,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -5010,6 +5118,154 @@ mod tests {
         assert!(manifest.is_file());
     }
 
+    fn recognition_stores(root: &Path) -> Vec<PathBuf> {
+        let stores = vec![
+            root.join("cache/speech-packs"),
+            root.join("data/components/speech-worker"),
+            root.join("data/speech-packs"),
+        ];
+        fs::create_dir_all(stores[0].join(".fetch")).unwrap();
+        fs::write(stores[0].join(".fetch/model.partial"), "half a model").unwrap();
+        fs::create_dir_all(&stores[1]).unwrap();
+        fs::write(stores[1].join("worker"), "program").unwrap();
+        fs::create_dir_all(&stores[2]).unwrap();
+        fs::write(stores[2].join("state.json"), "{}").unwrap();
+        stores
+    }
+
+    /// Runs a clean uninstall with nothing left but recognition files, and
+    /// returns the confirmation list beside what the run did.
+    fn clean_recognition(
+        root: &Path,
+        stores: &[PathBuf],
+        change: impl FnOnce(&mut CleanUninstallContext<'_>),
+    ) -> (bool, Vec<String>, CleanUninstallOutcome) {
+        let mut runner = RecordingRunner(Rc::default(), 0);
+        let mut confirm = || true;
+        let mut hold = |_| Ok(());
+        let mut context = held_context(root, &mut runner, &mut confirm, &mut hold);
+        context.recognition_dirs = stores.to_vec();
+        change(&mut context);
+        (
+            has_removable_recognition_dir(&context),
+            clean_uninstall_confirmation_lines(&context),
+            run_clean_uninstall(&mut context),
+        )
+    }
+
+    fn recognition_states(outcome: &CleanUninstallOutcome) -> Vec<CleanUninstallState> {
+        outcome
+            .results
+            .iter()
+            .filter(|result| result.name == RECOGNITION_STEP)
+            .map(|result| result.state)
+            .collect()
+    }
+
+    #[test]
+    fn the_last_installation_takes_its_recognition_files_and_leaves_the_journal() {
+        let root = root("recognition-last");
+        let stores = recognition_stores(&root);
+        let journal_config = root.join("journal/config/journal.json");
+        fs::create_dir_all(journal_config.parent().unwrap()).unwrap();
+        fs::write(&journal_config, r#"{"transcribe":{"language":"ar"}}"#).unwrap();
+
+        let (removable, lines, outcome) = clean_recognition(&root, &stores, |_| {});
+
+        assert!(removable);
+        for store in &stores {
+            assert_row_state(
+                &lines,
+                solstone_core_cli_copy::cli_locale(),
+                &store.display().to_string(),
+                "journal.cli.setup.clean.confirm.marker.remove",
+                None,
+            );
+            assert!(!store.exists(), "{}", store.display());
+        }
+        assert_eq!(outcome.exit_code, 0, "{outcome:?}");
+        assert_eq!(
+            recognition_states(&outcome),
+            [CleanUninstallState::Removed; 3]
+        );
+        assert_eq!(
+            fs::read_to_string(&journal_config).unwrap(),
+            r#"{"transcribe":{"language":"ar"}}"#
+        );
+    }
+
+    #[test]
+    fn recognition_files_stay_while_another_installation_or_the_journal_needs_them() {
+        for (reason, mark) in [
+            (
+                "journal.cli.setup.clean.confirm.reason.other.install",
+                CleanUninstallMark::AnotherInstallation,
+            ),
+            (
+                "journal.cli.setup.clean.confirm.reason.journal",
+                CleanUninstallMark::ProtectedJournal,
+            ),
+        ] {
+            let root = root("recognition-kept");
+            let stores = recognition_stores(&root);
+            let journal = stores[0].join("journal");
+            let (removable, lines, outcome) = clean_recognition(&root, &stores[..1], |context| {
+                // Something of this installation's own to remove, so the run
+                // doesn't end before it reaches the shared folder.
+                let service = service_artifact_path(&context.home_dir).unwrap().unwrap();
+                fs::create_dir_all(service.parent().unwrap()).unwrap();
+                fs::write(service, "managed").unwrap();
+                if mark == CleanUninstallMark::AnotherInstallation {
+                    context.plan.remove_owner_config = false;
+                } else {
+                    context.protected_journals.insert(journal);
+                }
+            });
+
+            assert!(!removable, "{mark:?}");
+            assert_row_state(
+                &lines,
+                solstone_core_cli_copy::cli_locale(),
+                &stores[0].display().to_string(),
+                "journal.cli.setup.clean.confirm.marker.keep",
+                Some(reason),
+            );
+            assert_eq!(outcome.exit_code, 0, "{outcome:?}");
+            let kept = outcome.results.last().unwrap();
+            assert_eq!(
+                (kept.name, kept.state, kept.mark),
+                (RECOGNITION_STEP, CleanUninstallState::Preserved, mark)
+            );
+            assert!(stores[0].join(".fetch/model.partial").is_file());
+        }
+    }
+
+    #[test]
+    fn a_journal_still_running_keeps_its_recognition_files_and_says_to_quit_it() {
+        let root = root("recognition-running");
+        let stores = recognition_stores(&root);
+        let (_, _, outcome) = clean_recognition(&root, &stores, |context| {
+            context.journal_running = |_| true;
+        });
+        assert_eq!(outcome.exit_code, 1);
+        let step = outcome.results.last().unwrap();
+        assert_eq!(step.state, CleanUninstallState::Failed);
+        assert_eq!(
+            step.reason.as_deref(),
+            Some(
+                solstone_core_cli_copy::text("journal.cli.setup.clean.reason.journal.running")
+                    .as_str()
+            )
+        );
+        assert!(stores.iter().all(|store| store.exists()));
+
+        // With nothing of this kind to remove, a running journal is no obstacle.
+        let (_, _, outcome) = clean_recognition(&root, &[], |context| {
+            context.journal_running = |_| true;
+        });
+        assert_eq!(outcome.exit_code, 0, "{outcome:?}");
+    }
+
     #[test]
     fn preview_flags_non_dir_shared_folders_unknown_registry_protected_roots_and_worktree() {
         let root = root("preview-edge-reasons");
@@ -5072,6 +5328,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir,
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,
@@ -5166,6 +5424,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -5252,6 +5512,8 @@ mod tests {
                     artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
                     curdir: root.join("repo"),
                     executable_dir: root.join("bin"),
+                    recognition_dirs: Vec::new(),
+                    journal_running: |_| false,
                     yes: true,
                     stdin_is_tty: false,
                     confirm: &mut confirm,
@@ -5324,6 +5586,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: false,
                 stdin_is_tty: true,
                 confirm: &mut confirm,
@@ -5478,6 +5742,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
                 curdir: root.join("repo"),
                 executable_dir: root.join("current/bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: false,
                 stdin_is_tty: true,
                 confirm: &mut confirm,
@@ -5560,6 +5826,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: false,
                 stdin_is_tty: true,
                 confirm: &mut confirm,
@@ -5615,6 +5883,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -5665,6 +5935,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Guarded(guard),
                 curdir: root.join("repo"),
                 executable_dir: root.join("new-version/bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -5728,6 +6000,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: false,
                 stdin_is_tty: true,
                 confirm: &mut confirm,
@@ -5775,6 +6049,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: false,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -5805,6 +6081,8 @@ mod tests {
                 artifact_evidence: ArtifactBindingEvidence::Fresh,
                 curdir: root.join("repo"),
                 executable_dir: root.join("bin"),
+                recognition_dirs: Vec::new(),
+                journal_running: |_| false,
                 yes: true,
                 stdin_is_tty: false,
                 confirm: &mut confirm,
@@ -5851,6 +6129,8 @@ mod tests {
             artifact_evidence: ArtifactBindingEvidence::Fresh,
             curdir: root.join("repo"),
             executable_dir: root.join("bin"),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: false,
             stdin_is_tty: true,
             confirm: &mut confirm,

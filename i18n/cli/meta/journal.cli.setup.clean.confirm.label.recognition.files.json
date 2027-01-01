@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for a folder of downloaded speech or text recognition files.",
+  "context": "Label shown once per folder, with the folder path after it. The files are speech models, text recognition models, the program that runs the speech models, and the state kept about them. They are outside the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "413c97cc2dff239d2808a63930050b8cc8a3bba6e8e8265f803b88735c4a3e80",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

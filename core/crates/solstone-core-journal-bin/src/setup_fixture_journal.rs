@@ -57,6 +57,7 @@ fn main() -> ExitCode {
                 check_report_builder: Box::new(AvailableCheck),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(AcceptPrompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
         );

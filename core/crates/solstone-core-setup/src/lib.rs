@@ -83,6 +83,7 @@ use solstone_core_journal::{
     resolve_checkout_root_from_executable_dir, resolve_identity_root_from_executable_dir,
     resolve_installation_root_from_executable_dir,
 };
+use solstone_core_system::lifecycle::{SupervisorLiveness, supervisor_liveness};
 use steps::{
     CheckReportBuilder, CommandRunner, ExistingJournalPrompt,
     INSTALL_MODELS_SETUP_FAILURE_EXIT_CODE, NativeCheckReportBuilder, NativeServiceOps,
@@ -98,6 +99,8 @@ pub struct Seams {
     pub already_keeps_journal_probe: fn(&SetupContext<'_>) -> Result<bool, String>,
     pub prompt: Box<dyn ExistingJournalPrompt>,
     pub confirm_clean_uninstall: Box<dyn FnMut() -> bool>,
+    /// Where this account's downloaded speech and text recognition files are.
+    pub recognition_dirs: Box<dyn Fn() -> io::Result<Vec<PathBuf>>>,
 }
 
 struct TerminalPrompt;
@@ -946,6 +949,20 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
                 );
             }
         };
+        let recognition_dirs = match (seams.recognition_dirs)() {
+            Ok(dirs) => dirs,
+            Err(error) => {
+                let _ = writeln!(
+                    stderr,
+                    "{}",
+                    solstone_core_cli_copy::display(
+                        "journal.cli.setup.clean.preflight.failed",
+                        [("error", &error)]
+                    )
+                );
+                return ExitCode::from(1);
+            }
+        };
         let clean_plan = clean_session.plan().clone();
         let mut protected_journals = preflight.protected_journals;
         for journal in &clean_plan.protected_journals {
@@ -1003,6 +1020,9 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
             artifact_evidence,
             curdir: current_dir,
             executable_dir: executable_dir.clone(),
+            recognition_dirs,
+            // Windows can also answer that it can't tell. That isn't a stopped journal.
+            journal_running: |journal| supervisor_liveness(journal) != SupervisorLiveness::Down,
             yes: args.yes,
             stdin_is_tty,
             confirm: seams.confirm_clean_uninstall.as_mut(),
@@ -1038,6 +1058,12 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
                 )
             );
             let detail = match (&result.path, &result.reason) {
+                // Several folders share a step name, so a failure says which one.
+                (Some(path), Some(reason))
+                    if result.state == clean_uninstall::CleanUninstallState::Failed =>
+                {
+                    format!("{}: {reason}", path.display())
+                }
                 (_, Some(reason)) => reason.clone(),
                 (Some(path), None) => path.display().to_string(),
                 (None, None) => String::new(),
@@ -1542,6 +1568,9 @@ pub fn run_owner_setup_native(args: SetupArgs) -> ExitCode {
             check_report_builder: Box::new(NativeCheckReportBuilder),
             already_keeps_journal_probe: native_already_keeps_journal_probe,
             prompt: Box::new(TerminalPrompt),
+            recognition_dirs: Box::new(
+                solstone_core_system::recognition_dirs::account_recognition_dirs,
+            ),
             confirm_clean_uninstall: Box::new(terminal_confirm),
         },
     )
@@ -1842,6 +1871,7 @@ mod tests {
             check_report_builder: Box::new(Check),
             already_keeps_journal_probe: no_probe,
             prompt: Box::new(Prompt),
+            recognition_dirs: Box::new(|| Ok(Vec::new())),
             confirm_clean_uninstall: Box::new(|| true),
         }
     }
@@ -2524,6 +2554,7 @@ mod tests {
                 check_report_builder: Box::new(Check),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(Prompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
             &mut stdout,
@@ -2578,6 +2609,7 @@ mod tests {
                 check_report_builder: Box::new(Check),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(Prompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
             &mut stdout,
@@ -2660,6 +2692,7 @@ mod tests {
                 check_report_builder: Box::new(Check),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(Prompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
             &mut stdout,
@@ -2712,6 +2745,7 @@ mod tests {
                 check_report_builder: Box::new(Check),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(Prompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
             &mut stdout,
@@ -2764,6 +2798,7 @@ mod tests {
                 check_report_builder: Box::new(Check),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(Prompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
             &mut stdout,
@@ -2846,6 +2881,7 @@ mod tests {
                 check_report_builder: Box::new(Check),
                 already_keeps_journal_probe: no_probe,
                 prompt: Box::new(Prompt),
+                recognition_dirs: Box::new(|| Ok(Vec::new())),
                 confirm_clean_uninstall: Box::new(|| true),
             },
             &mut stdout,
@@ -3514,6 +3550,7 @@ mod tests {
                     check_report_builder: Box::new(Check),
                     already_keeps_journal_probe: no_probe,
                     prompt: Box::new(Prompt),
+                    recognition_dirs: Box::new(|| Ok(Vec::new())),
                     confirm_clean_uninstall: Box::new(|| true),
                 },
                 &mut stdout,
@@ -3611,6 +3648,7 @@ mod tests {
                     check_report_builder: Box::new(Check),
                     already_keeps_journal_probe: no_probe,
                     prompt: Box::new(Prompt),
+                    recognition_dirs: Box::new(|| Ok(Vec::new())),
                     confirm_clean_uninstall: Box::new(|| true),
                 },
                 &mut stdout,
@@ -3772,6 +3810,7 @@ mod tests {
                     check_report_builder: Box::new(Check),
                     already_keeps_journal_probe: no_probe,
                     prompt: Box::new(Prompt),
+                    recognition_dirs: Box::new(|| Ok(Vec::new())),
                     confirm_clean_uninstall: Box::new(|| true),
                 },
                 &mut stdout,
@@ -3902,6 +3941,16 @@ mod tests {
         executable_dir: &Path,
         cwd: &Path,
     ) -> (ExitCode, Vec<u8>, Vec<u8>) {
+        run_clean_entry_with(home, executable_dir, cwd, || Ok(Vec::new()))
+    }
+
+    #[cfg(all(test, feature = "full-tests", unix))]
+    fn run_clean_entry_with(
+        home: &Path,
+        executable_dir: &Path,
+        cwd: &Path,
+        recognition_dirs: impl Fn() -> io::Result<Vec<PathBuf>> + 'static,
+    ) -> (ExitCode, Vec<u8>, Vec<u8>) {
         let args = parsed(&["--clean-uninstall".into(), "--yes".into()], cwd);
         let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
         let exit = run_owner_setup_with_io_with_resolution_env(
@@ -3913,7 +3962,10 @@ mod tests {
             None,
             false,
             false,
-            seams(Vec::new()),
+            Seams {
+                recognition_dirs: Box::new(recognition_dirs),
+                ..seams(Vec::new())
+            },
             &mut stdout,
             &mut stderr,
         );
@@ -3973,6 +4025,8 @@ mod tests {
             ),
             curdir: cwd.to_path_buf(),
             executable_dir: executable_dir.to_path_buf(),
+            recognition_dirs: Vec::new(),
+            journal_running: |_| false,
             yes: true,
             stdin_is_tty: false,
             confirm: &mut confirm,
@@ -4055,6 +4109,69 @@ mod tests {
         .root_record
         .unwrap()
         .generation
+    }
+
+    #[cfg(all(test, feature = "full-tests", unix))]
+    #[test]
+    fn a_recognition_folder_that_will_not_go_fails_the_run_and_the_next_run_finishes() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = root("clean-recognition-retry");
+        let home = root.join("home");
+        let executable_dir = root.join("install/bin");
+        let journal = root.join("journal");
+        let (owner, _binding) = full_install(&home, &executable_dir, &journal);
+        let stores = [root.join("cache/speech-packs"), root.join("data/ocr-packs")];
+        for store in &stores {
+            fs::create_dir_all(store.join("generations")).unwrap();
+            fs::write(store.join("generations/model.bin"), "model").unwrap();
+        }
+        let held = stores[0].join("generations");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+        let lifecycle = || {
+            solstone_core_installation_identity::read_installation_journal_census(
+                &owner,
+                &root_token_from_path(&executable_dir).unwrap(),
+                true,
+            )
+            .unwrap()
+            .root_record
+            .unwrap()
+            .lifecycle
+        };
+
+        let (unresolved, _, _) = run_clean_entry_with(&home, &executable_dir, &root, || {
+            Err(io::Error::other("no account folders"))
+        });
+        assert_eq!(unresolved, ExitCode::from(1));
+        assert!(config_path(&home).is_file(), "nothing may go before this");
+
+        let dirs = stores.to_vec();
+        let (first, stdout, _) =
+            run_clean_entry_with(&home, &executable_dir, &root, move || Ok(dirs.clone()));
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(first, ExitCode::from(1));
+        let stdout = String::from_utf8_lossy(&stdout);
+        let failed = format!("failed recognition-files [None]: {}: ", stores[0].display());
+        assert!(stdout.contains(&failed), "{stdout}");
+        assert!(stores[0].exists());
+        assert!(
+            !stores[1].exists(),
+            "one held folder must not save the rest"
+        );
+        assert_eq!(lifecycle(), LifecycleState::Adopted);
+
+        let dirs = stores.to_vec();
+        let (second, _, stderr) =
+            run_clean_entry_with(&home, &executable_dir, &root, move || Ok(dirs.clone()));
+        assert_eq!(
+            second,
+            ExitCode::SUCCESS,
+            "{}",
+            String::from_utf8_lossy(&stderr)
+        );
+        assert!(!stores[0].exists());
+        assert_eq!(lifecycle(), LifecycleState::Tombstoned);
     }
 
     #[cfg(all(test, feature = "full-tests", unix))]
@@ -4559,6 +4676,7 @@ mod tests {
                     check_report_builder: Box::new(Check),
                     already_keeps_journal_probe: no_probe,
                     prompt: Box::new(Prompt),
+                    recognition_dirs: Box::new(|| Ok(Vec::new())),
                     confirm_clean_uninstall: Box::new(|| true),
                 },
                 &mut stdout,
@@ -4749,6 +4867,7 @@ mod tests {
                     check_report_builder: Box::new(Check),
                     already_keeps_journal_probe: no_probe,
                     prompt: Box::new(Prompt),
+                    recognition_dirs: Box::new(|| Ok(Vec::new())),
                     confirm_clean_uninstall: Box::new(|| true),
                 }
             };
@@ -4919,6 +5038,7 @@ mod tests {
                         check_report_builder: Box::new(Check),
                         already_keeps_journal_probe: no_probe,
                         prompt: Box::new(Prompt),
+                        recognition_dirs: Box::new(|| Ok(Vec::new())),
                         confirm_clean_uninstall: Box::new(|| true),
                     },
                     &mut setup_stdout,
@@ -4966,6 +5086,7 @@ mod tests {
                     check_report_builder: Box::new(Check),
                     already_keeps_journal_probe: no_probe,
                     prompt: Box::new(Prompt),
+                    recognition_dirs: Box::new(|| Ok(Vec::new())),
                     confirm_clean_uninstall: Box::new(move || {
                         fs::remove_file(&solstone_path).unwrap();
                         if swap_kind == "foreign" {

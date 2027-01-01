@@ -43,7 +43,10 @@ use solstone_core_setup::user_config::{
     config_path, config_with_journal, read_cleanup_journal, restore_user_config,
     snapshot_user_config, write_user_config,
 };
-use solstone_core_system::lifecycle::{ReadinessMarker, wait_ready};
+use solstone_core_system::lifecycle::{
+    ReadinessMarker, SupervisorLiveness, supervisor_liveness, wait_ready,
+};
+use solstone_core_system::recognition_dirs::account_recognition_dirs;
 mod native_process;
 mod sign_in_resume;
 mod switch_back;
@@ -1322,6 +1325,7 @@ fn delete_task(ctx: &ServiceContext) -> Result<(), ExitCode> {
 }
 
 const BEFORE_UNINSTALL_FALLBACK_TIMEOUT: Duration = Duration::from_secs(20);
+const RECOGNITION_STEP: &str = "recognition-files";
 
 fn clean_hook_preflight() -> Result<
     (
@@ -1669,6 +1673,20 @@ fn no_binding_hook_results(home: &Path) -> Vec<CleanUninstallStepResult> {
             }),
         );
     }
+    results.extend(
+        account_recognition_dirs()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|path| {
+                hook_step(
+                    RECOGNITION_STEP,
+                    CleanUninstallState::Preserved,
+                    Some(path),
+                    CleanUninstallMark::Foreign,
+                    Some("NoAdoptedBinding".into()),
+                )
+            }),
+    );
     results
 }
 
@@ -1686,12 +1704,15 @@ fn print_uninstall_report(
             || "<no owned path>".to_owned(),
             |path| path.display().to_string(),
         );
+        let reason = match &result.reason {
+            Some(reason) if result.state == CleanUninstallState::Failed => format!(": {reason}"),
+            _ => String::new(),
+        };
         eprintln!(
-            "{}: {} [{}] {}",
+            "{}: {} [{}] {path}{reason}",
             result.name,
             result.state.as_str(),
             result.mark.as_str(),
-            path
         );
     }
 }
@@ -1751,6 +1772,16 @@ fn hook_cleanup_inventory(
             ("journal-app-prefs-temp", None),
         ]);
     }
+    // Only the full uninstall removes these, as it alone removes the config:
+    // `service uninstall` is also a step of moving a journal.
+    if include_config {
+        steps.extend(
+            account_recognition_dirs()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|path| (RECOGNITION_STEP, Some(path))),
+        );
+    }
     steps
 }
 
@@ -1792,6 +1823,53 @@ fn stop_after_failed_cleanup_step(
     }));
     print_uninstall_report(journal, "failed", &results);
     ExitCode::from(1)
+}
+
+/// An uninstall that failed after its task was removed is run again with the task
+/// already gone. Only a journal known to be down needs no stop then.
+fn already_stopped(task_present: bool, journal: SupervisorLiveness) -> bool {
+    !task_present && journal == SupervisorLiveness::Down
+}
+
+/// The program is gone once this hook returns, so nothing can try again later.
+/// Every folder gets a turn, and one that won't go (a scanner can hold a new
+/// file for a moment) is tried again until the hook's deadline.
+fn remove_recognition_dirs(
+    dirs: std::io::Result<Vec<PathBuf>>,
+    deadline: Instant,
+    remove: &mut dyn FnMut(PathBuf) -> CleanUninstallStepResult,
+) -> Vec<CleanUninstallStepResult> {
+    const RETRY_PAUSE: Duration = Duration::from_millis(250);
+    let dirs = match dirs {
+        Ok(dirs) => dirs,
+        Err(error) => {
+            return vec![hook_step(
+                RECOGNITION_STEP,
+                CleanUninstallState::Failed,
+                None,
+                CleanUninstallMark::None,
+                Some(error.to_string()),
+            )];
+        }
+    };
+    let mut results: Vec<_> = dirs.into_iter().map(&mut *remove).collect();
+    while any_failed(&results) && Instant::now() + RETRY_PAUSE < deadline {
+        std::thread::sleep(RETRY_PAUSE);
+        for result in &mut results {
+            if result.state == CleanUninstallState::Failed
+                && let Some(path) = result.path.clone()
+            {
+                *result = remove(path);
+            }
+        }
+    }
+    results
+}
+
+fn any_failed(results: &[CleanUninstallStepResult]) -> bool {
+    results
+        .iter()
+        .any(|result| result.state == CleanUninstallState::Failed)
 }
 
 fn remove_app_paths(
@@ -2291,6 +2369,7 @@ fn run_uninstall_action() -> ExitCode {
     let platform = owner.platform();
     let mut results = Vec::new();
     let mut session = Some(session);
+    let mut present = true;
     let removed = remove_task_with_identity_released(
         &mut |hold| match hold {
             UninstallIdentityHold::Release => {
@@ -2307,7 +2386,16 @@ fn run_uninstall_action() -> ExitCode {
                 Ok(())
             }
         },
-        &mut || stop_task(&ctx, true).map_err(|code| format!("TaskStopFailed: {code:?}")),
+        &mut || {
+            let before =
+                inspect_for_stop(&ctx).map_err(|code| format!("TaskStopFailed: {code:?}"))?;
+            present = before.present;
+            if already_stopped(present, supervisor_liveness(journal)) {
+                return Ok(());
+            }
+            stop_from_snapshot(&ctx, &before, true)
+                .map_err(|code| format!("TaskStopFailed: {code:?}"))
+        },
         &mut || delete_task(&ctx).map_err(|code| format!("TaskDeleteFailed: {code:?}")),
     );
     if let Err((name, reason)) = removed {
@@ -2324,7 +2412,11 @@ fn run_uninstall_action() -> ExitCode {
     }
     results.push(hook_step(
         "task",
-        CleanUninstallState::Removed,
+        if present {
+            CleanUninstallState::Removed
+        } else {
+            CleanUninstallState::AlreadyAbsent
+        },
         None,
         CleanUninstallMark::None,
         None,
@@ -2886,10 +2978,11 @@ fn set_sign_in(ctx: &ServiceContext, on: bool) -> Result<(), ExitCode> {
     }
 }
 
-/// Velopack's before-uninstall hook has 30 seconds. Deleting a registration
-/// leaves an already-running instance alone; Velopack then sweeps the install
-/// root and stops that process itself. This removes the recovery trigger before
-/// the files it points at disappear, without waiting for a full service stop.
+/// This gives itself 30 seconds. Velopack waits 60, which leaves time to retire
+/// the installation when a folder is held for all of them. Velopack stops every
+/// process under the install root just before this hook, and again after it,
+/// before it deletes the program. So there is no service to stop here: this
+/// removes the recovery trigger before the files it points at disappear.
 fn run_before_uninstall() -> ExitCode {
     let (home, owner, root_token, preflight) = match clean_hook_preflight() {
         Ok(value) => value,
@@ -3159,20 +3252,57 @@ fn run_before_uninstall() -> ExitCode {
         &protected_journals,
         owner.platform(),
     );
-    let failed = results
-        .iter()
-        .any(|result| result.state == CleanUninstallState::Failed);
+    let recognition = remove_recognition_dirs(account_recognition_dirs(), deadline, &mut |path| {
+        remove_hook_directory(
+            RECOGNITION_STEP,
+            path,
+            plan.remove_owner_config,
+            preflight.registry_known,
+            &protected_journals,
+            owner.platform(),
+        )
+    });
+    let ending = hook_ending(&results, &recognition);
+    results.extend(recognition);
     print_uninstall_report(
         journal.as_deref(),
-        if failed { "failed" } else { "complete" },
+        if ending == HookEnding::Retired {
+            "complete"
+        } else {
+            "failed"
+        },
         &results,
     );
-    if failed {
+    if ending == HookEnding::StillOnRecord {
         return ExitCode::from(1);
     }
     match session.commit_tombstone() {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(()) if ending == HookEnding::Retired => ExitCode::SUCCESS,
+        Ok(()) => ExitCode::from(1),
         Err(error) => task_error(error),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum HookEnding {
+    Retired,
+    RetiredWithLeftovers,
+    StillOnRecord,
+}
+
+/// A leftover recognition folder doesn't keep the installation on record. With
+/// the program gone nothing could retire it later, and every other installation
+/// would go on reading as not the last.
+fn hook_ending(
+    installed: &[CleanUninstallStepResult],
+    recognition: &[CleanUninstallStepResult],
+) -> HookEnding {
+    if any_failed(installed) {
+        HookEnding::StillOnRecord
+    } else if any_failed(recognition) {
+        HookEnding::RetiredWithLeftovers
+    } else {
+        HookEnding::Retired
     }
 }
 
@@ -3472,6 +3602,107 @@ mod stop_tests {
         after.instances.clear();
         after.state = Some(TASK_STATE_READY);
         assert!(!confirmed_stopped(&before, &after));
+    }
+}
+
+#[cfg(test)]
+mod recognition_dir_tests {
+    use super::*;
+
+    fn step(path: PathBuf, state: CleanUninstallState) -> CleanUninstallStepResult {
+        hook_step(
+            RECOGNITION_STEP,
+            state,
+            Some(path),
+            CleanUninstallMark::None,
+            None,
+        )
+    }
+
+    #[test]
+    fn every_folder_gets_a_turn_and_a_brief_hold_is_waited_out() {
+        let mut tried = Vec::new();
+        let results = remove_recognition_dirs(
+            Ok(vec!["held".into(), "free".into()]),
+            Instant::now() + Duration::from_secs(20),
+            &mut |path| {
+                tried.push(path.clone());
+                let held = path == Path::new("held") && tried.len() < 5;
+                step(
+                    path,
+                    if held {
+                        CleanUninstallState::Failed
+                    } else {
+                        CleanUninstallState::Removed
+                    },
+                )
+            },
+        );
+        assert!(!any_failed(&results), "{results:?}");
+        // The free folder goes on the first pass and is not touched again.
+        assert_eq!(
+            tried,
+            ["held", "free", "held", "held", "held"].map(PathBuf::from)
+        );
+    }
+
+    #[test]
+    fn a_folder_held_past_the_deadline_is_reported_and_the_rest_still_go() {
+        let results = remove_recognition_dirs(
+            Ok(vec!["held".into(), "free".into()]),
+            Instant::now(),
+            &mut |path| {
+                let state = if path == Path::new("held") {
+                    CleanUninstallState::Failed
+                } else {
+                    CleanUninstallState::Removed
+                };
+                step(path, state)
+            },
+        );
+        assert_eq!(
+            results
+                .iter()
+                .map(|result| result.state)
+                .collect::<Vec<_>>(),
+            [CleanUninstallState::Failed, CleanUninstallState::Removed]
+        );
+    }
+
+    #[test]
+    fn only_a_missing_task_with_its_journal_down_skips_the_stop() {
+        for (present, journal, skips) in [
+            (false, SupervisorLiveness::Down, true),
+            (false, SupervisorLiveness::Up, false),
+            (false, SupervisorLiveness::Unverifiable, false),
+            (true, SupervisorLiveness::Down, false),
+        ] {
+            assert_eq!(already_stopped(present, journal), skips, "{journal:?}");
+        }
+    }
+
+    #[test]
+    fn a_leftover_folder_still_retires_the_installation_and_a_failed_app_path_does_not() {
+        let failed = || [step("a".into(), CleanUninstallState::Failed)];
+        let removed = || [step("b".into(), CleanUninstallState::Removed)];
+        for (installed, recognition, ending) in [
+            (removed(), removed(), HookEnding::Retired),
+            (removed(), failed(), HookEnding::RetiredWithLeftovers),
+            (failed(), removed(), HookEnding::StillOnRecord),
+            (failed(), failed(), HookEnding::StillOnRecord),
+        ] {
+            assert_eq!(hook_ending(&installed, &recognition), ending);
+        }
+    }
+
+    #[test]
+    fn folders_that_cannot_be_found_are_a_failure_not_an_empty_list() {
+        let results = remove_recognition_dirs(
+            Err(std::io::Error::other("no profile")),
+            Instant::now(),
+            &mut |_| panic!("nothing to remove"),
+        );
+        assert!(any_failed(&results));
     }
 }
 

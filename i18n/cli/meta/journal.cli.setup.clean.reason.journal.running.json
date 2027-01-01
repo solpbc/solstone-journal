@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall step failure reason when the journal is still running.",
+  "context": "Printed after the failed step that removes downloaded speech and text recognition files. The owner quits the journal app, or stops a journal they started in a terminal, then runs the same command again.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a46da4c3cb1dea0c585030f0798df65d9a8fc12d2eb732d00b7f12e40ff3095",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

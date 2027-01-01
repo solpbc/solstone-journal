@@ -34,6 +34,7 @@ pub use queue_hold_store::{
     current_boot_identity,
 };
 pub mod priority;
+pub mod recognition_dirs;
 pub mod request;
 #[cfg(unix)]
 pub mod rfdetr;

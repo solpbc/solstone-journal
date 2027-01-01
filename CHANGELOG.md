@@ -40,6 +40,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in memories, "same time all week" counted an entry again in every hour it ran into. now it counts once, in the hour it starts, like the hours view does.
 - in memories, the count on a group of photos could push the time past the edge of the picture. now the count has its own corner.
 - on the more view, cards moved down as their counts loaded. now each count has its space from the start.
+- uninstalling the journal program used to leave behind the speech and text recognition files it had downloaded outside your journal, often about 1 GB. they now go too when you uninstall it from windows settings. on [mac](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-mac) or [linux](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-linux), follow the uninstall steps before removing it, and they go too. your journal itself stays.
 
 ## [2.0.129] - 2027-01-01
 
