@@ -1237,8 +1237,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = आपक�
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = आपका जर्नल यह खुद करता है। आप यह पेज छोड़ सकते हैं।
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = आपका जर्नल हमेशा निजी है, सिर्फ़ आपका।
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = आपका जर्नल अभी solstone.me से आपका पता माँग रहा है।
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = आपका जर्नल आपके नेटवर्क पर अपने पते फिर खोल रहा है।

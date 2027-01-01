@@ -444,34 +444,107 @@ impl Copy<String> {
     }
 }
 
-/// Where a line of a day's location document says a time, in the English it is
-/// saved in. Only where one of its sentences puts a time: the name of a place or
-/// a device can have digits like one.
-#[must_use]
-pub fn clock_times(line: &str) -> Vec<Range<usize>> {
+/// A line of a day's location document, taken apart by the English sentence it is
+/// saved as. Only where one of its sentences puts a place or a time: the name of
+/// a place or a device can have words and digits like one.
+struct Sentence<'a> {
+    readings: bool,
+    place: Option<&'a str>,
+    /// Each time, and whether it is given a date of its own.
+    times: Vec<(Range<usize>, bool)>,
+}
+
+fn sentence(line: &str) -> Option<Sentence<'_>> {
+    // Each has its place first, then a date and a time for each time it gives.
     static SENTENCES: LazyLock<[Regex; 4]> = LazyLock::new(|| {
-        let at = r"(?:[A-Z][a-z]+ \d{1,2} at )?(\d{2}:\d{2})";
+        let at = r"([A-Z][a-z]+ \d{1,2} at )?(\d{2}:\d{2})";
+        let device = r"your [^(]*?(?: \(.*?\))?";
         [
-            format!(r"readings.*, (?:at {at}|{at} to {at}): \d+ (?:approximate )?readings? from .*\."),
-            format!(r"a visit .*: (?:arrived {at}|arrival not known), (?:left {at}|no departure reported)\."),
-            format!(r"a check-in .*, posted {at}\."),
-            format!(r"a stay your journal worked out .*: first reading {at}, last {at}\."),
+            format!(r"readings(?: (.*))?, (?:at {at}|{at} to {at}): \d+ (?:approximate )?readings? from .*\."),
+            format!(r"a visit .*? reported (.*): (?:arrived {at}|arrival not known), (?:left {at}|no departure reported)\."),
+            format!(r"a check-in (.*), posted {at}\."),
+            format!(r"a stay your journal worked out from \d+ readings from {device} ((?:at|in|near|with) .*): first reading {at}, last {at}\."),
         ]
         .map(|sentence| Regex::new(&format!("^(?:- )?{sentence}$")).expect("a valid pattern"))
     });
-    SENTENCES
-        .iter()
-        .find_map(|sentence| sentence.captures(line))
-        .into_iter()
-        .flat_map(|found| {
-            found
-                .iter()
-                .skip(1)
-                .flatten()
-                .map(|time| time.range())
-                .collect::<Vec<_>>()
+    SENTENCES.iter().enumerate().find_map(|(at, sentence)| {
+        let found = sentence.captures(line)?;
+        Some(Sentence {
+            readings: at == 0,
+            place: found.get(1).map(|place| place.as_str()),
+            times: (2..found.len())
+                .step_by(2)
+                .filter_map(|date| Some((found.get(date + 1)?.range(), found.get(date).is_some())))
+                .collect(),
         })
+    })
+}
+
+/// Where a line of a day's location document says a time, in the English it is
+/// saved in.
+#[must_use]
+pub fn clock_times(line: &str) -> Vec<Range<usize>> {
+    sentence(line)
+        .into_iter()
+        .flat_map(|sentence| sentence.times)
+        .map(|(time, _)| time)
         .collect()
+}
+
+/// Where and when an entry of a day's location document was, read back from the
+/// English line it is saved as.
+pub struct Whereabouts<'a> {
+    /// The same for every entry that names the same place, and for no other.
+    pub place: String,
+    /// The first time it gives on the day itself.
+    pub clock: &'a str,
+    /// What the place of a run of readings is called. Any other entry says what
+    /// happened there too.
+    pub read_in: Option<&'a str>,
+}
+
+/// Nothing for a line in any other words, and for one with no place or no time
+/// on the day. What is near a town and what is in it are both that town. A spot
+/// there that has a name is a place of its own, and so is a stretch with no town.
+#[must_use]
+pub fn whereabouts(line: &str) -> Option<Whereabouts<'_>> {
+    let Sentence {
+        readings,
+        place,
+        times,
+    } = sentence(line)?;
+    let (spot, area) = place?.rsplit_once("; ").unwrap_or(("", place?));
+    let (name, town) = if let Some(name) = area.strip_prefix("in ") {
+        (name, name.to_owned())
+    } else if let Some(name) = area.strip_prefix("near ") {
+        (name, without_ascii_spelling(name))
+    } else {
+        let name = area.strip_prefix("with no named town nearby (")?;
+        (name.strip_suffix(')')?, area.to_owned())
+    };
+    // The owner's own name for a spot says which it is, whatever is around it.
+    let place = match spot.split_once(" (a place you named)") {
+        Some((named, _)) => named.to_owned(),
+        None => format!("{spot}; {town}"),
+    };
+    let (time, _) = times.into_iter().find(|(_, dated)| !dated)?;
+    Some(Whereabouts {
+        place,
+        clock: &line[time],
+        read_in: readings.then_some(name),
+    })
+}
+
+/// "near" spells a town's name in ASCII after it when it has other letters, and
+/// "in" doesn't: `Łódź (Lodz), Poland`.
+fn without_ascii_spelling(name: &str) -> String {
+    name.split_once(" (")
+        .and_then(|(town, rest)| Some((town, rest.split_once(')')?)))
+        .filter(|(town, (spelling, _))| !town.is_ascii() && spelling.is_ascii())
+        .map_or_else(
+            || name.to_owned(),
+            |(town, (_, rest))| format!("{town}{rest}"),
+        )
 }
 
 fn optional<T, U>(value: &Option<T>, f: impl FnOnce(&T) -> Option<U>) -> Option<Option<U>> {
@@ -633,4 +706,159 @@ pub fn name_origins_current(
         literal_names.get(key).copied()
             == Some(matches!(location.owner_name, Some(OwnerName::Literal(_))))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::ENGLISH;
+    use super::*;
+
+    const TOWN: &str = "Fernhollow, Oregon, United States";
+
+    fn at(clock: &str) -> Moment<String> {
+        Moment {
+            month_day: None,
+            clock: clock.to_owned(),
+        }
+    }
+
+    fn iphone(name: Option<&str>) -> Device<String> {
+        Device {
+            word: DeviceWord::from_source("iphone"),
+            name: name.map(str::to_owned),
+        }
+    }
+
+    fn readings(area: Option<Area<String>>) -> String {
+        Copy::Readings {
+            area,
+            first: at("01:04"),
+            last: Some(at("01:20")),
+            count: 3,
+            approximate: false,
+            device: iphone(None),
+        }
+        .render(ENGLISH)
+    }
+
+    fn location(area: Area<String>, cafe: bool, owner: Option<&str>) -> Location<String> {
+        Location {
+            area,
+            landmarks: cafe.then(|| Landmarks {
+                at: Some(("Corner Cafe".into(), None)),
+                near: vec!["Mill Park (park)".into()],
+            }),
+            owner_name: owner.map(|name| OwnerName::Literal(name.into())),
+            place_key: None,
+        }
+    }
+
+    fn stay(location: Location<String>) -> String {
+        Copy::Stay {
+            location,
+            count: 9,
+            first: at("09:00"),
+            last: at("10:30"),
+            device: iphone(Some("Ada at work")),
+        }
+        .render(ENGLISH)
+    }
+
+    fn visit(
+        location: Location<String>,
+        arrival: Option<Moment<String>>,
+        departure: Option<Moment<String>>,
+    ) -> String {
+        Copy::Visit {
+            location,
+            arrival,
+            departure,
+            device: iphone(Some("Ada at work")),
+        }
+        .render(ENGLISH)
+    }
+
+    fn place(line: &str) -> String {
+        whereabouts(line).unwrap_or_else(|| panic!("{line}")).place
+    }
+
+    #[test]
+    fn in_and_near_a_town_are_that_town_and_a_named_spot_is_its_own_place() {
+        let inside = || Area::Inside(TOWN.to_owned());
+        let town = place(&readings(Some(inside())));
+        for same in [
+            readings(Some(Area::Near(TOWN.into()))),
+            stay(location(Area::Near(TOWN.into()), false, None)),
+            visit(location(inside(), false, None), None, Some(at("11:00"))),
+            Copy::CheckIn {
+                location: location(inside(), false, None),
+                time: at("12:00"),
+            }
+            .render(ENGLISH),
+        ] {
+            assert_eq!(place(&same), town, "{same}");
+        }
+        let cafe = place(&stay(location(inside(), true, None)));
+        let home = place(&stay(location(inside(), false, Some("the mill"))));
+        let others = [
+            town,
+            cafe,
+            home.clone(),
+            place(&readings(Some(Area::Inside(
+                "Fernhollow, Idaho, United States".into(),
+            )))),
+            place(&readings(Some(Area::Inside(
+                "Oregon, United States".into(),
+            )))),
+            place(&readings(Some(Area::NoTown(
+                "Oregon, United States".into(),
+            )))),
+        ];
+        let distinct: std::collections::BTreeSet<_> = others.iter().collect();
+        assert_eq!(distinct.len(), others.len(), "{others:?}");
+        // What is listed around a spot the owner named can change in a day.
+        let again = stay(location(Area::Near(TOWN.into()), true, Some("the mill")));
+        assert_eq!(place(&again), home);
+    }
+
+    #[test]
+    fn a_name_in_other_letters_is_the_same_with_and_without_its_ascii_spelling() {
+        let near = |name: &str| place(&readings(Some(Area::Near(name.into()))));
+        let inside = |name: &str| place(&readings(Some(Area::Inside(name.into()))));
+        assert_eq!(near("Łąkowo (Lakowo), Poland"), inside("Łąkowo, Poland"));
+        // Brackets that are part of a name stay in it.
+        for name in ["Milltown (East), Oregon", "Łąkowo (East), Poland"] {
+            let plain = name.replace(" (East)", "");
+            assert_ne!(inside(name), inside(&plain), "{name}");
+        }
+        assert_ne!(near("Milltown (East), Oregon"), near("Milltown, Oregon"));
+    }
+
+    #[test]
+    fn an_entry_gives_its_first_time_on_the_day_and_only_readings_their_name() {
+        let read = readings(Some(Area::Near(TOWN.into())));
+        let read = whereabouts(&read).unwrap();
+        assert_eq!((read.clock, read.read_in), ("01:04", Some(TOWN)));
+
+        let there = || location(Area::Near(TOWN.into()), false, None);
+        let yesterday = |clock| {
+            Some(Moment {
+                month_day: Some((2, 1)),
+                clock: String::from(clock),
+            })
+        };
+        let overnight = visit(there(), yesterday("22:10"), Some(at("08:00")));
+        let overnight = whereabouts(&overnight).unwrap();
+        assert_eq!((overnight.clock, overnight.read_in), ("08:00", None));
+        for line in [
+            visit(there(), yesterday("22:10"), yesterday("23:10")),
+            visit(there(), None, None),
+            readings(None),
+            "a visit your iphone reported at a place you named.".to_owned(),
+            format!("lunch in {TOWN}, at 01:04."),
+            "a visit your iphone reported at Corner Cafe: arrived 09:00, left 10:00.".to_owned(),
+        ] {
+            assert!(whereabouts(&line).is_none(), "{line}");
+        }
+    }
 }

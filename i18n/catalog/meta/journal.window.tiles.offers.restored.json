@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation after a dismissed suggestion is put back. name is the tile's own name; the quoted words are the heading it is listed under, journal.window.tiles.offers.heading.",
+  "context": "Journal window. Confirmation after a dismissed suggestion is put back. name is the tile's own name; the quoted words are the heading it is listed under, journal.window.tiles.offers.heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5d541f3977943b3b42f1df3d65554260a5b92e225d565e1c6c7f86c4592f0ee8",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

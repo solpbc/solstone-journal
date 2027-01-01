@@ -6,9 +6,19 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- on the tiles view, you can now bring back a tile you dismissed from "tiles to try". choose undo right away, or open "dismissed" at the end of the list later.
+
 ### Changed
 
 - in Arabic, searching for شركة now finds الشركة and شركتنا too. you can also type ٣٤ to find 34.
+- on an agent's page, when you change what the agent can see, a bar now stays in view. it says how many changes aren't saved yet, with buttons to save or undo them.
+- on the tiles view, "tiles to try" now says a tile can read your journal but can't change it, so you know before you add one.
+- the agents view now opens with its title and a line about what an agent can read.
+- if your saved week covers the same seven days as a calendar week in your journal, they're now one page, with links to the week before and the week after. links you already have still work.
+- in an activity, a line from a speaker your journal has numbered but can't name now starts with words like "Speaker 1 said:". the activities you already have now say this too.
+- on the today view and in your week, small links such as "open experiences" and "open in activities" are easier to tap.
 
 ### Fixed
 
@@ -19,6 +29,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in backup setup, the button that confirms your recovery key said "turn on backup" even before you'd chosen where backups go, when all it did was confirm the key. it now says "confirm key" until you've chosen.
 - in the sources view, the list of what a device can add used to say computer sound on a mac or on linux comes with screen. it now says computer sound is part of audio.
 - some small text in the memories, activities, items, tiles and year views now has more contrast, so it's easier to read. on the network view, the two choices for how your devices reach your journal now line up.
+- today's summary sometimes started by talking about you by name, as if you were someone else. when your journal notices that, it now writes the summary again. if the second try does the same, neither is used, and today's summary stays as it was.
+- searching for a place could fill a day's results with single location readings, minutes apart. each place now shows once a day with its other times beside it, and each time opens the map at that stop or reading when it can.
+- in search, a day's summary was listed again for each time it was rewritten. it now shows once, as the version that best matches your search.
+- on the activities view, the calendar counted events on days that haven't come yet. now the counts stop at today.
+- in memories, "same time all week" counted an entry again in every hour it ran into. now it counts once, in the hour it starts, like the hours view does.
+- in memories, the count on a group of photos could push the time past the edge of the picture. now the count has its own corner.
+- on the more view, cards moved down as their counts loaded. now each count has its space from the start.
 
 ## [2.0.129] - 2027-01-01
 

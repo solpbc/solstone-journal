@@ -1500,8 +1500,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = seu diári
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = seu diário faz isso sozinho. você pode sair desta página.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = seu diário continua sempre privado, e só seu.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = seu diário está pedindo o seu endereço ao solstone.me agora.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = seu diário está reabrindo os endereços dele na sua rede.

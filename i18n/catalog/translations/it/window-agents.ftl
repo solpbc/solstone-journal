@@ -1187,8 +1187,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = non è sta
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = il tuo diario lo fa da solo. puoi lasciare questa pagina.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = il tuo diario è sempre privato, solo tuo.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = il tuo diario sta chiedendo ora a solstone.me il tuo indirizzo.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = il tuo diario sta riaprendo i suoi indirizzi sulla tua rete.

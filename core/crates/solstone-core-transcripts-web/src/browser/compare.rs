@@ -312,6 +312,7 @@ fn build_compare_day(
             owner_tz,
             now,
             &matched,
+            (from_sec, to_sec),
         ));
     }
 
@@ -434,9 +435,11 @@ fn build_compare_day(
         owner_tz,
         now,
         &refs,
+        (from_sec, to_sec),
     ))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn summarize_compare_day(
     locale: &str,
     journal_root: &Path,
@@ -445,6 +448,7 @@ fn summarize_compare_day(
     owner_tz: &jiff::tz::TimeZone,
     now: Timestamp,
     matched: &[&BrowserSegment],
+    (from_sec, to_sec): (u32, u32),
 ) -> CompareDay {
     let mut streams = BTreeSet::new();
     let mut visual: Option<HourVisual> = None;
@@ -513,7 +517,15 @@ fn summarize_compare_day(
 
     CompareDay {
         day: day.to_owned(),
-        count: matched.len(),
+        // An entry counts once, in the window it starts in, as it does by the
+        // hour. One that runs on into this window still shows here.
+        count: matched
+            .iter()
+            .filter(|seg| {
+                seg.start_sec
+                    .is_some_and(|start| (from_sec..to_sec).contains(&start))
+            })
+            .count(),
         streams: streams.into_iter().collect(),
         visual,
         cues,

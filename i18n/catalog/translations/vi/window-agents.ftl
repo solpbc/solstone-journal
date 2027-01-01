@@ -1498,8 +1498,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = nhật ký
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = nhật ký của bạn tự làm việc này. bạn có thể rời trang này.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = nhật ký của bạn luôn riêng tư, chỉ là của bạn.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = nhật ký của bạn đang yêu cầu solstone.me cấp địa chỉ.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = nhật ký của bạn đang mở lại các địa chỉ trên mạng của bạn.

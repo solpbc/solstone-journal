@@ -779,11 +779,22 @@ async fn country_changes_regroup_dates_but_saved_links_and_files_stay_exact() {
                 assert_eq!(model["cells"][6]["day"], end);
                 assert_eq!(model["prev_href"], format!("/app/home/weeks/{prev}"));
                 assert_eq!(model["next_href"], format!("/app/home/weeks/{next}"));
-                assert_eq!(model["links"][0]["href"], "/app/home/week/20261227");
+                // The saved page for the same seven days is this page.
+                if start == "20261227" {
+                    assert_eq!(model["links"], json!([]));
+                } else {
+                    assert_eq!(model["links"][0]["href"], "/app/home/week/20261227");
+                }
             } else {
                 assert_eq!(model["day"], days[0]);
                 assert_eq!(model["cells"][6]["day"], days[6]);
-                assert_eq!(model["links"][0]["href"], "/app/home/weeks/20261230");
+                if start == "20261227" {
+                    assert_eq!(model["links"], json!([]));
+                    assert_eq!(model["prev_href"], format!("/app/home/weeks/{prev}"));
+                    assert_eq!(model["next_href"], format!("/app/home/weeks/{next}"));
+                } else {
+                    assert_eq!(model["links"][0]["href"], "/app/home/weeks/20261230");
+                }
             }
         }
     }
@@ -1714,6 +1725,13 @@ fn week_dom_contract() {
 
     let fixture_json =
         include_str!("../../../../tests/fixtures/journal/reflections/weekly/20260308.json");
+    // Weeks start on Monday here, so the saved Sunday pages link to the calendar.
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"region":"ES"}}"#,
+    )
+    .unwrap();
     let weekly_dir = root.join("reflections/weekly");
     fs::create_dir_all(&weekly_dir).unwrap();
 

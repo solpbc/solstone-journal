@@ -88,6 +88,7 @@ fn shown_records(root: &Path, facet: &str, day: &str, locale: &str) -> Vec<Activ
     }
     for record in &mut records {
         reaction_display::project(record, locale);
+        talent_display::project_numbered_speech(record);
     }
     records
 }

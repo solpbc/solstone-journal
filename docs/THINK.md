@@ -46,6 +46,8 @@ five minutes. Pulse skips a run, logging `talent.skip`, when its interval has no
 (`interval_not_elapsed`) or nothing finished since its last run (`no_new_work`). Otherwise its
 pre-hook gathers the segments and activities completed since then, and its output carries
 `title`, `one_sentence`, `full_details` and `needs_you`.
+An account whose first sentence names the owner, or calls them "he" or "she", is asked for
+once more. If that one does too, the day's last account stays.
 
 Pulse, the daily summary and the weekly reflection are written to be read. Stories, entity
 notes and labels are records kept current in place. `entities_review` promotes recurring

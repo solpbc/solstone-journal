@@ -1,0 +1,21 @@
+{
+  "description": "Spoken name of the button that puts a dismissed suggestion back among the tiles to try. name is the tile's own name.",
+  "context": "Journal window. Spoken name of the button that puts a dismissed suggestion back among the tiles to try. name is the tile's own name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "daa67166e7d40a61474d067a4975d4ae83871afd754b1e3590ab0bc66357b44f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -104,7 +104,7 @@ fn re_verbatim_dump() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(&format!(
-            r#"(?m)(^>\s|\b[A-Z][a-z]+:\s+"|\bSpeaker\s+\d+:|{}|whom the journal has not identified,\s+said:)"#,
+            r#"(?m)(^>\s|\b[A-Z][a-z]+:\s+"|\bSpeaker\s+\d+(?:\s+said)?:|{}|whom the journal has not identified,\s+said:)"#,
             someone_said_pattern(),
         ))
         .unwrap()
@@ -115,7 +115,7 @@ fn re_verbatim_dump_structural() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(&format!(
-            r"(?m)(^>\s|\bSpeaker\s+\d+:|{}|whom the journal has not identified,\s+said:)",
+            r"(?m)(^>\s|\bSpeaker\s+\d+(?:\s+said)?:|{}|whom the journal has not identified,\s+said:)",
             someone_said_pattern(),
         ))
         .unwrap()
@@ -271,6 +271,16 @@ fn normalize_prose_for_dedup(s: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// `text` up to its first sentence mark, in any script.
+pub(crate) fn opening_sentence(text: &str) -> &str {
+    text.trim()
+        .split([
+            '.', '!', '?', '\u{3002}', '\u{ff01}', '\u{ff1f}', '\u{0964}', '\u{104b}',
+        ])
+        .next()
+        .unwrap_or("")
+}
+
 /// Check whether `title` repeats or duplicates `summary`'s opening sentence.
 pub fn title_duplicates_summary_opening(title: &str, summary: &str) -> bool {
     let t = normalize_prose_for_dedup(title);
@@ -278,14 +288,7 @@ pub fn title_duplicates_summary_opening(title: &str, summary: &str) -> bool {
     if t.is_empty() || s.is_empty() {
         return false;
     }
-    let first_sent = summary
-        .trim()
-        .split([
-            '.', '!', '?', '\u{3002}', '\u{ff01}', '\u{ff1f}', '\u{0964}', '\u{104b}',
-        ])
-        .next()
-        .unwrap_or("");
-    let fs = normalize_prose_for_dedup(first_sent);
+    let fs = normalize_prose_for_dedup(opening_sentence(summary));
     t == fs || (t.chars().count() >= 20 && s.starts_with(&t))
 }
 
@@ -2147,18 +2150,6 @@ impl ComposeDraft {
                     &corrected.composed,
                     &corrected.audit,
                 ))
-    }
-}
-
-/// Add what must be corrected to the instruction the model reads.
-pub(crate) fn ask_for_correction(prepared: &mut PreparedTalent, suffix: &str) {
-    for field in ["user_instruction", "prompt"] {
-        if let Some(Value::String(text)) = prepared.config.get_mut(field)
-            && !text.trim().is_empty()
-        {
-            text.push_str(suffix);
-            return;
-        }
     }
 }
 

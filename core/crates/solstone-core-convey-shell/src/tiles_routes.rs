@@ -310,11 +310,11 @@ async fn list_tiles(
         }
         let snap = solstone_core_tiles::pins::snapshot_from_registry(&reg);
         // A problem with dismissals must not hide the owner's library.
-        let offers = match store.list_offers(&reg) {
-            Ok(offers) => Some(offers),
+        let (offers, dismissed) = match store.list_offers(&reg) {
+            Ok((offers, dismissed)) => (Some(offers), Some(dismissed)),
             Err(err) => {
                 log::warn!("could not load tile offers: {err}");
-                None
+                (None, None)
             }
         };
         let mut suggested = Vec::new();
@@ -331,6 +331,7 @@ async fn list_tiles(
             "authoring": READER.get().is_some_and(|r|r.1),
             "suggested": suggested,
             "offers": offers,
+            "dismissed_offers": dismissed,
             "installed": installed,
         }))
         .into_response()
@@ -542,6 +543,7 @@ async fn import_atproto(
 enum OfferAction {
     Add { manifest_cid: String, pin: bool },
     Dismiss { manifest_cid: String },
+    Restore { manifest_cid: String },
 }
 
 async fn choose_offer(
@@ -569,6 +571,12 @@ async fn choose_offer(
         match action {
             OfferAction::Dismiss { manifest_cid } => {
                 match store.dismiss_offer(&id, &manifest_cid) {
+                    Ok(()) => axum::Json(json!({"ok": true})).into_response(),
+                    Err(err) => tile_error_response(&locale, err),
+                }
+            }
+            OfferAction::Restore { manifest_cid } => {
+                match store.restore_offer(&id, &manifest_cid) {
                     Ok(()) => axum::Json(json!({"ok": true})).into_response(),
                     Err(err) => tile_error_response(&locale, err),
                 }
@@ -1893,7 +1901,7 @@ mod tests {
             .unwrap()
         };
         let ro = crate::read_only_router(tmp.path().to_path_buf(), None, Vec::new());
-        for action in ["dismiss", "add"] {
+        for action in ["dismiss", "restore", "add"] {
             assert_eq!(
                 ro.clone()
                     .oneshot(with_localhost(post(gib, action)))
@@ -1923,6 +1931,16 @@ mod tests {
         assert_eq!(after["installed"], first["installed"]);
         assert_eq!(after["pins_rev"], first["pins_rev"]);
         assert!(!after["offers"].as_array().unwrap().contains(game));
+        assert_eq!(after["dismissed_offers"], json!([game]));
+        assert_eq!(
+            app.clone()
+                .oneshot(with_localhost(post(game, "restore")))
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::OK
+        );
+        assert_eq!(list().await, first);
 
         let added = app
             .clone()
@@ -1944,7 +1962,7 @@ mod tests {
 
         std::fs::write(tmp.path().join("tiles/dismissed.json"), b"{").unwrap();
         let degraded = list().await;
-        assert!(degraded["offers"].is_null());
+        assert!(degraded["offers"].is_null() && degraded["dismissed_offers"].is_null());
         assert_eq!(degraded["installed"], after["installed"]);
     }
 

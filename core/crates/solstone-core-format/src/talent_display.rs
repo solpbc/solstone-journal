@@ -3,8 +3,10 @@
 
 //! Display provenance for text supplied by a Pulse or Story writer.
 
+use std::borrow::Cow;
 use std::sync::OnceLock;
 
+use regex::Regex;
 use serde::{Deserialize, Serialize};
 use solstone_core_window_catalog::{strings, text};
 
@@ -285,6 +287,84 @@ impl Copy {
                 [("sender", sender)],
             ),
         }
+    }
+}
+
+impl Copy {
+    /// This sentence in the English it was saved in before it was reworded.
+    pub(crate) fn earlier(&self) -> Option<String> {
+        match self {
+            Self::NumberedSpeech { speaker, quote } => Some(format!(
+                "Speaker {speaker}{NUMBERED_ASIDE} said: \"{quote}\""
+            )),
+            _ => None,
+        }
+    }
+}
+
+/// What a numbered speaker's sentence used to say after the number.
+const NUMBERED_ASIDE: &str = ", whom the journal has not identified,";
+
+/// `text` with every numbered speaker introduced as they are now. Saved
+/// activities hold the longer sentence, in English.
+#[must_use]
+pub fn numbered_speech_shown(text: &str) -> Cow<'_, str> {
+    if !text.contains(NUMBERED_ASIDE) {
+        return Cow::Borrowed(text);
+    }
+    static WRITTEN: OnceLock<Regex> = OnceLock::new();
+    WRITTEN
+        .get_or_init(|| {
+            Regex::new(&format!(r"\b(Speaker \d+){NUMBERED_ASIDE} said:"))
+                .expect("the sentence is a pattern")
+        })
+        .replace_all(text, "$1 said:")
+}
+
+const SPOKEN_FIELDS: [&str; 2] = ["title", "description"];
+
+fn story_body(record: &Map<String, Value>) -> Option<&Value> {
+    record.get("story")?.get("body")
+}
+
+/// Whether an activity can hold a sentence [`project_numbered_speech`] rewrites.
+#[must_use]
+pub fn may_hold_numbered_speech(record: &Map<String, Value>) -> bool {
+    SPOKEN_FIELDS
+        .iter()
+        .filter_map(|field| record.get(*field))
+        .chain(story_body(record))
+        .filter_map(Value::as_str)
+        .any(|text| text.contains(NUMBERED_ASIDE))
+}
+
+/// Show an activity's numbered speakers as [`numbered_speech_shown`] does, and
+/// leave anything the owner wrote or changed.
+pub fn project_numbered_speech(record: &mut Map<String, Value>) {
+    use crate::content::activity_field_held;
+    if !may_hold_numbered_speech(record) {
+        return;
+    }
+    let shorten = |value: &mut Value| {
+        if let Value::String(text) = value
+            && let Cow::Owned(shown) = numbered_speech_shown(text)
+        {
+            *text = shown;
+        }
+    };
+    for field in SPOKEN_FIELDS {
+        if !activity_field_held(record, field)
+            && let Some(value) = record.get_mut(field)
+        {
+            shorten(value);
+        }
+    }
+    if !activity_field_held(record, "story")
+        && let Some(value) = record
+            .get_mut("story")
+            .and_then(|story| story.get_mut("body"))
+    {
+        shorten(value);
     }
 }
 
@@ -616,6 +696,42 @@ mod tests {
             someone_said_openings(),
             &["Someone said:", "An unidentified speaker said:"]
         );
+    }
+
+    #[test]
+    fn a_numbered_speaker_saved_with_the_longer_sentence_reads_as_one_saved_now() {
+        let before = "Speaker 1, whom the journal has not identified, said: \"It shipped.\" Speaker 12, whom the journal has not identified, said: \"Speaker 2, whom we met.\"";
+        let now = "Speaker 1 said: \"It shipped.\" Speaker 12 said: \"Speaker 2, whom we met.\"";
+        assert_eq!(numbered_speech_shown(before), now);
+        assert!(matches!(numbered_speech_shown(now), Cow::Borrowed(_)));
+        let copy = |speaker: &str, quote: &str| Copy::NumberedSpeech {
+            speaker: speaker.to_owned(),
+            quote: quote.to_owned(),
+        };
+        // What the journal writes now is what it shows for the earlier one.
+        let first = copy("1", "It shipped.");
+        assert_eq!(
+            numbered_speech_shown(&first.earlier().unwrap()),
+            first.render("en-US")
+        );
+
+        let saved = |edits: Value| {
+            json!({"id": "a", "title": before, "description": before,
+                "story": {"body": before}, "edits": edits})
+            .as_object()
+            .unwrap()
+            .clone()
+        };
+        let mut shown = saved(json!([]));
+        project_numbered_speech(&mut shown);
+        assert_eq!(shown["title"], now);
+        assert_eq!(shown["description"], now);
+        assert_eq!(shown["story"]["body"], now);
+        // The owner's own title stays as they left it.
+        let mut held = saved(json!([{"actor": "owner:update", "fields": ["title"]}]));
+        project_numbered_speech(&mut held);
+        assert_eq!(held["title"], before);
+        assert_eq!(held["story"]["body"], now);
     }
 
     #[test]

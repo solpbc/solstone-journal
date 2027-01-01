@@ -1164,6 +1164,39 @@ a.pulse-device-chip--failing {
   font-weight: 500;
 }
 
+/* A short line of text is easy to read and hard to hit. What answers a press is
+   taller than the words, and the words stay where they are. */
+.pulse-reflection-link,
+.pulse-today-link,
+.pulse-today-exp-link,
+.pulse-yesterday-more,
+.pulse-connections-name,
+.pulse-connections-more,
+.pulse-connections-footer a {
+  position: relative;
+}
+.pulse-reflection-link::after,
+.pulse-today-link::after,
+.pulse-today-exp-link::after,
+.pulse-yesterday-more::after,
+.pulse-connections-name::after,
+.pulse-connections-more::after,
+.pulse-connections-footer a::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: max(100%, var(--touch-min, 44px));
+  transform: translateY(-50%);
+}
+/* A name's reaches halfway to the next one. */
+.pulse-connections-name::after {
+  top: -0.675rem;
+  bottom: -0.675rem;
+  height: auto;
+  transform: none;
+}
+
 .pulse-connections-name:hover,
 .pulse-connections-footer a:hover,
 .pulse-connections-more:hover,

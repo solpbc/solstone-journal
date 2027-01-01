@@ -1506,8 +1506,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = 내 저널
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = 내 저널이 이 작업을 스스로 합니다. 이 페이지를 떠나도 됩니다.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = 내 저널은 언제나 비공개이며, 오직 나만의 것입니다.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = 지금 내 저널이 solstone.me에 주소를 요청하고 있습니다.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = 내 저널이 네트워크에서 주소를 다시 열고 있습니다.

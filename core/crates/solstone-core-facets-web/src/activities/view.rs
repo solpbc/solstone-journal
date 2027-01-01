@@ -39,17 +39,19 @@ pub fn compute_day_counts(root: &Path, query: Option<&str>) -> BTreeMap<String, 
 
 /// Like [`compute_day_counts`], including standalone non-declined scheduled
 /// calendar events in the `/app/activities/` date navigator when no facet
-/// filter is active.
+/// filter is active. An event on a day after `today` hasn't happened, so it
+/// isn't counted.
 pub fn compute_day_counts_with_calendar(
     root: &Path,
     query: Option<&str>,
+    today: &str,
 ) -> BTreeMap<String, usize> {
     let mut counts = compute_day_counts(root, query);
     if query_value(query, "facet")
         .filter(|f| !f.is_empty())
         .is_none()
     {
-        for (day, cal_count) in calendar_day_counts_between(root, "00000000", "99999999") {
+        for (day, cal_count) in calendar_day_counts_between(root, "00000000", today) {
             if cal_count > 0 {
                 counts.entry(day).or_insert(cal_count);
             }
@@ -423,12 +425,16 @@ pub fn build_view_in(
                 })
                 .flatten()
         });
-        let row = if receipts.is_some() || reaction_display::may_hold(row) {
+        let row = if receipts.is_some()
+            || reaction_display::may_hold(row)
+            || talent_display::may_hold_numbered_speech(row)
+        {
             displayed = row.clone();
             if let Some(receipts) = receipts {
                 talent_display::project_story(&mut displayed, receipts, locale);
             }
             reaction_display::project(&mut displayed, locale);
+            talent_display::project_numbered_speech(&mut displayed);
             &displayed
         } else {
             row

@@ -1213,8 +1213,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = 你的 jou
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = 你的 journal 会自己完成这件事。你可以离开这个页面。
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = 你的 journal 始终是私密的，而且只属于你。
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = 你的 journal 正在向 solstone.me 请求你的地址。
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = 你的 journal 正在你的网络上重新打开自己的地址。

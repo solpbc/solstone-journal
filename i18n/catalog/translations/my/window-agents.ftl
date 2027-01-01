@@ -1214,8 +1214,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = ဂျာ�
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = ဂျာနယ်က အလိုအလျောက် လုပ်ပေးသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = သင့်ဂျာနယ်သည် အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းသာ ပိုင်ဆိုင်ပါသည်။
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = ဂျာနယ်က solstone.me ထံ လိပ်စာ ယခု တောင်းနေသည်။
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = ဂျာနယ်က သင့်ကွန်ရက်ပေါ်တွင် ၎င်း၏ လိပ်စာများကို ပြန်ဖွင့်နေသည်။

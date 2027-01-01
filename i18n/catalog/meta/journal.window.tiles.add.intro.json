@@ -1,12 +1,12 @@
 {
-  "description": "Intro line of the add-a-tile dialog.",
-  "context": "Journal window. Intro line of the add-a-tile dialog.",
+  "description": "Intro line of the add-a-tile dialog: what every tile can do. Tiles open only in the solstone app.",
+  "context": "Journal window. Intro line of the add-a-tile dialog: what every tile can do. Tiles open only in the solstone app.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "3204045776094b384c5bed144e84568109430bcd8fc2522a6a41e8d261c14147",
+  "source_revision": "54e6dbe803d10a3f0aad16f22d59dd0043f180dca5b0f77766c5b394e7b04e50",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

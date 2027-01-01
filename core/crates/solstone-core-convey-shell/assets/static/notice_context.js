@@ -309,8 +309,7 @@
       const view = document.getElementById('agents-view');
       if (!view || !view.querySelector('h1') || view.querySelector('.surface-state--error')) return false;
       const failed = view.querySelector('span.error.notice');
-      const drawn = view.querySelector('.brandlock')
-        || view.querySelector('.lanes')
+      const drawn = view.querySelector('.lanes')
         || view.querySelector('.card')
         || view.querySelector('a.back');
       if (failed && !drawn) return false;
@@ -326,8 +325,7 @@
         const view = typeof document.getElementById === 'function' ? document.getElementById('agents-view') : null;
         if (view) {
           const failed = view.querySelector('span.error.notice');
-          const drawn = view.querySelector('.brandlock')
-            || view.querySelector('.lanes')
+          const drawn = view.querySelector('.lanes')
             || view.querySelector('.card')
             || view.querySelector('a.back');
           if (failed && !drawn) return false;

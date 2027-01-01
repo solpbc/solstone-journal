@@ -1461,6 +1461,12 @@ fn render_week(
     let start_date = view.start();
     let day = day_key(start_date);
     let calendar = matches!(view, WeekView::Calendar(_));
+    // A saved week that is also a week on the owner's calendar reads as it.
+    let calendar_week_too = calendar
+        || solstone_core_time::week_start(
+            start_date,
+            solstone_core_journal_config::owner_week_start(journal),
+        ) == start_date;
     let current_year = i32::from(today.year());
     let mut links = Vec::new();
     if calendar {
@@ -1469,10 +1475,12 @@ fn render_week(
         if let Said::Entries(entries) = &mut trusted.said {
             entries.retain(|e| e.day <= cutoff);
         }
+        // A saved page for these same seven days is this page.
         for original in trusted
             .days
             .iter()
             .map(|d| &d.page_start)
+            .filter(|original| **original != day)
             .collect::<BTreeSet<_>>()
         {
             if let Some(date) = week_day(original) {
@@ -1482,7 +1490,7 @@ fn render_week(
                 }));
             }
         }
-    } else {
+    } else if !calendar_week_too {
         // The middle day picks the calendar week with the largest overlap.
         let anchor = start_date
             .saturating_add(jiff::Span::new().days(3))
@@ -1779,7 +1787,7 @@ fn render_week(
         Value::String(missing_parts.join(" "))
     };
 
-    let (nav, route) = if calendar {
+    let (nav, route) = if calendar_week_too {
         let step = |days| {
             start_date
                 .checked_add(jiff::Span::new().days(days))
@@ -2785,9 +2793,50 @@ mod tests {
         assert_eq!(model["rows"].as_array().unwrap().len(), 3);
     }
 
+    /// The saved pages in these tests start on Sunday. Here the owner's weeks
+    /// start on Monday, so none of them is also a calendar week.
+    fn weeks_start_monday(root: &Path) {
+        write(
+            root,
+            "config/journal.json",
+            r#"{"identity":{"region":"ES"}}"#,
+        );
+    }
+
+    #[test]
+    fn a_saved_week_that_is_also_a_calendar_week_is_one_page() {
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "reflections/weekly/20260308.json",
+            &valid_week_json("20260308"),
+        );
+        let today = jiff::civil::date(2026, 3, 18);
+        let start = jiff::civil::date(2026, 3, 8);
+        let read = |view: WeekView| view.model(root.path(), today, &|_| false, ENGLISH).unwrap();
+        write(
+            root.path(),
+            "config/journal.json",
+            r#"{"identity":{"region":"US"}}"#,
+        );
+        let saved = read(WeekView::Saved(start));
+        assert_eq!(saved["links"], json!([]));
+        assert_eq!(saved["prev_href"], "/app/home/weeks/20260301");
+        assert_eq!(saved["next_href"], "/app/home/weeks/20260315");
+        assert_eq!(saved, read(WeekView::Calendar(start)));
+
+        weeks_start_monday(root.path());
+        let saved = read(WeekView::Saved(start));
+        assert_eq!(saved["links"][0]["href"], "/app/home/weeks/20260311");
+        assert!(saved["prev_href"].is_null() && saved["next_href"].is_null());
+        let calendar = read(WeekView::Calendar(jiff::civil::date(2026, 3, 9)));
+        assert_eq!(calendar["links"][0]["href"], "/app/home/week/20260308");
+    }
+
     #[test]
     fn nav_skips_missing_and_md_only_and_respects_years() {
         let root = TempDir::new().unwrap();
+        weeks_start_monday(root.path());
         let fixture_json =
             include_str!("../../../../tests/fixtures/journal/reflections/weekly/20260308.json");
         // Week A (20250914 Sunday), Week B (20260301 md only Sunday), Week C (20260308 json Sunday)
@@ -3785,6 +3834,7 @@ mod tests {
             "reflections/weekly/20260315.json",
             &valid_week_json("20260315"),
         );
+        weeks_start_monday(root.path());
         let later = page_model(root.path(), "20260315", 2026, &|_| false).unwrap();
         assert_eq!(later["prev_href"], "/app/home/week/20260308");
         let model = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
@@ -4417,6 +4467,7 @@ mod tests {
         assert_eq!(nav_missing.previous, None);
         assert_eq!(nav_missing.next, None);
 
+        weeks_start_monday(root.path());
         // The nearest original starts on Tuesday.
         let model = page_model(root.path(), sun1, 2026, &|_| false).unwrap();
         assert!(model["prev_href"].is_null());
@@ -4999,6 +5050,7 @@ mod tests {
             &String::from_utf8(left_out_bytes(&hidden)).unwrap(),
         );
 
+        weeks_start_monday(stored.path());
         let m = page_model(stored.path(), sun, 2026, &|_| false).unwrap();
         assert_eq!(
             (&m["prev_href"], &m["next_href"]),

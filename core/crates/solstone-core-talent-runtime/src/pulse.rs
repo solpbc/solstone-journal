@@ -26,6 +26,9 @@ use crate::{
     ExecutionContext, PreparedTalent, RuntimeOutcome, StageError, apply_template_vars, stage_error,
 };
 
+mod owner_voice;
+use owner_voice::OwnerVoice;
+
 const MAX_UNITS: usize = 8;
 const MAX_NEEDS: usize = 7;
 const TITLE_MAX: usize = 80;
@@ -73,6 +76,7 @@ pub struct PulsePreState {
     awareness: String,
     recent_entities: String,
     gaps: String,
+    voice: OwnerVoice,
 }
 
 pub fn gate(
@@ -231,6 +235,11 @@ pub fn commit(
             "expected text output",
         ));
     };
+    // Twice told as somebody else's day: the last account stands, and a day
+    // without one yet still has none.
+    if refused(&output, state).is_some() {
+        return Ok(CommitPlan::NoOutput);
+    }
     let parsed = coerce_pulse(&output);
     let fallback = parsed.is_none();
     let summary = parsed.unwrap_or_else(|| state.default.clone());
@@ -294,9 +303,34 @@ pub fn output_override(
             "missing pulse state",
         ));
     };
+    if refused(output, state).is_some() {
+        return Ok(String::new());
+    }
     // Preserve solstone/talent/pulse.py:393-423: normalization is shared with the write.
     serde_json::to_string_pretty(&summary_value(&normalize_pulse(output, &state.default)))
         .map_err(|error| stage_error("output_override", "pulse", prepared, error.to_string()))
+}
+
+/// What an answer's opening says for the owner instead of "you", which keeps it
+/// from being their account.
+pub(crate) fn refused(output: &str, state: &PulsePreState) -> Option<String> {
+    state.voice.slip(&coerce_pulse(output)?.full_details)
+}
+
+pub(crate) fn is_account(output: &str) -> bool {
+    coerce_pulse(output).is_some()
+}
+
+/// What the model is told after a refused answer.
+pub(crate) fn correction(said: &str) -> String {
+    format!(
+        "\n\nYour last answer was refused: its first sentence says \"{said}\" for the owner, who is the one reading it. Write the whole JSON object again. Say \"you\", in the language you are writing, wherever you mean the owner, never their name, \"he\" or \"she\". If \"{said}\" is somebody else, write their full name."
+    )
+}
+
+/// A refused answer, kept in its run's log because it is stored nowhere else.
+pub(crate) fn refusal_event(ordinal: u8, said: &str, answer: &str) -> Value {
+    json!({"event": "account_refused", "ordinal": ordinal, "said": said, "answer": answer})
 }
 
 fn build_packet(
@@ -327,6 +361,7 @@ fn build_packet(
     };
     let completed = json!({"since_ms": window.since_ms, "input_segments": window.input_segments, "input_activities": window.input_activities, "segments": of_kind(false), "activities": of_kind(true)});
     let day_so_far = earlier.into_iter().map(|unit| unit.value).collect();
+    let mut people = people_in(&recent);
     let awareness = awareness_context(&context.journal, &mut gaps);
     let recent = match load_recent_entity_names(&context.journal, 12) {
         Ok(Some(names)) => names,
@@ -338,6 +373,7 @@ fn build_packet(
             Vec::new()
         }
     };
+    people.extend_from_slice(&recent);
     window.gaps = gaps.clone();
     Ok(PulsePreState {
         day,
@@ -356,7 +392,22 @@ fn build_packet(
                 .collect::<Vec<_>>()
                 .join("\n")
         },
+        voice: OwnerVoice::load(&context.journal, &people),
     })
+}
+
+/// The people the evidence names, and whoever it quotes.
+fn people_in(units: &[Unit]) -> Vec<String> {
+    let mut people = Vec::new();
+    for unit in units {
+        let evidence = &unit.value["supporting_evidence"];
+        let listed = |key: &str| evidence[key].as_array().into_iter().flatten();
+        let persons = listed("entities")
+            .filter(|entity| solstone_core_entity::entity_type_is_person(entity["type"].as_str()));
+        people.extend(persons.filter_map(|person| person["name"].as_str()));
+        people.extend(listed("quotes").filter_map(|quote| quote["speaker"].as_str()));
+    }
+    people.into_iter().map(str::to_owned).collect()
 }
 
 /// The request's day, or else the journal's today. Decided once, when the
@@ -1345,6 +1396,7 @@ mod tests {
             awareness: String::new(),
             recent_entities: String::new(),
             gaps: String::new(),
+            voice: OwnerVoice::load(Path::new("no journal"), &[]),
         }));
         let prepared = PreparedTalent::new("pulse".to_owned(), Map::new());
         assert_eq!(
@@ -1361,3 +1413,5 @@ mod tests {
 
 #[cfg(test)]
 mod empty_tests;
+#[cfg(test)]
+mod refusal_tests;

@@ -380,6 +380,20 @@ h2.week-title {
   text-decoration: none;
   font-weight: 500;
 }
+/* What answers a press is taller than the words, and the words stay put. */
+.week-day-open,
+.week-day-activities-open {
+  position: relative;
+}
+.week-day-open::after,
+.week-day-activities-open::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: max(100%, var(--touch-min, 44px));
+  transform: translateY(-50%);
+}
 .week-day-open:hover,
 .week-day-activities-open:hover {
   text-decoration: underline;

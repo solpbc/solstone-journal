@@ -385,6 +385,11 @@ journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }paused o
 
 journal.window.agents.paused.by.owner.details = you paused{ $slot1 }{ $agent_name }{ $slot2 }on{ $slot3 }{ $pause_day }.
 
+journal.window.agents.permission.unsaved.count = { $quantity ->
+        [one] { $count } change isn't saved yet
+       *[other] { $count } changes aren't saved yet
+    }
+
 journal.window.agents.permission.whole.journal.categories = { $categories }{ $slot1 }across your whole journal
 
 journal.window.agents.status.next.check.at = next check: { $check_time }.
@@ -8010,7 +8015,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = when it's on, agent
 
 journal.window.agents.visible.text.where.is.this.agent = where is this agent?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = whichever way an agent uses, it reads only what you let it see.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = an agent reads only what you let it see.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = you approve it in the services portal, then it turns on here.
 
@@ -8031,8 +8036,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = your journal
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = your journal couldn't read these memories.
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = your journal does this itself. you can leave this page.
-
-journal.window.agents.visible.text.your.journal.is.always.private.only = your journal is always private, only yours.
 
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = your journal is asking solstone.me for your address now.
 
@@ -22409,7 +22412,7 @@ journal.window.talent.story.notes.recorded.app = recorded: { $date } · { $app }
 
 journal.window.talent.story.speech.named = { $name } said: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = Speaker { $speaker }, whom the journal has not identified, said: "{ $quote }"
+journal.window.talent.story.speech.numbered = Speaker { $speaker } said: "{ $quote }"
 
 journal.window.talent.story.speech.owner = You said: "{ $quote }"
 
@@ -30626,13 +30629,17 @@ journal.window.tiles.load.error.heading = couldn't load your tiles
 journal.window.tiles.load.error.fallback = couldn't reach your journal right now. try again in a moment.
 
 journal.window.tiles.offers.heading = tiles to try
-journal.window.tiles.offers.note = choose a tile to add to your journal. it runs only when you open it.
+journal.window.tiles.offers.note = a tile can read your journal but can't change it, and runs only when you open it.
 journal.window.tiles.offers.public = your journal downloads this public tile when you add it.
 journal.window.tiles.offers.dismissed = suggestion dismissed.
+journal.window.tiles.offers.dismissed.heading = dismissed
+journal.window.tiles.offers.action.restore = bring back
+journal.window.tiles.offers.action.restore.named = bring back { $name }
+journal.window.tiles.offers.restored = { $name } is back under "tiles to try".
 journal.window.tiles.offers.unavailable = couldn't load tiles to try.
 journal.window.tiles.suggested.heading = suggested by your agents
 
-journal.window.tiles.suggested.note = nothing runs until you add and open it. agents can't add or pin tiles on their own.
+journal.window.tiles.suggested.note = a tile can read your journal but can't change it, and runs only when you open it. agents can't add or pin tiles on their own.
 
 journal.window.tiles.suggested.count = { $quantity ->
         [one] 1 waiting
@@ -30714,7 +30721,7 @@ journal.window.tiles.update.file.loaded = loaded a newer version of { $name }. c
 
 journal.window.tiles.add.heading = add a tile
 
-journal.window.tiles.add.intro = tiles run read-only in the solstone app. nothing runs until you open it.
+journal.window.tiles.add.intro = a tile can read your journal but can't change it, and runs only when you open it in the solstone app.
 
 journal.window.tiles.add.tabs.aria = how to add a tile
 

@@ -8,9 +8,8 @@
   @media(max-width:700px){.agents .grid{grid-template-columns:1fr}.agents .status{grid-template-columns:1fr}.agents .row{align-items:flex-start;flex-wrap:wrap}.agents .row .btn{margin-left:auto}.agents .modal{align-items:end;padding:var(--window-top, 0px) 0 0}.agents .modal-card{border-radius:16px 16px 0 0;max-height:calc(100dvh - var(--window-top, 0px) - 16px)}}
 
   .agents .primary{background:var(--orange);border-color:var(--orange);color:var(--ink-on-brand)}
-  .agents .brandlock{font-size:.9rem;color:var(--ink);margin:0 0 10px}
   .agents .status-line{display:flex;align-items:center;gap:.55em;font-weight:500;margin:0 0 1.4em}.agents .sdot{width:.7em;height:.7em;border-radius:999px;flex:none;background:var(--hairline-2)}.agents .sdot.g{background:var(--success)}.agents .sdot.a{background:var(--warn)}.agents .sdot.r{background:var(--danger)}
-  .agents .lanes{border:1px solid var(--hairline);border-radius:8px;background:var(--paper);padding:1em;margin:28px 0 0}.agents .agents-top{margin-top:0}.agents .sectlab{font-weight:600;font-size:.95rem;margin:2px 0 4px}.agents .secthint{font-size:.84rem;color:var(--muted);margin:0 0 12px;line-height:1.45}
+  .agents .lanes{border:1px solid var(--hairline);border-radius:8px;background:var(--paper);padding:1em;margin:28px 0 0}.agents .agents-top{margin-top:0}.agents .sectlab{font-weight:600;font-size:.95rem;margin:2px 0 12px}.agents .secthint{font-size:.84rem;color:var(--muted);margin:0 0 12px;line-height:1.45}
   .agents .own-minimized{margin-top:14px;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:6px 14px;color:var(--ink)}.agents .own-minimized>summary{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px 10px;min-height:44px;padding:6px 0;list-style:none}.agents .own-minimized>summary::-webkit-details-marker{display:none}.agents .own-minimized>summary .segname{grid-column:1;grid-row:1}.agents .own-minimized>summary .tag{grid-column:2;grid-row:1}.agents .own-minimized>summary::after{grid-column:3;grid-row:1;content:'›';color:var(--muted);font-weight:600;transition:transform .15s}.agents .own-minimized[open]>summary::after{transform:rotate(90deg)}.agents .own-min-note{grid-column:1/-1;grid-row:2;font-size:.82rem;font-weight:400;color:var(--muted);line-height:1.4}.agents .own-minimized .lane-body{margin-top:8px;border:0;border-top:1px solid var(--hairline);border-radius:0;padding:4px 0 10px;background:transparent}.agents .own-minimized>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
   .agents .me-cue{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}.agents .code-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 8px}.agents .code-chip{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:7px}.agents .code-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.agents .code-copy-btn{min-height:44px;padding:9px 16px}.agents .route-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}.agents .route-label{font-size:.8rem;font-weight:600;color:var(--muted)}
   .agents .seg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.agents .seg{display:flex;flex-direction:column;align-items:stretch;border:1.5px solid var(--hairline-2);border-radius:8px;padding:13px 14px;background:var(--cream-bright);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}.agents .seg.is{border-color:var(--orange);background:var(--paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 14%,transparent)}.agents .seg.soon{opacity:.62}.agents .seg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -57,6 +56,14 @@
   .agents .mem{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-top:1px solid var(--hairline)}.agents .mem:first-child{border-top:0}.agents .mem .m{flex:1;min-width:0}.agents .mem-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:.95rem}.agents .mem-text.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.agents .mem small{display:block;color:var(--muted);font-size:.8rem;margin-top:5px}.agents .mem .more{appearance:none;background:none;border:0;padding:0;margin:0 0 0 8px;font:inherit;color:var(--orange-text-aa);font-weight:600;cursor:pointer}.agents .mem.bad .mem-text{color:var(--muted)}.agents .mem.here{box-shadow:inset 3px 0 0 var(--orange);background:var(--cream-bright)}.agents .quote.mem-quote{white-space:pre-wrap}
   @media(max-width:640px){.agents .mem{flex-wrap:wrap}.agents .mem .m{flex-basis:100%}.agents .mem .btn{margin-left:auto;min-height:44px;min-width:44px}}
   .agents [aria-disabled="true"]{opacity:.8;cursor:progress}
+  /* What isn't saved yet on an agent's page. The bar comes right after the form, and is drawn last of the
+     cards, so it stays in view along all of them and covers none at the end. */
+  .agents .agent-cards{display:flex;flex-direction:column}.agents .agent-cards>:first-child{margin-top:0}
+  .agents .unsaved-bar{order:1;position:sticky;bottom:calc(var(--app-dock-safe-bottom) + var(--chrome-gap));z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:26px;padding:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+  .agents .unsaved-bar p{flex:1 1 8em;margin:0;font-size:.9rem;font-weight:600;line-height:1.35}.agents .unsaved-bar .button-row{margin:0 0 0 auto}
+  @media(max-width:700px){.agents .unsaved-bar{bottom:calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 8px)}}
+  /* What has the focus is scrolled clear of it. */
+  .agents .agent-cards:has(>.unsaved-bar:not([hidden]))>:not(.unsaved-bar) :is(a,button,input,summary){scroll-margin-bottom:7rem}
   .agents .ideas{margin-top:16px;border:1px solid var(--hairline);border-radius:10px;background:var(--cream-bright);padding:14px 16px}.agents .ideas-head{font-size:.96rem;font-weight:650;margin:0;color:var(--ink)}.agents .ideas-lead{font-size:.84rem;color:var(--muted);margin:3px 0 0;line-height:1.45}.agents .ideas-list{list-style:none;padding:0;margin:12px 0 0;border:1px solid var(--hairline);border-radius:8px;background:var(--paper)}.agents .idea-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--hairline)}.agents .idea-row:first-child{border-top:0}.agents .idea-main{flex:1;min-width:0}.agents .idea-q{display:block;font-size:.92rem;line-height:1.48;color:var(--ink);overflow-wrap:anywhere}.agents .idea-q:lang(en){quotes:'"' '"'}.agents .idea-uses{display:block;font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.35}.agents .idea-copy{flex:none;white-space:nowrap}
   @media(max-width:900px){.agents .seg3{grid-template-columns:1fr}.agents .lane-row{grid-template-columns:1fr;gap:4px}}
   @media(max-width:900px),(pointer:coarse){
@@ -73,6 +80,7 @@
 
 <div class="page-frame agents" id="agents-root" tabindex="-1">
   <div id="agents-access-notice" hidden></div>
+  <p class="visually-hidden" id="agents-unsaved-said" role="status"></p>
   <div id="agents-view" aria-live="polite"><p class="lead">{{journal.window.agents.visible.text.loading.agents}}</p></div>
 </div>
 
@@ -303,6 +311,8 @@
     const PAIRS = {'byo-on': 'byo-power', 'byo-off': 'byo-power'};
     // Two controls that set one thing: while a change from one is out, the other waits as well.
     const TOGETHER = {'BUTTON|data-action|byo-power': 'BUTTON|data-action|byo-remove', 'BUTTON|data-action|byo-remove': 'BUTTON|data-action|byo-power'};
+    // While a save is out, what it sent can't be taken back from the form.
+    const UNDO_PERMISSION = 'BUTTON|data-action|undo-permission';
     const SWITCH_KEYS = {'own-on': 'device', 'own-off': 'device', 'lan-on': 'network', 'lan-off': 'network', 'turn-on': 'solstone.me', 'me-off': 'solstone.me'};
     const FOCUSABLE = 'button,a,input,select,textarea,summary,[tabindex]';
     function keyOf(el) {
@@ -1122,7 +1132,7 @@
       } else {
         lanesContent = `<div class="seg3" role="tablist" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.how.your.agents.reach.your.journal')}">${ownSeg}${byoSeg}${meSeg}</div>${lane === 'own' ? ownBody() : lane === 'byo' ? byoBody() : meBody()}`;
       }
-      const lanes = `<section class="lanes"><p class="sectlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.how.your.agents.reach.your.journal')}</p><p class="secthint">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.whichever.way.an.agent.uses.it')}</p>${lanesContent}</section>`;
+      const lanes = `<section class="lanes"><p class="sectlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.how.your.agents.reach.your.journal')}</p>${lanesContent}</section>`;
       const moveOffNotice = (byoReady() && (meState() === 'on' || meState() === 'renewal')) ? (() => {
         const relayConns = (state.connections || []).filter(c => c.door === 'relay');
         if (!relayConns.length) return '';
@@ -1134,7 +1144,7 @@
       const back = replaced ? `<section class="notice success" data-sme-replaced><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.solstone.me.address.returned', [['address', replaced.address], ['returned_at', formatAgentTimestamp(replaced.replaced_at, 'datedTimestamp')]])}</p><button class="btn sm" data-action="dismiss-sme-replaced">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>` : '';
       // When the journal can't read what it keeps about its agents, it refuses every agent rather than guess.
       const unreadable = state.agent_state_unreadable ? `<section class="notice error" data-agent-state-unreadable><p>${unreadableSupport()}</p><button class="btn sm" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button></section>` : '';
-      return `<p class="brandlock">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.is.always.private.only')}</p><h1 class="page-title" tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${goneAgent ? `<div class="notice" role="status" data-agent-gone><p>${window.JournalI18n.renderHtml('journal.window.agents.agent.gone')}</p></div>` : ''}${wordsOverBoxes()}${back}${notices}${agentsList()}${moveOffNotice}${lanes}`;
+      return `<h1 class="page-title" tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="secthint">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.whichever.way.an.agent.uses.it')}</p><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${goneAgent ? `<div class="notice" role="status" data-agent-gone><p>${window.JournalI18n.renderHtml('journal.window.agents.agent.gone')}</p></div>` : ''}${wordsOverBoxes()}${back}${notices}${agentsList()}${moveOffNotice}${lanes}`;
     }
 
     // ---- dialogs -----------------------------------------------------------------------------------
@@ -1634,7 +1644,9 @@
       const kinds = state.permission_kinds;
       const tilesFeature = state?.tiles_enabled === true;
       const tilesOnly = !read && tilesFeature && connection?.tiles === true;
-      const cats = read ? grantedWords(read) : tilesOnly ? [] : kinds.filter(kind => kind.checked_by_default).map(kind => kind.word);
+      // A new agent's page has some kinds ticked to start from. They aren't saved, so they are marked.
+      const starts = !read && !tilesOnly && !startUndone.has(connection.key);
+      const cats = read ? grantedWords(read) : starts ? kinds.filter(kind => kind.checked_by_default).map(kind => kind.word) : [];
       const isWhole = read?.scope?.kind !== 'facets';
       // An option of a kind shares its parent's cell, so the grid never sets it apart from what it depends on.
       const precision = placesPrecision(read);
@@ -1649,7 +1661,7 @@
         const parentOn = !option_of || cats.includes(option_of);
         const optionAttr = option_of ? ` data-option-of="${esc(option_of)}" style="padding-left:26px"` : '';
         const optionClass = option_of && !parentOn ? 'check hidden' : 'check';
-        let html = `<label class="${optionClass}"${optionAttr}><input type="checkbox" name="category" value="${esc(word)}"${cats.includes(word) ? ' checked' : ''}${parentOn ? '' : ' disabled'}><span><strong>${esc(label)}</strong><small class="meta">${esc(description)}</small></span></label>`;
+        let html = `<label class="${optionClass}"${optionAttr}><input type="checkbox" name="category" value="${esc(word)}"${cats.includes(word) ? ` checked${starts ? ' data-start' : ''}` : ''}${parentOn ? '' : ' disabled'}><span><strong>${esc(label)}</strong><small class="meta">${esc(description)}</small></span></label>`;
         if (word === 'places') html += precisionGroup;
         if (option_of && cells.length && cells[cells.length - 1].word === option_of) cells[cells.length - 1].html += html;
         else cells.push({word, group, html});
@@ -1690,7 +1702,7 @@
       const again = connection.kind === 'oauth' ? `<section class="card pad section"><h2>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.connect.it.again')}</h2><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.again.instructions', [['agent_name', connection.name]])}</p><div class="button-row"><button class="btn" data-again="${esc(connection.key)}">${window.JournalI18n.renderHtml('journal.window.agents.connection.again.action', [['agent_name', connection.name]])}</button></div></section>` : '';
       const ideas = (Number(connection.requests_this_week) || 0) === 0 ? exampleQuestionsHtml(connection, 'page') : '';
       const back = `<a class="sol-parent" href="${esc(ownPath)}" data-route="home">${window.JournalI18n.renderHtml('journal.window.view.agents.label')}</a>`;
-      return frame(connection.name, `${laneChip(connection)}${pausedChip(connection)}${esc(connectionAccessCopy(connection))}`, `${connection.paused ? pausedCard(connection) : ''}${memoriesCard(connection)}${suggestionsCard(connection)}${tileSuggestionsCard(connection)}<section class="card pad section"><div class="section-head"><h2>${window.JournalI18n.renderHtml(state?.tiles_enabled === true ? 'journal.window.agents.connection.permissions.heading.all' : 'journal.window.agents.connection.permissions.heading', [['agent_name', connection.name]])}</h2></div><p>${window.JournalI18n.renderHtml('journal.window.agents.permission.changes.apply')} ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.every.connected.agent.can.save.and')}</p>${picker(connection)}<div class="button-row"><button class="btn primary" data-save-permission="${esc(connection.kind)}:${esc(connection.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.save')}</button></div></section><section class="card pad section"><div class="section-head"><h2 data-activity-heading>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.its.activity')}</h2><button class="btn" data-activity-connection="${esc(connection.key)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.see.recent.requests')}</button></div><p>${weeklyRequests(connection, true)}</p>${ideas}</section>${pause}${again}<section class="card pad section"><h2>${connection.kind === 'bearer' ? window.JournalI18n.renderHtml('journal.window.agents.access.revoke') : window.JournalI18n.renderHtml('journal.window.agents.access.disconnect')}</h2><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.permissions.revoked', [['agent_name', connection.name]])}${connection.kind !== 'bearer' && memorySummaryFor(connection.memory_source)?.count ? ' ' + window.JournalI18n.render('journal.window.agents.connection.to.bring.it.back.with.its') : ''}</p><div class="button-row">${connection.kind === 'bearer' ? `<button class="btn" data-rename="${esc(connection.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.rename')}</button>` : ''}<button class="btn danger" data-revoke="${esc(connection.kind)}:${esc(connection.id)}">${connection.kind === 'bearer' ? window.JournalI18n.renderHtml('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.renderHtml('journal.window.agents.access.disconnect')}</button></div></section>`, keyMark(connection.memory_source), back);
+      return frame(connection.name, `${laneChip(connection)}${pausedChip(connection)}${esc(connectionAccessCopy(connection))}`, `<div class="agent-cards">${connection.paused ? pausedCard(connection) : ''}${memoriesCard(connection)}${suggestionsCard(connection)}${tileSuggestionsCard(connection)}<section class="card pad section"><div class="section-head"><h2>${window.JournalI18n.renderHtml(state?.tiles_enabled === true ? 'journal.window.agents.connection.permissions.heading.all' : 'journal.window.agents.connection.permissions.heading', [['agent_name', connection.name]])}</h2></div><p>${window.JournalI18n.renderHtml('journal.window.agents.permission.changes.apply')} ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.every.connected.agent.can.save.and')}</p>${picker(connection)}<div class="button-row" aria-live="off" data-save-row><button class="btn primary" data-save-permission="${esc(connection.kind)}:${esc(connection.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.save')}</button></div></section><div class="card unsaved-bar" role="group" aria-labelledby="unsaved-count" aria-live="off" data-unsaved-bar hidden><p id="unsaved-count"></p><div class="button-row"><button class="btn" data-action="undo-permission">${window.JournalI18n.renderHtml('journal.window.home.action.undo')}</button></div></div><section class="card pad section"><div class="section-head"><h2 data-activity-heading>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.its.activity')}</h2><button class="btn" data-activity-connection="${esc(connection.key)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.see.recent.requests')}</button></div><p>${weeklyRequests(connection, true)}</p>${ideas}</section>${pause}${again}<section class="card pad section"><h2>${connection.kind === 'bearer' ? window.JournalI18n.renderHtml('journal.window.agents.access.revoke') : window.JournalI18n.renderHtml('journal.window.agents.access.disconnect')}</h2><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.permissions.revoked', [['agent_name', connection.name]])}${connection.kind !== 'bearer' && memorySummaryFor(connection.memory_source)?.count ? ' ' + window.JournalI18n.render('journal.window.agents.connection.to.bring.it.back.with.its') : ''}</p><div class="button-row">${connection.kind === 'bearer' ? `<button class="btn" data-rename="${esc(connection.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.rename')}</button>` : ''}<button class="btn danger" data-revoke="${esc(connection.kind)}:${esc(connection.id)}">${connection.kind === 'bearer' ? window.JournalI18n.renderHtml('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.renderHtml('journal.window.agents.access.disconnect')}</button></div></section></div>`, keyMark(connection.memory_source), back);
     }
 
     // ---- what an agent saved -----------------------------------------------------------------------
@@ -2539,7 +2551,15 @@
       if (route.name !== 'connection' || routeKey() !== drawnRoute) return [];
       return boxes().filter(el => !el.closest('.modal') && el.checked !== (picksOut?.get(boxKey(el)) ?? el.defaultChecked));
     }
-    const unsavedPicks = () => unsavedBoxes().length > 0;
+    // One that another choice hides isn't sent with a save, so it is no change by itself.
+    const isOffered = el => !el.disabled && !el.closest('.hidden');
+    // What the journal holds, which isn't what a new agent's page starts with.
+    const isHeld = el => el.defaultChecked && !el.hasAttribute('data-start');
+    const notHeld = () => boxes().filter(el => !el.closest('.modal') && el.checked !== isHeld(el));
+    // Agents whose page starts with nothing ticked, because the owner undid it or saved that.
+    const startUndone = new Set();
+    // Until a save that is out has landed, a box put back to what the journal holds is a pick too.
+    const unsavedPicks = () => unsavedBoxes().some(isOffered) && Boolean(picksOut || notHeld().some(isOffered));
     const picksAtRisk = () => unsavedBoxes().map(el => `${boxKey(el)}|${el.checked}`).join('\n');
     // They decide what an agent may see, so they are never brought back: the owner is asked.
     async function stepOff(step) {
@@ -2549,10 +2569,48 @@
         if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
         if (!(await ctx.confirmLoss())) return;
         // The step can lead to this same page, which keeps what is ticked on it.
-        unsavedBoxes().forEach(el => { el.checked = picksOut?.get(boxKey(el)) ?? el.defaultChecked; });
-        syncPermissionControls();
+        putBack();
       }
       await step();
+    }
+    function putBack() {
+      unsavedBoxes().forEach(el => { el.checked = picksOut?.get(boxKey(el)) ?? el.defaultChecked; });
+      syncPermissionControls();
+      showUnsaved();
+    }
+    // One choice is a box, or a set of radios.
+    const choiceOf = el => (el.type === 'radio' ? el.getAttribute('name') : boxKey(el));
+    let lastChoice = null;
+    // How many choices differ from what is saved, also while a save of them is out, is said in a bar that
+    // stays in view and has the form's "save" in it for as long. `at` is the control that was pressed. A
+    // screen reader hears of it when the first change is made, and not at each one after that.
+    function showUnsaved(at) {
+      const bar = view.querySelector?.('[data-unsaved-bar]');
+      const count = bar ? new Set([...notHeld(), ...(picksOut ? unsavedBoxes() : [])].filter(isOffered).map(choiceOf)).size : 0;
+      const text = count ? window.JournalI18n.render('journal.window.agents.permission.unsaved.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]) : '';
+      const said = document.getElementById('agents-unsaved-said');
+      if (said && (!count || !said.textContent)) said.textContent = text;
+      if (!bar) return;
+      const row = view.querySelector('[data-save-row]');
+      const save = view.querySelector('[data-save-permission]');
+      const place = count ? bar.querySelector('.button-row') : row;
+      const comes = count && bar.hidden;
+      document.getElementById('unsaved-count').textContent = text;
+      if (save.parentNode !== place) place.append(save);
+      row.hidden = Boolean(count);
+      bar.hidden = !count;
+      if (comes) at?.scrollIntoView({block: 'nearest'});
+    }
+    function undoPicks() {
+      const undone = notHeld();
+      // The form is the journal's again, also where a save nobody could confirm turns out to have been made.
+      savedBoxes = new Map();
+      const start = view.querySelectorAll('input[data-start]');
+      if (start.length) startUndone.add(route.connection.key);
+      for (const el of start) for (const name of ['checked', 'data-start']) el.removeAttribute(name);
+      putBack();
+      const back = undone.filter(el => el.type !== 'radio' || el.checked);
+      SolFocus.refocus(document, true, [back.find(el => choiceOf(el) === lastChoice), ...back]);
     }
     // The activity filters picked and not applied.
     function filterPicks() {
@@ -2661,6 +2719,7 @@
         if (parentBox) parentBox.addEventListener('change', syncPermissionControls);
       }
       syncPermissionControls();
+      showUnsaved();
       if (route.name === 'activity') {
         view.querySelector('.toolbar')?.insertAdjacentHTML('afterbegin', activityFields);
         for (const [key, value] of Object.entries(activityFilters)) document.getElementById(`a-${key}`).value = value;
@@ -3075,6 +3134,12 @@
       else { modal.remove(); readOwed(); }
     });
 
+    // The page's own listeners on a box come first, so what it hides is hidden by now.
+    view.addEventListener('change', event => {
+      if (!view.querySelector('[data-unsaved-bar]') || !boxes().includes(event.target)) return;
+      lastChoice = choiceOf(event.target);
+      showUnsaved(event.target);
+    });
     view.addEventListener('click', async event => {
       const target = event.target.closest('button,a,[data-close-modal]'); if (!target) return;
       // A control whose write is out ignores presses until it answers.
@@ -3203,8 +3268,11 @@
         const tilesBox = view.querySelector('input[name=tiles]');
         if (tilesBox && !tilesBox.disabled) tilesBox.checked = true;
         syncPermissionControls();
+        lastChoice = null;
+        showUnsaved(target);
         return;
       }
+      if (action === 'undo-permission') { undoPicks(); return; }
       if (target.dataset.copyChip) {
         const btn = view.querySelector?.('[data-copy-code]') || target.parentElement?.querySelector?.('[data-copy-code]') || null;
         await copyWithFeedback(target.dataset.copyChip, btn);
@@ -3221,7 +3289,7 @@
         return;
       }
       let busy = keyOf(target);
-      const beside = TOGETHER[busy];
+      const beside = TOGETHER[busy] || (target.dataset.savePermission ? UNDO_PERMISSION : null);
       markBusy(busy, target, true);
       if (beside) markBusy(beside, findKey(view, beside), true);
       try {
@@ -3519,6 +3587,7 @@
           const sent = new Map(boxes().map(el => [boxKey(el), el.checked]));
           savedBoxes = sent;
           picksOut = sent;
+          if (!categories.length) startUndone.add(connectionAt(kind, id)?.key);
           await change({
             subject: `permission ${kind}:${id}`,
             repeatable: true,
@@ -3531,7 +3600,7 @@
               if (found && value?.permission) found.permission = value.permission;
               if (found && typeof value?.tiles === 'boolean') found.tiles = value.tiles;
             },
-          }, {about: connectionAt(kind, id)?.name, ...afterSave(kind, id, () => boxes().every(el => sent.get(boxKey(el)) === el.checked))}).finally(() => { if (picksOut === sent) picksOut = null; });
+          }, {about: connectionAt(kind, id)?.name, ...afterSave(kind, id, () => boxes().every(el => sent.get(boxKey(el)) === el.checked))}).finally(() => { if (picksOut === sent) { picksOut = null; showUnsaved(); } });
         }
         else if (target.dataset.revoke) {
           const [kind,id] = target.dataset.revoke.split(':');

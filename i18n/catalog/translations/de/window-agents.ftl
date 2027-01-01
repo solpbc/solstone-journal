@@ -1237,8 +1237,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = dein Journ
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = dein Journal macht das selbst. du kannst diese Seite verlassen.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = dein Journal ist immer privat, nur deins.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = dein Journal fragt solstone.me gerade nach deiner Adresse.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = dein Journal öffnet seine Adressen in deinem Netzwerk wieder.

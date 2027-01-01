@@ -2671,12 +2671,10 @@ mod tests {
             assert_eq!(day["day"], cell["day"]);
             assert_eq!(day["state"], cell["state"]);
         }
-        assert_eq!(value["previous"].as_str(), href_stem(&model["prev_href"]));
-        assert_eq!(value["next"].as_str(), href_stem(&model["next_href"]));
-    }
-
-    fn href_stem(href: &Value) -> Option<&str> {
-        href.as_str().and_then(|href| href.rsplit('/').next())
+        // The page steps by the owner's calendar. This names the saved weeks beside it.
+        let saved = solstone_core_home::weekly::trusted_neighbors(root, sunday);
+        assert_eq!(value["previous"].as_str(), saved.previous.as_deref());
+        assert_eq!(value["next"].as_str(), saved.next.as_deref());
     }
 
     fn one_memory<'a>(text: &'a str, uri: &'a str) -> Memory<'a> {

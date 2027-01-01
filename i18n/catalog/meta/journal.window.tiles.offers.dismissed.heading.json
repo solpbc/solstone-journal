@@ -1,0 +1,16 @@
+{
+  "description": "Label of the closed list, under the tiles to try, of the suggested tiles the owner has dismissed.",
+  "context": "Journal window. Label of the closed list, under the tiles to try, of the suggested tiles the owner has dismissed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d62446c89ef133bdabe2139db86b231df5977fdfb6bef51f4691eade0a325e6d",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

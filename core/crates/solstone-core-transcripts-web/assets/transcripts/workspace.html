@@ -4103,9 +4103,12 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-b-row > .tr-b-glyph { color: var(--ink-soft); }
 .tr-b-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* As wide as its time, with large type too. */
-:is(#trBrowse,.tr-b-film) button.tr-b-thumb { position: relative; min-width: max(84px, 5.25rem); height: 62px; overflow: hidden; background: var(--panel); padding: 0; }
+:is(#trBrowse,.tr-b-film) button.tr-b-thumb { position: relative; min-width: max(84px, 5.25rem); height: max(62px, 3.875rem); overflow: hidden; background: var(--panel); padding: 0; }
 .tr-b-thumb .tr-b-media { height: 100%; }
-.tr-b-thumb time { position: absolute; inset-inline-start: 3px; bottom: 3px; color: white; background: #171410df; border-radius: 4px; padding: 1px 5px; font-size: .8rem; }
+.tr-b-thumb :is(time, .tr-b-amount) { position: absolute; color: white; background: #171410df; border-radius: 4px; padding: 1px 5px; font-size: .8rem; }
+.tr-b-thumb time { inset-inline-start: 3px; bottom: 3px; }
+.tr-b-thumb .tr-b-amount { inset-inline-end: 3px; top: 3px; margin: 0; }
+.tr-b-thumb .tr-b-amount::after { content: ''; }
 :is(#trBrowse,.tr-b-film) .tr-b-thumb[aria-current] { outline: 3px solid var(--orange-ink); outline-offset: -3px; }
 .tr-browsing :is(#trBrowse,#trBrowseNearby) .tr-b-row {
   width: 100%;

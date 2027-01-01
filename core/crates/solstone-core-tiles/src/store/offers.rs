@@ -157,15 +157,29 @@ impl RegistryStore {
         }
     }
 
-    pub fn list_offers(&self, registry: &TilesRegistry) -> Result<Vec<&'static Offer>, TileError> {
+    /// The tiles to try that aren't in the library: the ones on offer, then the
+    /// ones the owner has dismissed.
+    pub fn list_offers(
+        &self,
+        registry: &TilesRegistry,
+    ) -> Result<(Vec<&'static Offer>, Vec<&'static Offer>), TileError> {
         let dismissed = self.read_dismissals()?;
         Ok(catalog()?
             .iter()
-            .filter(|offer| !dismissed.contains(offer.id) && !offer.present(registry))
-            .collect())
+            .filter(|offer| !offer.present(registry))
+            .partition(|offer| !dismissed.contains(offer.id)))
     }
 
     pub fn dismiss_offer(&self, id: &str, cid: &str) -> Result<(), TileError> {
+        self.set_dismissed(id, cid, true)
+    }
+
+    /// Puts a dismissed tile back on offer. It adds nothing to the library.
+    pub fn restore_offer(&self, id: &str, cid: &str) -> Result<(), TileError> {
+        self.set_dismissed(id, cid, false)
+    }
+
+    fn set_dismissed(&self, id: &str, cid: &str, dismissed: bool) -> Result<(), TileError> {
         let offer = catalog()?
             .iter()
             .find(|o| o.id == id && o.manifest_cid == cid)
@@ -175,7 +189,12 @@ impl RegistryStore {
             return Err(unavailable());
         }
         let mut ids = self.read_dismissals()?;
-        if ids.insert(offer.id.into()) {
+        let changed = if dismissed {
+            ids.insert(offer.id.into())
+        } else {
+            ids.remove(offer.id)
+        };
+        if changed {
             let bytes = serde_json::to_vec(&ids).map_err(storage_error)?;
             atomic_replace(
                 self.root.join("tiles/dismissed.json"),
@@ -196,6 +215,7 @@ impl RegistryStore {
     ) -> Result<ImportResult, TileError> {
         let offer = self
             .list_offers(&self.read_registry_strict()?)?
+            .0
             .into_iter()
             .find(|o| o.id == id && o.manifest_cid == cid)
             .ok_or_else(unavailable)?;
@@ -222,9 +242,63 @@ mod tests {
         store
             .list_offers(&store.read_registry_strict().unwrap())
             .unwrap()
+            .0
             .iter()
             .map(|o| o.id)
             .collect()
+    }
+
+    fn dismissed(store: &RegistryStore) -> Vec<&'static str> {
+        store
+            .list_offers(&store.read_registry_strict().unwrap())
+            .unwrap()
+            .1
+            .iter()
+            .map(|o| o.id)
+            .collect()
+    }
+
+    #[test]
+    fn a_dismissed_offer_comes_back_on_offer_and_is_not_installed() {
+        let root = tempfile::tempdir().unwrap();
+        let store = RegistryStore::new(root.path());
+        let all = ids(&store);
+        let (people, body) = (offer("people"), offer("body"));
+        for item in [people, body] {
+            store.dismiss_offer(item.id, &item.manifest_cid).unwrap();
+        }
+        assert_eq!(dismissed(&store), ["people", "body"]);
+        assert!(store.restore_offer("people", "stale").is_err());
+        // A second copy of the same change finds it done.
+        for _ in 0..2 {
+            store.restore_offer("people", &people.manifest_cid).unwrap();
+        }
+        let store = RegistryStore::new(root.path());
+        assert_eq!(dismissed(&store), ["body"]);
+        assert!(ids(&store).contains(&"people"));
+        assert!(store.read_registry_strict().unwrap().tiles.is_empty());
+
+        // One that is in the library by another way is neither.
+        store
+            .import_owner_package(
+                body.package.clone().unwrap(),
+                TileOrigin::OwnerFile {
+                    filename_hint: None,
+                },
+                false,
+                false,
+                1,
+            )
+            .unwrap();
+        assert!(dismissed(&store).is_empty());
+        assert!(store.restore_offer("body", &body.manifest_cid).is_err());
+        let tile = store.read_registry_strict().unwrap().tiles[0]
+            .tile_id
+            .clone();
+        store.remove_tile(&tile).unwrap();
+        assert_eq!(dismissed(&store), ["body"]);
+        store.restore_offer("body", &body.manifest_cid).unwrap();
+        assert_eq!(ids(&store), all);
     }
 
     #[test]

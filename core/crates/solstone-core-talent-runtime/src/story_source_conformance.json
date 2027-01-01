@@ -851,7 +851,7 @@
         "relations": []
       },
       "expect": {
-        "body": "Speaker 1, whom the journal has not identified, said: \"The Birch build shipped.\" Speaker 2, whom the journal has not identified, said: \"It has not been announced.\""
+        "body": "Speaker 1 said: \"The Birch build shipped.\" Speaker 2 said: \"It has not been announced.\""
       }
     },
     {

@@ -1237,8 +1237,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = మీ జ
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = మీ జర్నల్ దీన్ని తనంతట తానే చేస్తుంది. మీరు ఈ పేజీ వదిలి వెళ్ళవచ్చు.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్, మీదే.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = మీ జర్నల్ ఇప్పుడు solstone.me నుండి మీ చిరునామా అడుగుతోంది.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = మీ జర్నల్ మీ నెట్‌వర్క్‌లో తన చిరునామాలను మళ్ళీ తెరుస్తోంది.

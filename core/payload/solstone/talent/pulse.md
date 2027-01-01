@@ -88,9 +88,10 @@ Return a JSON object with exactly these keys:
 - `title` — 2-6 words, a glanceable header for the day so far.
 - `one_sentence` — one sentence that sums up the day so far.
 - `full_details` — up to 5 sentences. The first begins "Most recently" and says
-  what the owner did and what it was about. The rest tell the day before that, in
-  the order it happened: keep what mattered and leave out the routine. When
-  nothing came earlier in the day, stop after the first.
+  what the owner did and what it was about: when the owner did it, write "you",
+  never their name, "he" or "she". The rest tell the day before that, in the
+  order it happened: keep what mattered and leave out the routine. When nothing
+  came earlier in the day, stop after the first.
 - `needs_you` — 0-7 ranked action items as strings. Draw them only from
   explicit unresolved needs under "Most recently", never from earlier in the
   day. Do not infer urgency from a name or background detail.

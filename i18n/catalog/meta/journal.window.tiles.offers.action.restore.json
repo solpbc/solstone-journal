@@ -1,0 +1,16 @@
+{
+  "description": "Button that puts a dismissed suggestion back among the tiles to try. It doesn't add the tile.",
+  "context": "Journal window. Button that puts a dismissed suggestion back among the tiles to try. It doesn't add the tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba5b4a9442cb3a7e8f4b20443d621073f85e532757efb75766c9cf2a5ab2f148",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

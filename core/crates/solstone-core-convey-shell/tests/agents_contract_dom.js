@@ -2715,8 +2715,8 @@ module.exports = async function agentsContractCases(manifestDir) {
         if (categories.includes('entities') && !categories.includes('profile_pics')) categories.push('no_profile_pics');
         if (categories.includes('places')) categories.push(`places_${body.places_precision || 'full'}`);
         const scope = body.scope === 'facets' ? { kind: 'facets', ids: body.facets.map((name) => ({ work: 'f1', home: 'f2' })[name]) } : { kind: 'whole_journal' };
-        set(path, { permission: { ...agent(path).permission, read: { categories, scope } } });
-        return { permission: agent(path).permission };
+        set(path, { permission: categories.length ? { ...agent(path).permission, read: { categories, scope } } : null, ...(body.tiles === undefined ? {} : { tiles: body.tiles }) });
+        return { permission: agent(path).permission, tiles: agent(path).tiles };
       }],
       ['PATCH', /\/connections\/bearer\/[^/]+$/, (path, body) => { set(path, { name: body.name.replace(/ +/g, ' ').trim() }); return { name: body.name }; }],
       ['DELETE', /\/api\/connections\/[^/]+\/[^/]+$/, (path) => { const gone = agent(path); j.agents = j.agents.filter((row) => row !== gone); return null; }],
@@ -5326,6 +5326,229 @@ module.exports = async function agentsContractCases(manifestDir) {
     j.changes[0].answer({ reason_code: 'permission_conflict', error: 'journal says no' }, 409);
     await settle();
     assert.strictEqual(p.blocks(), true);
+  });
+
+  await test('the title comes first, and under it, once in the view, that an agent reads only what it may', async () => {
+    const { p } = await keepingPage();
+    const line = said(p, 'journal.window.agents.visible.text.whichever.way.an.agent.uses.it');
+    const [title, under] = p.byId('agents-view').children;
+    assert.deepStrictEqual([title.tagName, under.textContent], ['H1', line]);
+    assert.strictEqual(p.qa('p').filter((node) => node.textContent === line).length, 1);
+  });
+
+  // The bar for what isn't saved on an agent's page: how many it says, or 0 where it isn't shown.
+  // The form has one "save", in its own row until there is a bar.
+  const unsavedText = (p, count) => said(p, 'journal.window.agents.permission.unsaved.count', [['quantity', p.window.JournalI18n.cardinalQuantity(count)], ['count', String(count)]]);
+  function unsaved(p) {
+    const bar = p.q('[data-unsaved-bar]');
+    const saves = p.qa('[data-save-permission]');
+    assert.ok(bar && saves.length === 1, 'the page has the bar and one "save"');
+    assert.strictEqual(bar.contains(saves[0]), !bar.hidden, 'save is in the bar while that shows');
+    assert.ok(saves[0].checkVisibility(), 'and can be reached either way');
+    if (bar.hidden) return 0;
+    const count = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find((n) => p.byId('unsaved-count').textContent === unsavedText(p, n));
+    assert.ok(count, 'it says how many');
+    return count;
+  }
+  const spoken = (p) => p.byId('agents-unsaved-said').textContent;
+  const undoButton = (p) => p.q('[data-action="undo-permission"]');
+  const WIDE = { read: { categories: ['transcripts', 'notes', 'body', 'womens_health', 'places', 'places_approx'], scope: { kind: 'whole_journal' } } };
+  const wideAgents = () => ({ agents: [CLAUDE, PAUSED].map((row) => ({ ...row, permission: WIDE })) });
+  const precise = (p, value) => p.qa('input[name=places_precision]').forEach((radio) => {
+    radio.checked = radio.value === value;
+    if (radio.checked) p.doc.dispatch(radio, { type: 'change' });
+  });
+
+  await test('what isn\'t saved on an agent\'s page is counted as it changes, each choice once, and no more once it is put back', async () => {
+    const { p, j } = await keepingPage(wideAgents());
+    await agentPage('oauth:g1')(p);
+    assert.strictEqual(unsaved(p), 0);
+    p.doc.scrolledTo = null;
+    tick(p, 'calendar', true);
+    assert.strictEqual(unsaved(p), 1);
+    assert.strictEqual(p.doc.scrolledTo, 'INPUT', 'the box is brought clear of the bar that comes');
+    p.doc.scrolledTo = null;
+    tick(p, 'body', false);
+    assert.strictEqual(unsaved(p), 2, 'an option that goes with its parent isn\'t one more');
+    precise(p, 'full');
+    assert.strictEqual(unsaved(p), 3, 'another choice of a set is one');
+    assert.strictEqual(p.doc.scrolledTo, null, 'the page moves only as the bar comes');
+    const all = p.byId('all-facets');
+    const change = (box, on) => { box.checked = on; p.doc.dispatch(box, { type: 'change' }); };
+    change(all, false);
+    change(p.q('input[name="facet"][value="work"]'), true);
+    assert.strictEqual(unsaved(p), 5);
+    change(all, true);
+    assert.strictEqual(unsaved(p), 3, 'facets under "all of them" are none');
+    precise(p, 'approx');
+    tick(p, 'body', true);
+    tick(p, 'calendar', false);
+    assert.strictEqual(unsaved(p), 0);
+    assert.strictEqual(p.blocks(), false, 'and leaving asks nothing, the hidden facet included');
+    assert.strictEqual(j.changes.length, 0, 'nothing was sent');
+  });
+
+  await test('a screen reader hears of changes not saved once, until there are none', async () => {
+    const { p } = await keepingPage(wideAgents());
+    await agentPage('oauth:g1')(p);
+    assert.strictEqual(spoken(p), '');
+    tick(p, 'calendar', true);
+    assert.strictEqual(spoken(p), unsavedText(p, 1));
+    tick(p, 'documents', true);
+    assert.strictEqual(unsaved(p), 2);
+    assert.strictEqual(spoken(p), unsavedText(p, 1), 'the next ones are shown, not said');
+    assert.strictEqual(p.byId('unsaved-count').closest('[aria-live]').getAttribute('aria-live'), 'off');
+    tick(p, 'calendar', false);
+    tick(p, 'documents', false);
+    assert.strictEqual(spoken(p), '');
+    tick(p, 'documents', true);
+    assert.strictEqual(spoken(p), unsavedText(p, 1), 'and the first one after that is');
+    p.press(p.q('[data-route="home"]'));
+    await leavePicks(p);
+    assert.strictEqual(spoken(p), '', 'nothing of it is left on the next page');
+  });
+
+  await test('"undo" puts an agent\'s page back as the journal has it, and focus on what was changed last', async () => {
+    const { p, j } = await keepingPage(wideAgents());
+    await agentPage('oauth:g1')(p);
+    const drawn = () => [p.byId('facet-field').classList.contains('hidden'), ...p.qa('input').map((node) => `${node.id || node.value} ${node.checked} ${node.disabled}`),
+      ...p.qa('label[data-option-of]').map((node) => node.classList.contains('hidden'))];
+    const before = drawn();
+    tick(p, 'calendar', true);
+    tick(p, 'body', false);
+    precise(p, 'full');
+    tick(p, 'notes', false);
+    await keyPress(p, undoButton(p));
+    assert.deepStrictEqual(drawn(), before);
+    assert.strictEqual(unsaved(p), 0);
+    lands(p, p.q('input[name="category"][value="notes"]'), 'undo');
+    precise(p, 'full');
+    await keyPress(p, undoButton(p));
+    lands(p, p.q('input[name="places_precision"][value="approx"]'), 'undo of a set of choices: the one that is saved');
+    await keyPress(p, p.q('[data-perm-preset="everyday"]'));
+    assert.ok(unsaved(p) > 1, 'a preset changes several');
+    await keyPress(p, undoButton(p));
+    assert.deepStrictEqual(drawn(), before);
+    assert.strictEqual(p.doc.activeElement.tagName, 'INPUT', `undo of a preset: a box it changed (${where(p)})`);
+    assert.deepStrictEqual([j.changes.length, p.blocks()], [0, false]);
+  });
+
+  await test('what a new agent\'s page starts with isn\'t saved: it counts, and "undo" leaves nothing ticked', async () => {
+    const { p, j } = await keepingPage({ agents: [CLAUDE, PAUSED] });
+    await agentPage('oauth:g1')(p);
+    const start = permissionKinds.filter((kind) => kind.checked_by_default).length;
+    const kinds = () => p.qa('input[name="category"]').filter((box) => box.checked).length;
+    assert.deepStrictEqual([kinds(), unsaved(p)], [start, start]);
+    assert.strictEqual(p.blocks(), false, 'leaving asks nothing about what the owner didn\'t pick');
+    tick(p, 'calendar', false);
+    assert.deepStrictEqual([unsaved(p), p.blocks()], [start - 1, true]);
+    tick(p, 'calendar', true);
+    assert.deepStrictEqual([unsaved(p), p.blocks()], [start, false]);
+    await keyPress(p, undoButton(p));
+    assert.deepStrictEqual([kinds(), unsaved(p), p.blocks()], [0, 0, false]);
+    assert.strictEqual(p.doc.activeElement.tagName, 'INPUT', `undo: a box it changed (${where(p)})`);
+    const bar = p.q('[data-unsaved-bar]');
+    p.press(p.q('[data-suggestions-switch]'));
+    await settle();
+    assert.ok(p.q('[data-unsaved-bar]') !== bar, 'the page was drawn again');
+    assert.deepStrictEqual([kinds(), unsaved(p)], [0, 0], 'and they don\'t come back');
+    tick(p, 'notes', true);
+    assert.strictEqual(unsaved(p), 1);
+    await keyPress(p, p.q('[data-save-permission]'));
+    assert.deepStrictEqual(j.agents.find((agent) => agent.id === 'g1').permission.read.categories, ['notes'], 'as many as it said');
+  });
+
+  await test('a box put back while its save is on the way is a change not saved, and leaving asks', async () => {
+    for (const agents of [wideAgents().agents, [CLAUDE, PAUSED]]) {
+      const { p, j } = await keepingPage({ agents });
+      await agentPage('oauth:g1')(p);
+      const held = agents[0].permission?.read.categories || [];
+      tick(p, 'calendar', true);
+      j.ending = () => {};
+      await keyPress(p, p.q('[data-save-permission]'));
+      assert.strictEqual(p.blocks(), false, 'what was sent is on its way');
+      const sent = unsaved(p);
+      for (const box of p.qa('input[name="category"]')) tick(p, box.value, held.includes(box.value));
+      assert.deepStrictEqual([unsaved(p) > 0, p.blocks()], [true, true]);
+      for (const word of JSON.parse(j.changes[0].body).categories) tick(p, word, true);
+      assert.deepStrictEqual([unsaved(p), p.blocks()], [sent, false], 'picked as it was sent again');
+      for (const box of p.qa('input[name="category"]')) tick(p, box.value, held.includes(box.value));
+      j.changes[0].answer({ reason_code: 'permission_conflict', error: 'journal says no' }, 409);
+      await settle();
+      assert.deepStrictEqual([unsaved(p), p.blocks()], [0, false], 'refused, and as the journal has it');
+    }
+  });
+
+  await test('an agent the owner lets see nothing starts with nothing ticked from then on, and others as before', async () => {
+    const { p, j } = await keepingPage({ tiles: true, agents: [{ ...CLAUDE, permission: WIDE, tiles: false }, { ...PAUSED, tiles: false }] });
+    const kinds = () => p.qa('input[name="category"]').filter((box) => box.checked).length;
+    await agentPage('oauth:g1')(p);
+    for (const box of p.qa('input[name="category"]')) tick(p, box.value, false);
+    await keyPress(p, p.q('[data-save-permission]'));
+    assert.strictEqual(j.agents.find((agent) => agent.id === 'g1').permission, null);
+    await agentPage('oauth:g1')(p);
+    assert.deepStrictEqual([kinds(), unsaved(p)], [0, 0]);
+    p.press(p.q('[data-route="home"]'));
+    await settle();
+    await agentPage('oauth:g2')(p);
+    assert.ok(kinds() > 0);
+    await keyPress(p, undoButton(p));
+    for (const key of ['oauth:g1', 'oauth:g2']) {
+      p.press(p.q('[data-route="home"]'));
+      await settle();
+      await agentPage(key)(p);
+      assert.deepStrictEqual([kinds(), unsaved(p)], [0, 0], key);
+    }
+  });
+
+  await test('the bar stays with its count while a save is out and where it is refused, and goes with the page once it is made', async () => {
+    const { p, j } = await keepingPage(wideAgents());
+    await agentPage('oauth:g1')(p);
+    tick(p, 'calendar', true);
+    j.ending = () => {};
+    await keyPress(p, p.q('[data-save-permission]'));
+    assert.strictEqual(unsaved(p), 1);
+    assert.deepStrictEqual([p.q('[data-save-permission]'), undoButton(p)].map((node) => node.getAttribute('aria-busy')), ['true', 'true']);
+    p.press(undoButton(p));
+    assert.ok(ticked(p, 'calendar'), 'what was sent isn\'t taken back while it is out');
+    j.changes[0].answer({ reason_code: 'permission_conflict', error: 'journal says no' }, 409);
+    await settle();
+    assert.strictEqual(unsaved(p), 1);
+    notBusy(p.q('[data-save-permission]'), 'save');
+    notBusy(undoButton(p), 'undo');
+    lands(p, p.q('[data-save-permission]'), 'a refused save');
+    j.ending = 'ok';
+    await keyPress(p, p.q('[data-save-permission]'));
+    assert.ok(j.agents.find((agent) => agent.id === 'g1').permission.read.categories.includes('calendar'));
+    lands(p, row(p, 'oauth:g1'), 'a made one');
+    assert.strictEqual(spoken(p), '');
+  });
+
+  await test('a redraw keeps the bar, its count and the focus in it', async () => {
+    const { p } = await keepingPage(wideAgents());
+    await agentPage('oauth:g1')(p);
+    tick(p, 'calendar', true);
+    undoButton(p).focus();
+    const bar = p.q('[data-unsaved-bar]');
+    p.press(p.q('[data-suggestions-switch]'));
+    await settle();
+    assert.ok(p.q('[data-unsaved-bar]') !== bar, 'the page was drawn again');
+    assert.strictEqual(unsaved(p), 1);
+    lands(p, undoButton(p), 'undo');
+  });
+
+  await test('"undo" after a save nobody could confirm shows it once the journal has it, as saved', async () => {
+    const { p, j } = await pressed(CHANGES['what an agent may see'], 'never');
+    await pass(p, 1000);
+    assert.ok(unsaved(p) > 0, 'not known to be saved');
+    await keyPress(p, undoButton(p));
+    assert.deepStrictEqual([unsaved(p), ticked(p, 'places')], [0, false]);
+    j.make(j.changes[0]);
+    p.setLink(true);
+    await pass(p, 1000);
+    p.setLink(false);
+    await pass(p, 3000);
+    assert.deepStrictEqual([unsaved(p), ticked(p, 'places')], [0, true]);
   });
 
   await test('picks on one agent\'s page are asked about while the same ones for another are on their way', async () => {

@@ -1,0 +1,30 @@
+{
+  "description": "Says how many changes to what an agent may see aren't saved, in a bar at the bottom with \"undo\" and \"save\". A screen reader also reads it when the first change is made.",
+  "context": "Journal window, an agent's page. A box the owner ticked or cleared is one change, and so is another choice of location detail. The bar is narrow on a phone, so keep it short.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "58b0a83bc34a6b9c40b62d2e70f9a4baf824eafc55a68ea6a186e234b84e0a19",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

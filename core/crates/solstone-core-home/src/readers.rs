@@ -482,6 +482,7 @@ fn displayed_activity_records(
     }
     for record in &mut records {
         solstone_core_format::reaction_display::project(record, context.locale());
+        solstone_core_format::talent_display::project_numbered_speech(record);
     }
     records
 }

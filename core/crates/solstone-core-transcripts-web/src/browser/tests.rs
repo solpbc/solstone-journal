@@ -2554,6 +2554,27 @@ async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
     // An hour an entry runs well into still lists its stream.
     assert_eq!(hours[1]["streams"], json!(["laptop"]));
     assert_eq!(hours[12]["streams"], json!(["talk"]));
+    // The same hour across the week counts as the hour itself does.
+    for hour in [0, 1, 9, 10, 11, 12, 14] {
+        let (status, body, raw) = get_json(
+            test_router(root, now),
+            &format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min={}&to_min={}&days={day}",
+                hour * 60,
+                hour * 60 + 60
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{raw}");
+        let row = &body["days"][0];
+        assert_eq!(row["count"], hours[hour]["count"], "{hour}: {row}");
+    }
+    let (_, body, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/compare/{day}?from_min=720&to_min=780&days={day}"),
+    )
+    .await;
+    assert_eq!(body["days"][0]["streams"], json!(["talk"]));
 }
 
 #[tokio::test]

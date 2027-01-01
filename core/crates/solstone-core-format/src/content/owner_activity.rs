@@ -288,8 +288,8 @@ fn says(text: &str, part: &str) -> bool {
 #[must_use]
 pub fn owner_activity(content: &str, locale: &str) -> OwnerActivity {
     let entry = read(content, locale);
-    // An older like or repost is stored with account codes. It reads here the
-    // way the activity itself does.
+    // An older like or repost is stored with account codes. It reads here as the
+    // activity itself does.
     let parts = [
         entry.title.trim(),
         entry.field(DESCRIPTION),
@@ -332,17 +332,25 @@ pub fn owner_activity(content: &str, locale: &str) -> OwnerActivity {
     }
 }
 
-/// The ids of the activities that a day file's indexed entries were written
-/// from, by entry position. An entry's words can be older than the file, so one
+/// The activity an indexed entry was written from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EntryActivity {
+    pub id: String,
+    /// The owner wrote or changed some of what it says.
+    pub edited: bool,
+}
+
+/// The activities that a day file's indexed entries were written from, by entry
+/// position. An entry's words can be older than the file, so one
 /// is named only when the record in its place still says exactly that, or when
 /// one record alone has its title, kind, time, description and details. A body
 /// record isn't named: its day can show it under another record's id.
 #[must_use]
-pub fn owner_activity_ids<'a>(
+pub fn entry_activities<'a>(
     root: &Path,
     rel: &str,
     entries: impl IntoIterator<Item = (i64, &'a str)>,
-) -> BTreeMap<i64, String> {
+) -> BTreeMap<i64, EntryActivity> {
     const MAX_BYTES: usize = 32 * 1024 * 1024;
     let records = || {
         let journal = JournalRoot::open(root).ok()?;
@@ -358,12 +366,17 @@ pub fn owner_activity_ids<'a>(
         .take(activities::non_body_entries(&records))
         .map(|chunk| {
             let source = chunk.source.unwrap_or_default();
-            let id = source
+            let activity = source
                 .get("id")
                 .and_then(serde_json::Value::as_str)
                 .filter(|id| !id.is_empty() && !activities::is_hidden_activity(&source))
-                .map(str::to_owned);
-            (chunk.content, id)
+                .map(|id| EntryActivity {
+                    id: id.to_owned(),
+                    edited: ["title", "description", "details", "story"]
+                        .iter()
+                        .any(|field| activities::activity_field_held(&source, field)),
+                });
+            (chunk.content, activity)
         })
         .collect::<Vec<_>>();
     entries
@@ -560,8 +573,14 @@ mod tests {
             Value::Object(make("You swept twice.\n\nThen you left.")).to_string(),
         )
         .unwrap();
-        let named = owner_activity_ids(root.path(), REL, [(0, entry.as_str())]);
-        assert_eq!(named.get(&0).map(String::as_str), Some("a1"));
+        let named = entry_activities(root.path(), REL, [(0, entry.as_str())]);
+        assert_eq!(
+            named.get(&0),
+            Some(&EntryActivity {
+                id: "a1".to_owned(),
+                edited: false,
+            })
+        );
     }
 
     #[test]
@@ -625,7 +644,9 @@ mod tests {
             "edits": [{"actor": "owner:fixture", "fields": ["title"]}]});
         let entry = |value: &Value| written(&row(value.clone()), ENGLISH);
         let named = |position: i64, content: &str| {
-            owner_activity_ids(root.path(), REL, [(position, content)]).remove(&position)
+            entry_activities(root.path(), REL, [(position, content)])
+                .remove(&position)
+                .map(|activity| activity.id)
         };
         save(&[first.clone(), again.clone(), body.clone()]);
         assert_eq!(named(0, &entry(&first)).as_deref(), Some("a1"));

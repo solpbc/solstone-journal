@@ -155,6 +155,23 @@ segment, or erasing it from the trash, does not remove them sooner.
 }
 ```
 
+### account_refused
+Written by Pulse when an answer's first sentence talks about the owner as somebody
+else. `said` is the word it used for them, and `answer` is the whole answer, which
+is stored nowhere else. After `ordinal` 0 the model is asked once more. After
+`ordinal` 1 the run finishes with an empty `output` and the day's last account
+stays. The run's `usage` covers both calls.
+```json
+{
+  "event": "account_refused",
+  "ts": 1234567890123,
+  "use_id": "1234567890123",
+  "ordinal": 0,
+  "said": "Robin",
+  "answer": "{\"title\": \"...\", \"full_details\": \"Most recently, Robin ...\"}"
+}
+```
+
 ### tool_start
 Historical Cogitate event marking the start of a tool execution.
 ```json

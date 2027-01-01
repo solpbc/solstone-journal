@@ -19,9 +19,13 @@ use solstone_core_convey_http::window_catalog::{
     ENGLISH, entity_type_label, list, response_locale, strings, text,
 };
 use solstone_core_format::agent_memory::{Coordinate, SourceKey};
-use solstone_core_format::content::{is_activity_path, owner_activity, owner_activity_ids};
+use solstone_core_format::content::{
+    EntryActivity, entry_activities, is_activity_path, owner_activity,
+};
 use solstone_core_format::markdown::plain_text_from_literal;
-use solstone_core_format::stored_markdown::{DisplayUse, IndexedDisplay, is_display_document};
+use solstone_core_format::stored_markdown::{
+    DisplayUse, IndexedDisplay, is_display_document, location_day,
+};
 use solstone_core_indexer_query::{
     IndexAccessError, IndexedCalendarDisplay, IndexedEntry, OwnerBoundary, OwnerIndex,
     QueryBoundary, Said, SaidAt, SearchHit, SearchMetadata, SearchRequest, SearchedWords,
@@ -352,7 +356,7 @@ fn search_response_with_index_in(
     } else {
         BTreeMap::new()
     };
-    let mut activity_ids = if owner_view {
+    let mut activities = if owner_view {
         activity_hits(journal_root, &day_hits_vec)
     } else {
         BTreeMap::new()
@@ -406,6 +410,9 @@ fn search_response_with_index_in(
                     None
                 };
                 let mut projected = projections.remove(&hit.row_id);
+                for text in [Some(&mut hit.text), projected.as_mut()].into_iter().flatten() {
+                    introduce_speakers(text, activities.get(&hit.row_id));
+                }
                 // A possible name's row holds the name its person had when it was
                 // saved. It's found by that name and shown with the one they have now.
                 if let Some(entry) =
@@ -446,7 +453,18 @@ fn search_response_with_index_in(
                 } else {
                     search_display_text(&hit.metadata.path, &hit.text)
                 };
-                let display_text = if owner_view && owner_text::is_location_day(&hit.metadata.path) {
+                let location = owner_view && owner_text::is_location_day(&hit.metadata.path);
+                // Its own time, when it stands for others at the same place.
+                let place_time = said_at
+                    .get(&hit.row_id)
+                    .filter(|at| location && at.len() > 1)
+                    .map(|at| at[0].time.clone());
+                let display_text = if location {
+                    let display_text = if place_time.is_some() {
+                        place_of_many(&hit.text, display_text)
+                    } else {
+                        display_text
+                    };
                     location_excerpt(&hit.text, display_text, &words)
                 } else if owner_view {
                     owner_excerpt(&hit.metadata.path, display_text, &words)
@@ -478,7 +496,6 @@ fn search_response_with_index_in(
                 let shown_record = projected.as_deref().unwrap_or(&hit.text);
                 let readable = readable_record(shown_record);
                 // Nothing more to read: the card has every word of the entry.
-                let location = owner_view && owner_text::is_location_day(&hit.metadata.path);
                 let whole = owner_view
                     && !location
                     && readable.is_none()
@@ -534,8 +551,8 @@ fn search_response_with_index_in(
                     "idx": hit.metadata.idx,
                     "score": hit.score,
                 });
-                if location && let Some(line) = location_line(&hit.text) {
-                    hit_obj["location_key"] = json!(solstone_core_format::stored_markdown::location_day::search_key(&hit.metadata.day, line));
+                if location && let Some(key) = location_key(&hit) {
+                    hit_obj["location_key"] = Value::String(key);
                 }
                 // Corrections can change row ordinals. The segment reader
                 // resolves today's evidence without trusting an old ordinal.
@@ -572,14 +589,17 @@ fn search_response_with_index_in(
                 if let Some(times) = times {
                     hit_obj["experience_times"] = json!(times);
                 }
-                if owner_view && let Some(time) = moment_time(&hit.metadata.path, &hit.text) {
+                if owner_view
+                    && let Some(time) =
+                        place_time.or_else(|| moment_time(&hit.metadata.path, &hit.text))
+                {
                     hit_obj["time"] = Value::String(time);
                 }
                 if let Some(start) = activity.and_then(|activity| activity.start) {
                     hit_obj["time"] = Value::String(format!("{start}:00"));
                 }
-                if let Some(id) = activity_ids.remove(&hit.row_id) {
-                    hit_obj["activity_id"] = Value::String(id);
+                if let Some(activity) = activities.remove(&hit.row_id) {
+                    hit_obj["activity_id"] = Value::String(activity.id);
                 }
                 if let Some(experience) = experiences.remove(&hit.row_id) {
                     hit_obj["experience"] = experience;
@@ -653,6 +673,9 @@ fn search_response_with_index_in(
                                         offset,
                                     ),
                                 );
+                            }
+                            if let Some(key) = at.location_key {
+                                link["location_key"] = Value::String(key);
                             }
                             link
                         })
@@ -1155,6 +1178,16 @@ fn said_by(hit: &SearchHit, searched: &SearchedWords) -> Option<Said> {
     if path.ends_with("/glow.json") {
         return None;
     }
+    // Each row is the day's summary written again, so they are drafts of one.
+    if path.ends_with("/talents/pulse.jsonl") {
+        return Some(Said {
+            keys: vec![path.clone()],
+            ..Said::default()
+        });
+    }
+    if owner_text::is_location_day(path) {
+        return said_at_place(hit);
+    }
     let time = hit_clock(hit);
     // As the card reads, or two that look the same there are told apart here.
     let text = if path.ends_with("/talents/sense.md") || path.ends_with("/talents/sense.json") {
@@ -1175,7 +1208,24 @@ fn said_by(hit: &SearchHit, searched: &SearchedWords) -> Option<Said> {
         keys.push(format!("{moment}\0{words}"));
     }
     let moment = one_moment(path);
-    (!keys.is_empty() || moment.is_some()).then_some(Said { keys, time, moment })
+    (!keys.is_empty() || moment.is_some()).then_some(Said {
+        keys,
+        time,
+        moment,
+        location_key: None,
+    })
+}
+
+/// What a day's places say of one place is one result. Each time there opens
+/// its own row of the map.
+fn said_at_place(hit: &SearchHit) -> Option<Said> {
+    let at = location_day::whereabouts(location_line(&hit.text)?)?;
+    Some(Said {
+        keys: vec![format!("{}\0{}", hit.metadata.path, at.place)],
+        time: Some(format!("{}:00", at.clock)),
+        location_key: location_key(hit),
+        ..Said::default()
+    })
 }
 
 /// The moment an entry was kept in, when that moment is one result: what the
@@ -1223,11 +1273,22 @@ fn kinds(locale: &str, beside: &[(String, String)]) -> String {
     list(locale, &kinds)
 }
 
-/// The id of the activity each hit was written from, where that is certain.
+/// An activity's entry, with each numbered speaker introduced as the activity
+/// itself does. It stays as written where the owner changed what the activity
+/// says, and where it isn't certain which one it is.
+fn introduce_speakers(text: &mut String, activity: Option<&EntryActivity>) {
+    if activity.is_some_and(|activity| !activity.edited)
+        && let Cow::Owned(shown) = solstone_core_format::talent_display::numbered_speech_shown(text)
+    {
+        *text = shown;
+    }
+}
+
+/// The activity each hit was written from, where that is certain.
 fn activity_hits(
     root: &std::path::Path,
     days: &[(String, Vec<SearchHit>)],
-) -> BTreeMap<i64, String> {
+) -> BTreeMap<i64, EntryActivity> {
     let mut files = BTreeMap::new();
     for hit in days.iter().flat_map(|(_, hits)| hits) {
         if is_activity_path(&hit.metadata.path) {
@@ -1240,13 +1301,13 @@ fn activity_hits(
     files
         .into_iter()
         .flat_map(|(path, hits)| {
-            owner_activity_ids(
+            entry_activities(
                 root,
                 path,
                 hits.iter().map(|(idx, hit)| (*idx, hit.text.as_str())),
             )
             .into_iter()
-            .filter_map(|(idx, id)| Some((hits.get(&idx)?.row_id, id)))
+            .filter_map(|(idx, activity)| Some((hits.get(&idx)?.row_id, activity)))
             .collect::<Vec<_>>()
         })
         .collect()
@@ -1328,7 +1389,7 @@ async fn entry_response(
                 || solstone_core_format::talent_display::indexed_path(&query.path)
                 || solstone_core_format::structured_display::indexed_path(&query.path)
                 || OwnerDisplay::calendar(&query.path));
-        let (entry, stamp) = if display {
+        let (mut entry, stamp) = if display {
             read_owner_entry_for_display(
                 &journal_root,
                 &query.path,
@@ -1349,6 +1410,12 @@ async fn entry_response(
                 None,
             )
         };
+        let activity = entry
+            .content()
+            .filter(|_| owner_display && is_activity_path(&query.path))
+            .and_then(|text| {
+                entry_activities(&journal_root, &query.path, [(query.idx, text)]).remove(&query.idx)
+            });
         let projected = stamp.and_then(|stamp| {
             let display = OwnerDisplay::load(
                 &journal_root,
@@ -1359,9 +1426,13 @@ async fn entry_response(
                 std::iter::once(query.idx),
             )?;
             let english = entry.content()?;
-            let text = display.get(query.idx, english)?;
-            Some(owner_entry_text(&query.path, english, Some(text), locale))
+            let mut text = display.get(query.idx, english)?.to_owned();
+            introduce_speakers(&mut text, activity.as_ref());
+            Some(owner_entry_text(&query.path, english, Some(&text), locale))
         });
+        if let IndexedEntry::Found(text) | IndexedEntry::Reindexed(text) = &mut entry {
+            introduce_speakers(text, activity.as_ref());
+        }
         Ok::<_, IndexAccessError>((entry, projected))
     })
     .await;
@@ -2008,6 +2079,23 @@ fn search_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
 fn location_line(chunk: &str) -> Option<&str> {
     let (_, line) = chunk.strip_prefix("# ")?.split_once("\n\n")?;
     (!line.is_empty() && !line.contains('\n')).then_some(line)
+}
+
+/// The row of its day's map that shows an entry of a day's places.
+fn location_key(hit: &SearchHit) -> Option<String> {
+    location_line(&hit.text).map(|line| location_day::search_key(&hit.metadata.day, line))
+}
+
+/// One run of readings standing for every entry at its place names the place
+/// only: how many readings it was, and from what, isn't so of the rest.
+fn place_of_many<'a>(original: &str, shown: Cow<'a, str>) -> Cow<'a, str> {
+    let name = location_line(original)
+        .and_then(location_day::whereabouts)
+        .and_then(|at| at.read_in);
+    match (name, shown.split_once("\n\n")) {
+        (Some(name), Some((heading, _))) => Cow::Owned(format!("{heading}\n\n{name}")),
+        _ => shown,
+    }
 }
 
 // Keep the heading when it explains any part of the match in either language.
@@ -4158,6 +4246,83 @@ mod facet_reader_tests {
     }
 
     #[tokio::test]
+    async fn a_numbered_speaker_reads_as_in_the_activity_unless_the_owner_changed_it() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let file = root.join("facets/home-life/activities/20260202.jsonl");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let said =
+            |aside: &str, id: &str| format!("Speaker 1{aside} said: \"Cedar for shelf {id}.\"");
+        let aside = ", whom the journal has not identified,";
+        let held = ["title", "description", "details", "story"];
+        let rows = |title: &str| {
+            std::iter::once(None)
+                .chain(held.map(Some))
+                .enumerate()
+                .map(|(n, field)| {
+                    let id = format!("a{n}");
+                    let edits = field.map(|f| json!({"actor": "owner:update", "fields": [f]}));
+                    json!({"id": id, "activity": "meeting", "title": format!("{title} {id}"),
+                           "segments": [format!("1{n}1500_300")],
+                           "story": {"body": said(aside, &id)},
+                           "edits": edits.into_iter().collect::<Vec<_>>()})
+                    .to_string()
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        std::fs::write(&file, rows("Shelf")).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        // Indexed before its title was written again, an entry isn't known to be
+        // the activity that now has its place.
+        for (now, certain) in [("Shelf", true), ("Bench", false)] {
+            std::fs::write(&file, rows(now)).unwrap();
+            for locale in [ENGLISH, "fr"] {
+                let found = body_to_json(search_response_in(
+                    root.to_path_buf(),
+                    SearchQuery {
+                        q: Some("cedar".into()),
+                        owner_view: true,
+                        ..Default::default()
+                    },
+                    locale,
+                ))
+                .await;
+                let hits = found["days"][0]["results"].as_array().unwrap();
+                assert_eq!(hits.len(), 1 + held.len(), "{found}");
+                for hit in hits {
+                    let text = hit["text"].as_str().unwrap();
+                    let text = text
+                        .replace("<strong>", "")
+                        .replace("</strong>", "")
+                        .replace("&quot;", "\"");
+                    let id = (0..=held.len())
+                        .map(|n| format!("a{n}"))
+                        .find(|id| text.contains(&format!("shelf {id}.")))
+                        .unwrap();
+                    assert_eq!(hit["activity_id"].as_str(), certain.then_some(&*id));
+                    let aside = if certain && id == "a0" { "" } else { aside };
+                    assert!(text.contains(&said(aside, &id)), "{locale}: {text}");
+                    let entry = entry_response(
+                        root.to_path_buf(),
+                        EntryQuery {
+                            path: hit["path"].as_str().unwrap().to_owned(),
+                            idx: hit["idx"].as_i64().unwrap(),
+                            entry_id: hit["entry_id"].as_i64().unwrap(),
+                        },
+                        locale,
+                        true,
+                    )
+                    .await;
+                    let entry = body_to_json(entry).await;
+                    let content = entry["content"].as_str().unwrap();
+                    assert!(content.ends_with(&said(aside, &id)), "{locale}: {content}");
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn a_moment_is_one_result_and_what_arrived_in_it_is_its_own() {
         let journal = tempfile::tempdir().unwrap();
         let root = journal.path();
@@ -5377,5 +5542,312 @@ mod facet_reader_tests {
         std::fs::write(root.join("indexer/journal.sqlite"), b"not a sqlite file").unwrap();
         let failing = body_to_json(status_api(root.to_path_buf(), ENGLISH).await).await;
         assert_eq!(failing["state"], "failing");
+    }
+
+    /// A day's places as their writer saves them, with what puts them in the
+    /// owner's language.
+    fn write_places(root: &std::path::Path, day: &str, lines: &[location_day::Copy]) {
+        use solstone_core_format::stored_markdown::{Document, Message};
+        let message = |copy| Message::LocationDay {
+            copy: Box::new(copy),
+        };
+        let path = root.join(format!("chronicle/{day}/location.md"));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let mut document = Document::plain("# ".into());
+        document.push_message(message(location_day::Copy::Heading {
+            date: jiff::civil::Date::strptime("%Y%m%d", day).unwrap(),
+        }));
+        document.push_str("\n\n");
+        for line in lines {
+            document.push_str("- ");
+            document.push_message(message(line.clone()));
+            document.push_str("\n");
+        }
+        std::fs::write(&path, document.as_bytes()).unwrap();
+        document.save_display_receipt(&path).unwrap();
+    }
+
+    fn iphone() -> location_day::Device<String> {
+        location_day::Device {
+            word: location_day::DeviceWord::from_source("iphone"),
+            name: None,
+        }
+    }
+
+    fn at(clock: &str) -> location_day::Moment<String> {
+        location_day::Moment {
+            month_day: None,
+            clock: clock.to_owned(),
+        }
+    }
+
+    fn reading(area: location_day::Area<String>, clock: &str) -> location_day::Copy {
+        location_day::Copy::Readings {
+            area: Some(area),
+            first: at(clock),
+            last: None,
+            count: 1,
+            approximate: false,
+            device: iphone(),
+        }
+    }
+
+    const FERNHOLLOW: &str = "Fernhollow, Oregon, United States";
+
+    /// One reading every five minutes from 01:00, in the town or near it.
+    fn readings_all_night(count: usize) -> Vec<(String, location_day::Copy)> {
+        use location_day::Area;
+        (0..count)
+            .map(|n| {
+                let clock = format!("{:02}:{:02}", 1 + n / 12, n % 12 * 5);
+                let area = if n % 3 == 0 { Area::Near } else { Area::Inside };
+                let line = reading(area(FERNHOLLOW.to_owned()), &clock);
+                (clock, line)
+            })
+            .collect()
+    }
+
+    /// The results of one day for any number shown: the same counts, and the
+    /// same results in the same order, each once.
+    async fn one_day(root: &std::path::Path, q: &str, locale: &str, total: usize) -> Vec<Value> {
+        let search = |limit: usize| {
+            body_to_json(search_response_in(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some(q.to_owned()),
+                    owner_view: true,
+                    limit: Some(limit),
+                    ..Default::default()
+                },
+                locale,
+            ))
+        };
+        let results = |found: &Value| found["days"][0]["results"].as_array().unwrap().clone();
+        let all = results(&search(100).await);
+        let rows: std::collections::BTreeSet<_> = all
+            .iter()
+            .map(|hit| hit["entry_id"].as_i64().unwrap())
+            .collect();
+        assert_eq!((all.len(), rows.len()), (total, total), "{q}: {all:?}");
+        for limit in [1, 2, 5, 100] {
+            let found = search(limit).await;
+            let day = &found["days"][0];
+            assert_eq!(
+                [&found["total"], &day["total"], &day["showing"]],
+                [total, total, limit.min(total)],
+                "{q}, {limit}"
+            );
+            assert_eq!(results(&found), all[..limit.min(total)], "{q}, {limit}");
+        }
+        all
+    }
+
+    #[tokio::test]
+    async fn a_place_is_one_result_and_each_of_its_times_opens_its_own_map_row() {
+        use location_day::{Area, Copy, Landmarks, Location};
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let town = readings_all_night(60);
+        let mut lines: Vec<_> = town.iter().map(|(_, line)| line.clone()).collect();
+        for clock in ["09:00", "09:20"] {
+            let millbrook = Area::Near("Millbrook, Oregon, United States".to_owned());
+            lines.push(reading(millbrook, clock));
+        }
+        let cafe = Copy::Visit {
+            location: Location {
+                area: Area::Inside(FERNHOLLOW.to_owned()),
+                landmarks: Some(Landmarks {
+                    at: Some(("Corner Cafe".to_owned(), None)),
+                    near: Vec::new(),
+                }),
+                owner_name: None,
+                place_key: None,
+            },
+            arrival: Some(at("12:00")),
+            departure: Some(at("12:40")),
+            device: iphone(),
+        };
+        lines.push(cafe);
+        write_places(root, "20260202", &lines);
+        write(
+            root,
+            "chronicle/20260202/photos/130000_0/image_transcript.md",
+            "A covered bridge on the river at Fernhollow.",
+        );
+        write(
+            root,
+            "chronicle/20260202/import.chatgpt/150000_300/conversation_transcript.jsonl",
+            concat!(
+                "{\"model\":\"test\"}\n",
+                "{\"start\":\"00:00:01\",\"speaker\":\"Ari\",\"text\":\"Where to eat in Fernhollow?\"}\n",
+            ),
+        );
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+        for locale in [ENGLISH, "fr", "ja"] {
+            // The town, the cafe in it, the photo and the message.
+            let found = one_day(root, "fernhollow", locale, 4).await;
+            let [card] = found
+                .iter()
+                .filter(|hit| !hit["also"].is_null())
+                .collect::<Vec<_>>()[..]
+            else {
+                panic!("{locale}: {found:?}")
+            };
+            // How many readings one of them was isn't said for all sixty.
+            assert_eq!(
+                card["text"], "<strong>Fernhollow</strong>, Oregon, United States",
+                "{locale}"
+            );
+            let also = card["also"].as_array().unwrap();
+            assert!(also.is_sorted_by_key(|at| at["time"].as_str().unwrap().to_owned()));
+            let opened: BTreeMap<_, _> = std::iter::once(card)
+                .chain(also)
+                .map(|at| (at["time"].clone().to_string(), at["location_key"].clone()))
+                .collect();
+            let rows: BTreeMap<_, _> = town
+                .iter()
+                .map(|(clock, line)| {
+                    let key = line.clone().indexed_key("20260202").unwrap();
+                    (json!(format!("{clock}:00")).to_string(), json!(key))
+                })
+                .collect();
+            assert_eq!((also.len(), opened), (59, rows), "{locale}");
+
+            // A place by itself keeps its own words, which have its times.
+            let found = one_day(root, "cafe", locale, 1).await;
+            assert!(found[0]["also"].is_null() && found[0]["time"].is_null());
+            assert!(found[0]["text"].as_str().unwrap().contains("12\u{1}40"));
+            // Two towns and the cafe.
+            one_day(root, "oregon", locale, 3).await;
+        }
+
+        // Every other reader gets every entry as it is.
+        let plain = body_to_json(search_response(
+            root.to_path_buf(),
+            SearchQuery {
+                q: Some("fernhollow".into()),
+                limit: Some(100),
+                ..Default::default()
+            },
+        ))
+        .await;
+        assert_eq!(plain["total"], 63);
+        for hit in plain["days"][0]["results"].as_array().unwrap() {
+            assert!(hit["also"].is_null() && hit["location_key"].is_null());
+        }
+    }
+
+    #[tokio::test]
+    async fn a_day_of_nothing_but_one_place_is_one_result() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let lines: Vec<_> = readings_all_night(30)
+            .into_iter()
+            .map(|(_, line)| line)
+            .collect();
+        write_places(root, "20260202", &lines);
+        write_places(root, "20260203", &lines[..1]);
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let found = owner_search(root, "fernhollow", ENGLISH).await;
+        assert_eq!(
+            (&found["total"], &found["total_days"]),
+            (&json!(2), &json!(2))
+        );
+        let [once, often] = [0, 1].map(|day| &found["days"][day]["results"][0]);
+        assert_eq!(often["also"].as_array().unwrap().len(), 29);
+        assert!(once["also"].is_null() && once["time"].is_null());
+        // Words of the day's own heading still say why it matched.
+        let headed = owner_search(root, "location fernhollow", ENGLISH).await;
+        let text = headed["days"][1]["results"][0]["text"].as_str().unwrap();
+        assert!(text.contains("<strong>location</strong>"), "{text}");
+        assert!(text.contains("<strong>Fernhollow</strong>"), "{text}");
+    }
+
+    #[tokio::test]
+    async fn a_days_summary_is_one_result_however_often_it_was_written() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let draft = |n: i64, words: &str| {
+            json!({"ts": 1_770_000_000_000_i64 + n * 300_000, "title": "a day at the shed",
+                "full_details": words})
+            .to_string()
+        };
+        let mut drafts = vec![draft(
+            0,
+            "You mixed a cobalt glaze before the kiln was lit.",
+        )];
+        drafts.extend((1..40).map(|n| draft(n, "You lit the kiln and swept the shed.")));
+        for day in ["20260202", "20260203"] {
+            write(
+                root,
+                &format!("chronicle/{day}/talents/pulse.jsonl"),
+                &drafts.join("\n"),
+            );
+        }
+        for (n, words) in ["repaired", "cooled", "emptied", "painted", "closed", "sold"]
+            .iter()
+            .enumerate()
+        {
+            let path = format!("chronicle/20260203/desk/1{n}0000_300/talents/activity.md");
+            write(root, &path, &format!("The kiln was {words}."));
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+        // Only the first draft says this, and it is the one shown.
+        let found = owner_search(root, "cobalt", ENGLISH).await;
+        assert_eq!(
+            (&found["total"], &found["total_days"]),
+            (&json!(2), &json!(2))
+        );
+        let hit = &found["days"][0]["results"][0];
+        assert!(
+            hit["text"]
+                .as_str()
+                .unwrap()
+                .contains("<strong>cobalt</strong>")
+        );
+
+        let found = owner_search(root, "kiln", ENGLISH).await;
+        let days = found["days"].as_array().unwrap();
+        let counts = |day: &Value| (day["total"].clone(), day["showing"].clone());
+        assert_eq!(counts(&days[0]), (json!(7), json!(5)));
+        assert_eq!(counts(&days[1]), (json!(1), json!(1)));
+        assert_eq!(found["total"], 8);
+        // The rest of the day has the summary once, and not its other times.
+        let all = body_to_json(search_response(
+            root.to_path_buf(),
+            SearchQuery {
+                q: Some("kiln".into()),
+                owner_view: true,
+                day_from: Some("20260203".into()),
+                day_to: Some("20260203".into()),
+                limit: Some(100),
+                ..Default::default()
+            },
+        ))
+        .await;
+        let day = &all["days"][0];
+        assert_eq!(counts(day), (json!(7), json!(7)));
+        let results = day["results"].as_array().unwrap();
+        assert_eq!(results[..5], *days[0]["results"].as_array().unwrap());
+        let [summary] = results
+            .iter()
+            .filter(|hit| hit["agent"] == "pulse")
+            .collect::<Vec<_>>()[..]
+        else {
+            panic!("{all}")
+        };
+        assert!(summary["also"].is_null() && summary["also_matched"].is_null());
+
+        let plain = body_to_json(search_response(
+            root.to_path_buf(),
+            SearchQuery {
+                q: Some("kiln".into()),
+                ..Default::default()
+            },
+        ))
+        .await;
+        assert_eq!(plain["total"], 86);
     }
 }

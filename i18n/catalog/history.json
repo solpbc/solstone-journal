@@ -11196,6 +11196,38 @@
       "selector": null
     },
     {
+      "id": "journal.window.agents.permission.unsaved.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e756e73617665642e636f756e74",
+      "namespace": "journal.window.agents.permission.unsaved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.agents.permission.whole.journal.categories",
       "resource": "m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573",
       "namespace": "journal.window.agents.permission.whole.journal",
@@ -15107,7 +15139,7 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e69732e616c776179732e707269766174652e6f6e6c79",
       "namespace": "journal.window.agents.visible.text.your.journal.is.always.private",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -278884,9 +278916,53 @@
       "selector": null
     },
     {
+      "id": "journal.window.tiles.offers.action.restore",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265",
+      "namespace": "journal.window.tiles.offers.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.action.restore.named",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564",
+      "namespace": "journal.window.tiles.offers.action.restore",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.tiles.offers.dismissed",
       "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564",
       "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.dismissed.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67",
+      "namespace": "journal.window.tiles.offers.dismissed",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -278928,6 +279004,26 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.tiles.offers.restored",
+      "resource": "m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564",
+      "namespace": "journal.window.tiles.offers",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },

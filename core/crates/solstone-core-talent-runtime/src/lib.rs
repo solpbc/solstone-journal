@@ -2097,6 +2097,64 @@ pub(crate) fn verified_product_quotes(
     Ok(checked.text)
 }
 
+/// A second answer to a request that said what was wrong with the first.
+struct SecondAnswer {
+    text: String,
+    degraded: Option<Box<Value>>,
+    input_budget: Option<Value>,
+}
+
+impl SecondAnswer {
+    /// Put this answer in the first one's place: its text and what degraded it.
+    /// What was left out of the request belongs to the answer it gave.
+    fn stand(self, prepared: &mut PreparedTalent) -> (String, Option<Box<Value>>) {
+        match self.input_budget {
+            Some(budget) => prepared.config.insert(INPUT_BUDGET_KEY.to_owned(), budget),
+            None => prepared.config.remove(INPUT_BUDGET_KEY),
+        };
+        (self.text, self.degraded)
+    }
+}
+
+/// Ask once more, with `correction` after the instruction the model reads.
+/// `usage` becomes that of both calls. `None` is a call that gave no answer,
+/// and `Err` a run that was cancelled.
+fn ask_again(
+    prepared: &PreparedTalent,
+    correction: &str,
+    usage: &mut Option<Box<Value>>,
+    generate: &dyn solstone_core_generate::GenerateExecutor,
+    writer: &mut impl Write,
+    cancellation: &solstone_core_generate::Cancellation,
+) -> Result<Option<SecondAnswer>, RuntimeOutcome> {
+    let mut corrected = prepared.clone();
+    for field in ["user_instruction", "prompt"] {
+        if let Some(Value::String(text)) = corrected.config.get_mut(field)
+            && !text.trim().is_empty()
+        {
+            text.push_str(correction);
+            break;
+        }
+    }
+    let again = generate_response(&mut corrected, generate, writer);
+    if cancellation.is_cancelled() || matches!(again, Err(RuntimeOutcome::Cancelled)) {
+        return Err(RuntimeOutcome::Cancelled);
+    }
+    let second_usage = match &again {
+        Ok((_, usage, _)) => usage.as_deref(),
+        Err(RuntimeOutcome::StageFailed(error) | RuntimeOutcome::GenerateRefused { error, .. }) => {
+            error.usage.as_deref()
+        }
+        Err(_) => None,
+    };
+    *usage = usage::of_both(usage.as_deref(), second_usage);
+    Ok(again.ok().map(|(text, _, degraded)| SecondAnswer {
+        text,
+        degraded,
+        input_budget: corrected.config.remove(INPUT_BUDGET_KEY),
+    }))
+}
+
 pub(crate) fn generate_and_write(
     prepared: &mut PreparedTalent,
     context: &ExecutionContext,
@@ -2175,41 +2233,52 @@ pub(crate) fn generate_and_write(
         && let PrePostState::ExperienceCompose(compose_state) = state
         && let Ok(raw_val) = serde_json::from_str::<Value>(&response)
     {
-        use experiences::compose::{
-            ComposeDraft, ask_for_correction, build_corrective_retry_suffix,
-        };
+        use experiences::compose::{ComposeDraft, build_corrective_retry_suffix};
         let packet = &compose_state.packet;
         let first = ComposeDraft::read(&raw_val, packet);
         if first.audit.needs_retry {
-            let mut corrected = prepared.clone();
-            ask_for_correction(
-                &mut corrected,
-                &build_corrective_retry_suffix(&first.audit, &packet.owner.preferred),
-            );
-            let again = generate_response(&mut corrected, generate, writer);
-            if cancellation.is_cancelled() || matches!(again, Err(RuntimeOutcome::Cancelled)) {
-                return RuntimeOutcome::Cancelled;
-            }
-            let second_usage = match &again {
-                Ok((_, usage, _)) => usage.as_deref(),
-                Err(
-                    RuntimeOutcome::StageFailed(error)
-                    | RuntimeOutcome::GenerateRefused { error, .. },
-                ) => error.usage.as_deref(),
-                Err(_) => None,
+            let correction = build_corrective_retry_suffix(&first.audit, &packet.owner.preferred);
+            let again = match ask_again(
+                prepared,
+                &correction,
+                &mut usage,
+                generate,
+                writer,
+                cancellation,
+            ) {
+                Ok(again) => again,
+                Err(outcome) => return outcome,
             };
-            usage = usage::of_both(usage.as_deref(), second_usage);
-            if let Ok((answer, _, answer_degraded)) = again
-                && let Ok(raw_val) = serde_json::from_str::<Value>(&answer)
+            if let Some(again) = again
+                && let Ok(raw_val) = serde_json::from_str::<Value>(&again.text)
                 && first.gives_way_to(&ComposeDraft::read(&raw_val, packet))
             {
-                // What was left out of the request belongs to the answer it gave.
-                match corrected.config.remove(INPUT_BUDGET_KEY) {
-                    Some(budget) => prepared.config.insert(INPUT_BUDGET_KEY.to_owned(), budget),
-                    None => prepared.config.remove(INPUT_BUDGET_KEY),
-                };
-                response = answer;
-                degraded = answer_degraded;
+                (response, degraded) = again.stand(prepared);
+            }
+        }
+    }
+    if let Some((_, PrePostState::Pulse(state))) = &stage
+        && let Some(said) = pulse::refused(&response, state)
+    {
+        emit(writer, pulse::refusal_event(0, &said, &response));
+        let again = match ask_again(
+            prepared,
+            &pulse::correction(&said),
+            &mut usage,
+            generate,
+            writer,
+            cancellation,
+        ) {
+            Ok(again) => again,
+            Err(outcome) => return outcome,
+        };
+        // Without a better second answer the first stays refused, and its
+        // commit leaves the day's last account where it is.
+        if let Some(again) = again {
+            if let Some(said) = pulse::refused(&again.text, state) {
+                emit(writer, pulse::refusal_event(1, &said, &again.text));
+            } else if pulse::is_account(&again.text) {
+                (response, degraded) = again.stand(prepared);
             }
         }
     }

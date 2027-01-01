@@ -290,6 +290,11 @@ impl Message {
     /// Whether `text` is this message as the journal saved it: in today's
     /// English, or in the English of a notice reworded since.
     fn wrote(&self, text: &str) -> bool {
+        if let Self::Talent { copy } = self
+            && copy.earlier().is_some_and(|earlier| text == earlier)
+        {
+            return true;
+        }
         let earlier = match self {
             Self::ScreenOcrNotice => {
                 "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply."

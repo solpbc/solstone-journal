@@ -1466,6 +1466,26 @@ asyncCase('state lines skip a rejection, a hang, and an unexpected shape', async
   assert.ok(!root.innerHTML.includes("couldn't"));
 });
 
+asyncCase('a card keeps the room for its line before and after the read, and one that seldom has a line keeps none', async () => {
+  const harness = createHarness({ pinned: [] });
+  const during = [];
+  const room = (root, name) => {
+    const slot = root.querySelector('.more-card[data-app-name="' + name + '"] .more-state');
+    return slot.hidden && slot.parentElement.classList.contains('more-line');
+  };
+  const keeps = ['experiences', 'activities', 'memories', 'entities', 'curation', 'agents'];
+  const none = ['network', 'thinking', 'backup', 'settings'];
+  harness.window.apiJson = (url) => {
+    const root = harness.document.getElementById('more-root');
+    if (!during.length) during.push(...keeps.concat(none).map((name) => room(root, name)));
+    return Promise.reject(new Error(url));
+  };
+  const root = await paintMore(harness, { timeout: 40 });
+  const expected = keeps.map(() => true).concat(none.map(() => false));
+  assert.deepStrictEqual(during, expected);
+  assert.deepStrictEqual(keeps.concat(none).map((name) => room(root, name)), expected);
+});
+
 asyncCase('the archive card says how it stands, and without a card nothing asks', async () => {
   const lineFor = async (answer) => {
     const harness = createHarness({ pinned: [] });

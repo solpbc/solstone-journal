@@ -347,6 +347,21 @@ test('words that came up again name their other times, and each opens its own mo
   assert.strictEqual(env.window.renderHit(hit([]), '').querySelectorAll('.search-also').length, 0);
 });
 
+test('a place says when it was there, and each other time opens its own row of the map', () => {
+  const env = seededSearch();
+  const path = '20260403/location.md';
+  const row = (key) => `/app/map/20260403#location=${key}`;
+  const card = env.window.renderHit({
+    path, day: '20260403', text: '<strong>Fernhollow</strong>, Oregon', time: '01:04:00', location_key: 'a1', idx: 0, entry_id: 1,
+    also: [{ path, time: '01:09:00', location_key: 'b2' }, { path, time: '12:00:00', location_key: 'c3' }],
+  }, '/app/memories/20260403');
+  const clock = (time) => env.window.JournalFormat.segmentTimeOfDay(time);
+  assert.strictEqual(card.querySelector('.search-citation').textContent, clock('010400'));
+  const also = card.querySelector('.search-also').querySelectorAll('a');
+  assert.deepStrictEqual(also.map((a) => [a.textContent, a.href]), [[clock('010900'), row('b2')], [clock('120000'), row('c3')]]);
+  assert.ok(card.querySelector('.search-actions').querySelectorAll('a').some((a) => a.href === row('a1')));
+});
+
 test('each repeated screen match opens at its own heading when known', () => {
   const env = seededSearch();
   const path = (key) => `20260403/desk/${key}_300/talents/screen_text.md`;

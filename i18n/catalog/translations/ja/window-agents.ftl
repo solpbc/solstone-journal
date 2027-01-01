@@ -1506,8 +1506,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = ジャー�
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = ジャーナルが自分で処理します。このページを離れても構いません。
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = ジャーナルはいつも非公開で、自分だけのものです。
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = ジャーナルは今solstone.meにアドレスをリクエストしています。
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = ジャーナルは同じネットワーク上のアドレスを開き直しています。

@@ -337,6 +337,8 @@
       readOnly: false,
       suggested: [],
       offers: [],
+      dismissed: [], // offers the owner has put aside
+      dismissedOpen: false,
       installed: [],
       expandedId: ctx.place?.expanded || null,
       highlightId: null,
@@ -462,6 +464,8 @@
         state.loadError = null;
         state.suggested = body.suggested;
         state.offers = body.offers === undefined ? [] : body.offers;
+        state.dismissed = body.dismissed_offers || [];
+        if (!state.dismissed.length) state.dismissedOpen = false;
         state.installed = body.installed;
         state.authoring = body.authoring === true;
         if (state.expandedId && !findInstalled(state.expandedId)) state.expandedId = null;
@@ -636,6 +640,9 @@
       if (isOffer) body.action = action;
       if (action === 'add') body.pin = pin;
       const key = `choose:${id}`;
+      const pressed = doc.activeElement;
+      const position = choiceButtons(isOffer, action).indexOf(pressed);
+      const wasOnIt = position >= 0 || pressed?.getAttribute('data-action') === 'undo-dismiss';
       const stillListed = (list) => (isOffer
         ? !Array.isArray(list.offers) || list.offers.some((offer) => offer.id === id)
         : list.suggested.some((tile) => tile.tile_id === id));
@@ -643,6 +650,7 @@
         const what = { subject: key, kind: 'choose', intent: JSON.stringify(body) };
         await change(what, path, { method: 'POST', headers: JSON_HEADERS, body: what.intent }, {
           shown: (list) => {
+            if (action === 'restore') return Array.isArray(list.offers) && stillListed(list);
             const held = holding(list, pkg.manifest_cid);
             return !stillListed(list) && (action === 'add' ? Boolean(held) && (!pin || isPinned(held)) : !held);
           },
@@ -651,6 +659,10 @@
               setCommittedReceipt(answer, 'calm', isOffer
                 ? 'journal.window.tiles.offers.dismissed'
                 : 'journal.window.tiles.suggested.receipt.dismissed');
+              // An agent's suggestion is gone from the journal once it is dismissed.
+              if (isOffer) state.receipt.undo = item;
+            } else if (action === 'restore') {
+              setReceipt('calm', 'journal.window.tiles.offers.restored', [['name', pkg.name]]);
             } else {
               setReceipt('ok', pin
                 ? 'journal.window.tiles.suggested.receipt.added.pinned'
@@ -661,6 +673,27 @@
           name: pkg.name,
         });
       });
+      if (wasOnIt && alive() && !state.modal && (!doc.activeElement || doc.activeElement === doc.body)) {
+        focusAfterChoice(id, isOffer, action, position);
+      }
+    }
+
+    // The dismiss buttons of the offers or of the agents' suggestions, or those that
+    // bring an offer back.
+    const choiceButtons = (isOffer, action) => {
+      const name = { dismiss: 'dismiss-suggested', restore: 'restore-offer' }[action];
+      return Array.from(root.querySelectorAll(`[data-action="${name}"]`))
+        .filter((button) => button.hasAttribute(isOffer ? 'data-offer-id' : 'data-tile-id'));
+    };
+
+    // The button that was pressed went with its row. The owner goes on from the same
+    // place in that list. With nothing left there, or after "undo", it is the tile that
+    // came back, or the list a dismissed one is in.
+    function focusAfterChoice(id, isOffer, action, position) {
+      const left = position < 0 ? [] : choiceButtons(isOffer, action);
+      const back = choiceButtons(true, 'dismiss').find((button) => button.getAttribute('data-offer-id') === id);
+      const fold = isOffer && root.querySelector('[data-tiles-dismissed-summary]');
+      (left[Math.min(position, left.length - 1)] || back || fold || root).focus();
     }
 
     async function handleTogglePin(tile) {
@@ -1053,19 +1086,14 @@
       }
       sec.appendChild(head);
 
-      const note = el(doc, 'p', 'tiles-section-note', t(noteKey));
-      note.setAttribute('data-i18n-key', noteKey);
-      sec.appendChild(note);
-
-      const list = el(doc, 'div', 'tiles-suggested-list');
-      items.forEach((tile) => {
+      const drawRow = (tile, dismissed) => {
         const id = isOffer ? tile.id : tile.tile_id;
         const idAttr = isOffer ? 'data-offer-id' : 'data-tile-id';
         const pkg = isOffer ? tile : tile.active;
         const item = el(doc, 'article', 'tiles-suggested-item');
         item.setAttribute(idAttr, id);
         item.setAttribute('data-place', id);
-        item.setAttribute('data-tile-state', isOffer ? 'offer' : 'suggested');
+        item.setAttribute('data-tile-state', dismissed ? 'dismissed' : isOffer ? 'offer' : 'suggested');
 
         const left = el(doc, 'div', 'tiles-row-left');
         left.appendChild(makeChip(doc, pkg, false));
@@ -1091,6 +1119,19 @@
         const actions = el(doc, 'div', 'tiles-actions');
         actions.setAttribute('role', 'group');
         actions.setAttribute('aria-label', pkg.name);
+        item.appendChild(actions);
+        if (dismissed) {
+          actions.appendChild(renderButton({
+            variant: 'is-compact',
+            label: t('journal.window.tiles.offers.action.restore'),
+            key: 'journal.window.tiles.offers.action.restore',
+            ariaLabel: t('journal.window.tiles.offers.action.restore.named', [['name', pkg.name]]),
+            dataAttr: { 'data-action': 'restore-offer', [idAttr]: id },
+            disabled: busy,
+            onClick: () => chooseSuggestion(tile, isOffer, 'restore'),
+          }));
+          return item;
+        }
         actions.appendChild(renderButton({
           variant: 'is-primary is-compact is-grow',
           label: t('journal.window.tiles.suggested.action.add'),
@@ -1118,10 +1159,31 @@
           disabled: busy,
           onClick: () => chooseSuggestion(tile, isOffer, 'dismiss'),
         }));
-        item.appendChild(actions);
-        list.appendChild(item);
-      });
-      sec.appendChild(list);
+        return item;
+      };
+
+      if (items.length) {
+        const note = el(doc, 'p', 'tiles-section-note', t(noteKey));
+        note.setAttribute('data-i18n-key', noteKey);
+        sec.appendChild(note);
+        const list = el(doc, 'div', 'tiles-suggested-list');
+        items.forEach((tile) => list.appendChild(drawRow(tile, false)));
+        sec.appendChild(list);
+      }
+      if (isOffer && state.dismissed.length) {
+        const fold = el(doc, 'details', 'tiles-fold');
+        fold.setAttribute('data-tiles-dismissed', '');
+        if (state.dismissedOpen) fold.setAttribute('open', '');
+        fold.addEventListener('toggle', () => { state.dismissedOpen = fold.open; });
+        const summary = el(doc, 'summary', null, t('journal.window.tiles.offers.dismissed.heading'));
+        summary.setAttribute('data-i18n-key', 'journal.window.tiles.offers.dismissed.heading');
+        summary.setAttribute('data-tiles-dismissed-summary', '');
+        fold.appendChild(summary);
+        const list = el(doc, 'div', 'tiles-suggested-list');
+        state.dismissed.forEach((tile) => list.appendChild(drawRow(tile, true)));
+        fold.appendChild(list);
+        sec.appendChild(fold);
+      }
       return sec;
     }
 
@@ -1885,6 +1947,17 @@
           words.appendChild(warning);
         }
         band.appendChild(words);
+        const { undo } = state.receipt;
+        if (undo) {
+          band.appendChild(renderButton({
+            variant: 'is-compact',
+            label: t('journal.window.home.action.undo'),
+            key: 'journal.window.home.action.undo',
+            dataAttr: { 'data-action': 'undo-dismiss', 'data-offer-id': undo.id },
+            disabled: state.readOnly || state.busyKeys.has(`choose:${undo.id}`),
+            onClick: () => chooseSuggestion(undo, true, 'restore'),
+          }));
+        }
         band.appendChild(closeButton(() => {
           state.receipt = null;
         }));
@@ -1928,9 +2001,8 @@
           onClick: () => loadList({ initial: true }),
         }));
         root.appendChild(err);
-      } else if (isEmpty) {
-        renderEmptyState().forEach((node) => root.appendChild(node));
       } else {
+        if (isEmpty) renderEmptyState().forEach((node) => root.appendChild(node));
         if (showSuggested) root.appendChild(renderSuggestedBand());
         if (showInstalled) root.appendChild(renderInstalledList());
         if (state.offers === null) {
@@ -1944,7 +2016,7 @@
             onClick: () => loadList({ initial: true }),
           }));
           root.appendChild(error);
-        } else if (state.offers.length) {
+        } else if (state.offers.length || state.dismissed.length) {
           root.appendChild(renderSuggestedBand(true));
         }
       }

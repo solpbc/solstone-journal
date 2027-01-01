@@ -476,13 +476,14 @@ async fn day_view(
 }
 
 async fn activities_index(
-    State((root, _)): State<(PathBuf, Clock)>,
+    State((root, clock)): State<(PathBuf, Clock)>,
     RawQuery(query): RawQuery,
 ) -> Response {
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::ActivitiesIndex,
         move || {
-            let counts = view::compute_day_counts_with_calendar(&root, query.as_deref());
+            let counts =
+                view::compute_day_counts_with_calendar(&root, query.as_deref(), &today(&clock));
             Json(crate::date_nav::date_nav_index(&counts)).into_response()
         },
     )
@@ -490,7 +491,7 @@ async fn activities_index(
 }
 
 async fn activities_stats(
-    State((root, _)): State<(PathBuf, Clock)>,
+    State((root, clock)): State<(PathBuf, Clock)>,
     RoutePath(month): RoutePath<String>,
     RawQuery(query): RawQuery,
 ) -> Response {
@@ -507,7 +508,8 @@ async fn activities_stats(
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::ActivitiesMonthStats,
         move || {
-            let counts = view::compute_day_counts_with_calendar(&root, query.as_deref());
+            let counts =
+                view::compute_day_counts_with_calendar(&root, query.as_deref(), &today(&clock));
             let filtered: std::collections::BTreeMap<String, usize> = counts
                 .into_iter()
                 .filter(|(day, _)| day.starts_with(&month))
@@ -4054,6 +4056,73 @@ mod tests {
             solstone_core_facets::read_activity_records_strict(root.path(), "body", "20261011")
                 .unwrap();
         assert!(rows.iter().all(|row| row["hidden"] == false), "{rows:?}");
+    }
+
+    #[tokio::test]
+    async fn the_calendar_counts_events_up_to_today_and_none_after() {
+        const GOLDEN: &str = include_str!("../../../../fixtures/calendar_notes/golden.jsonl");
+        let root = tempfile::Builder::new().tempdir_in("/var/tmp").unwrap();
+        write(
+            &root.path().join("config/journal.json"),
+            r#"{"setup":{"completed_at":1767225600},"identity":{"timezone":"America/Denver"}}"#,
+        );
+        write(
+            &root.path().join("streams/phone_calendar.json"),
+            &json!({
+                "name": "phone_calendar", "kind": "observer", "host": null, "platform": null,
+                "created_at": 0, "last_day": null, "last_segment": null, "seq": 1,
+                "cid": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source": "calendar",
+            })
+            .to_string(),
+        );
+        let event = |id: &str, day: &str| {
+            GOLDEN
+                .lines()
+                .next()
+                .unwrap()
+                .replace("6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10", id)
+                .replace("2026-10-19T", "2026-05-01T")
+                .replace("2026-10-27T", &format!("{day}T"))
+        };
+        let lines = [
+            event("11111111-1111-4111-8111-111111111111", "2026-05-14"),
+            event("22222222-2222-4222-8222-222222222222", "2026-05-15"),
+            event("33333333-3333-4333-8333-333333333333", "2026-05-16"),
+            event("44444444-4444-4444-8444-444444444444", "2026-06-02"),
+        ]
+        .join("\n")
+            + "\n";
+        let dir = root
+            .path()
+            .join("chronicle/20260501/phone_calendar/094200_0");
+        write(
+            &dir.join("stream.json"),
+            r#"{"stream":"phone_calendar","prev_day":null,"prev_segment":null,"seq":1}"#,
+        );
+        write(
+            &dir.join(format!(
+                "calendar_{:x}.jsonl",
+                <sha2::Sha256 as sha2::Digest>::digest(lines.as_bytes())
+            )),
+            &lines,
+        );
+        solstone_core_indexer_store::scan::scan_journal(root.path(), true).unwrap();
+        let get = |clock: Clock, uri: &'static str| async {
+            request(gated(root.path(), clock), "GET", uri, None).await.1
+        };
+        let may = "/app/activities/api/stats/202605";
+        assert_eq!(
+            get(fixed_clock(), may).await,
+            json!({"20260514": 1, "20260515": 1})
+        );
+        let months = get(fixed_clock(), "/app/activities/api/index").await;
+        assert!(months["months"].get("202606").is_none(), "{months}");
+        // The days after have happened by then.
+        assert_eq!(
+            get(later_clock(), may).await,
+            json!({"20260514": 1, "20260515": 1, "20260516": 1})
+        );
     }
 
     #[tokio::test]

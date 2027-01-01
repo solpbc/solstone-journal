@@ -112,8 +112,23 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
   const modalRoot = makeNode('div');
   modalRoot.setAttribute('id', 'tiles-modal-root');
   const docListeners = {};
+  // Focus stays on what has it until that is taken out, or is inside a closed list.
+  const body = makeNode('body');
+  let focused = null;
+  const isShown = (node) => {
+    for (let at = node; at; at = at.parentNode) {
+      if (at === root || at === modalRoot) return true;
+      const list = at.parentNode;
+      if (list && list.tagName === 'DETAILS' && !list.hasAttribute('open') && at.tagName !== 'SUMMARY') return false;
+    }
+    return false;
+  };
+  const withFocus = (node) => Object.assign(node, { focus() { if (!node.disabled && isShown(node)) focused = node; } });
+  withFocus(root);
   const doc = {
-    createElement: (tag) => makeNode(tag),
+    body,
+    get activeElement() { return focused && !focused.disabled && isShown(focused) ? focused : body; },
+    createElement: (tag) => withFocus(makeNode(tag)),
     createElementNS: (_ns, tag) => makeNode(tag),
     getElementById: (id) => (id === 'tiles-root' ? root : id === 'tiles-modal-root' ? modalRoot : null),
     addEventListener: (type, fn) => { (docListeners[type] = docListeners[type] || []).push(fn); },
@@ -1089,14 +1104,17 @@ test('failed suggested tile action is told once, and closing the message ends it
 // becomes of the reply to the next change.
 function tileJournal() {
   const offer = { id: 'gib', name: 'cat', manifest_cid: 'offered', theme_color: '#466155' };
+  const aside = { id: 'kite', name: 'kite', manifest_cid: 'aside', theme_color: '#466155' };
   const journal = {
     mode: 'ok',
     commits: [],
     sent: [],
+    bodies: [],
     late: [],
     reads: 0,
     suggested: [sampleSuggested()],
     offers: [offer],
+    dismissed: [aside],
     installed: [sampleInstalledAgentPending(), sampleInstalledFile()],
   };
   const find = (id) => journal.installed.find((tile) => tile.tile_id === id);
@@ -1105,7 +1123,11 @@ function tileJournal() {
     const id = url.split('/')[5];
     journal.commits.push(`${method} ${url.replace('/app/tiles/api/', '')}`);
     if (url.includes('/offers/')) {
-      journal.offers = journal.offers.filter((item) => item.id !== id);
+      const item = [...journal.offers, ...journal.dismissed].find((one) => one.id === id);
+      journal.offers = journal.offers.filter((one) => one !== item);
+      journal.dismissed = journal.dismissed.filter((one) => one !== item);
+      if (body.action === 'dismiss') journal.dismissed.push(item);
+      if (body.action === 'restore') journal.offers.push(item);
       if (body.action === 'add') {
         journal.installed.push({ ...sampleInstalledFile(), tile_id: 'tl_b2000000000000000000000f', active: { ...sampleInstalledFile().active, manifest_cid: offer.manifest_cid, name: offer.name }, state: { kind: 'installed', pinned: body.pin } });
       }
@@ -1134,10 +1156,11 @@ function tileJournal() {
       journal.reads += 1;
       if (journal.readFails) return Promise.reject(new TypeError('Failed to fetch'));
       return Promise.resolve(journal.readWait)
-        .then(() => jsonResp(200, { suggested: journal.suggested, offers: journal.offers, installed: journal.installed }));
+        .then(() => jsonResp(200, { suggested: journal.suggested, offers: journal.offers, dismissed_offers: journal.dismissed, installed: journal.installed }));
     }
     journal.sent.push(`${method} ${url}`);
     const body = typeof opts.body === 'string' ? JSON.parse(opts.body) : {};
+    journal.bodies.push(body);
     const mode = journal.mode;
     if (mode === 'held-refused') {
       return new Promise((resolve) => { journal.late.push(() => resolve(jsonResp(400, { error: 'no', reason_code: 'invalid_request' }))); });
@@ -1151,6 +1174,7 @@ function tileJournal() {
     }
     if (mode === 'late') journal.late.push(() => commit(url, method, body));
     else if (mode !== 'never' && mode !== 'refuse') commit(url, method, body);
+    if (mode === 'answered') return jsonResp(200, { ok: true });
     if (mode === 'refuse') return jsonResp(409, { error: 'the pending version changed', reason_code: 'invalid_state' });
     if (mode === 'commit-500') return jsonResp(500, { error: 'boom' });
     if (mode === 'commit-held') return new Promise(() => {});
@@ -1187,6 +1211,8 @@ const TILE_CHANGES = {
   pin: (env) => env.root.querySelector(`[data-action="pin"][data-tile-id="${PENDING}"]`).click(),
   'add a suggestion': (env) => env.root.querySelector(`[data-action="approve"][data-tile-id="${SUGGESTED}"]`).click(),
   'dismiss a suggestion': (env) => env.root.querySelector('[data-action="dismiss-suggested"]').click(),
+  'dismiss an offer': (env) => env.root.querySelector('[data-action="dismiss-suggested"][data-offer-id="gib"]').click(),
+  'bring an offer back': (env) => env.root.querySelector('[data-action="restore-offer"]').click(),
   'use an update': (env) => env.root.querySelector(`[data-action="update-approve"][data-tile-id="${PENDING}"]`).click(),
   'dismiss an update': (env) => env.root.querySelector('[data-action="update-dismiss"]').click(),
   remove: (env) => {
@@ -1237,6 +1263,99 @@ async function returned(journal, state) {
   return env;
 }
 const kept = (env) => env.win.SolViews.current().ctx.kept;
+
+const offerIds = (env, state) => env.root.querySelectorAll(`[data-tile-state="${state}"]`).map((row) => row.getAttribute('data-offer-id'));
+const dismissedList = (env) => env.root.querySelector('[data-tiles-dismissed]');
+const undoDismiss = (env) => env.root.querySelector('[data-action="undo-dismiss"]');
+// A press with the button focused, as a browser's is.
+const pressOn = async (env, button) => {
+  button.focus();
+  button.click();
+  await flush(); await flush();
+};
+const offerButton = (env, action, id) => env.root.querySelectorAll(`[data-action="${action}"]`).find((button) => button.getAttribute('data-offer-id') === id);
+const focusedOn = (env) => {
+  const at = env.doc.activeElement;
+  return at.hasAttribute('data-tiles-dismissed-summary') ? 'the dismissed list' : at.getAttribute('data-action') ? `${at.getAttribute('data-action')} ${at.getAttribute('data-offer-id') || at.getAttribute('data-tile-id')}` : at.getAttribute('id') || at.tagName;
+};
+
+test('a dismissed offer comes back by the "undo" in its message, or from a closed list, and is never added', async () => {
+  const { env, journal, band } = await tilePage();
+  const installed = journal.installed.length;
+  journal.mode = 'answered';
+  journal.dismissed = [];
+  await lookAway(env);
+  assert.strictEqual(dismissedList(env), null, 'no list while nothing is dismissed');
+  await pressOn(env, offerButton(env, 'dismiss-suggested', 'gib'));
+  assert.deepStrictEqual([offerIds(env, 'offer'), offerIds(env, 'dismissed')], [[], ['gib']]);
+  assert.ok(!dismissedList(env).hasAttribute('open'));
+  undoDismiss(env).click();
+  await flush(); await flush();
+  assert.deepStrictEqual([offerIds(env, 'offer'), dismissedList(env)], [['gib'], null]);
+  assert.ok(band() && !undoDismiss(env), 'told, with nothing more to undo');
+
+  await pressOn(env, offerButton(env, 'dismiss-suggested', 'gib'));
+  env.waits.splice(0).forEach((end) => end());
+  assert.strictEqual(undoDismiss(env), null, 'the message goes, and its "undo" with it');
+  offerButton(env, 'restore-offer', 'gib').click();
+  await flush(); await flush();
+  assert.deepStrictEqual([offerIds(env, 'offer'), dismissedList(env)], [['gib'], null]);
+  assert.strictEqual(journal.installed.length, installed);
+  assert.deepStrictEqual(journal.bodies, [
+    { manifest_cid: 'offered', action: 'dismiss' }, { manifest_cid: 'offered', action: 'restore' },
+    { manifest_cid: 'offered', action: 'dismiss' }, { manifest_cid: 'offered', action: 'restore' },
+  ]);
+  env.leave();
+});
+
+test('with every offer dismissed, and nothing else in the view, the dismissed list is still there', async () => {
+  const { env, journal } = await tilePage();
+  journal.offers = [];
+  journal.suggested = [];
+  journal.installed = [];
+  await lookAway(env);
+  assert.ok(env.root.querySelector('[data-tiles-empty]'));
+  assert.deepStrictEqual(offerIds(env, 'dismissed'), ['kite']);
+  env.leave();
+});
+
+test('an agent\'s suggestion leaves the journal when it is dismissed, so nothing offers it back', async () => {
+  const { env, journal, band } = await tilePage();
+  journal.mode = 'answered';
+  await pressOn(env, env.root.querySelector(`[data-action="dismiss-suggested"][data-tile-id="${SUGGESTED}"]`));
+  assert.ok(band() && !undoDismiss(env));
+  assert.deepStrictEqual(offerIds(env, 'dismissed'), ['kite']);
+  env.leave();
+});
+
+test('focus goes on from where the owner was after a dismiss, an "undo" and a tile brought back', async () => {
+  const { env, journal } = await tilePage();
+  journal.mode = 'answered';
+  const extra = (id) => ({ id, name: id, manifest_cid: id, theme_color: '#466155' });
+  journal.offers.push(extra('lamp'), extra('moth'));
+  await lookAway(env);
+  await pressOn(env, offerButton(env, 'dismiss-suggested', 'lamp'));
+  assert.strictEqual(focusedOn(env), 'dismiss-suggested moth', 'the next one');
+  await pressOn(env, offerButton(env, 'dismiss-suggested', 'moth'));
+  assert.strictEqual(focusedOn(env), 'dismiss-suggested gib', 'the one before, after the last');
+  await pressOn(env, undoDismiss(env));
+  assert.strictEqual(focusedOn(env), 'dismiss-suggested moth', 'the one that is back');
+  await pressOn(env, offerButton(env, 'dismiss-suggested', 'moth'));
+  await pressOn(env, offerButton(env, 'dismiss-suggested', 'gib'));
+  assert.strictEqual(focusedOn(env), 'the dismissed list', 'where the last one went');
+
+  const list = dismissedList(env);
+  list.setAttribute('open', '');
+  list.open = true;
+  list.fire('toggle');
+  await pressOn(env, offerButton(env, 'restore-offer', 'kite'));
+  assert.ok(dismissedList(env).hasAttribute('open'), 'the list stays as the owner had it');
+  assert.strictEqual(focusedOn(env), 'restore-offer lamp', 'the next one in the list');
+  for (const id of ['lamp', 'moth', 'gib']) await pressOn(env, offerButton(env, 'restore-offer', id));
+  assert.strictEqual(dismissedList(env), null);
+  assert.strictEqual(focusedOn(env), 'dismiss-suggested gib', 'the last one that came back');
+  env.leave();
+});
 
 test('a return opens the row that was open and the address that was typed, and sends nothing', async () => {
   const { env, journal } = await tilePage();
@@ -1311,7 +1430,7 @@ test('a question about removing a tile is never kept, nor a row whose tile has g
 test('every tile and every button in it has a name that puts the owner back on it', async () => {
   const { env, journal } = await tilePage();
   const rows = env.root.querySelectorAll('[data-place]').map((row) => row.getAttribute('data-place'));
-  assert.strictEqual(rows.length, journal.suggested.length + journal.offers.length + journal.installed.length);
+  assert.strictEqual(rows.length, journal.suggested.length + journal.offers.length + journal.dismissed.length + journal.installed.length);
   assert.strictEqual(new Set(rows).size, rows.length);
   const buttons = env.root.querySelectorAll('[data-action]');
   assert.ok(buttons.length && buttons.every((button) => button.getAttribute('data-place-part') === button.getAttribute('data-action')));

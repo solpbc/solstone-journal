@@ -6490,6 +6490,24 @@ test('previews and a comparison that had no answer are asked for again on return
   assert.strictEqual(env.requested.filter((url) => url.includes('/api/browser/window/')).length, previews, 'nothing is left to ask');
 });
 
+test('the same time all week does not call a day empty when an earlier entry runs on into it', async () => {
+  const answers = {
+    20200113: { count: 2, streams: ['room'], cues: [] },
+    20200114: { count: 0, streams: ['room'], cues: [{ stream: 'room', text: 'began before' }] },
+    20200115: { count: 0, streams: [], cues: [] },
+  };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=540&span=60', 'analyzed', false, [], {
+    compareAnswer: async (_, day) => ({ ok: true, status: 200, json: async () => ({ days: [{ day, ...(answers[day] || answers[20200115]) }] }) }),
+  });
+  env.doc.querySelector('.tr-b-week').dispatchEvent({ type: 'click' });
+  const rows = () => env.doc.querySelectorAll('.tr-b-dialog .tr-b-option');
+  for (let i = 0; i < 100 && !(rows().length && rows().every((row) => !row.disabled)); i++) await new Promise((r) => setTimeout(r, 10));
+  const empty = env.window.JournalI18n.render('journal.window.transcripts.browse.none');
+  const row = (text) => rows().find((item) => item.textContent.includes(text));
+  assert.ok(!row('began before').textContent.includes(empty));
+  assert.ok(rows().some((item) => item.textContent.includes(empty)));
+});
+
 test('a segment that had no answer is read again on return, and on a press', async () => {
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115?stream=room#091500_300', 'analyzed', false, [
     { stream: 'room', key: '091500_300', start: '09:15', end: '09:20', types: ['audio'] },
@@ -6734,6 +6752,9 @@ test('the day browser keeps photo groups scoped to visible members on the same s
   await env.flushHashchanges();
   const film = () => env.doc.querySelectorAll('.tr-b-film .tr-b-thumb');
   assert.strictEqual(film().length, 2);
+  // The group's count is beside the time, never in the time's own line.
+  assert.deepStrictEqual(film().map(tile => tile.querySelector('.tr-b-amount')?.textContent ?? null), ['2', null]);
+  assert.strictEqual(film()[0].querySelector('time').querySelector('.tr-b-amount'), null);
   assert.strictEqual(film()[0].getAttribute('aria-current'), 'true');
   film()[1].dispatchEvent({ type: 'click' });
   await env.flushHashchanges();

@@ -38,7 +38,9 @@
   .tiles-notices .tiles-band { margin: 0; flex-wrap: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
   .tiles-notices .tiles-band > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .tiles-band-warning { display: block; margin-top: 4px; }
-  .tiles-notices .tiles-band-close { flex: 0 0 auto; }
+  .tiles-notices :is(.tiles-band-close, .tiles-btn) { flex: 0 0 auto; }
+  /* What gets the focus back stops above a message. */
+  .tiles-page:has(.tiles-notices .tiles-band) :is(.tiles-suggested-item button, .tiles-fold summary) { scroll-margin-bottom: 6.5rem; }
 
   .tiles-section { margin-top: 22px; }
   .tiles-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }

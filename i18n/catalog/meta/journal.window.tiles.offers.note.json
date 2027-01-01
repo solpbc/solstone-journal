@@ -1,12 +1,12 @@
 {
-  "description": "Explains how to try one of the suggested tiles.",
-  "context": "Journal window. Explains how to try one of the suggested tiles.",
+  "description": "Says what every tile to try can do: it reads the journal, never changes it, and runs only when the owner opens it.",
+  "context": "Journal window. Says what every tile to try can do: it reads the journal, never changes it, and runs only when the owner opens it.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "7e4094bcf346143c7ae08de86cd82e6bd0a8619c33ef3010113024e988f3aed9",
+  "source_revision": "d040c11cf9edc893b7c383b539f06a729d863bb753a384d0ce66a641f9c48d07",
   "max_length": 180,
   "risk": "routine",
   "auto_merge": true,

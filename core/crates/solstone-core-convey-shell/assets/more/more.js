@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+// `room`: there is nearly always a line for this view, so its card is drawn with
+// space for it. Without that, each line that arrives moves every card below.
 const MORE_STATE_FIELDS = [
-  {"view":"experiences","url":"/app/experiences/api/index","path":["coverage"]},
-  {"view":"activities","url":"/app/activities/api/index","path":["coverage"]},
-  {"view":"memories","url":"/app/transcripts/api/index","path":["coverage"]},
-  {"view":"archive","url":"/app/archive/api/now","path":["archive"]},
-  {"view":"map","url":"/app/map/api/index","path":["coverage"]},
-  {"view":"body","url":"/app/body/api/index","path":["coverage"]},
-  {"view":"items","url":"/app/items/api/list?limit=0","path":["total_all"]},
-  {"view":"speakers","url":"/app/speakers/api/index","path":["coverage"]},
-  {"view":"entities","url":"/app/entities/api/journal/summary","path":["folder_counts","all"]},
-  {"view":"import","url":"/app/import/api/list","path":["total"]},
+  {"view":"experiences","url":"/app/experiences/api/index","path":["coverage"],"room":true},
+  {"view":"activities","url":"/app/activities/api/index","path":["coverage"],"room":true},
+  {"view":"memories","url":"/app/transcripts/api/index","path":["coverage"],"room":true},
+  {"view":"archive","url":"/app/archive/api/now","path":["archive"],"room":true},
+  {"view":"map","url":"/app/map/api/index","path":["coverage"],"room":true},
+  {"view":"body","url":"/app/body/api/index","path":["coverage"],"room":true},
+  {"view":"items","url":"/app/items/api/list?limit=0","path":["total_all"],"room":true},
+  {"view":"speakers","url":"/app/speakers/api/index","path":["coverage"],"room":true},
+  {"view":"entities","url":"/app/entities/api/journal/summary","path":["folder_counts","all"],"room":true},
+  {"view":"import","url":"/app/import/api/list","path":["total"],"room":true},
   {"view":"network","url":"/app/network/api/clients","path":["clients"]},
   {"view":"thinking","url":"/app/thinking/api/state","path":["providers","active_lane","lane"]},
-  {"view":"curation","url":"/app/curation/api/summary","path":["to_review"]},
-  {"view":"agents","url":"/app/agents/api/state","path":["connections"]},
+  {"view":"curation","url":"/app/curation/api/summary","path":["to_review"],"room":true},
+  {"view":"agents","url":"/app/agents/api/state","path":["connections"],"room":true},
   {"view":"backup","url":"/app/backup/status","path":["success"]}
 ];
 
@@ -187,6 +189,10 @@ const MORE_STATE_FIELDS = [
     return new Set(Array.isArray(shell.pinned) ? shell.pinned : []);
   }
 
+  function hasRoom(view) {
+    return view === 'tiles' || MORE_STATE_FIELDS.some((field) => field.room && field.view === view);
+  }
+
   function cardMarkup(app, pinned, pinIcon) {
     const icon = app.icon_svg || '';
     const source = app.source
@@ -200,7 +206,7 @@ const MORE_STATE_FIELDS = [
       `<a class="more-card-link" data-place-part="open" data-menu-view="${escapeHtml(app.name)}" href="/app/${encodeURIComponent(app.name)}/">` +
       `<span class="more-card-top"><span class="more-card-icon app-chrome-icon" aria-hidden="true">${icon}</span>` +
       `<span class="more-card-label">${escapeHtml(app.label)}</span></span>` +
-      `<span class="more-state" hidden></span>` +
+      (hasRoom(app.name) ? '<span class="more-line"><span class="more-state" hidden></span></span>' : '<span class="more-state" hidden></span>') +
       `<span class="more-card-desc">${escapeHtml(app.description || '')}</span>` +
       source +
       `</a>` +

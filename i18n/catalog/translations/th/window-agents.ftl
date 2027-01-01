@@ -1213,8 +1213,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = journal �
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = journal ของคุณทำสิ่งนี้เอง คุณออกจากหน้านี้ได้
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = journal ของคุณเป็นส่วนตัวเสมอและเป็นของคุณคนเดียว
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = journal กำลังขอที่อยู่ของคุณจาก solstone.me
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = journal กำลังเปิดที่อยู่ของตัวเองบนเครือข่ายของคุณอีกครั้ง

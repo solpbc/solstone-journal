@@ -1785,17 +1785,21 @@ pub struct Said {
     /// The moment it was kept in, when that moment is one hit however many of
     /// its entries match.
     pub moment: Option<String>,
+    /// The row of its day's map that shows it, for an entry of a day's places.
+    pub location_key: Option<String>,
 }
 
 /// What a match says, or nothing for one that is always a hit of its own.
 pub type SaidBy<'a> = dyn Fn(&SearchHit) -> Option<Said> + 'a;
 
-/// A match's clock and source, including a screen group's offset when indexed.
+/// A match's clock and source, including a screen group's offset when indexed
+/// and a place's row on the map.
 #[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
 pub struct SaidAt {
     pub time: String,
     pub path: String,
     pub group_offset_ms: Option<i64>,
+    pub location_key: Option<String>,
 }
 
 /// One day's hits, best first.
@@ -5188,45 +5192,50 @@ impl QueryConnection {
                 read.found.out_of_date += 1;
                 continue;
             }
-            let said = said
-                .and_then(|said| said(&hit))
-                .map(|Said { keys, time, moment }| {
-                    let before = keys.iter().filter_map(|key| read.said.get(key).copied());
-                    // Not all of them are shown.
-                    let same = before.min_by_key(|place| read.shown[*place].is_none());
-                    let beside = moment
-                        .as_ref()
-                        .filter(|_| same.is_none())
-                        .and_then(|moment| read.moments.get(moment).copied());
-                    read.found.repeats += u64::from(same.or(beside).is_some());
-                    let place = same.or(beside).unwrap_or_else(|| {
-                        read.shown.push(None);
-                        read.shown.len() - 1
-                    });
-                    // A moment's hit shows its own words and not those of what is
-                    // folded into it, so only its own can be said again elsewhere.
-                    if beside.is_none() {
-                        for key in keys {
-                            read.said.entry(key).or_insert(place);
-                        }
-                    }
-                    // Said before in another moment, it leaves this one to its
-                    // next best match.
-                    if same.is_none()
-                        && let Some(moment) = moment
-                    {
-                        read.moments.entry(moment).or_insert(place);
-                    }
-                    (
-                        place,
-                        beside.is_some(),
-                        time.map(|time| SaidAt {
-                            time,
-                            path: hit.metadata.path.clone(),
-                            group_offset_ms: hit.metadata.group_offset_ms,
-                        }),
-                    )
+            let said = said.and_then(|said| said(&hit)).map(|said| {
+                let Said {
+                    keys,
+                    time,
+                    moment,
+                    location_key,
+                } = said;
+                let before = keys.iter().filter_map(|key| read.said.get(key).copied());
+                // Not all of them are shown.
+                let same = before.min_by_key(|place| read.shown[*place].is_none());
+                let beside = moment
+                    .as_ref()
+                    .filter(|_| same.is_none())
+                    .and_then(|moment| read.moments.get(moment).copied());
+                read.found.repeats += u64::from(same.or(beside).is_some());
+                let place = same.or(beside).unwrap_or_else(|| {
+                    read.shown.push(None);
+                    read.shown.len() - 1
                 });
+                // A moment's hit shows its own words and not those of what is
+                // folded into it, so only its own can be said again elsewhere.
+                if beside.is_none() {
+                    for key in keys {
+                        read.said.entry(key).or_insert(place);
+                    }
+                }
+                // Said before in another moment, it leaves this one to its
+                // next best match.
+                if same.is_none()
+                    && let Some(moment) = moment
+                {
+                    read.moments.entry(moment).or_insert(place);
+                }
+                (
+                    place,
+                    beside.is_some(),
+                    time.map(|time| SaidAt {
+                        time,
+                        path: hit.metadata.path.clone(),
+                        group_offset_ms: hit.metadata.group_offset_ms,
+                        location_key,
+                    }),
+                )
+            });
             if let Some((place, beside, at)) = &said
                 && let Some(row) = read.shown[*place]
             {

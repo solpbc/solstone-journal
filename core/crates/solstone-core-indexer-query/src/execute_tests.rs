@@ -2875,6 +2875,7 @@ fn a_moment_is_one_hit_that_says_what_else_matched_in_it() {
                 .split_once("/talents/")
                 .map(|(moment, _)| moment.to_owned())
                 .filter(|moment| !moment.ends_with("/130000_300")),
+            ..Default::default()
         })
     };
     let read = |limit| {

@@ -1494,8 +1494,6 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.these = jurnal And
 
 journal.window.agents.visible.text.your.journal.does.this.itself.you = jurnal Anda melakukannya sendiri. Anda dapat meninggalkan halaman ini.
 
-journal.window.agents.visible.text.your.journal.is.always.private.only = jurnal Anda selalu pribadi, hanya milik Anda.
-
 journal.window.agents.visible.text.your.journal.is.asking.solstone.me = jurnal Anda sedang meminta alamat Anda ke solstone.me sekarang.
 
 journal.window.agents.visible.text.your.journal.is.reopening.its.addresses = jurnal Anda sedang membuka ulang alamatnya di jaringan Anda.

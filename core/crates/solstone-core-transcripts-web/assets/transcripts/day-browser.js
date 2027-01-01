@@ -829,11 +829,10 @@
           media.prepend(icon);
         }
         if (!r.seg?.visual?.thumb_url && data?.image && !media.querySelector('img')) thumbnail(media, r);
-        if (first) {
-          if (style === 'thumb') time.prepend(element('b', 'amount', group.length));
-          else label.append(element('b', 'amount', group.length));
-        }
-        if (style === 'thumb') b.replaceChildren(media, time);
+        const amount = first ? [element('b', 'amount', group.length)] : [];
+        if (style !== 'thumb') label.append(...amount);
+        // The count has its own corner, so the time has the width to itself.
+        if (style === 'thumb') b.replaceChildren(media, ...amount, time);
         else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
         else if (r.start === null) b.replaceChildren(media, box('copy', label, words));
         else b.replaceChildren(time, media, box('copy', label, words), choosing ? '' : glyph('right'));
@@ -1108,8 +1107,11 @@
           if (signal.aborted || !dialog.open) return;
           const d = response.days.find(result => result.day === day);
           if (!d) throw new Error('Missing comparison day');
-          const countLabel = d.count ? entryCount(d.count) : render('none');
-          const cues = box('copy', element('b', '', title), element('span', 'source', countLabel));
+          const cues = box('copy', element('b', '', title));
+          // A day with only an entry that began earlier has something to show
+          // and nothing to count.
+          if (d.count) cues.append(element('span', 'source', entryCount(d.count)));
+          else if (!d.streams?.length) cues.append(element('span', 'source', render('none')));
           for (const c of d.cues || []) {
             const by = provenance(c);
             if (by) cues.append(element('small', 'by', by));
