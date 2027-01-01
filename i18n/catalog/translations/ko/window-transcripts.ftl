@@ -1340,9 +1340,9 @@ journal.window.search.agent.document.transcript = 문서 전사문
 
 journal.window.search.agent.documents = 문서
 
-journal.window.search.agent.entity.attached = 내 저널의 사람과 프로젝트에서
+journal.window.search.agent.entity.attached = 메모
 
-journal.window.search.agent.entity.detected = 내 저널의 사람과 프로젝트에서
+journal.window.search.agent.entity.detected = 메모
 
 journal.window.search.agent.event = 일정
 
@@ -1368,7 +1368,7 @@ journal.window.search.agent.note.transcript = 메모 전사문
 
 journal.window.search.agent.objects = 사물
 
-journal.window.search.agent.observation = 내 저널의 사람과 프로젝트에서
+journal.window.search.agent.observation = 메모
 
 journal.window.search.agent.possible.names = 후보 이름
 
@@ -3700,3 +3700,5 @@ journal.window.transcripts.folder.verb.lastchanged = 마지막으로 변경됨
 journal.window.transcripts.folder.verb.moved = 이동됨
 
 journal.window.transcripts.social.kind.whitewind.article = WhiteWind 글
+
+journal.window.map.search.unmatched = 내 저널이 그 검색 결과를 지도의 한 지점에 연결하지 못했습니다. 하루 전체를 표시합니다.

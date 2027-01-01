@@ -3164,13 +3164,13 @@ journal.window.settings.speech.packs.error.unavailable = 지금은 내 저널이
 
 journal.window.settings.speech.packs.heading = 음성 인식 팩
 
-journal.window.settings.speech.packs.intro = 선택 사항인 언어 파일은 내 저널이 있는 컴퓨터에 저장됩니다. 다운로드 설정은 내 저널과 함께 이동합니다.
+journal.window.settings.speech.packs.intro = 음성 인식 팩은 내 저널이 있는 컴퓨터에서 녹음 파일을 텍스트로 바꿉니다. 팩의 파일은 그 컴퓨터에 남고, 다운로드 설정은 내 저널과 함께 이동합니다.
 
 journal.window.settings.speech.packs.metered.active = 내 저널이 있는 컴퓨터에서 데이터 통신 연결이 감지되었습니다. 데이터 제한이 없는 네트워크에 연결될 때까지 자동 다운로드가 일시 중지됩니다.
 
 journal.window.settings.speech.packs.metered.unknown = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중인지 확인할 수 없습니다. 데이터 한도가 있는 연결이라면 자동 다운로드를 끄세요.
 
-journal.window.settings.speech.packs.policy.auto.help = 켜면 녹음 파일에 음성 인식 팩(선택 사항)이 처음 필요할 때 내 저널이 있는 컴퓨터가 그 팩을 다운로드합니다. 끄면 팩이 필요한 녹음 파일은 여기서 설치할 때까지 대기합니다. 설치된 팩은 오프라인에서도 계속 작동합니다.
+journal.window.settings.speech.packs.policy.auto.help = 켜면 내 저널에 음성 인식 팩이 필요할 때 내 저널이 있는 컴퓨터가 그 팩을 다운로드합니다. 끄면 여기서 팩을 직접 설치합니다. 설치할 때까지 유럽 언어는 Parakeet 엔진이 전사하고(Parakeet 음성 인식 파일이 없으면 먼저 다운로드됩니다), 다른 언어로 된 녹음 파일은 대기합니다. 설치된 팩은 오프라인에서도 계속 작동합니다.
 
 journal.window.settings.speech.packs.policy.auto.label = 음성 인식 팩 자동 다운로드
 
@@ -3286,7 +3286,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
        *[other] 이 저널에서 대기 중인 녹음 파일 { $count }개
     }
 
-journal.window.settings.spoken.language.help = 다른 기기나 가져오기에서 들어오는 녹음 파일을 포함해 내 저널에 새로 들어오는 녹음 파일에 적용됩니다. 이미 대기 중인 녹음 파일과 완성된 전사문은 현재 언어를 유지합니다. 이 설정은 전사 시 예상할 언어를 지정하며, 번역하지 않고 들린 대로 단어를 유지합니다.
+journal.window.settings.spoken.language.help = 다른 기기나 가져오기에서 들어오는 녹음 파일을 포함해 내 저널에 새로 들어오는 녹음 파일에 적용됩니다. 완성된 전사문은 현재 언어를 유지하며, 음성 인식 팩을 기다리는 녹음 파일도 대부분 그렇습니다. 이 설정은 전사 시 예상할 언어를 지정하며, 번역하지 않고 들린 대로 단어를 유지합니다. 스웨덴어처럼 음성 인식 팩이 없는 유럽 언어를 영어와 섞어 쓴다면 그 유럽 언어를 선택하세요. Parakeet 음성 인식 모델이 두 언어를 모두 전사합니다. 선택한 언어가 음성 인식 팩을 사용하는지는 아래 카드에 나옵니다.
 
 journal.window.settings.spoken.language.option.follow = { $language } (내 저널의 언어 따르기)
 
@@ -3504,7 +3504,7 @@ journal.window.settings.tooltip.remove = 제거
 
 journal.window.settings.tooltip.show.token = 토큰 표시
 
-journal.window.settings.transcribe.backend.description.local.multilingual = 내 저널이 있는 컴퓨터에서 실행됩니다. Parakeet 엔진이 영어와 기타 유럽 언어 24개를 처리하고, 지원하는 다른 언어를 선택하면 선택 사항인 로컬 음성 인식 팩이 실행됩니다.
+journal.window.settings.transcribe.backend.description.local.multilingual = 내 저널이 있는 컴퓨터에서 실행됩니다. 음성 인식 팩이 있는 언어는 그 팩을 사용합니다. Parakeet 엔진은 나머지 유럽 언어를 전사하며, 유럽 언어의 팩이 준비되지 않았을 때 그 언어를 대신 전사할 수 있습니다.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } 엔진으로 기기 내 음성 인식을 실행합니다. mac에서는 { $slot2 } 보조 프로그램, linux와 windows에서는 함께 제공되는 { $slot3 } 보조 프로그램을 사용합니다.
 
@@ -4363,3 +4363,47 @@ journal.window.settings.vision.detail.unknown.category = 알 수 없는 카테�
 journal.window.settings.transcribe.languages.body.with.local = 전사는 영어와 기타 유럽 언어 24개에서, 내 저널이 있는 컴퓨터와 기밀 컴퓨팅 모두에서 작동합니다. { $languages } 전사도 작동하지만, 내 저널이 있는 컴퓨터에서만 가능합니다. 더 많은 언어를 지원하기 위해 작업하고 있습니다. 그 밖의 언어로 된 음성에는 아직 읽을 수 있는 전사문이 없습니다.
 
 journal.window.settings.transcribe.languages.detail.local = 내 저널이 있는 컴퓨터에서만: { $languages }.
+
+journal.window.settings.region.current = 한 주는 { $day }에 시작합니다.
+
+journal.window.settings.region.device = 내 저널이 있는 컴퓨터의 설정 사용 ({ $country })
+
+journal.window.settings.region.invalid = { $example } 같은 두 글자 ISO 국가 코드나 { $kosovo } 코드를 사용하세요. 내 저널이 있는 컴퓨터의 설정을 사용하려면 { $reset } 값을 보내세요.
+
+journal.window.settings.region.label = 국가 또는 지역
+
+journal.window.settings.region.preview = 이 선택을 적용하면 한 주가 { $day }에 시작합니다.
+
+journal.window.settings.region.reload = 국가를 저장했습니다. 다른 수정 내용이 있으면 저장한 다음 새로 고치세요.
+
+journal.window.settings.region.save = 국가 저장
+
+journal.window.settings.region.unavailable = 국가 목록을 불러오지 못했습니다. 다시 시도하려면 새로 고치세요.
+
+journal.window.settings.region.unknown = 자동 (국가를 알 수 없음)
+
+journal.window.settings.removal.history.group.bundle.count = { $quantity ->
+   *[other] 번들 { $count }개
+}
+
+journal.window.settings.removal.kind.bundle = 번들
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = 대신 Parakeet 엔진이 { $language } 음성을 전사합니다. Parakeet 음성 인식 파일이 내 저널이 있는 컴퓨터에 없으면 먼저 다운로드됩니다.
+
+journal.window.settings.spoken.language.found.computer = 내 저널이 { $language } 언어를 선택했습니다. 내 저널이 있는 컴퓨터나 초기 설정에 사용한 브라우저에 설정된 언어 중 하나이기 때문입니다. Parakeet 엔진은 { $language } 언어와, 영어를 포함한 다른 유럽 언어 24개를 전사합니다. { $language } 언어로 말하지 않는다면 여기서 내 언어를 선택하세요.
+
+journal.window.settings.spoken.language.found.recordings = 내 저널이 { $language } 언어를 선택했습니다. 최근 녹음 파일 중 일부가 이 언어로 되어 있기 때문입니다. Parakeet 엔진은 { $language } 언어와, 영어를 포함한 다른 유럽 언어 24개를 전사합니다. { $language } 언어로 말하지 않는다면 여기서 내 언어를 선택하세요.
+
+journal.window.settings.spoken.readiness.manual.optional = 내 저널에서는 음성 인식 팩 자동 다운로드가 꺼져 있습니다. { $language } 음성 인식 팩을 사용하려면 아래 음성 인식 팩에서 설치하세요.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = { $language } 음성은 Parakeet 엔진이 전사합니다. Parakeet 음성 인식 파일(약 { $size })이 먼저 내 저널이 있는 컴퓨터에 다운로드되며, 그때까지 녹음 파일은 대기합니다.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = 지금은 내 저널이 있는 컴퓨터에서 Parakeet 엔진이 { $language } 음성을 전사합니다.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = 음성 인식 팩 및 { $slot1 } - 로컬 처리
+
+journal.window.settings.transcribe.language.name.ar = 아랍어
+
+journal.window.settings.trash.kind.label.bundle = 번들
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } 백엔드는 mac에서 실행할 수 없습니다. 다른 백엔드를 선택하세요.

@@ -3303,9 +3303,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = 내 기기와 앱�
 
 journal.window.home.visible.text.it.appears.here.as.text = 여기에 텍스트로 표시됩니다.
 
-journal.window.home.visible.text.leave.out.of.this.week = 그 주에서 빼기
+journal.window.home.visible.text.leave.out.of.this.week = 주간 페이지에서 빼기
 
-journal.window.home.visible.text.left.out.of.this.week = 그 주에서 제외됨 ·
+journal.window.home.visible.text.left.out.of.this.week = 주간 페이지에서 제외됨 ·
 
 journal.window.home.visible.text.loading.your.week = 내 한 주 불러오는 중…
 
@@ -3323,7 +3323,7 @@ journal.window.home.visible.text.often.around.events.only = 자주 함께 있음
 
 journal.window.home.visible.text.on.your.calendar.only = 내 캘린더에만
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = 그 주만 바뀝니다. 기억은 내 저널에 남습니다.
+journal.window.home.visible.text.only.this.week.changes.the.memory = 기억은 내 저널에 남습니다.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = 직접 확인할 수 있도록 출처를 엽니다.
 
@@ -3459,7 +3459,7 @@ journal.window.home.week.leave.out.apply.failed = 빼지 못했습니다. 아무
 
 journal.window.home.week.leave.out.undo.failed = 다시 가져오지 못했습니다. 아무것도 바뀌지 않았습니다.
 
-journal.window.home.week.left.out.unreadable = 제외한 기억을 확인하지 못해 모두 표시 중입니다.
+journal.window.home.week.left.out.unreadable = 직접 제외한 항목을 내 저널이 확인할 수 없습니다. 저장된 기억과 인용은 당분간 숨겨집니다.
 
 journal.window.home.week.load.failed = 그 주를 불러오지 못했습니다. 다시 시도하려면 새로 고치세요.
 
@@ -3507,7 +3507,7 @@ journal.window.home.week.peek.thinking = 생각 페이지에서 열기 →
 
 journal.window.home.week.said.heading = 직접 한 말
 
-journal.window.home.week.said.leave.out.scope = 그 주만 바뀝니다. 직접 한 말은 내 저널에 남습니다.
+journal.window.home.week.said.leave.out.scope = 직접 한 말은 내 저널에 남습니다.
 
 journal.window.home.week.said.open = 말한 곳 열기 →
 
@@ -3894,3 +3894,15 @@ journal.window.health.retry.no.activity = 그날은 일시 중지되지 않은 �
 journal.window.signin.store.unavailable = 내 저널이 실행되는 컴퓨터에서 저널이 지금 키 저장소를 열 수 없습니다. 잠시 후에 다시 시도하세요.
 
 journal.window.signin.store.locked = 내 저널이 실행되는 컴퓨터의 키 모음이 잠겨 있습니다. 잠금을 해제하고 다시 시도하세요.
+
+journal.window.home.health.imported.headline = 가져온 내용이 내 저널에 있습니다.
+
+journal.window.home.week.calendar.empty = 그 주에 표시할 기억이 없습니다.
+
+journal.window.home.week.navigation.calendar = 달력 주 단위로 보기
+
+journal.window.home.week.navigation.saved = { $week }의 저장된 페이지 열기
+
+journal.window.home.week.search.pending = 변경 내용을 저장했지만 검색에는 여전히 이전 결과가 표시될 수 있습니다. 다시 시도하거나 도움을 받으세요.
+
+journal.window.home.week.trash.pending = 휴지통에서 무엇이 바뀌었는지 내 저널이 확인할 수 있을 때까지 저장된 기억과 인용 중 일부가 숨겨집니다.

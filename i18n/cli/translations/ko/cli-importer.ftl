@@ -3482,3 +3482,5 @@ journal.cli.importer.body.apple.space.estimate = 이 가져오기에는 남은 �
 journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
    *[other] 아직 다시 전사할 수 없는 전사문 { $count }개를 유지했습니다. 무엇을 기다리는지는 전사 설정에서 확인할 수 있습니다. 준비되면 이 명령을 다시 실행하세요
 }
+
+journal.cli.doctor.parakeet.not.used = 이 저널은 이 컴퓨터에서 Parakeet 엔진을 사용하지 않습니다

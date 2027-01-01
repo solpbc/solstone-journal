@@ -599,3 +599,9 @@ journal.windows.your.devices = 내 기기
 journal.windows.open.page.again = 페이지 다시 열어 보기
 
 journal.windows.page.unopened = 내 저널 페이지가 아직 브라우저에서 열리지 않았습니다. 빈 탭이 보이면 닫아도 됩니다.
+
+journal.windows.page.failed = 브라우저에서 내 저널을 열지 못했습니다.
+
+journal.windows.page.pending = 브라우저에서 페이지가 열리기를 기다리는 중…
+
+journal.windows.status.retrying = 내 저널의 상태를 확인하지 못했습니다. 이 창에서 계속 시도합니다.

@@ -2646,7 +2646,7 @@ m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e737461747
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e756e726561636861626c65 = { "Parakeet" } 보조 프로그램에 연결할 수 없음: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer
+m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = 이 저널은 이 컴퓨터에서 Parakeet 엔진을 사용하지 않습니다
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e7265696e7374616c6c = 저널을 다시 설치하세요
 
@@ -3614,7 +3614,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e707265706172696e672e706172616b6565742e7370656563682e6d6f64656c2e6d6f64656c = parakeet 음성 인식 모델 준비 중: { $model_name }
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer, so it wasn't downloaded. add { "--force" } to download it anyway.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = 이 저널은 이 컴퓨터에서 Parakeet 엔진을 사용하지 않으므로 다운로드하지 않았습니다. 그래도 다운로드하려면 { "--force" } 옵션을 추가하세요.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e6d6f64656c = { "parakeet-cpp" } 확인 실패: { $path } 경로에 모델이 없습니다
 
@@ -11350,9 +11350,9 @@ m6a6f75726e616c2e636c692e736f6c2e726f6f742e696e7370656374 = 네이티브 { "sols
 
 m6a6f75726e616c2e636c692e736f6c2e726f6f742e7061636b616765 = 네이티브 { "solstone" } 프로젝트 루트 확인 실패: { $path } 경로에서 소스 체크아웃이나 설치된 { "solstone" } 패키지를 찾지 못했습니다
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = use { "--region" } with a two-letter ISO country code such as { "US" }, or { "XK" }. use { "--region auto" } to follow the journal computer's setting again.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = { "--region" } 옵션에 { "US" } 같은 두 글자 ISO 국가 코드나 { "XK" } 코드를 사용하세요. 내 저널이 있는 컴퓨터의 설정을 다시 따르려면 { "--region auto" } 옵션을 사용하세요.
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = couldn't confirm the country. check with { "solstone call settings identity show" }. if the country didn't change, update your journal and retry just the country change.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = 국가를 확인하지 못했습니다. { "solstone call settings identity show" } 명령으로 확인하세요. 국가가 바뀌지 않았다면 내 저널을 업데이트한 다음 국가 변경만 다시 시도하세요.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964 = { "solstone skills" }: 오류: 지원하지 않는 { "--agent" } 값 { $agent }
 
@@ -12798,19 +12798,19 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e72656164 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e75746638 = 전사문 { $file } 파일이 올바른 UTF-8 형식이 아닙니다: { $error }
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = use think --weekly with a single --day date.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = think --weekly 명령을 --day 날짜 하나와 함께 사용하세요.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = the first day of the week changed. check the country in settings before running the weekly task again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = 한 주의 첫날이 바뀌었습니다. 주간 작업을 다시 실행하기 전에 설정에서 국가를 확인하세요.
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 = { $end }에 끝나는 주가 오늘 { $today } 이전까지 완료되지 않았습니다
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = this weekly correction is no longer pending. check the saved page before requesting another correction.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = 이 주간 수정은 더 이상 대기 중이 아닙니다. 다른 수정을 요청하기 전에 저장된 페이지를 확인하세요.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } 날짜는 한 주의 중간에 있습니다. { $start } 날짜를 첫날로 사용하거나 설정에서 국가를 확인하세요.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = 내 저널이 저장된 주({ $day })를 확인하지 못했습니다. 다시 시도하기 전에 reflections/weekly 안의 파일을 확인하세요.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = 내 저널이 { $day }에 시작하는 주를 업데이트하지 못했습니다. 다시 시도하기 전에 저장된 페이지와 대기 중인 수정을 확인하세요.
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = { $age } 전
 
@@ -14496,7 +14496,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e72756e6e696e67 = 내 
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e73746f70706564 = 내 저널이 실행 중이 아닙니다. '{ "solstone journal up" }' 명령으로 시작한 다음 '{ "solstone import <file>" }' 명령으로 녹음 파일을 가져오세요. 전사는 내 저널이 합니다.
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = Parakeet's speech files aren't on this computer. download them with { "solstone journal install-models --force" }, then run this again.
+m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = Parakeet 음성 인식 파일이 이 컴퓨터에 없습니다. { "solstone journal install-models --force" } 명령으로 다운로드한 다음 이 작업을 다시 실행하세요.
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e73656c656374696f6e2e636f6e666c696374 = { "--all" } 및 { "audio_path" } 인수는 함께 사용할 수 없습니다
 

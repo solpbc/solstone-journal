@@ -3349,3 +3349,17 @@ journal.cli.host.experiences.list.facet.failed = { $facet } 패싯의 경험 목
 journal.cli.host.experiences.list.facets.failed = 패싯 목록을 표시하지 못했습니다: { $error }
 
 journal.cli.host.experiences.list.failed = 경험 목록을 표시하지 못했습니다: { $error }
+
+journal.cli.host.install.models.parakeet.not.used = 이 저널은 이 컴퓨터에서 Parakeet 엔진을 사용하지 않으므로 다운로드하지 않았습니다. 그래도 다운로드하려면 { $force } 옵션을 추가하세요.
+
+journal.cli.talent.hook.week.arguments = think --weekly 명령을 --day 날짜 하나와 함께 사용하세요.
+
+journal.cli.talent.hook.week.changed = 한 주의 첫날이 바뀌었습니다. 주간 작업을 다시 실행하기 전에 설정에서 국가를 확인하세요.
+
+journal.cli.talent.hook.week.repair = 이 주간 수정은 더 이상 대기 중이 아닙니다. 다른 수정을 요청하기 전에 저장된 페이지를 확인하세요.
+
+journal.cli.talent.hook.week.start = { $day } 날짜는 한 주의 중간에 있습니다. { $start } 날짜를 첫날로 사용하거나 설정에서 국가를 확인하세요.
+
+journal.cli.talent.hook.week.unreadable = 내 저널이 저장된 주({ $day })를 확인하지 못했습니다. 다시 시도하기 전에 reflections/weekly 안의 파일을 확인하세요.
+
+journal.cli.talent.hook.week.wait = 내 저널이 { $day }에 시작하는 주를 업데이트하지 못했습니다. 다시 시도하기 전에 저장된 페이지와 대기 중인 수정을 확인하세요.

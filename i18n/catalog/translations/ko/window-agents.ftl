@@ -3642,3 +3642,5 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 }
 
 journal.window.items.notice.degraded.days = { $days }의 일부 항목을 읽지 못해, 이 목록이 불완전할 수 있습니다.
+
+journal.window.backup.copy.action.labels.confirm.key = 키 확인

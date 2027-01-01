@@ -3388,3 +3388,5 @@ journal.cli.journal.archive.import.hidden.partial = 저널 내보내기 파일�
 journal.cli.journal.archive.space.short = 이 사본은 선택한 디스크에 다 들어가지 않을 수 있습니다. 내보내기는 그대로 실행됩니다.
 
 journal.cli.journal.archive.space.floor = 이 사본을 만들면 내 저널에 남는 공간이 너무 적을 수 있습니다. 내보내기는 그대로 실행됩니다.
+
+journal.cli.transcribe.parakeet.not.installed = Parakeet 음성 인식 파일이 이 컴퓨터에 없습니다. { $command } 명령으로 다운로드한 다음 이 작업을 다시 실행하세요.

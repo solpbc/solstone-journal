@@ -3314,3 +3314,67 @@ journal.window.tiles.wasm.hint = WebAssembly를 사용하는 것 같습니다. s
 journal.window.sources.bluesky.activity.article.untitled = { $account } 계정에서 제목 없는 글을 게시했습니다.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } 계정에서 제목 없는 글을 게시했습니다. 작성자: { $writer }.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+   *[other] 모든 페이지의 좋아요 { $count }개 선택
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+   *[other] 좋아요 { $count }개를 복원했습니다.
+}
+
+journal.window.sources.bluesky.likes.clear = 선택 해제
+
+journal.window.sources.bluesky.likes.dates = 종료 날짜와 같거나 그보다 이른 시작 날짜를 선택하세요.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+   *[other] 이 좋아요는 { $count }일 동안 휴지통에서 복원할 수 있습니다.
+}
+
+journal.window.sources.bluesky.likes.empty = 이 날짜 범위에 저장된 좋아요가 없습니다.
+
+journal.window.sources.bluesky.likes.error = 이 좋아요를 불러오지 못했습니다. 이 창을 닫고 저장된 좋아요를 다시 검토하세요.
+
+journal.window.sources.bluesky.likes.from = 시작
+
+journal.window.sources.bluesky.likes.future = 새 좋아요는 계속 내 저널에 들어갑니다. 이를 중지하려면 이 계정에서 가져올 내용을 변경하세요.
+
+journal.window.sources.bluesky.likes.loading = 저장된 좋아요 불러오는 중…
+
+journal.window.sources.bluesky.likes.local = 이 작업은 내 저널만 변경합니다. Bluesky에 있는 내 좋아요는 그대로 유지됩니다. 내 저널의 요약에는 이 좋아요가 여전히 언급될 수 있습니다.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+   *[other] 좋아요 { $count }개를 휴지통으로 옮기기
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+   *[other] 좋아요 { $count }개를 휴지통으로 옮겼습니다.
+}
+
+journal.window.sources.bluesky.likes.moving = 좋아요를 휴지통으로 옮기는 중 · { $total }개 중 { $done }개
+
+journal.window.sources.bluesky.likes.next = 더 이전 항목
+
+journal.window.sources.bluesky.likes.page = { $total }개 중 { $first }~{ $last }
+
+journal.window.sources.bluesky.likes.previous = 더 최근 항목
+
+journal.window.sources.bluesky.likes.recovering = 좋아요 복원 중 · { $total }개 중 { $done }개
+
+journal.window.sources.bluesky.likes.retry = 이 화면을 떠나도 됩니다. 내 저널이 Bluesky를 확인하는 중이면 그 확인을 먼저 마칩니다.
+
+journal.window.sources.bluesky.likes.review = 저장된 좋아요 검토
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+   *[other] 변경되었거나 사용할 수 없는 좋아요 { $count }개를 건너뛰었습니다.
+}
+
+journal.window.sources.bluesky.likes.through = 종료
+
+journal.window.sources.bluesky.likes.title = { $account } 계정의 저장된 좋아요
+
+journal.window.sources.bluesky.likes.trash = 휴지통 열기
+
+journal.window.sources.bluesky.likes.undo = 이 좋아요 복원
+
+journal.window.sources.bluesky.likes.unknown = 게시물을 사용할 수 없음

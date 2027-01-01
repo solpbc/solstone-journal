@@ -3788,3 +3788,5 @@ journal.window.time.duration.week.count =
     { $quantity ->
        *[other] { $count }주
     }
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = AI 제공업체의 사용 한도에 도달했습니다. 요금제를 확인하거나 생각 페이지에서 키를 확인하세요

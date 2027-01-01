@@ -3712,3 +3712,7 @@ journal.cli.sol.skills.status.outdated = { $agent } { $skill } 이전 버전
 journal.cli.sol.skills.warning.conflict = 경고: { $agent } { $skill } -> { $path } (기존 링크를 보존함. 대신 { $brand } 스킬을 두려면 { $path } 항목을 다른 곳으로 옮긴 다음 { $command } 명령을 실행하세요)
 
 journal.cli.sol.skills.warning.uninstall.conflict = 경고: { $agent } { $skill } -> { $path } (다른 위치를 가리켜 그대로 둠)
+
+journal.cli.sol.settings.region.help = { $flag } 옵션에 { $example } 같은 두 글자 ISO 국가 코드나 { $kosovo } 코드를 사용하세요. 내 저널이 있는 컴퓨터의 설정을 다시 따르려면 { $reset } 옵션을 사용하세요.
+
+journal.cli.sol.settings.region.unconfirmed = 국가를 확인하지 못했습니다. { $command } 명령으로 확인하세요. 국가가 바뀌지 않았다면 내 저널을 업데이트한 다음 국가 변경만 다시 시도하세요.
