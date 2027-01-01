@@ -32,6 +32,8 @@ const SAME_SIZE: &[u8] = b"other recording";
 /// A host whose pack is either ready or missing, that remembers who wants it.
 struct Host {
     ready: AtomicBool,
+    parakeet: AtomicBool,
+    parakeet_up: AtomicBool,
     claims: Mutex<BTreeSet<(PackDemand, String)>>,
     on_probe: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
@@ -40,6 +42,8 @@ impl Host {
     fn new(ready: bool) -> Self {
         Self {
             ready: AtomicBool::new(ready),
+            parakeet: AtomicBool::new(true),
+            parakeet_up: AtomicBool::new(true),
             claims: Mutex::default(),
             on_probe: Mutex::default(),
         }
@@ -97,6 +101,14 @@ impl HostSpeechReadiness for Host {
         _demand: &PackDemand,
     ) -> Result<GenerationLease, HostPackSnapshot> {
         Err(self.snapshot())
+    }
+
+    fn parakeet_installed(&self) -> bool {
+        self.parakeet.load(Ordering::SeqCst)
+    }
+
+    fn parakeet_answers(&self, _journal_root: &Path, _os: &str, _arch: &str) -> bool {
+        self.parakeet_up.load(Ordering::SeqCst)
     }
 }
 
@@ -156,6 +168,10 @@ impl Waiting {
 
     /// Bind the bytes on disk to Telugu, as admission does.
     fn bind(&self) -> SpeechIntentRecord {
+        self.bind_to("te")
+    }
+
+    fn bind_to(&self, language: &str) -> SpeechIntentRecord {
         let digest = hash_raw_file(&self.raw()).unwrap();
         bind_intent_at_admission(
             self.root.path(),
@@ -163,7 +179,7 @@ impl Waiting {
             RAW,
             &digest.sha256,
             digest.size,
-            "te",
+            language,
             SpeechLanguageOrigin::ExplicitSetting,
         )
         .unwrap()
@@ -227,11 +243,15 @@ impl Waiting {
 
     /// One failed attempt on the bytes on disk.
     fn write_failed_run(&self) {
+        self.write_failed_run_for("hosted_transcribe_unreachable");
+    }
+
+    fn write_failed_run_for(&self, reason: &str) {
         let header = json!({"raw": RAW, "_solstone_processing": {
             "schema": vocab::SCHEMA,
             "handler": vocab::HANDLER_TRANSCRIBE,
             "state": vocab::STATE_FAILED,
-            "reason_code": "hosted_transcribe_unreachable",
+            "reason_code": reason,
             "attempts": 1,
             "input_size": BYTES.len(),
         }});
@@ -615,6 +635,36 @@ fn a_recording_whose_run_failed_is_not_woken_again_and_keeps_its_language() {
     waiting.host.ready.store(true, Ordering::SeqCst);
     assert_eq!(waiting.pass().dispatched_files, 0);
     assert_eq!(waiting.stored().unwrap().language, "te");
+}
+
+#[test]
+fn a_recording_for_parakeet_waits_until_it_is_here_and_has_started() {
+    let waiting = Waiting::new(false);
+    fs::remove_file(intent_path(waiting.root.path(), &waiting.unit_id)).unwrap();
+    waiting.bind_to("sv");
+    waiting.host.parakeet.store(false, Ordering::SeqCst);
+    waiting.host.parakeet_up.store(false, Ordering::SeqCst);
+
+    for installed in [false, true] {
+        waiting.host.parakeet.store(installed, Ordering::SeqCst);
+        let report = waiting.pass();
+        assert_eq!((report.dispatched_files, report.waiting_files), (0, 1));
+        assert!(waiting.wake.waits_for_parakeet());
+        assert!(waiting.sink.0.lock().unwrap().is_empty());
+        // One that came while Parakeet was starting has already tried.
+        waiting.write_failed_run_for("server_not_ready");
+    }
+
+    waiting.host.parakeet_up.store(true, Ordering::SeqCst);
+    assert_eq!(waiting.pass().dispatched_files, 1);
+    assert!(!waiting.wake.waits_for_parakeet());
+
+    // Its server answered a moment ago, so a run that still fails isn't repeated for ever.
+    waiting.write_failed_run_for("server_not_ready");
+    assert_eq!(waiting.pass().dispatched_files, 0);
+    waiting.host.parakeet_up.store(false, Ordering::SeqCst);
+    assert_eq!(waiting.pass().dispatched_files, 0);
+    assert!(!waiting.wake.waits_for_parakeet());
 }
 
 #[test]

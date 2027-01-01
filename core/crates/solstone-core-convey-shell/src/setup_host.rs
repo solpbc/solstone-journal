@@ -12,6 +12,10 @@ use solstone_core_sol_link::http::{
     localized_setup_downloads, packaged_speech_retry_for_locale,
     read_setup_downloads_with_packaged_speech,
 };
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+use solstone_core_sol_link::http::{
+    SetupDownloadError, SetupDownloadTask, read_setup_downloads_with_speech,
+};
 use solstone_core_thinking_copy::{
     DownloadMember, SetupCatalogFacts, current_setup_facts, sum_download_bytes,
 };
@@ -119,6 +123,48 @@ impl SetupHost for ConveySetupHost {
         crate::thinking_install::cancel_for_locale(journal, attempt, locale).map(|_| ())
     }
 
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn prepare_speech(&self, journal: &Path, setup_language: &str, languages: &[String]) {
+        use solstone_core_system::speech_routing::{JournalSpeech, prepare_setup_speech};
+        if self.packaged_speech.is_some() {
+            return;
+        }
+        let speech = prepare_setup_speech(journal, setup_language, languages);
+        // Windows carries Parakeet in its package. Elsewhere starting it can take seconds, and the
+        // owner is waiting for the next step.
+        if cfg!(windows)
+            || !matches!(speech, JournalSpeech::Parakeet)
+            || solstone_core_system::speech_routing::parakeet_installed_here(
+                journal,
+                std::env::consts::OS,
+                std::env::consts::ARCH,
+            )
+        {
+            return;
+        }
+        let journal = journal.to_path_buf();
+        let spawned = thread::Builder::new()
+            .name("setup-speech".into())
+            .spawn(move || {
+                // One that is already running answers as pending.
+                if let Err(error) = start_parakeet(&journal, ENGLISH)
+                    && error.code != "speech_admission_pending"
+                {
+                    log::warn!("setup speech download did not start: {}", error.code);
+                }
+            });
+        if let Err(error) = spawned {
+            log::warn!("setup speech download did not start: {error}");
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn settle_speech(&self, journal: &Path) {
+        if self.packaged_speech.is_none() {
+            solstone_core_system::speech_routing::setup_speech_is_settled(journal);
+        }
+    }
+
     fn retry_speech(&self, journal_root: &Path) -> Result<(), SetupRetryError> {
         self.retry_speech_for_locale(journal_root, ENGLISH)
     }
@@ -135,27 +181,21 @@ impl SetupHost for ConveySetupHost {
                 locale,
             );
         }
-        #[cfg(target_os = "windows")]
-        let work = SpeechWork::WindowsPackage(
-            solstone_core_local::install::parakeet_readiness::verified_windows_parakeet_package()
-                .map(|_| ()),
-        );
-
-        #[cfg(target_os = "macos")]
-        let work = SpeechWork::Coreml;
-
-        #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
-        let work = SpeechWork::Linux {
-            os: std::env::consts::OS,
-            arch: std::env::consts::ARCH,
-        };
-
-        retry_speech_for(
-            journal_root,
-            work,
-            std::time::Duration::from_secs(5),
-            locale,
-        )
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        {
+            use solstone_core_system::speech_routing::{
+                JournalSpeech, ask_for_journal_pack, journal_speech,
+            };
+            match journal_speech(journal_root, locale) {
+                JournalSpeech::Parakeet => {}
+                JournalSpeech::Pack { demand, .. } => {
+                    ask_for_journal_pack(journal_root, &demand);
+                    return Ok(());
+                }
+                JournalSpeech::NothingToFetch => return Ok(()),
+            }
+        }
+        start_parakeet(journal_root, locale)
     }
 
     fn project_downloads(&self, journal_root: &Path) -> Result<SetupDownloads, SetupProgressError> {
@@ -178,6 +218,23 @@ impl SetupHost for ConveySetupHost {
                 locale,
             )
         } else {
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            {
+                use solstone_core_system::speech_routing::{JournalSpeech, journal_speech};
+                let speech = match journal_speech(journal_root, locale) {
+                    JournalSpeech::Parakeet => {
+                        return localized_setup_downloads(journal_root, locale);
+                    }
+                    JournalSpeech::Pack {
+                        demand,
+                        snapshot,
+                        parakeet_stands_in,
+                    } => pack_download(&demand.language_tag, &snapshot, parakeet_stands_in, locale),
+                    JournalSpeech::NothingToFetch => speech_task("idle", 0, None),
+                };
+                read_setup_downloads_with_speech(journal_root, speech, locale)
+            }
+            #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
             localized_setup_downloads(journal_root, locale)
         }
     }
@@ -299,6 +356,100 @@ impl SetupHost for ConveySetupHost {
         } else {
             "/app/home"
         }
+    }
+}
+
+/// Start fetching Parakeet, or say why it can't be fetched.
+fn start_parakeet(journal: &Path, locale: &str) -> Result<(), SetupRetryError> {
+    #[cfg(target_os = "windows")]
+    let work = SpeechWork::WindowsPackage(
+        solstone_core_local::install::parakeet_readiness::verified_windows_parakeet_package()
+            .map(|_| ()),
+    );
+
+    #[cfg(target_os = "macos")]
+    let work = SpeechWork::Coreml;
+
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    let work = SpeechWork::Linux {
+        os: std::env::consts::OS,
+        arch: std::env::consts::ARCH,
+    };
+
+    retry_speech_for(journal, work, std::time::Duration::from_secs(5), locale)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn speech_task(state: &str, bytes_done: u64, bytes_total: Option<u64>) -> SetupDownloadTask {
+    SetupDownloadTask {
+        state: state.into(),
+        attempt_id: None,
+        bytes_done,
+        bytes_total,
+        error: None,
+    }
+}
+
+/// Setup's speech row for a journal whose language uses a speech pack. While Parakeet stands in,
+/// speech already works, so only a download that is running is worth a row.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn pack_download(
+    language: &str,
+    snapshot: &solstone_core_system::speech_routing::HostPackSnapshot,
+    parakeet_stands_in: bool,
+    locale: &str,
+) -> SetupDownloadTask {
+    use solstone_core_system::speech_routing::HostPackReadinessState as State;
+
+    let transfer = snapshot.transfer.clone().normalized();
+    let total = transfer
+        .bytes_total
+        .or(transfer.incremental_bytes)
+        .or(transfer.model_bytes);
+    let done = transfer.bytes_received.unwrap_or(transfer.resumable_bytes);
+    if snapshot.usable_now() {
+        return speech_task("complete", 0, Some(0));
+    }
+    let held = |code: &str, detail: String| SetupDownloadTask {
+        error: Some(SetupDownloadError {
+            code: code.into(),
+            detail,
+        }),
+        ..speech_task("error", done, total)
+    };
+    match snapshot.state {
+        State::Downloading => speech_task("downloading", done, total),
+        State::Verifying => speech_task("downloading", total.unwrap_or(done), total),
+        _ if parakeet_stands_in => speech_task("complete", 0, Some(0)),
+        State::OfflineRetrying => held(
+            "speech_pack_offline",
+            crate::window_catalog::text(
+                locale,
+                "journal.window.health.speech.packs.explanation.offline.zero.saved",
+            ),
+        ),
+        State::MeteredHold => held(
+            "speech_pack_metered",
+            crate::window_catalog::text(
+                locale,
+                "journal.window.transcripts.speech.wait.metered.heading",
+            ),
+        ),
+        State::LowDisk => held(
+            "speech_pack_low_disk",
+            crate::window_catalog::strings(
+                locale,
+                "journal.window.settings.speech.packs.error.low.disk",
+                [(
+                    "language",
+                    solstone_core_journal_config::speech_language::speech_language_autonym(
+                        language,
+                    )
+                    .unwrap_or(language),
+                )],
+            ),
+        ),
+        _ => speech_task("idle", 0, total),
     }
 }
 
@@ -589,6 +740,48 @@ mod tests {
     use solstone_core_convey_http::identity::AccessBasis;
     use tempfile::TempDir;
     use tower::ServiceExt;
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[test]
+    fn setup_shows_the_pack_it_is_fetching_and_why_one_waits() {
+        use solstone_core_system::speech_routing::{
+            HostPackReadinessState as State, HostPackSnapshot,
+        };
+        let row = |state, parakeet_stands_in| {
+            let mut snapshot = HostPackSnapshot::dark_unsupported(Some(1_000));
+            snapshot.state = state;
+            snapshot.transfer.bytes_received = Some(250);
+            snapshot.transfer.bytes_total = Some(1_000);
+            pack_download("en-US", &snapshot, parakeet_stands_in, ENGLISH)
+        };
+        for stands_in in [false, true] {
+            let downloading = row(State::Downloading, stands_in);
+            assert_eq!(downloading.state, "downloading");
+            assert_eq!(
+                (downloading.bytes_done, downloading.bytes_total),
+                (250, Some(1_000))
+            );
+            assert_eq!(row(State::Verifying, stands_in).bytes_done, 1_000);
+        }
+        for (state, code, says) in [
+            (
+                State::OfflineRetrying,
+                "speech_pack_offline",
+                "updates.solstone.app",
+            ),
+            (State::MeteredHold, "speech_pack_metered", "unmetered"),
+            (State::LowDisk, "speech_pack_low_disk", "English"),
+        ] {
+            let held = row(state, false);
+            assert_eq!(held.state, "error", "{state:?}");
+            let error = held.error.unwrap();
+            assert_eq!(error.code, code);
+            assert!(error.detail.contains(says), "{}", error.detail);
+            // Speech already works with Parakeet, so setup has nothing to say.
+            assert_eq!(row(state, true).state, "complete", "{state:?}");
+        }
+        assert_eq!(row(State::NotInstalledAuto, false).state, "idle");
+    }
 
     #[test]
     fn setup_hands_over_to_what_a_restore_left_open() {

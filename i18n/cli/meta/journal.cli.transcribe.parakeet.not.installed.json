@@ -1,0 +1,23 @@
+{
+  "description": "Printed when an owner names Parakeet for one run and its speech files aren't on this computer.",
+  "context": "Printed when an owner names Parakeet for one run and its speech files aren't on this computer.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c91fa4ee88780c2a041f7bc4eeed7733e73334781998ca7194544b14a932b44",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "accepted-input",
+      "value": "solstone journal install-models --force"
+    }
+  ]
+}

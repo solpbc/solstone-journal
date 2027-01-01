@@ -151,6 +151,8 @@ pub fn host_region() -> Option<&'static str> {
 mod linux;
 #[cfg(target_os = "linux")]
 pub use linux::host_region;
+#[cfg(target_os = "linux")]
+pub(crate) use linux::linux_locale_languages;
 
 #[cfg(test)]
 mod tests {

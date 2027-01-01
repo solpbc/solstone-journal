@@ -1,0 +1,21 @@
+{
+  "description": "Settings view, speech readiness card, second line. Parakeet transcribes the language while its speech pack isn't ready or is turned off.",
+  "context": "Settings view, speech readiness card, second line. Parakeet transcribes the language while its speech pack isn't ready or is turned off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "548aa99aca29246683dcc849c95f270f67e9709b9583e7b369d98d1eff3cbec2",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

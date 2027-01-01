@@ -4369,8 +4369,6 @@ journal.window.settings.visible.text.overview = आढावा
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } आणि त्याचे स्पीच मॉडेल जर्नलसोबत येतात आणि तुमच्या{ $slot2 }{ $slot3 }जर्नलच्या कॉम्प्युटरमधील प्रोसेसरवर चालतात, त्यामुळे काहीही इंस्टॉल करण्याची गरज नाही. { $slot4 } पहा.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } हे mac वर चालू शकत नाही. तुमच्या जर्नलच्या कॉम्प्युटरवर{ $slot3 }{ $slot4 }ट्रान्सक्राइब करण्यासाठी "{ $slot2 } - लोकल प्रोसेसिंग" निवडा.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } जर्नलसोबत येते. ते चालण्यापूर्वी, तुमचे जर्नल { $slot3 } वरून स्पीच मॉडेल ({ $slot2 }) या जर्नलच्या प्रदाता कॅशेमध्ये आणते. { $slot4 } पहा. इंस्टॉल करण्यासाठी:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } या डिव्हाइसवर चालते. त्याचे स्पीच मॉडेल ॲपसोबत येते.

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view, speech readiness card. Automatic downloads are off and Parakeet transcribes this language until the owner installs its pack.",
+  "context": "Settings view, speech readiness card. Automatic downloads are off and Parakeet transcribes this language until the owner installs its pack.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5b5edab39e889c1c2ba67b90e42a2380e4a4d770919b69c112f5594d0517fe63",
+  "max_length": 500,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

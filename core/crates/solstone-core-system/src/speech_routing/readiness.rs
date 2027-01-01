@@ -329,6 +329,20 @@ impl HostPackReadinessState {
         )
     }
 
+    /// Whether the pack is coming without the owner choosing anything, a full disk or a metered
+    /// line aside.
+    pub const fn is_on_its_way(self) -> bool {
+        matches!(
+            self,
+            Self::NotInstalledAuto
+                | Self::Downloading
+                | Self::Verifying
+                | Self::OfflineRetrying
+                | Self::MeteredHold
+                | Self::LowDisk
+        )
+    }
+
     /// Content-free deferral reason emitted on `observe.transcribed` / exit-69 waits.
     pub const fn defer_reason(self) -> &'static str {
         match self {
@@ -531,6 +545,16 @@ pub trait HostSpeechReadiness: Send + Sync {
         &self,
         demand: &PackDemand,
     ) -> Result<GenerationLease, HostPackSnapshot>;
+
+    /// Whether Parakeet's model is on this computer. Where that isn't known, it is taken to be.
+    fn parakeet_installed(&self) -> bool {
+        true
+    }
+
+    /// Whether Parakeet answers right now. Where it has no server of its own, it always would.
+    fn parakeet_answers(&self, _journal_root: &Path, _os: &str, _arch: &str) -> bool {
+        true
+    }
 
     /// Total deduplicated physical bytes currently occupied across all installed speech packs in
     /// this host account's cache (so shared families such as Hindi + Telugu are never double-counted).

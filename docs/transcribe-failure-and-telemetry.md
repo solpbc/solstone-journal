@@ -62,7 +62,7 @@ Until its words arrive, a waiting recording is still owed. Its segment is not th
 
 ### Waiting for a language
 
-Ten languages beyond the standard engine's 25 are transcribed on the journal's computer from a downloaded speech pack: Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean, Japanese, Vietnamese and Arabic (`OFFERED_LANGUAGE_TAGS`), on the targets in `SPEECH_PACK_QUALIFIED_TARGETS`. Arabic, Korean and Vietnamese share one pack. On Apple silicon they run in a helper that ships with the app, so no speech program is downloaded for them. A verified language is offered to every journal on those targets, with nothing to join. A recording in one of them defers (`69`) until its pack is ready. It keeps its saved language and uses up no tries.
+Ten languages beyond Parakeet's 25 are transcribed on the journal's computer from a downloaded speech pack: Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean, Japanese, Vietnamese and Arabic (`OFFERED_LANGUAGE_TAGS`), on the targets in `SPEECH_PACK_QUALIFIED_TARGETS`. Arabic, Korean and Vietnamese share one pack with the nine European languages below. On Apple silicon it runs in a helper that ships with the app, so no speech program is downloaded for it. A verified language is offered to every journal on those targets, with nothing to join. A recording in one of them defers (`69`) until its pack is ready. It keeps its saved language and uses up no tries.
 
 A wait that ends by itself, such as a pack still downloading, holds the segment and the day like any other pending recording. These waits end only when something changes (`HostPackReadinessState::waits_for_a_change`):
 
@@ -79,6 +79,24 @@ Discovery starts no work for a recording that is waiting this way. Its segment a
 A change to where audio is transcribed asks the running journal to look at waiting recordings again. A hand-edited config is picked up when the journal next starts.
 
 Finished words are never removed for an attempt that would only wait, whatever the wait. A redo keeps them, asks for the pack and says how many it kept.
+
+### Speech packs and Parakeet
+
+On the same targets, English, German, Greek, Spanish, French, Italian, Dutch, Polish and Portuguese (`PARAKEET_LANGUAGES_WITH_A_PACK`) use that shared pack too, and Parakeet transcribes the other 16 of its languages. Confidential processing and phones use Parakeet for all 25. `SpeechRouter` in `solstone-core-system/src/speech_routing/router.rs` decides, for every caller.
+
+Where a recording in one of the nine goes depends on its pack:
+
+| The pack | A recording |
+|----------|-------------|
+| Is ready | Goes to the pack. |
+| Is on its way | Goes to Parakeet if its model is on the computer. Otherwise it waits. |
+| Is turned off, has automatic downloads off, or can't be used here | Goes to Parakeet, which downloads its model first if it has to. |
+
+The journal fetches Parakeet and keeps its server running only while it sends speech to Parakeet (`parakeet_needed`). `solstone journal transcribe --backend parakeet` uses Parakeet for that run if its model is on the computer, and keeps the server up for 30 minutes (`health/parakeet-asked-for`).
+
+A pack is told which language to expect, and writes nonsense for one it doesn't know. So before a journal first uses a pack for one of the nine, it reads its own recent transcripts, on that computer only, and looks for the 16 languages that need Parakeet (`spoken_check.rs`). It uses Parakeet until it has looked, if the model is there. What it finds becomes the spoken language, and the result is kept in `transcribe.language_check`. Saving a language in settings marks it as the owner's choice, and it isn't looked into after that. One saved before this check existed is looked into once.
+
+A pack that returns no words for a recording in which voice detection found speech logs a warning that starts with "speech pack returned no words for detected speech". It names only the engine, the language, the seconds of speech and the number of intervals. Recordings whose windows the worker itself left empty aren't logged.
 
 ## Defer vs. fail
 

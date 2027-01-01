@@ -61,6 +61,8 @@ pub struct ParakeetAdmissionInput {
     pub floor_bytes: Option<u64>,
     pub confidential_lane_active: bool,
     pub confidential_audio_enabled: bool,
+    /// Whether this journal sends any speech to Parakeet, or a speech pack takes all of it.
+    pub speech_needs_parakeet: bool,
 }
 
 impl ParakeetAdmissionInput {
@@ -93,6 +95,10 @@ impl ParakeetAdmissionInput {
             (
                 "confidential_audio_enabled".to_owned(),
                 CanonicalInput::Json(Value::Bool(self.confidential_audio_enabled)),
+            ),
+            (
+                "speech_needs_parakeet".to_owned(),
+                CanonicalInput::Json(Value::Bool(self.speech_needs_parakeet)),
             ),
         ])
     }
@@ -226,7 +232,7 @@ pub fn parakeet_stt_admission_latch(
         input.confidential_lane_active,
         input.confidential_audio_enabled,
     );
-    let desired = choice == "parakeet" || choice == "parakeet-cpp";
+    let desired = (choice == "parakeet" || choice == "parakeet-cpp") && input.speech_needs_parakeet;
     let blocked = choice == STT_SURFACE
         && input.backend.is_none()
         && !input.confidential_lane_active
@@ -314,6 +320,7 @@ mod tests {
             floor_bytes: Some(4_000_000_000),
             confidential_lane_active: false,
             confidential_audio_enabled: false,
+            speech_needs_parakeet: true,
         }
     }
 

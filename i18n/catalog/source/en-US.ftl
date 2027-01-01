@@ -19018,6 +19018,8 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - local processing
 
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = speech packs and { $slot1 } - local processing
+
 journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } of free memory detected on your journal's computer.
 
 journal.window.settings.transcribe.memory.requirement = local transcription needs about{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } of free memory.
@@ -19335,7 +19337,7 @@ journal.window.settings.visible.text.overview = overview
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } and its speech model come with the journal and run on the processor in your{ $slot2 }{ $slot3 }journal's computer, so there's nothing to install. see { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } can't run on a mac. choose "{ $slot2 } - local processing" to{ $slot3 }{ $slot4 }transcribe on your journal's computer.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } can't run on a mac. choose the other backend.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } ships with the journal. before it can run, your journal fetches the speech model ({ $slot2 }) from { $slot3 } into this journal's provider cache. see { $slot4 }. install with
 
@@ -31451,7 +31453,7 @@ journal.window.settings.transcribe.language.name.vi = Vietnamese
 
 journal.window.settings.transcribe.language.name.ar = Arabic
 
-journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run when you choose another supported language.
+journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.
 
 journal.window.settings.field.label.spoken.language = spoken language
 
@@ -31459,7 +31461,11 @@ journal.window.settings.spoken.language.option.follow = { $language } (follow yo
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (not available)
 
-journal.window.settings.spoken.language.help = applies to recordings as they arrive in your journal, including recordings from other devices or imports. recordings already waiting and finished transcripts keep their current language. this tells transcription what language to expect and keeps words as heard, without translating.
+journal.window.settings.spoken.language.help = applies to recordings as they arrive in your journal, including recordings from other devices or imports. finished transcripts keep their current language, and so do most recordings waiting for a speech pack. this tells transcription what language to expect and keeps words as heard, without translating. if you mix English with a European language that has no speech pack, such as Swedish, choose that language: the Parakeet speech model transcribes both. the card below says if the language you chose uses a speech pack.
+
+journal.window.settings.spoken.language.found.recordings = your journal chose { $language } because some of your recent recordings are in it. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+journal.window.settings.spoken.language.found.computer = your journal chose { $language } because it's among the languages set on your journal's computer, or in the browser you used for setup. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
 
 journal.window.settings.spoken.language.profile.link = write-ups and summaries use { $link_start }your journal's language in profile{ $link_end }.
 
@@ -31484,6 +31490,12 @@ journal.window.settings.spoken.readiness.auto.total = your journal's computer wi
 journal.window.settings.spoken.readiness.auto.zero.extra = { $language } shares speech model files already on your journal's computer, so no extra model download is needed.
 
 journal.window.settings.spoken.readiness.manual = automatic speech pack downloads are off for your journal. recordings set to { $language } will wait until you install { $language } under speech packs below.
+
+journal.window.settings.spoken.readiness.manual.optional = automatic speech pack downloads are off for your journal. to use the { $language } speech pack, install it under speech packs below.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = for now, Parakeet transcribes { $language } on your journal's computer.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transcribes { $language }. its speech files (about { $size }) download to your journal's computer first, and recordings wait until they're there.
 
 journal.window.settings.spoken.readiness.downloading = downloading { $language } speech files on your journal's computer ({ $received } of { $total }).
 
@@ -31538,11 +31550,11 @@ journal.window.settings.spoken.readiness.route.local.pack = { $language } transc
 
 journal.window.settings.speech.packs.heading = speech packs
 
-journal.window.settings.speech.packs.intro = optional language files live on your journal's computer. your download preferences travel with your journal.
+journal.window.settings.speech.packs.intro = speech packs turn recordings into text on your journal's computer. the packs' files stay there, and your download preferences travel with your journal.
 
 journal.window.settings.speech.packs.policy.auto.label = download speech packs automatically
 
-journal.window.settings.speech.packs.policy.auto.help = when on, your journal's computer downloads an optional speech pack the first time a recording needs it. when off, recordings that need a pack wait until you install it here. installed packs keep working offline.
+journal.window.settings.speech.packs.policy.auto.help = when on, your journal's computer downloads a speech pack when your journal needs it. when off, you install packs here yourself. until you do, Parakeet transcribes European languages (its own files download first if they aren't there), and recordings in other languages wait. installed packs keep working offline.
 
 journal.window.settings.speech.packs.policy.auto.paused.active = automatic downloads are off. the active automatic download paused with { $saved } saved.
 
@@ -31658,6 +31670,8 @@ journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
 }
 
 journal.window.settings.speech.packs.remove.confirm.opt.out = automatic downloads won't reinstall { $language } until you install it here.
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = Parakeet will transcribe { $language } instead. if its speech files aren't on your journal's computer, they download first.
 
 journal.window.settings.speech.packs.remove.confirm.keep = keep { $language }
 

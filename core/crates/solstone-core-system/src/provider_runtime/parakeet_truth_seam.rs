@@ -339,6 +339,11 @@ fn observe_parakeet_truth_in(
             &journal_config,
         ),
         confidential_audio_enabled: confidential_audio_enabled(&transcribe),
+        speech_needs_parakeet: crate::speech_routing::parakeet_needed_on(
+            &config.journal_path,
+            &config.platform,
+            &config.machine,
+        ),
     };
     let latch =
         match parakeet_stt_admission_latch(&config.journal_path, &admission_input, available) {
@@ -1023,6 +1028,7 @@ mod windows_stt_selection_tests {
                 floor_bytes: platform_floor_bytes("windows", arch),
                 confidential_lane_active: false,
                 confidential_audio_enabled: false,
+                speech_needs_parakeet: true,
             };
             assert_eq!(input.local_backend.as_deref(), Some("parakeet"));
             assert_eq!(input.floor_bytes, Some(4 * GIB));
@@ -1583,7 +1589,7 @@ mod tests {
         // -> HostBlocked / gpu-unavailable / has_plan: false / no launch request
         std::fs::write(
             journal.join("config/journal.json"),
-            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "local"}, "local": {"vulkan_device_index": 99}}}"#,
+            br#"{"transcribe": {"language": "sv", "backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "local"}, "local": {"vulkan_device_index": 99}}}"#,
         )
         .unwrap();
         let shared = Arc::new(ParakeetRuntimeShared::default());
@@ -1610,7 +1616,7 @@ mod tests {
         // 2. device: "auto", override index of an llvmpipe device while another device is discrete hardware
         std::fs::write(
             journal.join("config/journal.json"),
-            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "local"}, "local": {"vulkan_device_index": 0}}}"#,
+            br#"{"transcribe": {"language": "sv", "backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "local"}, "local": {"vulkan_device_index": 0}}}"#,
         )
         .unwrap();
         let shared = Arc::new(ParakeetRuntimeShared::default());
@@ -1638,7 +1644,7 @@ mod tests {
         // Explicit CPU ignores override; with no CPU binary this is artifact-missing (not gpu-unavailable)
         std::fs::write(
             journal.join("config/journal.json"),
-            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "cpu"}}, "providers": {"active": {"provider": "local"}, "local": {"vulkan_device_index": 99}}}"#,
+            br#"{"transcribe": {"language": "sv", "backend": "parakeet", "parakeet-cpp": {"device": "cpu"}}, "providers": {"active": {"provider": "local"}, "local": {"vulkan_device_index": 99}}}"#,
         )
         .unwrap();
         let shared = Arc::new(ParakeetRuntimeShared::default());
@@ -1660,7 +1666,7 @@ mod tests {
         // Fallback to CPU ran, missing CPU binary is artifact-missing (not gpu-unavailable)
         std::fs::write(
             journal.join("config/journal.json"),
-            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "local"}}}"#,
+            br#"{"transcribe": {"language": "sv", "backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "local"}}}"#,
         )
         .unwrap();
         let shared = Arc::new(ParakeetRuntimeShared::default());
@@ -1688,6 +1694,7 @@ mod composition_tests {
     };
     use std::sync::atomic::{AtomicU32, Ordering};
 
+    /// A journal in a language only Parakeet hears.
     fn setup_journal_with_config(device_auto: bool) -> tempfile::TempDir {
         let dir = tempfile::tempdir().expect("tempdir");
         let config_dir = dir.path().join("config");
@@ -1695,6 +1702,7 @@ mod composition_tests {
         let config_val = if device_auto {
             json!({
                 "transcribe": {
+                    "language": "sv",
                     "backend": "parakeet",
                     "parakeet-cpp": {
                         "device": "auto"
@@ -1704,6 +1712,7 @@ mod composition_tests {
         } else {
             json!({
                 "transcribe": {
+                    "language": "sv",
                     "backend": "parakeet"
                 }
             })
@@ -1844,6 +1853,58 @@ mod composition_tests {
             Some("backoff")
         );
         assert_eq!(called.load(Ordering::SeqCst), 1);
+    }
+
+    /// This asks as a Linux computer, and a Mac is never offered the pack English uses there.
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn parakeet_is_fetched_once_the_language_needs_it_and_not_before() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        let speak = |language: &str| {
+            let config = json!({"transcribe": {
+                "backend": "parakeet",
+                "language": language,
+                "language_check": {"version": 1, "found": null}
+            }});
+            std::fs::write(journal.join("config/journal.json"), config.to_string()).unwrap();
+        };
+        let shared = Arc::new(ParakeetRuntimeShared::default());
+        let called = Arc::new(AtomicU32::new(0));
+        let counted = called.clone();
+        let mut seam = ParakeetTruthSeam::with_config(
+            shared.clone(),
+            ParakeetTruthConfig {
+                journal_path: journal.to_path_buf(),
+                platform: "linux".to_owned(),
+                machine: "x86_64".to_owned(),
+                vulkan_devices: Vec::new(),
+                nvidia_probe: None,
+            },
+        )
+        .with_installer(Arc::new(move |_| {
+            counted.fetch_add(1, Ordering::SeqCst);
+            Ok(())
+        }));
+        let state = ProviderRuntimeState::new(ProviderName::Parakeet);
+        for (attempt, (language, phase, installs)) in (1..).zip([
+            ("en-US", RuntimePhase::NotDesired, 0),
+            ("de", RuntimePhase::NotDesired, 0),
+            ("sv", RuntimePhase::ArtifactNotReady, 1),
+        ]) {
+            speak(language);
+            let fence = ProviderFence {
+                incarnation: "inc".to_owned(),
+                generation: 1,
+                fingerprint: None,
+                attempt,
+            };
+            seam.dispatch_truth(&state, &fence);
+            let observed = shared.results().wait_for_truth(&fence);
+            assert_eq!(observed.phase, phase, "{language}");
+            assert_eq!(called.load(Ordering::SeqCst), installs, "{language}");
+        }
     }
 
     #[test]

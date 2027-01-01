@@ -3727,8 +3727,6 @@ journal.window.settings.visible.text.overview = ภาพรวม
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } และโมเดลเสียงพูดมาพร้อม journal และทำงานบนตัวประมวลผล{ $slot2 }{ $slot3 }ในคอมพิวเตอร์ของ journal คุณ จึงไม่ต้องติดตั้งเพิ่ม ดู { $slot4 }
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ทำงานบน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบนคอมพิวเตอร์ของ journal คุณ
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } มาพร้อม journal ก่อนใช้งานได้ journal ของคุณจะดึงโมเดลคำพูด ({ $slot2 }) จาก { $slot3 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $slot4 } ติดตั้งด้วย
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ทำงานบนอุปกรณ์นี้ โมเดลคำพูดมาพร้อมแอป

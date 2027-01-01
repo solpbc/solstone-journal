@@ -10,7 +10,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{Extension, Json, State};
-use axum::http::{HeaderValue, StatusCode, header::LOCATION};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header::LOCATION};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
@@ -56,7 +56,8 @@ pub use crate::setup_progress::{
     SetupDownloadError, SetupDownloadTask, SetupDownloads, SetupProgress, SetupProgressError,
     SetupProgressThinking, SetupRetryError, localized_setup_downloads, packaged_speech_retry,
     packaged_speech_retry_for_locale, read_setup_downloads,
-    read_setup_downloads_with_packaged_speech, read_setup_progress,
+    read_setup_downloads_with_packaged_speech, read_setup_downloads_with_speech,
+    read_setup_progress,
 };
 
 pub trait SetupHost: Send + Sync {
@@ -81,6 +82,11 @@ pub trait SetupHost: Send + Sync {
     ) -> Result<(), SetupRetryError> {
         self.retry_speech(journal)
     }
+    /// Before a setup step saves anything: ask for what this journal's speech will need.
+    /// `languages` are those of the page setup runs in, most wanted first.
+    fn prepare_speech(&self, _journal: &Path, _setup_language: &str, _languages: &[String]) {}
+    /// Setup just finished.
+    fn settle_speech(&self, _journal: &Path) {}
     fn project_downloads(&self, journal_root: &Path) -> Result<SetupDownloads, SetupProgressError>;
     fn localized_downloads(
         &self,
@@ -1573,6 +1579,7 @@ async fn init_action(
     locale: Option<Extension<ResponseLocale>>,
     Extension(basis): Extension<AccessBasis>,
     State(state): State<LinkHttpState>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Response {
     let locale = response_locale(locale);
@@ -1604,12 +1611,19 @@ async fn init_action(
         .into_response();
     };
 
+    let setup_language = resolve_setup_language(
+        req.language.as_deref(),
+        locale,
+        solstone_core_journal_config::packaged_locales(),
+    );
+
     match action {
         "save_name" => {
             let valid_name = match validate_owner_name(req.name.as_deref().unwrap_or("")) {
                 Ok(name) => name,
                 Err(error) => return choice_error(locale, owner_name_choice_error(error)),
             };
+            prepare_speech(&state, setup_language, &headers).await;
             let mutation = mutate_journal_config(
                 &state.journal_root,
                 solstone_core_journal_config_write::LockOptions::default(),
@@ -1656,6 +1670,7 @@ async fn init_action(
                 )
                 .into_response();
             };
+            prepare_speech(&state, setup_language, &headers).await;
             match establish::commit_proposal(&state.journal_root, &proposal_id) {
                 Ok(_) => {}
                 Err(EstablishError::ProposalConflict) => {
@@ -1703,6 +1718,7 @@ async fn init_action(
                 .into_response();
             }
 
+            prepare_speech(&state, setup_language, &headers).await;
             let local_available = choice != "local"
                 || compute_local_capability(&state.journal_root)
                     .await
@@ -1976,6 +1992,7 @@ async fn init_action(
                 }
             }
 
+            prepare_speech(&state, setup_language, &headers).await;
             let mutation = mutate_journal_config(
                 &state.journal_root,
                 solstone_core_journal_config_write::LockOptions::default(),
@@ -2019,12 +2036,7 @@ async fn init_action(
                             value: Err(error),
                         };
                     }
-                    let setup_locale = resolve_setup_language(
-                        req.language.as_deref(),
-                        locale,
-                        solstone_core_journal_config::packaged_locales(),
-                    );
-                    stamp_setup_completion(config, valid_tz.as_deref(), setup_locale);
+                    stamp_setup_completion(config, valid_tz.as_deref(), setup_language);
                     JournalConfigMutation {
                         changed: true,
                         value: Ok((true, previous)),
@@ -2033,7 +2045,12 @@ async fn init_action(
             );
             let (previous_names, previous_emails) = match mutation {
                 Ok(transaction) => match transaction.value {
-                    Ok((_, previous)) => previous,
+                    Ok((finished, previous)) => {
+                        if finished {
+                            settle_speech(&state).await;
+                        }
+                        previous
+                    }
                     Err(error) => return choice_error(locale, error),
                 },
                 Err(error) => return config_error(locale, error),
@@ -2070,10 +2087,43 @@ async fn init_action(
     }
 }
 
+/// Ask the host for what this journal's speech needs, before setup saves the step that was sent.
+/// It changes nothing once setup is complete, and setup goes on if it fails.
+async fn prepare_speech(state: &LinkHttpState, setup_language: &str, headers: &HeaderMap) {
+    if load_mutation_base(&state.journal_root).is_ok_and(|base| setup_is_complete(&base.config)) {
+        return;
+    }
+    let languages = headers
+        .get(axum::http::header::ACCEPT_LANGUAGE)
+        .and_then(|value| value.to_str().ok())
+        .map(solstone_core_journal_config::computer_languages::accept_language_tags)
+        .unwrap_or_default();
+    let host = state.host.clone();
+    let journal = state.journal_root.clone();
+    let setup_language = setup_language.to_owned();
+    let asked = tokio::task::spawn_blocking(move || {
+        host.prepare_speech(&journal, &setup_language, &languages);
+    })
+    .await;
+    if let Err(error) = asked {
+        log::warn!("setup speech worker failed: {error}");
+    }
+}
+
+async fn settle_speech(state: &LinkHttpState) {
+    let host = state.host.clone();
+    let journal = state.journal_root.clone();
+    let told = tokio::task::spawn_blocking(move || host.settle_speech(&journal)).await;
+    if let Err(error) = told {
+        log::warn!("setup speech worker failed: {error}");
+    }
+}
+
 async fn init_finalize(
     locale: Option<Extension<ResponseLocale>>,
     Extension(basis): Extension<AccessBasis>,
     State(state): State<LinkHttpState>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Response {
     let locale = response_locale(locale);
@@ -2186,6 +2236,7 @@ async fn init_finalize(
         false
     };
 
+    prepare_speech(&state, locale, &headers).await;
     let result = mutate_journal_config(
         &state.journal_root,
         solstone_core_journal_config_write::LockOptions::default(),
@@ -2271,6 +2322,9 @@ async fn init_finalize(
             Err(error) => return config_error(locale, error),
         };
 
+    if wrote_first_completion {
+        settle_speech(&state).await;
+    }
     if wrote_first_completion && should_start_local {
         let journal = state.journal_root.clone();
         let host = state.host.clone();

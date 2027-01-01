@@ -147,25 +147,33 @@ pub(crate) fn refresh_installed_assets_with_platform(
         return;
     };
 
-    if let Err(error) =
-        solstone_core_local::install::coreml_install::refresh_installed_parakeet_coreml(
-            journal, &home_path, &config,
-        )
-    {
-        log::error!("parakeet coreml refresh failed: {error}");
-    }
-
-    heal_parakeet_coreml_until_settled(
+    keep_parakeet_coreml(
+        || solstone_core_system::speech_routing::parakeet_needed(journal),
+        || {
+            use solstone_core_local::install::coreml_install;
+            if let Err(error) =
+                coreml_install::refresh_installed_parakeet_coreml(journal, &home_path, &config)
+            {
+                log::error!("parakeet coreml refresh failed: {error}");
+            }
+        },
         || {
             solstone_core_local::install::coreml_install::heal_missing_parakeet_coreml(
                 journal, &home_path, &config,
             )
         },
-        std::thread::sleep,
+        |wait| {
+            std::thread::sleep(wait);
+            true
+        },
     );
 }
 
-/// Waits between self-heal passes, the same steps as the linux provider follow.
+/// How often the Mac looks at whether its journal needs Parakeet, as often as the service looks at
+/// its speech server on Linux. An owner can change their spoken language at any time.
+const COREML_LOOK_EVERY: Duration = Duration::from_secs(60);
+
+/// Waits after an install that didn't work, the same steps as the linux provider follow.
 const COREML_HEAL_WAITS: [Duration; 4] = [
     Duration::from_secs(30 * 60),
     Duration::from_secs(2 * 60 * 60),
@@ -173,33 +181,63 @@ const COREML_HEAL_WAITS: [Duration; 4] = [
     Duration::from_secs(24 * 60 * 60),
 ];
 
-/// Parakeet is the default speech recognizer on macOS too, so a missing CoreML
-/// model is installed rather than left for the owner to notice. Transcription
-/// defers its audio until then. Retries until installed or the owner cancels.
-fn heal_parakeet_coreml_until_settled(
+/// Keep the CoreML Parakeet model current and installed while the journal needs it. Transcription
+/// defers audio for Parakeet until then. Each reason for not installing is logged once, when it
+/// starts. `pause` waits and says whether to go on.
+fn keep_parakeet_coreml(
+    mut needed: impl FnMut() -> bool,
+    refresh: impl FnOnce(),
     mut heal: impl FnMut() -> Result<CoremlHeal, String>,
-    mut sleep: impl FnMut(Duration),
+    mut pause: impl FnMut(Duration) -> bool,
 ) {
-    for attempt in 0.. {
-        match heal() {
-            Ok(CoremlHeal::AlreadyInstalled) => return,
-            Ok(CoremlHeal::Installed) => {
-                log::warn!("parakeet coreml model was not installed; installed it");
-                return;
+    let mut refresh = Some(refresh);
+    let mut failures = 0;
+    let mut wait_left = Duration::ZERO;
+    let mut last = None;
+    loop {
+        if !needed() {
+            failures = 0;
+            wait_left = Duration::ZERO;
+            last = None;
+        } else if wait_left.is_zero() {
+            if let Some(refresh) = refresh.take() {
+                refresh();
             }
-            Ok(CoremlHeal::OwnerCancelled) => {
-                log::warn!(
-                    "parakeet coreml model is not installed; the owner cancelled its install"
-                );
-                return;
+            let outcome = heal();
+            if last.as_ref() != Some(&outcome) {
+                match &outcome {
+                    Ok(CoremlHeal::Installed) => {
+                        log::warn!("parakeet coreml model was not installed; installed it");
+                    }
+                    Ok(CoremlHeal::OwnerCancelled) => log::warn!(
+                        "parakeet coreml model is not installed; the owner cancelled its install"
+                    ),
+                    Ok(CoremlHeal::Failed(error)) => log::warn!(
+                        "parakeet coreml model is not installed; its install failed: {error}"
+                    ),
+                    Err(error) => log::warn!("parakeet coreml self-heal could not run: {error}"),
+                    Ok(
+                        CoremlHeal::AlreadyInstalled
+                        | CoremlHeal::CoolingDown
+                        | CoremlHeal::InstallRunning,
+                    ) => {}
+                }
             }
-            Ok(CoremlHeal::CoolingDown | CoremlHeal::InstallRunning) => {}
-            Ok(CoremlHeal::Failed(error)) => {
-                log::warn!("parakeet coreml model is not installed; its install failed: {error}");
+            if matches!(outcome, Ok(CoremlHeal::Failed(_)) | Err(_)) {
+                wait_left = COREML_HEAL_WAITS[failures.min(COREML_HEAL_WAITS.len() - 1)];
+                failures += 1;
+            } else if matches!(
+                outcome,
+                Ok(CoremlHeal::AlreadyInstalled | CoremlHeal::Installed)
+            ) {
+                failures = 0;
             }
-            Err(error) => log::warn!("parakeet coreml self-heal could not run: {error}"),
+            last = Some(outcome);
         }
-        sleep(COREML_HEAL_WAITS[attempt.min(COREML_HEAL_WAITS.len() - 1)]);
+        if !pause(COREML_LOOK_EVERY) {
+            return;
+        }
+        wait_left = wait_left.saturating_sub(COREML_LOOK_EVERY);
     }
 }
 
@@ -275,34 +313,100 @@ mod tests {
         assert_eq!(called.load(Ordering::SeqCst), 1);
     }
 
-    #[test]
-    fn coreml_heal_retries_on_the_follow_steps_until_settled() {
-        let mut outcomes = vec![
-            Ok(CoremlHeal::Installed),
-            Ok(CoremlHeal::CoolingDown),
-            Err("journal unreadable".to_owned()),
-            Ok(CoremlHeal::InstallRunning),
-            Ok(CoremlHeal::Failed("network".to_owned())),
-            Ok(CoremlHeal::Failed("network".to_owned())),
-        ];
-        let mut waits = Vec::new();
-        heal_parakeet_coreml_until_settled(|| outcomes.pop().unwrap(), |wait| waits.push(wait));
-        assert!(outcomes.is_empty());
-        assert_eq!(
-            waits,
-            [
-                COREML_HEAL_WAITS[0],
-                COREML_HEAL_WAITS[1],
-                COREML_HEAL_WAITS[2],
-                COREML_HEAL_WAITS[3],
-                COREML_HEAL_WAITS[3],
-            ]
+    /// Run the loop for `minutes`, and return the minutes at which it tried an install and how
+    /// often it refreshed.
+    fn heal_minutes(
+        minutes: u64,
+        needed: impl Fn(u64) -> bool,
+        mut heal: impl FnMut() -> Result<CoremlHeal, String>,
+    ) -> (Vec<u64>, usize) {
+        let minute = std::cell::Cell::new(0);
+        let mut tried = Vec::new();
+        let mut refreshed = 0;
+        keep_parakeet_coreml(
+            || needed(minute.get()),
+            || refreshed += 1,
+            || {
+                tried.push(minute.get());
+                heal()
+            },
+            |wait| {
+                assert_eq!(wait, COREML_LOOK_EVERY);
+                minute.set(minute.get() + 1);
+                minute.get() < minutes
+            },
         );
+        (tried, refreshed)
+    }
 
-        for settled in [CoremlHeal::AlreadyInstalled, CoremlHeal::OwnerCancelled] {
-            let mut slept = false;
-            heal_parakeet_coreml_until_settled(|| Ok(settled.clone()), |_| slept = true);
-            assert!(!slept);
+    #[test]
+    fn coreml_parakeet_is_fetched_only_while_the_journal_needs_it() {
+        let journal = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(journal.path().join("config")).unwrap();
+        let speak = |language: &str| {
+            let config = serde_json::json!({"transcribe": {
+                "language": language,
+                "language_check": {"version": 1, "found": null}
+            }});
+            std::fs::write(
+                journal.path().join("config/journal.json"),
+                config.to_string(),
+            )
+            .unwrap();
+        };
+        let needed = || {
+            solstone_core_system::speech_routing::parakeet_needed_on(
+                journal.path(),
+                "macos",
+                "aarch64",
+            )
+        };
+        // Korean, because no computer answers it with Parakeet. English would depend on whether the
+        // one running this test can run a pack.
+        speak("ko");
+        let never = heal_minutes(5, |_| needed(), || panic!("nothing needs Parakeet"));
+        assert_eq!(never, (vec![], 0));
+
+        // An owner who changes their language is noticed at the next look, and again later.
+        let mut installed = false;
+        let (tried, refreshed) = heal_minutes(
+            10,
+            |minute| {
+                if minute == 4 {
+                    speak("sv");
+                }
+                needed()
+            },
+            || {
+                let was = std::mem::replace(&mut installed, true);
+                Ok(if was {
+                    CoremlHeal::AlreadyInstalled
+                } else {
+                    CoremlHeal::Installed
+                })
+            },
+        );
+        assert_eq!(tried, [4, 5, 6, 7, 8, 9]);
+        assert_eq!(refreshed, 1);
+    }
+
+    #[test]
+    fn coreml_heal_waits_longer_after_each_failure_and_starts_over_with_the_need() {
+        let failed = || Ok(CoremlHeal::Failed("network".to_owned()));
+        let (tried, _) = heal_minutes(60 * 60, |_| true, failed);
+        assert_eq!(tried, [0, 30, 150, 630, 2070, 3510]);
+
+        let (tried, _) = heal_minutes(200, |minute| minute != 40, failed);
+        assert_eq!(tried, [0, 30, 41, 71, 191]);
+
+        // A cancelled or cooling install asks nothing of the network, so it is only looked at.
+        for quiet in [
+            CoremlHeal::OwnerCancelled,
+            CoremlHeal::CoolingDown,
+            CoremlHeal::InstallRunning,
+        ] {
+            let (tried, _) = heal_minutes(3, |_| true, || Ok(quiet.clone()));
+            assert_eq!(tried, [0, 1, 2]);
         }
     }
 

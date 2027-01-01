@@ -677,7 +677,11 @@ async fn first_minutes_serves_setup_progress_to_a_linked_device_and_not_a_pairin
         .as_millis() as i64;
     fs::write(
         fixture.root.join("config/journal.json"),
-        json!({"setup": {"completed_at": now_ms, "thinking_choice": "byo"}}).to_string(),
+        json!({
+            "setup": {"completed_at": now_ms, "thinking_choice": "byo"},
+            "transcribe": {"language": "sv"}
+        })
+        .to_string(),
     )
     .expect("open-window config");
     // `/init/api/state` reads the mark from the committed identity bundle.

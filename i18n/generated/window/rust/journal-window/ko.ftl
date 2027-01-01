@@ -22727,13 +22727,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e65727
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = 음성 인식 팩
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = 선택 사항인 언어 파일은 내 저널이 있는 컴퓨터에 저장됩니다. 다운로드 설정은 내 저널과 함께 이동합니다.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = speech packs turn recordings into text on your journal's computer. the packs' files stay there, and your download preferences travel with your journal.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = 내 저널이 있는 컴퓨터에서 데이터 통신 연결이 감지되었습니다. 데이터 제한이 없는 네트워크에 연결될 때까지 자동 다운로드가 일시 중지됩니다.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중인지 확인할 수 없습니다. 데이터 한도가 있는 연결이라면 자동 다운로드를 끄세요.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = 켜면 녹음 파일에 음성 인식 팩(선택 사항)이 처음 필요할 때 내 저널이 있는 컴퓨터가 그 팩을 다운로드합니다. 끄면 팩이 필요한 녹음 파일은 여기서 설치할 때까지 대기합니다. 설치된 팩은 오프라인에서도 계속 작동합니다.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = when on, your journal's computer downloads a speech pack when your journal needs it. when off, you install packs here yourself. until you do, Parakeet transcribes European languages (its own files download first if they aren't there), and recordings in other languages wait. installed packs keep working offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = 음성 인식 팩 자동 다운로드
 
@@ -22778,6 +22778,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = { $language } 유지
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = 여기서 다시 설치하기 전까지 자동 다운로드가 { $language } 파일을 다시 설치하지 않습니다.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = Parakeet will transcribe { $language } instead. if its speech files aren't on your journal's computer, they download first.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = 녹음 파일과 기존 전사문은 그대로 유지됩니다.
 
@@ -22849,7 +22851,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
    *[other] 이 저널에서 대기 중인 녹음 파일 { NUMBER($count, useGrouping: 0) }개
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = 다른 기기나 가져오기에서 들어오는 녹음 파일을 포함해 내 저널에 새로 들어오는 녹음 파일에 적용됩니다. 이미 대기 중인 녹음 파일과 완성된 전사문은 현재 언어를 유지합니다. 이 설정은 전사 시 예상할 언어를 지정하며, 번역하지 않고 들린 대로 단어를 유지합니다.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = your journal chose { $language } because it's among the languages set on your journal's computer, or in the browser you used for setup. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = your journal chose { $language } because some of your recent recordings are in it. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = applies to recordings as they arrive in your journal, including recordings from other devices or imports. finished transcripts keep their current language, and so do most recordings waiting for a speech pack. this tells transcription what language to expect and keeps words as heard, without translating. if you mix English with a European language that has no speech pack, such as Swedish, choose that language: the Parakeet speech model transcribes both. the card below says if the language you chose uses a speech pack.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = { $language } (내 저널의 언어 따르기)
 
@@ -22887,6 +22893,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = 이 저널에서는 음성 인식 팩 자동 다운로드가 꺼져 있습니다. { $language } 언어로 설정된 녹음 파일은 아래 음성 인식 팩에서 { $language } 파일을 설치할 때까지 대기합니다.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = automatic speech pack downloads are off for your journal. to use the { $language } speech pack, install it under speech packs below.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중이어서 자동 다운로드가 일시 중지되었습니다. 데이터 제한이 없는 네트워크에서 { $language } 언어로 설정된 대기 중이거나 새로 들어오는 녹음 파일용 { $language } 음성 인식 파일을 다운로드합니다. 아래 음성 인식 팩에서 직접 다운로드를 시작할 수도 있습니다.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로, 새 녹음 파일은 어떤 언어로 말한 것이든 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다. 주로 다른 언어로 말한다면 새 녹음 파일에 쓸 언어를 위에서 선택하세요.
@@ -22896,6 +22904,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e652e7a65726f2e7361766564 = { $language } 다운로드가 일시 중지되었습니다. 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다. 자동으로 다시 시도합니다.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = 생각 페이지 열기
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = Parakeet transcribes { $language }. its speech files (about { $size }) download to your journal's computer first, and recordings wait until they're there.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = for now, Parakeet transcribes { $language } on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = 내 저널이 있는 컴퓨터에서 준비됨.
 
@@ -23059,7 +23071,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = 토큰 표시
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = 내 저널이 있는 컴퓨터에서 실행됩니다. Parakeet 엔진이 영어와 기타 유럽 언어 24개를 처리하고, 지원하는 다른 언어를 선택하면 선택 사항인 로컬 음성 인식 팩이 실행됩니다.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = { "Parakeet TDT" } 엔진으로 기기 내 음성 인식을 실행합니다. mac에서는 { "Core ML" } 보조 프로그램, linux와 windows에서는 함께 제공되는 { "parakeet.cpp" } 보조 프로그램을 사용합니다.
 
@@ -23076,6 +23088,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6370702e6c6f63616c2e70726f63657373696e672e6c696e75782e616e642e77696e646f7773 = { "parakeet.cpp" } - 로컬 처리 (linux 및 windows)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - 로컬 처리
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = speech packs and { "Parakeet" } - local processing
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Arabic
 
@@ -23749,7 +23763,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f766
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = { "parakeet.cpp" } 프로그램과 음성 인식 모델은 저널에 기본 포함되어 내 저널이 있는{ "\u000a" }{ "          " }컴퓨터의 프로세서에서 실행되므로 따로 설치할 필요가 없습니다. { "THIRD_PARTY_NOTICES.md" } 파일을 참고하세요.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e = { "parakeet.cpp" } 엔진은 mac에서 실행할 수 없습니다. 내 저널이 있는 컴퓨터에서 전사하려면{ "\u000a" }{ "          " }"{ "Parakeet" } - 로컬 처리"를 선택하세요.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = { "parakeet.cpp" } can't run on a mac. choose the other backend.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } 실행 파일은 저널에 기본 포함되어 있습니다. 실행하기 전에 내 저널이 { "updates.solstone.app" }에서 이 저널의 제공자 캐시로 음성 인식 모델({ "CC-BY-4.0" })을 가져옵니다. { "THIRD_PARTY_NOTICES.md" } 파일을 참고하세요. 다음 명령으로 설치:
 

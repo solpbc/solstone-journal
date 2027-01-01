@@ -99,6 +99,12 @@ pub trait AdditionalSpeechSession {
     fn model_info(&self) -> ModelInfo;
 
     fn provenance(&self) -> AdditionalProvenance;
+
+    /// Whether the engine said it left some window empty on purpose, for silence, a runaway or too
+    /// many tokens. Without that, no words for audio that holds speech is a fault worth noticing.
+    fn left_windows_empty_on_purpose(&self) -> bool {
+        false
+    }
 }
 
 /// Injectable factory opening one recording-scoped recognizer session per recording.

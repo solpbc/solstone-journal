@@ -4570,8 +4570,6 @@ journal.window.settings.visible.text.overview = Überblick
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } und sein Spracherkennungsmodell werden mit dem Journal geliefert und laufen auf dem Prozessor im Computer{ $slot2 }{ $slot3 }deines Journals, es ist also nichts zu installieren. siehe { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf dem Computer deines Journals zu transkribieren.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Spracherkennungsmodell ({ $slot2 }) von { $slot3 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $slot4 }. installiere es mit
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } läuft auf diesem Gerät. sein Spracherkennungsmodell wird mit der App geliefert.

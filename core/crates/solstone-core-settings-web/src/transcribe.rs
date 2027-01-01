@@ -157,7 +157,7 @@ fn backend_metadata(
         ])
     } else if has_local_multilingual {
         json!([
-        {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.parakeet.local.processing", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["model_version", "device", "timeout_sec"]},
+        {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["model_version", "device", "timeout_sec"]},
         {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["device"]},
         ])
     } else {
@@ -352,7 +352,7 @@ mod tests {
 
     #[test]
     fn speech_language_is_left_out_until_one_is_offered_and_then_matches_the_wire_contract() {
-        use solstone_core_journal_config::speech_language::ReleaseCatalog;
+        use solstone_core_journal_config::speech_language::{PICKER_EUROPEAN_TAGS, ReleaseCatalog};
         use solstone_core_system::speech_routing::{
             DarkHostSpeechReadiness, GenerationLease, HostPackReadinessState, HostPackSnapshot,
             HostSpeechReadiness, HostedSpeechCapabilities, MeteredConnectionState, PackDemand,
@@ -463,10 +463,9 @@ mod tests {
             .iter()
             .map(|o| o["tag"].as_str().unwrap())
             .collect();
-        assert_eq!(
-            option_tags,
-            vec!["en-US", "de", "es-419", "fr", "it", "pt", "te"]
-        );
+        let (european, others) = option_tags.split_at(25);
+        assert_eq!(european, PICKER_EUROPEAN_TAGS);
+        assert_eq!(others, ["te"]);
         let te_opt = sl["options"]
             .as_array()
             .unwrap()

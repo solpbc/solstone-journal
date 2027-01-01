@@ -563,6 +563,65 @@ async fn init_reads_defaults_without_writing() {
 }
 
 #[tokio::test]
+async fn setup_steps_ask_for_speech_before_they_are_saved_and_finishing_says_so() {
+    let host = Arc::new(FakeSetupHost::default());
+    let journal = TempDir::new();
+    fs::create_dir_all(journal.path().join("config")).unwrap();
+    fs::write(journal.path().join("config/journal.json"), "{}").unwrap();
+    establish::current_candidate(journal.path()).unwrap();
+    establish::lock_in(journal.path()).unwrap();
+    let post = async |uri: &str, body: Value| {
+        let request = Request::builder()
+            .method(Method::POST)
+            .uri(uri)
+            .header("content-type", "application/json")
+            .header("accept-language", "de-DE,sv;q=0.8")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let response = init_router_with_host(journal.path(), host.clone())
+            .layer(Extension(AccessBasis::Localhost))
+            .layer(Extension(
+                solstone_core_convey_http::coalesce::ResponseLocale("de"),
+            ))
+            .oneshot(request)
+            .await
+            .unwrap();
+        response.status()
+    };
+    let asked = || host.speech.lock().unwrap().clone();
+    let languages = vec!["de-DE".to_owned(), "sv".to_owned()];
+
+    // A step that is refused fetches nothing.
+    for refused in [
+        json!({"action": "save_name", "name": " ", "language": "de"}),
+        json!({"action": "commit_mark", "language": "de"}),
+        json!({"action": "save_thinking", "choice": "other", "language": "de"}),
+        json!({"action": "finalize", "timezone": "Nowhere", "language": "de"}),
+    ] {
+        let status = post("/init/api/action", refused.clone()).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{refused}");
+    }
+    assert!(asked().is_empty());
+
+    let name = json!({"action": "save_name", "name": "Ada", "language": "de"});
+    assert_eq!(post("/init/api/action", name).await, StatusCode::OK);
+    assert_eq!(asked(), [("de".to_owned(), languages.clone(), false)]);
+    assert_eq!(*host.speech_settled.lock().unwrap(), 0);
+
+    let finish = json!({"lane": "later", "name": "Ada"});
+    let finished = post("/init/finalize", finish.clone()).await;
+    assert_eq!(finished, StatusCode::OK);
+    assert_eq!(asked().len(), 2);
+    assert_eq!(asked()[1], ("de".to_owned(), languages, true));
+    assert_eq!(*host.speech_settled.lock().unwrap(), 1);
+
+    // A finished journal's settings are the owner's.
+    assert_eq!(post("/init/finalize", finish).await, StatusCode::OK);
+    assert_eq!(asked().len(), 2);
+    assert_eq!(*host.speech_settled.lock().unwrap(), 1);
+}
+
+#[tokio::test]
 async fn init_redirects_after_finalize() {
     let temporary = TempDir::new();
 
@@ -869,6 +928,10 @@ struct FakeSetupHost {
     thinking_bytes: std::sync::Mutex<Option<Option<u64>>>,
     /// How many downloads had started when each thinking check was asked for.
     brain_refreshes: std::sync::Mutex<Vec<usize>>,
+    /// Each time setup asked for speech: its language, the browser's, and whether the step it
+    /// belongs to had been saved.
+    speech: std::sync::Mutex<Vec<(String, Vec<String>, bool)>>,
+    speech_settled: std::sync::Mutex<usize>,
     /// Every worker call panics, which reaches the route as a failed join.
     panics: bool,
 }
@@ -882,6 +945,19 @@ impl FakeSetupHost {
 const RAW_WORKER_PANIC: &str = "raw worker panic";
 
 impl SetupHost for FakeSetupHost {
+    fn prepare_speech(&self, journal: &Path, setup_language: &str, languages: &[String]) {
+        let saved = fs::read_to_string(journal.join("config/journal.json"))
+            .is_ok_and(|config| config.contains("Ada"));
+        self.speech
+            .lock()
+            .unwrap()
+            .push((setup_language.to_owned(), languages.to_vec(), saved));
+    }
+
+    fn settle_speech(&self, _journal: &Path) {
+        *self.speech_settled.lock().unwrap() += 1;
+    }
+
     fn refresh_brain(&self, _journal_root: &Path) {
         let started = self.start_calls.lock().unwrap().len();
         self.brain_refreshes.lock().unwrap().push(started);

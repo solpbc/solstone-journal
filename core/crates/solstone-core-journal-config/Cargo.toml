@@ -33,8 +33,8 @@ icu_locale_core = "=2.3.0"
 core-foundation-sys = "=0.8.7"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys.workspace = true
+windows-sys = { workspace = true, features = ["Win32_System_Registry"] }
 
-# Only the two native region queries use FFI.
+# Only the native region and language queries use FFI.
 [lints.rust]
 unsafe_code = "deny"

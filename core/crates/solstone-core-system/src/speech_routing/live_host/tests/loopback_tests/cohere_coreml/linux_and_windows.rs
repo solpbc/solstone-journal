@@ -613,11 +613,11 @@ fn settings_shows_one_model_shared_by_every_offered_language() {
     )
     .speech_packs
     .unwrap();
-    for (tag, others) in [
-        ("ko", ["vi", "ar"]),
-        ("vi", ["ko", "ar"]),
-        ("ar", ["ko", "vi"]),
-    ] {
+    let tags = [
+        "de", "el", "en-US", "es-419", "fr", "it", "nl", "pl", "pt", "ko", "vi", "ar",
+    ];
+    for tag in ["ko", "vi", "ar"] {
+        let others: Vec<_> = tags.iter().filter(|other| **other != tag).collect();
         let rows = packs["packs"].as_array().unwrap();
         let row = rows.iter().find(|row| row["tag"] == tag).unwrap();
         assert_eq!(row["shared_with_offered_tags"], json!(others), "{row}");

@@ -715,6 +715,7 @@ pub(crate) fn process_one_with_speech_runtime(
     let mut speech_route = if is_embedded {
         AdmittedSpeechRoute::Baseline {
             guard: SpeechPublicationGuard::noop(),
+            waits_with: None,
         }
     } else {
         match admit_desktop_speech(
@@ -1370,6 +1371,15 @@ pub(crate) fn process_one_with_speech_runtime(
                             );
                             match recognized {
                                 Ok((recognition, info)) => {
+                                    if let Some(line) = speech_without_words(
+                                        &recognition,
+                                        active_session.left_windows_empty_on_purpose(),
+                                        &active_lease.generation.family_id,
+                                        language_tag,
+                                        &vad,
+                                    ) {
+                                        log::warn!("{line}");
+                                    }
                                     let provenance = active_session.provenance();
                                     if let Err(detail) =
                                         provenance.validate_spans(&recognition.spans)
@@ -1520,6 +1530,13 @@ pub(crate) fn process_one_with_speech_runtime(
                 speech_route
                     .guard()
                     .withdraw_demand_after_publish(journal_path, speech_runtime);
+            }
+            if let AdmittedSpeechRoute::Baseline {
+                guard,
+                waits_with: Some(waiting),
+            } = &speech_route
+            {
+                wake_when_parakeet_has_started(journal_path, guard, waiting, &error);
             }
             finish_context_output(
                 journal_path,
@@ -1862,6 +1879,9 @@ impl SpeechPublicationGuard {
 enum AdmittedSpeechRoute {
     Baseline {
         guard: SpeechPublicationGuard,
+        /// Saved if Parakeet turns out to be still starting, so that the recording is woken later.
+        /// `None` where it is saved already or the recording isn't the journal's to wake.
+        waits_with: Option<WaitingLanguage>,
     },
     AdditionalLocal {
         language_tag: &'static str,
@@ -1874,6 +1894,14 @@ enum AdmittedSpeechRoute {
         profile_id: &'static str,
         guard: SpeechPublicationGuard,
     },
+}
+
+/// A recording and the language it would wait with.
+struct WaitingLanguage {
+    unit: solstone_core_system::work_retry::Unit,
+    raw_name: String,
+    language: String,
+    origin: solstone_core_journal_config::speech_language::SpeechLanguageOrigin,
 }
 
 impl AdmittedSpeechRoute {
@@ -1901,11 +1929,31 @@ impl AdmittedSpeechRoute {
 
     fn guard(&self) -> &SpeechPublicationGuard {
         match self {
-            Self::Baseline { guard }
+            Self::Baseline { guard, .. }
             | Self::AdditionalLocal { guard, .. }
             | Self::HostedAdditional { guard, .. } => guard,
         }
     }
+}
+
+/// What to log when voice detection kept speech, and the pack returned no words and gave no reason.
+/// The recording is saved without words as always. This line, which says nothing about what was
+/// recorded, is how a pack that misses real speech gets noticed.
+fn speech_without_words(
+    recognition: &crate::speech::Recognition,
+    left_empty_on_purpose: bool,
+    engine: &str,
+    language: &str,
+    vad: &solstone_core_observe_audio::VadResult,
+) -> Option<String> {
+    if !vad.has_speech || left_empty_on_purpose || !recognition.spans.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "speech pack returned no words for detected speech: engine={engine} language={language} speech_s={:.1} intervals={}",
+        vad.speech_duration_s,
+        vad.speech_segments.len()
+    ))
 }
 
 /// Whether this recording only waits for its own language. [`admit_desktop_speech`]
@@ -1915,45 +1963,105 @@ pub(crate) fn recording_waits_for_its_language(
     audio_path: &Path,
     config: &JournalConfigRead,
 ) -> bool {
-    use solstone_core_journal_config::speech_language::{
-        SpeechSelectionInput, explicit_transcribe_language, raw_identity_language,
-        resolve_speech_language,
-    };
     let bound = solstone_core_system::speech_routing::bound_intent(journal_path, audio_path);
-    let config = config.config.as_ref();
-    let resolved = resolve_speech_language(SpeechSelectionInput {
-        existing_bound_intent: bound
-            .as_ref()
-            .map(|record| (record.language.as_str(), record.origin)),
-        explicit_transcribe_language: config.and_then(explicit_transcribe_language),
-        raw_configured_journal_language: config.and_then(raw_identity_language),
-        ..Default::default()
-    });
     solstone_core_system::speech_routing::speech_wait(
         journal_path,
-        config,
-        &resolved,
-        bound.is_some(),
+        config.config.as_ref(),
+        bound
+            .as_ref()
+            .map(|record| (record.language.as_str(), record.origin)),
     )
     .is_some_and(|wait| wait.state.waits_for_a_change())
 }
 
-/// Where an added language is transcribed: where the journal's settings send audio, unless the
-/// owner named this computer's engine for the run. The engine the command settled on can't say it.
-/// It turns an audio setting nobody wrote into the service, and a service that can't be reached into
-/// this computer. Both are right only for the languages the standard engine covers.
-fn active_speech_lane_for_stage(
+/// Where speech in this language is transcribed: where the journal's settings send its audio,
+/// unless the owner named this computer's engine for the run. The engine the command settled on
+/// can't say it. It turns an audio setting nobody wrote into the service, and a service that can't
+/// be reached into this computer. Both are right only for the languages the standard engine covers.
+fn speech_lane_for_stage(
     config: &JournalConfigRead,
     speech_runtime: &SpeechRuntime<'_>,
+    language: &str,
 ) -> solstone_core_journal_config::speech_language::ActiveSpeechLane {
     use solstone_core_journal_config::speech_language::ActiveSpeechLane;
-    match speech_runtime.named_backend {
-        Some("parakeet" | "parakeet-cpp") => ActiveSpeechLane::Local,
-        _ => solstone_core_system::speech_routing::active_speech_lane_from_config(
-            config.config.as_ref(),
-            speech_runtime.os,
-            speech_runtime.arch,
-        ),
+    if names_parakeet(speech_runtime) {
+        return ActiveSpeechLane::Local;
+    }
+    solstone_core_system::speech_routing::speech_lane(
+        config.config.as_ref(),
+        language,
+        speech_runtime.os,
+        speech_runtime.arch,
+    )
+}
+
+fn names_parakeet(speech_runtime: &SpeechRuntime<'_>) -> bool {
+    matches!(
+        speech_runtime.named_backend,
+        Some("parakeet" | "parakeet-cpp")
+    )
+}
+
+/// A Mac and a phone run Parakeet without one.
+fn parakeet_runs_in_a_server(speech_runtime: &SpeechRuntime<'_>) -> bool {
+    solstone_core_system::stt_backend_choice::stt_host_policy(
+        speech_runtime.os,
+        speech_runtime.arch,
+    )
+    .uses_parakeet_cpp()
+}
+
+/// The service runs Parakeet's server only for a journal that uses it. An owner who names Parakeet
+/// for a run wants it too, so the service keeps it up for a while.
+fn keep_named_parakeet_running(journal_path: &Path, speech_runtime: &SpeechRuntime<'_>) {
+    if names_parakeet(speech_runtime)
+        && parakeet_runs_in_a_server(speech_runtime)
+        && let Err(error) = solstone_core_system::speech_routing::ask_for_parakeet(journal_path)
+    {
+        log::warn!("couldn't ask for Parakeet to keep running: {error}");
+    }
+}
+
+/// Ask the running journal to look at its waiting recordings again. A phone has no service that
+/// would.
+fn ask_to_look_again(journal_path: &Path) -> Result<(), String> {
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    return solstone_core_system::speech_routing::ask_to_recheck_waiting_speech(journal_path);
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+    {
+        let _ = journal_path;
+        Ok(())
+    }
+}
+
+/// Parakeet can take a minute to start after it was installed, and nothing else looks at a
+/// recording that came in the meantime until much later. So save its language, which makes the
+/// journal wake it once Parakeet answers, as it does for one that came before the install.
+fn wake_when_parakeet_has_started(
+    journal_path: &Path,
+    guard: &SpeechPublicationGuard,
+    waiting: &WaitingLanguage,
+    error: &TranscribeError,
+) {
+    use solstone_core_system::speech_routing::bind_intent_at_admission;
+
+    if !matches!(error, TranscribeError::ParakeetCppDeferred { reason, .. } if reason == "server_not_ready")
+    {
+        return;
+    }
+    let saved = bind_intent_at_admission(
+        journal_path,
+        &waiting.unit,
+        &waiting.raw_name,
+        &guard.input_sha256,
+        guard.input_size,
+        &waiting.language,
+        waiting.origin,
+    )
+    .map_err(|error| error.to_string())
+    .and_then(|_| ask_to_look_again(journal_path));
+    if let Err(error) = saved {
+        log::debug!("this recording is left for the next full look: {error}");
     }
 }
 
@@ -1970,9 +2078,10 @@ fn admit_desktop_speech(
         raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
     };
     use solstone_core_system::speech_routing::{
-        HostPackReadinessState, SpeechIntentRecord, SpeechRouteDecision, bind_intent_at_admission,
-        claimant_id_for, evaluate_speech_route, hold_intent_shard_lock, intent_dir_exists,
-        pack_demand_for_language, read_intent_strict, remove_intent_locked,
+        HostPackReadinessState, PARAKEET_NOT_INSTALLED, SpeechIntentRecord, SpeechRouteDecision,
+        SpeechRouter, SpeechWait, bind_intent_at_admission, claimant_id_for,
+        hold_intent_shard_lock, intent_dir_exists, pack_demand_for_language, read_intent_strict,
+        remove_intent_locked,
     };
 
     let input_sha256 = sha256_hex(observation.input_sha256());
@@ -2004,6 +2113,7 @@ fn admit_desktop_speech(
                 input_sha256,
                 input_size,
             },
+            waits_with: None,
         });
     }
 
@@ -2031,6 +2141,7 @@ fn admit_desktop_speech(
                 input_sha256,
                 input_size,
             },
+            waits_with: None,
         });
     }
 
@@ -2071,7 +2182,6 @@ fn admit_desktop_speech(
             .withdraw_demand(&stale_demand, &claimant_id);
     }
 
-    let active_lane = active_speech_lane_for_stage(config, speech_runtime);
     let policy = config
         .config
         .as_ref()
@@ -2082,31 +2192,80 @@ fn admit_desktop_speech(
     let effective_hosted_caps = speech_runtime
         .hosted_caps
         .enforcing_production_pins(solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS);
+    let router = SpeechRouter {
+        config: config.config.as_ref(),
+        catalog,
+        readiness: speech_runtime.readiness,
+        hosted_caps: &effective_hosted_caps,
+        os: speech_runtime.os,
+        arch: speech_runtime.arch,
+    };
     let route = |bound: Option<&SpeechIntentRecord>| {
-        let resolved = resolve_speech_language(SpeechSelectionInput {
-            existing_bound_intent: bound.map(|record| (record.language.as_str(), record.origin)),
-            explicit_transcribe_language: explicit_lang,
-            raw_configured_journal_language: raw_identity_lang,
-            ..Default::default()
-        });
-        let decision = evaluate_speech_route(
-            catalog,
-            &resolved,
-            active_lane,
-            speech_runtime.os,
-            speech_runtime.arch,
-            &policy,
-            speech_runtime.readiness,
-            &effective_hosted_caps,
-            bound.is_some(),
-        );
+        let bound = bound.map(|record| (record.language.as_str(), record.origin));
+        let resolved = router.language_of(bound);
+        // An engine named for the run is the engine, where it covers the language at all.
+        if resolved.is_baseline() && names_parakeet(speech_runtime) {
+            let decision = if speech_runtime.readiness.parakeet_installed() {
+                SpeechRouteDecision::BaselineLocal { pack: None }
+            } else {
+                // Naming it isn't asking for a large download.
+                SpeechRouteDecision::Wait(SpeechWait {
+                    state: HostPackReadinessState::NotInstalledManual,
+                    reason_code: PARAKEET_NOT_INSTALLED,
+                    demand: None,
+                    eligible_for_local_demand: false,
+                })
+            };
+            return (resolved, decision);
+        }
+        let lane = speech_lane_for_stage(config, speech_runtime, resolved.tag_str());
+        let decision = router.route_on(lane, &resolved, bound);
+        let decision = router
+            .wait_for(&decision)
+            .map_or(decision, SpeechRouteDecision::Wait);
         (resolved, decision)
     };
     let (mut resolved, mut decision) = route(bound_record.as_ref());
 
-    // Persist an initial portable per-source intent for non-baseline non-dark-follow recordings.
+    // Parakeet takes this recording because the pack isn't here yet, so ask for the pack. One that
+    // another language already put on this disk is ready at once.
+    let mut pack_asked_for = None;
+    if let SpeechRouteDecision::BaselineLocal { pack: Some(demand) } = &decision
+        && let Some(unit_id) = unit_id_opt.as_deref()
+    {
+        let claimant_id = claimant_id_for(journal_path, unit_id);
+        let snapshot = speech_runtime.readiness.ensure_demand(demand, &claimant_id);
+        pack_asked_for = Some(demand.clone());
+        if snapshot.state == HostPackReadinessState::Ready {
+            (resolved, decision) = route(bound_record.as_ref());
+        }
+    }
+
+    // Being installed: the journal fetches Parakeet by itself when its speech needs it.
+    let waits_for_parakeet = matches!(
+        &decision,
+        SpeechRouteDecision::Wait(SpeechWait {
+            reason_code: PARAKEET_NOT_INSTALLED,
+            state: HostPackReadinessState::NotInstalledAuto,
+            ..
+        })
+    );
+
+    // Persist an initial portable per-source intent for a recording that uses a pack or waits. It
+    // is what wakes the recording later. Parakeet hears every language it covers without being
+    // told which, so one that can run now needs none.
+    let for_parakeet = resolved.is_baseline()
+        && !waits_for_parakeet
+        && !matches!(
+            decision,
+            SpeechRouteDecision::AdditionalLocal { .. }
+                | SpeechRouteDecision::Wait(SpeechWait {
+                    demand: Some(_),
+                    ..
+                })
+        );
     let should_bind_intent = bound_record.is_none()
-        && !resolved.is_baseline()
+        && !for_parakeet
         && !catalog.keeps_legacy_dark_follow_mode(&resolved);
     if should_bind_intent
         && let (Some(unit), Some(raw_name)) = (
@@ -2185,6 +2344,13 @@ fn admit_desktop_speech(
         }
     }
 
+    if waits_for_parakeet
+        && bound_record.is_some()
+        && let Err(error) = ask_to_look_again(journal_path)
+    {
+        log::debug!("this recording will be found at the next look: {error}");
+    }
+
     let expected_intent = bound_record.as_ref().map(|record| {
         (
             record.correction_revision,
@@ -2196,16 +2362,33 @@ fn admit_desktop_speech(
     let enforce_lock_now = enforce_intent_lock || bound_record.is_some();
 
     match decision {
-        SpeechRouteDecision::BaselineLocal | SpeechRouteDecision::BaselineConfidential => {
+        SpeechRouteDecision::BaselineLocal { .. } | SpeechRouteDecision::BaselineConfidential => {
+            keep_named_parakeet_running(journal_path, speech_runtime);
+            let waits_with = match (&resolved, unit_opt, audio_path.file_name()) {
+                (ResolvedSpeechLanguage::Known { tag, origin, .. }, Some(unit), Some(raw_name))
+                    if bound_record.is_none()
+                        && !names_parakeet(speech_runtime)
+                        && parakeet_runs_in_a_server(speech_runtime) =>
+                {
+                    raw_name.to_str().map(|raw_name| WaitingLanguage {
+                        unit,
+                        raw_name: raw_name.to_owned(),
+                        language: (*tag).to_owned(),
+                        origin: *origin,
+                    })
+                }
+                _ => None,
+            };
             Ok(AdmittedSpeechRoute::Baseline {
                 guard: SpeechPublicationGuard {
                     unit_id: unit_id_opt,
                     expected_intent,
-                    registered_demand: None,
+                    registered_demand: pack_asked_for,
                     enforce_intent_lock: enforce_lock_now,
                     input_sha256,
                     input_size,
                 },
+                waits_with,
             })
         }
         SpeechRouteDecision::Wait(wait)
@@ -2222,6 +2405,7 @@ fn admit_desktop_speech(
                     input_sha256,
                     input_size,
                 },
+                waits_with: None,
             })
         }
         SpeechRouteDecision::AdditionalLocal {
@@ -2297,10 +2481,18 @@ fn admit_desktop_speech(
         SpeechRouteDecision::Wait(wait) => {
             let error = TranscribeError::SpeechPrerequisiteDeferred {
                 reason: wait.reason_code.to_owned(),
-                detail: crate::TranscribeDetail::from(format!(
-                    "speech prerequisite wait: {}",
-                    wait.reason_code
-                )),
+                // Only a run that named Parakeet leaves the download to the owner.
+                detail: if wait.reason_code == PARAKEET_NOT_INSTALLED && !waits_for_parakeet {
+                    crate::TranscribeDetail::message(
+                        "journal.cli.transcribe.parakeet.not.installed",
+                        [],
+                    )
+                } else {
+                    crate::TranscribeDetail::from(format!(
+                        "speech prerequisite wait: {}",
+                        wait.reason_code
+                    ))
+                },
             };
             emit_event(
                 audio_path,
@@ -3148,7 +3340,12 @@ pub(crate) fn write_failed_record(
     let prior_header = read_processing_record_header(&jsonl_path);
     let prior_attempts = prior_header.as_ref().map(record_attempts).unwrap_or(0);
     let base = std::cmp::max(0, prior_attempts);
-    processing["attempts"] = json!(if processing["reason_code"] == crate::overload::REASON {
+    // Neither an overload nor a Parakeet that isn't up yet says anything about the recording.
+    let counts = !matches!(
+        processing["reason_code"].as_str(),
+        Some(crate::overload::REASON | "server_not_ready" | "no_port")
+    );
+    processing["attempts"] = json!(if !counts {
         let held = prior_header
             .as_ref()
             .is_some_and(solstone_core_processing_record::is_failure_exhausted);
@@ -5264,7 +5461,7 @@ mod tests {
                 TerminalOutcome::Failed
             );
             let record = read_header(&output)["_solstone_processing"].clone();
-            assert_eq!(record["attempts"], 4);
+            assert_eq!(record["attempts"], 2, "it still has a try");
             assert_eq!(record["reason_code"], reason);
             assert_eq!(record["state"], "failed");
             assert!(!is_failure_exhausted(&record));
@@ -6605,10 +6802,11 @@ mod tests {
         use solstone_core_spp_ratls::AttestationStateStore;
         use solstone_core_system::speech_routing::{
             GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
-            HostedSpeechCapabilities, InstalledPackGeneration, MeteredConnectionState, PackDemand,
-            PackTransferEstimate, PackUpdateStatus, RetargetRequest, SpeechWakeCoordinator,
-            SpeechWakeEnvelope, SpeechWakeSink, hash_raw_file, intent_dir, intent_dir_exists,
-            intent_path, retarget_pending_source, unit_for_segment_raw,
+            HostedSpeechCapabilities, InstalledPackGeneration, MeteredConnectionState,
+            PARAKEET_NOT_INSTALLED, PackDemand, PackTransferEstimate, PackUpdateStatus,
+            RetargetRequest, SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink,
+            hash_raw_file, intent_dir, intent_dir_exists, intent_path, retarget_pending_source,
+            unit_for_segment_raw,
         };
         use solstone_core_system::work_retry;
 
@@ -6728,6 +6926,7 @@ mod tests {
             ensure_calls: Mutex<Vec<(String, PackDemand)>>,
             withdraw_calls: Mutex<Vec<(String, PackDemand)>>,
             active_leases: Arc<AtomicUsize>,
+            parakeet: bool,
         }
 
         impl FakeReadiness {
@@ -6739,6 +6938,7 @@ mod tests {
                     ensure_calls: Mutex::new(Vec::new()),
                     withdraw_calls: Mutex::new(Vec::new()),
                     active_leases: Arc::new(AtomicUsize::new(0)),
+                    parakeet: true,
                 }
             }
 
@@ -6825,6 +7025,10 @@ mod tests {
                 self.active_leases.fetch_add(1, Ordering::SeqCst);
                 let guard = Arc::new(LeaseDropCounter(Arc::clone(&self.active_leases)));
                 Ok(GenerationLease::new(generation, guard))
+            }
+
+            fn parakeet_installed(&self) -> bool {
+                self.parakeet
             }
         }
 
@@ -7766,6 +7970,228 @@ mod tests {
                     asked,
                     "{named_backend:?}"
                 );
+            }
+        }
+
+        #[test]
+        fn speech_a_pack_has_no_words_for_is_logged_without_saying_what_it_was() {
+            let speech = VadResult {
+                speech_duration_s: 12.34,
+                speech_segments: vec![(0.0, 4.0), (5.0, 13.34)],
+                has_speech: true,
+                ..silent_vad()
+            };
+            let nothing = Recognition {
+                spans: Vec::new(),
+                text: String::new(),
+            };
+            let line = |recognition: &Recognition, on_purpose, vad: &VadResult| {
+                super::super::speech_without_words(
+                    recognition,
+                    on_purpose,
+                    "cohere-nano-ext",
+                    "en-US",
+                    vad,
+                )
+            };
+            assert_eq!(
+                line(&nothing, false, &speech).unwrap(),
+                "speech pack returned no words for detected speech: engine=cohere-nano-ext \
+                 language=en-US speech_s=12.3 intervals=2"
+            );
+            // The pack left the windows empty itself, nobody spoke, or there are words.
+            assert_eq!(line(&nothing, true, &speech), None);
+            assert_eq!(line(&nothing, false, &silent_vad()), None);
+            let words = Recognition {
+                spans: vec![SpeechSpan {
+                    precision: Precision::Token,
+                    text: "hello".to_owned(),
+                    start: 0.0,
+                    end: 0.5,
+                    probability: None,
+                }],
+                text: "hello".to_owned(),
+            };
+            assert_eq!(line(&words, false, &speech), None);
+        }
+
+        /// English has a pack and Parakeet. Which of them takes a recording, what is asked for, and
+        /// whether the owner naming Parakeet makes the service keep it.
+        #[test]
+        fn english_goes_to_its_pack_to_parakeet_or_waits() {
+            use HostPackReadinessState::{NotInstalledAuto, NotInstalledManual, Ready};
+            let asked_for_parakeet = |root: &Path| root.join("health/parakeet-asked-for").exists();
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            for (os, arch) in [
+                ("linux", "x86_64"),
+                ("macos", "aarch64"),
+                ("windows", "x86_64"),
+            ] {
+                let catalog = ReleaseCatalog::for_target(os, arch);
+                for (state, parakeet, named, waits, asks, marks) in [
+                    // Nothing here yet: it waits, and the pack is on its way.
+                    (NotInstalledAuto, false, None, Some("pack"), 1, false),
+                    // Parakeet does it meanwhile.
+                    (NotInstalledAuto, true, None, None, 1, false),
+                    // Downloads are off, so Parakeet does it without asking.
+                    (NotInstalledManual, true, None, None, 0, false),
+                    // Without Parakeet either, it waits while the journal fetches Parakeet.
+                    (NotInstalledManual, false, None, Some("parakeet"), 0, false),
+                    // Named, Parakeet does it whatever the pack is, and never downloads itself.
+                    (Ready, true, Some("parakeet"), None, 0, os != "macos"),
+                    (Ready, false, Some("parakeet"), Some("parakeet"), 0, false),
+                ] {
+                    let case = format!("{os} {state:?} parakeet: {parakeet} named: {named:?}");
+                    let tmp = tempfile::tempdir().unwrap();
+                    let wav = field_recording(tmp.path());
+                    install_vad(silent_vad());
+                    let readiness = FakeReadiness {
+                        parakeet,
+                        ..FakeReadiness::new(state, (state == Ready).then_some("g"))
+                    };
+                    let runtime = SpeechRuntime {
+                        catalog: &catalog,
+                        readiness: &readiness,
+                        hosted_caps: &hosted_caps,
+                        recognizer: &UnavailableAdditionalRecognizer,
+                        os,
+                        arch,
+                        named_backend: named,
+                    };
+                    let config = config_read(json!({"transcribe": {
+                        "language_check": {"version": 1, "found": null}
+                    }}));
+                    let result =
+                        run_stage(&wav, tmp.path(), Some("parakeet"), &config, None, &runtime);
+                    match (waits, result) {
+                        (None, Ok(outcome)) => {
+                            assert_eq!(outcome, ProcessOutcome::Preserved, "{case}");
+                        }
+                        (
+                            Some(engine),
+                            Err(TranscribeError::SpeechPrerequisiteDeferred { reason, detail }),
+                        ) => {
+                            let of_parakeet = reason == PARAKEET_NOT_INSTALLED;
+                            assert_eq!(of_parakeet, engine == "parakeet", "{case}: {reason}");
+                            assert_eq!(
+                                detail.to_string().contains("install-models --force"),
+                                named.is_some(),
+                                "{case}: {detail}"
+                            );
+                            assert!(!wav.with_extension("jsonl").exists(), "{case}");
+                        }
+                        (waits, result) => panic!("{case}: {waits:?} {result:?}"),
+                    }
+                    let asked = readiness.ensure_calls.lock().unwrap().len();
+                    assert_eq!(asked, asks, "{case}");
+                    assert_eq!(asked_for_parakeet(tmp.path()), marks, "{case}");
+                }
+            }
+        }
+
+        /// Swedish goes to Parakeet, which the journal fetches by itself. A recording made before
+        /// that is done waits, so its tries aren't spent on an engine that can't be there.
+        #[test]
+        fn speech_for_parakeet_waits_until_it_is_installed() {
+            use solstone_core_system::speech_routing::list_intents;
+
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            for (os, arch) in [("linux", "x86_64"), ("macos", "aarch64")] {
+                let catalog = ReleaseCatalog::for_target(os, arch);
+                let tmp = tempfile::tempdir().unwrap();
+                let wav = field_recording(tmp.path());
+                let config = config_read(json!({"transcribe": {"language": "sv"}}));
+                let mut readiness =
+                    FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                for parakeet in [false, true] {
+                    readiness.parakeet = parakeet;
+                    install_vad(silent_vad());
+                    let runtime = SpeechRuntime {
+                        catalog: &catalog,
+                        readiness: &readiness,
+                        hosted_caps: &hosted_caps,
+                        recognizer: &UnavailableAdditionalRecognizer,
+                        os,
+                        arch,
+                        named_backend: None,
+                    };
+                    let result =
+                        run_stage(&wav, tmp.path(), Some("parakeet"), &config, None, &runtime);
+                    let saved: Vec<_> = list_intents(tmp.path())
+                        .0
+                        .into_iter()
+                        .map(|intent| intent.language)
+                        .collect();
+                    if parakeet {
+                        assert_eq!(result.unwrap(), ProcessOutcome::Preserved, "{os}");
+                        assert!(saved.is_empty(), "{os}: {saved:?}");
+                    } else {
+                        let Err(TranscribeError::SpeechPrerequisiteDeferred { reason, detail }) =
+                            result
+                        else {
+                            panic!("{os}: {result:?}");
+                        };
+                        assert_eq!(reason, PARAKEET_NOT_INSTALLED, "{os}");
+                        assert!(!detail.to_string().contains("--force"), "{os}: {detail}");
+                        assert!(!wav.with_extension("jsonl").exists(), "{os}");
+                        assert_eq!(saved, ["sv"], "{os}");
+                    }
+                }
+                assert!(readiness.ensure_calls.lock().unwrap().is_empty(), "{os}");
+            }
+        }
+
+        /// Parakeet was just installed and its server isn't up yet.
+        #[cfg(target_os = "linux")]
+        #[test]
+        fn speech_that_finds_parakeet_still_starting_is_kept_to_be_woken() {
+            use solstone_core_system::speech_routing::list_intents;
+
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let (os, arch) = ("linux", "x86_64");
+            let catalog = ReleaseCatalog::for_target(os, arch);
+            let config = config_read(json!({"transcribe": {"language": "sv"}}));
+            let mut readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            readiness.parakeet = true;
+            for (named_backend, kept) in [(None, vec!["sv"]), (Some("parakeet"), vec![])] {
+                let tmp = tempfile::tempdir().unwrap();
+                let wav = field_recording(tmp.path());
+                let runtime = SpeechRuntime {
+                    catalog: &catalog,
+                    readiness: &readiness,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &UnavailableAdditionalRecognizer,
+                    os,
+                    arch,
+                    named_backend,
+                };
+                for attempt in 1..=3 {
+                    install_vad(VadResult {
+                        duration_s: 1.0,
+                        speech_duration_s: 0.8,
+                        speech_segments: vec![(0.0, 0.8)],
+                        has_speech: true,
+                        ..silent_vad()
+                    });
+                    let result =
+                        run_stage(&wav, tmp.path(), Some("parakeet"), &config, None, &runtime);
+                    assert!(
+                        matches!(
+                            &result,
+                            Err(TranscribeError::ParakeetCppDeferred { reason, .. })
+                                if reason == "server_not_ready"
+                        ),
+                        "{attempt}: {result:?}"
+                    );
+                    let saved: Vec<_> = list_intents(tmp.path())
+                        .0
+                        .into_iter()
+                        .map(|intent| intent.language)
+                        .collect();
+                    assert_eq!(saved, kept, "{named_backend:?} {attempt}");
+                    let record = crate::stage::tests::read_header(&wav.with_extension("jsonl"));
+                    assert_eq!(record["_solstone_processing"]["attempts"], 0, "{attempt}");
+                }
             }
         }
 

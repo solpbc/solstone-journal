@@ -154,3 +154,4 @@ solstone-core-parakeet-wire.workspace = true
 solstone-core-speech-component = { workspace = true }
 solstone-core-speech-packs = { workspace = true }
 solstone-core-speech-wire = { workspace = true }
+whatlang.workspace = true

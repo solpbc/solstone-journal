@@ -1,0 +1,21 @@
+{
+  "description": "Settings view, under the spoken-language list. The journal set this language itself during setup because it is among the languages of the journal's computer or of the browser setup ran in.",
+  "context": "Settings view, under the spoken-language list. The journal set this language itself during setup because it is among the languages of the journal's computer or of the browser setup ran in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "65a03f4e43841da88e088a5ee22244dc877e1b2f0e7bf62f1f8776cf75f0098b",
+  "max_length": 700,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

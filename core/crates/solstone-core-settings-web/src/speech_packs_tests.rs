@@ -12,7 +12,7 @@ use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use solstone_core_journal_config::speech_language::{
     INDIC_600M_EXT2_FAMILY_ID, INDIC_600M_EXT2_MODEL_BYTES, INDIC_600M_EXT2_TE_PROFILE_ID,
-    ReleaseCatalog, SpeechLanguageOrigin,
+    PICKER_EUROPEAN_TAGS, ReleaseCatalog, SpeechLanguageOrigin,
 };
 use solstone_core_journal_io::LockOptions;
 use solstone_core_journal_io::whole_journal_restore::{TargetUseOwner, WHOLE_JOURNAL_RESTORE_FILE};
@@ -1065,6 +1065,45 @@ async fn ac3_cancel_correlation_update_race_interrupted_cold_cancel_and_lock_ser
     );
 }
 
+/// Parakeet covers German, so it could be refused as a language without a pack.
+#[tokio::test]
+async fn installing_german_after_it_was_turned_off_turns_it_on_again() {
+    let dir = temp_journal(json!({
+        "setup": {"completed_at": 1},
+        "transcribe": {
+            "language": "de",
+            "language_check": {"version": 1, "found": null},
+            "speech_packs": {"suppressed_languages": ["de", "ko"]}
+        }
+    }));
+    let host = MockHost::new(sample_snapshot(HostPackReadinessState::Suppressed, None));
+    let app = routes_with_speech_packs(
+        dir.path().to_path_buf(),
+        TargetUseOwner::new(dir.path()),
+        LockOptions::default(),
+        SpeechPacksService {
+            catalog: ReleaseCatalog::for_target("linux", "x86_64"),
+            os: "linux",
+            arch: "x86_64",
+            ..offered_telugu_service(host.clone())
+        },
+    );
+    let binding = journal_binding_id_for(dir.path());
+    let (status, body) = send_json(
+        &app,
+        Method::POST,
+        "/app/settings/api/speech-packs/install",
+        Some(json!({"tag": "de", "expected_journal_binding_id": binding})),
+    )
+    .await;
+    assert!(status.is_success(), "{status} {body}");
+    assert_eq!(host.state.lock().unwrap().install_calls, 1);
+    assert_eq!(
+        read_disk_config(dir.path())["transcribe"]["speech_packs"]["suppressed_languages"],
+        json!(["ko"])
+    );
+}
+
 #[tokio::test]
 async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_auto_download() {
     let dir = temp_journal(json!({
@@ -1631,6 +1670,84 @@ async fn only_an_offered_language_can_be_chosen_and_an_old_pilot_list_changes_no
     assert_eq!(st, StatusCode::OK);
     assert!(body.get("speech_language").is_none());
     assert!(body.get("speech_packs").is_none());
+}
+
+#[tokio::test]
+async fn every_european_language_can_be_chosen_and_the_choice_is_never_looked_into_again() {
+    let dir = temp_journal(json!({
+        "setup": {"completed_at": 1},
+        "transcribe": {
+            "language": "sv",
+            "language_check": {"version": 1, "found": "sv", "from": "recordings"}
+        }
+    }));
+    let host = MockHost::new(sample_snapshot(
+        HostPackReadinessState::NotInstalledAuto,
+        None,
+    ));
+    let mut service = offered_telugu_service(host);
+    service.catalog = ReleaseCatalog::for_target("linux", "x86_64");
+    let app = routes_with_speech_packs(
+        dir.path().to_path_buf(),
+        TargetUseOwner::new(dir.path()),
+        LockOptions::default(),
+        service,
+    );
+    let speech_language = async || {
+        let (status, body) =
+            send_json(&app, Method::GET, "/app/settings/api/transcribe", None).await;
+        assert_eq!(status, StatusCode::OK);
+        body["speech_language"].clone()
+    };
+    let save = async |language: Value| {
+        let (status, body) = send_json(
+            &app,
+            Method::PUT,
+            "/app/settings/api/config",
+            Some(json!({"section": "transcribe", "data": {"language": language}})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{language}: {body}");
+        read_disk_config(dir.path())["transcribe"].clone()
+    };
+
+    let shown = speech_language().await;
+    assert_eq!(shown["found_in"], "recordings");
+    let european: Vec<String> = shown["options"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|option| option["tag"].as_str())
+        .take(25)
+        .map(str::to_owned)
+        .collect();
+    assert_eq!(european, PICKER_EUROPEAN_TAGS);
+
+    // Saving what the journal found changes nothing, so the page still says where it came from.
+    assert_eq!(save(json!("sv")).await["language_check"]["found"], "sv");
+    for tag in european {
+        let saved = save(json!(tag)).await;
+        assert_eq!(saved["language"], tag);
+        assert_eq!(
+            saved["language_check"],
+            json!({"version": 1, "found": null}),
+            "{tag}"
+        );
+    }
+    assert_eq!(speech_language().await["found_in"], Value::Null);
+    assert!(save(Value::Null).await.get("language").is_none());
+
+    // A journal nobody looked into is marked by the owner's choice, also when that is the language
+    // it already had.
+    fs::write(
+        dir.path().join("config/journal.json"),
+        json!({"setup": {"completed_at": 1}, "transcribe": {"language": "de"}}).to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        save(json!("de")).await["language_check"],
+        json!({"version": 1, "found": null})
+    );
 }
 
 #[tokio::test]

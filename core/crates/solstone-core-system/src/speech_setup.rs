@@ -118,6 +118,19 @@ pub fn read_speech_setup(
         }
     }
 
+    // A journal whose speech all goes to a pack has nothing here to wait for. A computer with too
+    // little memory is still told so.
+    let host_blocked = matches!(
+        &runtime_obs,
+        crate::provider_runtime::RuntimeHealthObservation::Present { phase, detail }
+            if *phase == crate::provider_runtime::RuntimePhase::HostBlocked
+                || detail.get("pin_follow").and_then(|v| v.as_str())
+                    == Some("host-admission-blocked")
+    );
+    if !host_blocked && !crate::speech_routing::parakeet_needed_on(journal, os, arch) {
+        return SpeechSetupPresentation::hidden(true);
+    }
+
     // 4. macOS checks
     if kind == SttRuntimeKind::MacosCoreml {
         let home_dir = match home {
@@ -329,6 +342,22 @@ mod tests {
     use std::path::PathBuf;
     use tempfile::TempDir;
 
+    /// A journal whose speech goes to Parakeet.
+    fn parakeet_journal() -> TempDir {
+        let temp = TempDir::new().unwrap();
+        write_language(temp.path(), "sv");
+        temp
+    }
+
+    fn write_language(journal: &Path, language: &str) {
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            serde_json::to_vec(&json!({"transcribe": {"language": language}})).unwrap(),
+        )
+        .unwrap();
+    }
+
     fn write_install_status(
         journal: &Path,
         state: &str,
@@ -447,7 +476,7 @@ mod tests {
 
     #[test]
     fn test_non_applicable_platforms() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         // Windows with garbage install file
@@ -474,7 +503,7 @@ mod tests {
 
     #[test]
     fn test_linux_ready_proofs_hidden() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         setup_linux_proofs_ready(temp.path());
@@ -494,7 +523,7 @@ mod tests {
 
     #[test]
     fn test_linux_not_desired_phases_hidden() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_runtime_health(temp.path(), "not-desired", None);
@@ -510,7 +539,7 @@ mod tests {
 
     #[test]
     fn test_macos_ready_sentinel_hidden() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let home = temp.path().join("fake_home");
         fs::create_dir_all(&home).unwrap();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
@@ -527,7 +556,7 @@ mod tests {
 
     #[test]
     fn test_macos_missing_or_relative_home() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let pres_none = read_speech_setup(temp.path(), "darwin", "arm64", None, now);
@@ -550,7 +579,7 @@ mod tests {
 
     #[test]
     fn test_malformed_runtime_file_untouched() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let path = temp.path().join("health/providers/runtime/parakeet.json");
@@ -578,7 +607,7 @@ mod tests {
 
     #[test]
     fn test_in_flight_downloading_with_lease_held() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_install_status(
@@ -622,7 +651,7 @@ mod tests {
 
     #[test]
     fn test_paused_states() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_install_status(
@@ -652,7 +681,7 @@ mod tests {
 
     #[test]
     fn test_cooling_and_waiting() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         // Linux backoff with failed -> cooling
@@ -718,8 +747,28 @@ mod tests {
     }
 
     #[test]
+    fn a_journal_that_never_uses_parakeet_has_nothing_to_wait_for() {
+        let temp = parakeet_journal();
+        let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
+        let home = temp.path().join("home");
+        write_install_status(temp.path(), "failed", Some("network"), None, None, None);
+        for (os, arch) in [("linux", "x86_64"), ("darwin", "arm64")] {
+            let shown = |language| {
+                write_language(temp.path(), language);
+                read_speech_setup(temp.path(), os, arch, Some(&home), now).visible
+            };
+            assert!(shown("sv"), "{os}");
+            assert!(!shown("ja"), "{os}");
+        }
+
+        // Too little memory is worth saying whatever the engine.
+        write_runtime_health(temp.path(), "host-blocked", None);
+        assert!(read_speech_setup(temp.path(), "linux", "x86_64", None, now).visible);
+    }
+
+    #[test]
     fn test_host_blocked_attention() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_runtime_health(temp.path(), "host-blocked", None);
@@ -739,7 +788,7 @@ mod tests {
 
     #[test]
     fn test_installed_record_without_proofs_is_attention() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         // Installed in parakeet.json, but proofs are NOT ready on disk
@@ -770,7 +819,7 @@ mod tests {
 
     #[test]
     fn test_unreadable_follow_pins_are_unavailable() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_install_status(temp.path(), "idle", None, None, None, None);
@@ -793,7 +842,7 @@ mod tests {
 
     #[test]
     fn test_in_flight_downloading_with_backoff_pin_is_downloading() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_install_status(
@@ -822,7 +871,7 @@ mod tests {
 
     #[test]
     fn test_in_flight_other_stages_with_lease_held() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let lease = solstone_core_local::install::lease::acquire(temp.path(), "parakeet").unwrap();
@@ -846,7 +895,7 @@ mod tests {
 
     #[test]
     fn test_no_runtime_and_no_install_file_is_waiting() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let pres = read_speech_setup(temp.path(), "linux", "x86_64", None, now);
@@ -863,7 +912,7 @@ mod tests {
 
     #[test]
     fn test_pin_follow_launch_and_install_running_with_idle_is_waiting() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         write_install_status(temp.path(), "idle", None, None, None, None);
@@ -881,7 +930,7 @@ mod tests {
 
     #[test]
     fn test_malformed_install_status_file_is_unavailable_and_unchanged() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let path = temp.path().join("health/providers/parakeet.json");
@@ -903,7 +952,7 @@ mod tests {
 
     #[test]
     fn test_macos_cancelled_within_cooldown_is_paused_not_cooling() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let home = temp.path().join("fake_home_mac_cancelled");
@@ -930,7 +979,7 @@ mod tests {
 
     #[test]
     fn test_macos_malformed_journal_config_is_unavailable() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
 
         let config_path = temp.path().join("config/journal.json");
@@ -951,7 +1000,7 @@ mod tests {
 
     #[test]
     fn unknown_follow_reason_does_not_prescribe_reinstall() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();
         write_install_status(temp.path(), "idle", None, None, None, None);
         write_runtime_health(
@@ -967,7 +1016,7 @@ mod tests {
 
     #[test]
     fn macos_progress_uses_the_shared_active_install_observation() {
-        let temp = TempDir::new().unwrap();
+        let temp = parakeet_journal();
         let home = temp.path().join("mac_home");
         fs::create_dir_all(&home).unwrap();
         let now: Timestamp = "2026-10-17T12:00:00Z".parse().unwrap();

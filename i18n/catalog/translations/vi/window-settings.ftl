@@ -4350,8 +4350,6 @@ journal.window.settings.visible.text.overview = tổng quan
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } và mô hình lời nói đi kèm sẵn với nhật ký và chạy trên bộ xử lý của máy chạy nhật ký,{ $slot2 }{ $slot3 }nên không cần cài thêm gì. xem { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } không chạy được trên mac. chọn "{ $slot2 } - xử lý trên máy" để{ $slot3 }{ $slot4 }chép lời ngay trên máy chạy nhật ký.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } đi kèm sẵn với nhật ký. trước khi chạy, nhật ký sẽ tải mô hình lời nói ({ $slot2 }) từ { $slot3 } vào bộ nhớ đệm nhà cung cấp của nhật ký. xem { $slot4 }. cài bằng
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } chạy trên thiết bị này. mô hình lời nói đi kèm sẵn trong ứng dụng.

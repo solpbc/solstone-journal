@@ -992,6 +992,8 @@ journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } helper not rea
 
 journal.cli.doctor.parakeet.reinstall = reinstall the journal
 
+journal.cli.doctor.parakeet.not.used = this journal doesn't use Parakeet on this computer
+
 journal.cli.doctor.source.default = default
 
 journal.cli.doctor.speakers.ready = { $command } installation ready
@@ -4181,6 +4183,8 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } is only supported on linux and windows
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } helper is not ready yet.
+
+journal.cli.transcribe.parakeet.not.installed = Parakeet's speech files aren't on this computer. download them with { $command }, then run this again.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = response has text but no word timings
 
@@ -10314,6 +10318,8 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = could
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = could not show import size: { $error }{ $line_break }
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet assets: downloading the { $model } { $literal_4 } model ({ $literal_3 }) from { $literal_2 }. see { $literal_1 }.
+
+journal.cli.host.install.models.parakeet.not.used = this journal doesn't use Parakeet on this computer, so it wasn't downloaded. add { $force } to download it anyway.
 
 journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }install and verify { $term }'s bundled { $argument } models (local { $argument_8 } plus bundled{ $line_break }{ $term_9 }{ $path } assets). default action checks the local { $argument_8 } artifacts and{ $line_break }fetches if missing; { $flag } re-fetches; { $flag_12 } verifies only and exits{ $line_break }nonzero on any problem.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }verify bundled assets and local { $argument_8 } artifacts without{ $line_break }{ $spaces_24 }fetching.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }ignore readiness and refetch/verify local { $argument_8 }{ $line_break }{ $spaces_24 }artifacts.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }install or verify only bundled models required for{ $line_break }{ $spaces_24 }journal readiness; do not fetch optional providers.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }journal variant to install or verify. { $literal } honors{ $line_break }{ $spaces_24 }{ $argument_26 } on { $literal_27 }{ $path_28 }, then { $literal }detects.{ $line_break }
 

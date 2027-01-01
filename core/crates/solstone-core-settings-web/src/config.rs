@@ -846,10 +846,11 @@ async fn update_inner(
         }
     };
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    if section == "transcribe"
-        && ["confidential_audio", "backend"]
+    if (section == "transcribe"
+        && ["confidential_audio", "backend", "language", "speech_packs"]
             .iter()
-            .any(|key| changed_fields.contains_key(*key))
+            .any(|key| changed_fields.contains_key(*key)))
+        || (section == "identity" && old_identity_language != new_identity_language)
     {
         let journal_root = journal_root.clone();
         tokio::task::spawn_blocking(move || {
@@ -1007,8 +1008,9 @@ fn apply_settings_config_mutation(
                 give_up_local_engine(obj, data_for_write);
             }
         }
-        let active_lane = solstone_core_system::speech_routing::active_speech_lane_from_config(
+        let active_lane = solstone_core_system::speech_routing::speech_lane(
             Some(&effective_config),
+            raw_lang.as_str().unwrap_or_default(),
             os,
             arch,
         );
@@ -1106,6 +1108,14 @@ fn apply_settings_config_mutation(
                             }
                             target.insert((*key).to_owned(), new_value);
                         }
+                    }
+                    // The owner chose with every language on offer, so nothing looks into it
+                    // again, and a language the journal found for itself is now their choice.
+                    use solstone_core_journal_config::speech_language as speech;
+                    let mark = speech::TRANSCRIBE_LANGUAGE_CHECK_KEY;
+                    if changed_fields.contains_key(*key) || !target.contains_key(mark) {
+                        target.insert(mark.to_owned(), speech::language_check_mark(None));
+                        changed = true;
                     }
                 }
                 continue;

@@ -417,7 +417,8 @@ pub fn read_setup_downloads_with_packaged_speech(
     )
 }
 
-fn read_setup_downloads_with_speech(
+/// Setup's download progress with the speech row the host worked out.
+pub fn read_setup_downloads_with_speech(
     journal: &Path,
     speech: SetupDownloadTask,
     locale: &str,

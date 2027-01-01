@@ -3942,8 +3942,6 @@ journal.window.settings.visible.text.overview = panoramica
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } e il suo modello del parlato vengono inclusi con il diario e girano sul processore del computer del tuo{ $slot2 }{ $slot3 }diario, quindi non c'è niente da installare. vedi { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } non può girare su un mac. scegli "{ $slot2 } - elaborazione locale" per{ $slot3 }{ $slot4 }trascrivere sul computer del tuo diario.
-
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } gira su questo dispositivo. il suo modello del parlato arriva con l'app.
 
 journal.window.settings.visible.text.personal.notes.covers.the.notes.you = Personal notes comprende le note che ti appartengono e quelle condivise con te. su { $slot1 }, un amministratore può dover consentire prima l'accesso API.

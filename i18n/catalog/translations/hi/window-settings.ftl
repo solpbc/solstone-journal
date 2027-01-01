@@ -4040,8 +4040,6 @@ journal.window.settings.visible.text.overview = एक नज़र में
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } और उसका बोली मॉडल जर्नल के साथ आते हैं और आपके{ $slot2 }{ $slot3 }जर्नल के कंप्यूटर के प्रोसेसर पर चलते हैं, इसलिए कुछ इंस्टॉल नहीं करना है। { $slot4 } देखें।
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } Mac पर नहीं चल सकता। अपने जर्नल के कंप्यूटर पर बोली को टेक्स्ट में बदलने के लिए{ $slot3 }{ $slot4 }"{ $slot2 } - स्थानीय प्रोसेसिंग" चुनें।
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } जर्नल के साथ आता है। चलने से पहले, आपका जर्नल { $slot3 } से बोली का मॉडल ({ $slot2 }) इस जर्नल के प्रदाता कैश में लाता है। { $slot4 } देखें। इस कमांड से इंस्टॉल करें:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } इस डिवाइस पर चलता है। इसका बोली मॉडल ऐप के साथ आता है।

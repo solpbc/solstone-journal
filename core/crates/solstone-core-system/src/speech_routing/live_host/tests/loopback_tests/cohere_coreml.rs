@@ -8,6 +8,7 @@
 //! the old files too, so a request for one would succeed and be seen.
 
 mod linux_and_windows;
+mod own_language;
 
 use super::*;
 use crate::speech_routing::native_runtime::{NativeSpeechRuntimeProbe, SpeechComponentPin};
@@ -700,11 +701,11 @@ fn settings_shows_one_size_shared_by_every_offered_language() {
     )
     .speech_packs
     .unwrap();
-    for (tag, others) in [
-        ("ko", ["vi", "ar"]),
-        ("vi", ["ko", "ar"]),
-        ("ar", ["ko", "vi"]),
-    ] {
+    let tags = [
+        "de", "el", "en-US", "es-419", "fr", "it", "nl", "pl", "pt", "ko", "vi", "ar",
+    ];
+    for tag in ["ko", "vi", "ar"] {
+        let others: Vec<_> = tags.iter().filter(|other| **other != tag).collect();
         let row = packs["packs"]
             .as_array()
             .unwrap()

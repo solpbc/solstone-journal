@@ -12,7 +12,9 @@ use std::process::Command;
 use std::sync::mpsc;
 use std::thread;
 
-use serde_json::Value;
+use serde_json::{Value, json};
+#[cfg(target_os = "linux")]
+use solstone_core_local::install::{manifest, pins};
 #[cfg(target_os = "linux")]
 use solstone_core_parakeet_wire::{
     DEFAULT_MAX_AUDIO_SECONDS, DEFAULT_MAX_OUTPUT_BYTES, DEFAULT_MAX_REQUEST_BODY_BYTES, Frame,
@@ -46,6 +48,7 @@ fn standalone_binary_reaches_transcript_publication_with_stubbed_onnx_helpers() 
         fs::copy(model_asset(name), assets.join(name)).expect("copy model asset");
     }
 
+    install_parakeet_model(journal);
     let server = ParakeetStub::start(journal);
     assert!(
         !journal.join("health/parakeet-cpp.port").exists(),
@@ -87,6 +90,30 @@ fn standalone_binary_reaches_transcript_publication_with_stubbed_onnx_helpers() 
         serde_json::from_str(&lines.next().expect("statement line").expect("statement"))
             .expect("statement JSON");
     assert_eq!(statement["text"], "Hello world.");
+}
+
+/// A recording goes to Parakeet only where its model is installed.
+#[cfg(target_os = "linux")]
+fn install_parakeet_model(journal: &Path) {
+    let key = pins::parakeet_artifact_key(std::env::consts::OS, std::env::consts::ARCH)
+        .expect("host supports Parakeet");
+    let paths = pins::parakeet_paths(journal, &key);
+    let model = PathBuf::from(paths["model_path"].as_str().expect("model path"));
+    let root = model.parent().expect("model directory");
+    fs::create_dir_all(root).expect("model directory");
+    fs::write(&model, b"parakeet model").expect("model fixture");
+    let built = manifest::build_manifest(
+        "parakeet",
+        "parakeet-model",
+        "target",
+        json!({"pin_identity": pins::parakeet_model_identity()}),
+        manifest::inventory_for_tree(root, "model").expect("model inventory"),
+        None,
+        None,
+    )
+    .expect("model manifest");
+    manifest::write_manifest(&manifest::artifact_manifest_path(root), &built)
+        .expect("write model manifest");
 }
 
 #[cfg(target_os = "linux")]

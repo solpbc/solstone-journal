@@ -20,14 +20,14 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
 use solstone_core_installation_identity::{
-    OwnerBase, PlatformTag, load_installation_binding, namespace_name, owner_base,
-    root_token_from_path,
+    LifecycleState, OwnerBase, PlatformTag, RootToken, load_installation_binding, namespace_name,
+    owner_base, read_installation_journal_census, root_token_from_path,
 };
 use solstone_core_journal::resolve_identity_root_from_executable_dir;
 use solstone_core_journal_config::speech_language::{
-    ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
-    ReleaseOfferState, SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY,
-    apply_journal_speech_pack_policy, canonicalize_speech_language, resolve_speech_language,
+    ActiveSpeechLane, JournalSpeechPackPolicy, OfferState, ReleaseCatalog, ReleaseOfferState,
+    TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy, canonicalize_speech_language,
+    language_is_checked,
 };
 use solstone_core_journal_config::{read_journal_config, read_journal_config_bound};
 use solstone_core_journal_config_write::{
@@ -57,11 +57,13 @@ use super::readiness::{
     PackTransferEstimate, PackUpdateStatus, PendingColdCancelReceipt, SpeechPackCancelResult,
     SpeechPackControlError, SpeechPackNoticeBundle, SpeechPackRemoveResult, VerifiedPackMember,
 };
+use super::spoken_check::{LanguageCheck, check_spoken_language};
 use super::wake::{CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeSink, WakeReport};
 use super::{
-    HostedSpeechCapabilities, SpeechRouteDecision, active_speech_lane_from_config,
-    evaluate_speech_route, hold_speech_pack_policy_lock_bound, pack_demand_for_language,
-    read_journal_speech_pack_policy_strict,
+    HostedSpeechCapabilities, SpeechRouteDecision, SpeechRouter,
+    hold_speech_pack_policy_lock_bound, pack_demand_for_language, parakeet_answers_here,
+    parakeet_installed_here, read_journal_speech_pack_policy_strict, setup_is_complete,
+    speech_lane,
 };
 
 /// Callosum tract used by short-lived transcribe workers to notify Convey of new local pack demand.
@@ -417,11 +419,14 @@ fn send_pack_demand_hint(journal_root: &Path, extra: Map<String, Value>) -> Resu
 /// embedded desktop hosts, and spawned transcribe workers share one consistent `JournalScope`.
 #[must_use]
 pub fn derive_speech_pack_installation_id() -> String {
-    let exe_dir = std::env::current_exe()
+    derive_speech_pack_installation_id_for_executable_dir(&running_from(), None)
+}
+
+fn running_from() -> PathBuf {
+    std::env::current_exe()
         .ok()
         .and_then(|exe| exe.parent().map(Path::to_path_buf))
-        .unwrap_or_else(|| PathBuf::from("."));
-    derive_speech_pack_installation_id_for_executable_dir(&exe_dir, None)
+        .unwrap_or_else(|| PathBuf::from("."))
 }
 
 /// Pure, testable `installation_id` derivation from an explicit executable directory and optional
@@ -430,6 +435,32 @@ pub fn derive_speech_pack_installation_id() -> String {
 pub fn derive_speech_pack_installation_id_for_executable_dir(
     executable_dir: &Path,
     owner_base_override: Option<&OwnerBase>,
+) -> String {
+    installation_id_with(executable_dir, owner_base_override, |owner, root| {
+        let binding = load_installation_binding(owner, root).ok()?;
+        Some(binding.id.as_hex())
+    })
+}
+
+/// The same `installation_id`, without waiting for a setup that is running. Setup holds the
+/// installation's lock while it waits for children that ask about speech, so a question asked
+/// with the lock would never be answered.
+fn installation_id_without_waiting(
+    executable_dir: &Path,
+    owner_base_override: Option<&OwnerBase>,
+) -> String {
+    installation_id_with(executable_dir, owner_base_override, |owner, root| {
+        let record = read_installation_journal_census(owner, root, false)
+            .ok()?
+            .root_record?;
+        (record.lifecycle == LifecycleState::Adopted).then(|| record.id.as_hex())
+    })
+}
+
+fn installation_id_with(
+    executable_dir: &Path,
+    owner_base_override: Option<&OwnerBase>,
+    adopted_id: impl FnOnce(&OwnerBase, &RootToken) -> Option<String>,
 ) -> String {
     let identity_root = resolve_identity_root_from_executable_dir(executable_dir).or_else(|| {
         executable_dir
@@ -443,9 +474,9 @@ pub fn derive_speech_pack_installation_id_for_executable_dir(
     {
         let resolved_owner = owner_base_override.cloned().or_else(|| owner_base().ok());
         if let Some(owner) = resolved_owner
-            && let Ok(binding) = load_installation_binding(&owner, &root_token)
+            && let Some(id) = adopted_id(&owner, &root_token)
         {
-            return binding.id.as_hex();
+            return id;
         }
         return format!(
             "root:{}",
@@ -574,6 +605,7 @@ impl sp::WakeSink for SpeechPackWakeBridge {
             scope: self.scope.clone(),
             policy,
             corrupt_config: false,
+            parakeet_installed: parakeet_installed_here(&self.journal_root, self.os, self.arch),
             disk_provider: Arc::clone(&self.disk_provider),
             runtime_probe: self.runtime_probe.clone(),
             component_jobs: None,
@@ -604,6 +636,7 @@ struct ReadOnlyManagerReadiness {
     scope: sp::JournalScope,
     policy: JournalSpeechPackPolicy,
     corrupt_config: bool,
+    parakeet_installed: bool,
     disk_provider: Arc<dyn sp::DiskSpaceProvider>,
     runtime_probe: Option<Arc<NativeSpeechRuntimeProbe>>,
     component_jobs: Option<Arc<ComponentJobCoordinator>>,
@@ -647,6 +680,14 @@ impl HostSpeechReadiness for ReadOnlyManagerReadiness {
         Err(self.probe(demand))
     }
 
+    fn parakeet_installed(&self) -> bool {
+        self.parakeet_installed
+    }
+
+    fn parakeet_answers(&self, journal_root: &Path, os: &str, arch: &str) -> bool {
+        parakeet_answers_here(journal_root, os, arch)
+    }
+
     fn total_disk_used_bytes(&self) -> u64 {
         self.manager.total_disk_used_bytes().unwrap_or(0)
     }
@@ -666,6 +707,8 @@ pub struct SpeechPackReconcileReport {
     pub removed_retired_program: bool,
     /// Why one of those two didn't finish. The next reconcile tries again.
     pub superseded_pack_error: Option<&'static str>,
+    /// Whether the pack this journal's own language uses was asked for before any recording was.
+    pub asked_for_journal_language: bool,
     pub startup_reconcile_wakes: usize,
     pub resumed_pending_transfers: usize,
     pub started_waiting_intents: usize,
@@ -690,6 +733,8 @@ pub struct LiveHostSpeechPackService {
     wake_retry_notify: Arc<Notify>,
     worker_mode: bool,
     read_only: bool,
+    /// Whether the last look into the journal's spoken language has to be done again.
+    language_check_unfinished: AtomicBool,
     os: &'static str,
     arch: &'static str,
 }
@@ -740,9 +785,25 @@ impl LiveHostSpeechPackService {
         journal_root: PathBuf,
         catalog: ReleaseCatalog,
     ) -> io::Result<Arc<Self>> {
+        Self::short_lived(journal_root, catalog, derive_speech_pack_installation_id())
+    }
+
+    /// Like [`Self::production_worker`], for questions only. It never waits for a running setup.
+    pub(super) fn production_reader(
+        journal_root: PathBuf,
+        catalog: ReleaseCatalog,
+    ) -> io::Result<Arc<Self>> {
+        let installation_id = installation_id_without_waiting(&running_from(), None);
+        Self::short_lived(journal_root, catalog, installation_id)
+    }
+
+    fn short_lived(
+        journal_root: PathBuf,
+        catalog: ReleaseCatalog,
+        installation_id: String,
+    ) -> io::Result<Arc<Self>> {
         let paths = sp::SpeechPackPaths::for_current_account()?;
         let data_root = speech_component_data_root(&paths);
-        let installation_id = derive_speech_pack_installation_id();
         let scope = sp::JournalScope::from_journal_path(installation_id, &journal_root)?;
         let pack_catalog = sp::SpeechPackCatalog::compiled()
             .map_err(|error| io::Error::other(error.to_string()))?;
@@ -846,6 +907,7 @@ impl LiveHostSpeechPackService {
             wake_retry_notify,
             worker_mode: false,
             read_only,
+            language_check_unfinished: AtomicBool::new(false),
             os: std::env::consts::OS,
             arch: std::env::consts::ARCH,
         })
@@ -908,6 +970,7 @@ impl LiveHostSpeechPackService {
             wake_retry_notify,
             worker_mode: true,
             read_only: false,
+            language_check_unfinished: AtomicBool::new(false),
             os: std::env::consts::OS,
             arch: std::env::consts::ARCH,
         })
@@ -1009,10 +1072,16 @@ impl LiveHostSpeechPackService {
 
     /// Pure read-only check whether this journal currently has an unnotified published wake or an
     /// `OfflineRetrying` / pending transfer that benefits from bounded coordinator backoff retries.
+    /// So do a language check that couldn't finish and a recording that waits for Parakeet.
     #[must_use]
     pub fn has_pending_retry_or_wake(&self) -> bool {
         if self.read_only {
             return false;
+        }
+        if self.language_check_unfinished.load(Ordering::Acquire)
+            || self.wake_coordinator.waits_for_parakeet()
+        {
+            return true;
         }
         let has_component_intent = {
             let store = read_component_intent_store_read_only(&self.manager.paths().state_root);
@@ -1962,6 +2031,14 @@ impl sp::DiskSpaceProvider for StaticTestDiskProvider {
 }
 
 impl HostSpeechReadiness for LiveHostSpeechPackService {
+    fn parakeet_installed(&self) -> bool {
+        parakeet_installed_here(&self.journal_root, self.os, self.arch)
+    }
+
+    fn parakeet_answers(&self, journal_root: &Path, os: &str, arch: &str) -> bool {
+        parakeet_answers_here(journal_root, os, arch)
+    }
+
     fn probe(&self, demand: &PackDemand) -> HostPackSnapshot {
         let policy = match self.read_policy_strict() {
             Ok(policy) => policy,
@@ -2876,14 +2953,8 @@ fn materialize_pending_cold_cancel_receipts_locked(
         .iter()
         .map(|r| r.language_tag.as_str())
         .chain(pending_comp.iter().map(|r| r.language_tag.as_str()))
-        .filter_map(|tag| match canonicalize_speech_language(tag) {
-            CanonicalizeOutcome::Known {
-                canonical,
-                is_baseline: false,
-                ..
-            } => Some(canonical.to_owned()),
-            _ => None,
-        })
+        .filter_map(|tag| canonicalize_speech_language(tag).pack_tag())
+        .map(str::to_owned)
         .collect();
 
     if !pending_tags.is_empty() {
@@ -3080,7 +3151,7 @@ fn leave_superseded_families(
     superseded: &[String],
     sealed: &Result<BTreeMap<String, FileLock>, &'static str>,
     policy: &JournalSpeechPackPolicy,
-    active_lane: ActiveSpeechLane,
+    config: Option<&Map<String, Value>>,
 ) -> Result<bool, &'static str> {
     let paths = service.manager.paths();
     let state = read_speech_pack_state(paths)?;
@@ -3136,7 +3207,7 @@ fn leave_superseded_families(
     let requests: Vec<sp::PackDemand> = requested
         .into_iter()
         .filter(|(language_tag, unfinished)| {
-            active_lane == ActiveSpeechLane::Local
+            speech_lane(config, language_tag, service.os, service.arch) == ActiveSpeechLane::Local
                 && (policy.auto_download || *unfinished)
                 && !policy.is_suppressed(language_tag)
                 && !has_other_claim(language_tag)
@@ -3215,6 +3286,104 @@ fn remove_retired_program(
     probe.remove_retired_component()
 }
 
+/// The pack that a journal speaking a language Parakeet covers asks for by itself, once its setup
+/// is complete. Without this a journal that moved from Parakeet to a pack would keep Parakeet
+/// until its next recording, and a new one would leave its first recording waiting. Other
+/// languages ask at their first recording.
+fn journal_language_pack(
+    service: &LiveHostSpeechPackService,
+    config: Option<&Map<String, Value>>,
+) -> Option<PackDemand> {
+    let config = config?;
+    let policy = read_journal_speech_pack_policy_strict(config).ok()?;
+    let spoken = super::router::journal_language(Some(config));
+    let tag = spoken.tag_str();
+    if !setup_is_complete(config)
+        || !language_is_checked(config)
+        || !spoken.is_baseline()
+        || !policy.auto_download
+        || policy.is_suppressed(tag)
+        || speech_lane(Some(config), tag, service.os, service.arch) != ActiveSpeechLane::Local
+    {
+        return None;
+    }
+    pack_demand_for_language(&service.catalog, tag)
+}
+
+/// Start fetching a pack nobody asked for by hand, its program first if that is missing. `false`
+/// when nothing started: a metered line, too little room, or a pack that can't run here.
+fn start_automatic_transfer(
+    service: &LiveHostSpeechPackService,
+    demand: &PackDemand,
+    claimant: String,
+) -> bool {
+    let demand_2a = to_2a_demand(demand);
+    if let Some(probe) = service.runtime_probe.as_ref() {
+        let Ok(family) = service.preflight_catalog_and_mint(&demand_2a) else {
+            return false;
+        };
+        let cache_root = &service.manager.paths().cache_root;
+        match probe.inspect_component_status(&family, Some(cache_root)) {
+            SpeechComponentStatus::Verified(_) | SpeechComponentStatus::Bundled(_) => {}
+            SpeechComponentStatus::EligibleMissing {
+                archive_bytes,
+                resumable_bytes,
+                disk_required_bytes,
+            } => {
+                if service.metered_provider.metered_state() == sp::MeteredConnectionState::Metered {
+                    return false;
+                }
+                let Ok((already_sealed, model_plan)) =
+                    service.model_disk_plan_for(&demand_2a, &family)
+                else {
+                    return false;
+                };
+                let Some(data_root) = probe.data_root() else {
+                    return false;
+                };
+                let Ok(model_req) = service.check_combined_disk_headroom(
+                    data_root,
+                    already_sealed,
+                    &model_plan,
+                    disk_required_bytes,
+                ) else {
+                    return false;
+                };
+                return service
+                    .launch_component_then_model_job(
+                        demand,
+                        &family,
+                        probe,
+                        false,
+                        false,
+                        false,
+                        Some(claimant),
+                        archive_bytes,
+                        resumable_bytes,
+                        model_req,
+                    )
+                    .is_ok();
+            }
+            SpeechComponentStatus::IntegrityFailed { .. } | SpeechComponentStatus::Unpinned(_) => {
+                return false;
+            }
+        }
+    }
+    let intent = sp::JournalSpeechIntent {
+        auto_download: true,
+        opted_out: false,
+    };
+    matches!(
+        service
+            .manager
+            .ensure_demand(&demand_2a, intent, &claimant)
+            .state,
+        sp::HostPackReadinessState::Downloading
+            | sp::HostPackReadinessState::Verifying
+            | sp::HostPackReadinessState::Ready
+    )
+}
+
 /// Lock-ordered bidirectional startup & coordinator convergence for one bound journal:
 ///
 /// - Skips unconditionally on `--read-only` or active whole-journal restore.
@@ -3226,7 +3395,8 @@ fn remove_retired_program(
 ///   stale `pending_allow_metered_once` clear and pending published wakes run without holding L2.
 /// - **Step C (L1 + L2):** Resumes interrupted upgrades / manual installs via `start_install`
 ///   (non-fatal per language) and cold automatic transfers / waiting `config/speech-intent/` files
-///   via `ensure_demand`, skipping already-active jobs to preserve `operation_epoch`.
+///   via `ensure_demand`, skipping already-active jobs to preserve `operation_epoch`. Also asks for
+///   the pack the journal's own language uses, where Parakeet covers that language too.
 /// - **Step D (L1 only — L2 dropped):** Wakes runnable intents via `wake_coordinator`.
 pub fn reconcile_journal_speech_state(
     service: &LiveHostSpeechPackService,
@@ -3253,13 +3423,32 @@ pub fn reconcile_journal_speech_state(
     };
     let root = guard.root();
 
-    // With no host speech-pack state and no saved language choice there is nothing to converge:
-    // never create `health/speech-pack-policy.lock` or any host cache/state directory for it.
+    // First, because a pack may not take this journal's speech until it has been looked into. It
+    // reads transcripts, so no lock is held.
+    let check = check_spoken_language(&root, &service.catalog, lock_options);
+    let unfinished = check == LanguageCheck::Unfinished;
+    let before = service
+        .language_check_unfinished
+        .swap(unfinished, Ordering::AcqRel);
+    if unfinished && !before {
+        log::warn!(
+            "couldn't look through this journal's transcripts for other languages; Parakeet keeps transcribing and the look will be tried again"
+        );
+    }
+
+    // With no host speech-pack state, no saved language choice and no pack to ask for there is
+    // nothing to converge: never create `health/speech-pack-policy.lock` or any host cache/state
+    // directory for it.
     let paths = service.manager.paths();
     let has_host_state = paths.state_root.join("state.json").exists()
         || paths.state_root.join(COMPONENT_INTENTS_FILENAME).exists()
         || paths.cache_root.join("job.json").exists();
-    if !has_host_state && !super::intent::any_intent_saved(&service.journal_root) {
+    if !has_host_state
+        && !super::intent::any_intent_saved(&service.journal_root)
+        && read_journal_config_bound(root.as_ref())
+            .ok()
+            .is_none_or(|read| journal_language_pack(service, read.config.as_ref()).is_none())
+    {
         return Ok(report);
     }
 
@@ -3366,12 +3555,13 @@ pub fn reconcile_journal_speech_state(
             }
         }
 
-        let active_lane = active_speech_lane_from_config(
+        match leave_superseded_families(
+            service,
+            &superseded,
+            &sealed,
+            &policy,
             post_outbox_read.config.as_ref(),
-            service.os,
-            service.arch,
-        );
-        match leave_superseded_families(service, &superseded, &sealed, &policy, active_lane) {
+        ) {
             Ok(left) => report.left_superseded_pack = left,
             Err(code) => report.superseded_pack_error = Some(code),
         }
@@ -3421,10 +3611,14 @@ pub fn reconcile_journal_speech_state(
             None => JournalSpeechPackPolicy::default(),
         };
 
-        let active_lane =
-            active_speech_lane_from_config(config_read.config.as_ref(), service.os, service.arch);
+        let config = config_read.config.as_ref();
+        let runs_here = |language_tag: &str| {
+            speech_lane(config, language_tag, service.os, service.arch) == ActiveSpeechLane::Local
+        };
 
-        if active_lane == ActiveSpeechLane::Local {
+        // Languages Parakeet covers and the others can be processed in different places, so each
+        // step below asks about its own.
+        {
             // 3a: Resume any durable uncancelled component-install intent (e.g. host restarted
             // mid-helper-download) strictly with `repair_corrupt: false` (never silent background
             // repair!).
@@ -3439,6 +3633,7 @@ pub fn reconcile_journal_speech_state(
                             .filter(|f| {
                                 !f.cancelled
                                     && !f.completed
+                                    && runs_here(&f.language_tag)
                                     && matches!(
                                         f.terminal_state.as_deref(),
                                         None | Some("offline_retrying")
@@ -3576,6 +3771,7 @@ pub fn reconcile_journal_speech_state(
                         claim.desired
                             && claim.pending_target_digest.is_some()
                             && !policy.is_suppressed(lang)
+                            && runs_here(lang)
                     })
                     .map(|(lang, claim)| {
                         let has_active_incumbent = journal
@@ -3597,7 +3793,7 @@ pub fn reconcile_journal_speech_state(
                         &lang,
                         service.os,
                         service.arch,
-                        active_lane,
+                        ActiveSpeechLane::Local,
                         false,
                     ) else {
                         continue;
@@ -3728,7 +3924,23 @@ pub fn reconcile_journal_speech_state(
                 }
             }
 
-            // 3c: Waiting automatic intents in `config/speech-intent/`.
+            // 3c: The pack for the journal's own language, without waiting for a recording.
+            if let Some(demand) = journal_language_pack(service, config)
+                && matches!(
+                    service.probe(&demand).state,
+                    HostPackReadinessState::NotInstalledAuto
+                        | HostPackReadinessState::OfflineRetrying
+                )
+            {
+                let claimant = format!(
+                    "journal-language:{}:{}",
+                    service.scope.journal_id, demand.language_tag
+                );
+                report.asked_for_journal_language =
+                    start_automatic_transfer(service, &demand, claimant);
+            }
+
+            // 3d: Waiting automatic intents in `config/speech-intent/`.
             if policy.auto_download {
                 let (records, _) = list_intents(&service.journal_root);
                 let ro_probe = ReadOnlyManagerReadiness {
@@ -3736,9 +3948,18 @@ pub fn reconcile_journal_speech_state(
                     scope: service.scope.clone(),
                     policy: policy.clone(),
                     corrupt_config: false,
+                    parakeet_installed: service.parakeet_installed(),
                     disk_provider: Arc::clone(&service.disk_provider),
                     runtime_probe: service.runtime_probe.clone(),
                     component_jobs: Some(Arc::clone(&service.component_jobs)),
+                };
+                let router = SpeechRouter {
+                    config,
+                    catalog: &service.catalog,
+                    readiness: &ro_probe,
+                    hosted_caps: &service.hosted_caps,
+                    os: service.os,
+                    arch: service.arch,
                 };
                 for record in records {
                     let Ok(unit_id) = record.unit_id() else {
@@ -3767,21 +3988,7 @@ pub fn reconcile_journal_speech_state(
                     {
                         continue;
                     }
-                    let resolved = resolve_speech_language(SpeechSelectionInput {
-                        existing_bound_intent: Some((record.language.as_str(), record.origin)),
-                        ..Default::default()
-                    });
-                    let route = evaluate_speech_route(
-                        &service.catalog,
-                        &resolved,
-                        active_lane,
-                        service.os,
-                        service.arch,
-                        &policy,
-                        &ro_probe,
-                        &service.hosted_caps,
-                        true,
-                    );
+                    let (_, route) = router.route(Some((record.language.as_str(), record.origin)));
                     if let SpeechRouteDecision::Wait(wait) = route
                         && wait.eligible_for_local_demand
                         && matches!(
@@ -3791,78 +3998,8 @@ pub fn reconcile_journal_speech_state(
                         )
                         && let Some(demand) = wait.demand
                     {
-                        let demand_2a = to_2a_demand(&demand);
                         let claimant = claimant_id_for(&service.journal_root, &unit_id);
-                        if let Some(probe) = service.runtime_probe.as_ref() {
-                            let Ok(family) = service.preflight_catalog_and_mint(&demand_2a) else {
-                                continue;
-                            };
-                            let cache_root = &service.manager.paths().cache_root;
-                            match probe.inspect_component_status(&family, Some(cache_root)) {
-                                SpeechComponentStatus::Verified(_)
-                                | SpeechComponentStatus::Bundled(_) => {}
-                                SpeechComponentStatus::EligibleMissing {
-                                    archive_bytes,
-                                    resumable_bytes,
-                                    disk_required_bytes,
-                                } => {
-                                    if service.metered_provider.metered_state()
-                                        == sp::MeteredConnectionState::Metered
-                                    {
-                                        continue;
-                                    }
-                                    let Ok((already_sealed, model_plan)) =
-                                        service.model_disk_plan_for(&demand_2a, &family)
-                                    else {
-                                        continue;
-                                    };
-                                    let Some(data_root) = probe.data_root() else {
-                                        continue;
-                                    };
-                                    let Ok(model_req) = service.check_combined_disk_headroom(
-                                        data_root,
-                                        already_sealed,
-                                        &model_plan,
-                                        disk_required_bytes,
-                                    ) else {
-                                        continue;
-                                    };
-                                    if service
-                                        .launch_component_then_model_job(
-                                            &demand,
-                                            &family,
-                                            probe,
-                                            false,
-                                            false,
-                                            false,
-                                            Some(claimant),
-                                            archive_bytes,
-                                            resumable_bytes,
-                                            model_req,
-                                        )
-                                        .is_ok()
-                                    {
-                                        report.started_waiting_intents += 1;
-                                    }
-                                    continue;
-                                }
-                                SpeechComponentStatus::IntegrityFailed { .. }
-                                | SpeechComponentStatus::Unpinned(_) => {
-                                    continue;
-                                }
-                            }
-                        }
-                        let intent = sp::JournalSpeechIntent {
-                            auto_download: true,
-                            opted_out: false,
-                        };
-                        let snap = service.manager.ensure_demand(&demand_2a, intent, &claimant);
-                        if matches!(
-                            snap.state,
-                            sp::HostPackReadinessState::Downloading
-                                | sp::HostPackReadinessState::Verifying
-                                | sp::HostPackReadinessState::Ready
-                        ) {
+                        if start_automatic_transfer(service, &demand, claimant) {
                             report.started_waiting_intents += 1;
                         }
                     }
@@ -3898,6 +4035,7 @@ pub fn reconcile_journal_speech_state(
         scope: service.scope.clone(),
         policy: final_policy,
         corrupt_config: false,
+        parakeet_installed: service.parakeet_installed(),
         disk_provider: Arc::clone(&service.disk_provider),
         runtime_probe: service.runtime_probe.clone(),
         component_jobs: Some(Arc::clone(&service.component_jobs)),
@@ -4094,6 +4232,7 @@ fn deliver_post_component_wake(
         scope: scope.clone(),
         policy,
         corrupt_config: false,
+        parakeet_installed: parakeet_installed_here(journal_root, os, arch),
         disk_provider: Arc::clone(disk_provider),
         runtime_probe: runtime_probe.cloned(),
         component_jobs: component_jobs.cloned(),
@@ -4651,6 +4790,9 @@ mod tests {
         ArtifactBindingEvidence, LegacyManifestEvidence, SetupAdmissionRequest, admit_setup,
         journal_token_from_path,
     };
+    use solstone_core_journal_config::speech_language::{
+        SpeechSelectionInput, resolve_speech_language,
+    };
     use tempfile::TempDir;
 
     use crate::speech_routing::intent::journal_binding_id_for;
@@ -4836,6 +4978,18 @@ mod tests {
         })
         .expect("admit setup");
         let expected_hex = admission.binding().id.as_hex();
+        // A child that setup waits for asks while setup still holds the lock.
+        let (answer, answered) = std::sync::mpsc::channel();
+        let (bin, asker) = (version_bin.clone(), owner.clone());
+        std::thread::spawn(move || {
+            let _ = answer.send(installation_id_without_waiting(&bin, Some(&asker)));
+        });
+        assert_eq!(
+            answered
+                .recv_timeout(Duration::from_secs(20))
+                .expect("an answer while setup holds the lock"),
+            expected_hex
+        );
         drop(admission);
         assert_eq!(expected_hex.len(), 32);
 
@@ -4947,7 +5101,7 @@ mod tests {
                 auto_download: true,
                 suppressed_languages: ["te".to_owned()].into_iter().collect(),
             };
-            let route = evaluate_speech_route(
+            let route = crate::speech_routing::evaluate_speech_route(
                 &test_offered_catalog(),
                 &resolved,
                 ActiveSpeechLane::Local,

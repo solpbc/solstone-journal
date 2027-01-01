@@ -3866,8 +3866,6 @@ journal.window.settings.visible.text.overview = 概览
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 及其语音模型随 journal 提供，在你的{ $slot2 }{ $slot3 }journal 所在电脑的处理器上运行，无需安装。见 { $slot4 }。
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 无法在 mac 上运行。选择“{ $slot2 } - 本地处理”，在你的{ $slot3 }{ $slot4 }journal 所在的电脑上转写。
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } 随 journal 一同提供。在它运行之前，你的 journal 会从 { $slot3 } 获取语音模型（{ $slot2 }），放到这个 journal 的提供商缓存中。见 { $slot4 }。使用以下命令安装：
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 在这台设备上运行。其语音模型随应用一同附带。

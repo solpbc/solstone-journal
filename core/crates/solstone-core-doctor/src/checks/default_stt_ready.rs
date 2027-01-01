@@ -36,6 +36,9 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
+    if !parakeet_cpp_stt_ready::needed(context) {
+        return Ok(parakeet_cpp_stt_ready::not_used(check));
+    }
     // Windows runs parakeet through parakeet-cpp, from the signed package.
     // Linux runs bundled parakeet-cpp on both x86_64 and aarch64.
     if (context.platform == crate::vocabulary::Platform::Linux
@@ -115,7 +118,7 @@ mod tests {
         let path = staged.journal_path.join("config/journal.json");
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         let write_config = |cache: &std::path::Path| {
-            fs::write(&path, serde_json::to_vec(&serde_json::json!({"transcribe": {"backend": "parakeet", "parakeet": {"cache_dir": cache}}})).unwrap()).unwrap()
+            fs::write(&path, serde_json::to_vec(&serde_json::json!({"transcribe": {"language": "sv", "backend": "parakeet", "parakeet": {"cache_dir": cache}}})).unwrap()).unwrap()
         };
         let check = || {
             run(
@@ -138,10 +141,41 @@ mod tests {
     }
 
     #[test]
+    fn a_new_journal_is_asked_for_parakeet_only_when_it_speaks_what_only_parakeet_hears() {
+        // Elsewhere English depends on more: Windows comes with Parakeet, which a journal keeps
+        // until its language was looked into, and a Mac runs the pack with a packaged helper.
+        let on_a_pack = if cfg!(target_os = "linux") {
+            "en-US"
+        } else {
+            "ko"
+        };
+        for (language, status) in [(on_a_pack, Status::Skip), ("sv", Status::Warn)] {
+            let mut staged = test_support::context();
+            staged.context.platform = if cfg!(target_os = "macos") {
+                Platform::Darwin
+            } else if cfg!(windows) {
+                Platform::Windows
+            } else {
+                Platform::Linux
+            };
+            staged.context.host_arch = std::env::consts::ARCH.to_owned();
+            let path = staged.journal_path.join("config/journal.json");
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let config = serde_json::json!({"transcribe": {"language": language}});
+            fs::write(&path, config.to_string()).unwrap();
+            let check = test_support::check("default_stt_ready", Severity::Advisory);
+            assert_eq!(run(&staged, check).unwrap().status, status, "{language}");
+        }
+    }
+
+    #[test]
     fn darwin_aarch64_checks_coreml_cache_instead_of_skipping() {
         let mut staged = test_support::context();
         staged.context.platform = Platform::Darwin;
         staged.context.host_arch = "aarch64".to_owned();
+        let path = staged.journal_path.join("config/journal.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, r#"{"transcribe":{"language":"sv"}}"#).unwrap();
         let row = run(
             &staged,
             test_support::check("default_stt_ready", Severity::Advisory),

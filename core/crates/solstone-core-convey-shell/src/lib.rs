@@ -3156,7 +3156,8 @@ fn router_with_roots_and_options(
         setup_host::ConveySetupHost::new(backup_deps.clone())
             .with_packaged_speech(packaged_speech.clone()),
     );
-    let home_setup_reader = packaged_speech.map(|_| {
+    // Home reads the same speech row as setup: the engine this journal uses, not always Parakeet.
+    let home_setup_reader = {
         let host = Arc::clone(&setup_host);
         let reader: solstone_core_home::first_minutes::SetupProgressReader =
             Arc::new(move |journal| {
@@ -3168,8 +3169,8 @@ fn router_with_roots_and_options(
                     journal, downloads,
                 )
             });
-        reader
-    });
+        Some(reader)
+    };
     let home_clock = match fixed_now {
         Some(ts) => solstone_core_home_web::Clock::fixed(ts),
         None => solstone_core_home_web::Clock::system(),

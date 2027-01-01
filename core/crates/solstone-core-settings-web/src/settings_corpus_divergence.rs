@@ -516,12 +516,13 @@ pub fn apply_permanent_journal_computer_copy_divergence(expected: &mut Value) {
     recompute_case_digests(expected);
 }
 
-/// Permanent narrow divergence introduced 2026-12-28: the release transcribes seven
-/// languages beyond the European ones, so both local engines describe the speech packs too.
-/// The capture has no language on beyond the engine's own.
-/// Applies only to the two `description` strings in the five frozen phases.
+/// Permanent narrow divergence introduced 2026-12-28 and reworded since: a speech pack
+/// transcribes every language that has one and Parakeet the rest, so both local engines are
+/// described as the two together, and the first is named for both.
+/// Applies only to the two `description` strings and the first `label` in the five frozen phases.
 pub fn apply_permanent_speech_pack_engine_description_divergence(expected: &mut Value) {
-    const DESCRIPTION: &str = "runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run when you choose another supported language.";
+    const DESCRIPTION: &str = "runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.";
+    const LABEL: &str = "speech packs and Parakeet - local processing";
     for phase in ["established", "malformed", "populated", "rich", "tokened"] {
         for backend in 0..2 {
             let description = expected
@@ -538,6 +539,12 @@ pub fn apply_permanent_speech_pack_engine_description_divergence(expected: &mut 
             );
             *description = Value::String(DESCRIPTION.to_owned());
         }
+        *expected
+            .pointer_mut(&format!(
+                "/phases/{phase}/GET api~1transcribe/normalized/backends/0/label"
+            ))
+            .unwrap_or_else(|| panic!("frozen {phase} GET api/transcribe label")) =
+            Value::String(LABEL.to_owned());
     }
     recompute_case_digests(expected);
 }

@@ -22,9 +22,8 @@ use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_journal_config::speech_language::{
-    ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
-    SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy,
-    canonicalize_speech_language, resolve_speech_language,
+    ActiveSpeechLane, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
+    TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy, canonicalize_speech_language,
 };
 use solstone_core_journal_config::{read_journal_config, read_journal_config_bound};
 use solstone_core_journal_config_write::{
@@ -38,12 +37,11 @@ use solstone_core_system::speech_routing::{
     CallosumSpeechWakeSink, DarkHostSpeechPackControl, DarkHostSpeechReadiness,
     HostPackReadinessState, HostPackSnapshot, HostSpeechPackControl, HostSpeechReadiness,
     HostedSpeechCapabilities, PackDemand, PackUpdateStatus, SpeechPackControlError,
-    SpeechPolicyLockError, SpeechRouteDecision, SpeechWakeCoordinator, SpeechWakeSink,
-    active_speech_lane_from_config, claimant_id_for, evaluate_speech_route,
-    hold_speech_pack_policy_lock_bound, hosted_admits_catalog_tag, journal_binding_id_for,
-    list_intents, pack_demand_for_language, read_journal_speech_pack_policy_strict,
-    read_settings_speech_projections, segment_dir_for_unit, segment_is_tombstoned,
-    source_is_analyzed, source_is_exhausted_failed,
+    SpeechPolicyLockError, SpeechRouteDecision, SpeechRouter, SpeechWakeCoordinator,
+    SpeechWakeSink, claimant_id_for, hold_speech_pack_policy_lock_bound, hosted_admits_catalog_tag,
+    journal_binding_id_for, list_intents, pack_demand_for_language,
+    read_journal_speech_pack_policy_strict, read_settings_speech_projections, segment_dir_for_unit,
+    segment_is_tombstoned, source_is_analyzed, source_is_exhausted_failed, speech_lane,
 };
 
 use crate::http::json_response;
@@ -467,17 +465,12 @@ fn validate_action_common(
         ));
     }
 
-    let CanonicalizeOutcome::Known {
-        canonical,
-        is_baseline: false,
-        ..
-    } = canonicalize_speech_language(raw_tag)
-    else {
+    let Some(canonical) = canonicalize_speech_language(raw_tag).pack_tag() else {
         return Err(speech_error_box(
             StatusCode::BAD_REQUEST,
             "unsupported_language",
             "That language isn't available for local speech packs on this computer.",
-            "requested tag is not a cataloged additional speech language",
+            "requested tag is not a language with a speech pack",
         ));
     };
 
@@ -495,7 +488,7 @@ fn validate_action_common(
 
     let config = read_bound_config(&root)?;
     let strict_policy = read_strict_speech_policy(&config)?;
-    let active_lane = active_speech_lane_from_config(Some(&config), service.os, service.arch);
+    let active_lane = speech_lane(Some(&config), canonical, service.os, service.arch);
     let hosted_admits =
         hosted_admits_catalog_tag(&service.catalog, &service.hosted_caps, canonical);
     let Some(avail) = service.catalog.evaluate(
@@ -568,12 +561,7 @@ pub(crate) fn materialize_pending_cold_cancel_receipts(
         .pending_cold_cancel_receipts(serving_binding)
         .map_err(map_control_error_box)?;
     for receipt in pending {
-        let CanonicalizeOutcome::Known {
-            canonical,
-            is_baseline: false,
-            ..
-        } = canonicalize_speech_language(&receipt.language_tag)
-        else {
+        let Some(canonical) = canonicalize_speech_language(&receipt.language_tag).pack_tag() else {
             continue;
         };
         let _ = mutate_bound_speech_policy(root, lock_options, |policy| {
@@ -649,8 +637,15 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
     if records.is_empty() {
         return;
     }
-    let active_lane = active_speech_lane_from_config(Some(&config), service.os, service.arch);
     let mut any_runnable = false;
+    let router = SpeechRouter {
+        config: Some(&config),
+        catalog: &service.catalog,
+        readiness: service.readiness.as_ref(),
+        hosted_caps: &service.hosted_caps,
+        os: service.os,
+        arch: service.arch,
+    };
 
     for record in records {
         let Ok(unit_id) = record.unit_id() else {
@@ -673,21 +668,10 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
         {
             continue;
         }
-        let resolved = resolve_speech_language(SpeechSelectionInput {
-            existing_bound_intent: Some((record.language.as_str(), record.origin)),
-            ..Default::default()
-        });
-        match evaluate_speech_route(
-            &service.catalog,
-            &resolved,
-            active_lane,
-            service.os,
-            service.arch,
-            &policy,
-            service.readiness.as_ref(),
-            &service.hosted_caps,
-            true,
-        ) {
+        match router
+            .route(Some((record.language.as_str(), record.origin)))
+            .1
+        {
             SpeechRouteDecision::Wait(wait) => {
                 if wait.eligible_for_local_demand
                     && let Some(demand) = wait.demand.as_ref()
@@ -699,7 +683,7 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
                     }
                 }
             }
-            SpeechRouteDecision::BaselineLocal
+            SpeechRouteDecision::BaselineLocal { .. }
             | SpeechRouteDecision::BaselineConfidential
             | SpeechRouteDecision::AdditionalLocal { .. }
             | SpeechRouteDecision::HostedAdditional { .. } => {
@@ -1309,23 +1293,18 @@ pub async fn notices(
     AxumPath(tag): AxumPath<String>,
 ) -> Response {
     spawn_blocking_response(OwnerReadRole::SettingsSpeechPackNotices, move || {
-        let CanonicalizeOutcome::Known {
-            canonical,
-            is_baseline: false,
-            ..
-        } = canonicalize_speech_language(&tag)
-        else {
+        let Some(canonical) = canonicalize_speech_language(&tag).pack_tag() else {
             return speech_error(
                 StatusCode::BAD_REQUEST,
                 "unsupported_language",
                 "That language isn't available for local speech packs on this computer.",
-                "requested tag is not a cataloged additional speech language",
+                "requested tag is not a language with a speech pack",
             );
         };
         let config = read_journal_config(&journal_root)
             .ok()
             .and_then(|read| read.config);
-        let active_lane = active_speech_lane_from_config(config.as_ref(), service.os, service.arch);
+        let active_lane = speech_lane(config.as_ref(), canonical, service.os, service.arch);
         let Some(demand) = pack_demand_for_language(&service.catalog, canonical) else {
             return speech_error(
                 StatusCode::NOT_FOUND,

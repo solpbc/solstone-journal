@@ -4182,8 +4182,6 @@ journal.window.settings.visible.text.overview = 概要
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot2 }{ $slot3 }{ $slot1 }と音声認識モデルはジャーナルに同梱されており、ジャーナルのコンピューターのプロセッサ上で動作するため、インストールするものは何もありません。{ $slot4 }を参照してください。
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot3 }{ $slot4 }{ $slot1 }はMacでは動作しません。ジャーナルのコンピューターで文字起こしするには「{ $slot2 } - ローカル処理」を選んでください。
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 }はジャーナルに同梱されています。実行する前に、{ $slot3 }からこのジャーナルのプロバイダーキャッシュへ音声認識モデル（{ $slot2 }）を取得します。{ $slot4 }を確認してください。インストール方法:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 }はこのデバイス上で動作します。音声認識モデルはアプリに含まれています。

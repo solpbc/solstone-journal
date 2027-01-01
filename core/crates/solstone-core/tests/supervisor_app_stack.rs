@@ -178,7 +178,8 @@ async fn collect_remaining_app_start_refs(
     let stream = loop {
         match UnixStream::connect(&socket).await {
             Ok(stream) => break stream,
-            Err(_) => continue,
+            // A path the system refuses fails at once, so a bare retry would never yield.
+            Err(_) => tokio::time::sleep(Duration::from_millis(1)).await,
         }
     };
     let (read, _write) = stream.into_split();

@@ -23844,13 +23844,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e65727
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = स्पीच पॅक
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = ऐच्छिक भाषेच्या फाइल तुमच्या जर्नलच्या कॉम्प्युटरवर राहतात. तुमची डाउनलोड प्राधान्ये तुमच्या जर्नलसोबत जातात.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = speech packs turn recordings into text on your journal's computer. the packs' files stay there, and your download preferences travel with your journal.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आढळले. तो कॉम्प्युटर मीटर न केलेल्या नेटवर्कवर येईपर्यंत आपोआप डाउनलोड पॉज केले आहेत.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = तुमच्या जर्नलच्या कॉम्प्युटरला त्याचे कनेक्शन मीटर केलेले आहे का हे समजत नाही. त्या कनेक्शनला डेटा मर्यादा असल्यास आपोआप डाउनलोड बंद करा.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = चालू असताना, रेकॉर्डिंगला पहिल्यांदा गरज लागल्यावर तुमच्या जर्नलचा कॉम्प्युटर ऐच्छिक स्पीच पॅक आपोआप डाउनलोड करतो. बंद असताना, पॅक आवश्यक असलेली रेकॉर्डिंग तुम्ही तो येथे इंस्टॉल करेपर्यंत प्रतीक्षेत राहतात. इंस्टॉल केलेले पॅक ऑफलाइन काम करत राहतात.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = when on, your journal's computer downloads a speech pack when your journal needs it. when off, you install packs here yourself. until you do, Parakeet transcribes European languages (its own files download first if they aren't there), and recordings in other languages wait. installed packs keep working offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = स्पीच पॅक आपोआप डाउनलोड करा
 
@@ -23896,6 +23896,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = { $language } ठेवा
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = तुम्ही येथे इंस्टॉल करेपर्यंत आपोआप डाउनलोड { $language } पुन्हा इंस्टॉल करणार नाहीत.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = Parakeet will transcribe { $language } instead. if its speech files aren't on your journal's computer, they download first.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = तुमची रेकॉर्डिंग आणि आधीचे ट्रान्सक्रिप्ट जशीच्या तशी राहतात.
 
@@ -23970,7 +23972,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
    *[other] या जर्नलमध्ये { NUMBER($count, useGrouping: 0) } रेकॉर्डिंग प्रतीक्षेत आहेत
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = इतर डिव्हाइस किंवा इंपोर्टमधून येणाऱ्या रेकॉर्डिंगसह तुमच्या जर्नलमध्ये येणाऱ्या नवीन रेकॉर्डिंगना लागू होते. आधीच प्रतीक्षेत असलेली रेकॉर्डिंग आणि पूर्ण झालेले ट्रान्सक्रिप्ट त्यांची सध्याची भाषा ठेवतात. यामुळे ट्रान्सक्रिप्शनला कोणत्या भाषेची अपेक्षा ठेवावी हे समजते आणि भाषांतर न करता ऐकल्याप्रमाणे शब्द ठेवले जातात.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = your journal chose { $language } because it's among the languages set on your journal's computer, or in the browser you used for setup. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = your journal chose { $language } because some of your recent recordings are in it. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = applies to recordings as they arrive in your journal, including recordings from other devices or imports. finished transcripts keep their current language, and so do most recordings waiting for a speech pack. this tells transcription what language to expect and keeps words as heard, without translating. if you mix English with a European language that has no speech pack, such as Swedish, choose that language: the Parakeet speech model transcribes both. the card below says if the language you chose uses a speech pack.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = { $language } (तुमच्या जर्नलची भाषा वापरा)
 
@@ -24008,6 +24014,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = तुमच्या जर्नलसाठी स्पीच पॅक आपोआप डाउनलोड होणे बंद आहे. तुम्ही खालील "स्पीच पॅक" विभागात { $language } इंस्टॉल करेपर्यंत { $language } भाषेवर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = automatic speech pack downloads are off for your journal. to use the { $language } speech pack, install it under speech packs below.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन असल्यामुळे आपोआप डाउनलोड होणे पॉज केले आहे. मीटर न केलेल्या नेटवर्कवर आल्यावर तो प्रतीक्षेतील किंवा नवीन { $language } रेकॉर्डिंगसाठी स्पीच फाइल डाउनलोड करेल किंवा तुम्ही खालील "स्पीच पॅक" विभागात डाउनलोड सुरू करू शकता.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = { $language } बोलणे मजकुरात बदलण्याची सोय अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंग, त्यांमध्ये कोणतीही भाषा बोलली असली तरी, तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. तुमच्या जर्नलसाठी हे तयार होताच ती आपोआप ट्रान्सक्राइब होतात. तुम्ही प्रामुख्याने दुसरी भाषा बोलत असल्यास नवीन ऑडिओ रेकॉर्डिंगसाठी ती वर निवडा.
@@ -24017,6 +24025,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e652e7a65726f2e7361766564 = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे. ते आपोआप पुन्हा प्रयत्न करेल.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = विचारप्रक्रिया उघडा
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = Parakeet transcribes { $language }. its speech files (about { $size }) download to your journal's computer first, and recordings wait until they're there.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = for now, Parakeet transcribes { $language } on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = तुमच्या जर्नलच्या कॉम्प्युटरवर तयार.
 
@@ -24202,7 +24214,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = टोकन दाखवा
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = तुमच्या जर्नलच्या कॉम्प्युटरवर चालते: Parakeet इंग्रजी आणि इतर 24 युरोपियन भाषा हाताळते आणि तुम्ही दुसरी सपोर्ट असलेली भाषा निवडल्यास ऐच्छिक लोकल स्पीच पॅक चालतात.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = { "Parakeet TDT" } वापरून डिव्हाइसवर स्पीच रेकग्निशन: mac वर { "Core ML" } हेल्पर, linux आणि windows वर सोबत दिलेला { "parakeet.cpp" } हेल्पर.
 
@@ -24219,6 +24231,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6370702e6c6f63616c2e70726f63657373696e672e6c696e75782e616e642e77696e646f7773 = { "parakeet.cpp" } - लोकल प्रोसेसिंग (linux आणि windows)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - लोकल प्रोसेसिंग
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = speech packs and { "Parakeet" } - local processing
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Arabic
 
@@ -24969,7 +24983,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f766
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = { "parakeet.cpp" } आणि त्याचे स्पीच मॉडेल जर्नलसोबत येतात आणि तुमच्या{ "\u000a" }{ "          " }जर्नलच्या कॉम्प्युटरमधील प्रोसेसरवर चालतात, त्यामुळे काहीही इंस्टॉल करण्याची गरज नाही. { "THIRD_PARTY_NOTICES.md" } पहा.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e = { "parakeet.cpp" } हे mac वर चालू शकत नाही. तुमच्या जर्नलच्या कॉम्प्युटरवर{ "\u000a" }{ "          " }ट्रान्सक्राइब करण्यासाठी "{ "Parakeet" } - लोकल प्रोसेसिंग" निवडा.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = { "parakeet.cpp" } can't run on a mac. choose the other backend.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } जर्नलसोबत येते. ते चालण्यापूर्वी, तुमचे जर्नल { "updates.solstone.app" } वरून स्पीच मॉडेल ({ "CC-BY-4.0" }) या जर्नलच्या प्रदाता कॅशेमध्ये आणते. { "THIRD_PARTY_NOTICES.md" } पहा. इंस्टॉल करण्यासाठी:
 

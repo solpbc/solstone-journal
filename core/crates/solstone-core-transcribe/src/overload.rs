@@ -22,7 +22,8 @@ pub(crate) const REASON: &str = "hosted_transcribe_backpressure";
 /// The least time between automatic sends of one recording after an overload.
 const REST: SignedDuration = SignedDuration::from_mins(5);
 
-/// The attempt count to save with an overload. It never exhausts a recording
+/// The attempt count to save with a failure that isn't the recording's: an
+/// overload, or a Parakeet that isn't up yet. It never exhausts a recording
 /// that still had tries, and never gives tries back to one that is held.
 pub(crate) fn attempts_after(prior: i64, held: bool) -> i64 {
     if held {

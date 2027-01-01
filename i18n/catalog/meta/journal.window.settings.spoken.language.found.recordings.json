@@ -1,0 +1,21 @@
+{
+  "description": "Settings view, under the spoken-language list. The journal set this language itself after finding it in its own recent transcripts.",
+  "context": "Settings view, under the spoken-language list. The journal set this language itself after finding it in its own recent transcripts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "30ac26521e3de1eae799b566c39ac930221044efb11d32949672d88355419900",
+  "max_length": 700,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

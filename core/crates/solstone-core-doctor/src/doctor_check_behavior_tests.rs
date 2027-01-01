@@ -328,13 +328,14 @@ fn incomplete(context: &CheckContext, day: &str) {
         ))
         .unwrap();
 }
+/// The journal speaks Swedish, which only Parakeet hears, so its checks apply.
 #[cfg(all(test, feature = "full-tests"))]
 fn config_backend(context: &CheckContext, backend: &str) {
     let path = context.journal_path.join("config/journal.json");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(
         path,
-        format!(r#"{{"transcribe":{{"backend":"{backend}"}}}}"#),
+        format!(r#"{{"transcribe":{{"language":"sv","backend":"{backend}"}}}}"#),
     )
     .unwrap();
 }
@@ -1765,7 +1766,15 @@ fn client_ingest_health_formats_rejection_date_and_unknown_fallback() {
 
 #[test]
 fn setup_json_and_jsonl_filters_receive_advisory_warning() {
-    let warned = run(&args(), &fixture());
+    let context = fixture();
+    // Only a journal that uses Parakeet is warned about it.
+    fs::create_dir_all(context.journal_path.join("config")).unwrap();
+    fs::write(
+        context.journal_path.join("config/journal.json"),
+        r#"{"transcribe":{"language":"sv"}}"#,
+    )
+    .unwrap();
+    let warned = run(&args(), &context);
     let json = serde_json::json!({"checks": warned});
     let json_matches = json["checks"]
         .as_array()

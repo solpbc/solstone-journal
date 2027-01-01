@@ -25101,13 +25101,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e65727
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = pacchetti del parlato
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = i file linguistici opzionali restano sul computer del tuo diario. le tue preferenze di download viaggiano con il tuo diario.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = speech packs turn recordings into text on your journal's computer. the packs' files stay there, and your download preferences travel with your journal.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = connessione a consumo rilevata sul computer del tuo diario. i download automatici sono in pausa finché non si trova su una rete non a consumo.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = il computer del tuo diario non riesce a stabilire se la connessione è a consumo. disattiva i download automatici se quella connessione ha un limite di dati.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivato, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = when on, your journal's computer downloads a speech pack when your journal needs it. when off, you install packs here yourself. until you do, Parakeet transcribes European languages (its own files download first if they aren't there), and recordings in other languages wait. installed packs keep working offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = scarica automaticamente i pacchetti del parlato
 
@@ -25154,6 +25154,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = mantieni { $language }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = i download automatici non reinstalleranno { $language } finché non lo installi qui.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = Parakeet will transcribe { $language } instead. if its speech files aren't on your journal's computer, they download first.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = le tue registrazioni e le trascrizioni esistenti restano intatte.
 
@@ -25231,7 +25233,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
    *[other] { NUMBER($count, useGrouping: 0) } registrazioni in attesa in questo diario
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = si applica alle registrazioni man mano che arrivano nel tuo diario, comprese quelle provenienti da altri dispositivi o da importazioni. le registrazioni già in attesa e le trascrizioni completate mantengono la loro lingua attuale. questa impostazione indica alla trascrizione quale lingua aspettarsi e conserva le parole così come sono state pronunciate, senza tradurre.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = your journal chose { $language } because it's among the languages set on your journal's computer, or in the browser you used for setup. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = your journal chose { $language } because some of your recent recordings are in it. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = applies to recordings as they arrive in your journal, including recordings from other devices or imports. finished transcripts keep their current language, and so do most recordings waiting for a speech pack. this tells transcription what language to expect and keeps words as heard, without translating. if you mix English with a European language that has no speech pack, such as Swedish, choose that language: the Parakeet speech model transcribes both. the card below says if the language you chose uses a speech pack.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = { $language } (segui la lingua del tuo diario)
 
@@ -25269,6 +25275,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = i download automatici dei pacchetti del parlato sono disattivati per il tuo diario. le registrazioni impostate su { $language } resteranno in attesa finché non installi { $language } sotto pacchetti del parlato qui sotto.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = automatic speech pack downloads are off for your journal. to use the { $language } speech pack, install it under speech packs below.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = il computer del tuo diario usa una connessione a consumo, quindi i download automatici sono in pausa. scaricherà i file del parlato per { $language } su una rete non a consumo per le registrazioni in attesa o nuove impostate su { $language }, oppure puoi avviare il download sotto pacchetti del parlato qui sotto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni audio restano in attesa nel tuo diario, qualunque sia la lingua parlata. vengono trascritte automaticamente non appena sarà pronta per il tuo diario. se parli soprattutto un'altra lingua, sceglila sopra per le nuove registrazioni audio.
@@ -25278,6 +25286,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e652e7a65726f2e7361766564 = il download per { $language } è in pausa perché il computer del tuo diario non è riuscito a raggiungere updates.solstone.app. riproverà automaticamente.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = apri il ragionamento
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = Parakeet transcribes { $language }. its speech files (about { $size }) download to your journal's computer first, and recordings wait until they're there.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = for now, Parakeet transcribes { $language } on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = pronto sul computer del tuo diario.
 
@@ -25491,7 +25503,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = mostra il token
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = funziona sul computer del tuo diario: Parakeet gestisce l'inglese e altre 24 lingue europee, mentre i pacchetti del parlato locali opzionali vengono eseguiti quando scegli un'altra lingua supportata.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = riconoscimento vocale sul dispositivo tramite { "Parakeet TDT" }: un ausiliario { "Core ML" } su mac e l'ausiliario { "parakeet.cpp" } incluso su linux e windows.
 
@@ -25508,6 +25520,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6370702e6c6f63616c2e70726f63657373696e672e6c696e75782e616e642e77696e646f7773 = { "parakeet.cpp" } - elaborazione locale (linux e windows)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - elaborazione locale
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = speech packs and { "Parakeet" } - local processing
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Arabic
 
@@ -26343,7 +26357,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f766
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = { "parakeet.cpp" } e il suo modello del parlato vengono inclusi con il diario e girano sul processore del computer del tuo{ "\u000a" }{ "          " }diario, quindi non c'è niente da installare. vedi { "THIRD_PARTY_NOTICES.md" }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e = { "parakeet.cpp" } non può girare su un mac. scegli "{ "Parakeet" } - elaborazione locale" per{ "\u000a" }{ "          " }trascrivere sul computer del tuo diario.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = { "parakeet.cpp" } can't run on a mac. choose the other backend.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } è incluso nel diario. prima che possa avviarsi, il tuo diario scarica il modello del parlato ({ "CC-BY-4.0" }) da { "updates.solstone.app" } nella cache dei fornitori di questo diario. vedi { "THIRD_PARTY_NOTICES.md" }. installa con
 

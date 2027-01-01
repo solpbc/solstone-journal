@@ -1,0 +1,23 @@
+{
+  "description": "Settings view, transcription backend option on a computer where languages use speech packs and Parakeet covers the rest.",
+  "context": "Settings view, transcription backend option on a computer where languages use speech packs and Parakeet covers the rest.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6ae12fd4471060e29ab7ed8330bc35f2fbd267323a217269bc85bc0b1b7ccf75",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "Parakeet"
+    }
+  ]
+}

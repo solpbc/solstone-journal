@@ -1,0 +1,23 @@
+{
+  "description": "Printed by install-models when this journal's speech goes to a speech pack or to confidential processing.",
+  "context": "Printed by install-models when this journal's speech goes to a speech pack or to confidential processing.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "003809985027510720d0c7ba9ee7bf43f57a38dd4b4930581378ea97c928710d",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "force",
+      "kind": "accepted-input",
+      "value": "--force"
+    }
+  ]
+}

@@ -4273,8 +4273,6 @@ journal.window.settings.visible.text.overview = vue d’ensemble
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } et son modèle vocal sont fournis avec le journal et s’exécutent sur le processeur de l’ordinateur de ton{ $slot2 }{ $slot3 }journal, il n’y a donc rien à installer. voir { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ne peut pas fonctionner sur un mac. choisis "{ $slot2 } - traitement local" pour{ $slot3 }{ $slot4 }transcrire sur l’ordinateur de ton journal.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } est fourni avec le journal. avant de pouvoir s’exécuter, ton journal récupère le modèle vocal ({ $slot2 }) depuis { $slot3 } dans le cache de fournisseurs de ce journal. voir { $slot4 }. installer avec
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } s’exécute sur cet appareil. son modèle vocal est fourni avec l’app.

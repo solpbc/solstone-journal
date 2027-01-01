@@ -9,13 +9,12 @@ use std::fs;
 use std::io;
 use std::path::Path;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
 use serde_json::{Map, Value, json};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
-use solstone_core_journal_config::speech_language::{
-    ReleaseCatalog, SpeechSelectionInput, read_journal_speech_pack_policy, resolve_speech_language,
-};
+use solstone_core_journal_config::speech_language::ReleaseCatalog;
 
 use super::intent::{
     RawFileDigest, SpeechIntentRecord, claimant_id_for, hash_raw_file, hold_intent_shard_lock,
@@ -24,8 +23,8 @@ use super::intent::{
 };
 use super::readiness::HostSpeechReadiness;
 use super::{
-    HostedSpeechCapabilities, SpeechRouteDecision, active_speech_lane_from_config,
-    evaluate_speech_route, pack_demand_for_language,
+    HostedSpeechCapabilities, PARAKEET_NOT_INSTALLED, SpeechRouteDecision, SpeechRouter,
+    pack_demand_for_language,
 };
 use crate::work_retry::{self, Unit};
 
@@ -142,8 +141,8 @@ const LONGEST_REPEAT: Duration = Duration::from_secs(6 * 60 * 60);
 /// A wake that was sent for a recording still waiting for its words.
 struct SentWake {
     unit_id: String,
-    /// When to send it again. `None` once a run has failed: that run used one of the recording's
-    /// few tries, so the wake arrived and the next try isn't this coordinator's to spend.
+    /// When to send it again. `None` once a run has failed: the wake arrived, and the next try isn't
+    /// this coordinator's to spend.
     again_at: Option<Instant>,
     wait: Duration,
 }
@@ -171,6 +170,9 @@ impl SentWake {
 #[derive(Default)]
 pub struct SpeechWakeCoordinator {
     active: Mutex<BTreeMap<CoalesceKey, SentWake>>,
+    /// Whether the last pass found a recording that waits for Parakeet to be installed or to
+    /// start. Nothing says when that is done, so it has to be looked for.
+    waits_for_parakeet: AtomicBool,
 }
 
 impl SpeechWakeCoordinator {
@@ -209,6 +211,11 @@ impl SpeechWakeCoordinator {
         active.retain(|(d, s, seg, raw, _), _| {
             !(d == day && s.as_deref() == stream && seg == segment && raw == raw_name)
         });
+    }
+
+    /// Whether a recording was waiting for Parakeet at the last pass.
+    pub fn waits_for_parakeet(&self) -> bool {
+        self.waits_for_parakeet.load(Ordering::Acquire)
     }
 
     /// When the first recording that was woken and still waits is due to be woken again.
@@ -318,11 +325,17 @@ impl SpeechWakeCoordinator {
             errors,
             ..WakeReport::default()
         };
-        let active_lane = active_speech_lane_from_config(config, os, arch);
-        let policy = config
-            .map(read_journal_speech_pack_policy)
-            .unwrap_or_default();
+        let router = SpeechRouter {
+            config,
+            catalog,
+            readiness,
+            hosted_caps,
+            os,
+            arch,
+        };
         let mut grouped: BTreeMap<SegmentGroupKey, Vec<(String, u64)>> = BTreeMap::new();
+        let mut waits_for_parakeet = false;
+        let mut parakeet_answers = None;
 
         for record in records {
             let Ok(unit_id) = record.unit_id() else {
@@ -433,29 +446,9 @@ impl SpeechWakeCoordinator {
             });
 
             // 2. Evaluate readiness via read-only probe before hashing the raw file.
-            let resolved = resolve_speech_language(SpeechSelectionInput {
-                existing_bound_intent: Some((record.language.as_str(), record.origin)),
-                ..Default::default()
-            });
-            let route = evaluate_speech_route(
-                catalog,
-                &resolved,
-                active_lane,
-                os,
-                arch,
-                &policy,
-                readiness,
-                hosted_caps,
-                true,
-            );
-            let runnable = matches!(
-                route,
-                SpeechRouteDecision::BaselineLocal
-                    | SpeechRouteDecision::BaselineConfidential
-                    | SpeechRouteDecision::AdditionalLocal { .. }
-                    | SpeechRouteDecision::HostedAdditional { .. }
-            );
-            if !runnable {
+            let (_, route) = router.route(Some((record.language.as_str(), record.origin)));
+            if let Some(wait) = router.wait_for(&route) {
+                waits_for_parakeet |= wait.reason_code == PARAKEET_NOT_INSTALLED;
                 report.waiting_files += 1;
                 continue;
             }
@@ -464,6 +457,14 @@ impl SpeechWakeCoordinator {
             if !self.is_due(&coalesce_key) {
                 unconfirmed.remove(&coalesce_key);
                 report.coalesced_files += 1;
+                continue;
+            }
+            if matches!(route, SpeechRouteDecision::BaselineLocal { .. })
+                && !*parakeet_answers
+                    .get_or_insert_with(|| readiness.parakeet_answers(journal_root, os, arch))
+            {
+                waits_for_parakeet = true;
+                report.waiting_files += 1;
                 continue;
             }
             let digest = match hash_raw_file(&raw_path) {
@@ -501,6 +502,8 @@ impl SpeechWakeCoordinator {
         }
 
         self.forget(journal_root, &unconfirmed, &listed);
+        self.waits_for_parakeet
+            .store(waits_for_parakeet, Ordering::Release);
 
         for ((day, stream, segment), entries) in grouped {
             let files: Vec<String> = entries.iter().map(|(f, _)| f.clone()).collect();

@@ -1107,9 +1107,13 @@ impl SuppressionCounts {
         }
     }
 
+    fn any(&self) -> bool {
+        self.silence + self.runaway + self.max_tokens > 0
+    }
+
     fn log(&self) {
         let lost = self.runaway - self.runaway_recovered + self.max_tokens;
-        if self.silence + self.runaway + self.max_tokens == 0 {
+        if !self.any() {
             return;
         }
         let level = if lost > 0 {
@@ -1450,6 +1454,10 @@ impl AdditionalSpeechSession for LiveAdditionalSpeechSession {
             profile_id: self.profile_id.clone(),
             allows_untimed_windows: self.untimed_windows,
         }
+    }
+
+    fn left_windows_empty_on_purpose(&self) -> bool {
+        self.suppressed.any()
     }
 }
 

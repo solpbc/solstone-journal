@@ -14,19 +14,19 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
-    ADDITIONAL_LANGUAGE_TAGS, CanonicalizeOutcome, PICKER_B_BASELINE_TAGS, ReleaseCatalog,
-    SpeechSelectionInput, canonicalize_speech_language, explicit_transcribe_language,
-    raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
+    ADDITIONAL_LANGUAGE_TAGS, CanonicalizeOutcome, OfferState, PARAKEET_LANGUAGES_WITH_A_PACK,
+    PICKER_EUROPEAN_TAGS, ReleaseCatalog, canonicalize_speech_language,
+    read_journal_speech_pack_policy, speech_language_autonym,
 };
 use solstone_core_processing_record::{MediaKind, media_kind, vocab};
 use solstone_core_system::speech_routing::{
     CallosumSpeechWakeSink, DarkHostSpeechReadiness, HOSTED_SPEECH_V2_PROTOCOL, HostPackSnapshot,
     HostSpeechReadiness, HostedSpeechCapabilities, RetargetError, RetargetOutcome, RetargetRequest,
-    SpeechIntentRecord, SpeechRouteDecision, SpeechWakeEnvelope, SpeechWakeSink,
-    active_speech_lane_from_config, apply_portable_policy_to_snapshot, claimant_id_for,
-    evaluate_speech_route, format_cas_revision, hash_raw_file, intent_dir_exists, is_safe_filename,
-    list_intents, pack_demand_for_language, retarget_pending_source, segment_is_tombstoned,
-    source_is_analyzed, source_is_exhausted_failed, unit_for_segment_raw,
+    SpeechIntentRecord, SpeechRouteDecision, SpeechRouter, SpeechWakeEnvelope, SpeechWakeSink,
+    apply_portable_policy_to_snapshot, claimant_id_for, format_cas_revision, hash_raw_file,
+    intent_dir_exists, is_safe_filename, list_intents, pack_demand_for_language,
+    retarget_pending_source, segment_is_tombstoned, source_is_analyzed, source_is_exhausted_failed,
+    speech_lane, unit_for_segment_raw,
 };
 use solstone_core_system::work_retry::Unit;
 
@@ -67,6 +67,17 @@ impl SpeechWebDeps {
             wake_sink: Arc::new(CallosumSpeechWakeSink::for_journal(journal_root)),
             os: std::env::consts::OS,
             arch: std::env::consts::ARCH,
+        }
+    }
+
+    fn router<'a>(&'a self, config: Option<&'a Map<String, Value>>) -> SpeechRouter<'a> {
+        SpeechRouter {
+            config,
+            catalog: &self.catalog,
+            readiness: self.readiness.as_ref(),
+            hosted_caps: &self.hosted_caps,
+            os: self.os,
+            arch: self.arch,
         }
     }
 }
@@ -162,13 +173,6 @@ fn jsonl_is_analyzed_without_raw(path: &Path, header: Option<&Map<String, Value>
     solstone_core_processing_record::jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
 }
 
-fn autonym_for_tag(tag: &str) -> Option<&'static str> {
-    match canonicalize_speech_language(tag) {
-        CanonicalizeOutcome::Known { autonym, .. } => Some(autonym),
-        CanonicalizeOutcome::Unsupported { .. } => None,
-    }
-}
-
 fn build_published_provenance(header: Option<&Map<String, Value>>, fallback_tag: &str) -> Value {
     if let Some(prov) = header
         .and_then(|h| h.get("speech_provenance"))
@@ -181,7 +185,7 @@ fn build_published_provenance(header: Option<&Map<String, Value>>, fallback_tag:
     {
         return json!({
             "spoken_tag": spoken_tag,
-            "spoken_autonym": autonym_for_tag(spoken_tag),
+            "spoken_autonym": speech_language_autonym(spoken_tag),
             "timing_precision": timing_precision,
             "profile_id": profile_id,
         });
@@ -193,7 +197,7 @@ fn build_published_provenance(header: Option<&Map<String, Value>>, fallback_tag:
         .unwrap_or("parakeet-tdt-0.6b-v3");
     json!({
         "spoken_tag": fallback_tag,
-        "spoken_autonym": autonym_for_tag(fallback_tag),
+        "spoken_autonym": speech_language_autonym(fallback_tag),
         "timing_precision": "word_bounds",
         "profile_id": profile_id,
     })
@@ -323,9 +327,9 @@ pub(crate) fn build_segment_audio_speech(
         return None;
     }
 
-    let active_lane = active_speech_lane_from_config(config_map.as_ref(), speech.os, speech.arch);
-    let explicit_lang = config_map.as_ref().and_then(explicit_transcribe_language);
-    let raw_journal_lang = config_map.as_ref().and_then(raw_identity_language);
+    let lane_for =
+        |language: &str| speech_lane(config_map.as_ref(), language, speech.os, speech.arch);
+    let router = speech.router(config_map.as_ref());
     let policy = config_map
         .as_ref()
         .map(read_journal_speech_pack_policy)
@@ -333,15 +337,17 @@ pub(crate) fn build_segment_audio_speech(
     let retention_seg_rel = solstone_core_retention::layout::segment_rel(day, stream, key);
     let tombstoned = segment_is_tombstoned(dir);
 
-    // Build selectable Picker Variant B retarget options (5 packaged European autonyms +
-    // selectable additional languages).
+    // The European languages, then the other selectable ones. The European ones with a pack on this
+    // computer are filled in with the packs below.
     let mut retarget_options = Vec::new();
-    for baseline_tag in PICKER_B_BASELINE_TAGS {
-        let Some(avail) =
-            speech
-                .catalog
-                .evaluate(baseline_tag, speech.os, speech.arch, active_lane, true)
-        else {
+    for baseline_tag in PICKER_EUROPEAN_TAGS {
+        let Some(avail) = speech.catalog.evaluate(
+            baseline_tag,
+            speech.os,
+            speech.arch,
+            lane_for(baseline_tag),
+            true,
+        ) else {
             continue;
         };
         retarget_options.push(json!({
@@ -356,7 +362,10 @@ pub(crate) fn build_segment_audio_speech(
             "total_bytes_complete": true,
         }));
     }
-    for tag in ADDITIONAL_LANGUAGE_TAGS {
+    for tag in PARAKEET_LANGUAGES_WITH_A_PACK
+        .into_iter()
+        .chain(ADDITIONAL_LANGUAGE_TAGS)
+    {
         let hosted_admits = speech.catalog.offer_for(tag).is_some_and(|offer| {
             speech.hosted_caps.is_offered_by_any_admitted_profile(
                 tag,
@@ -367,18 +376,18 @@ pub(crate) fn build_segment_audio_speech(
         let Some(avail) =
             speech
                 .catalog
-                .evaluate(tag, speech.os, speech.arch, active_lane, hosted_admits)
+                .evaluate(tag, speech.os, speech.arch, lane_for(tag), hosted_admits)
         else {
             continue;
         };
-        if !avail.is_selectable() {
+        if !avail.is_selectable() || avail.offer_state == OfferState::Baseline {
             continue;
         }
         let snapshot = pack_demand_for_language(&speech.catalog, tag)
             .map(|demand| speech.readiness.probe(&demand))
             .unwrap_or_else(|| HostPackSnapshot::dark_unsupported(avail.model_bytes));
         let transfer = snapshot.transfer.normalized();
-        retarget_options.push(json!({
+        let option = json!({
             "tag": avail.tag,
             "autonym": avail.autonym,
             "tier": avail.route_tier.as_str(),
@@ -388,7 +397,14 @@ pub(crate) fn build_segment_audio_speech(
             "notices_bytes": transfer.notices_bytes,
             "incremental_bytes": transfer.incremental_bytes,
             "total_bytes_complete": transfer.total_bytes_complete,
-        }));
+        });
+        match retarget_options
+            .iter_mut()
+            .find(|known| known["tag"] == avail.tag)
+        {
+            Some(known) => *known = option,
+            None => retarget_options.push(option),
+        }
     }
 
     let mut sources_json = Vec::new();
@@ -460,16 +476,12 @@ pub(crate) fn build_segment_audio_speech(
             None
         };
 
-        let resolved = resolve_speech_language(SpeechSelectionInput {
-            existing_bound_intent: intent.map(|rec| (rec.language.as_str(), rec.origin)),
-            explicit_transcribe_language: explicit_lang,
-            raw_configured_journal_language: raw_journal_lang,
-            ..Default::default()
-        });
+        let bound = intent.map(|rec| (rec.language.as_str(), rec.origin));
+        let resolved = router.language_of(bound);
 
         let (bound_tag, bound_autonym, bound_origin, bound_rev) = if let Some(rec) = intent {
             (
-                rec.language.clone(),
+                resolved.tag_str().to_owned(),
                 resolved.autonym(),
                 rec.origin.as_str(),
                 rec.correction_revision,
@@ -483,7 +495,7 @@ pub(crate) fn build_segment_audio_speech(
         {
             (
                 prov_tag.to_owned(),
-                autonym_for_tag(prov_tag),
+                speech_language_autonym(prov_tag),
                 resolved.origin().as_str(),
                 0,
             )
@@ -496,6 +508,7 @@ pub(crate) fn build_segment_audio_speech(
             )
         };
 
+        let active_lane = lane_for(&bound_tag);
         let wait_json = if state == "missing_original" {
             let model_bytes = speech
                 .catalog
@@ -519,17 +532,7 @@ pub(crate) fn build_segment_audio_speech(
                 "next_action": "none",
             })
         } else if state == "pending" {
-            match evaluate_speech_route(
-                &speech.catalog,
-                &resolved,
-                active_lane,
-                speech.os,
-                speech.arch,
-                &policy,
-                speech.readiness.as_ref(),
-                &speech.hosted_caps,
-                intent.is_some(),
-            ) {
+            match router.route_on(active_lane, &resolved, bound) {
                 SpeechRouteDecision::Wait(wait) => {
                     let offer_model = speech
                         .catalog
@@ -618,11 +621,7 @@ pub(crate) fn build_segment_audio_speech(
         return None;
     }
 
-    let journal_default = resolve_speech_language(SpeechSelectionInput {
-        explicit_transcribe_language: explicit_lang,
-        raw_configured_journal_language: raw_journal_lang,
-        ..Default::default()
-    });
+    let journal_default = router.journal_language();
     let primary_source_id = first_pending.or(first_missing).or(first_any);
     Some(json!({
         "schema_version": 1,
@@ -798,7 +797,7 @@ fn execute_retarget_blocking(
     let config_map = solstone_core_journal_config::read_journal_config(journal_root)
         .ok()
         .and_then(|read| read.config);
-    let active_lane = active_speech_lane_from_config(config_map.as_ref(), speech.os, speech.arch);
+    let active_lane = speech_lane(config_map.as_ref(), language, speech.os, speech.arch);
     let hosted_admits_language = match canonicalize_speech_language(language) {
         CanonicalizeOutcome::Known {
             canonical,
@@ -867,25 +866,8 @@ fn execute_retarget_blocking(
             speech.readiness.withdraw_demand(&old_d, &claimant_id);
         }
 
-        let policy = config_map
-            .as_ref()
-            .map(read_journal_speech_pack_policy)
-            .unwrap_or_default();
-        let resolved = resolve_speech_language(SpeechSelectionInput {
-            existing_bound_intent: Some((&record.language, record.origin)),
-            ..Default::default()
-        });
-        match evaluate_speech_route(
-            &speech.catalog,
-            &resolved,
-            active_lane,
-            speech.os,
-            speech.arch,
-            &policy,
-            speech.readiness.as_ref(),
-            &speech.hosted_caps,
-            true,
-        ) {
+        let bound = Some((record.language.as_str(), record.origin));
+        match speech.router(config_map.as_ref()).route(bound).1 {
             SpeechRouteDecision::Wait(wait) => {
                 if wait.eligible_for_local_demand
                     && let Some(demand) = wait.demand.as_ref()
@@ -893,7 +875,7 @@ fn execute_retarget_blocking(
                     let _ = speech.readiness.ensure_demand(demand, &claimant_id);
                 }
             }
-            SpeechRouteDecision::BaselineLocal
+            SpeechRouteDecision::BaselineLocal { .. }
             | SpeechRouteDecision::BaselineConfidential
             | SpeechRouteDecision::AdditionalLocal { .. }
             | SpeechRouteDecision::HostedAdditional { .. } => {
@@ -921,7 +903,7 @@ fn execute_retarget_blocking(
         "cas_revision": cas_revision,
         "bound_language": {
             "tag": record.language,
-            "autonym": autonym_for_tag(&record.language),
+            "autonym": speech_language_autonym(&record.language),
             "origin": record.origin.as_str(),
             "correction_revision": record.correction_revision,
         },
@@ -985,7 +967,7 @@ mod tests {
     use jiff::Timestamp;
     use serde_json::{Value, json};
     use solstone_core_journal_config::speech_language::{
-        PERKUTUT_0_6B_EXT2_MODEL_BYTES, ReleaseCatalog, SpeechLanguageOrigin,
+        PERKUTUT_0_6B_EXT2_MODEL_BYTES, PICKER_EUROPEAN_TAGS, ReleaseCatalog, SpeechLanguageOrigin,
     };
     use solstone_core_system::speech_routing::{
         GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
@@ -1275,10 +1257,9 @@ mod tests {
             .iter()
             .map(|o| o["tag"].as_str().unwrap())
             .collect();
-        assert_eq!(
-            retarget_tags,
-            vec!["en-US", "de", "es-419", "fr", "it", "pt", "te"]
-        );
+        let (european, others) = retarget_tags.split_at(25);
+        assert_eq!(european, PICKER_EUROPEAN_TAGS);
+        assert_eq!(others, ["te"]);
         assert_eq!(audio_speech["default_language"]["tag"], "te");
         assert_eq!(audio_speech["default_language"]["autonym"], "తెలుగు");
         assert_eq!(audio_speech["primary_source_id"], "mic_b_audio.wav");

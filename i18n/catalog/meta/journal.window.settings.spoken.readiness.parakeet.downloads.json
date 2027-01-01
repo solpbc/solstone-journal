@@ -1,0 +1,25 @@
+{
+  "description": "Settings view, speech readiness card. This language goes to Parakeet, whose speech files aren't on the journal's computer yet.",
+  "context": "Settings view, speech readiness card. This language goes to Parakeet, whose speech files aren't on the journal's computer yet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ca5980662e0228851069a9d9ce2f6d13979a8866248a34825f891358894092ad",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

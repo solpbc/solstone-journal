@@ -4584,8 +4584,6 @@ journal.window.settings.visible.text.overview = అవలోకనం
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 }, దాని మాట మోడల్ జర్నల్‌తోనే వస్తాయి, మీ{ $slot2 }{ $slot3 }జర్నల్ ఉన్న కంప్యూటర్ ప్రాసెసర్‌పై నడుస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $slot4 } చూడండి.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } mac లో నడవదు. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో{ $slot3 }{ $slot4 }ట్రాన్స్క్రిప్ట్ చేయడానికి "{ $slot2 } - లోకల్ ప్రాసెసింగ్" ఎంచుకోండి.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } జర్నల్‌తోనే వస్తుంది. అది నడవడానికి ముందు, మీ జర్నల్ మాట మోడల్‌ను ({ $slot2 }) { $slot3 } నుండి ఈ జర్నల్ ప్రొవైడర్ క్యాష్‌లోకి తెస్తుంది. { $slot4 } చూడండి. దీంతో ఇన్‌స్టాల్ చేయండి:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ఈ పరికరంలో నడుస్తుంది. దాని మాట మోడల్ యాప్‌తో వస్తుంది.

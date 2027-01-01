@@ -3,9 +3,9 @@
 
 //! Keeps the Parakeet provider installed and on the release's pins.
 //!
-//! On linux, Parakeet is the default speech recognizer, and `journal setup`
-//! installs it into the journal's provider cache. A journal can still lack it:
-//! setup's model step failed or was skipped, or the journal was restored or
+//! On linux, `journal setup` installs Parakeet into the provider cache of a
+//! journal that uses it. Such a journal can still lack it: setup's model step
+//! failed or was skipped, its spoken language changed, or it was restored or
 //! copied, which leaves `cache/` behind. Transcription then defers every audio
 //! file with `no_port` for a server that is never started. So when admission
 //! says Parakeet is wanted and its artifacts are missing or behind their pins,

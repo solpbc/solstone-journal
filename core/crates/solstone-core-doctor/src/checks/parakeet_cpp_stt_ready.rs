@@ -134,6 +134,24 @@ fn server_ready(context: &CheckContext, check: Check, ready: &str) -> RunnerResu
     Ok(make_result(check, Status::Ok, ready, None::<String>))
 }
 
+/// Whether this journal sends any speech to Parakeet on this computer.
+pub(crate) fn needed(context: &CheckContext) -> bool {
+    solstone_core_system::speech_routing::parakeet_needed_on(
+        &context.journal_path,
+        context.platform.tag(),
+        &context.host_arch,
+    )
+}
+
+pub(crate) fn not_used(check: Check) -> CheckResult {
+    make_result(
+        check,
+        Status::Skip,
+        copy::text("journal.cli.doctor.parakeet.not.used"),
+        None::<String>,
+    )
+}
+
 pub fn ready(context: &CheckContext, check: Check) -> RunnerResult {
     if context.platform == crate::vocabulary::Platform::Windows {
         return windows_ready(context, check);
@@ -215,6 +233,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             error,
             Some(copy::text("journal.cli.doctor.config.restore")),
         )),
+        Ok(Some(backend)) if backend == "parakeet-cpp" && !needed(context) => Ok(not_used(check)),
         Ok(Some(backend)) if backend == "parakeet-cpp" => ready(context, check),
         Ok(_) => Ok(make_result(
             check,

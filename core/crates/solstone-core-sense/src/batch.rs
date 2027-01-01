@@ -2212,7 +2212,16 @@ mod tests {
 
     use super::*;
 
+    /// Settings that send speech to confidential processing, so it needs nothing on this computer.
+    const CONFIDENTIAL: &str = r#"{"services":{"confidential":{}},"providers":{"local":{"endpoint_url":"https://service.example/v1","served_model_id":"m","credential":"c"}}}"#;
+
+    /// A place for recordings in a journal where transcribing one again wouldn't wait.
     fn segment(root: &Path) -> PathBuf {
+        let config = root.join("config/journal.json");
+        if !config.exists() {
+            fs::create_dir_all(root.join("config")).unwrap();
+            fs::write(config, CONFIDENTIAL).unwrap();
+        }
         let path = root
             .join("chronicle")
             .join("20260812")
@@ -2493,6 +2502,57 @@ mod tests {
         }
     }
 
+    /// On linux Parakeet lives in the journal, and a new one doesn't have it yet.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn words_stay_until_parakeet_is_here_to_make_them_again() {
+        let temp = tempfile::tempdir().expect("journal");
+        fs::create_dir_all(temp.path().join("config")).unwrap();
+        fs::write(
+            temp.path().join("config/journal.json"),
+            r#"{"transcribe":{"language":"sv"}}"#,
+        )
+        .unwrap();
+        let path = segment(temp.path());
+        let words = result(
+            "transcribe",
+            "analyzed",
+            "ok",
+            "{\"start\":0,\"text\":\"hej\"}\n",
+        );
+        fs::write(path.join("mic_audio.jsonl"), words).unwrap();
+        fs::write(path.join("mic_audio.flac"), "sound").unwrap();
+        let outcome = reprocess(temp.path(), ReprocessKind::Audio, false);
+        assert!(outcome.deleted.is_empty());
+        assert_eq!(outcome.kept_waiting_for_speech, 1);
+        assert!(path.join("mic_audio.jsonl").exists());
+    }
+
+    /// What these words wait for is a pack a redo may ask for.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn english_words_that_stay_wait_for_a_pack_that_can_be_asked_for() {
+        let temp = tempfile::tempdir().expect("journal");
+        fs::create_dir_all(temp.path().join("config")).unwrap();
+        fs::write(temp.path().join("config/journal.json"), "{}").unwrap();
+        let path = segment(temp.path());
+        let words = result(
+            "transcribe",
+            "analyzed",
+            "ok",
+            "{\"start\":0,\"text\":\"hi\"}\n",
+        );
+        fs::write(path.join("mic_audio.jsonl"), words).unwrap();
+        fs::write(path.join("mic_audio.flac"), "sound").unwrap();
+        let outcome = reprocess(temp.path(), ReprocessKind::Audio, false);
+        assert_eq!(outcome.kept_waiting_for_speech, 1);
+
+        let wait = solstone_core_system::speech_routing::speech_wait(temp.path(), None, None)
+            .expect("no pack and no Parakeet");
+        assert!(wait.eligible_for_local_demand);
+        assert_eq!(wait.demand.unwrap().language_tag, "en-US");
+    }
+
     /// A pack that failed to load can be tried again, and only words are worth keeping until then.
     /// Where the language isn't offered at all, nothing is made again.
     #[test]
@@ -2514,15 +2574,14 @@ mod tests {
             (off, &empty, false),
             (off, &failed, false),
             (not_offered, &words, true),
-            // Chosen by hand, a language nothing covers waits. Only followed, it is heard anyway.
+            // Chosen by hand, a language nothing covers waits.
             (r#"{"transcribe":{"language":"zh-Hant"}}"#, &words, true),
-            (r#"{"identity":{"language":"zh-Hant"}}"#, &words, false),
             (not_offered, &empty, true),
             (not_offered, &failed, true),
             // Settings that can't be read don't say the words could be made again.
             (unreadable, &words, true),
-            ("{}", &words, false),
             ("{}", &failed, false),
+            (CONFIDENTIAL, &words, false),
         ] {
             for kind in [ReprocessKind::Audio, ReprocessKind::All] {
                 let temp = tempfile::tempdir().expect("journal");

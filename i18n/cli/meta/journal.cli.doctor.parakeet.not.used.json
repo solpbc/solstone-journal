@@ -1,0 +1,16 @@
+{
+  "description": "Doctor's result for a Parakeet check that doesn't apply, because this journal's speech goes elsewhere.",
+  "context": "Doctor's result for a Parakeet check that doesn't apply, because this journal's speech goes elsewhere.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9cc1d7abb09945d412149465c410f795fa07e39859bf53482d08221e081e3c12",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

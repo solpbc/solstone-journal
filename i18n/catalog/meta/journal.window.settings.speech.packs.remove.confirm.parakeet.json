@@ -1,0 +1,21 @@
+{
+  "description": "Settings view, confirming the removal of a speech pack for a language Parakeet transcribes too.",
+  "context": "Settings view, confirming the removal of a speech pack for a language Parakeet transcribes too.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "771c464bb042adf58f820a0d9b5ebc57e4d3bfd0aae20506b5e5e0b8e721d08c",
+  "max_length": 500,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

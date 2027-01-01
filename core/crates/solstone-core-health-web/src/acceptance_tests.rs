@@ -1269,6 +1269,13 @@ mod tests {
 
         let temp = TempDir::new().unwrap();
         let root = temp.path();
+        // Only Parakeet hears Swedish.
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            r#"{"transcribe":{"language":"sv"}}"#,
+        )
+        .unwrap();
         let now = utc(2026, 10, 17, 12, 0, 0);
 
         // 1. Oneshot equality test

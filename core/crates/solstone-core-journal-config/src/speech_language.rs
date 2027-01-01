@@ -13,11 +13,15 @@
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use solstone_core_window_catalog::{current_language_subtag, language};
 
 /// Configuration key inside `config/journal.json` → `transcribe`.
 pub const TRANSCRIBE_LANGUAGE_KEY: &str = "language";
+
+/// What the journal found out about its spoken language, inside `config/journal.json` →
+/// `transcribe`. See [`language_check_mark`].
+pub const TRANSCRIBE_LANGUAGE_CHECK_KEY: &str = "language_check";
 
 /// Portable optional speech-pack preference section inside `config/journal.json` → `transcribe`.
 pub const TRANSCRIBE_SPEECH_PACKS_KEY: &str = "speech_packs";
@@ -28,9 +32,12 @@ pub const SPEECH_PACKS_AUTO_DOWNLOAD_KEY: &str = "auto_download";
 /// Portable per-language opt-out list inside `transcribe.speech_packs` (defaults to empty).
 pub const SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY: &str = "suppressed_languages";
 
-/// Individual packaged European languages exposed directly in spoken-language pickers (Variant B),
-/// each backed by the existing multilingual Parakeet v3 baseline recognizer.
-pub const PICKER_B_BASELINE_TAGS: [&str; 6] = ["en-US", "de", "es-419", "fr", "it", "pt"];
+/// The European languages a spoken-language picker offers: every one Parakeet v3 covers. The six the
+/// journal's own text comes in are first, then the rest in the order of their own names.
+pub const PICKER_EUROPEAN_TAGS: [&str; 25] = [
+    "en-US", "de", "es-419", "fr", "it", "pt", "cs", "da", "et", "hr", "lv", "lt", "hu", "mt",
+    "nl", "pl", "ro", "sk", "sl", "fi", "sv", "el", "bg", "ru", "uk",
+];
 
 /// Baseline European speech profile identifier (Parakeet TDT 0.6B v3).
 pub const PARAKEET_V3_PROFILE_ID: &str = "parakeet-tdt-0.6b-v3";
@@ -84,20 +91,46 @@ pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
 /// Model and tokenizer bytes, excluding the notice.
 pub const PERKUTUT_0_6B_EXT2_MODEL_BYTES: u64 = 954_248_964;
-/// One ONNX model for Arabic, Korean and Vietnamese on Linux and Windows.
+/// One ONNX model for twelve languages on Linux and Windows.
 pub const COHERE_NANO_EXT_FAMILY_ID: &str = "cohere-nano-ext";
 pub const COHERE_NANO_EXT_AR_PROFILE_ID: &str = "cohere-nano-ext-r1-ar";
 pub const COHERE_NANO_EXT_KO_PROFILE_ID: &str = "cohere-nano-ext-r1-ko";
 pub const COHERE_NANO_EXT_VI_PROFILE_ID: &str = "cohere-nano-ext-r1-vi";
 /// Model and tokenizer bytes, excluding the notice.
 pub const COHERE_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
-/// One Core ML model for Arabic, Korean and Vietnamese on Apple silicon.
+/// One Core ML model for the same twelve languages on Apple silicon.
 pub const COHERE_NANO_COREML_FAMILY_ID: &str = "cohere-nano-coreml";
 pub const COHERE_NANO_COREML_AR_PROFILE_ID: &str = "cohere-nano-coreml-ar";
 pub const COHERE_NANO_COREML_KO_PROFILE_ID: &str = "cohere-nano-coreml-ko";
 pub const COHERE_NANO_COREML_VI_PROFILE_ID: &str = "cohere-nano-coreml-vi";
 /// Every file of the model. Its notice ships with the app.
 pub const COHERE_NANO_COREML_MODEL_BYTES: u64 = 509_944_000;
+/// European languages that Cohere Nano transcribes better than Parakeet v3, so a computer that can
+/// run it uses it for them by default: `(tag, ONNX profile, Core ML profile)`. Parakeet covers them
+/// too, and keeps them on confidential processing, on phones, and while the pack isn't usable.
+const COHERE_NANO_EUROPEAN_PROFILES: [(&str, &str, &str); 9] = [
+    (
+        "en-US",
+        "cohere-nano-ext-r1-en-US",
+        "cohere-nano-coreml-en-US",
+    ),
+    ("de", "cohere-nano-ext-r1-de", "cohere-nano-coreml-de"),
+    ("el", "cohere-nano-ext-r1-el", "cohere-nano-coreml-el"),
+    (
+        "es-419",
+        "cohere-nano-ext-r1-es-419",
+        "cohere-nano-coreml-es-419",
+    ),
+    ("fr", "cohere-nano-ext-r1-fr", "cohere-nano-coreml-fr"),
+    ("it", "cohere-nano-ext-r1-it", "cohere-nano-coreml-it"),
+    ("nl", "cohere-nano-ext-r1-nl", "cohere-nano-coreml-nl"),
+    ("pl", "cohere-nano-ext-r1-pl", "cohere-nano-coreml-pl"),
+    ("pt", "cohere-nano-ext-r1-pt", "cohere-nano-coreml-pt"),
+];
+
+/// The tags of [`COHERE_NANO_EUROPEAN_PROFILES`], in its order.
+pub const PARAKEET_LANGUAGES_WITH_A_PACK: [&str; 9] =
+    ["en-US", "de", "el", "es-419", "fr", "it", "nl", "pl", "pt"];
 pub const JA_HAAS_FAMILY_ID: &str = "ja-haas";
 pub const JA_HAAS_JA_PROFILE_ID: &str = "ja-haas-r1-ja";
 /// Model and tokenizer bytes, excluding the notice.
@@ -119,6 +152,8 @@ pub enum CanonicalizeOutcome {
     Known {
         canonical: &'static str,
         autonym: &'static str,
+        /// Parakeet v3 covers it. Whether it goes to Parakeet is the catalog's to say: see
+        /// [`PARAKEET_LANGUAGES_WITH_A_PACK`].
         is_baseline: bool,
     },
     Unsupported {
@@ -127,6 +162,20 @@ pub enum CanonicalizeOutcome {
 }
 
 impl CanonicalizeOutcome {
+    /// The canonical tag of a language that a speech pack can transcribe on some computer.
+    pub fn pack_tag(&self) -> Option<&'static str> {
+        match self {
+            Self::Known {
+                canonical,
+                is_baseline,
+                ..
+            } if !is_baseline || PARAKEET_LANGUAGES_WITH_A_PACK.contains(canonical) => {
+                Some(*canonical)
+            }
+            _ => None,
+        }
+    }
+
     pub fn canonical_tag(&self) -> Option<&'static str> {
         match self {
             Self::Known { canonical, .. } => Some(*canonical),
@@ -199,6 +248,7 @@ impl ResolvedSpeechLanguage {
         }
     }
 
+    /// Whether Parakeet v3 covers this language. It may still go to a speech pack by default.
     pub fn is_baseline(&self) -> bool {
         matches!(
             self,
@@ -321,8 +371,9 @@ pub struct LanguageOffer {
 
 /// Compiled availability catalog driving all spoken-language routing and projections.
 ///
-/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and offers
-/// [`OFFERED_LANGUAGE_TAGS`] to every journal on the qualified desktop targets. The other
+/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active. On the qualified
+/// desktop targets it offers [`OFFERED_LANGUAGE_TAGS`] to every journal and gives
+/// [`PARAKEET_LANGUAGES_WITH_A_PACK`] their speech pack. The other
 /// additional languages are known but not offered to any journal. A program built for any other
 /// computer or a phone offers none of them.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -653,31 +704,21 @@ impl JournalSpeechPackPolicy {
             return false;
         }
         match canonicalize_speech_language(trimmed) {
-            CanonicalizeOutcome::Known {
-                canonical,
-                is_baseline: false,
-                ..
-            } => self.suppressed_languages.contains(canonical),
-            CanonicalizeOutcome::Known {
-                is_baseline: true, ..
-            } => false,
             CanonicalizeOutcome::Unsupported { raw } => self.suppressed_languages.contains(&raw),
+            known => known
+                .pack_tag()
+                .is_some_and(|tag| self.suppressed_languages.contains(tag)),
         }
     }
 
-    /// Record an explicit per-language opt-out for a canonical additional language tag.
+    /// Record an explicit per-language opt-out for a language that can have a speech pack.
     ///
     /// Returns `true` when the language was newly added, or `false` if already present or
-    /// ineligible (empty or baseline European).
+    /// ineligible (empty, or a language only Parakeet transcribes).
     pub fn suppress(&mut self, tag: &str) -> bool {
-        match canonicalize_speech_language(tag) {
-            CanonicalizeOutcome::Known {
-                canonical,
-                is_baseline: false,
-                ..
-            } => self.suppressed_languages.insert(canonical.to_owned()),
-            _ => false,
-        }
+        canonicalize_speech_language(tag)
+            .pack_tag()
+            .is_some_and(|tag| self.suppressed_languages.insert(tag.to_owned()))
     }
 
     /// Clear an explicit per-language opt-out (invoked ONLY by an explicit owner install action,
@@ -690,13 +731,8 @@ impl JournalSpeechPackPolicy {
             return false;
         }
         let mut removed = self.suppressed_languages.remove(trimmed);
-        if let CanonicalizeOutcome::Known {
-            canonical,
-            is_baseline: false,
-            ..
-        } = canonicalize_speech_language(trimmed)
-        {
-            removed |= self.suppressed_languages.remove(canonical);
+        if let Some(tag) = canonicalize_speech_language(trimmed).pack_tag() {
+            removed |= self.suppressed_languages.remove(tag);
         }
         removed
     }
@@ -732,19 +768,10 @@ pub fn read_journal_speech_pack_policy(config: &Map<String, Value>) -> JournalSp
                 continue;
             };
             match canonicalize_speech_language(raw) {
-                CanonicalizeOutcome::Known {
-                    canonical,
-                    is_baseline: false,
-                    ..
-                } => {
-                    suppressed_languages.insert(canonical.to_owned());
-                }
-                CanonicalizeOutcome::Known {
-                    is_baseline: true, ..
-                } => {}
                 CanonicalizeOutcome::Unsupported { raw } => {
                     suppressed_languages.insert(raw);
                 }
+                known => suppressed_languages.extend(known.pack_tag().map(str::to_owned)),
             }
         }
     }
@@ -944,6 +971,80 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
     }
 }
 
+/// Whether Parakeet v3 covers this canonical tag.
+pub fn is_parakeet_language(canonical_tag: &str) -> bool {
+    BASELINE_LANGUAGES
+        .iter()
+        .any(|entry| entry.canonical == canonical_tag)
+}
+
+/// Whether Parakeet v3 covers this canonical tag and no speech pack does. A pack told it is hearing
+/// English writes nonsense for these, while Parakeet hears all 25 without being told which.
+pub fn only_parakeet_hears(canonical_tag: &str) -> bool {
+    is_parakeet_language(canonical_tag) && !PARAKEET_LANGUAGES_WITH_A_PACK.contains(&canonical_tag)
+}
+
+/// The first of `languages`, in any spelling, that [`only_parakeet_hears`].
+pub fn first_only_parakeet_hears<'a>(
+    languages: impl IntoIterator<Item = &'a str>,
+) -> Option<&'static str> {
+    languages
+        .into_iter()
+        .filter_map(|raw| canonicalize_speech_language(raw).canonical_tag())
+        .find(|tag| only_parakeet_hears(tag))
+}
+
+/// Where the journal found a language that only Parakeet hears.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LanguageFoundIn {
+    /// Among the languages the computer was set to when the journal was set up.
+    Computer,
+    /// In the journal's own recent transcripts.
+    Recordings,
+}
+
+impl LanguageFoundIn {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Computer => "computer",
+            Self::Recordings => "recordings",
+        }
+    }
+}
+
+/// `transcribe.language_check`: that this journal's spoken language has been looked into, or chosen
+/// by its owner since a choice of every language was on offer, and isn't to be looked into again.
+pub fn language_check_mark(found: Option<(&str, LanguageFoundIn)>) -> Value {
+    match found {
+        Some((tag, place)) => json!({"version": 1, "found": tag, "from": place.as_str()}),
+        None => json!({"version": 1, "found": null}),
+    }
+}
+
+fn language_check(config: &Map<String, Value>) -> Option<&Map<String, Value>> {
+    config
+        .get("transcribe")?
+        .get(TRANSCRIBE_LANGUAGE_CHECK_KEY)?
+        .as_object()
+}
+
+/// Whether the journal carries a [`language_check_mark`].
+pub fn language_is_checked(config: &Map<String, Value>) -> bool {
+    language_check(config).is_some()
+}
+
+/// Where the journal's spoken language was found, while that is still the language it uses.
+pub fn spoken_language_found_in(config: &Map<String, Value>) -> Option<LanguageFoundIn> {
+    let mark = language_check(config)?;
+    let found = mark.get("found")?.as_str()?;
+    if explicit_transcribe_language(config) != Some(found) {
+        return None;
+    }
+    [LanguageFoundIn::Computer, LanguageFoundIn::Recordings]
+        .into_iter()
+        .find(|place| mark.get("from").and_then(Value::as_str) == Some(place.as_str()))
+}
+
 /// Resolve the effective spoken language in strict precedence order:
 /// 1. Explicit per-source owner correction
 /// 2. Existing bound per-source intent
@@ -1019,25 +1120,39 @@ impl Default for ReleaseCatalog {
 
 impl ReleaseCatalog {
     /// Baseline European active, and [`OFFERED_LANGUAGE_TAGS`] on for every journal on a desktop
-    /// target their packs are qualified for. Anywhere else, a phone included, they stay dark.
+    /// target their packs are qualified for, where [`PARAKEET_LANGUAGES_WITH_A_PACK`] use a pack
+    /// too. Anywhere else, a phone included, the first stay dark and the second stay Parakeet's.
     pub fn for_target(os: &str, arch: &str) -> Self {
         if !desktop_local_target_id(os, arch)
             .is_some_and(|target| SPEECH_PACK_QUALIFIED_TARGETS.contains(&target))
         {
             return Self::dark();
         }
+        let coreml = desktop_local_target_id(os, arch) == Some("macos-arm64");
         let mut catalog = Self::with_offered(&OFFERED_LANGUAGE_TAGS);
+        for (tag, onnx, _) in COHERE_NANO_EUROPEAN_PROFILES {
+            catalog = catalog
+                .with_language_release_state(tag, ReleaseOfferState::Available)
+                .with_language_pack(tag, COHERE_NANO_EXT_FAMILY_ID, onnx);
+        }
         for offer in &mut catalog.offers {
             if offer.release_state == ReleaseOfferState::Available {
                 offer.qualified_local_targets = Some(SPEECH_PACK_QUALIFIED_TARGETS);
             }
+            if offer.family_id == Some(COHERE_NANO_EXT_FAMILY_ID) {
+                offer.model_bytes = Some(COHERE_NANO_EXT_MODEL_BYTES);
+            }
         }
-        if desktop_local_target_id(os, arch) == Some("macos-arm64") {
-            for (tag, profile_id) in [
-                ("ko", COHERE_NANO_COREML_KO_PROFILE_ID),
-                ("vi", COHERE_NANO_COREML_VI_PROFILE_ID),
-                ("ar", COHERE_NANO_COREML_AR_PROFILE_ID),
-            ] {
+        if coreml {
+            for (tag, profile_id) in COHERE_NANO_EUROPEAN_PROFILES
+                .map(|(tag, _, coreml)| (tag, coreml))
+                .into_iter()
+                .chain([
+                    ("ko", COHERE_NANO_COREML_KO_PROFILE_ID),
+                    ("vi", COHERE_NANO_COREML_VI_PROFILE_ID),
+                    ("ar", COHERE_NANO_COREML_AR_PROFILE_ID),
+                ])
+            {
                 catalog = catalog.with_language_pack(tag, COHERE_NANO_COREML_FAMILY_ID, profile_id);
                 for offer in catalog.offers.iter_mut().filter(|offer| offer.tag == tag) {
                     offer.model_bytes = Some(COHERE_NANO_COREML_MODEL_BYTES);
@@ -1305,7 +1420,13 @@ impl ReleaseCatalog {
             false
         };
 
-        if offer.release_state == ReleaseOfferState::Baseline {
+        // Confidential processing runs Parakeet for every language Parakeet covers, whatever this
+        // computer uses for it.
+        let parakeet_covers = is_parakeet_language(offer.tag);
+        if offer.release_state == ReleaseOfferState::Baseline
+            || (parakeet_covers && active_lane == ActiveSpeechLane::Confidential)
+        {
+            let target_eligible = desktop_local_target_supported(os, arch);
             let route_tier = match active_lane {
                 ActiveSpeechLane::Local => {
                     if target_eligible {
@@ -1329,10 +1450,10 @@ impl ReleaseCatalog {
                     "unsupported_target"
                 },
                 confidential_status: "baseline",
-                timing_precision: offer.timing_precision,
-                family_id: offer.family_id,
-                profile_id: offer.profile_id,
-                model_bytes: offer.model_bytes,
+                timing_precision: SpeechTimingPrecision::WordBounds,
+                family_id: None,
+                profile_id: PARAKEET_V3_PROFILE_ID,
+                model_bytes: Some(0),
             });
         }
 
@@ -1355,6 +1476,7 @@ impl ReleaseCatalog {
         };
 
         let confidential_status = match offer_state {
+            _ if parakeet_covers => "baseline",
             OfferState::NotOffered => "unsupported_release",
             OfferState::Ga => {
                 if hosted_admits_language {
@@ -1819,16 +1941,37 @@ mod tests {
             }
             assert!(summary.confidential_enabled_tags.is_empty(), "{os}/{arch}");
         }
-        // The shared Cohere packs have these languages too, and they stay on the standard engine.
-        for (os, arch, _) in HOSTS.into_iter().filter(|(_, _, eligible)| *eligible) {
+        // The languages both engines cover go to the pack on the computers it runs on, and stay
+        // on Parakeet everywhere else. The other sixteen have only Parakeet.
+        for (os, arch, eligible) in HOSTS {
             let host = ReleaseCatalog::for_target(os, arch);
-            for tag in ["en-US", "de", "el", "es-419", "fr", "it", "nl", "pl", "pt"] {
+            let family = if os == "macos" {
+                COHERE_NANO_COREML_FAMILY_ID
+            } else {
+                COHERE_NANO_EXT_FAMILY_ID
+            };
+            for tag in PICKER_EUROPEAN_TAGS {
+                let pack = eligible && !only_parakeet_hears(tag);
                 let eval = host
                     .evaluate(tag, os, arch, ActiveSpeechLane::Local, false)
                     .unwrap();
-                assert!(eval.target_eligible, "{os}/{arch} {tag}");
-                assert_eq!(eval.route_tier, RouteTier::Baseline, "{os}/{arch} {tag}");
-                assert_eq!(host.offer_for(tag).unwrap().family_id, None, "{tag}");
+                assert!(eval.target_eligible || !eligible, "{os}/{arch} {tag}");
+                assert_eq!(
+                    eval.route_tier,
+                    if pack {
+                        RouteTier::Ga
+                    } else if eval.target_eligible {
+                        RouteTier::Baseline
+                    } else {
+                        RouteTier::UnsupportedTarget
+                    },
+                    "{os}/{arch} {tag}"
+                );
+                assert_eq!(
+                    host.offer_for(tag).unwrap().family_id,
+                    pack.then_some(family),
+                    "{os}/{arch} {tag}"
+                );
             }
         }
 
@@ -2013,14 +2156,14 @@ mod tests {
         assert!(policy.auto_download);
         assert!(policy.suppressed_languages.is_empty());
 
-        // Canonicalizes aliases, ignores baseline tags, preserves unrecognized future tags.
+        // Canonicalizes aliases, ignores languages without a pack, preserves unrecognized tags.
         let cfg = map(json!({
             "transcribe": {
                 "backend": "parakeet",
                 "language": "te",
                 "speech_packs": {
                     "auto_download": false,
-                    "suppressed_languages": [" te_IN ", "en-US", "hi-IN", "fa-IR", "te"],
+                    "suppressed_languages": [" te_IN ", "en", "sv", "hi-IN", "fa-IR", "te"],
                     "future_field": 7
                 }
             }
@@ -2031,11 +2174,8 @@ mod tests {
         assert!(loaded.is_suppressed("te-IN"));
         assert!(loaded.is_suppressed("hi"));
         assert!(loaded.is_suppressed("fa-IR"));
-        assert!(!loaded.is_suppressed("en-US"));
-        assert_eq!(
-            loaded.suppressed_list(),
-            vec!["fa-IR".to_owned(), "hi".to_owned(), "te".to_owned()]
-        );
+        assert!(!loaded.is_suppressed("sv"));
+        assert_eq!(loaded.suppressed_list(), ["en-US", "fa-IR", "hi", "te"]);
 
         // Applying keeps sibling transcribe keys and unknown future speech_packs keys.
         let mut transcribe = cfg["transcribe"].as_object().unwrap().clone();
@@ -2049,7 +2189,7 @@ mod tests {
         assert_eq!(transcribe["speech_packs"]["auto_download"], false);
         assert_eq!(
             transcribe["speech_packs"]["suppressed_languages"],
-            json!(["fa-IR", "hi"])
+            json!(["en-US", "fa-IR", "hi"])
         );
 
         // Resetting back to default without unknown siblings removes speech_packs cleanly.
@@ -2071,20 +2211,67 @@ mod tests {
     }
 
     #[test]
-    fn picker_b_baseline_autonyms_and_offered_family_sharing_stay_exact() {
-        let expected = [
+    fn every_parakeet_language_can_be_picked_by_its_own_name() {
+        assert_eq!(
+            PICKER_EUROPEAN_TAGS
+                .iter()
+                .copied()
+                .collect::<BTreeSet<_>>(),
+            BASELINE_LANGUAGES
+                .iter()
+                .map(|entry| entry.canonical)
+                .collect(),
+        );
+        for (tag, autonym) in [
             ("en-US", "English"),
-            ("de", "Deutsch"),
             ("es-419", "español (Latinoamérica)"),
-            ("fr", "français"),
-            ("it", "italiano"),
-            ("pt", "Português"),
-        ];
-        assert_eq!(PICKER_B_BASELINE_TAGS.len(), expected.len());
-        for (tag, autonym) in expected {
-            assert!(PICKER_B_BASELINE_TAGS.contains(&tag));
+            ("sv", "Svenska"),
+            ("el", "Ελληνικά"),
+        ] {
             assert_eq!(speech_language_autonym(tag), Some(autonym));
         }
+    }
+
+    #[test]
+    fn the_first_language_only_parakeet_hears_is_found_in_any_spelling() {
+        for (languages, found) in [
+            (&["en-US", "sv-SE"][..], Some("sv")),
+            (&["cs_CZ.UTF-8", "cs-CZ", "ru"], Some("cs")),
+            (&["en-GB", "de-AT", "ko-KR", "nb-NO", "", "x"], None),
+            (&[], None),
+        ] {
+            assert_eq!(
+                first_only_parakeet_hears(languages.iter().copied()),
+                found,
+                "{languages:?}"
+            );
+        }
+        let only_parakeet = BASELINE_LANGUAGES
+            .iter()
+            .filter(|entry| only_parakeet_hears(entry.canonical));
+        assert_eq!(only_parakeet.count(), 16);
+        assert!(!only_parakeet_hears("ko"));
+    }
+
+    #[test]
+    fn the_journal_says_where_its_language_came_from_until_the_owner_changes_it() {
+        let found = |config: Value| spoken_language_found_in(&map(config));
+        let mark = language_check_mark(Some(("sv", LanguageFoundIn::Recordings)));
+        let set = json!({"transcribe": {"language": "sv", "language_check": mark}});
+        assert_eq!(found(set.clone()), Some(LanguageFoundIn::Recordings));
+        assert!(language_is_checked(&map(set)));
+        assert_eq!(
+            found(json!({"transcribe": {"language": "de", "language_check": mark}})),
+            None
+        );
+        let none = json!({"transcribe": {"language_check": language_check_mark(None)}});
+        assert_eq!(found(none.clone()), None);
+        assert!(language_is_checked(&map(none)));
+        assert!(!language_is_checked(&map(json!({"transcribe": {}}))));
+    }
+
+    #[test]
+    fn offered_family_sharing_stays_exact() {
         assert_eq!(speech_language_autonym("zh-Hans"), Some("中文（简体）"));
 
         // Offering only Telugu must not advertise dark Hindi in shared_with_offered_tags.

@@ -3748,6 +3748,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <label for="field-transcribe-language" id="transcribeLanguageLabel"></label>
         <select id="field-transcribe-language" data-explicit-save="true" aria-describedby="transcribeLanguageHelp"></select>
         <small id="transcribeLanguageHelp"></small>
+        <small id="transcribeLanguageFound" hidden></small>
         <small id="transcribeLanguageProfileLink"></small>
         <small id="transcribeLanguageReceipt" role="status" aria-live="polite" tabindex="-1" hidden></small>
       </div>
@@ -3829,7 +3830,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
           {{journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model}}
         </p>
         <p class="settings-field-note" id="parakeetCppMacNote" style="display:none">
-          {{journal.window.settings.visible.text.parakeet.cpp.can.t.run.on}}
+          {{journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac}}
         </p>
       </fieldset>
       </div>
@@ -11373,6 +11374,7 @@ function syncReadinessCardFromSpeechPacks(speechPacks) {
   const r = latestSpeechLanguage.readiness;
   r.state = matched.state || r.state;
   r.usable_now = matched.usable_now === true;
+  r.parakeet_stands_in = matched.parakeet_stands_in === true;
   r.predecessor_usable = matched.predecessor_usable === true;
   r.update_status = matched.update_status || 'none';
   r.upgrade_error_code = matched.upgrade_error_code || null;
@@ -11426,6 +11428,14 @@ function renderSpeechReadinessCard(speechLanguage) {
   const mainP = document.createElement('p');
   mainP.setAttribute('data-role', 'readiness-body');
   const langBinding = () => ({ fixed: { language: makeSpeechLangSpan(effTag, effAutonym) } });
+  // Parakeet transcribes this language, and its own files may still have to come.
+  const parakeetToFetch = Number(r.parakeet_download_bytes || 0);
+  const renderParakeetDownload = el => renderSpeechI18nMarkup(
+    el,
+    'journal.window.settings.spoken.readiness.parakeet.downloads',
+    [['size', formatSpeechBytes(parakeetToFetch)]],
+    langBinding()
+  );
   let progressEl = null;
   const links = [];
 
@@ -11463,6 +11473,8 @@ function renderSpeechReadinessCard(speechLanguage) {
   } else if (stateVal === 'ready') {
     if (r.update_status === 'failed') {
       renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.ready.update.failed', [], langBinding());
+    } else if (speechLanguage.route_tier === 'baseline' && parakeetToFetch > 0) {
+      renderParakeetDownload(mainP);
     } else if (speechLanguage.route_tier === 'baseline') {
       mainP.textContent = window.JournalI18n.render(
         'journal.window.settings.spoken.readiness.ready.baseline.local'
@@ -11490,7 +11502,14 @@ function renderSpeechReadinessCard(speechLanguage) {
       renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.auto.model.only', [['model_size', formatSpeechBytes(transfer.model_bytes || 0)]], langBinding());
     }
   } else if (stateVal === 'not_installed_manual') {
-    renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.manual', [], langBinding());
+    renderSpeechI18nMarkup(
+      mainP,
+      r.parakeet_stands_in === true
+        ? 'journal.window.settings.spoken.readiness.manual.optional'
+        : 'journal.window.settings.spoken.readiness.manual',
+      [],
+      langBinding()
+    );
   } else if (stateVal === 'downloading') {
     const rec = Number(transfer.bytes_received || 0);
     const tot = Number(transfer.bytes_total || 0);
@@ -11551,7 +11570,17 @@ function renderSpeechReadinessCard(speechLanguage) {
   const children = [mainP];
   if (progressEl) children.push(progressEl);
 
+  if (r.parakeet_stands_in === true) {
+    const standInP = document.createElement('p');
+    standInP.className = 'speech-pack-meta';
+    standInP.setAttribute('data-role', 'readiness-parakeet-note');
+    if (parakeetToFetch > 0) renderParakeetDownload(standInP);
+    else renderSpeechI18nMarkup(standInP, 'journal.window.settings.spoken.readiness.parakeet.stands.in', [], langBinding());
+    children.push(standInP);
+  }
+
   const showLocalPackRouteNote = !isUnsupportedOffer
+    && r.parakeet_stands_in !== true
     && activeLane === 'local'
     && speechLanguage.route_tier !== 'baseline'
     && speechLanguage.target_eligible !== false
@@ -11624,6 +11653,7 @@ function renderSpeechLanguageField(speechLanguage) {
   const label = document.getElementById('transcribeLanguageLabel');
   const select = document.getElementById('field-transcribe-language');
   const help = document.getElementById('transcribeLanguageHelp');
+  const foundEl = document.getElementById('transcribeLanguageFound');
   const profileLinkEl = document.getElementById('transcribeLanguageProfileLink');
   if (!field || !select) return;
 
@@ -11636,6 +11666,19 @@ function renderSpeechLanguageField(speechLanguage) {
 
   if (label) label.textContent = window.JournalI18n.render('journal.window.settings.field.label.spoken.language');
   if (help) help.textContent = window.JournalI18n.render('journal.window.settings.spoken.language.help');
+  if (foundEl) {
+    // The journal set this language by itself, and the owner may know better.
+    const found = {
+      recordings: 'journal.window.settings.spoken.language.found.recordings',
+      computer: 'journal.window.settings.spoken.language.found.computer',
+    }[speechLanguage.found_in];
+    foundEl.hidden = !found;
+    if (found) {
+      renderSpeechI18nMarkup(foundEl, found, [], {
+        fixed: { language: makeSpeechLangSpan(speechLanguage.effective_tag, speechLanguage.effective_autonym) },
+      });
+    }
+  }
   if (profileLinkEl) {
     const a = document.createElement('a');
     a.className = 'speech-inline-link';
@@ -12415,14 +12458,19 @@ function buildSpeechPackRow(pack, speechPacks) {
     confirmBox.appendChild(safeP);
     confirmBox.appendChild(spaceP);
 
-    if (waitingCount > 0) {
+    if (waitingCount > 0 || pack.parakeet_covers === true) {
       const waitConfirmP = document.createElement('p');
-      renderSpeechI18nMarkup(
-        waitConfirmP,
-        'journal.window.settings.speech.packs.remove.confirm.waiting',
-        [['count', window.JournalI18n.cardinalQuantity(waitingCount)]],
-        { fixed: { language: makeSpeechLangSpan(tag, autonym) } }
-      );
+      const binding = { fixed: { language: makeSpeechLangSpan(tag, autonym) } };
+      if (pack.parakeet_covers === true) {
+        renderSpeechI18nMarkup(waitConfirmP, 'journal.window.settings.speech.packs.remove.confirm.parakeet', [], binding);
+      } else {
+        renderSpeechI18nMarkup(
+          waitConfirmP,
+          'journal.window.settings.speech.packs.remove.confirm.waiting',
+          [['count', window.JournalI18n.cardinalQuantity(waitingCount)]],
+          binding
+        );
+      }
       confirmBox.appendChild(waitConfirmP);
     }
 

@@ -162,6 +162,7 @@ fn install_required_rfdetr(
 
 struct InstallModelsHooks<A> {
     asset_gate: A,
+    parakeet_needed: fn(&Path, &str, &str) -> bool,
     report_override: Option<fit_report::FitReport>,
 }
 
@@ -174,6 +175,7 @@ where
 {
     InstallModelsHooks {
         asset_gate,
+        parakeet_needed: solstone_core_system::speech_routing::parakeet_needed_on,
         report_override,
     }
 }
@@ -447,6 +449,30 @@ where
             .concat(),
         );
     };
+
+    // A journal whose speech goes to a speech pack or to confidential processing never runs
+    // Parakeet, so setup doesn't fetch it. Naming a variant still does.
+    if options.variant == InstallModelsVariant::Auto
+        && !options.force
+        && !(hooks.parakeet_needed)(&journal, &host.os_name, &host.arch)
+    {
+        return InstallModelsOutcome::success(
+            Some(variant),
+            [
+                provider_stdout,
+                vec![solstone_core_cli_copy::render_for(
+                    crate::host_locale(),
+                    if options.check {
+                        "journal.cli.doctor.parakeet.not.used"
+                    } else {
+                        "journal.cli.host.install.models.parakeet.not.used"
+                    },
+                    &[],
+                )],
+            ]
+            .concat(),
+        );
+    }
 
     if variant == ResolvedVariant::Coreml {
         let config = match read_journal_config(&journal) {
@@ -1009,13 +1035,40 @@ mod tests {
             $coreml:expr,
             $executor:expr $(,)?
         ) => {{
+            run_inner_with_test!(
+                $host,
+                $probe,
+                $options,
+                $journal,
+                $asset_gate,
+                $report,
+                $rfdetr,
+                $coreml,
+                $executor,
+                parakeet_needed: |_, _, _| true,
+            )
+        }};
+        (
+            $host:expr,
+            $probe:expr,
+            $options:expr,
+            $journal:expr,
+            $asset_gate:expr,
+            $report:expr,
+            $rfdetr:expr,
+            $coreml:expr,
+            $executor:expr,
+            parakeet_needed: $needed:expr $(,)?
+        ) => {{
             let home = tempfile::tempdir().unwrap();
+            let mut hooks = install_models_hooks($asset_gate, $report);
+            hooks.parakeet_needed = $needed;
             run_inner_with(
                 $host,
                 $probe,
                 $options,
                 $journal,
-                install_models_hooks($asset_gate, $report),
+                hooks,
                 ProviderInstallers {
                     rfdetr: Box::new($rfdetr),
                     coreml: Box::new($coreml),
@@ -1839,6 +1892,57 @@ mod tests {
             },
         );
         assert_eq!(outcome.exit_code, 0, "{outcome:?}");
+    }
+
+    #[test]
+    fn a_journal_that_never_uses_parakeet_downloads_it_only_when_told_to() {
+        let journal = tempfile::tempdir().unwrap();
+        let run = |os, arch, options, needed| {
+            let (mut coreml, mut parakeet) = (false, false);
+            let outcome = run_inner_with_test!(
+                host(os, arch, None),
+                || false,
+                options,
+                || Ok(journal.path().to_path_buf()),
+                |_| Ok(()),
+                Some(roomy_report(journal.path())),
+                |_, _, _, _| Ok(rfdetr_install::RfdetrInstallRecord::Installed),
+                |_, _, _, _| {
+                    coreml = true;
+                    Ok(journal.path().join("coreml"))
+                },
+                |_, _, _| {
+                    parakeet = true;
+                    Ok(journal.path().join("model.gguf"))
+                },
+                parakeet_needed: needed,
+            );
+            assert_eq!(outcome.exit_code, 0, "{outcome:?}");
+            (coreml || parakeet, outcome.stdout.concat())
+        };
+        for (os, arch, named) in [
+            ("linux", "x86_64", InstallModelsVariant::Cpu),
+            ("darwin", "arm64", InstallModelsVariant::Coreml),
+        ] {
+            let auto = || options(InstallModelsVariant::Auto);
+            let (installed, said) = run(os, arch, auto(), |_, _, _| false);
+            assert!(!installed, "{os}");
+            assert!(said.contains("wasn't downloaded"), "{said}");
+            let check = InstallModelsOptions {
+                check: true,
+                ..auto()
+            };
+            let (installed, said) = run(os, arch, check, |_, _, _| false);
+            assert!(!installed && !said.contains("--force"), "{os}: {said}");
+
+            let force = InstallModelsOptions {
+                force: true,
+                ..auto()
+            };
+            assert!(run(os, arch, force, |_, _, _| false).0, "{os}");
+            assert!(run(os, arch, options(named), |_, _, _| false).0, "{os}");
+            assert!(run(os, arch, auto(), |_, _, _| true).0, "{os}");
+        }
     }
 
     #[test]

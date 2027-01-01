@@ -4491,8 +4491,6 @@ journal.window.settings.visible.text.overview = visão geral
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = o { $slot1 } e o modelo de fala dele vêm com o diário e rodam no processador do computador do seu{ $slot2 }{ $slot3 }diário, então não há nada para instalar. consulte { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = o { $slot1 } não consegue rodar em um mac. escolha "{ $slot2 } - processamento local" para{ $slot3 }{ $slot4 }transcrever no computador do seu diário.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = o { $slot1 } vem com o diário. antes que ele possa rodar, seu diário baixa o modelo de fala ({ $slot2 }) de { $slot3 } para o cache de provedores deste diário. consulte { $slot4 }. instale com
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = o { $slot1 } roda neste dispositivo. o modelo de fala dele vem com o app.

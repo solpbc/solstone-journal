@@ -4184,8 +4184,6 @@ journal.window.settings.visible.text.overview = 개요
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 프로그램과 음성 인식 모델은 저널에 기본 포함되어 내 저널이 있는{ $slot2 }{ $slot3 }컴퓨터의 프로세서에서 실행되므로 따로 설치할 필요가 없습니다. { $slot4 } 파일을 참고하세요.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 엔진은 mac에서 실행할 수 없습니다. 내 저널이 있는 컴퓨터에서 전사하려면{ $slot3 }{ $slot4 }"{ $slot2 } - 로컬 처리"를 선택하세요.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } 실행 파일은 저널에 기본 포함되어 있습니다. 실행하기 전에 내 저널이 { $slot3 }에서 이 저널의 제공자 캐시로 음성 인식 모델({ $slot2 })을 가져옵니다. { $slot4 } 파일을 참고하세요. 다음 명령으로 설치:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 모델은 이 기기에서 실행됩니다. 음성 인식 모델이 앱에 기본 포함되어 있습니다.

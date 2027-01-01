@@ -4173,8 +4173,6 @@ journal.window.settings.visible.text.overview = ikhtisar
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } dan model ucapannya disertakan bersama jurnal dan berjalan di prosesor komputer{ $slot2 }{ $slot3 }jurnal Anda, jadi tidak ada yang perlu diinstal. lihat { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } tidak dapat berjalan di mac. pilih "{ $slot2 } - pemrosesan lokal" untuk{ $slot3 }{ $slot4 }mentranskripsi di komputer jurnal Anda.
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } disertakan bersama jurnal. sebelum dapat dijalankan, jurnal Anda mengambil model ucapan ({ $slot2 }) dari { $slot3 } ke dalam cache penyedia jurnal ini. lihat { $slot4 }. instal dengan
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } berjalan di perangkat ini. model ucapannya disertakan dalam aplikasi.

@@ -26,7 +26,7 @@ use solstone_core_journal_config::speech_language::{
 };
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 use solstone_core_journal_io::LockOptions;
-use solstone_core_system::speech_routing::active_speech_lane_from_config;
+use solstone_core_system::speech_routing::speech_lane;
 
 const SEEN_KEY: &str = "language_note_seen";
 
@@ -51,7 +51,6 @@ pub(crate) fn note_decision_with(
     if config.is_some_and(seen) {
         return None;
     }
-    let active_lane = active_speech_lane_from_config(config, os, arch);
     // Recordings follow the spoken language, which can be chosen apart from the journal's.
     let spoken = resolve_speech_language(SpeechSelectionInput {
         explicit_transcribe_language: config.and_then(explicit_transcribe_language),
@@ -63,7 +62,7 @@ pub(crate) fn note_decision_with(
             language,
             os,
             arch,
-            active_lane,
+            speech_lane(config, language, os, arch),
             hosted_admits_language(language),
         )
     };

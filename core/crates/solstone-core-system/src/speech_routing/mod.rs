@@ -12,7 +12,16 @@ pub mod intent;
 pub mod live_host;
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub mod native_runtime;
+#[cfg(test)]
+mod projection_tests;
 pub mod readiness;
+pub mod router;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod setup_speech;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod spoken_check;
+#[cfg(test)]
+mod test_computer;
 pub mod wake;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,11 +32,12 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
-    ADDITIONAL_LANGUAGE_TAGS, ActiveSpeechLane, CanonicalizeOutcome, OfferState, ReleaseCatalog,
-    ReleaseOfferState, ResolvedSpeechLanguage, RouteTier, SPEECH_PACKS_AUTO_DOWNLOAD_KEY,
-    SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY, SpeechLanguageOrigin, SpeechSelectionInput,
-    TRANSCRIBE_SPEECH_PACKS_KEY, canonicalize_speech_language, desktop_local_target_supported,
-    explicit_transcribe_language, raw_identity_language, resolve_speech_language,
+    ADDITIONAL_LANGUAGE_TAGS, ActiveSpeechLane, CanonicalizeOutcome, LanguageFoundIn, OfferState,
+    PARAKEET_LANGUAGES_WITH_A_PACK, ReleaseCatalog, ReleaseOfferState, ResolvedSpeechLanguage,
+    RouteTier, SPEECH_PACKS_AUTO_DOWNLOAD_KEY, SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY,
+    SpeechLanguageOrigin, SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY,
+    canonicalize_speech_language, desktop_local_target_supported, explicit_transcribe_language,
+    is_parakeet_language, raw_identity_language, resolve_speech_language, spoken_language_found_in,
 };
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
@@ -36,7 +46,7 @@ use solstone_core_journal_io::file_stamp::FileStamp;
 use solstone_core_journal_io::{FileLock, JournalRoot, hold_lock_bound_checked};
 
 pub use solstone_core_journal_config::speech_language::{
-    JournalSpeechPackPolicy, PICKER_B_BASELINE_TAGS, apply_journal_speech_pack_policy,
+    JournalSpeechPackPolicy, PICKER_EUROPEAN_TAGS, apply_journal_speech_pack_policy,
     read_journal_speech_pack_policy,
 };
 
@@ -62,6 +72,15 @@ pub use readiness::{
     PendingColdCancelReceipt, SpeechPackCancelResult, SpeechPackControlError,
     SpeechPackNoticeBundle, SpeechPackRemoveResult, VerifiedPackMember,
     thinking_local_speech_state,
+};
+pub use router::{
+    BoundLanguage, PARAKEET_NOT_INSTALLED, SpeechRouter, ask_for_parakeet, parakeet_needed,
+    parakeet_needed_on,
+};
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub use setup_speech::{
+    JournalSpeech, ask_for_journal_pack, journal_speech, prepare_setup_speech,
+    setup_speech_is_settled,
 };
 pub use wake::{
     CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, WakeReport,
@@ -227,7 +246,8 @@ pub fn hosted_admits_catalog_tag(
     let Some(offer) = catalog.offer_for(canonical_tag) else {
         return false;
     };
-    if offer.release_state == ReleaseOfferState::Baseline {
+    // Confidential processing runs Parakeet for these, whatever this computer uses.
+    if is_parakeet_language(offer.tag) {
         return true;
     }
     hosted_caps.is_offered_by_any_admitted_profile(
@@ -287,8 +307,8 @@ pub fn ask_for_speech_packs<'a>(
             continue;
         };
         if !asked.contains(&demand) {
-            this_computers_packs(journal_root, &ReleaseCatalog::default())
-                .ensure_demand(&demand, &claimant_id_for(journal_root, "transcribe-again"));
+            let claimant = claimant_id_for(journal_root, "transcribe-again");
+            ask_for_pack(journal_root, &ReleaseCatalog::default(), &demand, &claimant);
             asked.push(demand);
         }
     }
@@ -301,38 +321,27 @@ fn recording_wait(journal_root: &Path, raw_path: &Path) -> Result<Option<SpeechW
         Err(_) => return Err(()),
     };
     let read = solstone_core_journal_config::read_journal_config(journal_root).map_err(|_| ())?;
-    let config = read.config.as_ref();
-    let resolved = resolve_speech_language(SpeechSelectionInput {
-        existing_bound_intent: bound
-            .as_ref()
-            .map(|record| (record.language.as_str(), record.origin)),
-        explicit_transcribe_language: config.and_then(explicit_transcribe_language),
-        raw_configured_journal_language: config.and_then(raw_identity_language),
-        ..Default::default()
-    });
     Ok(speech_wait(
         journal_root,
-        config,
-        &resolved,
-        bound.is_some(),
+        read.config.as_ref(),
+        bound
+            .as_ref()
+            .map(|record| (record.language.as_str(), record.origin)),
     ))
 }
 
-/// How speech in this language waits on this computer under these settings, if it does.
+/// How a recording waits on this computer under these settings, if it does: one bound to a
+/// language, or a new one. That includes speech for Parakeet on a computer that doesn't have
+/// Parakeet yet.
 pub fn speech_wait(
     journal_root: &Path,
     config: Option<&Map<String, Value>>,
-    resolved: &ResolvedSpeechLanguage,
-    bound: bool,
+    bound: Option<BoundLanguage<'_>>,
 ) -> Option<SpeechWait> {
-    if resolved.is_baseline() {
-        return None;
-    }
     let catalog = ReleaseCatalog::default();
     let readiness = this_computers_packs(journal_root, &catalog);
     speech_wait_with(
         config,
-        resolved,
         bound,
         &catalog,
         readiness.as_ref(),
@@ -343,39 +352,87 @@ pub fn speech_wait(
 
 fn speech_wait_with(
     config: Option<&Map<String, Value>>,
-    resolved: &ResolvedSpeechLanguage,
-    bound: bool,
+    bound: Option<BoundLanguage<'_>>,
     catalog: &ReleaseCatalog,
     readiness: &dyn HostSpeechReadiness,
     os: &str,
     arch: &str,
 ) -> Option<SpeechWait> {
-    match evaluate_speech_route(
+    let router = SpeechRouter {
+        config,
         catalog,
-        resolved,
-        active_speech_lane_from_config(config, os, arch),
+        readiness,
+        hosted_caps: &HostedSpeechCapabilities::production_default(),
         os,
         arch,
-        &config
-            .map(read_journal_speech_pack_policy)
-            .unwrap_or_default(),
-        readiness,
-        &HostedSpeechCapabilities::production_default(),
-        bound,
-    ) {
-        SpeechRouteDecision::Wait(wait) => Some(wait),
-        _ => None,
+    };
+    router.wait_for(&router.route(bound).1)
+}
+
+/// Whether Parakeet's model is on this computer and complete. Windows ships it with the journal.
+pub fn parakeet_installed_here(journal_root: &Path, os: &str, arch: &str) -> bool {
+    use crate::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
+
+    match stt_host_policy(os, arch).runtime_kind {
+        Some(SttRuntimeKind::LinuxCpp) => {
+            solstone_core_local::install::parakeet_manifests_ready(journal_root, os, arch)
+        }
+        Some(SttRuntimeKind::MacosCoreml) => {
+            let Some(home) = std::env::home_dir().filter(|home| home.is_absolute()) else {
+                return false;
+            };
+            solstone_core_journal_config::read_journal_config(journal_root).is_ok_and(|config| {
+                let cache =
+                    solstone_core_journal_config::parakeet_coreml::parakeet_coreml_cache_dir(
+                        &config, &home,
+                    );
+                solstone_core_local::install::coreml_install::parakeet_coreml_installed(
+                    &home, &cache,
+                )
+            })
+        }
+        _ => true,
     }
 }
 
-/// The packs on this computer, read without starting or claiming anything. A computer whose packs
-/// can't be read, or that can't have any, has none.
+/// Whether the server that runs Parakeet for this journal is up and has loaded its model. It starts
+/// up to a minute after Parakeet was installed.
+fn parakeet_answers_here(journal_root: &Path, os: &str, arch: &str) -> bool {
+    use crate::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
+
+    !matches!(
+        stt_host_policy(os, arch).runtime_kind,
+        Some(SttRuntimeKind::LinuxCpp | SttRuntimeKind::WindowsCpp)
+    ) || crate::provider_runtime::probe_parakeet_cpp_server(
+        journal_root,
+        std::time::Duration::from_secs(1),
+    )
+    .is_ok()
+}
+
+/// How much a computer without Parakeet downloads to get it. `None` where it isn't downloaded.
+pub fn parakeet_download_bytes(os: &str, arch: &str) -> Option<u64> {
+    use solstone_core_assets::{Platform, resolve, resolve_host_platform};
+
+    let platform = resolve_host_platform(os, arch).ok()?;
+    let files = match platform {
+        Platform::MacosArm64 => resolve("parakeet-coreml", Some(platform), None),
+        Platform::LinuxX64 | Platform::LinuxArm64 => resolve("parakeet-model", None, None)
+            .into_iter()
+            .filter(|file| file.filename == solstone_core_local::install::pins::PARAKEET_MODEL.1)
+            .collect(),
+    };
+    (!files.is_empty()).then(|| files.iter().map(|file| file.size_bytes).sum())
+}
+
+/// The packs on this computer, read without starting or claiming anything, and without waiting
+/// for a running setup. A computer whose packs can't be read, or that can't have any, has none.
 fn this_computers_packs(
     journal_root: &Path,
     catalog: &ReleaseCatalog,
 ) -> Arc<dyn HostSpeechReadiness> {
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    if let Ok(service) = live_host::LiveHostSpeechPackService::production_worker(
+    if let Ok(service) = live_host::LiveHostSpeechPackService::production_reader(
         journal_root.to_path_buf(),
         catalog.clone(),
     ) {
@@ -383,6 +440,23 @@ fn this_computers_packs(
     }
     let _ = (journal_root, catalog);
     Arc::new(DarkHostSpeechReadiness)
+}
+
+/// Record that this journal wants a pack, for the running service to fetch.
+fn ask_for_pack(
+    journal_root: &Path,
+    catalog: &ReleaseCatalog,
+    demand: &PackDemand,
+    claimant: &str,
+) {
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if let Ok(service) = live_host::LiveHostSpeechPackService::production_worker(
+        journal_root.to_path_buf(),
+        catalog.clone(),
+    ) {
+        service.ensure_demand(demand, claimant);
+    }
+    let _ = (journal_root, catalog, demand, claimant);
 }
 
 /// The language a recording waits for. See [`recording_waits_for_a_change`].
@@ -396,7 +470,8 @@ pub fn change_waited_for(
     raw_path: &Path,
 ) -> Option<(&'static str, HostPackReadinessState)> {
     let intent = bound_intent(journal_root, raw_path)?;
-    // Most recordings are in a language that never waits, which needs no settings.
+    // Most recordings are in a language Parakeet covers. Those never wait for a change, since
+    // Parakeet takes them when their pack can't, and that needs no settings to know.
     if !ADDITIONAL_LANGUAGE_TAGS.contains(&intent.language.as_str()) {
         return None;
     }
@@ -415,7 +490,10 @@ pub fn journal_speech_waits_for_a_change(journal_root: &Path) -> bool {
         raw_configured_journal_language: config.and_then(raw_identity_language),
         ..Default::default()
     });
-    speech_wait(journal_root, config, &spoken, false).is_some_and(|wait| {
+    if spoken.is_baseline() {
+        return false;
+    }
+    speech_wait(journal_root, config, None).is_some_and(|wait| {
         journal_waits_on(wait.state, std::env::consts::OS, std::env::consts::ARCH)
     })
 }
@@ -467,11 +545,8 @@ fn languages_waited_for_with(
     ADDITIONAL_LANGUAGE_TAGS
         .into_iter()
         .filter_map(|tag| {
-            let bound = resolve_speech_language(SpeechSelectionInput {
-                existing_bound_intent: Some((tag, SpeechLanguageOrigin::ExplicitSetting)),
-                ..Default::default()
-            });
-            let wait = speech_wait_with(config, &bound, true, catalog, readiness, os, arch)?;
+            let bound = (tag, SpeechLanguageOrigin::ExplicitSetting);
+            let wait = speech_wait_with(config, Some(bound), catalog, readiness, os, arch)?;
             wait.state.waits_for_a_change().then_some((tag, wait.state))
         })
         .collect()
@@ -521,9 +596,27 @@ impl LastAnswer {
     }
 }
 
-/// Derive the active speech processing lane strictly from existing `config/journal.json` audio
-/// policy and host target capability.
-pub fn active_speech_lane_from_config(
+/// Where speech in this language, in any spelling, is transcribed under these settings. Every
+/// caller that routes, shows or fetches for a language asks here, with that language.
+pub fn speech_lane(
+    config: Option<&Map<String, Value>>,
+    language: &str,
+    os: &str,
+    arch: &str,
+) -> ActiveSpeechLane {
+    if canonicalize_speech_language(language)
+        .canonical_tag()
+        .is_some_and(is_parakeet_language)
+    {
+        standard_speech_lane(config, os, arch)
+    } else {
+        active_speech_lane_from_config(config, os, arch)
+    }
+}
+
+/// The lane for a language Parakeet doesn't cover, strictly from existing `config/journal.json`
+/// audio policy and host target capability. Ask [`speech_lane`] instead.
+fn active_speech_lane_from_config(
     config: Option<&Map<String, Value>>,
     os: &str,
     arch: &str,
@@ -571,8 +664,8 @@ pub fn active_speech_lane_from_config(
     }
 }
 
-/// Where speech in a language the standard engine covers is transcribed. The lane above has no
-/// say in that: the transcriber chooses, and confidential processing that is set up gets the audio
+/// The lane for a language Parakeet covers. Ask [`speech_lane`] instead. The lane above has no say
+/// in that: the transcriber chooses, and confidential processing that is set up gets the audio
 /// unless an engine here is chosen or the owner turned it off.
 fn standard_speech_lane(
     config: Option<&Map<String, Value>>,
@@ -629,8 +722,12 @@ pub struct SpeechWait {
 /// Route decision produced by [`evaluate_speech_route`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpeechRouteDecision {
-    /// Existing local Parakeet European fast path (also used for dark follow-mode legacy behavior).
-    BaselineLocal,
+    /// Parakeet on this computer (also used for dark follow-mode legacy behavior).
+    BaselineLocal {
+        /// The pack this language uses by default, when it is on its way and Parakeet only stands
+        /// in for it. The caller asks for it.
+        pack: Option<PackDemand>,
+    },
     /// Existing confidential hosted European path (preserves full attestation/entitlement).
     BaselineConfidential,
     /// Local additional-language route with an admitted usable generation ready to lease.
@@ -685,7 +782,7 @@ pub enum SpeechPolicyWriteError {
     LockTimeout,
     #[error("transcribe config section is not a JSON object")]
     CorruptTranscribeSection,
-    #[error("language tag is not a valid optional speech language")]
+    #[error("language tag has no speech pack")]
     InvalidLanguage,
     #[error("failed to mutate journal config: {0}")]
     ConfigMutation(String),
@@ -797,12 +894,7 @@ pub fn suppress_journal_speech_language(
     lock_options: LockOptions,
     language_tag: &str,
 ) -> Result<SpeechPolicyReceipt, SpeechPolicyWriteError> {
-    let CanonicalizeOutcome::Known {
-        canonical,
-        is_baseline: false,
-        ..
-    } = canonicalize_speech_language(language_tag)
-    else {
+    let Some(canonical) = canonicalize_speech_language(language_tag).pack_tag() else {
         return Err(SpeechPolicyWriteError::InvalidLanguage);
     };
     mutate_journal_speech_pack_policy(journal_root, lock_options, |policy| {
@@ -819,12 +911,7 @@ pub fn clear_journal_speech_language_suppression(
     lock_options: LockOptions,
     language_tag: &str,
 ) -> Result<SpeechPolicyReceipt, SpeechPolicyWriteError> {
-    let CanonicalizeOutcome::Known {
-        canonical,
-        is_baseline: false,
-        ..
-    } = canonicalize_speech_language(language_tag)
-    else {
+    let Some(canonical) = canonicalize_speech_language(language_tag).pack_tag() else {
         return Err(SpeechPolicyWriteError::InvalidLanguage);
     };
     mutate_journal_speech_pack_policy(journal_root, lock_options, |policy| {
@@ -891,7 +978,7 @@ pub fn evaluate_speech_route(
     if !has_existing_bound_intent && catalog.keeps_legacy_dark_follow_mode(resolved) {
         return match active_lane {
             ActiveSpeechLane::Confidential => SpeechRouteDecision::BaselineConfidential,
-            ActiveSpeechLane::Local => SpeechRouteDecision::BaselineLocal,
+            ActiveSpeechLane::Local => SpeechRouteDecision::BaselineLocal { pack: None },
             ActiveSpeechLane::Disabled => SpeechRouteDecision::Wait(SpeechWait {
                 state: HostPackReadinessState::LaneDisabled,
                 reason_code: HostPackReadinessState::LaneDisabled.defer_reason(),
@@ -913,9 +1000,14 @@ pub fn evaluate_speech_route(
         });
     };
 
-    if *is_baseline {
+    if *is_baseline
+        && (active_lane != ActiveSpeechLane::Local
+            || catalog.offer_for(tag).is_none_or(|offer| {
+                offer.release_state == ReleaseOfferState::Baseline || offer.family_id.is_none()
+            }))
+    {
         return match active_lane {
-            ActiveSpeechLane::Local => SpeechRouteDecision::BaselineLocal,
+            ActiveSpeechLane::Local => SpeechRouteDecision::BaselineLocal { pack: None },
             ActiveSpeechLane::Confidential => SpeechRouteDecision::BaselineConfidential,
             ActiveSpeechLane::Disabled => SpeechRouteDecision::Wait(SpeechWait {
                 state: HostPackReadinessState::LaneDisabled,
@@ -976,76 +1068,121 @@ pub fn evaluate_speech_route(
             }
         }
         ActiveSpeechLane::Local => {
-            if !availability.target_eligible {
-                return SpeechRouteDecision::Wait(SpeechWait {
-                    state: HostPackReadinessState::TargetUnsupported,
-                    reason_code: HostPackReadinessState::TargetUnsupported.defer_reason(),
-                    demand: None,
-                    eligible_for_local_demand: false,
-                });
-            }
-            if availability.offer_state != OfferState::Ga {
-                return SpeechRouteDecision::Wait(SpeechWait {
-                    state: HostPackReadinessState::TargetUnsupported,
-                    reason_code: "speech_release_unsupported",
-                    demand: None,
-                    eligible_for_local_demand: false,
-                });
-            }
-            let Some(demand) = pack_demand_for_language(catalog, tag) else {
-                return SpeechRouteDecision::Wait(SpeechWait {
-                    state: HostPackReadinessState::TargetUnsupported,
-                    reason_code: "speech_pack_family_missing",
-                    demand: None,
-                    eligible_for_local_demand: false,
-                });
-            };
-            let raw_snapshot = readiness.probe(&demand);
-            if raw_snapshot.state == HostPackReadinessState::Unknown
-                && raw_snapshot.reason_code.as_deref() == Some("corrupt_journal_config")
-            {
-                return SpeechRouteDecision::Wait(SpeechWait {
-                    state: HostPackReadinessState::Unknown,
-                    reason_code: "corrupt_journal_config",
-                    demand: Some(demand),
-                    eligible_for_local_demand: false,
-                });
-            }
-            if policy.is_suppressed(tag) {
-                return SpeechRouteDecision::Wait(SpeechWait {
-                    state: HostPackReadinessState::Suppressed,
-                    reason_code: HostPackReadinessState::Suppressed.defer_reason(),
-                    demand: Some(demand),
-                    eligible_for_local_demand: false,
-                });
-            }
-            let snapshot = apply_portable_policy_to_snapshot(tag, policy, raw_snapshot);
-            if let Some(generation) = snapshot.usable_generation {
-                SpeechRouteDecision::AdditionalLocal {
-                    language_tag: availability.tag,
-                    profile_id: availability.profile_id,
-                    demand,
-                    generation,
+            let route = local_pack_route(catalog, &availability, policy, readiness);
+            match route {
+                SpeechRouteDecision::Wait(wait) if *is_baseline => {
+                    parakeet_instead_of_waiting(wait, readiness)
                 }
-            } else {
-                let eligible_for_local_demand = policy.auto_download
-                    && !matches!(
-                        snapshot.state,
-                        HostPackReadinessState::Suppressed
-                            | HostPackReadinessState::NotInstalledManual
-                            | HostPackReadinessState::TargetUnsupported
-                            | HostPackReadinessState::LaneDisabled
-                            | HostPackReadinessState::Unknown
-                    );
-                SpeechRouteDecision::Wait(SpeechWait {
-                    state: snapshot.state,
-                    reason_code: snapshot.state.defer_reason(),
-                    demand: Some(demand),
-                    eligible_for_local_demand,
-                })
+                route => route,
             }
         }
     }
+}
+
+/// Parakeet hears this language too, so it takes the recording whenever the pack can't. The one
+/// exception is a pack on its way to a computer without Parakeet: fetching both would cost the
+/// owner a second download for a few recordings.
+fn parakeet_instead_of_waiting(
+    wait: SpeechWait,
+    readiness: &dyn HostSpeechReadiness,
+) -> SpeechRouteDecision {
+    if !wait.state.is_on_its_way() {
+        return SpeechRouteDecision::BaselineLocal { pack: None };
+    }
+    if !readiness.parakeet_installed() {
+        return SpeechRouteDecision::Wait(wait);
+    }
+    SpeechRouteDecision::BaselineLocal {
+        pack: wait.demand.filter(|_| wait.eligible_for_local_demand),
+    }
+}
+
+/// The pack for a language on this computer, or why it can't be used yet.
+fn local_pack_route(
+    catalog: &ReleaseCatalog,
+    availability: &solstone_core_journal_config::speech_language::LanguageAvailability,
+    policy: &JournalSpeechPackPolicy,
+    readiness: &dyn HostSpeechReadiness,
+) -> SpeechRouteDecision {
+    let tag = availability.tag;
+    if !availability.target_eligible {
+        return SpeechRouteDecision::Wait(SpeechWait {
+            state: HostPackReadinessState::TargetUnsupported,
+            reason_code: HostPackReadinessState::TargetUnsupported.defer_reason(),
+            demand: None,
+            eligible_for_local_demand: false,
+        });
+    }
+    if availability.offer_state != OfferState::Ga {
+        return SpeechRouteDecision::Wait(SpeechWait {
+            state: HostPackReadinessState::TargetUnsupported,
+            reason_code: "speech_release_unsupported",
+            demand: None,
+            eligible_for_local_demand: false,
+        });
+    }
+    let Some(demand) = pack_demand_for_language(catalog, tag) else {
+        return SpeechRouteDecision::Wait(SpeechWait {
+            state: HostPackReadinessState::TargetUnsupported,
+            reason_code: "speech_pack_family_missing",
+            demand: None,
+            eligible_for_local_demand: false,
+        });
+    };
+    let raw_snapshot = readiness.probe(&demand);
+    if raw_snapshot.state == HostPackReadinessState::Unknown
+        && raw_snapshot.reason_code.as_deref() == Some("corrupt_journal_config")
+    {
+        return SpeechRouteDecision::Wait(SpeechWait {
+            state: HostPackReadinessState::Unknown,
+            reason_code: "corrupt_journal_config",
+            demand: Some(demand),
+            eligible_for_local_demand: false,
+        });
+    }
+    if policy.is_suppressed(tag) {
+        return SpeechRouteDecision::Wait(SpeechWait {
+            state: HostPackReadinessState::Suppressed,
+            reason_code: HostPackReadinessState::Suppressed.defer_reason(),
+            demand: Some(demand),
+            eligible_for_local_demand: false,
+        });
+    }
+    let snapshot = apply_portable_policy_to_snapshot(tag, policy, raw_snapshot);
+    if let Some(generation) = snapshot.usable_generation {
+        SpeechRouteDecision::AdditionalLocal {
+            language_tag: availability.tag,
+            profile_id: availability.profile_id,
+            demand,
+            generation,
+        }
+    } else {
+        let eligible_for_local_demand = policy.auto_download
+            && !matches!(
+                snapshot.state,
+                HostPackReadinessState::Suppressed
+                    | HostPackReadinessState::NotInstalledManual
+                    | HostPackReadinessState::TargetUnsupported
+                    | HostPackReadinessState::LaneDisabled
+                    | HostPackReadinessState::Unknown
+            );
+        SpeechRouteDecision::Wait(SpeechWait {
+            state: snapshot.state,
+            reason_code: snapshot.state.defer_reason(),
+            demand: Some(demand),
+            eligible_for_local_demand,
+        })
+    }
+}
+
+/// Whether this journal's owner has finished setting it up.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn setup_is_complete(config: &Map<String, Value>) -> bool {
+    config
+        .get("setup")
+        .and_then(|setup| setup.get("completed_at"))
+        .and_then(Value::as_f64)
+        .is_some_and(|at| at > 0.0)
 }
 
 /// Count pending intents in THIS journal only, keyed by canonical spoken-language tag.
@@ -1053,21 +1190,23 @@ pub fn current_journal_waiting_counts(journal_root: &Path) -> BTreeMap<String, u
     let (records, _) = list_intents(journal_root);
     let mut counts = BTreeMap::new();
     for record in records {
-        if let Some(segment_dir) = segment_dir_for_unit(journal_root, &record.unit) {
-            let raw_path = segment_dir.join(&record.raw_name);
-            let live_size = std::fs::symlink_metadata(&raw_path)
-                .ok()
-                .filter(|m| m.file_type().is_file())
-                .map(|m| m.len());
-            if let Some(size) = live_size
-                && !segment_is_tombstoned(&segment_dir)
-                && !source_is_analyzed(&segment_dir, &record.raw_name, size)
-            {
-                *counts.entry(record.language).or_insert(0) += 1;
-            }
+        if pending_recording(journal_root, &record).is_some() {
+            *counts.entry(record.language).or_insert(0) += 1;
         }
     }
     counts
+}
+
+/// The size of the recording an intent waits for, unless it was deleted or already has words.
+fn pending_recording(journal_root: &Path, record: &SpeechIntentRecord) -> Option<u64> {
+    let segment_dir = segment_dir_for_unit(journal_root, &record.unit)?;
+    let size = std::fs::symlink_metadata(segment_dir.join(&record.raw_name))
+        .ok()
+        .filter(|m| m.file_type().is_file())?
+        .len();
+    (!segment_is_tombstoned(&segment_dir)
+        && !source_is_analyzed(&segment_dir, &record.raw_name, size))
+    .then_some(size)
 }
 
 /// Read-only `GET /app/health/api/speech-packs` projection (strictly uses `probe()`, zero
@@ -1082,7 +1221,6 @@ pub fn read_speech_packs_projection(
     arch: &str,
 ) -> Value {
     let waiting_counts = current_journal_waiting_counts(journal_root);
-    let active_lane = active_speech_lane_from_config(config, os, arch);
     let explicit_lang = config.and_then(explicit_transcribe_language);
     let raw_journal_lang = config.and_then(raw_identity_language);
     let policy = config
@@ -1095,11 +1233,7 @@ pub fn read_speech_packs_projection(
     });
 
     let mut relevant_tags: BTreeSet<String> = waiting_counts.keys().cloned().collect();
-    if let ResolvedSpeechLanguage::Known {
-        tag,
-        is_baseline: false,
-        ..
-    } = &resolved
+    if let ResolvedSpeechLanguage::Known { tag, .. } = &resolved
         && (!catalog.keeps_legacy_dark_follow_mode(&resolved) || explicit_lang.is_some())
     {
         relevant_tags.insert((*tag).to_owned());
@@ -1123,13 +1257,15 @@ pub fn read_speech_packs_projection(
         let Some(offer) = catalog.offer_for(&tag) else {
             continue;
         };
-        if offer.release_state == ReleaseOfferState::Baseline {
-            continue;
-        }
+        let active_lane = speech_lane(config, offer.tag, os, arch);
         let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, offer.tag);
         let Some(avail) = catalog.evaluate(offer.tag, os, arch, active_lane, hosted_admits) else {
             continue;
         };
+        // Parakeet's own state is shown elsewhere.
+        if avail.offer_state == OfferState::Baseline {
+            continue;
+        }
         let demand = pack_demand_for_language(catalog, offer.tag);
         let raw_snapshot = if let Some(d) = &demand {
             readiness.probe(d)
@@ -1140,6 +1276,17 @@ pub fn read_speech_packs_projection(
         let state = effective_pack_state(catalog, &avail, active_lane, &snapshot);
         let tone = state.tone();
         let waiting = waiting_counts.get(offer.tag).copied().unwrap_or(0);
+        // This pack is off or can't run here, and Parakeet hears the language, so nothing is amiss.
+        if is_parakeet_language(offer.tag)
+            && matches!(
+                state,
+                HostPackReadinessState::Suppressed
+                    | HostPackReadinessState::NotInstalledManual
+                    | HostPackReadinessState::TargetUnsupported
+            )
+        {
+            continue;
+        }
         let item_visible = !(matches!(
             state,
             HostPackReadinessState::Ready | HostPackReadinessState::NotInstalledAuto
@@ -1228,17 +1375,12 @@ pub fn read_settings_speech_projections(
         return SettingsSpeechProjections::default();
     }
 
-    let active_lane = active_speech_lane_from_config(config, os, arch);
     let configured_mode = if explicit_lang.is_some() {
         "explicit"
     } else {
         "follow"
     };
-    let spoken_lane = if resolved.is_baseline() {
-        standard_speech_lane(config, os, arch)
-    } else {
-        active_lane
-    };
+    let spoken_lane = speech_lane(config, resolved.tag_str(), os, arch);
 
     let mut selected_raw_probe: Option<(PackDemand, HostPackSnapshot)> = None;
     let (
@@ -1342,6 +1484,25 @@ pub fn read_settings_speech_projections(
         }
     };
 
+    // Whether new recordings go to Parakeet, and whether that is because their pack can't take them.
+    let uses_parakeet = resolved.is_baseline()
+        && matches!(
+            SpeechRouter {
+                config,
+                catalog,
+                readiness,
+                hosted_caps,
+                os,
+                arch,
+            }
+            .route(None)
+            .1,
+            SpeechRouteDecision::BaselineLocal { .. }
+        );
+    let parakeet_stands_in = uses_parakeet && offer_state == OfferState::Ga;
+    let parakeet_bytes_to_fetch = (uses_parakeet && !readiness.parakeet_installed())
+        .then(|| parakeet_download_bytes(os, arch))
+        .flatten();
     let transfer = snapshot.transfer.clone().normalized();
     let model_bytes = transfer.model_bytes.or(model_bytes_fallback);
     let waiting_count = waiting_counts.get(&effective_tag).copied().unwrap_or(0);
@@ -1353,13 +1514,19 @@ pub fn read_settings_speech_projections(
         })
     });
 
-    // Build selectable Picker Variant B options: the five individual packaged European autonyms
-    // backed by Parakeet v3, followed by any offered/admitted additional languages.
+    // Every European language Parakeet v3 covers, followed by any offered or admitted additional
+    // language. The ones with a pack on this computer are filled in with the packs below.
     let mut options = Vec::new();
-    for baseline_tag in PICKER_B_BASELINE_TAGS {
+    for baseline_tag in PICKER_EUROPEAN_TAGS {
         let baseline_avail = catalog
-            .evaluate(baseline_tag, os, arch, active_lane, true)
-            .expect("Picker B baseline tag in catalog");
+            .evaluate(
+                baseline_tag,
+                os,
+                arch,
+                speech_lane(config, baseline_tag, os, arch),
+                true,
+            )
+            .expect("European picker tag in catalog");
         options.push(json!({
             "tag": baseline_avail.tag,
             "autonym": baseline_avail.autonym,
@@ -1383,11 +1550,15 @@ pub fn read_settings_speech_projections(
     let mut overall_metered = MeteredConnectionState::Unknown;
     let mut metered_detection_supported = false;
 
-    for tag in ADDITIONAL_LANGUAGE_TAGS {
+    for tag in PARAKEET_LANGUAGES_WITH_A_PACK
+        .into_iter()
+        .chain(ADDITIONAL_LANGUAGE_TAGS)
+    {
         // Nothing to choose, install or remove until it is offered.
         if catalog.waits_until_offered(tag) {
             continue;
         }
+        let active_lane = speech_lane(config, tag, os, arch);
         let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, tag);
         let Some(avail) = catalog.evaluate(tag, os, arch, active_lane, hosted_admits) else {
             continue;
@@ -1421,7 +1592,7 @@ pub fn read_settings_speech_projections(
             .unwrap_or_default();
 
         if offered {
-            options.push(json!({
+            let option = json!({
                 "tag": avail.tag,
                 "autonym": avail.autonym,
                 "tier": avail.route_tier.as_str(),
@@ -1436,7 +1607,28 @@ pub fn read_settings_speech_projections(
                 "installed_on_host": snap.usable_now(),
                 "suppressed": suppressed,
                 "shared_with_offered_tags": shared_offered,
-            }));
+            });
+            match options.iter_mut().find(|known| known["tag"] == avail.tag) {
+                Some(known) => *known = option,
+                None => options.push(option),
+            }
+        }
+
+        // Parakeet hears these, so the pack is only worth a row when it concerns this journal.
+        if is_parakeet_language(tag)
+            && tag != effective_tag
+            && waiting == 0
+            && !suppressed
+            && !snap.usable_now()
+            && snap.operation_id.is_none()
+            && !matches!(
+                snap.state,
+                HostPackReadinessState::Downloading
+                    | HostPackReadinessState::Verifying
+                    | HostPackReadinessState::FailedIntegrity
+            )
+        {
+            continue;
         }
 
         if raw_snap.metered_detection_supported {
@@ -1461,6 +1653,12 @@ pub fn read_settings_speech_projections(
             "tier": avail.route_tier.as_str(),
             "offer_state": avail.offer_state.as_str(),
             "family_id": avail.family_id,
+            "parakeet_covers": is_parakeet_language(tag)
+                && active_lane == ActiveSpeechLane::Local,
+            "parakeet_stands_in": is_parakeet_language(tag)
+                && active_lane == ActiveSpeechLane::Local
+                && !snap.usable_now()
+                && (!pack_state.is_on_its_way() || readiness.parakeet_installed()),
             "shared_with_offered_tags": shared_offered,
             "shared_with_other_languages": snap.shared_with_other_languages,
             "shared_with_other_journals": snap.shared_with_other_journals,
@@ -1508,6 +1706,7 @@ pub fn read_settings_speech_projections(
         "effective_tag": effective_tag,
         "effective_autonym": effective_autonym,
         "effective_source": resolved.origin().as_str(),
+        "found_in": config.and_then(spoken_language_found_in).map(LanguageFoundIn::as_str),
         "active_lane": spoken_lane.as_str(),
         "target_eligible": target_eligible,
         "offer_state": offer_state.as_str(),
@@ -1527,6 +1726,8 @@ pub fn read_settings_speech_projections(
             "auto_download": policy.auto_download,
             "metered_connection": snapshot.metered_connection.as_str(),
             "waiting_count": waiting_count,
+            "parakeet_stands_in": parakeet_stands_in,
+            "parakeet_download_bytes": parakeet_bytes_to_fetch,
             "transfer": {
                 "model_bytes": model_bytes,
                 "runtime_bytes": transfer.runtime_bytes,
@@ -1648,33 +1849,39 @@ pub fn read_thinking_speech_fallback(
         };
     }
 
+    let parakeet = |tag: &str, autonym: Option<&str>| {
+        let installed = baseline_host_ok && readiness.parakeet_installed();
+        let bytes = if installed {
+            Some(0)
+        } else {
+            parakeet_download_bytes(os, arch)
+        };
+        ThinkingSpeechFallback {
+            local_speech_available: baseline_host_ok,
+            local_speech_usable_now: installed,
+            local_speech_predecessor_usable: false,
+            local_speech_update_status: PackUpdateStatus::None.as_str(),
+            local_speech_upgrade_error_code: None,
+            local_speech_state: if !baseline_host_ok {
+                "unsupported_host"
+            } else if installed {
+                "ready"
+            } else {
+                "will_download_on_first_recording"
+            },
+            local_speech_language_tag: tag.to_owned(),
+            local_speech_language_autonym: autonym.map(str::to_owned),
+            local_speech_model_bytes: bytes,
+            local_speech_download_bytes: bytes,
+            local_speech_total_bytes_complete: bytes.is_some(),
+        }
+    };
+
     match &resolved {
         ResolvedSpeechLanguage::Known {
             tag,
             autonym,
-            is_baseline: true,
-            ..
-        } => ThinkingSpeechFallback {
-            local_speech_available: baseline_host_ok,
-            local_speech_usable_now: baseline_host_ok,
-            local_speech_predecessor_usable: false,
-            local_speech_update_status: PackUpdateStatus::None.as_str(),
-            local_speech_upgrade_error_code: None,
-            local_speech_state: if baseline_host_ok {
-                "ready"
-            } else {
-                "unsupported_host"
-            },
-            local_speech_language_tag: (*tag).to_owned(),
-            local_speech_language_autonym: Some((*autonym).to_owned()),
-            local_speech_model_bytes: Some(0),
-            local_speech_download_bytes: Some(0),
-            local_speech_total_bytes_complete: true,
-        },
-        ResolvedSpeechLanguage::Known {
-            tag,
-            autonym,
-            is_baseline: false,
+            is_baseline,
             ..
         } => {
             let Some(avail) = catalog.evaluate(tag, os, arch, ActiveSpeechLane::Local, false)
@@ -1693,6 +1900,9 @@ pub fn read_thinking_speech_fallback(
                     local_speech_total_bytes_complete: false,
                 };
             };
+            if avail.offer_state == OfferState::Baseline {
+                return parakeet(tag, Some(autonym));
+            }
             let target_eligible = avail.target_eligible && desktop_local_target_supported(os, arch);
             let waits = catalog.waits_until_offered(tag);
             let policy = read_journal_speech_pack_policy(config);
@@ -1704,6 +1914,14 @@ pub fn read_thinking_speech_fallback(
                 HostPackSnapshot::dark_unsupported(avail.model_bytes)
             };
             let snapshot = apply_portable_policy_to_snapshot(tag, &policy, raw_snapshot);
+            // Parakeet takes these recordings unless the pack is here or about to be.
+            if *is_baseline
+                && !snapshot.usable_now()
+                && snapshot.state != HostPackReadinessState::NotInstalledAuto
+                && (!snapshot.state.is_on_its_way() || readiness.parakeet_installed())
+            {
+                return parakeet(tag, Some(autonym));
+            }
             let state_str = if waits {
                 "unsupported_for_language"
             } else {
@@ -2867,9 +3085,9 @@ mod tests {
         assert_eq!(p3.journal_binding_id, journal_binding_id_for(host_a.path()));
         assert!(p3.changed);
 
-        // Baseline European tag cannot be added to suppressed_languages.
+        // A language that only Parakeet covers has no pack to turn off.
         assert_eq!(
-            suppress_journal_speech_language(host_a.path(), LockOptions::default(), "en-US"),
+            suppress_journal_speech_language(host_a.path(), LockOptions::default(), "sv"),
             Err(SpeechPolicyWriteError::InvalidLanguage)
         );
 
@@ -3010,10 +3228,9 @@ mod tests {
             .iter()
             .map(|o| o["tag"].as_str().unwrap())
             .collect();
-        assert_eq!(
-            option_tags,
-            vec!["en-US", "de", "es-419", "fr", "it", "pt", "te"]
-        );
+        let mut offered = PICKER_EUROPEAN_TAGS.to_vec();
+        offered.push("te");
+        assert_eq!(option_tags, offered);
         assert_eq!(sl["readiness"]["auto_download"], false);
         assert_eq!(sl["readiness"]["state"], "not_installed_manual");
         assert_eq!(sl["readiness"]["next_action"], "open_settings");

@@ -3750,8 +3750,6 @@ journal.window.settings.visible.text.overview = အကျဉ်းမြင်�
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } နှင့် ၎င်း၏ စကားသံမော်ဒယ်သည် ဂျာနယ်နှင့်အတူ ပါလာပြီး သင့်ဂျာနယ်၏{ $slot2 }{ $slot3 }ကွန်ပျူတာရှိ ပရိုဆက်ဆာပေါ်တွင် လည်ပတ်သဖြင့် ထည့်သွင်းစရာ မလိုပါ။ { $slot4 } ကို ကြည့်ပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်{ $slot3 }{ $slot4 }အသံကို စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ကို ရွေးပါ။
-
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်က စကားသံမော်ဒယ် ({ $slot2 }) ကို { $slot3 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ် ထဲသို့ ရယူသည်။ { $slot4 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် —
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } သည် ဤစက်တွင် လည်ပတ်သည်။ ၎င်း၏ စကားသံမော်ဒယ်က အက်ပ်နှင့်အတူ ပါလာသည်။

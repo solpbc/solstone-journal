@@ -6,8 +6,8 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "8c2f73503838cf35f5b16e659198014d3b1e3f164004c22875dd03c5b1e63ef2",
-  "max_length": 136,
+  "source_revision": "37ae06b0dca4c90ed62ee43415401681ce69745d907de0b3070e5b3da4485359",
+  "max_length": 300,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [
@@ -18,21 +18,6 @@
       "name": "slot1",
       "kind": "accepted-input",
       "value": "parakeet.cpp"
-    },
-    {
-      "name": "slot2",
-      "kind": "accepted-input",
-      "value": "Parakeet"
-    },
-    {
-      "name": "slot3",
-      "kind": "whitespace",
-      "value": "\n"
-    },
-    {
-      "name": "slot4",
-      "kind": "whitespace",
-      "value": "          "
     }
   ]
 }
