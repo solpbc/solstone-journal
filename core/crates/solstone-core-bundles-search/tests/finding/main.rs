@@ -22,6 +22,7 @@ use tempfile::TempDir;
 
 mod copies;
 mod files;
+mod folders;
 
 const KEY: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 

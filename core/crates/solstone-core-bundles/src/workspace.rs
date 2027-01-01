@@ -25,10 +25,10 @@ use solstone_core_journal_io::lease::{
 };
 use solstone_core_journal_io::{JsonWriteOptions, remove_contained_tree, write_json};
 
-use crate::disk::{Disks, ThisComputer};
+use crate::disk::{self, Disks, ThisComputer};
 use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Lengths};
-use crate::intake::{Refused, Whereabouts, drives, look};
+use crate::intake::{Intake, Refused, Whereabouts, drives, look};
 use crate::limits::Limits;
 use crate::list::{Checkpoint, Finished, Insides, ListError, Options, Resume, Sink, Source, list};
 use crate::meter::hex;
@@ -436,11 +436,52 @@ impl<'a> Workspace<'a> {
 
     /// Takes a source on, and works on it as far as that goes.
     pub fn add(&self, paths: &[PathBuf], name: Option<String>, as_is: bool) -> Done<Bundle> {
-        let intake = look(paths, &self.journal).map_err(|refused| match refused {
+        let intake = self.look_at(paths)?;
+        let id = new_id()?;
+        let lease = self.lease()?;
+        let job = self.write_job(&id, intake, name, as_is)?;
+        if job.rest == Rest::Paused(Pause::Stopped) {
+            self.work(&lease, &id, job)?;
+        }
+        drop(lease);
+        self.show(&id)
+    }
+
+    /// Takes a source on under an id from [`new_id`], and leaves the work for
+    /// [`Workspace::resume`]. When there's a bundle with that id, this was
+    /// asked before, and nothing changes.
+    pub fn take_on(
+        &self,
+        id: &str,
+        paths: &[PathBuf],
+        name: Option<String>,
+        as_is: bool,
+    ) -> Done<()> {
+        if !is_id(id) {
+            return Err(WorkError::NoSuchBundle);
+        }
+        let is_there = || self.is_finished(id) || self.known(id).is_ok();
+        if is_there() {
+            return Ok(());
+        }
+        let intake = self.look_at(paths)?;
+        let _lease = self.lease()?;
+        if !is_there() {
+            self.write_job(id, intake, name, as_is)?;
+        }
+        Ok(())
+    }
+
+    fn look_at(&self, paths: &[PathBuf]) -> Done<Intake> {
+        look(paths, &self.journal).map_err(|refused| match refused {
             Refused::NotThere => WorkError::SourceNotThere,
             Refused::InsideJournal => WorkError::SourceInJournal,
-        })?;
-        let lease = self.lease()?;
+        })
+    }
+
+    /// It isn't a bundle until its job is written down. What a crash leaves
+    /// before that is cleared up like one that was being removed.
+    fn write_job(&self, id: &str, intake: Intake, name: Option<String>, as_is: bool) -> Done<Job> {
         let (paths, is_folder) = match &intake.source {
             Source::Folder(folder) => (std::slice::from_ref(folder), true),
             Source::Files(files) => (&files[..], false),
@@ -458,7 +499,6 @@ impl<'a> Workspace<'a> {
         } else {
             Rest::Paused(Pause::Stopped)
         };
-        let goes_ahead = rest == Rest::Paused(Pause::Stopped);
         let job = Job {
             version: VERSION,
             name,
@@ -475,18 +515,12 @@ impl<'a> Workspace<'a> {
             length: 0,
             saving: None,
         };
-        // It isn't a bundle until its job is written down. What a crash leaves
-        // before that is cleared up like one that was being removed.
-        let id = new_id()?;
         let coming = format!("{REMOVING}{id}");
         create_private(&self.folder.join(&coming))?;
         self.write(&coming, "job.json", &job)?;
-        fs::rename(self.folder.join(&coming), self.folder.join(&id))?;
-        if goes_ahead {
-            self.work(&lease, &id, job)?;
-        }
-        drop(lease);
-        self.show(&id)
+        fs::rename(self.folder.join(&coming), self.folder.join(id))?;
+        disk::sync_folder(&self.folder)?;
+        Ok(job)
     }
 
     /// Carries on with a bundle.
@@ -1223,14 +1257,15 @@ pub(crate) fn write_private_json(path: &Path, value: &impl Serialize) -> Done<()
     write_json(path, value, options).map_err(|error| io::Error::other(error.to_string()).into())
 }
 
-pub(crate) fn new_id() -> io::Result<String> {
+/// For a bundle or a place. Nobody else has the same.
+pub fn new_id() -> io::Result<String> {
     let mut id = [0; 16];
     getrandom::fill(&mut id).map_err(|error| io::Error::other(error.to_string()))?;
     Ok(hex(&id))
 }
 
 /// That it can't be read says nothing.
-fn isnt_there(path: &Path) -> bool {
+pub(crate) fn isnt_there(path: &Path) -> bool {
     let missing = |error: io::Error| error.kind() == io::ErrorKind::NotFound;
     fs::symlink_metadata(path).err().is_some_and(missing)
 }

@@ -10,7 +10,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use solstone_core_bundles::{Entry, Pause, Problem, Rest, Room, Wait, WorkError, Workspace};
+use solstone_core_bundles::{
+    Entry, Pause, Problem, Rest, Room, Wait, WorkError, Workspace, new_id,
+};
 use solstone_core_journal_io::lease::{LeaseOptions, acquire_file_lease};
 use tempfile::TempDir;
 
@@ -412,6 +414,44 @@ fn a_drive_that_isnt_mounted_any_more() {
         assert_eq!(again.counts, shown.counts);
         assert_eq!(shown.counts.entries > 0, marks > 0);
     }
+}
+
+/// Whoever asks for a bundle picks its id, so asking again changes nothing.
+#[test]
+fn taken_on_now_and_listed_later() {
+    let journal = tempfile::tempdir().unwrap();
+    let room = Asked::plenty();
+    let workspace = open(&journal, &room);
+    let bundle = mixed();
+    let given = [bundle.folder.path().to_path_buf()];
+    let id = new_id().unwrap();
+    let names = |id: &str| std::fs::read_dir(folder(&journal, id)).unwrap().count();
+    // What a crash right before the end of it leaves.
+    let half = folder(&journal, &format!(".removing_{id}"));
+    std::fs::create_dir_all(&half).unwrap();
+    std::fs::write(half.join("job.json"), "{").unwrap();
+    let take_on = |name: &str| workspace.take_on(&id, &given, Some(name.into()), false);
+    take_on("mine").unwrap();
+    let taken = workspace.show(&id).unwrap();
+    assert_eq!(taken.rest, Rest::Paused(Pause::Stopped));
+    assert_eq!((taken.name.as_str(), names(&id)), ("mine", 1));
+    take_on("another").unwrap();
+    assert_eq!(workspace.show(&id).unwrap().name, "mine");
+    let listed = workspace.resume(&id).unwrap();
+    assert_eq!((listed.rest, listed.added), (Rest::Listed, taken.added));
+    take_on("another").unwrap();
+    let at_once = workspace.add(&given, None, false).unwrap();
+    let both = [&id, &at_once.id].map(|id| entries(&folder(&journal, id)));
+    assert_eq!(both[0], both[1]);
+    assert_eq!(workspace.list().unwrap().len(), 2);
+
+    let nowhere = workspace.take_on(&new_id().unwrap(), &[given[0].join("no")], None, false);
+    assert!(matches!(nowhere, Err(WorkError::SourceNotThere)));
+    for id in ["", "../up", "ABC", "0"] {
+        let refused = workspace.take_on(id, &given, None, false);
+        assert!(matches!(refused, Err(WorkError::NoSuchBundle)), "{id}");
+    }
+    assert_eq!(workspace.list().unwrap().len(), 2);
 }
 
 #[test]

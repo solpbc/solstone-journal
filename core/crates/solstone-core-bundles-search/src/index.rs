@@ -21,10 +21,11 @@ use serde::Serialize;
 use solstone_core_bundles::{Content, Format, Kind, Part, Parts, Room, What};
 
 use crate::SearchError;
+use crate::folders::{self, Folders};
 use crate::words::keys;
 
 /// Another number makes every search file anew.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 /// How many are open at a time, at most.
 const OPEN: usize = 8;
 /// A half-made one that nobody wrote to for this long is nobody's.
@@ -42,7 +43,8 @@ const SCHEMA: &str = "
         found INTEGER,
         space INTEGER NOT NULL,
         at_most INTEGER NOT NULL,
-        sha256 BLOB
+        sha256 BLOB,
+        folder INTEGER
     );
     CREATE VIRTUAL TABLE words USING fts5 (
         name, folders, text, tags,
@@ -292,6 +294,17 @@ impl<'a> Search<'a> {
         Ok(Ok(()))
     }
 
+    /// Names can take more room than anyone asked for before.
+    fn may_go_on(&self) -> Result<(), Trouble> {
+        if self.stop.load(Ordering::Relaxed) {
+            return Err(Trouble::Stopped);
+        }
+        match self.room.spare().map_err(full)? {
+            ..0 => Err(full(io::ErrorKind::StorageFull.into())),
+            _ => Ok(()),
+        }
+    }
+
     fn write(&self, part: &Part, to: &Path) -> Result<(), Trouble> {
         // Both files are read twice: once to see that they're whole and where
         // each line is, and then in the order of their numbers.
@@ -307,20 +320,22 @@ impl<'a> Search<'a> {
         ))?;
         let all = db.transaction()?;
         all.execute_batch(SCHEMA)?;
+        all.execute_batch(folders::SCHEMA)?;
         all.execute("INSERT INTO about VALUES (?)", [about(part)])?;
         {
-            let mut file = all.prepare("INSERT INTO file VALUES (?, ?, ?, ?, ?, ?, ?)")?;
+            let mut file = all.prepare("INSERT INTO file VALUES (?, ?, ?, ?, ?, ?, ?, ?)")?;
             let mut words = all.prepare(
                 "INSERT INTO words (rowid, name, folders, text, tags) VALUES (?, ?, ?, ?, ?)",
             )?;
+            let mut folders = Folders::new(&all)?;
             let mut contents = part.contents()?;
             let mut insides = part.found()?;
             let mut found = places.found.iter().peekable();
             // Which containers nobody knows the packed sizes in.
             let mut packed = HashMap::new();
             for (n, (id, line)) in places.contents.iter().enumerate() {
-                if n.is_multiple_of(256) && self.stop.load(Ordering::Relaxed) {
-                    return Err(Trouble::Stopped);
+                if n.is_multiple_of(256) {
+                    self.may_go_on()?;
                 }
                 let content = contents.at(*line)?;
                 let entry = &content.entry;
@@ -344,17 +359,19 @@ impl<'a> Search<'a> {
                     signed(space),
                     at_most,
                     same(&content),
+                    folders.of(&content, *line)?,
                 ])?;
-                let (folders, name) = split(&entry.path);
+                let (around, name) = split(&entry.path);
                 let tags = tags(Some(entry.kind), content.not_saved);
                 words.execute(params![
                     signed(*id),
                     keys(name),
-                    keys(folders),
+                    keys(around),
                     keys(&text),
                     tags
                 ])?;
             }
+            folders.finish(&all, || self.may_go_on())?;
         }
         all.execute("INSERT INTO words (words) VALUES ('optimize')", [])?;
         all.execute(

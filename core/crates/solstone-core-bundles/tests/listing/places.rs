@@ -734,6 +734,11 @@ fn what_was_found_goes_along() {
     }
     assert_eq!(at, previews.len() as u64);
     assert!(!insides.contains("what passwords.txt says"));
+    // Photos count for when they were taken, and the one that isn't there
+    // doesn't count at all.
+    let years = desk.saved(&drives, &id).years.0;
+    assert_eq!((years[&2004], years[&2019]), (4, 2));
+    assert_eq!(years.values().sum::<u64>(), 3 + 26);
     let nothing = desk.saved(&drives, &id).nothing;
     // There's no reader for PDFs on Windows yet.
     if cfg!(windows) {

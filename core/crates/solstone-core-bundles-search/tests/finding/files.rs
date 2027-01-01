@@ -6,6 +6,8 @@
 use std::os::unix::fs::PermissionsExt;
 use std::time::{Duration, SystemTime};
 
+use solstone_core_bundles::{Parts, is_gone};
+
 use super::*;
 
 fn three(desk: &Desk) -> [String; 3] {
@@ -48,7 +50,7 @@ fn they_are_made_again() {
             // The text in its first table starts with it.
             let id = &fs::read_to_string(desk.batch(&ids[1], "batch.json")).unwrap();
             let id: serde_json::Value = serde_json::from_str(id).unwrap();
-            let is = format!("1 {}", id["contents"]["sha256"].as_str().unwrap());
+            let is = format!("2 {}", id["contents"]["sha256"].as_str().unwrap());
             let at = bytes
                 .windows(is.len())
                 .position(|part| part == is.as_bytes());
@@ -229,6 +231,7 @@ fn many_at_once() {
                 })
             })
             .collect();
+        let ends = Ends(&over);
         let given = [source.path().to_path_buf()];
         let bundle = desk.workspace().add(&given, None, false).unwrap();
         desk.save(&bundle.id);
@@ -238,7 +241,7 @@ fn many_at_once() {
         fs::rename(journal.join("bundles").join(&ids[2]), trash).unwrap();
         forget(journal, &ids[2]);
         while search().hits.len() > 3 {}
-        over.store(true, Ordering::Relaxed);
+        drop(ends);
         for one in searches {
             assert!(one.join().unwrap() >= 3);
         }
@@ -253,8 +256,21 @@ fn forget(journal: &Path, id: &str) {
     for file in fs::read_dir(journal.join("indexer/bundles")).unwrap() {
         let file = file.unwrap();
         if file.file_name().to_str().unwrap().starts_with(id) {
-            fs::remove_file(file.path()).unwrap();
+            // A search can have tidied it up already.
+            match fs::remove_file(file.path()) {
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                removed => removed.unwrap(),
+            }
         }
+    }
+}
+
+/// Says that it's over, also when whoever has it fails.
+struct Ends<'a>(&'a AtomicBool);
+
+impl Drop for Ends<'_> {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
     }
 }
 
@@ -275,4 +291,89 @@ fn it_can_be_stopped() {
     assert!(desk.files().is_empty());
     stop.store(false, Ordering::Relaxed);
     assert_eq!(search.find(&query).unwrap().hits.len(), 3);
+}
+
+/// One that's removed while somebody asks is gone, and never damaged.
+#[test]
+fn gone_while_somebody_looks() {
+    let desk = Desk::new();
+    let id = desk.list(&[("tram.txt", b"a tram")]);
+    let bundles = desk.journal.path().join("bundles");
+    let all: Vec<_> = (0..400)
+        .map(|n| bundles.join(format!("{}{n:03x}", &id[..id.len() - 3])))
+        .filter(|copy| !copy.exists())
+        .collect();
+    for copy in &all {
+        let batch = copy.join("batches/1");
+        fs::create_dir_all(&batch).unwrap();
+        for name in ["bundle.json", "batches/1/batch.json"] {
+            fs::copy(bundles.join(&id).join(name), copy.join(name)).unwrap();
+        }
+    }
+    let look = || {
+        let saved = desk.workspace().saved_bundles().unwrap();
+        let parts = Parts::of(desk.journal.path()).unwrap();
+        assert_eq!(saved.no_record.len() + parts.no_record.len(), 0);
+        saved.saved.len()
+    };
+    assert_eq!(look(), all.len() + 1);
+    let away = desk.journal.path().join("away");
+    fs::create_dir(&away).unwrap();
+    std::thread::scope(|scope| {
+        let moving = scope.spawn(|| {
+            for (n, copy) in all.iter().enumerate() {
+                fs::rename(copy, away.join(n.to_string())).unwrap();
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        });
+        while look() > 1 && !moving.is_finished() {}
+    });
+    assert_eq!(look(), 1);
+}
+
+/// Nor is it damaged for somebody who was going through it right then.
+#[test]
+fn gone_while_somebody_goes_through_it() {
+    let desk = Desk::new();
+    let id = desk.list(&[("tram.txt", b"a tram"), ("a/b.txt", b"b")]);
+    let bundles = desk.journal.path().join("bundles");
+    let all: Vec<_> = (0..40)
+        .map(|n| format!("{}{n:03x}", &id[..id.len() - 3]))
+        .filter(|copy| !bundles.join(copy).exists())
+        .collect();
+    for copy in &all {
+        let to = bundles.join(copy);
+        fs::create_dir_all(to.join("batches/1")).unwrap();
+        fs::copy(
+            bundles.join(&id).join("bundle.json"),
+            to.join("bundle.json"),
+        )
+        .unwrap();
+        for file in fs::read_dir(bundles.join(&id).join("batches/1")).unwrap() {
+            let file = file.unwrap();
+            fs::copy(file.path(), to.join("batches/1").join(file.file_name())).unwrap();
+        }
+    }
+    let inside = |copy: &str| desk.searching(|search| search.inside(copy, None, 0, 9));
+    assert_eq!(inside(&all[0]).unwrap().entries.len(), 2);
+    let away = desk.journal.path().join("away");
+    fs::create_dir(&away).unwrap();
+    std::thread::scope(|scope| {
+        let moving = scope.spawn(|| {
+            for copy in &all {
+                fs::rename(bundles.join(copy), away.join(copy)).unwrap();
+                forget(desk.journal.path(), copy);
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        });
+        for copy in &all {
+            loop {
+                match inside(copy) {
+                    Ok(_) => assert!(!moving.is_finished() || is_gone(desk.journal.path(), copy)),
+                    Err(SearchError::NoSuchBundle) => break,
+                    other => panic!("{other:?}"),
+                }
+            }
+        }
+    });
 }

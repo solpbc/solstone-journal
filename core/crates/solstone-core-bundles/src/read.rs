@@ -18,7 +18,7 @@ use crate::entry::Entry;
 use crate::insides::Found;
 use crate::meter::hex;
 use crate::place::VERSION;
-use crate::workspace::{is_folder, is_id, read_json};
+use crate::workspace::{is_id, isnt_there, read_json};
 
 /// A line of a saved bundle's list.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,6 +61,12 @@ pub struct Parts {
     pub no_record: Vec<String>,
 }
 
+/// Whether the journal doesn't have a bundle any more. That its folder can't be
+/// read says nothing.
+pub fn is_gone(journal: &Path, bundle: &str) -> bool {
+    isnt_there(&journal.join("bundles").join(bundle))
+}
+
 impl Parts {
     pub fn of(journal: &Path) -> io::Result<Self> {
         let mut all = Self::default();
@@ -86,7 +92,8 @@ impl Parts {
                 })
             };
             let parts: Vec<_> = numbers.iter().copied().filter_map(part).collect();
-            if parts.len() < numbers.len().max(1) {
+            // One that went to the Trash in the meantime isn't damaged.
+            if parts.len() < numbers.len().max(1) && !isnt_there(&folder) {
                 all.no_record.push(id.clone());
             }
             bundles.push(parts);
@@ -112,9 +119,9 @@ impl Part {
         format!("{} {}", self.contents.sha256, self.insides.sha256)
     }
 
-    /// Whether the journal still has it.
+    /// Whether the journal still has it, as far as anyone can tell.
     pub fn is_there(&self) -> bool {
-        is_folder(&self.folder)
+        !isnt_there(&self.folder)
     }
 
     /// How long its list and what was found are.

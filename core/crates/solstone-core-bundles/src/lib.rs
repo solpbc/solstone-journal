@@ -47,7 +47,7 @@ mod walk;
 mod workspace;
 mod zipfile;
 
-pub use batch::{Nothing, Saved, SavedBundles};
+pub use batch::{Nothing, Saved, SavedBundles, Years};
 pub use check::Checked;
 pub use command::{answer, run_command, stop_when_asked};
 pub use disk::{Disks, Step, ThisComputer};
@@ -59,10 +59,10 @@ pub use list::{
     locks,
 };
 pub use place::{DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace};
-pub use read::{Content, Lines, Part, Parts, Places};
+pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
 pub use take::{Sought, Taken};
 pub use workspace::{
     Bundle, Counts, JournalDisk, Left, Named, Page, Pause, Progress, Rest, Room, Saving, Wait,
-    WorkError, Workspace,
+    WorkError, Workspace, new_id,
 };

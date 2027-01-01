@@ -12,12 +12,14 @@
 mod command;
 mod copies;
 mod find;
+mod folders;
 mod index;
 mod words;
 
 pub use command::run_command;
 pub use copies::{Copies, Copy, InBundle, Pair, Shared, Total};
 pub use find::{About, By, Hit, Hits, In, Place, Query};
+pub use folders::{Around, Folder, Inner, Inside, Open, Row};
 pub use index::{NotSearched, Search, Why};
 
 #[derive(Debug, thiserror::Error)]

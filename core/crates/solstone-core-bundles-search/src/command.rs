@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use solstone_core_bundles::{JournalDisk, Kind, answer, stop_when_asked};
 
-use crate::{Query, Search, SearchError};
+use crate::{Open, Query, Search, SearchError};
 
 const FAILED: u8 = 1;
 const USAGE: u8 = 64;
@@ -31,6 +31,13 @@ enum Command {
         id: String,
         entry: u64,
     },
+    /// One folder or container, or the top.
+    Folder {
+        id: String,
+        open: Option<Open>,
+        after: u64,
+        limit: u64,
+    },
     /// Writes a file's preview.
     Preview {
         id: String,
@@ -41,7 +48,7 @@ enum Command {
 
 /// Runs the command and gives its exit code.
 pub fn run_command(args: &[OsString], journal: &Path) -> u8 {
-    let ours = ["find", "copies", "inside", "preview"];
+    let ours = ["find", "copies", "inside", "folder", "preview"];
     let command = args.first().and_then(|command| command.to_str());
     if !command.is_some_and(|command| ours.contains(&command)) {
         return solstone_core_bundles::run_command(args, journal);
@@ -85,6 +92,12 @@ fn run(command: Command, search: &Search<'_>) -> Result<Value, SearchError> {
         } => json!(search.copies(&id, after, limit)?),
         Command::Copies { after, limit, .. } => json!(search.shared(after, limit)?),
         Command::Inside { id, entry } => json!(search.about(&id, entry)?),
+        Command::Folder {
+            id,
+            open,
+            after,
+            limit,
+        } => json!(search.inside(&id, open, after, limit)?),
         Command::Preview { id, entry, to } => {
             let preview = search.preview(&id, entry)?;
             write_new(&to, &preview)?;
@@ -143,6 +156,24 @@ fn parse(args: &[OsString]) -> Option<Command> {
             }
             Some(Command::Copies {
                 id,
+                after,
+                limit: most,
+            })
+        }
+        "folder" => {
+            let id = args.next()?.to_str()?.to_owned();
+            let (mut open, mut after, mut most) = (None, 0, 100);
+            while let Some(option) = args.next() {
+                match option.to_str()? {
+                    "--after" => after = number(args.next()?)?,
+                    "--limit" => most = limit(args.next()?)?,
+                    one if open.is_none() => open = Some(one.parse().ok()?),
+                    _ => return None,
+                }
+            }
+            Some(Command::Folder {
+                id,
+                open,
                 after,
                 limit: most,
             })
@@ -210,6 +241,24 @@ mod tests {
                     limit: 9,
                 },
             ),
+            (
+                "folder a1",
+                Command::Folder {
+                    id: id(),
+                    open: None,
+                    after: 0,
+                    limit: 100,
+                },
+            ),
+            (
+                "folder a1 1-7 --after 5 --limit 9",
+                Command::Folder {
+                    id: id(),
+                    open: "1-7".parse().ok(),
+                    after: 5,
+                    limit: 9,
+                },
+            ),
             ("inside a1 7", Command::Inside { id: id(), entry: 7 }),
             (
                 "preview a1 7 to.jpg",
@@ -232,6 +281,9 @@ mod tests {
             "find one --limit 1001",
             "copies a1 a2",
             "copies --quickly",
+            "folder",
+            "folder a1 7",
+            "folder a1 1-7 1-8",
             "inside a1",
             "inside a1 b",
             "inside a1 7 8",

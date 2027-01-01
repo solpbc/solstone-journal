@@ -5,7 +5,7 @@ use std::io;
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
-use solstone_core_bundles::{Content, Found, Kind, Lines, Part, Parts, What};
+use solstone_core_bundles::{Content, Found, Kind, Lines, Part, Parts, What, is_gone};
 
 use crate::SearchError;
 use crate::index::{NotSearched, Ready, Search, Trouble, number, signed, tags};
@@ -272,7 +272,7 @@ impl Search<'_> {
         preview.ok_or(SearchError::NoPreview)
     }
 
-    fn one<T: Send>(
+    pub(crate) fn one<T: Send>(
         &self,
         ready: &Ready,
         bundle: &str,
@@ -284,8 +284,13 @@ impl Search<'_> {
             .filter(|part| part.bundle == bundle)
             .cloned()
             .collect();
+        // One that went to the Trash in the meantime isn't damaged.
+        let not_searched = |why| match is_gone(&self.journal, bundle) {
+            true => SearchError::NoSuchBundle,
+            false => SearchError::NotSearched(why),
+        };
         if let Some(not) = ready.not.iter().find(|not| not.bundle == bundle) {
-            return Err(SearchError::NotSearched(not.why));
+            return Err(not_searched(not.why));
         }
         if parts.is_empty() {
             return Err(SearchError::NoSuchBundle);
@@ -294,7 +299,7 @@ impl Search<'_> {
             .iter()
             .zip(self.each(&parts, |_, part, db| act(part, db))?)
         {
-            if let Some(done) = done.map_err(SearchError::NotSearched)? {
+            if let Some(done) = done.map_err(not_searched)? {
                 return Ok((part.clone(), done));
             }
         }

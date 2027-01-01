@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_journal_io::atomic::sync_file;
 
 use crate::disk::{self, Step};
-use crate::entry::{Entry, Problem, What};
+use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Found, Lengths, Why};
 use crate::meter::{hex, sha256};
 use crate::piece::{Member, Type};
@@ -23,8 +23,8 @@ use crate::save::{Halt, Hashed, Names, Ran, Ready, Save};
 use crate::saved::{Held, Key, Piece, text};
 use crate::seal::Secret;
 use crate::workspace::{
-    Counts, Done, Lines, WorkError, Workspace, create_private, is_folder, is_id, no_room,
-    read_json, signed, write_private_json,
+    Counts, Done, Lines, WorkError, Workspace, create_private, is_folder, is_id, isnt_there,
+    no_room, read_json, signed, write_private_json,
 };
 
 /// There's only one for now. Later ones add to a bundle and change nothing.
@@ -57,6 +57,9 @@ pub(crate) struct Batch {
     counts: Counts,
     /// Why files gave nothing, and how many.
     nothing: Nothing,
+    /// How many of its owner's files are from each year.
+    #[serde(default)]
+    years: Years,
     /// Some files that have a preview, from all over the list.
     shown: Vec<u64>,
     pub(crate) contents: Print,
@@ -89,6 +92,41 @@ impl Nothing {
     }
 }
 
+/// The years that somebody's files are from, and how many of them are. A photo
+/// counts for the day it was taken, and anything else for when it was changed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Years(pub BTreeMap<i16, u64>);
+
+/// What a clock says that nobody ever set, and what a zip without dates does.
+/// In some time zones it's the day before.
+const NEVER_SET: [&str; 5] = [
+    "1969-12-31",
+    "1970-01-01",
+    "1979-11-30",
+    "1979-12-31",
+    "1980-01-01",
+];
+
+impl Years {
+    /// Programs bring files with dates of their own, so those don't count.
+    fn add(&mut self, entry: &Entry, taken: Option<&str>, this_year: i16) {
+        let is_theirs = !matches!(entry.kind, Kind::Bundle | Kind::Other);
+        if entry.what != What::File || !is_theirs {
+            return;
+        }
+        let when = [taken, entry.modified.as_deref()].into_iter().flatten();
+        let mut years = when.filter_map(|when| {
+            let day = when.get(..10).filter(|day| !NEVER_SET.contains(day))?;
+            let year = day.split_once('-')?.0.parse().ok()?;
+            (1800..=this_year).contains(&year).then_some(year)
+        });
+        if let Some(year) = years.next() {
+            *self.0.entry(year).or_default() += 1;
+        }
+    }
+}
+
 /// What a file of the batch has to be.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Print {
@@ -113,6 +151,7 @@ pub struct Saved {
     pub as_is: Vec<String>,
     pub counts: Counts,
     pub nothing: Nothing,
+    pub years: Years,
     /// A few files with a preview, for showing.
     pub shown: Vec<u64>,
     /// The places that have all of it, as far as anyone knows.
@@ -145,7 +184,10 @@ impl Workspace<'_> {
             };
             let about: Option<About> = read_json(&folder.join(id).join("bundle.json"));
             let (Some(about), Ok(batch)) = (about, self.batch(id, FIRST)) else {
-                bundles.no_record.push(id.to_owned());
+                // One that went to the Trash in the meantime isn't damaged.
+                if !isnt_there(&folder.join(id)) {
+                    bundles.no_record.push(id.to_owned());
+                }
                 continue;
             };
             let has_all = places.iter().filter(|place| {
@@ -165,6 +207,7 @@ impl Workspace<'_> {
                 as_is: about.as_is,
                 counts: batch.counts,
                 nothing: batch.nothing,
+                years: batch.years,
                 shown: batch.shown,
                 places: has_all.map(|place| place.id.clone()).collect(),
             });
@@ -308,6 +351,7 @@ impl Save<'_, '_> {
             not_saved: told.not_saved,
             counts: told.counts,
             nothing: told.nothing,
+            years: told.years,
             shown: told.few.pick(),
             contents,
             pieces,
@@ -375,6 +419,9 @@ impl Save<'_, '_> {
         }
         stale.extend(open.map(|from| from..u64::MAX));
         let mut told = Told::default();
+        let today = jiff::Timestamp::now().to_string();
+        let this_year = today.get(..4).and_then(|year| year.parse().ok());
+        let this_year = this_year.unwrap_or(i16::MAX);
         let mut file = Printed::create(&batch.join("contents"))?;
         let mut insides = Insides::open(&self.folder, batch)?;
         let mut lines = Lines::open(&self.folder.join("entries.jsonl"), 0)?;
@@ -404,6 +451,11 @@ impl Save<'_, '_> {
             };
             told.counts.add(&content.entry);
             let is_what_was_read = content.entry.problem != Some(Problem::Changed);
+            if !content.not_saved {
+                let found = found.as_ref().filter(|_| is_what_was_read);
+                let taken = found.and_then(|found| found.taken.as_deref());
+                told.years.add(&content.entry, taken, this_year);
+            }
             if let Some(found) = found.filter(|_| is_what_was_read && !content.not_saved) {
                 told.nothing.add(&found);
                 if found.preview.is_some() {
@@ -585,6 +637,7 @@ struct Told {
     counts: Counts,
     saved: u64,
     nothing: Nothing,
+    years: Years,
     few: Few,
     changed: u64,
     not_saved: u64,
@@ -738,6 +791,45 @@ impl Printed {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_years_files_are_from() {
+        let mut years = Years::default();
+        for (kind, modified, taken, counts) in [
+            (
+                "photo",
+                Some("2020-01-01T10:00:00Z"),
+                Some("2009-07-04T12:00:00"),
+                true,
+            ),
+            ("photo", Some("2009-01-01T10:00:00Z"), None, true),
+            // The camera's clock was never set, so it's the file's own date.
+            (
+                "photo",
+                Some("2011-01-01T10:00:00Z"),
+                Some("1980-01-01T00:00:12"),
+                true,
+            ),
+            ("document", Some("1987-05-01T10:00:00"), None, true),
+            ("document", Some("1980-01-01T00:00:00"), None, false),
+            ("document", Some("1970-01-01T00:00:00Z"), None, false),
+            ("document", Some("2031-01-01T00:00:00Z"), None, false),
+            ("document", Some("who knows"), None, false),
+            ("document", Some("ä"), None, false),
+            ("document", None, None, false),
+            ("other", Some("1995-01-01T10:00:00Z"), None, false),
+            ("bundle", Some("1995-01-01T10:00:00Z"), None, false),
+        ] {
+            let entry = serde_json::json!({
+                "id": 0, "path": "a", "what": "file", "kind": kind, "modified": modified,
+            });
+            let before: u64 = years.0.values().sum();
+            years.add(&serde_json::from_value(entry).unwrap(), taken, 2026);
+            let after: u64 = years.0.values().sum();
+            assert_eq!(after > before, counts, "{kind} {modified:?} {taken:?}");
+        }
+        assert_eq!(years.0, BTreeMap::from([(1987, 1), (2009, 2), (2011, 1)]));
+    }
 
     #[test]
     fn a_few_from_all_over() {
