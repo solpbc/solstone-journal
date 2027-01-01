@@ -2669,7 +2669,7 @@ function aboutHarness() {
     logError() {},
   };
   // The about block reads through settings' mount (`settingsApi`).
-  const context = journalContext({document, window, settingsApi: (url, options) => window.apiJson(url, options)});
+  const context = journalContext({document, window, ctx: {placeControl: null}, came: null, settingsApi: (url, options) => window.apiJson(url, options)});
   const source = fs.readFileSync(path.join(crateDir, '../solstone-core-settings-web/assets/workspace.html'), 'utf8');
   const start = source.indexOf("let settingsAbout = '';");
   const end = source.indexOf('function switchSection', start);
