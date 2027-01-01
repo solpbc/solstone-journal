@@ -4,7 +4,9 @@
 //! Read-only indexing observations and equal-timestamp outcome fold across
 //! Think health operational logs and Cortex talent summaries.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+#[cfg(all(test, feature = "full-tests"))]
+use std::collections::BTreeMap;
+use std::collections::{HashMap, HashSet};
 use std::convert::Infallible;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -194,7 +196,7 @@ fn file_stamp(path: &Path) -> Option<FileStamp> {
 struct CachedFile {
     stamp: FileStamp,
     parsed_at: SystemTime,
-    attempts: Vec<RawAttempt>,
+    attempts: Arc<[RawAttempt]>,
     detail_lines: Vec<String>,
     partial: bool,
 }
@@ -293,7 +295,7 @@ pub(crate) fn observation_cache_journals() -> Vec<PathBuf> {
 }
 
 struct ParsedFile {
-    attempts: Vec<RawAttempt>,
+    attempts: Arc<[RawAttempt]>,
     detail_lines: Vec<String>,
     partial: bool,
 }
@@ -364,7 +366,7 @@ fn parse_health_file(journal: &Path, path: &Path) -> Result<ParsedFile, (Vec<Str
         });
     }
     Ok(ParsedFile {
-        attempts,
+        attempts: attempts.into(),
         detail_lines,
         partial,
     })
@@ -463,7 +465,7 @@ fn parse_talent_file(journal: &Path, path: &Path) -> Result<ParsedFile, (Vec<Str
         }
     }
     Ok(ParsedFile {
-        attempts,
+        attempts: attempts.into(),
         detail_lines,
         partial,
     })
@@ -476,7 +478,7 @@ fn process_file(
     path: &Path,
     use_cache: bool,
     parser: FileParser,
-    all_raw_attempts: &mut Vec<RawAttempt>,
+    all_raw_attempts: &mut Vec<Arc<[RawAttempt]>>,
     detail_lines: &mut Vec<String>,
     partial: &mut bool,
 ) -> u64 {
@@ -498,7 +500,7 @@ fn process_file(
                     })
                     .map(|entry| {
                         (
-                            entry.attempts.clone(),
+                            Arc::clone(&entry.attempts),
                             entry.detail_lines.clone(),
                             entry.partial,
                         )
@@ -507,7 +509,7 @@ fn process_file(
         });
 
         if let Some((attempts, lines, file_partial)) = cached_hit {
-            all_raw_attempts.extend(attempts);
+            all_raw_attempts.push(attempts);
             detail_lines.extend(lines);
             *partial |= file_partial;
             return bytes;
@@ -529,7 +531,7 @@ fn process_file(
                                 CachedFile {
                                     stamp: b,
                                     parsed_at,
-                                    attempts: parsed.attempts.clone(),
+                                    attempts: Arc::clone(&parsed.attempts),
                                     detail_lines: parsed.detail_lines.clone(),
                                     partial: parsed.partial,
                                 },
@@ -540,7 +542,7 @@ fn process_file(
                         }
                     }
                 });
-                all_raw_attempts.extend(parsed.attempts);
+                all_raw_attempts.push(parsed.attempts);
                 detail_lines.extend(parsed.detail_lines);
                 *partial |= parsed.partial;
             }
@@ -559,7 +561,7 @@ fn process_file(
         let bytes = fs::metadata(path).map_or(0, |metadata| metadata.len());
         match parser(journal, path) {
             Ok(parsed) => {
-                all_raw_attempts.extend(parsed.attempts);
+                all_raw_attempts.push(parsed.attempts);
                 detail_lines.extend(parsed.detail_lines);
                 *partial |= parsed.partial;
             }
@@ -573,40 +575,35 @@ fn process_file(
 }
 
 fn fold_indexing_attempts(
-    raw_attempts: Vec<RawAttempt>,
+    files: &[Arc<[RawAttempt]>],
     window_start_ms: i64,
     window_end_ms: i64,
     think_days: Vec<String>,
     mut detail_lines: Vec<String>,
     partial: bool,
 ) -> IndexingObservations {
-    let windowed_attempts: Vec<RawAttempt> = raw_attempts
-        .into_iter()
+    // Keep one immutable snapshot per file. A stable sort of references
+    // preserves file and line order for ties without building a tree of
+    // timestamp buckets for every distinct path in a large backfill.
+    let mut windowed: Vec<&RawAttempt> = files
+        .iter()
+        .flat_map(|file| file.iter())
         .filter(|att| att.ts >= window_start_ms && att.ts <= window_end_ms)
         .collect();
-
-    let mut by_identity: BTreeMap<String, BTreeMap<i64, Vec<RawAttempt>>> = BTreeMap::new();
-    for attempt in windowed_attempts {
-        by_identity
-            .entry(attempt.identity.clone())
-            .or_default()
-            .entry(attempt.ts)
-            .or_default()
-            .push(attempt);
-    }
+    windowed.sort_by(|a, b| a.identity.cmp(&b.identity).then_with(|| a.ts.cmp(&b.ts)));
 
     let mut outcomes = Vec::new();
-    for (identity, buckets) in by_identity {
-        let mut current_state: Option<(OutcomeCategory, RawAttempt)> = None;
+    for group in windowed.chunk_by(|a, b| a.identity == b.identity) {
+        let mut current_state: Option<(OutcomeCategory, &RawAttempt)> = None;
 
-        for (_ts, mut attempts) in buckets {
+        for attempts in group.chunk_by(|a, b| a.ts == b.ts) {
             let mut has_failed = false;
             let mut has_declined = false;
             let mut has_unknown = false;
             let mut has_indexed = false;
             let mut has_excluded = false;
 
-            for att in &attempts {
+            for att in attempts {
                 match OutcomeCategory::from_outcome_str(&att.outcome) {
                     OutcomeCategory::Failed => has_failed = true,
                     OutcomeCategory::Declined => has_declined = true,
@@ -633,39 +630,37 @@ fn fold_indexing_attempts(
                 OutcomeCategory::Unknown
             };
 
-            attempts.retain(|att| {
-                let cat = OutcomeCategory::from_outcome_str(&att.outcome);
-                match bucket_cat {
-                    OutcomeCategory::Ambiguous => matches!(
-                        cat,
-                        OutcomeCategory::Failed
-                            | OutcomeCategory::Declined
-                            | OutcomeCategory::Unknown
-                            | OutcomeCategory::Ambiguous
-                    ),
-                    OutcomeCategory::Failed => cat == OutcomeCategory::Failed,
-                    OutcomeCategory::Declined => cat == OutcomeCategory::Declined,
-                    OutcomeCategory::Indexed => cat == OutcomeCategory::Indexed,
-                    OutcomeCategory::Excluded => cat == OutcomeCategory::Excluded,
-                    OutcomeCategory::Unknown => cat == OutcomeCategory::Unknown,
-                }
-            });
-
-            attempts.sort_by(|a, b| {
-                let a_cause = a.cause.as_deref().unwrap_or_default();
-                let b_cause = b.cause.as_deref().unwrap_or_default();
-                let a_warn = a.warnings.join("\n");
-                let b_warn = b.warnings.join("\n");
-                (a.path.as_str(), a_cause, a_warn.as_str()).cmp(&(
-                    b.path.as_str(),
-                    b_cause,
-                    b_warn.as_str(),
-                ))
-            });
-
             let winning_attempt = attempts
-                .into_iter()
-                .next()
+                .iter()
+                .copied()
+                .filter(|att| {
+                    let cat = OutcomeCategory::from_outcome_str(&att.outcome);
+                    match bucket_cat {
+                        OutcomeCategory::Ambiguous => matches!(
+                            cat,
+                            OutcomeCategory::Failed
+                                | OutcomeCategory::Declined
+                                | OutcomeCategory::Unknown
+                                | OutcomeCategory::Ambiguous
+                        ),
+                        OutcomeCategory::Failed => cat == OutcomeCategory::Failed,
+                        OutcomeCategory::Declined => cat == OutcomeCategory::Declined,
+                        OutcomeCategory::Indexed => cat == OutcomeCategory::Indexed,
+                        OutcomeCategory::Excluded => cat == OutcomeCategory::Excluded,
+                        OutcomeCategory::Unknown => cat == OutcomeCategory::Unknown,
+                    }
+                })
+                .min_by(|a, b| {
+                    let a_cause = a.cause.as_deref().unwrap_or_default();
+                    let b_cause = b.cause.as_deref().unwrap_or_default();
+                    let a_warn = a.warnings.join("\n");
+                    let b_warn = b.warnings.join("\n");
+                    (a.path.as_str(), a_cause, a_warn.as_str()).cmp(&(
+                        b.path.as_str(),
+                        b_cause,
+                        b_warn.as_str(),
+                    ))
+                })
                 .expect("bucket has at least one attempt");
 
             match bucket_cat {
@@ -695,20 +690,18 @@ fn fold_indexing_attempts(
                 OutcomeCategory::Declined => "declined".to_owned(),
                 OutcomeCategory::Failed => "failed".to_owned(),
                 OutcomeCategory::Ambiguous => "ambiguous".to_owned(),
-                OutcomeCategory::Unknown => winner.outcome,
+                OutcomeCategory::Unknown => winner.outcome.clone(),
             };
             outcomes.push(IndexingAttemptObservation {
-                path: winner.path,
-                identity,
+                path: winner.path.clone(),
+                identity: winner.identity.clone(),
                 outcome: outcome_str,
                 ts: winner.ts,
-                warnings: winner.warnings,
-                cause: winner.cause,
+                warnings: winner.warnings.clone(),
+                cause: winner.cause.clone(),
             });
         }
     }
-
-    outcomes.sort_by(|a, b| a.identity.cmp(&b.identity));
 
     for outcome in &outcomes {
         if matches!(
@@ -936,7 +929,7 @@ fn read_indexing_observations_with(
     }
 
     let observations = fold_indexing_attempts(
-        all_raw_attempts,
+        &all_raw_attempts,
         window_start_ms,
         window_end_ms,
         think_days,
@@ -2040,7 +2033,16 @@ mod tests {
         let h_dir = dir.path().join("chronicle").join("20261005").join("health");
         fs::create_dir_all(&h_dir).unwrap();
         let ts = window_start_ms + 10_000;
+        // These warnings compare equal when joined. In either order the
+        // first row must win, with its original warning boundaries.
+        let tied = |path: &str, warnings: &[&str]| {
+            serde_json::json!({"event":"index.attempt","ts":ts,"path":path,"outcome":"failed","warnings":warnings}).to_string()
+        };
         let rows = [
+            tied("20261005/one.md", &["a\nb"]),
+            tied("20261005/one.md", &["a","b"]),
+            tied("20261005/two.md", &["a","b"]),
+            tied("20261005/two.md", &["a\nb"]),
             serde_json::json!({"event":"index.attempt","ts":ts,"path":"20261005/a.md","outcome":"failed"}).to_string(),
             serde_json::json!({"event":"index.attempt","ts":ts,"path":"20261005/a.md","outcome":"declined"}).to_string(),
             serde_json::json!({"event":"index.attempt","ts":ts + 1,"path":"20261005/b.md","outcome":"indexed"}).to_string(),
@@ -2099,6 +2101,17 @@ mod tests {
 
         assert_eq!(cold, reference);
         assert_eq!(cached, reference);
+
+        let warnings = |path: &str| {
+            &cold
+                .outcomes
+                .iter()
+                .find(|o| o.path == path)
+                .unwrap()
+                .warnings
+        };
+        assert_eq!(warnings("20261005/one.md"), &["a\nb"]);
+        assert_eq!(warnings("20261005/two.md"), &["a", "b"]);
 
         // Verify eight-char talent stem was read
         assert!(
