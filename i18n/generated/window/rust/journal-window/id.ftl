@@ -3443,6 +3443,56 @@ m6a6f75726e616c2e77696e646f772e617263686976652e73746172732e796574 = no stars yet
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73747269702e6f70656e = see where it's all kept.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e64 = bundles that didn't come out:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e64616d61676564 = "{ $name }": the archive's record of it was damaged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e696e2e7472617368 = "{ $name }": it was removed from the archive before it could come out.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e6f6e2e6974732e776179 = "{ $name }": it wasn't all in the archive yet.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e6f6e6c792e6f6e2e6c6f7374 = "{ $name }": it was only on one drive, "{ $drive }", and that drive was marked lost.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e62756e646c6573 = bundles that came out, each in its own folder: { $out } of { $all }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e62756e646c65732e66696c6573 = files missing from the bundles that came out: { $count }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e636f7079 = this folder is a copy, taken out of a solstone archive on { $date }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e66696c6573 = files that came out: { $out } of { $all }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e66696c65732e6d697373696e67 = files missing: { $count }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e666f6c646572732e6d697373696e67 = folders that couldn't be opened: { $count }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e66726f6d = what's missing may still be where it first came from, such as an old drive, a folder or an export.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e6c696e6b732e6d697373696e67 = links left out: { $count }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e72656e616d6564 = files and folders that came out under another name:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e72656e616d65642e6f6e65 = "{ $path }" → "{ $now }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7469746c65 = what's missing from "{ $name }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e63616e6e6f742e7772697465 = files that couldn't be written to the disk this folder was made on:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e64616d61676564 = files that couldn't be read whole, because they were damaged in the archive:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e656e6465642e6561726c79 = files that hadn't come out yet, because the copying was ended early:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e696e2e7472617368 = files removed from the archive before they came out:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e6e657665722e6f70656e6564 = folders that couldn't be opened when the rest was brought in, so nothing in them was ever in the archive:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e6e6f2e6c696e6b73 = links to other files or folders. the disk this folder was made on can't keep links:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e6e6f742e7361766564 = files that couldn't be read when the rest was brought in, so they were never in the archive:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e706c6163652e676f6e65 = files that weren't read, because the archive's drive wasn't connected any more:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e7768792e746f6f2e6c61726765 = files too big for the format of the disk this folder was made on. take them out again to a disk with another format:
+
 m6a6f75726e616c2e77696e646f772e617263686976652e74776963652e66696c6573 = { $i18nCategory ->
     [one] { $count } file, { $size }
    *[other] { $count } files, { $size }
