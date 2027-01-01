@@ -125,6 +125,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.
 - when a share included an activity that had no device name, it left out the start and end times of the activity's recordings, though the share sheet listed them. now they go too. what the recordings say still stays in your journal.
 - in backup setup, the button that confirms your recovery key said "turn on backup" even before you'd chosen where backups go, when all it did was confirm the key. it now says "confirm key" until you've chosen.
+- in the sources view, the list of what a device can add used to say computer sound on a mac or on linux comes with screen. it now says computer sound is part of audio.
 
 ## [2.0.128] - 2026-12-31
 

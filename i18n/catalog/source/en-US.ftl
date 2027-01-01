@@ -30358,9 +30358,9 @@ journal.window.sources.catalog.sync.status.off = off
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.audio.desc = microphone audio, plus computer sound on windows (included with screen on linux)
+journal.window.sources.catalog.device.audio.desc = microphone audio, plus computer sound on mac, windows, and linux
 
-journal.window.sources.catalog.device.screen.desc = screen frames and active apps on desktop (with computer sound on mac, and sound on linux); screen sharing on mobile
+journal.window.sources.catalog.device.screen.desc = screen frames and active apps on desktop; screen sharing on mobile
 
 journal.window.sources.catalog.device.location.desc = places you visit
 
