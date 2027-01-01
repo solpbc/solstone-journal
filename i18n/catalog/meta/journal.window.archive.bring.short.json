@@ -1,0 +1,21 @@
+{
+  "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $size } is a size, such as 116 GB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "078bba27c1430fd02f00fe0a6d9d89072b9af4f4e83fd1a2f059e4bcc987faf6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

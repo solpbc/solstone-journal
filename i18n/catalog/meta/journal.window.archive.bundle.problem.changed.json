@@ -1,0 +1,30 @@
+{
+  "description": "On the page of one bundle in the archive. In a list of files that are saved and that the journal couldn't look into.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "06b242ddfe3028977ce59e3adc19fe3e74c0cc2fd72823b05c1e9d2f586cebd1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

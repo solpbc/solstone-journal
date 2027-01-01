@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Button. The answer to whether the drive comes out of the computer.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c5646f86f66676fa11f9bb18852b59e2b840a7dc30ae97ccd7f9ae75b7f1e1a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

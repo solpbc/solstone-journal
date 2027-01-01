@@ -1,12 +1,12 @@
 {
-  "description": "The one next step beside the stars, in bold, after the sentence with the reason. \"it\" is the recovery key named in the reason before. The owner is on another device.",
+  "description": "On the page of one bundle in the archive. Under the name of the drive that has it.",
   "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "fb790d9ba80cadea2dc61bb22f5fc312ce588590c2bf3ddce45582c5ae247794",
+  "source_revision": "c7d0564e55720a5c7f8ff1537b4086a081d967166e8fcdf5b2c7402349cc2691",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

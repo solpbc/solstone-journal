@@ -1,0 +1,16 @@
+{
+  "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on.  \"both\" are the two drives: the one being brought in and the archive's own.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "564751efa29ff9d6b1c46e2cbc6f89049d862f444359223e6be1ed1bb3ca8414",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

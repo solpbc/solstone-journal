@@ -1,0 +1,21 @@
+{
+  "description": "On the archive's page, in the list of what is being copied right now. Under a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $percent } is a whole number.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "percent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e4c6bb157315c44d3a8f0ac32aeb118b4e642b7e9fc26e34462c2e5d91557ab7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

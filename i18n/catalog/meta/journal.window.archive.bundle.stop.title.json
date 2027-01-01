@@ -1,0 +1,21 @@
+{
+  "description": "On the page of one bundle in the archive. Heading of a question.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $bundle } is the name the owner gave the bundle. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "bundle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c46d3228ae736caefa5f1d3a1aed2cefaa18a501a641e245f3eb173f51bc82d2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

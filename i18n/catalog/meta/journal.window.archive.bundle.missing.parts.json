@@ -1,0 +1,21 @@
+{
+  "description": "On the page of one bundle in the archive. In a list of what this bundle doesn't have.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $names } is one or more file names.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8de2340fa10dc425b07af9c5e3ad8f5b9ffcb5a32157844c8b9b00cb5df44fef",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

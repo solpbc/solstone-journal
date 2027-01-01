@@ -1,0 +1,16 @@
+{
+  "description": "On the archive's page, in the list of what is being copied right now. Under a name. It can't go on without the owner.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ae4849fb7260992817119cd919fe06339548a085220b3539cc70d68eadb8b52d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

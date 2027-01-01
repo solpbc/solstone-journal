@@ -4,8 +4,8 @@
 use std::io::ErrorKind;
 use std::process::Command;
 
-#[test]
-fn archive_web_dom_contract() {
+/// Runs one of the page tests, and fails when it fails or reports no cases.
+fn run(file: &str) {
     match Command::new("node").arg("--version").output() {
         Err(error) if error.kind() == ErrorKind::NotFound => {
             panic!("archive web DOM harness requires node")
@@ -18,23 +18,30 @@ fn archive_web_dom_contract() {
         Ok(_) => {}
     }
     let output = Command::new("node")
-        .arg(format!(
-            "{}/tests/archive_web_dom.js",
-            env!("CARGO_MANIFEST_DIR")
-        ))
+        .arg(format!("{}/tests/{file}", env!("CARGO_MANIFEST_DIR")))
         .arg(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("archive web DOM harness starts");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
-        "archive web DOM harness failed:\nstdout:\n{}\nstderr:\n{}",
+        "{file} failed:\nstdout:\n{}\nstderr:\n{}",
         stdout,
         String::from_utf8_lossy(&output.stderr),
     );
     assert!(
         stdout.starts_with("DOM CASES: ") && stdout.contains(" passed"),
-        "archive web DOM harness did not report its internal case count:\n{stdout}"
+        "{file} did not report its internal case count:\n{stdout}"
     );
     println!("{}", stdout.trim());
+}
+
+#[test]
+fn archive_web_dom_contract() {
+    run("archive_web_dom.js");
+}
+
+#[test]
+fn archive_bring_dom_contract() {
+    run("archive_bring_dom.js");
 }

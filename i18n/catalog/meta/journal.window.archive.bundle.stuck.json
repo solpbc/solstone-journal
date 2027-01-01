@@ -1,0 +1,16 @@
+{
+  "description": "On the page of a bundle that was still on its way in. Under the heading that says the journal's record of it is damaged. The only button is the one that stops it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4deb6c4ac16afa96847713fd5dbbcab86aa5b11c82ca300fe82b631a09a725d3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

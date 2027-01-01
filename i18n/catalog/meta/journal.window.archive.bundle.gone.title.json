@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Heading. The address leads to nothing.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c6ef65e343dbaf61dc5da718c10993db05575af83fe22bc9a6258d513d5a2317",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

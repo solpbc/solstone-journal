@@ -1,0 +1,21 @@
+{
+  "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on. The journal stopped counting after ten seconds.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $size } is a size, such as 212 GB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1b85079af96a11f93167f5bd350c3fd686e1a1fb068991dcdbaafa80dc5280b3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

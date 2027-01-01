@@ -1,0 +1,21 @@
+{
+  "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on. Heading.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $source } is the name of the drive, folder or file. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d2f7b3e42b4f5c3ab44d7b9b709f8f933e9ae04130b0dbd40aff8d8d80130d8a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. \"it\" is the drive in the heading before. Used when this page doesn't know the reason.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0cb548ef24a1f0c801910d685d493e1dde196b5c45be5648b766d15fd5235f81",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

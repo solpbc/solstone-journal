@@ -1,0 +1,16 @@
+{
+  "description": "On the archive's page, in the list of what is being copied right now. Under a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6eac33a22c0393e9be27a1742cb4f3c593efa414451e1247f59e84607b35cffe",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

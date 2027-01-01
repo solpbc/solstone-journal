@@ -1,0 +1,21 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Button.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name the owner gave the drive. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "976f9cd675a0969be002a5c3840e9e41582b64ea3acc7649eccbffae46a91e97",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

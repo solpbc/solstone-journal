@@ -1,0 +1,21 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Under a drive's name, after the owner said that it can be unplugged.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $size } is a size, such as 8 TB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "25a30b8dafaa2263d29a9fc4bcb66b882f9510b26621a415fa881d4d02bdce54",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

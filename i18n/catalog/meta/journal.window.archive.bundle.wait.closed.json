@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. What it waits for, under a heading. \"there\" is the folders in the heading.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e37df51db68ae54af3e1070eb4fba7fe4be07e26b8b190efa56c57bacde77acd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

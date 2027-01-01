@@ -1,0 +1,21 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Under a drive's name, when the computer can't tell if it is an external one.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $size } is a size, such as 2 TB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8d7e9bef6cef1ec112177f2c7814f7ab96a10dae4740cbd51b705715a298d6d9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

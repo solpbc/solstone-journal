@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Button. Saves the new name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4c110576f877906f733b76924b6c9fb509b31b1410f49ef052b670bdd9e598cb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

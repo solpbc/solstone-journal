@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e2b53fa49f4bd107716800f25316303f1d4116da03330a64f743fe4e5d2a1265",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

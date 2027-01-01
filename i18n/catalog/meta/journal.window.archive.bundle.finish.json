@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Button that opens a question. What's missing are files that couldn't be read, or weren't there.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "86a4486f907e79116db4625aae224ec84dea0046441c5ecf242a330028af4195",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

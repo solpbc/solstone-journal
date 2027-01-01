@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. The journal can't tell which of the two disks is full.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f7d2f2f12123e2464cf767b6cf7c1e2be7842cc7a2f002c8a2ae62266a3aad1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

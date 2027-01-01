@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. After the owner pressed a button and the journal said no.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "699b1b311b4b0473d1bc7ee8ee1e2c8281f7850264417c1d4748b166fcdb9a90",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "description": "The one next step beside the stars, in bold, after the sentence with the reason. The owner is on another device.",
+  "description": "On the page of one bundle in the archive.",
   "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "c65776455414251b858cebf199c24c3568fe30d9e8dfdf5aeb103c1e89afabd1",
+  "source_revision": "3c02edaafeda5c2c5a59dc3a12a08a711fd3a9f686b8176f7b54eb113dc480ac",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

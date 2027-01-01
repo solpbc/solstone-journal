@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Why a drive can't be picked. Some network folders can't be asked.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0044544860e61770d11e3413d91862a26fe2dd0abfccc80c6582fe88d60ac41a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

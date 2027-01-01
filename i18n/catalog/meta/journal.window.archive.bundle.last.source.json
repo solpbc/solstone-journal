@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. How the last thing the owner asked for ended.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21d3e482994b0a8a2605cf3d550d06824db21a52ffe48f5cb2548e5e6d537d06",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

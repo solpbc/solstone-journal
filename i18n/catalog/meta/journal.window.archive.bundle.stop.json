@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Button that opens a question.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a80fdd8e524ee1dede8ead4bb24d430c3ef223dcee9668a9f17776173dc27ec6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

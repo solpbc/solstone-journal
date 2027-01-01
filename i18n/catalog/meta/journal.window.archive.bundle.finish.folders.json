@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. A question before a bundle is finished without some of its files. \"it\" is what's in the folders that didn't open.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84d4ac49b0db3e7c87e3f23b37661dfc94521abbf94e7f1d1ca3e377079c1940",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. A question before a bundle is finished without some of its files. Button.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab68e0ba326bb99c689cf13a0aa90ec0f010b9e2c1b36607e57a4aba3197f05d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

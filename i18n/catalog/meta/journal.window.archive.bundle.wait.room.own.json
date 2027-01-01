@@ -1,0 +1,21 @@
+{
+  "description": "On the page of one bundle in the archive. What it waits for, under a heading. \"there\" is the journal's computer.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $size } is a size, such as 2 GB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "89c3a5bd2ebbf33ad526eb71e1fdc65b0cd95aa5c48b8c010b9a8a5059388112",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

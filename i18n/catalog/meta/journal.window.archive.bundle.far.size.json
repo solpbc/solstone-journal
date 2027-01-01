@@ -1,0 +1,25 @@
+{
+  "description": "On the page of one bundle in the archive. How far the copying is.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $done } is a size, such as 74 GB. { $size } is a size, such as 212 GB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2b766afeff3af55c202e5a89308bcfdbdae73ec75ffcff4856c3a594fca45570",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

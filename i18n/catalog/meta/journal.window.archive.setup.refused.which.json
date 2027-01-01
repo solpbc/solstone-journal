@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Why a drive can't be picked. The journal has to know that it isn't the disk it is on itself.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9f27a9394c07507b05d6aa1a3c19af1614c93f6d05c38973ed64c1cd216f17a8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

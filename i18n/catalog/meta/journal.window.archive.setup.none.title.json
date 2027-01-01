@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Heading when no drive can be used.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa84602072238f6fe4ac046f382d4d9aebde1ad2be50ad1c9f033f508c96316b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Heading of a list of kinds of files, with how many there are of each.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fca75ff8f638eef47df208297643552d74cd3c303ce5919ba5ba05b98d65ff65",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

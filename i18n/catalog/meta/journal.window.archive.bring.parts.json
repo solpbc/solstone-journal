@@ -1,0 +1,25 @@
+{
+  "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on. An export comes in numbered parts.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $name } is the name the parts share. { $parts } is numbers, such as 1, 2, 3.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "parts",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e32d69987e824ef44d8b3a00563d40635d23dd1af5e5ad6a8d67ea0567fe8c2e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

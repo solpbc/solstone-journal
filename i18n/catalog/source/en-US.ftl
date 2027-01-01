@@ -34476,15 +34476,9 @@ journal.window.archive.why.unknown = this page can't say why.
 
 journal.window.archive.next.key = test it now.
 
-journal.window.archive.next.key.there = test it on your journal's computer.
-
 journal.window.archive.next.key.again = check it now.
 
-journal.window.archive.next.key.again.there = check it on your journal's computer.
-
 journal.window.archive.next.key.named = test your recovery key.
-
-journal.window.archive.next.key.named.there = test your recovery key on your journal's computer.
 
 journal.window.archive.next.key.by = check your recovery key by { $day }.
 
@@ -34647,3 +34641,753 @@ journal.window.archive.kept.one = one star:
 journal.window.archive.kept.one.line = a full copy on a drive inside a computer, or on any drive not checked for over a year
 
 journal.window.archive.kept.limit = one drive can earn two stars at most. the other three are for a second copy somewhere else, and the archive can't keep one yet.
+
+journal.window.archive.about.on = turn on the archive…
+
+journal.window.archive.setup.title = which drive should the archive use?
+
+journal.window.archive.setup.lede = the files go on the drive you pick. your journal holds the list of what's inside.
+
+journal.window.archive.setup.nameless = drive with no name
+
+journal.window.archive.setup.external = an external drive, { $size } free. you can unplug it and keep it anywhere safe. the archive uses one folder and leaves the rest alone.
+
+journal.window.archive.setup.external.said = a drive you can unplug, { $size } free. the archive uses one folder and leaves the rest alone.
+
+journal.window.archive.setup.internal = a drive inside your journal's computer, { $size } free. it can't be unplugged and kept somewhere else.
+
+journal.window.archive.setup.unknown = a drive, { $size } free.
+
+journal.window.archive.setup.before = the archive has a folder on this drive already, and carries on from there. { $size } free.
+
+journal.window.archive.setup.quiet = this drive hasn't answered yet. your journal keeps asking.
+
+journal.window.archive.setup.refused.own = your journal is on this disk. if it failed you'd lose both, so the archive can't use it.
+
+journal.window.archive.setup.refused.which = your journal can't tell which disk this is, so the archive can't use it.
+
+journal.window.archive.setup.refused.other.journal = another journal's archive is on this drive, or one locked with another recovery key. pick a different drive.
+
+journal.window.archive.setup.refused.write = your journal can't write to this drive. check that it isn't locked or read-only.
+
+journal.window.archive.setup.refused.check = your journal can't check that what it saves here is really there, so the archive can't use it.
+
+journal.window.archive.setup.refused.other = the archive can't use this drive.
+
+journal.window.archive.setup.earns.two = "{ $place }" can reach two stars
+
+journal.window.archive.setup.earns.one = "{ $place }" can reach one star
+
+journal.window.archive.setup.earns.ask = "{ $place }" can reach two stars if it can be unplugged, and one if it can't
+
+journal.window.archive.setup.one.copy = it holds one copy, so keep your originals too.
+
+journal.window.archive.setup.change = you can pick another drive until something is saved on this one. after that, the archive stays on this one for now.
+
+journal.window.archive.setup.use = use "{ $place }"
+
+journal.window.archive.setup.look = look for a drive again
+
+journal.window.archive.setup.lost = the drive you picked isn't there anymore, or can't be used now. pick one again.
+
+journal.window.archive.setup.looking = looking for drives…
+
+journal.window.archive.setup.failed = couldn't look for drives
+
+journal.window.archive.setup.windows = your journal is on a windows computer, and the archive can't use a drive there yet.
+
+journal.window.archive.setup.none.title = the archive needs a drive your journal isn't on
+
+journal.window.archive.setup.none = one you can unplug and keep, with room for what you want to put in. if the archive shared your journal's disk, one failure could take both.
+
+journal.window.archive.setup.none.until = until you have one, imports work as they do now.
+
+journal.window.archive.setup.kind.title = does "{ $place }" come out of the computer?
+
+journal.window.archive.setup.kind = your journal can't tell if this is an external drive.
+
+journal.window.archive.setup.kind.yes = yes, i can unplug it
+
+journal.window.archive.setup.kind.no = no, it's inside
+
+journal.window.archive.setup.inside.title = "{ $place }" is inside your journal's computer
+
+journal.window.archive.setup.inside = if the computer breaks, or is lost or stolen, this copy goes with it. an external drive can be unplugged and kept somewhere safe, so it earns two stars. this one earns one.
+
+journal.window.archive.setup.inside.instead = use an external drive instead
+
+journal.window.archive.setup.inside.anyway = use "{ $place }" anyway
+
+journal.window.archive.setup.another = pick another drive
+
+journal.window.archive.setup.trying = trying "{ $place }"…
+
+journal.window.archive.setup.trying.how = your journal writes a small test file, reads it back and compares the two.
+
+journal.window.archive.setup.step.write = write a file
+
+journal.window.archive.setup.step.wrote = wrote a file
+
+journal.window.archive.setup.step.read = read it back
+
+journal.window.archive.setup.step.read.back = read it back
+
+journal.window.archive.setup.step.compare = compare them
+
+journal.window.archive.setup.step.matched = it matched
+
+journal.window.archive.setup.step.bad = didn't work
+
+journal.window.archive.setup.long = this is taking longer than it should. check that the drive is plugged in and awake. your journal keeps trying.
+
+journal.window.archive.setup.bad.title = "{ $place }" didn't work
+
+journal.window.archive.setup.bad.write = it's plugged in, but your journal can't write to it. check that the drive isn't locked or read-only.
+
+journal.window.archive.setup.bad.gone = it was unplugged, or another drive is there now. plug it in and try again.
+
+journal.window.archive.setup.bad.room = there isn't enough room on the drive, or on your journal's computer, for a small test file. free some, then try again.
+
+journal.window.archive.setup.bad.key = your recovery key is being changed right now. try again when that's done.
+
+journal.window.archive.setup.bad.used = something is saved on the drive the archive uses now, so another one can't take its place yet.
+
+journal.window.archive.setup.bad.answer = your journal didn't answer, so this may already be done.
+
+journal.window.archive.setup.bad.other = your journal couldn't finish trying it.
+
+journal.window.archive.setup.bad.failing = it didn't pass the test. try another cable or port, or another drive.
+
+journal.window.archive.setup.bad.yet = "{ $place }" can't be used yet
+
+journal.window.archive.setup.bad.unknown = can't tell if "{ $place }" worked
+
+journal.window.archive.setup.bad.off = the archive isn't using it.
+
+journal.window.archive.setup.again = try again
+
+journal.window.archive.setup.done = "{ $place }" works
+
+journal.window.archive.setup.done.how = your journal tried it with a small test file. the archive is on.
+
+journal.window.archive.setup.done.folder = its folder on the drive is called "solstone-archive". deleting that folder deletes everything in the archive.
+
+journal.window.archive.setup.done.go = go to the archive
+
+journal.window.archive.setup.done.key = next: test your recovery key
+
+journal.window.archive.setup.key.title = first, make your recovery key
+
+journal.window.archive.setup.key.what = everything in the archive is locked with it, and yours isn't ready yet. nothing can go in until it is.
+
+journal.window.archive.setup.key.how = your journal makes the key, and you save it somewhere safe. if you turn on backup later, it uses the same one.
+
+journal.window.archive.setup.key.then = in the backup view, you save the key and then type it in to confirm it. the button for that says "turn on backup", but nothing is backed up until you choose where. once the key is confirmed, come back here.
+
+journal.window.archive.setup.key.go = make your recovery key
+
+journal.window.archive.key.go = test your recovery key
+
+journal.window.archive.key.go.again = check your recovery key
+
+journal.window.archive.key.title = test your recovery key
+
+journal.window.archive.key.what = everything in the archive is locked with your journal's recovery key, the same one backup uses. without the key, no one can open what's in the archive. not even sol pbc.
+
+journal.window.archive.key.all = type or paste all 64 characters from where you keep it
+
+journal.window.archive.key.show = show what i type
+
+journal.window.archive.key.test = test it
+
+journal.window.archive.key.lost = i can't find my key
+
+journal.window.archive.key.later = test it later
+
+journal.window.archive.key.later.why = the archive is ready to use, but there are no stars without this test.
+
+journal.window.archive.key.later.again = the archive keeps working either way. the check is to make sure you still have the key.
+
+journal.window.archive.key.empty = there's nothing typed here yet.
+
+journal.window.archive.key.wrong = that isn't your recovery key. check for a missed or mistyped character.
+
+journal.window.archive.key.wrong.groups = that doesn't match your recovery key. count the groups again from the start of the key.
+
+journal.window.archive.key.answer = your journal couldn't check it. what you typed is still here, so try again.
+
+journal.window.archive.key.other = your journal asks for something else now. look at what it asks for, and try again.
+
+journal.window.archive.key.again.title = do you still have your recovery key?
+
+journal.window.archive.key.again = it's been a year since you tested it. two groups of four characters are enough this time.
+
+journal.window.archive.key.again.late = it's been over a year since you tested it, so the stars have stopped. two groups of four characters bring them back.
+
+journal.window.archive.key.group = group { $number } of { $of }
+
+journal.window.archive.key.count = count the groups from the start of the key.
+
+journal.window.archive.key.loading = asking your journal…
+
+journal.window.archive.key.failed = couldn't load the key test
+
+journal.window.archive.key.passed = that's your key
+
+journal.window.archive.key.passed.what = keep a copy somewhere other than your journal's computer. your journal asks for a small part of it again from time to time.
+
+journal.window.archive.key.passed.due = keep a copy somewhere other than your journal's computer. your journal asks for a small part of it again on { $due }.
+
+journal.window.archive.key.passed.soon = it was on screen just before this test, so make sure it's saved somewhere other than your journal's computer. your journal asks for a small part of it again on { $due }.
+
+journal.window.archive.key.saved.title = is your recovery key saved?
+
+journal.window.archive.key.saved.why = it was on screen just before you tested it, so your journal asks again. two groups of four characters show that you saved it.
+
+journal.window.archive.key.saved.late = it was on screen just before you tested it, and this check is overdue, so the stars have stopped. two groups of four characters bring them back.
+
+journal.window.archive.key.tested.title = your recovery key is tested
+
+journal.window.archive.key.tested = last tested: { $day }. next check: { $due }.
+
+journal.window.archive.key.keep.title = keep two more things with your key
+
+journal.window.archive.key.keep = the instructions, and the free tool they use. with your key and the drive, they open the archive on another computer, even without your journal. keep them with the key, not on the drive.
+
+journal.window.archive.key.keep.save = save the instructions
+
+journal.window.archive.key.keep.tool = get the tool, called "age"
+
+journal.window.archive.key.lost.title = your journal can show it again
+
+journal.window.archive.key.lost.what = save it somewhere you'll find it even if your journal's computer is gone.
+
+journal.window.archive.key.lost.both = the journal and the key are on the same computer. if that's the only place the key is and the computer breaks, no one can open what's in the archive.
+
+journal.window.archive.key.reveal = show my key
+
+journal.window.archive.key.back = go back
+
+journal.window.archive.key.reveal.failed = your journal couldn't show the key. try again.
+
+journal.window.archive.key.shown.title = this is your recovery key
+
+journal.window.archive.key.shown.what = write it down or save it, and don't leave the only copy on your journal's computer. then go on to the test.
+
+journal.window.archive.key.save = save it to a file
+
+journal.window.archive.key.save.failed = couldn't save it to a file. write it down instead.
+
+journal.window.archive.key.saved = i've saved it, test it
+
+journal.window.archive.bring.go = bring something in…
+
+journal.window.archive.bring.title = bring something in
+
+journal.window.archive.bring.lede = the archive takes whole things: all of an export, a drive or a folder, just as it came. to bring in part of one, import it.
+
+journal.window.archive.bring.drives = an old drive or a disk
+
+journal.window.archive.bring.drives.none = plug it into your journal's computer and it shows up here.
+
+journal.window.archive.bring.drive = a drive on your journal's computer
+
+journal.window.archive.bring.drive.used = a drive on your journal's computer, { $used } of { $size } used
+
+journal.window.archive.bring.drive.size = a drive on your journal's computer, { $size }
+
+journal.window.archive.bring.drive.lost = pick that drive again. if it isn't listed, plug it in.
+
+journal.window.archive.bring.drive.look = look at it
+
+journal.window.archive.bring.drive.look.named = look at "{ $source }"
+
+journal.window.archive.bring.see = see it
+
+journal.window.archive.bring.files = files and folders on your journal's computer
+
+journal.window.archive.bring.files.what = exports, zips and folders. pick every part of an export at once.
+
+journal.window.archive.bring.files.choose = choose files or folders…
+
+journal.window.archive.bring.browse = choose what to bring in
+
+journal.window.archive.bring.browse.start = open the place it's in on your journal's computer, then pick it.
+
+journal.window.archive.bring.back = back
+
+journal.window.archive.bring.up = up one folder
+
+journal.window.archive.bring.opening = opening the folder…
+
+journal.window.archive.bring.empty = nothing to show here.
+
+journal.window.archive.bring.more = show more
+
+journal.window.archive.bring.more.failed = couldn't load more. try again.
+
+journal.window.archive.bring.hidden = { $count_quantity ->
+        [one] { $count } hidden item isn't listed. it comes along if you pick the whole folder.
+       *[other] { $count } hidden items aren't listed. they come along if you pick the whole folder.
+    }
+
+journal.window.archive.bring.whole = can't be picked by itself, only with the folder it's in.
+
+journal.window.archive.bring.folder = folder
+
+journal.window.archive.bring.image = disk image, { $size }. it goes in whole, and your journal can't look inside it yet.
+
+journal.window.archive.bring.open = open
+
+journal.window.archive.bring.open.named = open "{ $folder }"
+
+journal.window.archive.bring.picked = { $count_quantity ->
+        [one] { $count } picked
+       *[other] { $count } picked
+    }
+
+journal.window.archive.bring.picked.none = nothing picked yet
+
+journal.window.archive.bring.several = { $count_quantity ->
+        [one] { $count } file or folder
+       *[other] { $count } files and folders
+    }
+
+journal.window.archive.bring.look = look at what you picked
+
+journal.window.archive.bring.looking = looking at "{ $source }"…
+
+journal.window.archive.bring.looking.how = your journal counts what's there. it takes ten seconds at most.
+
+journal.window.archive.bring.found.title = bring in "{ $source }"?
+
+journal.window.archive.bring.found.drive = bring in all of "{ $source }"?
+
+journal.window.archive.bring.name = its name in the archive
+
+journal.window.archive.bring.found.files = files
+
+journal.window.archive.bring.found.needs = needs
+
+journal.window.archive.bring.found.free = free on the archive's drive
+
+journal.window.archive.bring.found.least = at least { $count }
+
+journal.window.archive.bring.found.least.size = at least { $size }
+
+journal.window.archive.bring.nothing.title = no files found
+
+journal.window.archive.bring.nothing = your journal found none in "{ $source }". if you expected some, check that your journal's computer is allowed to open what's in it.
+
+journal.window.archive.bring.other = pick something else
+
+journal.window.archive.bring.already = there's a bundle from this already.
+
+journal.window.archive.bring.again = bring it in again
+
+journal.window.archive.bring.missing = missing: { $names }. photos and their dates can be in different parts, so it's better to have them all.
+
+journal.window.archive.bring.part = add what's missing…
+
+journal.window.archive.bring.part.add = add what you picked
+
+journal.window.archive.bring.as.is = go on without what's missing
+
+journal.window.archive.bring.as.is.what = if it goes in without what's missing, that stays out of its bundle for good.
+
+journal.window.archive.bring.parts = "{ $name }" has these parts here: { $parts }. your journal can't tell if there are later ones, so check.
+
+journal.window.archive.bring.short = it's at least { $size } short, so it can't go in. make room on the archive's drive first, and leave the archive's folder alone. nothing has been copied.
+
+journal.window.archive.bring.short.some = there isn't enough room for it, so it can't go in. make room on the archive's drive first, and leave the archive's folder alone. nothing has been copied.
+
+journal.window.archive.bring.maybe = your journal stopped counting after ten seconds, so it can't say yet if everything fits.
+
+journal.window.archive.bring.away = the archive's drive isn't plugged in. you can start anyway: your journal lists what's inside, then asks for that drive.
+
+journal.window.archive.bring.away.drive = the archive's drive isn't plugged in. you can start anyway: your journal lists what's inside, then asks for that drive. from then on, both have to be plugged in at the same time until everything is saved.
+
+journal.window.archive.bring.stay = leave it where it is, and plugged in if it's on a drive, until the archive has all of it. keep it after that too. nothing in it changes, and anything you add later stays out.
+
+journal.window.archive.bring.stay.drive = leave it plugged in until the archive has all of it, and keep it after that too. nothing on it changes, and anything you add later stays out.
+
+journal.window.archive.bring.trash = anything still in the drive's own trash or recycle bin can come too.
+
+journal.window.archive.bring.secrets = an export goes in just as it came. it can include a saved sign-in.
+
+journal.window.archive.bring.send = bring it in
+
+journal.window.archive.bring.sending = asking your journal to bring in "{ $source }"…
+
+journal.window.archive.bring.unsent = that may not have gone through. try again.
+
+journal.window.archive.bring.bad = "{ $source }" can't go in right now
+
+journal.window.archive.bring.refused.open = it doesn't open. check that your journal's computer is allowed to read it.
+
+journal.window.archive.bring.refused.journal = this is part of your journal, which doesn't go in the archive.
+
+journal.window.archive.bring.refused.gone = it isn't there anymore. plug it in or put it back, then try again.
+
+journal.window.archive.bring.refused.place = this is the drive the archive is on.
+
+journal.window.archive.bring.refused.none = the archive doesn't have a drive yet.
+
+journal.window.archive.bring.refused.room = there isn't enough room for it.
+
+journal.window.archive.bring.refused.quiet = the drive hasn't answered. give it a moment, then try again.
+
+journal.window.archive.bring.refused.other = your journal can't take this in right now.
+
+journal.window.archive.front.way = on its way in
+
+journal.window.archive.front.way.queued = waiting its turn
+
+journal.window.archive.front.way.reading = listing what's inside
+
+journal.window.archive.front.way.saving = being copied
+
+journal.window.archive.front.way.percent = { $percent }% copied
+
+journal.window.archive.front.way.refused = couldn't be brought in
+
+journal.window.archive.front.way.needs = waiting for you
+
+journal.window.archive.bundle.title = bundle
+
+journal.window.archive.bundle.loading = loading this bundle…
+
+journal.window.archive.bundle.failed = couldn't load this bundle
+
+journal.window.archive.bundle.nameless = bundle with no name
+
+journal.window.archive.bundle.gone.title = this bundle isn't here
+
+journal.window.archive.bundle.gone = it was stopped, removed or started over, or the address isn't right.
+
+journal.window.archive.bundle.name = change its name
+
+journal.window.archive.bundle.name.save = save
+
+journal.window.archive.bundle.name.failed = couldn't save the name. try again.
+
+journal.window.archive.bundle.not.now = not now
+
+journal.window.archive.bundle.ok = ok
+
+journal.window.archive.bundle.stay = leave the original where it is, and plugged in if it's on a drive, until the archive's drive has all of it. keep it after that too. you can close this page.
+
+journal.window.archive.bundle.stay.drive = leave the original plugged in until the archive's drive has all of it, and keep it after that too. you can close this page.
+
+journal.window.archive.bundle.hold = leave the original where it is, and plugged in if it's on a drive.
+
+journal.window.archive.bundle.hold.drive = leave the original plugged in.
+
+journal.window.archive.bundle.queued.title = waiting its turn
+
+journal.window.archive.bundle.queued = your journal does one thing at a time. this starts by itself.
+
+journal.window.archive.bundle.reading.title = listing what's inside
+
+journal.window.archive.bundle.saving.title = copying to "{ $place }"
+
+journal.window.archive.bundle.far = { $count_quantity ->
+        [one] { $done } of { $count } file
+       *[other] { $done } of { $count } files
+    }
+
+journal.window.archive.bundle.far.size = { $done } of { $size }
+
+journal.window.archive.bundle.far.found = { $count_quantity ->
+        [one] { $count } file found so far
+       *[other] { $count } files found so far
+    }
+
+journal.window.archive.bundle.since = saved { $day }
+
+journal.window.archive.bundle.there = saved
+
+journal.window.archive.bundle.unreadable = { $count_quantity ->
+        [one] { $count } file couldn't be read back
+       *[other] { $count } files couldn't be read back
+    }
+
+journal.window.archive.bundle.unknown = this page can't say how this bundle stands.
+
+journal.window.archive.bundle.refused = this couldn't be brought in
+
+journal.window.archive.bundle.damaged.title = your journal's record of this bundle is damaged
+
+journal.window.archive.bundle.damaged = keep the original. your journal can't say what's in this bundle anymore, but the bundle itself is on the archive's drive. with your recovery key and its instructions, you can still get it back.
+
+journal.window.archive.bundle.stuck = it can't go on. stop this one, keep the original, then bring it in again.
+
+journal.window.archive.bundle.inside = what's in it
+
+journal.window.archive.bundle.group.photo = { $count_quantity ->
+        [one] { $count } photo
+       *[other] { $count } photos
+    }
+
+journal.window.archive.bundle.group.video = { $count_quantity ->
+        [one] { $count } video
+       *[other] { $count } videos
+    }
+
+journal.window.archive.bundle.group.audio = { $count_quantity ->
+        [one] { $count } audio file
+       *[other] { $count } audio files
+    }
+
+journal.window.archive.bundle.group.document = { $count_quantity ->
+        [one] { $count } document
+       *[other] { $count } documents
+    }
+
+journal.window.archive.bundle.group.mail = { $count_quantity ->
+        [one] { $count } mail file
+       *[other] { $count } mail files
+    }
+
+journal.window.archive.bundle.group.bundle = { $count_quantity ->
+        [one] { $count } zip or other packed file
+       *[other] { $count } zips and other packed files
+    }
+
+journal.window.archive.bundle.group.other = { $count_quantity ->
+        [one] { $count } other file
+       *[other] { $count } other files
+    }
+
+journal.window.archive.bundle.asked = your journal has been asked. it can take a moment.
+
+journal.window.archive.bundle.unsent = that may not have gone through. this is how it stands now.
+
+journal.window.archive.bundle.refused.now = that couldn't be done. this is how it stands now.
+
+journal.window.archive.bundle.quiet = the drive hasn't answered for a minute, so this can't be stopped right now.
+
+journal.window.archive.bundle.over = start over
+
+journal.window.archive.bundle.wait.unread.title = { $count_quantity ->
+        [one] { $count } file didn't come through
+       *[other] { $count } files didn't come through
+    }
+
+journal.window.archive.bundle.wait.unread = the rest is saved. trying again reads only what's left.
+
+journal.window.archive.bundle.wait.keep.changing = { $count_quantity ->
+        [one] { $count } of them kept changing while your journal read it.
+       *[other] { $count } of them kept changing while your journal read them.
+    }
+
+journal.window.archive.bundle.wait.source.title = some of the original isn't there
+
+journal.window.archive.bundle.wait.source = plug it back in and check the cable, or put the files back where they were. it goes on from where it stopped.
+
+journal.window.archive.bundle.wait.source.left = { $count_quantity ->
+        [one] { $count } file is still to come.
+       *[other] { $count } files are still to come.
+    }
+
+journal.window.archive.bundle.wait.changed.title = the original has changed
+
+journal.window.archive.bundle.wait.changed = it isn't the same as when your journal listed it. put it back as it was and try again, or start over with what's there now.
+
+journal.window.archive.bundle.wait.nothing.title = not one file could be read
+
+journal.window.archive.bundle.wait.nothing = nothing is saved yet. check the original, and its cable if it has one, then try again.
+
+journal.window.archive.bundle.wait.closed.title = { $count_quantity ->
+        [one] { $count } folder didn't open
+       *[other] { $count } folders didn't open
+    }
+
+journal.window.archive.bundle.wait.closed = nothing is copied yet, and your journal can't say what's in there. check that your journal's computer is allowed to look inside, then start over, or go on without what's in there.
+
+journal.window.archive.bundle.wait.place.title = plug in "{ $place }"
+
+journal.window.archive.bundle.wait.place = it goes on by itself once that drive is there.
+
+journal.window.archive.bundle.wait.failing.title = something is wrong with "{ $place }"
+
+journal.window.archive.bundle.wait.failing = your journal can't save to it or read back what it saved. check the drive and its cable, then try again.
+
+journal.window.archive.bundle.wait.room.title = make room on "{ $place }"
+
+journal.window.archive.bundle.wait.room = it needs { $size } more. other files on that drive use its space too. leave the archive's folder alone. it goes on by itself once there's room.
+
+journal.window.archive.bundle.wait.room.own.title = make room on your journal's computer
+
+journal.window.archive.bundle.wait.room.own = it needs { $size } more there.
+
+journal.window.archive.bundle.wait.password.title = it's locked with a password
+
+journal.window.archive.bundle.wait.password = your journal can't open a locked zip yet. you can stop it and bring in a copy without a password.
+
+journal.window.archive.bundle.wait.part.title = part of the export is missing
+
+journal.window.archive.bundle.wait.part = still to come: { $names }. your journal starts once you've added what's missing, because photos and their dates can be in different parts. it can't tell if there are later ones, so check.
+
+journal.window.archive.bundle.wait.other.title = something stopped it
+
+journal.window.archive.bundle.wait.other = this page doesn't know what it was. if it keeps happening, give support this code.
+
+journal.window.archive.bundle.left.show = see which ones
+
+journal.window.archive.bundle.left.hide = hide the list
+
+journal.window.archive.bundle.left.loading = getting the list ready…
+
+journal.window.archive.bundle.left.failed = couldn't load the list.
+
+journal.window.archive.bundle.left.unread = couldn't be read
+
+journal.window.archive.bundle.left.changed = kept changing
+
+journal.window.archive.bundle.left.away = wasn't there
+
+journal.window.archive.bundle.left.other = didn't come through
+
+journal.window.archive.bundle.finish = finish without what's missing…
+
+journal.window.archive.bundle.finish.now = finish with the files as they are now…
+
+journal.window.archive.bundle.finish.folders.go = go on without what's in there…
+
+journal.window.archive.bundle.finish.title = { $count_quantity ->
+        [one] finish without this file?
+       *[other] finish without these { $count } files?
+    }
+
+journal.window.archive.bundle.finish.now.title = finish with the files as they are now?
+
+journal.window.archive.bundle.finish.folders.title = { $count_quantity ->
+        [one] go on without what's in this folder?
+       *[other] go on without what's in these { $count } folders?
+    }
+
+journal.window.archive.bundle.finish.changed = the list changed while you were here. look at it again first.
+
+journal.window.archive.bundle.finish.what = { $count_quantity ->
+        [one] { $count } file stays out of this bundle for good.
+       *[other] { $count } files stay out of this bundle for good.
+    }
+
+journal.window.archive.bundle.finish.what.away = { $count_quantity ->
+        [one] { $count } file stays out of this bundle for good, even if the original comes back.
+       *[other] { $count } files stay out of this bundle for good, even if the original comes back.
+    }
+
+journal.window.archive.bundle.finish.folders = it stays out of this bundle for good, and your journal can't say what it is.
+
+journal.window.archive.bundle.finish.folders.next = nothing is copied yet. your journal copies the rest after this.
+
+journal.window.archive.bundle.finish.changing = { $count_quantity ->
+        [one] { $count } file that kept changing goes in as it is now. if it's still changing, it stays out for good.
+       *[other] { $count } files that kept changing go in as they are now. any that are still changing stay out for good.
+    }
+
+journal.window.archive.bundle.finish.keep = keep the original. the bundle will always say what it doesn't have.
+
+journal.window.archive.bundle.finish.folders.keep = keep the original. the bundle will always say how many folders are missing.
+
+journal.window.archive.bundle.finish.yes = finish without what's missing
+
+journal.window.archive.bundle.finish.now.yes = finish with the files as they are now
+
+journal.window.archive.bundle.finish.folders.yes = go on without what's in there
+
+journal.window.archive.bundle.stop = stop bringing it in…
+
+journal.window.archive.bundle.stop.title = stop bringing in "{ $bundle }"?
+
+journal.window.archive.bundle.stop.what = your journal clears what it has copied so far. the original doesn't change, and anything already in your journal stays.
+
+journal.window.archive.bundle.stop.away = anything this bundle has on "{ $place }" is cleared the next time it's plugged in.
+
+journal.window.archive.bundle.stop.yes = stop and clear the copy
+
+journal.window.archive.bundle.stop.no = keep going
+
+journal.window.archive.bundle.missing.title = not in this bundle
+
+journal.window.archive.bundle.missing.files = { $count_quantity ->
+        [one] { $count } file that didn't come through
+       *[other] { $count } files that didn't come through
+    }
+
+journal.window.archive.bundle.missing.parts = parts of the export that weren't there: { $names }
+
+journal.window.archive.bundle.missing.folders = { $count_quantity ->
+        [one] { $count } folder that didn't open
+       *[other] { $count } folders that didn't open
+    }
+
+journal.window.archive.bundle.missing.journal = your journal's own folder, which never goes in the archive
+
+journal.window.archive.bundle.problem.title = saved, but not looked into
+
+journal.window.archive.bundle.problem.locked = { $count_quantity ->
+        [one] { $count } is locked with a password
+       *[other] { $count } are locked with a password
+    }
+
+journal.window.archive.bundle.problem.damaged = { $count_quantity ->
+        [one] { $count } is damaged
+       *[other] { $count } are damaged
+    }
+
+journal.window.archive.bundle.problem.unknown = { $count_quantity ->
+        [one] { $count } is of a kind your journal can't open
+       *[other] { $count } are of a kind your journal can't open
+    }
+
+journal.window.archive.bundle.problem.deep = { $count_quantity ->
+        [one] { $count } is packed inside too many others
+       *[other] { $count } are packed inside too many others
+    }
+
+journal.window.archive.bundle.problem.expands = { $count_quantity ->
+        [one] { $count } would unpack to far too much
+       *[other] { $count } would unpack to far too much
+    }
+
+journal.window.archive.bundle.problem.room = { $count_quantity ->
+        [one] { $count } was too big to unpack in the space there was
+       *[other] { $count } were too big to unpack in the space there was
+    }
+
+journal.window.archive.bundle.problem.changed = { $count_quantity ->
+        [one] { $count } changed while it was read
+       *[other] { $count } changed while they were read
+    }
+
+journal.window.archive.bundle.problem.other = { $count_quantity ->
+        [one] { $count } for another reason
+       *[other] { $count } for another reason
+    }
+
+journal.window.archive.bundle.keep.saving = keep the original. the archive doesn't have all of it yet.
+
+journal.window.archive.bundle.keep.missing = keep the original. this bundle doesn't have all of it.
+
+journal.window.archive.bundle.keep.key = keep the original. your recovery key hasn't been tested yet.
+
+journal.window.archive.bundle.keep.key.again = keep the original. your recovery key was on screen just before its test, so your journal asks for a small part of it again, to make sure it's saved somewhere.
+
+journal.window.archive.bundle.keep.unchecked = keep the original. the archive's drive hasn't been checked for over a year.
+
+journal.window.archive.bundle.keep.only = keep the original. the archive's drive is the only other place that has it.
+
+journal.window.archive.bundle.keep.other = keep the original.
+
+journal.window.archive.bundle.last.title = that couldn't be done
+
+journal.window.archive.bundle.last.source = the original isn't there. plug it in or put it back, then try again.
+
+journal.window.archive.bundle.last.place = the archive's drive isn't there. plug it in, then try again.
+
+journal.window.archive.bundle.last.changed = a file has changed since your journal listed it.
+
+journal.window.archive.bundle.last.other = this page doesn't know why. if it keeps happening, give support this code.

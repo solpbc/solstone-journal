@@ -1,0 +1,16 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Why a drive can't be used.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa1a4d8557743963ba9b0e2730af977adc1134e6c3f48c34aaac9c4954a9b0fa",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

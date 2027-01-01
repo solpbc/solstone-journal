@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. After the owner pressed a button and no answer came.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf8e24138f63a21f50766a298ecc4c8da41e1e2cd2c53f379520249d893f1560",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

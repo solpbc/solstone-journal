@@ -1,0 +1,21 @@
+{
+  "description": "On the page of one bundle in the archive. Under the name of the drive that has it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $day } is a short date, such as mon dec 28, or a word such as today.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fef10253b6537925ea09a172203b00411ca7952c8dbb4f7a87a00c2952537b3c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

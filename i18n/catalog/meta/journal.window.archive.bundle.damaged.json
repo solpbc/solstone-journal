@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. \"its instructions\" come with the recovery key.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "525b8569509af6c3c95a98851dd1a5c0345fd61bc947b33a982fc23001fac643",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

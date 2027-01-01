@@ -1,12 +1,12 @@
 {
-  "description": "The one next step beside the stars, in bold, after the sentence with the reason. \"it\" is the recovery key named in the reason before. The owner is on another device.",
+  "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on. Under the name of a file or folder in a list. Its name has signs in it that the journal can show but not ask for.",
   "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "298ba3dcdb0abd0113c8e16a20ba6ce054248c532f434255e685193196f8238e",
+  "source_revision": "c87e3dc4d1b5a606e90d6c31295cae111a0228cda693009ec9c27bcb96bb99f0",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

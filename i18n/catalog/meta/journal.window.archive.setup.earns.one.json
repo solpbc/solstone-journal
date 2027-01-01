@@ -1,0 +1,21 @@
+{
+  "description": "When an owner turns the archive on and picks its drive. Small heading once a drive inside the computer is picked. Stars say how safely things are kept, up to five.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name the owner gave the drive. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d96a4553f3c910318ce423ee87ab501031917b184dffa208692d8922b408fc40",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

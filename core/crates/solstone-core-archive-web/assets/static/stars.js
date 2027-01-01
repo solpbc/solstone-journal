@@ -34,7 +34,13 @@
     return `${global.JournalI18n.decimal(value, 1)} ${units[at]}`;
   }
 
-  const day = (date) => global.JournalI18n.dateInSentence(global.JournalFormat.day(String(date).replaceAll('-', '')));
+  // A day, or a moment, which is a day on the journal's clock.
+  const two = (value) => String(Number(value)).padStart(2, '0');
+  const dayKey = (date) => {
+    const at = String(date).includes('T') && global.JournalClock ? global.JournalClock.parts(date) : null;
+    return at && at.year > 0 ? `${at.year}${two(at.month)}${two(at.day)}` : String(date).slice(0, 10).replaceAll('-', '');
+  };
+  const day = (date) => global.JournalI18n.dateInSentence(global.JournalFormat.day(dayKey(date)));
 
   const parts = (now) => (Array.isArray(now.bar && now.bar.parts) ? now.bar.parts : []);
   const placeOf = (now, id) => parts(now).find((part) => part.place === id) || (parts(now).length === 1 ? parts(now)[0] : null);
@@ -108,18 +114,13 @@
   };
 
   const NEXT = {
-    // The key is typed only on the journal's own computer. "it" is the key only
-    // when the reason before it was about the key.
+    // "it" is the key only when the reason before it was about the key.
     test_key(now, step) {
       if (step.by) return ['journal.window.archive.next.key.by', { day: day(step.by) }];
       const code = now.reason && now.reason.code;
-      if (code === 'key_overdue') {
-        return [now.here ? 'journal.window.archive.next.key.again' : 'journal.window.archive.next.key.again.there'];
-      }
-      if (code === 'key_untested') {
-        return [now.here ? 'journal.window.archive.next.key' : 'journal.window.archive.next.key.there'];
-      }
-      return [now.here ? 'journal.window.archive.next.key.named' : 'journal.window.archive.next.key.named.there'];
+      if (code === 'key_overdue') return ['journal.window.archive.next.key.again'];
+      if (code === 'key_untested') return ['journal.window.archive.next.key'];
+      return ['journal.window.archive.next.key.named'];
     },
     bring_in(now) {
       const inside = parts(now).length > 0 && parts(now).every((part) => part.kind === 'internal');
@@ -188,16 +189,19 @@
     const bundle = first.name || '';
     const bytes = left.bytes ? size(left.bytes) : '';
     if (mine) {
+      // The first one is what the line is about, also while others come in.
+      const to = mine === 1 && first.id ? { bundle: first.id } : {};
       const code = first.why;
       const source = now.next && now.next.do === code && now.next.source;
-      if (mine === 1 && bundle && source) return { tone: 'needs', words: ['journal.window.archive.way.source', { bundle, source }] };
+      if (mine === 1 && bundle && source) return { ...to, tone: 'needs', words: ['journal.window.archive.way.source', { bundle, source }] };
       const known = mine === 1 && bundle && Object.hasOwn(WAITS, code);
-      return { tone: 'needs', words: known ? [WAITS[code], { bundle }] : ['journal.window.archive.way.needs', { count: mine }] };
+      return { ...to, tone: 'needs', words: known ? [WAITS[code], { bundle }] : ['journal.window.archive.way.needs', { count: mine }] };
     }
     // The one that is named is the oldest, which may be in by now.
     const many = coming > 1 || !bundle || first.place_has_it === true;
-    if (!bytes) return { tone: '', words: many ? ['journal.window.archive.way.coming.many', { count: coming }] : ['journal.window.archive.way.coming', { bundle }] };
-    return { tone: '', words: many ? ['journal.window.archive.way.coming.many.size', { count: coming, size: bytes }] : ['journal.window.archive.way.coming.size', { bundle, size: bytes }] };
+    const to = coming === 1 && first.id && first.place_has_it !== true ? { bundle: first.id } : {};
+    if (!bytes) return { ...to, tone: '', words: many ? ['journal.window.archive.way.coming.many', { count: coming }] : ['journal.window.archive.way.coming', { bundle }] };
+    return { ...to, tone: '', words: many ? ['journal.window.archive.way.coming.many.size', { count: coming, size: bytes }] : ['journal.window.archive.way.coming.size', { bundle, size: bytes }] };
   }
 
   const KINDS = ['fresh', 'amber', 'red', 'writing', 'unreadable'];

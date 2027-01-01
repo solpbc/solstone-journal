@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Button that opens a question. Some files kept changing, and they go in as they are.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3d3dc995e0c65cb1eb3145d3abc96b32070596786ac708122d75934dc3b1595",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
