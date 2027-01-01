@@ -198,11 +198,13 @@ struct Listed {
 
 #[cfg(test)]
 thread_local! {
+    static PEAK_LISTINGS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static RECORDED_LISTINGS: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 #[cfg(test)]
 pub(crate) fn reset_recorded_listings() {
+    PEAK_LISTINGS.set(0);
     RECORDED_LISTINGS.with(|r| r.borrow_mut().clear());
 }
 
@@ -265,6 +267,8 @@ fn list_dir(
     entries.sort_by(|a, b| a.name.cmp(&b.name));
     let snapshot: Arc<[Listed]> = Arc::from(entries);
     cache.insert(path.to_path_buf(), Arc::clone(&snapshot));
+    #[cfg(test)]
+    PEAK_LISTINGS.set(PEAK_LISTINGS.get().max(cache.len()));
     Ok(snapshot)
 }
 
@@ -283,6 +287,19 @@ fn strip_relative<'a>(path: &'a Path, rel_root: &Path) -> Result<&'a Path, ()> {
         return Ok(rel);
     }
     Err(())
+}
+
+fn compile_pattern(pattern: &str) -> Result<Vec<CompiledStep<'_>>, PatternError> {
+    pattern
+        .split('/')
+        .map(|source| {
+            Ok(CompiledStep {
+                is_list: source.contains(['*', '?', '[']),
+                source,
+                pattern: Pattern::new(source)?,
+            })
+        })
+        .collect()
 }
 
 fn walk_pattern(
@@ -400,17 +417,7 @@ pub fn discover_index_status_files(
     // Pattern order plus ascending DFS is what selects the first listing error.
     if journal_clean.is_dir() {
         for spec in patterns_for_root(PatternRoot::Structural) {
-            let components: Vec<&str> = spec.pattern.split('/').collect();
-            let mut steps = Vec::with_capacity(components.len());
-            for comp in components {
-                let is_list = comp.contains(['*', '?', '[']);
-                let pat = Pattern::new(comp)?;
-                steps.push(CompiledStep {
-                    is_list,
-                    source: comp,
-                    pattern: pat,
-                });
-            }
+            let steps = compile_pattern(spec.pattern)?;
             walk_pattern(
                 &journal_scope,
                 true,
@@ -435,29 +442,66 @@ pub fn discover_index_status_files(
     };
 
     if day_root_scope.is_dir() {
-        for spec in patterns_for_root(PatternRoot::DayRooted) {
-            let components: Vec<&str> = spec.pattern.split('/').collect();
-            let mut steps = Vec::with_capacity(components.len());
-            for comp in components {
-                let is_list = comp.contains(['*', '?', '[']);
-                let pat = Pattern::new(comp)?;
-                steps.push(CompiledStep {
-                    is_list,
-                    source: comp,
-                    pattern: pat,
-                });
+        let patterns = patterns_for_root(PatternRoot::DayRooted)
+            .map(|spec| compile_pattern(spec.pattern))
+            .collect::<Result<Vec<_>, _>>()?;
+        // Legacy layouts can share listings with structural patterns. Keep the
+        // general walk there and for any future non-glob or single-step roots.
+        if day_root_scope != chronicle
+            || !patterns
+                .iter()
+                .all(|steps| steps.len() > 1 && steps[0].is_list)
+        {
+            for steps in &patterns {
+                walk_pattern(
+                    &day_root_scope,
+                    true,
+                    0,
+                    steps,
+                    rel_root,
+                    &mut listing_cache,
+                    &mut files,
+                )?;
             }
-            walk_pattern(
-                &day_root_scope,
-                true,
-                0,
-                &steps,
-                rel_root,
-                &mut listing_cache,
-                &mut files,
-            )?;
+        } else {
+            let days = list_dir(&day_root_scope, &mut listing_cache)?;
+            let mut first_error = None;
+            let mut limit = patterns.len();
+            for day in days.iter().filter(|entry| entry.is_directory) {
+                let Some(name) = day.name.to_str() else {
+                    continue;
+                };
+                // Share listings across patterns, but only for this subtree.
+                listing_cache.clear();
+                for (index, steps) in patterns[..limit].iter().enumerate() {
+                    if steps[0].pattern.matches(name)
+                        && let Err(error) = walk_pattern(
+                            &day.path,
+                            true,
+                            1,
+                            steps,
+                            rel_root,
+                            &mut listing_cache,
+                            &mut files,
+                        )
+                    {
+                        // In pattern-first order only an earlier pattern on a
+                        // later day can precede this error.
+                        if index == 0 {
+                            return Err(error);
+                        }
+                        first_error = Some(error);
+                        limit = index;
+                        break;
+                    }
+                }
+            }
+            if let Some(error) = first_error {
+                return Err(error);
+            }
         }
     }
+    drop(listing_cache);
 
     let mut deleted = HashMap::new();
     files.retain(|rel, _| {
@@ -1062,15 +1106,26 @@ mod tests {
         write(&root, "chronicle/20240101/aaa/seg/browser_x.jsonl");
         write(&root, "chronicle/20240101/bbb/seg/talents/sense.json");
         write(&root, "chronicle/20240101/bbb/seg/browser_x.jsonl");
+        write(&root, "facets/work/activities/20240101.jsonl");
+        write(&root, "unmatched/nested/file.txt");
+        reset_recorded_listings();
+        let first = discover_index_status_files(&root).expect("one day");
+        let one_day_peak = PEAK_LISTINGS.get();
+        assert!(one_day_peak > 0);
+
         write(&root, "chronicle/20240102/aaa/seg/talents/sense.json");
         write(&root, "chronicle/20240102/aaa/seg/browser_x.jsonl");
         write(&root, "chronicle/20240102/bbb/seg/talents/sense.json");
         write(&root, "chronicle/20240102/bbb/seg/browser_x.jsonl");
-        write(&root, "facets/work/activities/20240101.jsonl");
-        write(&root, "unmatched/nested/file.txt");
-
         reset_recorded_listings();
         let status = discover_index_status_files(&root).expect("status walk");
+        assert!(status.len() > first.len());
+        assert!(status.contains_key("20240102/aaa/seg/browser_x.jsonl"));
+        assert_eq!(
+            PEAK_LISTINGS.get(),
+            one_day_peak,
+            "the first day's listings must be gone"
+        );
         assert!(status.contains_key("20240101/aaa/seg/browser_x.jsonl"));
         let recorded = take_recorded_listings();
 
@@ -1334,6 +1389,29 @@ mod tests {
         assert_eq!(status_kind, oracle_kind);
         assert_eq!(status_raw, oracle_raw);
         assert_eq!(err_status.to_string(), err_oracle.to_string());
+    }
+
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[test]
+    fn status_walk_prefers_an_earlier_pattern_on_a_later_day() {
+        use std::os::unix::fs::PermissionsExt;
+        let mut root = TempRoot::new("pattern-order");
+        let first_day = root.join("chronicle/20240101/import.mem");
+        let first_pattern = root.join("chronicle/20240102/import.google_keep");
+        for dir in [&first_day, &first_pattern] {
+            fs::create_dir_all(dir).unwrap();
+            root.restore_mode(dir.clone(), 0o755);
+            fs::set_permissions(dir, fs::Permissions::from_mode(0o000)).unwrap();
+            if fs::read_dir(dir).is_ok() {
+                eprintln!("skipping: runner can read restricted directories");
+                return;
+            }
+            let oracle = discover_indexable_files(&root).unwrap_err();
+            let status = discover_index_status_files(&root).unwrap_err();
+            assert!(matches!(&status, DiscoveryError::Listing { path, error }
+                if path == dir && error.kind() == std::io::ErrorKind::PermissionDenied));
+            assert_eq!(status.to_string(), oracle.to_string());
+        }
     }
 
     #[cfg(all(unix, feature = "full-tests"))]
