@@ -1,0 +1,949 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! How safe everything is, in one answer: the stars, why there aren't more, and
+//! one thing to do next. All of it is worked out from the records each time.
+
+use std::sync::Arc;
+
+use axum::extract::State;
+use axum::response::Response;
+use jiff::{SignedDuration, Timestamp};
+use serde::Serialize;
+use serde_json::{Value, json};
+use solstone_core_bundles::{DriveKind, KnownPlace, Tone};
+
+use crate::Archive;
+use crate::answer::read;
+use crate::bundles::{Records, Waits, is_locked, last, whole};
+use crate::key::KeyState;
+
+/// Something new doesn't pull the stars down for this long.
+const TWO_WEEKS: SignedDuration = SignedDuration::from_hours(14 * 24);
+
+/// A bundle, as far as the strip goes.
+struct Item {
+    id: String,
+    name: String,
+    bytes: u64,
+    added: Option<Timestamp>,
+    /// Some place holds it, whole or not.
+    is_held: bool,
+    /// Some place has all of it.
+    is_full: bool,
+    /// It was only on a lost drive.
+    lost: Option<Lost>,
+    stars: u8,
+    waits: Option<Waits>,
+    /// What it came from, for the ones that need it again.
+    source: Option<String>,
+}
+
+/// How far it is to being replaced, in the order that the owner hears of it.
+/// The ones that take one more tap come first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Lost {
+    BroughtAgain,
+    Gone,
+    OnItsWay,
+}
+
+impl Item {
+    fn counts_from(&self) -> Option<Timestamp> {
+        self.added?.checked_add(TWO_WEEKS).ok()
+    }
+
+    /// Whether it's old enough. Nobody knows when a damaged one was added, and
+    /// one that's lost doesn't have to be.
+    fn counts(&self, now: Timestamp) -> bool {
+        self.lost.is_some() || self.counts_from().is_none_or(|from| from <= now)
+    }
+
+    fn is_waiting(&self, now: Timestamp) -> bool {
+        self.lost.is_none() && (!self.is_held || self.is_full && !self.counts(now))
+    }
+
+    /// It's too new to count, and something's wrong with its copy already. That
+    /// doesn't get better by waiting.
+    fn is_broken_early(&self, now: Timestamp) -> bool {
+        self.lost.is_none() && self.is_held && !self.is_full && !self.counts(now)
+    }
+
+    /// What the owner has to do for it.
+    fn step(&self) -> Option<Value> {
+        let waits = self.waits.as_ref()?;
+        let mut next = json!({"do": waits.why, "bundle": self.id});
+        if let Some(on) = &waits.on {
+            next["on"] = on.clone().into();
+        }
+        if let Some(free_up) = waits.free_up {
+            next["free_up"] = free_up.into();
+        }
+        if let Some(place) = &waits.place {
+            next["place"] = place.clone().into();
+        }
+        if let Some(source) = &self.source {
+            next["source"] = source.clone().into();
+        }
+        Some(next)
+    }
+}
+
+#[derive(Debug, Default, Serialize)]
+struct Bar {
+    place: String,
+    name: String,
+    kind: Option<DriveKind>,
+    there: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    checked: Option<String>,
+    fresh: u64,
+    amber: u64,
+    red: u64,
+    writing: u64,
+    unreadable: u64,
+}
+
+pub(crate) async fn now(State(archive): State<Arc<Archive>>) -> Response {
+    read(archive, |archive| Ok(Records::of(archive)?.strip())).await
+}
+
+impl Records {
+    fn items(&self) -> Vec<Item> {
+        let time = |at: &str| at.parse().ok();
+        let held = |id: &str| {
+            let mut places = self.places.iter();
+            let is_held = self.places.iter().any(|place| place.holds.contains_key(id));
+            (is_held, places.any(|place| whole(place, id).is_some()))
+        };
+        let lost = |id: &str| {
+            self.lost_with(id)?;
+            Some(match self.brought_again(id) {
+                None => Lost::Gone,
+                Some((_, false)) => Lost::OnItsWay,
+                Some((_, true)) => Lost::BroughtAgain,
+            })
+        };
+        // One that the owner has just removed isn't asked about again.
+        let saved = self.saved.iter();
+        let saved = saved.filter(|saved| !(self.is_lost(&saved.id) && self.is_going(&saved.id)));
+        let saved = saved.map(|saved| Item {
+            source: saved.paths.first().map(|path| last(path)),
+            lost: lost(&saved.id),
+            id: saved.id.clone(),
+            name: self.owner.bundle_name(&saved.id, &saved.name),
+            bytes: saved.bytes,
+            added: time(&saved.added),
+            is_held: held(&saved.id).0,
+            is_full: held(&saved.id).1,
+            stars: self.stars(&saved.id),
+            waits: None,
+        });
+        let no_record = self.no_record.iter();
+        let no_record = no_record.filter(|id| !(self.is_lost(id) && self.is_going(id)));
+        let no_record = no_record.map(|id| Item {
+            id: id.clone(),
+            name: self.owner.bundle_name(id, ""),
+            bytes: 0,
+            added: None,
+            is_held: held(id).0,
+            is_full: held(id).1,
+            stars: self.stars(id),
+            lost: lost(id),
+            waits: None,
+            source: None,
+        });
+        let on_way = self.on_way.iter().map(|bundle| {
+            let waits = self.waits(bundle);
+            let is_drive = bundle.from == solstone_core_bundles::Looks::Drive;
+            let is_away = waits
+                .as_ref()
+                .is_some_and(|waits| waits.why == "plug_in_source");
+            let source = bundle.paths.first().filter(|_| is_drive && is_away);
+            Item {
+                id: bundle.id.clone(),
+                name: self.owner.bundle_name(&bundle.id, &bundle.name),
+                bytes: bundle.counts.bytes,
+                added: time(&bundle.added),
+                is_held: false,
+                is_full: false,
+                lost: None,
+                stars: 0,
+                waits,
+                source: source.map(|path| last(path)),
+            }
+        });
+        let queued = self.queued().map(|handed| {
+            let own = self.owner.bundles.get(&handed.id);
+            let asked = own.and_then(|own| own.asked.as_deref()).and_then(time);
+            Item {
+                id: handed.id.clone(),
+                name: self.owner.bundle_name(&handed.id, ""),
+                bytes: 0,
+                added: asked.or(Some(self.now)),
+                is_held: false,
+                is_full: false,
+                lost: None,
+                stars: 0,
+                waits: None,
+                source: None,
+            }
+        });
+        let all = saved.chain(no_record).chain(on_way).chain(queued);
+        let mut items: Vec<_> = all.collect();
+        items.sort_by(|a, b| (a.added, &a.id).cmp(&(b.added, &b.id)));
+        items
+    }
+
+    pub(crate) fn strip(&self) -> Value {
+        if self.places.is_empty() && self.lost.is_empty() {
+            return json!({"archive": "can_turn_on", "key": self.key});
+        }
+        let items = self.items();
+        let counted: Vec<_> = items.iter().filter(|item| item.counts(self.now)).collect();
+        let lowest = counted.iter().min_by_key(|item| (item.stars, item.added));
+        let early = items.iter().filter(|item| item.is_broken_early(self.now));
+        let early = self.broken(&early.collect::<Vec<_>>());
+        // It doesn't take the stars, and only comes before what's left to do
+        // when there are some.
+        let early = early.filter(|_| lowest.is_none_or(|lowest| lowest.stars > 0));
+        let reason = self
+            .lost_drive(&items)
+            .or(early)
+            .or_else(|| lowest.and_then(|lowest| self.reason(&counted, lowest)));
+        let mut out = json!({
+            "archive": "on",
+            "bundles": items.len(),
+            "next": self.next(&items, reason.as_ref()),
+            "bar": self.bar(&items),
+            "key": self.key,
+        });
+        if let Some(lowest) = lowest {
+            out["stars"] = lowest.stars.into();
+            if counted.iter().any(|item| item.stars > lowest.stars) {
+                out["lowest"] = json!({"id": lowest.id, "name": lowest.name});
+            }
+        }
+        if let Some(reason) = reason {
+            out["reason"] = reason.shown();
+            let lost = items.iter().filter(|item| item.lost.is_some());
+            if reason.code == "lost_drive" {
+                out["reason"]["bytes"] = lost.clone().map(|item| item.bytes).sum::<u64>().into();
+                out["reason"]["count"] = lost.count().into();
+            }
+        }
+        if let Some(waiting) = self.waiting(&items) {
+            out["waiting"] = waiting;
+        }
+        out
+    }
+
+    /// A drive that's lost comes before everything else, for as long as there's
+    /// no other or something was only there.
+    fn lost_drive<'a>(&'a self, items: &'a [Item]) -> Option<Reason<'a>> {
+        let lost = items.iter().filter(|item| item.lost.is_some());
+        let first = lost.min_by_key(|item| (item.lost, std::cmp::Reverse(item.bytes), &item.id));
+        let place = match first {
+            Some(item) => self.lost_with(&item.id),
+            None if self.places.is_empty() => self.lost.last(),
+            None => None,
+        };
+        Some(Reason {
+            code: "lost_drive",
+            bundle: first,
+            place: Some(place?),
+            is_first: false,
+        })
+    }
+
+    /// Why nothing could be brought back from the copies of these. None of them
+    /// has a whole one.
+    fn broken<'a>(&'a self, items: &[&'a Item]) -> Option<Reason<'a>> {
+        let on = |code, is_it: &dyn Fn(&KnownPlace, &Item) -> bool| {
+            items.iter().find_map(|item| {
+                let place = self.places.iter().find(|place| is_it(place, item))?;
+                Some(Reason {
+                    code,
+                    bundle: (code == "unreadable").then_some(*item),
+                    place: Some(place),
+                    is_first: true,
+                })
+            })
+        };
+        let is_short = |place: &KnownPlace, item: &Item| {
+            let held = place.holds.get(&item.id);
+            held.is_some_and(|held| !held.full && !held.stale)
+        };
+        // It was lost and found again, or emptied, and nobody has read it since.
+        let is_stale = |place: &KnownPlace, item: &Item| {
+            place.holds.get(&item.id).is_some_and(|held| held.stale)
+        };
+        on("place_locked", &|place, item| is_locked(place, &item.id))
+            .or_else(|| on("unreadable", &is_short))
+            .or_else(|| on("not_checked", &is_stale))
+    }
+
+    /// The first that's true. None at five stars.
+    fn reason<'a>(&'a self, counted: &[&'a Item], lowest: &Item) -> Option<Reason<'a>> {
+        let about = |code, bundle, place| {
+            Some(Reason {
+                code,
+                bundle,
+                place,
+                is_first: lowest.stars == 0,
+            })
+        };
+        match self.key.state {
+            KeyState::None | KeyState::Untested => return about("key_untested", None, None),
+            KeyState::Overdue => return about("key_overdue", None, None),
+            KeyState::Tested | KeyState::Due => {}
+        }
+        let mut items = counted.iter().copied();
+        if let Some(item) = items.find(|item| !item.is_held) {
+            return about("nowhere", Some(item), None);
+        }
+        if lowest.stars == 0 {
+            let none = counted.iter().filter(|item| item.stars == 0);
+            return self.broken(&none.copied().collect::<Vec<_>>());
+        }
+        let on = |is_it: &dyn Fn(&KnownPlace, &Item) -> bool| {
+            let mut all = counted.iter().filter(|item| item.stars == lowest.stars);
+            all.find_map(|item| {
+                let place = self.places.iter().find(|place| is_it(place, item))?;
+                Some((*item, place))
+            })
+        };
+        let is_red = |place: &KnownPlace, item: &Item| {
+            let mut copies = self.copies(&item.id);
+            copies.any(|(on, _, tone)| on.id == place.id && tone == Tone::Red)
+        };
+        if let Some((_, place)) = on(&is_red) {
+            return about("not_checked", None, Some(place));
+        }
+        // More than one place brings more reasons.
+        let has_it = |place: &KnownPlace, item: &Item| {
+            self.copies(&item.id).any(|(on, _, _)| on.id == place.id)
+        };
+        match lowest.stars {
+            5.. => None,
+            _ => about("only_copy", None, on(&has_it).map(|(_, place)| place)),
+        }
+    }
+
+    /// One step. What would bring the first stars back comes first, then what
+    /// waits for the owner, then the yearly check, then the rest.
+    fn next(&self, items: &[Item], reason: Option<&Reason<'_>>) -> Value {
+        let step = |what: &str| json!({"do": what});
+        let to_place = |reason: &Reason<'_>| {
+            let place = reason.place;
+            let is_there = place.is_some_and(|place| place.there);
+            if is_there && place.is_some_and(|place| self.is_checked_now(place)) {
+                return step("wait");
+            }
+            let mut next = step(if is_there { "check_place" } else { "plug_in" });
+            next["place"] = place.map(|place| place.id.clone()).into();
+            next
+        };
+        let is_lost = reason.is_some_and(|reason| reason.code == "lost_drive");
+        if is_lost && self.places.is_empty() {
+            return step("add_drive");
+        }
+        if let Some(item) = reason.and_then(|reason| reason.bundle) {
+            let what = match item.lost {
+                Some(Lost::BroughtAgain) => Some("remove_lost"),
+                Some(Lost::Gone) => Some("bring_in_again"),
+                Some(Lost::OnItsWay) | None => None,
+            };
+            if let Some(what) = what {
+                let mut next = step(what);
+                next["bundle"] = item.id.clone().into();
+                if let (Some(Lost::Gone), Some(source)) = (item.lost, &item.source) {
+                    next["source"] = source.clone().into();
+                }
+                return next;
+            }
+        }
+        match reason {
+            Some(reason) if reason.is_first => {
+                return match reason.code {
+                    "nowhere" => reason
+                        .bundle
+                        .and_then(Item::step)
+                        .unwrap_or_else(|| step("wait")),
+                    "place_locked" | "not_checked" => to_place(reason),
+                    "unreadable" => {
+                        let mut next = step("see_files");
+                        next["bundle"] = reason.bundle.map(|item| item.id.clone()).into();
+                        next["place"] = reason.place.map(|place| place.id.clone()).into();
+                        next
+                    }
+                    _ => step("test_key"),
+                };
+            }
+            _ if !self.key.counts() => return step("test_key"),
+            _ => {}
+        }
+        if let Some(next) = items.iter().find_map(Item::step) {
+            return next;
+        }
+        if self.key.state == KeyState::Due {
+            let mut next = step("test_key");
+            next["by"] = self.key.stops.clone().into();
+            return next;
+        }
+        match reason {
+            Some(reason) if reason.code == "not_checked" => to_place(reason),
+            Some(_) if !is_lost => step("keep_originals"),
+            Some(_) => step("wait"),
+            None if items.is_empty() => step("bring_in"),
+            None => step("wait"),
+        }
+    }
+
+    fn bar(&self, items: &[Item]) -> Value {
+        let parts = self.places.iter().map(|place| {
+            let kind = self.owner.kind(place);
+            let mut bar = Bar {
+                place: place.id.clone(),
+                name: self.owner.place_name(place),
+                kind: Some(kind),
+                there: place.there,
+                checked: self.checked(place).map(|at| self.day_of(at)),
+                ..Bar::default()
+            };
+            for item in items {
+                let Some(held) = place.holds.get(&item.id) else {
+                    continue;
+                };
+                // Sealed, it takes a little more.
+                let unreadable = match is_locked(place, &item.id) {
+                    true => item.bytes,
+                    false => held.unreadable.min(item.bytes),
+                };
+                bar.unreadable += unreadable;
+                *match self.tone(place, held) {
+                    Tone::Fresh => &mut bar.fresh,
+                    Tone::Amber => &mut bar.amber,
+                    Tone::Red => &mut bar.red,
+                } += item.bytes - unreadable;
+            }
+            let saving = self
+                .on_way
+                .iter()
+                .filter_map(|bundle| bundle.saving.as_ref());
+            let here = saving.filter(|saving| saving.place == place.id);
+            bar.writing = here.map(|saving| saving.done.bytes).sum();
+            json!(bar)
+        });
+        let of: u64 = items.iter().map(|item| item.bytes).sum();
+        json!({"of": of, "parts": parts.collect::<Vec<_>>()})
+    }
+
+    /// When the copy there was read back that's the longest ago. None when
+    /// there's one that has to be read again before that says anything.
+    pub(crate) fn checked(&self, place: &KnownPlace) -> Option<Timestamp> {
+        let mut held = place.holds.values();
+        if held.clone().any(|held| held.stale) {
+            return None;
+        }
+        held.by_ref().map(|held| &held.checked).min()?.parse().ok()
+    }
+
+    fn waiting(&self, items: &[Item]) -> Option<Value> {
+        let all: Vec<_> = items
+            .iter()
+            .filter(|item| item.is_waiting(self.now))
+            .collect();
+        let first = all
+            .iter()
+            .find(|item| item.waits.is_some())
+            .or(all.first())?;
+        let bytes =
+            |items: &mut dyn Iterator<Item = &&Item>| items.map(|item| item.bytes).sum::<u64>();
+        let is_saved = |item: &&&Item| item.is_full;
+        let mut shown = json!({
+            "id": first.id, "name": first.name, "why": "on_its_way", "place_has_it": first.is_full,
+        });
+        if let Some(waits) = &first.waits {
+            shown["why"] = waits.why.into();
+            if let Some(code) = &waits.code {
+                shown["code"] = code.clone().into();
+            }
+            if let Some(free_up) = waits.free_up {
+                shown["free_up"] = free_up.into();
+            }
+            if let Some(on) = &waits.on {
+                shown["on"] = on.clone().into();
+            }
+        }
+        if let Some(added) = first.added {
+            shown["since"] = added.to_string().into();
+        }
+        if let Some(from) = first.counts_from() {
+            shown["counts_from"] = self.day_of(from).into();
+        }
+        Some(json!({
+            "count": all.len(),
+            "bytes": bytes(&mut all.iter()),
+            "needs_you": all.iter().filter(|item| item.waits.is_some()).count(),
+            "saved": {
+                "count": all.iter().filter(is_saved).count(),
+                "bytes": bytes(&mut all.iter().filter(is_saved)),
+            },
+            "first": shown,
+        }))
+    }
+}
+
+struct Reason<'a> {
+    code: &'static str,
+    bundle: Option<&'a Item>,
+    place: Option<&'a KnownPlace>,
+    /// What to do about it comes before anything else.
+    is_first: bool,
+}
+
+impl Reason<'_> {
+    fn shown(&self) -> Value {
+        let mut out = json!({"code": self.code});
+        if let Some(place) = self.place {
+            out["place"] = place.id.clone().into();
+        }
+        if let Some(bundle) = self.bundle {
+            out["bundle"] = bundle.id.clone().into();
+            out["name"] = bundle.name.clone().into();
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    use solstone_core_bundles::{Checks, Counts, Held, LeftThere, Looks, Nothing, Saved, Years};
+    use solstone_core_journal_config::TimeZone;
+
+    use crate::key::Key;
+    use crate::owner::Owner;
+
+    use DriveKind::{External, Internal};
+
+    fn now() -> Timestamp {
+        "2027-06-01T12:00:00Z".parse().unwrap()
+    }
+
+    fn ago(days: i64) -> String {
+        (now() - SignedDuration::from_hours(24 * days)).to_string()
+    }
+
+    /// A drive that read everything back this many days ago.
+    fn drive(id: &str, kind: DriveKind, days: i64, bundles: &[&str]) -> KnownPlace {
+        let held = Held {
+            full: true,
+            checked: ago(days),
+            unreadable: 0,
+            stale: false,
+        };
+        KnownPlace {
+            id: id.to_owned(),
+            kind,
+            added: ago(400),
+            seen: ago(days),
+            off: false,
+            lost: None,
+            there: true,
+            another: false,
+            checks: Checks::default(),
+            check: None,
+            holds: bundles
+                .iter()
+                .map(|id| ((*id).to_owned(), held.clone()))
+                .collect(),
+            top: Some(format!("/drives/{id}").into()),
+            elsewhere: 0,
+            in_use: true,
+            left: LeftThere::default(),
+        }
+    }
+
+    fn bundle(id: &str, days: i64) -> Saved {
+        Saved {
+            id: id.to_owned(),
+            name: format!("bundle {id}"),
+            added: ago(days),
+            saved: ago(days),
+            files: 10,
+            bytes: 100,
+            changed: 0,
+            not_saved: 0,
+            left_out_journal: false,
+            as_is: Vec::new(),
+            counts: Counts::default(),
+            nothing: Nothing::default(),
+            years: Years::default(),
+            shown: Vec::new(),
+            from: Looks::Folder,
+            paths: Vec::new(),
+            volumes: Vec::new(),
+            places: Vec::new(),
+        }
+    }
+
+    fn tested() -> Key {
+        Key {
+            state: KeyState::Tested,
+            ..Key::default()
+        }
+    }
+
+    fn records(bundles: &[&str], places: Vec<KnownPlace>) -> Records {
+        Records {
+            asks: Vec::new(),
+            on_way: Vec::new(),
+            saved: bundles.iter().map(|id| bundle(id, 100)).collect(),
+            no_record: Vec::new(),
+            ended: BTreeMap::new(),
+            places,
+            lost: Vec::new(),
+            unused: Vec::new(),
+            owner: Owner::default(),
+            key: tested(),
+            now: now(),
+            quiet: false,
+            zone: TimeZone::UTC,
+        }
+    }
+
+    /// The stars, the reason and the next step.
+    fn said(records: &Records) -> (Value, Value, Value) {
+        let strip = records.strip();
+        let of = |name: &str| strip.get(name).cloned().unwrap_or_default();
+        (
+            of("stars"),
+            of("reason")["code"].clone(),
+            of("next")["do"].clone(),
+        )
+    }
+
+    const ALL: [&str; 3] = ["a", "b", "c"];
+
+    /// The worked examples that only take drives at home.
+    #[test]
+    fn what_drives_are_worth() {
+        for (places, stars, reason) in [
+            (vec![drive("p", External, 1, &ALL)], 2, "only_copy"),
+            (vec![drive("p", Internal, 1, &ALL)], 1, "only_copy"),
+            (vec![drive("p", External, 365, &ALL)], 1, "not_checked"),
+            // It's amber, and that only changes the bar.
+            (vec![drive("p", External, 364, &ALL)], 2, "only_copy"),
+            (vec![drive("p", Internal, 90, &ALL)], 1, "not_checked"),
+            (vec![drive("p", External, 1, &ALL[..2])], 0, "nowhere"),
+        ] {
+            let (said, code, _) = said(&records(&ALL, places));
+            assert_eq!((said, code), (stars.into(), reason.into()));
+        }
+        let two = |one, other| {
+            let records = records(&ALL, vec![one, other]);
+            records.strip()["stars"].clone()
+        };
+        assert_eq!(
+            two(drive("p", External, 1, &ALL), drive("q", External, 1, &ALL)),
+            4
+        );
+        assert_eq!(
+            two(drive("p", External, 1, &ALL), drive("q", Internal, 1, &ALL)),
+            3
+        );
+        // Half on one, half on the other, and nothing else.
+        assert_eq!(
+            two(
+                drive("p", External, 1, &["a", "b"]),
+                drive("q", External, 1, &["c"])
+            ),
+            2
+        );
+    }
+
+    /// What the owner's key doesn't open is no copy, and isn't shown as one.
+    #[test]
+    fn a_copy_that_doesnt_open() {
+        let mut records = records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        records.places[0].checks.no_key = vec!["b".to_owned()];
+        assert_eq!(
+            said(&records),
+            (0.into(), "place_locked".into(), "check_place".into())
+        );
+        let strip = records.strip();
+        let bar = &strip["bar"]["parts"][0];
+        assert_eq!(
+            (&bar["fresh"], &bar["unreadable"]),
+            (&json!(200), &json!(100))
+        );
+    }
+
+    #[test]
+    fn nothing_counts_without_a_key_that_was_tested() {
+        let on = || records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        for (state, stars, code, next) in [
+            (KeyState::Untested, 0, "key_untested", "test_key"),
+            (KeyState::Overdue, 0, "key_overdue", "test_key"),
+            // The stars stay, and the check is what's next.
+            (KeyState::Due, 2, "only_copy", "test_key"),
+            (KeyState::Tested, 2, "only_copy", "keep_originals"),
+        ] {
+            let mut records = on();
+            records.key.state = state;
+            records.key.stops = Some("2027-08-30".to_owned());
+            assert_eq!(said(&records), (stars.into(), code.into(), next.into()));
+            let by = &records.strip()["next"]["by"];
+            assert_eq!(by.is_string(), state == KeyState::Due);
+        }
+    }
+
+    /// What's new doesn't pull the stars down for two weeks, and then it does.
+    #[test]
+    fn two_weeks_on_a_line_of_its_own() {
+        let mut records = records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        records.saved.push(bundle("new", 13));
+        let strip = records.strip();
+        assert_eq!(
+            (&strip["stars"], &strip["waiting"]["count"]),
+            (&json!(2), &json!(1))
+        );
+        assert_eq!(strip["waiting"]["first"]["counts_from"], "2027-06-02");
+        assert_eq!(strip["bar"]["of"], 400);
+        records.saved[3].added = ago(14);
+        let strip = records.strip();
+        assert_eq!(strip["stars"], 0);
+        assert_eq!(
+            strip["reason"],
+            json!({"code": "nowhere", "bundle": "new", "name": "bundle new"})
+        );
+        assert_eq!(strip["lowest"]["id"], "new");
+        // It isn't all on a drive, so it's still waiting too.
+        assert_eq!(strip["waiting"]["count"], 1);
+    }
+
+    #[test]
+    fn only_new_things_have_no_stars_yet() {
+        let mut records = records(&[], vec![drive("p", External, 1, &["new"])]);
+        assert_eq!(
+            said(&records),
+            (Value::Null, Value::Null, "bring_in".into())
+        );
+        records.saved.push(bundle("new", 1));
+        assert_eq!(said(&records), (Value::Null, Value::Null, "wait".into()));
+        assert_eq!(
+            records.strip()["waiting"]["saved"],
+            json!({"count": 1, "bytes": 100})
+        );
+        records.key.state = KeyState::Untested;
+        assert_eq!(
+            said(&records),
+            (Value::Null, Value::Null, "test_key".into())
+        );
+    }
+
+    #[test]
+    fn what_could_not_be_read_back() {
+        let mut short = drive("p", External, 1, &ALL);
+        let held = short.holds.get_mut("b").unwrap();
+        (held.full, held.unreadable) = (false, 30);
+        let records_now = records(&ALL, vec![short]);
+        let strip = records_now.strip();
+        let reason = json!({"code": "unreadable", "place": "p", "bundle": "b", "name": "bundle b"});
+        assert_eq!((&strip["stars"], &strip["reason"]), (&json!(0), &reason));
+        assert_eq!(
+            strip["next"],
+            json!({"do": "see_files", "bundle": "b", "place": "p"})
+        );
+        let part = &strip["bar"]["parts"][0];
+        assert_eq!(
+            (&part["fresh"], &part["unreadable"]),
+            (&json!(270), &json!(30))
+        );
+
+        let mut locked = drive("p", External, 1, &ALL);
+        locked.checks.no_key = ALL.map(str::to_owned).to_vec();
+        locked.there = false;
+        let locked = records(&ALL, vec![locked]);
+        assert_eq!(
+            said(&locked),
+            (0.into(), "place_locked".into(), "plug_in".into())
+        );
+    }
+
+    /// It's as damaged on its first day, and nobody has to wait two weeks to
+    /// hear it. The stars stay with the others until then.
+    #[test]
+    fn a_new_one_that_could_not_be_read_back() {
+        let mut short = drive("p", External, 1, &["a", "b", "c", "new"]);
+        let held = short.holds.get_mut("new").unwrap();
+        (held.full, held.unreadable) = (false, 30);
+        for others in [&ALL[..], &[]] {
+            let mut records = records(others, vec![short.clone()]);
+            records.saved.push(bundle("new", 1));
+            let strip = records.strip();
+            let stars = (!others.is_empty()).then_some(2);
+            assert_eq!(strip.get("stars"), stars.map(Value::from).as_ref());
+            assert_eq!(
+                strip["reason"],
+                json!({"code": "unreadable", "place": "p", "bundle": "new", "name": "bundle new"})
+            );
+            assert_eq!(
+                strip["next"],
+                json!({"do": "see_files", "bundle": "new", "place": "p"})
+            );
+            assert!(strip.get("waiting").is_none(), "{strip}");
+
+            // And when nobody knows what's there.
+            let held = records.places[0].holds.get_mut("new").unwrap();
+            held.stale = true;
+            let (_, code, next) = said(&records);
+            assert_eq!((code, next), ("not_checked".into(), "check_place".into()));
+        }
+        // What has no stars at all comes first.
+        let mut records = records(&["a", "d"], vec![short]);
+        records.saved.push(bundle("new", 1));
+        assert_eq!(records.strip()["reason"]["bundle"], "d");
+    }
+
+    #[test]
+    fn a_drive_nobody_has_seen_for_a_year() {
+        let mut place = drive("p", External, 400, &ALL);
+        place.there = false;
+        let strip = records(&ALL, vec![place]).strip();
+        assert_eq!(
+            strip["reason"],
+            json!({"code": "not_checked", "place": "p"})
+        );
+        assert_eq!(strip["next"], json!({"do": "plug_in", "place": "p"}));
+        let part = &strip["bar"]["parts"][0];
+        assert_eq!((&part["red"], &part["fresh"]), (&json!(300), &json!(0)));
+        assert!(strip.get("lowest").is_none() && strip.get("waiting").is_none());
+    }
+
+    /// What was only on a lost drive comes before everything else, however new
+    /// it is, and the key can wait.
+    #[test]
+    fn a_drive_that_is_lost() {
+        let gone = || KnownPlace {
+            lost: Some(ago(1)),
+            ..drive("p", External, 1, &ALL)
+        };
+        let mut all = records(&ALL, Vec::new());
+        all.saved[1].bytes = 900;
+        all.saved[2].added = ago(1);
+        all.lost = vec![gone()];
+        all.key.state = KeyState::Untested;
+        let strip = all.strip();
+        assert_eq!(
+            (&strip["archive"], &strip["stars"]),
+            (&json!("on"), &json!(0))
+        );
+        let reason = json!({
+            "code": "lost_drive", "place": "p", "bundle": "b", "name": "bundle b",
+            "count": 3, "bytes": 1100,
+        });
+        assert_eq!(strip["reason"], reason);
+        assert_eq!(strip["next"], json!({"do": "add_drive"}));
+        assert!(strip.get("waiting").is_none());
+        assert_eq!(strip["bar"], json!({"of": 1100, "parts": []}));
+
+        // One drive later, the largest comes first.
+        all.places = vec![drive("q", External, 1, &["new"])];
+        assert_eq!(
+            all.strip()["next"],
+            json!({"do": "bring_in_again", "bundle": "b"})
+        );
+        let instead = crate::owner::OwnBundle {
+            instead_of: vec!["b".to_owned()],
+            ..Default::default()
+        };
+        all.owner.bundles.insert("new".to_owned(), instead);
+        // That isn't anywhere yet, so it doesn't count.
+        assert_eq!(all.strip()["next"]["bundle"], "b");
+        all.saved.push(bundle("new", 1));
+        let strip = all.strip();
+        assert_eq!(strip["next"], json!({"do": "remove_lost", "bundle": "b"}));
+        // On its way, it's the next one's turn.
+        all.places[0].holds.clear();
+        let strip = all.strip();
+        assert_eq!(
+            strip["next"],
+            json!({"do": "bring_in_again", "bundle": "a"})
+        );
+        assert_eq!(strip["reason"]["bundle"], "a");
+        for id in ["a", "c"] {
+            let (new, mut own) = (format!("new {id}"), crate::owner::OwnBundle::default());
+            own.instead_of = vec![id.to_owned()];
+            all.owner.bundles.insert(new.clone(), own);
+            all.saved.push(bundle(&new, 1));
+        }
+        assert_eq!(all.strip()["next"], json!({"do": "test_key"}));
+        all.key.state = KeyState::Tested;
+        assert_eq!(all.strip()["next"], json!({"do": "wait"}));
+        // None of them is asked about once it's to go.
+        for id in ALL {
+            all.asks.push(solstone_core_bundles::Ask::Remove {
+                bundle: id.to_owned(),
+                item: "i".to_owned(),
+                from: Value::Null,
+            });
+        }
+        assert!(all.strip()["reason"]["code"] != "lost_drive");
+    }
+
+    /// With nothing on it, all that's missing is another one.
+    #[test]
+    fn an_empty_drive_that_is_lost() {
+        let mut all = records(&[], Vec::new());
+        all.lost = vec![drive("p", External, 1, &[])];
+        let strip = all.strip();
+        let reason = json!({"code": "lost_drive", "place": "p", "count": 0, "bytes": 0});
+        assert_eq!(
+            (&strip["reason"], &strip["next"]),
+            (&reason, &json!({"do": "add_drive"}))
+        );
+        assert!(strip.get("stars").is_none());
+    }
+
+    /// Found again, nothing on it counts until it was read once more.
+    #[test]
+    fn a_drive_that_is_found_again() {
+        let mut place = drive("p", External, 1, &ALL);
+        for held in place.holds.values_mut() {
+            held.stale = true;
+        }
+        let mut all = records(&ALL, vec![place]);
+        assert_eq!(
+            said(&all),
+            (0.into(), "not_checked".into(), "check_place".into())
+        );
+        assert_eq!(all.strip()["bar"]["parts"][0]["red"], 300);
+        all.places[0].checks.wanted = true;
+        assert_eq!(said(&all).2, "wait");
+        all.places[0].there = false;
+        assert_eq!(said(&all).2, "plug_in");
+        for held in all.places[0].holds.values_mut() {
+            held.stale = false;
+        }
+        assert_eq!(said(&all).0, 2);
+    }
+
+    /// The same records say the same thing, whatever order they're in.
+    #[test]
+    fn a_damaged_record_still_counts() {
+        let mut records = records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        records.no_record.push(records.saved.remove(1).id);
+        assert_eq!(said(&records).0, 2);
+        records.places[0].holds.remove("b");
+        let strip = records.strip();
+        assert_eq!(
+            (&strip["stars"], &strip["reason"]["bundle"]),
+            (&json!(0), &json!("b"))
+        );
+    }
+}

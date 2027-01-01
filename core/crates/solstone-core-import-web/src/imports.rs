@@ -848,6 +848,11 @@ const UNTILED_SOURCE_NAMES: &[(&str, &str)] = &[
     ),
 ];
 
+/// What the import page calls an importer.
+pub fn importer_name(locale: &str, importer: &str) -> Option<String> {
+    source_display_localized(locale, importer)
+}
+
 pub(crate) fn source_display_localized(locale: &str, name: &str) -> Option<String> {
     source(name)
         .map(|item| text(locale, item.display_name))

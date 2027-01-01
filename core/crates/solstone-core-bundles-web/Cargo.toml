@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-bundles-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axum = { workspace = true, features = ["tokio"] }
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+solstone-core-backup.workspace = true
+solstone-core-bundles.workspace = true
+solstone-core-bundles-journal.workspace = true
+solstone-core-bundles-search.workspace = true
+solstone-core-callosum.workspace = true
+solstone-core-convey-http.workspace = true
+solstone-core-import-web.workspace = true
+solstone-core-journal-config.workspace = true
+solstone-core-removals.workspace = true
+solstone-core-system.workspace = true
+solstone-core-trash.workspace = true
+solstone-core-window-catalog.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+tempfile = "3.24.0"
+tokio = { workspace = true, features = ["macros", "rt"] }
+tower.workspace = true

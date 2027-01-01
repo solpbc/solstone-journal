@@ -1,0 +1,1316 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Every bundle there is, from the moment somebody asked for one.
+
+use std::collections::{BTreeMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, PoisonError};
+
+use axum::extract::State;
+use axum::http::HeaderMap;
+use axum::response::Response;
+use jiff::Timestamp;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value, json};
+use solstone_core_bundles::{
+    Ask, Bundle, Counts, DriveKind, Ended, Handed, Held, Kind, KnownPlace, Left, Looks, Pause,
+    Problem, Rest, Saved, Saving, Tone, Wait, WorkError, Years, stars, tone,
+};
+use solstone_core_bundles_journal::{Bundles, Parts};
+use solstone_core_bundles_search::is_in_name;
+use solstone_core_import_web::importer_name;
+use solstone_core_journal_config::{TimeZone, owner_zone};
+use solstone_core_window_catalog::packaged_locale;
+
+use crate::Archive;
+use crate::answer::{Answer, Asked, Named, No, code_of, read};
+use crate::bring::file_name;
+use crate::key::Key;
+use crate::owner::Owner;
+
+const PAGE: usize = 200;
+const LONGEST_PAGE: usize = 1000;
+
+/// Everything on record, as it is right now.
+pub(crate) struct Records {
+    pub(crate) asks: Vec<Ask>,
+    pub(crate) on_way: Vec<Bundle>,
+    pub(crate) saved: Vec<Saved>,
+    pub(crate) no_record: Vec<String>,
+    pub(crate) ended: BTreeMap<String, Ended>,
+    /// The ones that are used.
+    pub(crate) places: Vec<KnownPlace>,
+    /// The ones that are lost or dead. They count for nothing.
+    pub(crate) lost: Vec<KnownPlace>,
+    /// All the others that are on record: the ones that are off, and lost ones
+    /// with nothing on them.
+    pub(crate) unused: Vec<KnownPlace>,
+    pub(crate) owner: Owner,
+    pub(crate) key: Key,
+    pub(crate) now: Timestamp,
+    /// A drive hasn't answered the work in the background for a while.
+    pub(crate) quiet: bool,
+    pub(crate) zone: TimeZone,
+}
+
+/// What a place has of a bundle that could be brought back from it.
+pub(crate) fn whole<'a>(place: &'a KnownPlace, id: &str) -> Option<&'a Held> {
+    let held = place.holds.get(id);
+    let held = held.filter(|held| held.full && !held.stale)?;
+    (!is_locked(place, id)).then_some(held)
+}
+
+/// The owner's recovery key didn't open what's there of it.
+pub(crate) fn is_locked(place: &KnownPlace, id: &str) -> bool {
+    place.checks.no_key.iter().any(|no| no == id)
+}
+
+/// Where something was brought in from, and the volume that each was on.
+#[derive(Clone, Copy)]
+struct From<'a> {
+    paths: &'a [PathBuf],
+    volumes: &'a [Option<String>],
+    is_drive: bool,
+}
+
+impl From<'_> {
+    fn is(&self, other: &From<'_>) -> bool {
+        // A drive can be somewhere else the next time.
+        if self.drive().is_some() && self.drive() == other.drive() {
+            return true;
+        }
+        let (one, other) = (self.sorted(), other.sorted());
+        // One that doesn't say what it is can be the same.
+        let is_same = |((path, volume), (of, was)): (&(_, Option<&str>), &(_, Option<&str>))| {
+            path == of && volume.zip(*was).is_none_or(|(volume, was)| volume == was)
+        };
+        one.len() == other.len() && one.iter().zip(&other).all(is_same)
+    }
+
+    /// What a whole drive calls itself.
+    fn drive(&self) -> Option<&str> {
+        let volume = self.volumes.first().filter(|_| self.is_drive)?;
+        volume.as_deref()
+    }
+
+    fn sorted(&self) -> Vec<(&PathBuf, Option<&str>)> {
+        let volumes = self.volumes.iter().map(Option::as_deref);
+        let mut all: Vec<_> = self
+            .paths
+            .iter()
+            .zip(volumes.chain(std::iter::repeat(None)))
+            .collect();
+        all.sort();
+        all
+    }
+}
+
+impl Records {
+    pub(crate) fn of(archive: &Archive) -> Answer<Self> {
+        let workspace = archive.workspace();
+        // In the order that a bundle goes through these, so that none is missed
+        // on its way from one to the next.
+        let asks: Vec<_> = workspace
+            .asks()?
+            .into_iter()
+            .map(|asked| asked.ask)
+            .collect();
+        let mut on_way = workspace.list()?;
+        let saved = workspace.saved_bundles()?;
+        let is_saved = |id: &String| {
+            saved.saved.iter().any(|saved| saved.id == *id) || saved.no_record.contains(id)
+        };
+        on_way.retain(|bundle| !is_saved(&bundle.id));
+        let (places, lost, unused) = used_and_lost(workspace.known_places()?, &asks);
+        for bundle in &mut on_way {
+            // That begins again on another one.
+            let is_lost = |saving: &mut Saving| lost.iter().any(|place| place.id == saving.place);
+            drop(bundle.saving.take_if(is_lost));
+        }
+        let (now, zone) = (Timestamp::now(), owner_zone(&archive.journal));
+        Ok(Self {
+            asks,
+            on_way,
+            saved: saved.saved,
+            no_record: saved.no_record,
+            ended: workspace.all_ended()?,
+            places,
+            lost,
+            unused,
+            owner: Owner::of(&workspace)?,
+            key: Key::of(archive, now, &zone)?,
+            now,
+            quiet: workspace.waits_for_a_drive(),
+            zone,
+        })
+    }
+
+    /// The owner's own day that a time is on.
+    pub(crate) fn day(&self, at: &str) -> Option<String> {
+        at.parse().ok().map(|at| self.day_of(at))
+    }
+
+    pub(crate) fn day_of(&self, at: Timestamp) -> String {
+        day(at, &self.zone)
+    }
+
+    /// The journal has it for good.
+    pub(crate) fn is_saved(&self, id: &str) -> bool {
+        self.saved.iter().any(|saved| saved.id == id) || self.no_record.iter().any(|no| no == id)
+    }
+
+    fn is_known(&self, id: &str) -> bool {
+        self.is_saved(id) || self.on_way.iter().any(|bundle| bundle.id == id)
+    }
+
+    /// It's a bundle, or about to be one.
+    pub(crate) fn is_there(&self, id: &str) -> bool {
+        self.is_known(id) || self.queued().any(|handed| handed.id == id)
+    }
+
+    /// What was asked to be brought in, and isn't a bundle yet.
+    pub(crate) fn queued(&self) -> impl Iterator<Item = &Handed> {
+        self.asks.iter().filter_map(|ask| match ask {
+            Ask::TakeOn(handed) if !self.is_known(&handed.id) => Some(handed),
+            _ => None,
+        })
+    }
+
+    /// Whether the owner wants it gone already.
+    pub(crate) fn is_going(&self, id: &str) -> bool {
+        self.asks.iter().any(|ask| match ask {
+            Ask::Stop { bundle } | Ask::Remove { bundle, .. } => bundle == id,
+            Ask::TakeOn(handed) => handed.replaces.as_deref() == Some(id),
+            _ => false,
+        })
+    }
+
+    /// Everything there is, newest first, by where it came from.
+    fn all_from(&self) -> impl Iterator<Item = (&str, From<'_>)> {
+        let queued = self.queued().map(|handed| {
+            let own = self.owner.bundles.get(&handed.id);
+            let from = From {
+                paths: &handed.paths,
+                volumes: &handed.volumes,
+                is_drive: own.is_some_and(|own| own.from == Some(Looks::Drive)),
+            };
+            (handed.id.as_str(), from)
+        });
+        let on_way = self.on_way.iter().map(|bundle| {
+            let from = From {
+                paths: &bundle.paths,
+                volumes: &bundle.volumes,
+                is_drive: bundle.from == Looks::Drive,
+            };
+            (bundle.id.as_str(), from)
+        });
+        let saved = self.saved.iter().map(|saved| {
+            let from = From {
+                paths: &saved.paths,
+                volumes: &saved.volumes,
+                is_drive: saved.from == Looks::Drive,
+            };
+            (saved.id.as_str(), from)
+        });
+        let queued = queued.collect::<Vec<_>>().into_iter().rev();
+        let all = queued.chain(on_way.rev()).chain(saved.rev());
+        all.filter(|(id, _)| !self.is_going(id))
+    }
+
+    /// The newest bundle that came from a whole drive.
+    pub(crate) fn brought_from(&self, drive: &Path, volume: Option<String>) -> Option<String> {
+        self.same_as(&[drive.into()], &[volume], Looks::Drive, |_| true)
+    }
+
+    /// The newest one from just there that's good enough. One that was only on
+    /// a lost drive has to be brought in again.
+    pub(crate) fn same_as(
+        &self,
+        paths: &[PathBuf],
+        volumes: &[Option<String>],
+        looks: Looks,
+        is_one: impl Fn(&str) -> bool,
+    ) -> Option<String> {
+        let is_one = |id: &str| is_one(id) && !self.is_lost(id);
+        let mut all = self.made_from(paths, volumes, looks);
+        all.find(|id| is_one(id)).map(str::to_owned)
+    }
+
+    /// Everything that came from just there, newest first.
+    pub(crate) fn made_from<'a>(
+        &'a self,
+        paths: &'a [PathBuf],
+        volumes: &'a [Option<String>],
+        looks: Looks,
+    ) -> impl Iterator<Item = &'a str> {
+        let is_drive = looks == Looks::Drive;
+        let this = From {
+            paths,
+            volumes,
+            is_drive,
+        };
+        self.all_from()
+            .filter_map(move |(id, from)| from.is(&this).then_some(id))
+    }
+
+    /// The lost drive that it was on, when it's on no other one.
+    pub(crate) fn lost_with(&self, id: &str) -> Option<&KnownPlace> {
+        let has_it = |place: &&KnownPlace| place.holds.contains_key(id);
+        if !self.is_saved(id) || self.places.iter().any(|place| has_it(&place)) {
+            return None;
+        }
+        self.lost.iter().rfind(has_it)
+    }
+
+    pub(crate) fn is_lost(&self, id: &str) -> bool {
+        self.lost_with(id).is_some()
+    }
+
+    /// The bundle that was brought in instead of a lost one, and whether a
+    /// place has all of it by now.
+    pub(crate) fn brought_again(&self, id: &str) -> Option<(&str, bool)> {
+        let own = self.owner.bundles.iter();
+        let all = own.filter(|(new, own)| {
+            let is_for_it = own.instead_of.iter().any(|of| of == id);
+            is_for_it && self.is_there(new) && !self.is_going(new) && !self.is_lost(new)
+        });
+        let all = all.map(|(new, _)| (new.as_str(), self.is_whole(new)));
+        all.max_by_key(|(_, is_whole)| *is_whole)
+    }
+
+    fn is_whole(&self, id: &str) -> bool {
+        let mut places = self.places.iter();
+        self.is_saved(id) && places.any(|place| whole(place, id).is_some())
+    }
+
+    /// The colors of a copy, by when it was read back.
+    pub(crate) fn tone(&self, place: &KnownPlace, held: &Held) -> Tone {
+        match held.stale {
+            true => Tone::Red,
+            false => tone(self.owner.kind(place), &held.checked, self.now),
+        }
+    }
+
+    /// Whether nothing of it is on a drive yet, so that it's one and the same
+    /// wish when somebody asks again.
+    pub(crate) fn is_only_read(&self, id: &str) -> bool {
+        self.queued().any(|handed| handed.id == id)
+            || self
+                .on_way
+                .iter()
+                .any(|bundle| bundle.id == id && state(bundle) == Stand::Reading)
+    }
+
+    /// How many bytes and files the copies of a bundle are worth in stars.
+    pub(crate) fn copies(&self, id: &str) -> impl Iterator<Item = (&KnownPlace, DriveKind, Tone)> {
+        self.places.iter().filter_map(move |place| {
+            let held = whole(place, id)?;
+            let kind = self.owner.kind(place);
+            Some((place, kind, tone(kind, &held.checked, self.now)))
+        })
+    }
+
+    pub(crate) fn stars(&self, id: &str) -> u8 {
+        match self.key.counts() {
+            true => stars(self.copies(id).map(|(_, kind, tone)| (kind, tone))),
+            false => 0,
+        }
+    }
+
+    /// What a bundle waits for, unless the owner has done something about it.
+    pub(crate) fn waits(&self, bundle: &Bundle) -> Option<Waits> {
+        let is_on = |ask: &Ask| matches!(ask, Ask::GoOn { bundle: on, .. } if *on == bundle.id);
+        match self.asks.iter().any(is_on) {
+            true => None,
+            false => waits(bundle),
+        }
+    }
+}
+
+/// The places that are used, and the ones that are lost or dead. That counts
+/// from when the owner said it, and the work in the background can still wait
+/// for that drive. None at all when nothing is turned on. And all the others.
+fn used_and_lost(
+    mut all: Vec<KnownPlace>,
+    asks: &[Ask],
+) -> (Vec<KnownPlace>, Vec<KnownPlace>, Vec<KnownPlace>) {
+    for ask in asks {
+        if let Ask::Lost { place, at } = ask
+            && let Some(place) = all.iter_mut().find(|known| known.id == *place)
+        {
+            place.lost.get_or_insert_with(|| at.clone());
+            place.check = None;
+        }
+    }
+    if all.iter().all(|place| place.off) {
+        return (Vec::new(), Vec::new(), all);
+    }
+    let (mut used, mut lost, mut unused) = (Vec::new(), Vec::new(), Vec::new());
+    for place in all {
+        match (&place.lost, place.off) {
+            (Some(_), _) => lost.push(place),
+            (None, false) => used.push(place),
+            (None, true) => unused.push(place),
+        }
+    }
+    // With nothing on it, it only matters until there's another.
+    let is_over = |place: &mut KnownPlace| place.holds.is_empty() && !used.is_empty();
+    unused.extend(lost.extract_if(.., is_over));
+    (used, lost, unused)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Stand {
+    Queued,
+    Refused,
+    Reading,
+    Saving,
+    InArchive,
+    /// It was only on a drive that's lost.
+    Lost,
+    Damaged,
+}
+
+fn state(bundle: &Bundle) -> Stand {
+    match bundle.rest {
+        Rest::Damaged => Stand::Damaged,
+        Rest::Listed => Stand::Saving,
+        Rest::Paused(_) | Rest::Waiting(_) => Stand::Reading,
+    }
+}
+
+/// What a bundle waits for, and what the owner can do about it. Stopping it is
+/// always possible.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub(crate) struct Waits {
+    pub(crate) why: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) code: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    names: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) free_up: Option<u64>,
+    /// `journal`, or the place that's too full.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) on: Option<String>,
+    /// The place to plug in.
+    #[serde(skip)]
+    pub(crate) place: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) left: Option<Left>,
+    can: Vec<&'static str>,
+}
+
+fn waits(bundle: &Bundle) -> Option<Waits> {
+    const AGAIN: &str = "try_again";
+    const WITHOUT: &str = "finish_without";
+    const OVER: &str = "start_over";
+    let (rest, saving) = match (&bundle.rest, &bundle.saving) {
+        (Rest::Listed, Some(saving)) => (&saving.rest, Some(saving)),
+        (rest, _) => (rest, None),
+    };
+    let wait = match rest {
+        Rest::Waiting(wait) => wait,
+        Rest::Paused(Pause::NoRoom { free_up }) => {
+            return Some(Waits {
+                why: "make_room",
+                free_up: Some(*free_up),
+                on: Some("journal".to_owned()),
+                can: vec![AGAIN],
+                ..Waits::default()
+            });
+        }
+        Rest::Paused(Pause::Stopped) | Rest::Listed => return None,
+        // All that's left is to stop it.
+        Rest::Damaged => {
+            return Some(Waits {
+                why: "failed",
+                code: Some("damaged".to_owned()),
+                ..Waits::default()
+            });
+        }
+    };
+    let left = saving.and_then(|saving| saving.left.clone());
+    let has_id = left.as_ref().is_some_and(|left| left.id.is_some());
+    let mut waits = Waits {
+        left,
+        ..Waits::default()
+    };
+    (waits.why, waits.can) = match wait {
+        Wait::Locked => ("password", vec!["stop"]),
+        Wait::MissingPart { names } => {
+            waits.names.clone_from(names);
+            ("missing_part", vec!["add_part", "go_on_without"])
+        }
+        Wait::SourceGone if saving.is_none() => ("plug_in_source", vec![AGAIN, OVER]),
+        Wait::SourceGone if has_id => ("plug_in_source", vec![AGAIN, WITHOUT]),
+        Wait::SourceGone => ("plug_in_source", vec![AGAIN]),
+        Wait::SourceChanged => ("source_changed", vec![AGAIN, OVER]),
+        Wait::PlaceGone => {
+            waits.place = saving.map(|saving| saving.place.clone());
+            ("plug_in_place", vec![AGAIN])
+        }
+        Wait::PlaceFailing => ("place_failing", vec![AGAIN]),
+        Wait::PlaceFull { free_up } => {
+            waits.free_up = Some(*free_up);
+            waits.on = saving.map(|saving| saving.place.clone());
+            ("make_room", vec![AGAIN])
+        }
+        Wait::NothingSaved => ("nothing_saved", vec![AGAIN]),
+        Wait::CouldNotRead => ("unread_files", vec![AGAIN, WITHOUT]),
+        Wait::FoldersClosed => ("closed_folders", vec![WITHOUT, OVER]),
+        Wait::Failed { code } => {
+            waits.code = Some(code_of(code).to_owned());
+            match saving {
+                Some(_) => ("failed", vec![AGAIN]),
+                None => ("failed", vec![AGAIN, OVER]),
+            }
+        }
+    };
+    Some(waits)
+}
+
+#[derive(Debug, Serialize)]
+struct Group {
+    kind: Kind,
+    files: u64,
+}
+
+/// A bundle in the list.
+#[derive(Debug, Serialize)]
+pub(crate) struct Row {
+    pub(crate) id: String,
+    pub(crate) name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    from: Option<Looks>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    service: Option<String>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub(crate) added: String,
+    state: Stand,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    percent: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    needs_you: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stars: Option<u8>,
+    bytes: u64,
+    files: u64,
+    groups: Vec<Group>,
+    #[serde(skip_serializing_if = "has_no_years")]
+    years: Years,
+    problems: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    not_saved: Option<u64>,
+    /// The parts of a numbered export that weren't there.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    without_parts: Vec<String>,
+    /// For bringing a lost one in again: what it came from, and the new one once
+    /// there is one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    again: Option<String>,
+}
+
+fn has_no_years(years: &Years) -> bool {
+    years.0.is_empty()
+}
+
+/// The day that a time is on there.
+pub(crate) fn day(at: Timestamp, zone: &TimeZone) -> String {
+    zone.to_datetime(at).date().to_string()
+}
+
+/// What a file can have that its owner would call a problem.
+fn problems(counts: &Counts) -> BTreeMap<Problem, u64> {
+    let all = counts.problems.iter();
+    // The same thing opened once is enough, and a system's own is nobody's.
+    let real = all.filter(|(why, _)| !matches!(why, Problem::AlreadyOpened | Problem::SystemsOwn));
+    real.map(|(why, count)| (*why, *count)).collect()
+}
+
+fn groups(counts: &Counts) -> Vec<Group> {
+    let all = counts.files.iter();
+    let mut groups: Vec<_> = all
+        .map(|(kind, files)| Group {
+            kind: *kind,
+            files: *files,
+        })
+        .collect();
+    groups.sort_by_key(|group| std::cmp::Reverse(group.files));
+    groups
+}
+
+impl Row {
+    fn new(id: &str, name: String, state: Stand) -> Self {
+        Self {
+            id: id.to_owned(),
+            name,
+            from: None,
+            service: None,
+            added: String::new(),
+            state,
+            percent: None,
+            needs_you: None,
+            stars: None,
+            bytes: 0,
+            files: 0,
+            groups: Vec::new(),
+            years: Years::default(),
+            problems: 0,
+            not_saved: None,
+            without_parts: Vec::new(),
+            source: None,
+            again: None,
+        }
+    }
+
+    fn counting(mut self, counts: &Counts) -> Self {
+        self.files = counts.files.values().sum();
+        self.groups = groups(counts);
+        self.problems = problems(counts).values().sum();
+        self.bytes = counts.bytes;
+        self
+    }
+}
+
+/// The importer that takes all of it, if one does.
+fn service(parts: Option<&Parts>, own: u64) -> Option<String> {
+    let parts = &parts?.parts;
+    let first = &parts.first()?.importer;
+    let is_all = parts.len() as u64 == own && parts.iter().all(|part| part.around.is_empty());
+    (is_all && parts.iter().all(|part| part.importer == *first)).then(|| first.clone())
+}
+
+/// Rounded down, so that it's only all when it's all.
+fn percent(done: u64, of: u64) -> Option<u64> {
+    let percent = u128::from(done) * 100 / u128::from(of).max(1);
+    (of > 0).then(|| u64::try_from(percent.min(100)).unwrap_or(100))
+}
+
+pub(crate) fn kept_parts(archive: &Archive, id: &str) -> Option<Parts> {
+    archive.workspace().kept_parts(id).ok().flatten()
+}
+
+impl Records {
+    fn on_way_row(&self, archive: &Archive, bundle: &Bundle) -> Row {
+        let name = self.owner.bundle_name(&bundle.id, &bundle.name);
+        let row = Row::new(&bundle.id, name, state(bundle)).counting(&bundle.counts);
+        let saving = bundle.saving.as_ref();
+        let parts = kept_parts(archive, &bundle.id);
+        Row {
+            from: Some(bundle.from),
+            service: service(parts.as_ref(), bundle.counts.own),
+            added: bundle.added.clone(),
+            percent: saving.and_then(|saving| percent(saving.done.bytes, bundle.counts.bytes)),
+            needs_you: self.waits(bundle).map(|waits| waits.why),
+            without_parts: bundle.as_is.clone(),
+            ..row
+        }
+    }
+
+    fn saved_row(&self, archive: &Archive, saved: &Saved) -> Row {
+        let name = self.owner.bundle_name(&saved.id, &saved.name);
+        let is_lost = self.is_lost(&saved.id);
+        let state = if is_lost {
+            Stand::Lost
+        } else {
+            Stand::InArchive
+        };
+        let row = Row::new(&saved.id, name, state).counting(&saved.counts);
+        let parts = kept_parts(archive, &saved.id);
+        let source = saved.paths.first().filter(|_| is_lost);
+        let again = self.brought_again(&saved.id).filter(|_| is_lost);
+        Row {
+            from: Some(saved.from),
+            service: service(parts.as_ref(), saved.files),
+            added: saved.added.clone(),
+            stars: Some(self.stars(&saved.id)),
+            bytes: saved.bytes,
+            years: saved.years.clone(),
+            not_saved: Some(saved.not_saved),
+            without_parts: saved.as_is.clone(),
+            source: source.map(|path| last(path)),
+            again: again.map(|(new, _)| new.to_owned()),
+            ..row
+        }
+    }
+
+    fn queued_row(&self, handed: &Handed) -> Row {
+        let own = self.owner.bundles.get(&handed.id);
+        let name = self.owner.bundle_name(&handed.id, "");
+        Row {
+            from: own.and_then(|own| own.from),
+            added: own.and_then(|own| own.asked.clone()).unwrap_or_default(),
+            ..Row::new(&handed.id, name, Stand::Queued)
+        }
+    }
+
+    /// The ones that couldn't be taken on, and nobody has seen that yet.
+    fn refused(&self) -> impl Iterator<Item = (&String, &Ended)> {
+        self.ended.iter().filter(|(id, ended)| {
+            let is_asked = self.queued().any(|handed| handed.id == **id);
+            ended.ask == "take_on" && ended.instead.is_none() && !self.is_known(id) && !is_asked
+        })
+    }
+
+    fn refused_row(&self, id: &str, ended: &Ended) -> Row {
+        let own = self.owner.bundles.get(id);
+        Row {
+            from: own.and_then(|own| own.from),
+            added: ended.at.clone(),
+            ..Row::new(id, self.owner.bundle_name(id, ""), Stand::Refused)
+        }
+    }
+
+    /// Oldest first. One that another is about to be instead of isn't there.
+    pub(crate) fn rows(&self, archive: &Archive) -> Vec<Row> {
+        let asked = self.asks.iter().filter_map(|ask| match ask {
+            Ask::TakeOn(handed) => handed.replaces.as_deref(),
+            _ => None,
+        });
+        let replaced: HashSet<_> = asked.collect();
+        let saved = self
+            .saved
+            .iter()
+            .map(|saved| self.saved_row(archive, saved));
+        let on_way = self
+            .on_way
+            .iter()
+            .map(|bundle| self.on_way_row(archive, bundle));
+        let refused = self
+            .refused()
+            .map(|(id, ended)| self.refused_row(id, ended));
+        let mut rows: Vec<_> = saved.chain(on_way).chain(refused).collect();
+        rows.sort_by(|a, b| (&a.added, &a.id).cmp(&(&b.added, &b.id)));
+        rows.extend(self.queued().map(|handed| self.queued_row(handed)));
+        rows.retain(|row| !replaced.contains(row.id.as_str()));
+        rows
+    }
+}
+
+/// Which part of a list somebody wants.
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+pub(crate) struct Page {
+    #[serde(default)]
+    pub(crate) after: usize,
+    limit: Option<usize>,
+}
+
+impl Page {
+    pub(crate) fn new(after: usize, limit: Option<usize>) -> Self {
+        Self { after, limit }
+    }
+
+    pub(crate) fn limit(self) -> usize {
+        self.limit.unwrap_or(PAGE).clamp(1, LONGEST_PAGE)
+    }
+
+    /// This part, and where the next one starts.
+    pub(crate) fn of<T>(self, all: Vec<T>) -> (Vec<T>, Option<usize>) {
+        let end = self.after.saturating_add(self.limit());
+        let next = (end < all.len()).then_some(end);
+        let part = all.into_iter().skip(self.after).take(self.limit());
+        (part.collect(), next)
+    }
+
+    /// The same for the files right in a folder, with the folders in it.
+    fn in_folder(self, all: &[String], folder: Option<&str>) -> Value {
+        let (folders, files) = in_folder(all, folder.unwrap_or_default());
+        let (files, next) = self.of(files);
+        let folders = folders.into_iter();
+        let folders = folders.map(|(folder, files)| json!({"in": folder, "files": files}));
+        let folders: Vec<_> = folders.collect();
+        with_next(json!({"folders": folders, "files": files}), next)
+    }
+}
+
+pub(crate) fn with_next(mut out: Value, next: Option<usize>) -> Value {
+    if let Some(next) = next {
+        out["next"] = next.into();
+    }
+    out
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct Which {
+    state: Option<String>,
+    from: Option<Looks>,
+    service: Option<String>,
+    needs_you: Option<String>,
+    under_five: Option<String>,
+    q: Option<String>,
+    sort: Option<String>,
+    after: Option<usize>,
+    limit: Option<usize>,
+}
+
+impl Which {
+    fn has(&self, row: &Row, states: Option<&[Stand]>) -> bool {
+        let is_set = |said: &Option<String>| said.as_deref() == Some("1");
+        states.is_none_or(|states| states.contains(&row.state))
+            && (self.from.is_none() || row.from == self.from)
+            && (self.service.is_none() || row.service == self.service)
+            && (!is_set(&self.needs_you) || row.needs_you.is_some())
+            && (!is_set(&self.under_five) || row.is_under_five())
+            && is_in_name(self.q.as_deref().unwrap_or_default(), &row.name)
+    }
+
+    fn states(&self) -> Answer<Option<Vec<Stand>>> {
+        let said = self.state.as_deref().map(|states| {
+            let state = |state: &str| serde_json::from_value(state.into()).map_err(|_| No::wrong());
+            states.split(',').map(state).collect()
+        });
+        said.transpose()
+    }
+}
+
+impl Row {
+    fn is_under_five(&self) -> bool {
+        self.stars.is_some_and(|stars| stars < 5)
+    }
+}
+
+pub(crate) async fn all(
+    State(archive): State<Arc<Archive>>,
+    Asked(which): Asked<Which>,
+    headers: HeaderMap,
+) -> Response {
+    let locale = locale(&headers);
+    read(archive, move |archive| {
+        archive.is_on()?;
+        let records = Records::of(archive)?;
+        let mut rows = records.rows(archive);
+        rows.reverse();
+        let counts = counts(&rows, locale);
+        let states = which.states()?;
+        rows.retain(|row| which.has(row, states.as_deref()));
+        match which.sort.as_deref() {
+            None | Some("added") => {}
+            Some("name") => rows.sort_by_cached_key(|row| row.name.to_lowercase()),
+            Some("size") => rows.sort_by_key(|row| std::cmp::Reverse(row.bytes)),
+            // Those that say nothing about that come last.
+            Some("years") => rows.sort_by_key(|row| {
+                let first = row.years.0.keys().next().copied();
+                (first.is_none(), first)
+            }),
+            Some(_) => return Err(No::wrong()),
+        }
+        let found = rows.len();
+        let page = Page::new(which.after.unwrap_or(0), which.limit);
+        let (rows, next) = page.of(rows);
+        let no_record: Vec<_> = records
+            .no_record
+            .iter()
+            .map(|id| records.without_a_record(id))
+            .collect();
+        let out = json!({
+            "bundles": rows, "found": found, "counts": counts, "no_record": no_record,
+        });
+        Ok(with_next(out, next))
+    })
+    .await
+}
+
+/// The language that a page is in.
+const LOCALE: &str = "x-solstone-locale";
+
+pub(crate) fn locale(headers: &HeaderMap) -> &'static str {
+    let said = headers.get(LOCALE).and_then(|said| said.to_str().ok());
+    packaged_locale(said)
+}
+
+/// What the import page calls them.
+pub(crate) fn importer_names<'a>(
+    locale: &str,
+    importers: impl Iterator<Item = &'a String>,
+) -> BTreeMap<&'a String, String> {
+    let named = |id: &'a String| Some((id, importer_name(locale, id)?));
+    importers.filter_map(named).collect()
+}
+
+fn counts(rows: &[Row], locale: &str) -> Value {
+    let (mut from, mut service, mut state) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
+    let named = |value: Value| value.as_str().unwrap_or_default().to_owned();
+    for row in rows {
+        *state.entry(named(json!(row.state))).or_insert(0_u64) += 1;
+        if let Some(looks) = row.from {
+            *from.entry(named(json!(looks))).or_insert(0_u64) += 1;
+        }
+        if let Some(name) = &row.service {
+            *service.entry(name.clone()).or_insert(0_u64) += 1;
+        }
+    }
+    let services = importer_names(locale, service.keys());
+    json!({
+        "all": rows.len(), "from": from, "service": service, "services": services, "state": state,
+        "needs_you": rows.iter().filter(|row| row.needs_you.is_some()).count(),
+        "under_five": rows.iter().filter(|row| row.is_under_five()).count(),
+    })
+}
+
+pub(crate) async fn one(State(archive): State<Arc<Archive>>, Named(id): Named<String>) -> Response {
+    read(archive, move |archive| {
+        archive.is_on()?;
+        Records::of(archive)?.one(archive, &id)
+    })
+    .await
+}
+
+impl Records {
+    /// Why there's no such bundle, with the one to show instead.
+    pub(crate) fn no_such(&self, id: &str) -> No {
+        let no = No::missing("no_such_bundle");
+        let tried = self.ended.get(id).and_then(|ended| ended.instead.clone());
+        let mut on_way = self.on_way.iter();
+        let by = on_way.find(|new| new.replaces.as_deref() == Some(id));
+        match tried.or_else(|| by.map(|new| new.id.clone())) {
+            Some(instead) => no.and("instead", instead),
+            None => no,
+        }
+    }
+
+    /// The journal's own record of it is damaged. All that's left to say is what
+    /// the owner calls it, if they ever gave it a name.
+    fn without_a_record(&self, id: &str) -> Value {
+        let name = self.owner.bundle_name(id, "");
+        json!({"id": id, "name": name, "state": Stand::Damaged})
+    }
+
+    fn one(&self, archive: &Archive, id: &str) -> Answer<Value> {
+        let (row, more) = if let Some(saved) = self.saved.iter().find(|saved| saved.id == id) {
+            (
+                self.saved_row(archive, saved),
+                self.about_saved(archive, saved)?,
+            )
+        } else if let Some(bundle) = self.on_way.iter().find(|bundle| bundle.id == id) {
+            (self.on_way_row(archive, bundle), self.about_on_way(bundle))
+        } else if let Some(handed) = self.queued().find(|handed| handed.id == id) {
+            (self.queued_row(handed), Map::new())
+        } else if let Some((_, ended)) = self.refused().find(|(of, _)| *of == id) {
+            (self.refused_row(id, ended), Map::new())
+        } else if self.no_record.iter().any(|no| no == id) {
+            return Ok(self.without_a_record(id));
+        } else {
+            return Err(self.no_such(id));
+        };
+        let mut out = json!(row);
+        let all = out.as_object_mut().expect("a row has fields");
+        all.extend(more);
+        let is_kept = |ask: &Ask| matches!(ask, Ask::Stop { bundle } if bundle == id);
+        if self.asks.iter().any(is_kept) {
+            all.insert("stopping".into(), true.into());
+        }
+        if self
+            .asks
+            .iter()
+            .any(|ask| matches!(ask, Ask::Remove { bundle, .. } if bundle == id))
+        {
+            all.insert("removing".into(), true.into());
+        }
+        if let Some(Ended {
+            ask,
+            at,
+            code: Some(code),
+            file,
+            ..
+        }) = self.ended.get(id)
+        {
+            let mut last = json!({"ask": ask, "code": code_of(code), "at": at});
+            if let Some(file) = file {
+                last["file"] = (*file).into();
+                let parts = kept_parts(archive, id);
+                let parts = parts.iter().flat_map(|parts| &parts.parts);
+                if let Some(part) = parts.into_iter().find(|part| part.file == *file) {
+                    last["name"] = file_name(&part.path).into();
+                }
+            }
+            all.insert("last".into(), last);
+        }
+        Ok(out)
+    }
+
+    fn about_on_way(&self, bundle: &Bundle) -> Map<String, Value> {
+        let mut out = about(&bundle.counts, bundle.left_out_journal, &bundle.as_is);
+        let keep = json!({"is": "keep", "why": "not_saved"});
+        out.insert("original".into(), keep);
+        let waits = self.waits(bundle);
+        let is_busy = bundle.reading || bundle.saving.as_ref().is_some_and(|saving| saving.now);
+        if self.quiet && is_busy {
+            out.insert("quiet".into(), true.into());
+        }
+        let of = json!({"files": bundle.counts.own, "bytes": bundle.counts.bytes});
+        if state(bundle) == Stand::Reading {
+            // How much there is can't be known before all of it was seen.
+            let mut reading = json!({"done": of});
+            if let Some(waits) = waits {
+                reading["waits"] = json!(waits);
+            }
+            out.insert("reading".into(), reading);
+            return out;
+        }
+        let Some(saving) = &bundle.saving else {
+            return out;
+        };
+        let done = json!({"files": saving.done.files, "bytes": saving.done.bytes});
+        let places = self.places.iter().map(|place| {
+            let mut shown = self.named_place(place);
+            let is_it = place.id == saving.place;
+            match &waits {
+                Some(waits) if is_it => {
+                    shown["state"] = "waiting".into();
+                    shown["why"] = waits.why.into();
+                }
+                _ => shown["state"] = "saving".into(),
+            }
+            if is_it {
+                (shown["done"], shown["of"]) = (done.clone(), of.clone());
+            }
+            shown
+        });
+        out.insert("places".into(), places.collect());
+        let mut saving = json!({"place": saving.place, "done": done, "of": of});
+        if let Some(waits) = waits {
+            saving["waits"] = json!(waits);
+        }
+        out.insert("saving".into(), saving);
+        out
+    }
+
+    pub(crate) fn named_place(&self, place: &KnownPlace) -> Value {
+        json!({"place": place.id, "name": self.owner.place_name(place), "there": place.there})
+    }
+
+    fn about_saved(&self, archive: &Archive, saved: &Saved) -> Answer<Map<String, Value>> {
+        let mut out = about(&saved.counts, saved.left_out_journal, &saved.as_is);
+        let workspace = archive.workspace();
+        out.insert("original".into(), self.original(saved));
+        out.insert("shown".into(), json!(saved.shown));
+        out.insert("no_text".into(), json!(saved.nothing.no_text));
+        out.insert("no_preview".into(), json!(saved.nothing.no_preview));
+        let mut places = Vec::new();
+        for place in &self.places {
+            let mut shown = self.named_place(place);
+            let Some(held) = place.holds.get(&saved.id) else {
+                // Nothing can bring a lost one there.
+                if !self.is_lost(&saved.id) {
+                    shown["state"] = "waiting".into();
+                    places.push(shown);
+                }
+                continue;
+            };
+            shown["state"] = "saved".into();
+            shown["since"] = saved.saved.clone().into();
+            shown["tone"] = json!(self.tone(place, held));
+            if !held.stale {
+                shown["checked"] = self.day(&held.checked).into();
+            }
+            if !held.full && !held.stale {
+                let unreadable = match workspace.unreadable_files(&saved.id, &place.id) {
+                    Ok(files) => files.len(),
+                    Err(_) => 0,
+                };
+                shown["unreadable"] = unreadable.into();
+            }
+            places.push(shown);
+        }
+        for place in self.lost.iter() {
+            if place.holds.contains_key(&saved.id) {
+                let mut shown = self.named_place(place);
+                shown["state"] = "lost".into();
+                shown["since"] = place.lost.clone().into();
+                places.push(shown);
+            }
+        }
+        out.insert("places".into(), places.into());
+        if let Some(parts) = kept_parts(archive, &saved.id) {
+            let imports = Bundles::new(archive.journal.clone(), &workspace).imports()?;
+            let is_in = |part: &&solstone_core_bundles_journal::Part| {
+                let from = Some((saved.id.clone(), part.file));
+                imports.iter().any(|import| import.from == from)
+            };
+            let imported = parts.parts.iter().filter(is_in).count();
+            out.insert(
+                "parts".into(),
+                json!({"count": parts.parts.len(), "imported": imported}),
+            );
+        }
+        Ok(out)
+    }
+
+    /// Whether the original can go. It can only be let go of with five stars.
+    fn original(&self, saved: &Saved) -> Value {
+        let is_hurt = |why: &Problem| {
+            matches!(
+                why,
+                Problem::Damaged | Problem::CouldNotRead | Problem::Changed
+            )
+        };
+        let is_missing = saved.not_saved > 0
+            || saved.counts.closed > 0
+            || saved.counts.problems.keys().any(is_hurt);
+        let mut copies = self.copies(&saved.id).peekable();
+        let why = if self.is_lost(&saved.id) {
+            "only_on_lost"
+        } else if is_missing {
+            "files_missing"
+        } else if !self.key.counts() {
+            "key_untested"
+        } else if self.key.is_to_be_done_again {
+            "key_again"
+        } else if copies.peek().is_none() || copies.any(|(_, _, tone)| tone == Tone::Red) {
+            "not_checked"
+        } else if self.stars(&saved.id) < 5 {
+            "only_place"
+        } else {
+            return json!({"is": "let_go"});
+        };
+        json!({"is": "keep", "why": why})
+    }
+}
+
+fn about(counts: &Counts, left_out_journal: bool, as_is: &[String]) -> Map<String, Value> {
+    let mut out = Map::new();
+    out.insert("problems".into(), json!(problems(counts)));
+    out.insert("closed_folders".into(), counts.closed.into());
+    out.insert("left_out_journal".into(), left_out_journal.into());
+    out.insert("without_parts".into(), json!(as_is));
+    out
+}
+
+/// What a save couldn't read, or what a saved bundle was finished without.
+pub(crate) async fn left(
+    State(archive): State<Arc<Archive>>,
+    Named(id): Named<String>,
+    Asked(page): Asked<Page>,
+) -> Response {
+    read(archive, move |archive| {
+        archive.is_on()?;
+        let workspace = archive.workspace();
+        // One more than that says whether there's more.
+        let limit = page.limit() + 1;
+        let mut left: Vec<Value> = if workspace.is_finished(&id) {
+            let left = workspace.went_without(&id, page.after, limit)?.into_iter();
+            left.map(|left| json!({"name": left.entry.path, "what": left.entry.what}))
+                .collect()
+        } else {
+            let left = match workspace.left(&id, page.after, limit) {
+                Err(solstone_core_bundles::WorkError::NoSuchBundle) => {
+                    return Err(Records::of(archive)?.no_such(&id));
+                }
+                left => left?.into_iter(),
+            };
+            let named = left.map(|left| {
+                let mut out = json!({"name": left.path, "what": left.what});
+                if let Some(file) = left.file {
+                    out["file"] = file.into();
+                }
+                if let Some(why) = left.why {
+                    out["why"] = json!(why);
+                }
+                out
+            });
+            named.collect()
+        };
+        let next = (left.len() == limit).then_some(page.after + page.limit());
+        left.truncate(page.limit());
+        Ok(with_next(json!({"left": left}), next))
+    })
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct On {
+    place: String,
+    r#in: Option<String>,
+    #[serde(default)]
+    after: usize,
+    limit: Option<usize>,
+}
+
+/// The files that a place couldn't give back, folder by folder.
+pub(crate) async fn unreadable(
+    State(archive): State<Arc<Archive>>,
+    Named(id): Named<String>,
+    Asked(on): Asked<On>,
+) -> Response {
+    read(archive, move |archive| {
+        archive.is_on()?;
+        let files = archive.workspace().unreadable_files(&id, &on.place)?;
+        let page = Page::new(on.after, on.limit);
+        Ok(page.in_folder(&files, on.r#in.as_deref()))
+    })
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct In {
+    r#in: Option<String>,
+    #[serde(default)]
+    after: usize,
+    limit: Option<usize>,
+}
+
+/// The files of a lost bundle that the one instead of it hasn't got.
+pub(crate) async fn not_in_it(
+    State(archive): State<Arc<Archive>>,
+    Named(id): Named<String>,
+    Asked(asked): Asked<In>,
+) -> Response {
+    read(archive, move |archive| {
+        archive.is_on()?;
+        let records = Records::of(archive)?;
+        let again = records.brought_again(&id);
+        let again = again.filter(|(_, is_whole)| *is_whole && records.is_lost(&id));
+        let (again, _) = again.ok_or_else(|| No::now("not_lost"))?;
+        let files = archive.lacking(&records, &id, again)?;
+        let files = files.ok_or(WorkError::Damaged)?;
+        let page = Page::new(asked.after, asked.limit);
+        Ok(page.in_folder(&files, asked.r#in.as_deref()))
+    })
+    .await
+}
+
+impl Archive {
+    /// The files of a lost one that the one instead of it has nowhere. None
+    /// when the record of either is damaged, because nobody can tell then.
+    pub(crate) fn lacking(
+        &self,
+        records: &Records,
+        id: &str,
+        other: &str,
+    ) -> Answer<Option<Arc<Vec<String>>>> {
+        /// This many names are kept.
+        const MOST: usize = 500_000;
+        let both = (id.to_owned(), other.to_owned());
+        // Whoever comes while it's worked out has it right after.
+        let known = self.lacking.lock();
+        let mut known = known.unwrap_or_else(PoisonError::into_inner);
+        if let Some(files) = known.get(&both) {
+            return Ok(Some(Arc::clone(files)));
+        }
+        // With all the others that it's instead of, it takes hardly longer.
+        let own = records.owner.bundles.get(other).into_iter();
+        let all = own.flat_map(|own| own.instead_of.iter());
+        let is_new = |of: &&String| !known.contains_key(&((*of).clone(), other.to_owned()));
+        let all = all.filter(|of| records.is_lost(of)).filter(is_new);
+        let all: Vec<_> = all.cloned().collect();
+        let found = match self.workspace().not_in(&all, other) {
+            Err(WorkError::Damaged) => return Ok(None),
+            found => found?,
+        };
+        if known.values().map(|files| files.len()).sum::<usize>() > MOST {
+            known.clear();
+        }
+        for (of, files) in found {
+            known.insert((of, other.to_owned()), Arc::new(files));
+        }
+        Ok(known.get(&both).cloned())
+    }
+}
+
+/// The folders right in this one with how many there are at any depth, and the
+/// files right in it. All of them by their whole path.
+fn in_folder(all: &[String], folder: &str) -> (BTreeMap<String, u64>, Vec<String>) {
+    let (mut folders, mut files) = (BTreeMap::new(), Vec::new());
+    for path in all {
+        let inside = match folder {
+            "" => Some(path.as_str()),
+            folder => path
+                .strip_prefix(folder)
+                .and_then(|rest| rest.strip_prefix('/')),
+        };
+        let Some(inside) = inside else { continue };
+        match inside.split_once('/') {
+            Some((name, _)) => {
+                let end = path.len() - inside.len() + name.len();
+                *folders.entry(path[..end].to_owned()).or_insert(0) += 1;
+            }
+            None => files.push(path.clone()),
+        }
+    }
+    (folders, files)
+}
+
+/// The last part of a path.
+pub(crate) fn last(path: &Path) -> String {
+    let name = path.file_name().unwrap_or(path.as_os_str());
+    name.to_string_lossy().into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_a_folder_lacks() {
+        let all = ["a.txt", "b/c/d.txt", "b/e.txt", "bb/f.txt"].map(str::to_owned);
+        let (folders, files) = in_folder(&all, "");
+        let expected = [("b".to_owned(), 2), ("bb".to_owned(), 1)];
+        assert_eq!(folders, BTreeMap::from(expected));
+        assert_eq!(files, ["a.txt"]);
+        let (folders, files) = in_folder(&all, "b");
+        assert_eq!(folders, BTreeMap::from([("b/c".to_owned(), 1)]));
+        assert_eq!(files, ["b/e.txt"]);
+    }
+
+    #[test]
+    fn a_part_of_a_list() {
+        let page = |after, limit| Page {
+            after,
+            limit: Some(limit),
+        };
+        let all = || vec![1, 2, 3, 4, 5];
+        assert_eq!(page(0, 2).of(all()), (vec![1, 2], Some(2)));
+        assert_eq!(page(3, 2).of(all()), (vec![4, 5], None));
+        assert_eq!(page(9, 2).of(all()), (vec![], None));
+        // Nobody gets nothing forever.
+        assert_eq!(page(0, 0).of(all()), (vec![1], Some(1)));
+    }
+
+    #[test]
+    fn all_is_only_all() {
+        assert_eq!(percent(0, 0), None);
+        assert_eq!(percent(999, 1000), Some(99));
+        assert_eq!(percent(1000, 1000), Some(100));
+        assert_eq!(percent(u64::MAX, u64::MAX), Some(100));
+    }
+
+    #[test]
+    fn the_same_source() {
+        let (one, other) = ([PathBuf::from("/a")], [PathBuf::from("/b")]);
+        let (none, x, y) = ([None], [Some("x".to_owned())], [Some("y".to_owned())]);
+        fn from<'a>(
+            paths: &'a [PathBuf],
+            volumes: &'a [Option<String>],
+            is_drive: bool,
+        ) -> From<'a> {
+            From {
+                paths,
+                volumes,
+                is_drive,
+            }
+        }
+        assert!(from(&one, &none, false).is(&from(&one, &none, false)));
+        assert!(from(&one, &x, false).is(&from(&one, &none, false)));
+        // Another stick is in the same place now.
+        assert!(!from(&one, &x, true).is(&from(&one, &y, true)));
+        // The same one is somewhere else now.
+        assert!(from(&one, &x, true).is(&from(&other, &x, true)));
+        assert!(!from(&one, &x, true).is(&from(&other, &x, false)));
+        assert!(!from(&one, &none, true).is(&from(&other, &none, true)));
+        let (ab, ba) = (
+            ["/a", "/b"].map(PathBuf::from),
+            ["/b", "/a"].map(PathBuf::from),
+        );
+        assert!(from(&ab, &[], false).is(&from(&ba, &[], false)));
+        assert!(!from(&ab, &[], false).is(&from(&one, &[], false)));
+        // Each of them has to be on the one it was on.
+        let on = |a: &str, b: &str| [Some(a.to_owned()), Some(b.to_owned())];
+        assert!(from(&ab, &on("x", "y"), false).is(&from(&ba, &on("y", "x"), false)));
+        assert!(!from(&ab, &on("x", "y"), false).is(&from(&ab, &on("x", "z"), false)));
+    }
+}

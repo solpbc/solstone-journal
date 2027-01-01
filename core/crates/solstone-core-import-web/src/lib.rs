@@ -45,7 +45,7 @@ pub use embedded_route::{
 };
 pub use imports::{
     active_uploads_count, catalog_categories, catalog_importers, catalog_staged_reviews,
-    pending_review_count, pending_review_summaries, pending_review_summaries_in,
+    importer_name, pending_review_count, pending_review_summaries, pending_review_summaries_in,
 };
 
 #[cfg(all(test, unix))]

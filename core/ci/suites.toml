@@ -811,6 +811,17 @@ default_full = false
 runtime = "none"
 
 [[package_suites]]
+id = "package::solstone-core-bundles-web"
+package = "solstone-core-bundles-web"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-garmin-glow"
 package = "solstone-core-garmin-glow"
 set = "component"
@@ -3252,6 +3263,22 @@ test_threads = 4
 id = "solstone-core-bundles-search::finding"
 package = "solstone-core-bundles-search"
 target = "finding"
+set = "component"
+areas = ["formats"]
+# A bundle is saved to a drive first, and Windows has none yet.
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+# Each has folders of its own, and most of the time goes to deriving keys.
+test_threads = 4
+
+[[suites]]
+id = "solstone-core-bundles-web::asking"
+package = "solstone-core-bundles-web"
+target = "asking"
 set = "component"
 areas = ["formats"]
 # A bundle is saved to a drive first, and Windows has none yet.

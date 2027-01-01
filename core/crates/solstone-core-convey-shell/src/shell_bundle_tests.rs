@@ -1131,6 +1131,19 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
     async fn shell(app: &Router) -> String {
         String::from_utf8(get(app, "/api/shell", &[]).await.2).unwrap()
     }
+    async fn now(app: &Router) -> StatusCode {
+        get(app, "/app/archive/api/now", &[]).await.0
+    }
+    // One that only shows itself asks no drive anything.
+    let shown = released_journal();
+    let demo = crate::read_only_router(shown.path().to_owned(), None, vec![]);
+    for route in ["now", "drives", "browse", "key/test"] {
+        let path = format!("/app/archive/api/{route}");
+        let (status, _, body) = get(&demo, &path, &[("host", "localhost")]).await;
+        assert_ne!(status, StatusCode::OK, "{route}");
+        let body = String::from_utf8_lossy(&body);
+        assert!(!body.contains("can_turn_on") && !body.contains("no_recovery_key"));
+    }
     let pin = |view: &str| serde_json::json!({ "view": view, "pinned": true });
     let seen = |view: &str| serde_json::json!({ "view": view });
 
@@ -1145,6 +1158,7 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
         StatusCode::OK
     );
     assert_eq!(shell(&app).await.matches("\"archive\"").count(), 3);
+    assert_eq!(now(&app).await, StatusCode::OK);
 
     // A journal that only reads can't do anything it asks for.
     let reads = crate::read_only_router(journal.path().to_owned(), None, vec![]);
@@ -1162,6 +1176,7 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
     settings["bundles"]["released"] = Value::Bool(false);
     std::fs::write(&file, settings.to_string()).unwrap();
     assert!(!shell(&app).await.contains("archive"));
+    assert_eq!(now(&app).await, StatusCode::NOT_FOUND);
     for (path, body) in [
         ("/api/shell/pins", pin as fn(&str) -> Value),
         ("/api/shell/pin-offers", seen),

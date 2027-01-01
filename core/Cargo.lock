@@ -5708,6 +5708,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-bundles-web"
+version = "2.0.128"
+dependencies = [
+ "axum",
+ "jiff 1.0.0",
+ "serde",
+ "serde_json",
+ "solstone-core-backup",
+ "solstone-core-bundles",
+ "solstone-core-bundles-journal",
+ "solstone-core-bundles-search",
+ "solstone-core-callosum",
+ "solstone-core-convey-http",
+ "solstone-core-import-web",
+ "solstone-core-journal-config",
+ "solstone-core-removals",
+ "solstone-core-system",
+ "solstone-core-trash",
+ "solstone-core-window-catalog",
+ "tempfile",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "solstone-core-callosum"
 version = "2.0.128"
 dependencies = [
@@ -5887,6 +5912,7 @@ dependencies = [
  "solstone-core-backup-runtime",
  "solstone-core-backup-web",
  "solstone-core-brain",
+ "solstone-core-bundles-web",
  "solstone-core-callosum",
  "solstone-core-cli-copy",
  "solstone-core-convey-body",

@@ -745,11 +745,12 @@ mod tests {
                 "backup",
             ])
         );
-        let journal = established();
+        // The archive answers once it's released.
+        let journal =
+            Journal::new(br#"{"setup":{"completed_at":1767225600},"bundles":{"released":true}}"#);
         let app = router(journal.path().to_path_buf());
         for field in fields {
-            // The archive is hidden, and what it reads isn't served yet.
-            if field.view == "agents" || field.view == "archive" {
+            if field.view == "agents" {
                 continue;
             }
             let (status, _, body) = call(app.clone(), "GET", &field.url, None, b"").await;

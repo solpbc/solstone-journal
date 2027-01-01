@@ -413,5 +413,6 @@ zeroize = "1"
 solstone-core-callosum = { workspace = true, features = ["test-fixtures", "test-hooks"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
+solstone-core-bundles-web.workspace = true
 zeroize = { version = "1", optional = true }
 solstone-core-local-endpoint.workspace = true

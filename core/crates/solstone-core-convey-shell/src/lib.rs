@@ -3643,6 +3643,19 @@ fn router_with_roots_and_options(
             let backup = atmosphere::protect_backup_routes(backup);
             backup
         })
+        .merge({
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            let bundles = match read_only {
+                // Some of what it only shows asks a drive, and nothing there
+                // is for anybody else.
+                true => Router::new(),
+                false => solstone_core_bundles_web::routes(journal_root.clone()),
+            };
+            // A phone's journal has no drives to keep anything on.
+            #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+            let bundles = Router::new();
+            bundles
+        })
         .route("/app/body/", get(body::shell))
         .route("/app/body/trends", get(body::trends))
         .route("/app/body/{day}", get(body::shell_for_day))
