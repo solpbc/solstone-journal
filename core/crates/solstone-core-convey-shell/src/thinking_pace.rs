@@ -275,6 +275,10 @@ impl Index {
                 read_appended(&path, state, zone, keep_from);
             }
             state.rows.retain(|_, row| row.at >= keep_from);
+            // Keep the append cursor, not a full table for every expired day.
+            if state.rows.is_empty() {
+                state.rows.shrink_to_fit();
+            }
         }
         seen.sort();
         self.files

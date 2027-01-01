@@ -156,6 +156,18 @@ fn only_appended_bytes_are_read_and_a_torn_row_waits() {
     assert_eq!(day_view(&read(&mut index, talents)).thoughts, 2);
     let offset = index.files[&path].offset;
     assert_eq!(offset, fs::metadata(&path).expect("meta").len());
+
+    let held = &index.files[&path];
+    assert!(held.rows.capacity() > 0);
+    let cursor = (held.identity, held.offset);
+    let later = NOW + KEEP_SECONDS + HOUR;
+    index.refresh(talents, &denver(), later);
+    let expired = &index.files[&path];
+    assert_eq!((expired.identity, expired.offset), cursor);
+    assert_eq!(expired.rows.capacity(), 0);
+    append(&path, &row("later", later, "20261118", "completed"));
+    index.refresh(talents, &denver(), later);
+    assert_eq!(index.rows().map(|r| r.at).collect::<Vec<_>>(), [later]);
 }
 
 #[test]

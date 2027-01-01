@@ -482,10 +482,9 @@ async fn list_route(
 
     spawn_blocking_response(OwnerReadRole::ItemsList, move || {
         let root = &state.journal_root;
-        let today = current_owner_day(root, state.fixed_now);
         let payload = build_list_response_until(
             root,
-            &today,
+            || current_owner_day(root, state.fixed_now),
             &scope,
             kind,
             sub_raw.as_deref(),
@@ -1513,7 +1512,13 @@ struct ScannedRow {
     row: ItemRow,
     seg_index: usize,
     position: usize,
-    /// Whether the search, if there is one, finds this row.
+}
+
+/// Filtering and sorting need only references into the current day scans.
+struct ListRow<'a> {
+    row: &'a ItemRow,
+    segment: &'a ScannedSegment,
+    position: usize,
     found: bool,
 }
 
@@ -1524,17 +1529,16 @@ struct ScannedRow {
 fn hydrate_page(
     root: &Path,
     ctx: &ScanContext,
-    segments: &[ScannedSegment],
-    page: Vec<ScannedRow>,
+    page: Vec<ListRow<'_>>,
     locale: &str,
     unread_days: &mut BTreeSet<String>,
 ) -> Vec<ItemRow> {
     let mut facets = FacetBadgeCache::default();
-    let mut full_rows: HashMap<usize, Vec<Option<ItemRow>>> = HashMap::new();
+    let mut full_rows: HashMap<&Path, Vec<Option<ItemRow>>> = HashMap::new();
     let mut out = Vec::with_capacity(page.len());
     for scanned in page {
-        let rows = full_rows.entry(scanned.seg_index).or_insert_with(|| {
-            let seg = &segments[scanned.seg_index];
+        let seg = scanned.segment;
+        let rows = full_rows.entry(&seg.dir).or_insert_with(|| {
             let mut unread = false;
             let rows = extract_segment_items(
                 root,
@@ -1683,7 +1687,6 @@ fn scan_day(
                         row: item,
                         seg_index,
                         position,
-                        found: true,
                     });
                 }
             }
@@ -1756,21 +1759,21 @@ fn scan_days_keys_with_cache(
     today: &str,
     days: &[String],
     locale: &str,
-    scan_cache: Option<&Mutex<ItemsScanCache>>,
+    mut inventory: Option<std::sync::MutexGuard<'_, ItemsScanCache>>,
     config_stamp: Option<ConfigStamp>,
 ) -> Vec<Arc<CachedDayScan>> {
     let today_year = today.get(..4).unwrap_or(today);
     let prior_days: HashMap<String, Arc<CachedDayScan>> =
-        if let (Some(cache_lock), Some(stamp)) = (scan_cache, config_stamp.as_ref()) {
-            let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+        if let (Some(guard), Some(stamp)) = (inventory.as_mut(), config_stamp.as_ref()) {
             if !ctx.degraded
                 && guard.locale == locale
                 && guard.today_year == today_year
                 && guard.config_stamp.as_ref() == Some(stamp)
             {
-                guard.days.clone()
+                std::mem::take(&mut guard.days)
             } else {
                 guard.days.clear();
+                guard.words.clear();
                 guard.config_stamp = None;
                 HashMap::new()
             }
@@ -1792,7 +1795,7 @@ fn scan_days_keys_with_cache(
     let day_scans = in_parallel(days.len(), |i| eval_day(&days[i]));
 
     if !ctx.degraded
-        && let (Some(cache_lock), Some(stamp)) = (scan_cache, config_stamp)
+        && let (Some(mut guard), Some(stamp)) = (inventory, config_stamp)
     {
         let mut updated_days: HashMap<String, Arc<CachedDayScan>> =
             HashMap::with_capacity(days.len());
@@ -1801,7 +1804,13 @@ fn scan_days_keys_with_cache(
                 updated_days.insert(day.clone(), Arc::clone(scan));
             }
         }
-        let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+        // Count and ordinary list reads also replace days. Search words hold
+        // a strong reference to their scan, so retire them at the same time.
+        guard.words.retain(|day, words| {
+            updated_days
+                .get(day)
+                .is_some_and(|scan| Arc::ptr_eq(scan, &words.scan))
+        });
         guard.locale = locale.to_owned();
         guard.today_year = today_year.to_owned();
         guard.config_stamp = Some(stamp);
@@ -2009,7 +2018,7 @@ fn build_list_response_cached(
 ) -> Value {
     build_list_response_until(
         root,
-        today,
+        || today.to_owned(),
         scope,
         requested_kind,
         requested_sub,
@@ -2042,7 +2051,7 @@ fn build_list_response_scanning(
 ) -> Value {
     build_list_response_until(
         root,
-        today,
+        || today.to_owned(),
         scope,
         requested_kind,
         requested_sub,
@@ -2068,7 +2077,7 @@ fn build_list_response_scanning(
 #[allow(clippy::too_many_arguments)]
 fn build_list_response_until(
     root: &Path,
-    today: &str,
+    owner_day: impl FnOnce() -> String,
     scope: &ScopeQuery,
     requested_kind: Option<&'static str>,
     requested_sub: Option<&str>,
@@ -2082,6 +2091,10 @@ fn build_list_response_until(
     scan_cache: Option<&Mutex<ItemsScanCache>>,
     stop: &AtomicBool,
 ) -> Option<Value> {
+    // Take turns building the inventory. A waiting request must see the date,
+    // imports and days as they stand when its own scan starts.
+    let inventory = scan_cache.map(|cache| cache.lock().unwrap_or_else(|e| e.into_inner()));
+    let today = &owner_day()[..];
     let count_only =
         limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none() && span.is_open();
     // Stamped before `ScanContext` reads the records, so a concurrent import
@@ -2100,7 +2113,7 @@ fn build_list_response_until(
     let days = list_live_days(root, today, &mut degraded);
     if count_only {
         let day_scans =
-            scan_days_keys_with_cache(root, &ctx, today, &days, locale, scan_cache, config_stamp);
+            scan_days_keys_with_cache(root, &ctx, today, &days, locale, inventory, config_stamp);
         let unread_days = unread_days(&days, &day_scans, span);
         let mut counts = BTreeMap::from([
             ("documents", 0usize),
@@ -2139,8 +2152,7 @@ fn build_list_response_until(
         }));
     }
 
-    let mut scanned_segments: Vec<ScannedSegment> = Vec::new();
-    let mut all_items: Vec<ScannedRow> = Vec::new();
+    let mut all_items: Vec<ListRow<'_>> = Vec::new();
     let mut folder_item_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut import_item_counts: BTreeMap<String, usize> = BTreeMap::new();
 
@@ -2153,7 +2165,7 @@ fn build_list_response_until(
                 today,
                 &days,
                 locale,
-                scan_cache,
+                inventory,
                 config_stamp,
             );
             let found = match needle.as_deref() {
@@ -2181,8 +2193,6 @@ fn build_list_response_until(
     };
     let mut unread_days = unread_days(&days, &day_scans, span);
     for (day_index, day_scan) in day_scans.iter().enumerate() {
-        let seg_base = scanned_segments.len();
-        scanned_segments.extend(day_scan.segments.iter().cloned());
         for (row_index, row) in day_scan.rows.iter().enumerate() {
             if row.row.source_kind == "folder"
                 && let Some(fid) = &row.row.source_id
@@ -2193,9 +2203,9 @@ fn build_list_response_until(
             {
                 *import_item_counts.entry(iid.clone()).or_insert(0) += 1;
             }
-            all_items.push(ScannedRow {
-                row: row.row.clone(),
-                seg_index: seg_base + row.seg_index,
+            all_items.push(ListRow {
+                row: &row.row,
+                segment: &day_scan.segments[row.seg_index],
                 position: row.position,
                 found: found.as_ref().is_none_or(|days| days[day_index][row_index]),
             });
@@ -2203,7 +2213,7 @@ fn build_list_response_until(
     }
 
     // Build scope metadata & filter by scope.
-    let (scope_meta, scoped_items): (Value, Vec<ScannedRow>) = match scope {
+    let (scope_meta, scoped_items): (Value, Vec<ListRow<'_>>) = match scope {
         ScopeQuery::All => (
             json!({
                 "kind": "all",
@@ -2235,7 +2245,7 @@ fn build_list_response_until(
                 )
             } else {
                 // Folder might still exist in historical segments even if config/folders entry was removed.
-                let filtered: Vec<ScannedRow> = all_items
+                let filtered: Vec<ListRow<'_>> = all_items
                     .into_iter()
                     .filter(|item| {
                         item.row.source_kind == "folder"
@@ -2294,7 +2304,7 @@ fn build_list_response_until(
     };
 
     // Apply the search and the days across scoped items so kind counts follow both.
-    let matched_scope: Vec<ScannedRow> = scoped_items
+    let matched_scope: Vec<ListRow<'_>> = scoped_items
         .into_iter()
         .filter(|item| item.found && span.has(&item.row.day))
         .collect();
@@ -2320,7 +2330,7 @@ fn build_list_response_until(
             .or_else(|| {
                 matched_scope
                     .iter()
-                    .max_by(|a, b| newest_first(&b.row, &a.row))
+                    .max_by(|a, b| newest_first(b.row, a.row))
             })
             .map_or("documents", |item| item.row.kind)
     });
@@ -2330,7 +2340,7 @@ fn build_list_response_until(
         .iter()
         .map(|k| (*k, 0usize))
         .collect();
-    let mut kind_items: Vec<ScannedRow> = Vec::new();
+    let mut kind_items: Vec<ListRow<'_>> = Vec::new();
     for item in matched_scope {
         if item.row.kind != active_kind {
             continue;
@@ -2342,25 +2352,18 @@ fn build_list_response_until(
         }
     }
 
-    kind_items.sort_by(|a, b| newest_first(&a.row, &b.row));
+    kind_items.sort_by(|a, b| newest_first(a.row, b.row));
     let total_matching = kind_items.len();
     // The page asked for, or the one further down that holds the named item.
     let offset = holding
         .and_then(|id| kind_items.iter().position(|item| item.row.id == id))
         .filter(|index| limit > 0 && !(offset..offset.saturating_add(limit)).contains(index))
         .map_or(offset, |index| index / limit * limit);
-    let page: Vec<ScannedRow> = kind_items.into_iter().skip(offset).take(limit).collect();
+    let page: Vec<ListRow<'_>> = kind_items.into_iter().skip(offset).take(limit).collect();
     let has_more = offset.saturating_add(page.len()) < total_matching;
     let page_items: Vec<ItemRow> = match scan_detail {
-        RowDetail::Full => page.into_iter().map(|item| item.row).collect(),
-        RowDetail::Keys => hydrate_page(
-            root,
-            &ctx,
-            &scanned_segments,
-            page,
-            locale,
-            &mut unread_days,
-        ),
+        RowDetail::Full => page.into_iter().map(|item| item.row.clone()).collect(),
+        RowDetail::Keys => hydrate_page(root, &ctx, page, locale, &mut unread_days),
     };
 
     let mut folder_scopes: Vec<Value> = ctx
@@ -7676,7 +7679,7 @@ mod tests {
         let holding = |kind, id: &str, limit, offset| {
             build_list_response_until(
                 root,
-                today,
+                || today.to_owned(),
                 &ScopeQuery::All,
                 kind,
                 None,
@@ -7829,7 +7832,7 @@ mod tests {
         let search = |span: &DaySpan, detail| {
             build_list_response_until(
                 root,
-                "20261203",
+                || "20261203".to_owned(),
                 &ScopeQuery::All,
                 Some("transcripts"),
                 None,
@@ -7864,6 +7867,29 @@ mod tests {
         let other = kept("20261201").unwrap();
         assert_eq!(checked(&one), 1);
         assert_eq!(checked(&both), all);
+        assert!(Arc::ptr_eq(&other, &kept("20261201").unwrap()));
+
+        let old = Arc::downgrade(&kept("20261130").unwrap().scan);
+        fs::create_dir_all(seg.join("talents")).unwrap();
+        let count = |cache| {
+            build_list_response_cached(
+                root,
+                "20261203",
+                &ScopeQuery::All,
+                None,
+                None,
+                None,
+                0,
+                0,
+                "en",
+                cache,
+            )
+        };
+        assert_eq!(count(Some(&cache)), count(None));
+        assert!(
+            old.upgrade().is_none(),
+            "a count must drop replaced search data"
+        );
         assert!(Arc::ptr_eq(&other, &kept("20261201").unwrap()));
     }
 
@@ -7976,7 +8002,7 @@ mod tests {
             let list = |detail, cache| {
                 build_list_response_until(
                     root,
-                    "20261202",
+                    || "20261202".to_owned(),
                     &ScopeQuery::All,
                     Some("photos"),
                     None,
@@ -8019,7 +8045,7 @@ mod tests {
         assert!(kept > 0);
         let stopped = build_list_response_until(
             root,
-            "20261202",
+            || "20261202".to_owned(),
             &ScopeQuery::All,
             None,
             None,
@@ -9244,6 +9270,10 @@ mod tests {
         fs::create_dir_all(&seg).unwrap();
         fs::write(seg.join("audio.jsonl"), "{\"text\":\"hello\"}\n").unwrap();
 
+        let cache = Mutex::new(ItemsScanCache::default());
+        search_with(root, "hello", "transcripts", &cache);
+        let prior = Arc::downgrade(&cache.lock().unwrap().words["20261201"].scan);
+
         let import_id = "20261201_090000";
         let imports_dir = root.join("imports");
         let import_dir = imports_dir.join(import_id);
@@ -9255,7 +9285,6 @@ mod tests {
         filetime::set_file_mtime(&import_dir, fixed).unwrap();
         filetime::set_file_mtime(&imports_dir, fixed).unwrap();
 
-        let cache = Mutex::new(ItemsScanCache::default());
         let degraded_count = build_list_response_cached(
             root,
             today,
@@ -9267,6 +9296,10 @@ mod tests {
             0,
             "en",
             Some(&cache),
+        );
+        assert!(
+            prior.upgrade().is_none(),
+            "a degraded count must release old search data"
         );
         assert_eq!(degraded_count["degraded"], true);
         {
