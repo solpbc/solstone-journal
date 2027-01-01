@@ -2969,10 +2969,7 @@ async fn browser_thumb_exif_revalidation_security_and_formats() {
     // LIVE REVALIDATION BEFORE CACHE AND BEFORE 304:
     // Flip photos/100000_0 to private (even with an independent audio.wav!) -> MUST return 404 even with valid ETag!
     write_file(&base.join("photos/100000_0/audio.wav"), b"RIFF0000WAVE");
-    write_file(
-        &base.join("photos/100000_0/library_photo_result.json"),
-        r#"{"status":"private"}"#,
-    );
+    super::thumb::check_busy_photo(root, day, &etag, &bytes).await;
     let (st_priv, _, _) = get_raw(test_router(root, now), &uri, &[("if-none-match", &etag)]).await;
     assert_eq!(
         st_priv,

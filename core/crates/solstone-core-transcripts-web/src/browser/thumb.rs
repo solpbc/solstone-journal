@@ -29,13 +29,13 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use solstone_core_convey_http::{
     coalesce::ResponseLocale,
-    owner_read::{OwnerReadRole, spawn_blocking_response},
+    owner_read::{OwnerReadRole, join_failed, spawn_blocking_work},
     request::ClientGone,
     window_catalog::{response_locale, text},
 };
 use solstone_core_journal_io::paths::contained_path;
 use solstone_core_processing_record::{MediaKind, media_kind};
-use tokio::sync::Semaphore;
+use tokio::sync::{Semaphore, SemaphorePermit};
 
 use crate::browser::cache::{ThumbCacheKey, get_cached_thumb, journal_identity, put_cached_thumb};
 use crate::browser::{
@@ -108,7 +108,7 @@ pub(crate) async fn thumb(
         .map(str::to_owned);
     let journal_root = state.journal_root.clone();
     let client = client.map(|Extension(gone)| gone).unwrap_or_default();
-    run_thumbnail(&THUMBNAILS, client, move || {
+    run_thumbnail(&THUMBNAILS, client, move |slot| {
         serve_thumbnail(
             locale,
             &journal_root,
@@ -118,6 +118,7 @@ pub(crate) async fn thumb(
             &file,
             width,
             if_none_match.as_deref(),
+            slot,
         )
     })
     .await
@@ -126,51 +127,35 @@ pub(crate) async fn thumb(
 async fn run_thumbnail(
     slots: &'static Semaphore,
     ClientGone(gone): ClientGone,
-    serve: impl FnOnce() -> Response + Send + 'static,
+    serve: impl FnOnce(Option<SemaphorePermit<'static>>) -> Option<Response> + Clone + Send + 'static,
 ) -> Response {
-    // Wait before opening files or checking visibility. The worker owns its
-    // slot until it exits, even if nobody is waiting for the response anymore.
-    let slot = slots.acquire().await.expect("thumbnail slots stay open");
-    spawn_blocking_response(OwnerReadRole::TranscriptsBrowserThumb, move || {
-        let _slot = slot;
-        if gone.load(Ordering::Relaxed) {
-            return StatusCode::NO_CONTENT.into_response();
+    // Under load a cached JPEG or 304 can still be served immediately. A
+    // miss drops all handles before waiting and repeats the visibility checks.
+    let run = move |slot| {
+        let serve = serve.clone();
+        let gone = gone.clone();
+        spawn_blocking_work(OwnerReadRole::TranscriptsBrowserThumb, move || {
+            if gone.load(Ordering::Relaxed) {
+                return Some(StatusCode::NO_CONTENT.into_response());
+            }
+            serve(slot)
+        })
+    };
+    let slot = match slots.try_acquire() {
+        Ok(permit) => permit,
+        Err(_) => {
+            match run(None).await {
+                Ok(Some(response)) => return response,
+                Err(_) => return join_failed(),
+                Ok(None) => {}
+            }
+            slots.acquire().await.expect("thumbnail slots stay open")
         }
-        serve()
-    })
-    .await
-}
-
-#[cfg(test)]
-#[tokio::test]
-async fn thumbnail_slots_follow_the_worker_and_skip_disconnected_readers() {
-    static SLOTS: Semaphore = Semaphore::const_new(2);
-    let other = SLOTS.acquire().await.unwrap();
-    let (entered, started) = tokio::sync::oneshot::channel();
-    let (release, resume) = std::sync::mpsc::channel();
-    let reader = tokio::spawn(run_thumbnail(&SLOTS, ClientGone::default(), move || {
-        entered.send(()).unwrap();
-        resume.recv().unwrap();
-        StatusCode::NOT_FOUND.into_response()
-    }));
-    started.await.unwrap();
-    reader.abort();
-    assert!(reader.await.unwrap_err().is_cancelled());
-    assert!(SLOTS.try_acquire().is_err());
-
-    let gone = ClientGone::default();
-    let queued = run_thumbnail(&SLOTS, gone.clone(), || panic!("disconnected"));
-    tokio::pin!(queued);
-    tokio::select! {
-        biased;
-        _ = &mut queued => panic!("the worker still holds its slot"),
-        () = std::future::ready(()) => {}
+    };
+    match run(Some(slot)).await {
+        Ok(Some(response)) => response,
+        _ => join_failed(),
     }
-    gone.0.store(true, Ordering::Relaxed);
-    release.send(()).unwrap();
-    assert_eq!(queued.await.status(), StatusCode::NO_CONTENT);
-    drop(other);
-    assert_eq!(SLOTS.available_permits(), 2);
 }
 
 fn is_safe_plain_basename(name: &str) -> bool {
@@ -222,14 +207,18 @@ fn serve_thumbnail(
     file: &str,
     width: u32,
     if_none_match: Option<&str>,
-) -> Response {
+    slot: Option<SemaphorePermit<'static>>,
+) -> Option<Response> {
     // 1. Live visibility, deletion, private-photo, ambiguous-_default, and path
     //    containment checks ALWAYS run BEFORE LRU lookup and BEFORE 304.
     if has_ambiguous_named_default(journal_root, day).unwrap_or(true) {
-        return invalid_segment_response(locale, "ambiguous _default directory");
+        return Some(invalid_segment_response(
+            locale,
+            "ambiguous _default directory",
+        ));
     }
     if is_blocked_thumb_target(journal_root, stream, key, file) {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     }
 
     let chronicle_root = journal_root.join("chronicle");
@@ -257,35 +246,35 @@ fn serve_thumbnail(
     };
     for dir_path in &lexical_dirs {
         if !fs::symlink_metadata(dir_path).is_ok_and(|meta| meta.file_type().is_dir()) {
-            return file_not_found_response(locale);
+            return Some(file_not_found_response(locale));
         }
     }
     let Ok(meta) = fs::symlink_metadata(&target_lexical) else {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     };
     if !meta.file_type().is_file() {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     }
 
     let Ok(seg_dir) = contained_path(&day_root, &seg_rel_inside_day) else {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     };
     if !matches!(
         solstone_core_segment::owner_deletion_state(&seg_dir),
         Ok(solstone_core_segment::OwnerDeletionState::Live)
     ) {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     }
     // Private library photos are NEVER exposed as thumbnails even when the
     // segment also holds an independent audio recording.
     if is_library_photos_stream(journal_root, stream)
         && solstone_core_segment::photo_observation::library_photo_is_private(&seg_dir)
     {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     }
 
     let Ok(target_path) = contained_path(&seg_dir, file) else {
-        return file_not_found_response(locale);
+        return Some(file_not_found_response(locale));
     };
 
     // Re-check canonicalized relative path components inside day_root for
@@ -294,7 +283,7 @@ fn serve_thumbnail(
         && let Ok(canon_target) = fs::canonicalize(&target_path)
     {
         let Ok(rel) = canon_target.strip_prefix(&canon_day) else {
-            return file_not_found_response(locale);
+            return Some(file_not_found_response(locale));
         };
         let comps: Vec<&str> = rel.iter().filter_map(OsStr::to_str).collect();
         match comps.as_slice() {
@@ -307,24 +296,24 @@ fn serve_thumbnail(
                         c_file,
                     ) =>
             {
-                return file_not_found_response(locale);
+                return Some(file_not_found_response(locale));
             }
             [c_stream, c_key, c_file] => {
                 if is_blocked_thumb_target(journal_root, c_stream, c_key, c_file) {
-                    return file_not_found_response(locale);
+                    return Some(file_not_found_response(locale));
                 }
                 if is_library_photos_stream(journal_root, c_stream)
                     && solstone_core_segment::photo_observation::library_photo_is_private(
                         &day_root.join(c_stream).join(c_key),
                     )
                 {
-                    return file_not_found_response(locale);
+                    return Some(file_not_found_response(locale));
                 }
             }
             [c_stream, c_key, c_sub, ..]
                 if is_blocked_thumb_target(journal_root, c_stream, c_key, c_sub) =>
             {
-                return file_not_found_response(locale);
+                return Some(file_not_found_response(locale));
             }
             _ => {}
         }
@@ -333,16 +322,22 @@ fn serve_thumbnail(
     let mut verified_glow: Option<(fs::File, u64)> = None;
     let file_len = if solstone_core_segment::glow::is_input(&target_path) {
         let Some((item, opened, size)) = solstone_core_segment::glow::original(&target_path) else {
-            return file_not_found_response(locale);
+            return Some(file_not_found_response(locale));
         };
         if item.kind == "voice" {
-            return unsupported_format_response(locale, "voice input is not a still image");
+            return Some(unsupported_format_response(
+                locale,
+                "voice input is not a still image",
+            ));
         }
         verified_glow = Some((opened, size));
         size
     } else {
         if is_unsupported_still_codec(file) {
-            return unsupported_format_response(locale, "unsupported still image codec");
+            return Some(unsupported_format_response(
+                locale,
+                "unsupported still image codec",
+            ));
         }
         // Reject non-still extensions (e.g. .mp4, .wav, .jsonl) before reading up to 32 MiB.
         let is_still_ext = Path::new(file)
@@ -351,13 +346,19 @@ fn serve_thumbnail(
             .and_then(|ext| media_kind(&ext.to_ascii_lowercase()))
             == Some(MediaKind::Image);
         if !is_still_ext {
-            return unsupported_format_response(locale, "file is not a supported still image");
+            return Some(unsupported_format_response(
+                locale,
+                "file is not a supported still image",
+            ));
         }
         meta.len()
     };
 
     if file_len == 0 || file_len > MAX_INPUT_BYTES {
-        return invalid_image_response(locale, "image size outside thumbnail bounds");
+        return Some(invalid_image_response(
+            locale,
+            "image size outside thumbnail bounds",
+        ));
     }
 
     let stat = extract_file_stat(&meta);
@@ -366,13 +367,15 @@ fn serve_thumbnail(
 
     // 2. Honor `If-None-Match` ONLY after live visibility & stat checks passed.
     if if_none_match.is_some_and(|hdr| matching_validator(hdr, &etag, false).is_some()) {
-        return Response::builder()
-            .status(StatusCode::NOT_MODIFIED)
-            .header(header::ETAG, etag)
-            .header(header::CACHE_CONTROL, "private, no-cache")
-            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-            .body(Body::empty())
-            .expect("304 response builds");
+        return Some(
+            Response::builder()
+                .status(StatusCode::NOT_MODIFIED)
+                .header(header::ETAG, etag)
+                .header(header::CACHE_CONTROL, "private, no-cache")
+                .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+                .body(Body::empty())
+                .expect("304 response builds"),
+        );
     }
 
     // 3. Consult bounded process-local in-memory LRU cache.
@@ -388,20 +391,23 @@ fn serve_thumbnail(
     if let Some(ref ck) = cache_key
         && let Some(cached) = get_cached_thumb(ck)
     {
-        return jpeg_response(cached.as_ref().clone(), etag);
+        return Some(jpeg_response(cached.as_ref().clone(), etag));
     }
 
     // 4. Decode, EXIF-orient, resize, and JPEG-encode.
+    let _slot = slot?;
     let encoded = match decode_and_resize(&target_path, verified_glow, width) {
         Ok(bytes) => bytes,
-        Err(ThumbError::UnsupportedFormat(msg)) => return unsupported_format_response(locale, msg),
-        Err(ThumbError::InvalidImage(msg)) => return invalid_image_response(locale, msg),
+        Err(ThumbError::UnsupportedFormat(msg)) => {
+            return Some(unsupported_format_response(locale, msg));
+        }
+        Err(ThumbError::InvalidImage(msg)) => return Some(invalid_image_response(locale, msg)),
     };
 
     if let Some(ck) = cache_key {
         put_cached_thumb(ck, Arc::new(encoded.clone()));
     }
-    jpeg_response(encoded, etag)
+    Some(jpeg_response(encoded, etag))
 }
 
 enum ThumbError {
@@ -565,4 +571,107 @@ fn invalid_image_response(locale: &str, detail: &str) -> Response {
         detail,
         StatusCode::UNPROCESSABLE_ENTITY,
     )
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn slots_follow_the_worker_and_skip_disconnected_readers() {
+    static SLOTS: Semaphore = Semaphore::const_new(2);
+    let other = SLOTS.acquire().await.unwrap();
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let started = entered.clone();
+    let (release, resume) = std::sync::mpsc::channel();
+    let resume = Arc::new(std::sync::Mutex::new(resume));
+    let reader = tokio::spawn(run_thumbnail(&SLOTS, ClientGone::default(), move |slot| {
+        let _slot = slot.unwrap();
+        entered.notify_one();
+        resume.lock().unwrap().recv().unwrap();
+        Some(StatusCode::NOT_FOUND.into_response())
+    }));
+    started.notified().await;
+    reader.abort();
+    assert!(reader.await.unwrap_err().is_cancelled());
+    assert!(SLOTS.try_acquire().is_err());
+
+    let gone = ClientGone::default();
+    let miss = Arc::new(tokio::sync::Notify::new());
+    let probed = miss.clone();
+    let queued = tokio::spawn(run_thumbnail(&SLOTS, gone.clone(), move |slot| {
+        assert!(slot.is_none(), "a disconnected reader cannot decode");
+        miss.notify_one();
+        None
+    }));
+    probed.notified().await;
+    gone.0.store(true, Ordering::Relaxed);
+    release.send(()).unwrap();
+    assert_eq!(queued.await.unwrap().status(), StatusCode::NO_CONTENT);
+    drop(other);
+    assert_eq!(SLOTS.available_permits(), 2);
+}
+
+#[cfg(test)]
+pub(super) async fn check_busy_photo(root: &Path, day: &str, etag: &str, bytes: &[u8]) {
+    static SLOTS: Semaphore = Semaphore::const_new(2);
+    let held = SLOTS.acquire_many(2).await.unwrap();
+    let folder = root.join("chronicle").join(day).join("photos/100000_0");
+    let photo = {
+        let root = root.to_owned();
+        let day = day.to_owned();
+        move |width, validator: Option<String>| {
+            let root = root.clone();
+            let day = day.clone();
+            move |slot| {
+                serve_thumbnail(
+                    "en-US",
+                    &root,
+                    &day,
+                    "photos",
+                    "100000_0",
+                    "original.jpg",
+                    width,
+                    validator.as_deref(),
+                    slot,
+                )
+            }
+        }
+    };
+    let cached = photo(320, None)(None).expect("warm image");
+    assert_eq!(cached.status(), StatusCode::OK);
+    assert_eq!(
+        axum::body::to_bytes(cached.into_body(), bytes.len())
+            .await
+            .unwrap(),
+        bytes
+    );
+    assert_eq!(
+        photo(320, Some(etag.into()))(None).unwrap().status(),
+        StatusCode::NOT_MODIFIED
+    );
+
+    // The other width is cold. Change visibility after the probe, before
+    // the full worker can start. Both the cache and the ETag must lose.
+    let miss = Arc::new(tokio::sync::Notify::new());
+    let probed = miss.clone();
+    let cold = photo(160, None);
+    let queued = tokio::spawn(run_thumbnail(&SLOTS, ClientGone::default(), move |slot| {
+        let response = cold(slot);
+        miss.notify_one();
+        response
+    }));
+    probed.notified().await;
+    assert!(!queued.is_finished());
+    fs::write(
+        folder.join("library_photo_result.json"),
+        br#"{"status":"private"}"#,
+    )
+    .unwrap();
+    for validator in [None, Some(etag.into())] {
+        assert_eq!(
+            photo(320, validator)(None).unwrap().status(),
+            StatusCode::NOT_FOUND
+        );
+    }
+    drop(held);
+    assert_eq!(queued.await.unwrap().status(), StatusCode::NOT_FOUND);
+    assert_eq!(SLOTS.available_permits(), 2);
 }
