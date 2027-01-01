@@ -5256,7 +5256,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = 백업 일시 중지
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = 재개할 때까지 백업이 실행되지 않습니다. 백업은 이전 상태 그대로 남으며, 복원은 계속 할 수 있습니다.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = 일시 중지해도 서비스 포털의 암호화 백업은 꺼지지 않습니다.
 
@@ -5274,19 +5274,29 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = 키 교체
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = 이전 키는 즉시 작동을 멈추며, 여기서 새 키를 만드는 데 이전 키는 필요하지 않습니다. 기존 백업은 온전히 유지되고, 모든 것을 다시 백업하지 않아도 새 키로 열립니다. 떠나기 전에 다음 화면에서 새 키를 저장하고 확인하세요.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = 현재 키 유지
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, then once your new key is saved, make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. that keeps them from signing in again, but may not shut out someone who already opened your backup. if that may have happened, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this before you change your storage credentials, because it can't finish with new ones. once it's done, you can read here how to keep someone out of your storage.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = 복구 키를 교체하시겠습니까?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = 새 복구 키로 변경이 끝나지 않았습니다. "복구 키 보기"를 선택해 새 키를 저장하고, 이전 키도 보관하세요. 같은 새 키로 마치려면 키를 다시 교체하세요. 그래도 안 되면 도움을 받으세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = "복구 키 보기"를 선택해 표시되는 키를 저장하세요. 지금 백업을 여는 키는 이 키입니다.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = 복구 키가 교체되지 않았습니다. 저장해 둔 키를 계속 보관하세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = 이전 키는 즉시 작동을 멈추며, 여기서 새 키를 만드는 데 이전 키는 필요하지 않습니다. 기존 백업은 온전히 유지되고, 모든 것을 다시 백업하지 않아도 새 키로 열립니다.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = 복구 키 교체
 

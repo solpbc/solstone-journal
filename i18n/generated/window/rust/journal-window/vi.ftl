@@ -5256,7 +5256,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = tạm dừng sao lưu
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = không có lần sao lưu nào chạy cho đến khi bạn tiếp tục. bản sao lưu vẫn giữ nguyên, và việc khôi phục vẫn hoạt động.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = tạm dừng không tắt sao lưu được mã hóa trong trang quản lý dịch vụ.
 
@@ -5274,19 +5274,29 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = thay khóa
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = khóa cũ sẽ ngừng hoạt động ngay, và bạn không cần khóa cũ để tạo khóa mới ở đây. bản sao lưu hiện có vẫn còn nguyên vẹn và mở bằng khóa mới, không cần sao lưu lại toàn bộ. hãy lưu và xác nhận khóa mới ở màn hình tiếp theo trước khi rời đi.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = giữ khóa hiện tại
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, then once your new key is saved, make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. that keeps them from signing in again, but may not shut out someone who already opened your backup. if that may have happened, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this before you change your storage credentials, because it can't finish with new ones. once it's done, you can read here how to keep someone out of your storage.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = thay khóa khôi phục của bạn?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = chưa hoàn tất việc đổi sang khóa khôi phục mới. chọn "xem khóa khôi phục" và lưu khóa mới, đồng thời giữ cả khóa cũ. thay khóa lại một lần nữa để hoàn tất với cùng khóa mới đó. nếu vẫn không được, hãy nhờ trợ giúp.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = chọn "xem khóa khôi phục" và lưu khóa hiện ra. đó là khóa mở bản sao lưu của bạn hiện tại.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = khóa khôi phục của bạn chưa được thay thế. hãy giữ khóa đã lưu.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = khóa cũ sẽ ngừng hoạt động ngay, và bạn không cần khóa cũ để tạo khóa mới ở đây. bản sao lưu hiện có vẫn còn nguyên vẹn và mở bằng khóa mới, không cần sao lưu lại toàn bộ.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = thay khóa khôi phục của bạn
 

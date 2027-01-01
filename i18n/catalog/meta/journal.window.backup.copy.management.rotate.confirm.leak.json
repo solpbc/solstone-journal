@@ -1,0 +1,16 @@
+{
+  "description": "Opens under the label that replacing the key may not be enough. Who could still read the backup after the key was replaced. \"someone\" is a person who has the old key.",
+  "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9d1bbf3ebff288f1311af536e89dad68bf15cdf72a8413a1e3ef859546aecbaf",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

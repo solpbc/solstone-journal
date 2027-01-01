@@ -361,7 +361,15 @@ function fixture(document) {
   add(management, 'p', { 'data-key-waiting': '', hidden: '' });
   const rotateKey = add(management, 'button', { 'data-action': 'rotate-key', disabled: '' });
   rotateKey.disabled = true;
+  add(management, 'p', { 'data-copy': 'management.rotate_key_caption' });
+  add(management, 'summary', { 'data-copy': 'management.rotate_confirm_leak_title' });
+  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak' });
+  add(management, 'p', { 'data-copy': 'management.rotate_failed_changing', 'data-rotate-unfinished': '', hidden: '' });
+  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak_wait', 'data-rotate-wait': '', hidden: '' });
+  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak_own', 'data-rotate-own': '' });
+  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted': '', hidden: '' });
   const rotateGate = add(management, 'div', { 'data-rotate-gate': '', hidden: '' });
+  add(rotateGate, 'p', { 'data-copy': 'management.rotate_confirm_body' });
   const rotateConfirm = add(rotateGate, 'button', { 'data-action': 'rotate-key-confirm' });
   const rotateCancel = add(rotateGate, 'button', { 'data-action': 'rotate-key-cancel' });
   add(management, 'p', { 'data-last-prune': '' });
@@ -3384,6 +3392,51 @@ for (const mode of ['ok', 'made-500', 'made-cut', 'made-lost']) {
     assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
   });
 }
+
+// restic has no way to shut out someone who already opened the backup, so the
+// question says so, and what the owner can still do about it.
+asyncCase('before the key is replaced, its limit is said, and storage of their own gets a way to close it', async () => {
+  for (const [mode, own] of [['byo', true], ['operated', false]]) {
+    const h = await openBackup(backupJournal(on({ mode })));
+    const line = (name) => h.root.querySelector(`[data-copy="management.rotate_confirm_${name}"]`);
+    // The limit itself is always in view. What it means, and what helps, opens under it.
+    assert.ok(line('leak_title').textContent.endsWith('replacing it may not be enough'));
+    // It can hold the only copy of some media, so what they could delete counts too.
+    assert.match(line('leak').textContent, /^someone who already opened or copied your backup can still read .* may be able to delete it all\.$/);
+    // The new key comes first, and a new repository alone would keep nobody out:
+    // it has the same inner password as the one before. The new credentials are in
+    // the next backup, so the old ones can't stay.
+    assert.ok(/first finish replacing your key and save the new one\. then make new credentials .* delete the old ones there right away\.$/.test(line('leak_own').textContent) && !line('leak_own').textContent.includes('repository'));
+    // Sign-in codes go to their email. A backup holds the journal's own pass to
+    // hosted storage, so nothing says that these steps end every way in.
+    assert.ok(/only you can open your email.*sign out every other device\. that keeps them from signing in again, but may not shut out someone who already opened your backup\. if that may have happened, get help\.$/.test(line('leak_hosted').textContent));
+    assert.deepStrictEqual([line('leak_own').hidden, line('leak_hosted').hidden], [!own, own], mode);
+  }
+  // Restore refuses a key that no backup has in it yet, and a paused one makes none.
+  const h = await openBackup(backupJournal(on()));
+  const says = (name) => h.root.querySelector(`[data-copy="management.${name}"]`).textContent;
+  assert.match(says('rotate_confirm_body'), /once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished\. if backup is paused, resume it/);
+  assert.ok(!/restor/.test(h.window.JournalI18n.render('journal.window.backup.copy.management.paused.body')));
+  // The old key may still restore right after the change, and the new one can't yet.
+  assert.match(says('rotate_key_caption'), /^once you replace your key, the old one stops restoring your backup\. you don't need it to make a new one here\./);
+  assert.ok(!/right away|new (one|key) (can )?restore|restore with/.test(says('rotate_key_caption')), says('rotate_key_caption'));
+  // With new credentials, a change that didn't finish never can. So they're not
+  // suggested until it has.
+  for (const mode of ['byo', 'operated']) {
+    const stuck = await openBackup(backupJournal(on({ mode, recovery_key_revocation_unresolved: true })));
+    const at = (mark) => stuck.root.querySelector(`[data-rotate-${mark}]`);
+    assert.deepStrictEqual(['unfinished', 'wait', 'own', 'hosted'].map((mark) => at(mark).hidden), [false, mode === 'operated', true, mode !== 'operated'], mode);
+    assert.match(at('wait').textContent, /^finish this before you change your storage credentials, because it can't finish with new ones\./);
+    assert.match(at('unfinished').textContent, /didn't finish\. .*replace the key again to finish with the same new key/);
+  }
+  for (const mark of ['unfinished', 'wait']) assert.strictEqual(h.root.querySelector(`[data-rotate-${mark}]`).hidden, true);
+  assert.match(h.window.JournalI18n.render('journal.window.backup.copy.management.rotate.failed.replaced'), /it can restore once a backup made with it has finished\.$/);
+  // It's read before the key is replaced, and it's still there when that's done:
+  // the question itself goes away with the answer.
+  const page = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
+  const part = page.slice(page.indexOf('data-place="new-key"'), page.indexOf('rotate-key-confirm'));
+  assert.deepStrictEqual(part.match(/management\.rotate_\w+|data-rotate-\w+|data-action="rotate-key"|<\/?details/g), ['management.rotate_key_summary', 'management.rotate_key_caption', '<details', 'management.rotate_confirm_leak_title', 'management.rotate_confirm_leak', 'management.rotate_failed_changing', 'data-rotate-unfinished', 'management.rotate_confirm_leak_wait', 'data-rotate-wait', 'management.rotate_confirm_leak_own', 'data-rotate-own', 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted', '</details', 'data-action="rotate-key"', 'data-rotate-gate', 'management.rotate_confirm_title', 'management.rotate_confirm_body']);
+});
 
 const holds = (harness) => harness.window.SolViews.current().ctx.kept;
 

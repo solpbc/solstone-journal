@@ -946,9 +946,19 @@ journal.window.backup.copy.hosted.open.portal = open the services portal
 
 journal.window.backup.copy.management.rotate.confirm.action = replace key
 
-journal.window.backup.copy.management.rotate.confirm.body = your old key stops working right away, and you don't need it to create a new one here. your existing backups stay intact and open with the new key, without backing everything up again. save and confirm the new key on the next screen before leaving.
+journal.window.backup.copy.management.rotate.confirm.body = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = keep current key
+
+journal.window.backup.copy.management.rotate.confirm.leak = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = if someone else could have your old key, replacing it may not be enough
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = finish this before you change your storage credentials, because it can't finish with new ones. once it's done, you can read here how to keep someone out of your storage.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, then once your new key is saved, make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. that keeps them from signing in again, but may not shut out someone who already opened your backup. if that may have happened, get help.
 
 journal.window.backup.copy.management.rotate.confirm.title = replace your recovery key?
 
@@ -8407,7 +8417,7 @@ journal.window.backup.copy.management.pause.caption = stops backups, spot-checks
 
 journal.window.backup.copy.management.pause.title = pause backup
 
-journal.window.backup.copy.management.paused.body = no backups run until you resume. your backup stays as it was, and restoring still works.
+journal.window.backup.copy.management.paused.body = no backups run until you resume. your backup stays as it was.
 
 journal.window.backup.copy.management.paused.hosted.note = pausing doesn't turn off encrypted backup in the services portal.
 
@@ -8423,7 +8433,7 @@ journal.window.backup.copy.management.retention.labels.monthly = monthly
 
 journal.window.backup.copy.management.retention.labels.weekly = weekly
 
-journal.window.backup.copy.management.rotate.key.caption = your old key stops working right away, and you don't need it to create a new one here. your existing backups stay intact and open with the new key, without backing everything up again.
+journal.window.backup.copy.management.rotate.key.caption = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
 
 journal.window.backup.copy.management.rotate.key.summary = replace your recovery key
 
@@ -8691,7 +8701,7 @@ journal.window.backup.copy.operation.reason.labels.failed = that couldn't be fin
 
 journal.window.backup.copy.management.rotate.failed.changing = the change to a new recovery key didn't finish. choose "view recovery key" and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
 
-journal.window.backup.copy.management.rotate.failed.replaced = choose "view recovery key" and save the key it shows. it's the one that opens your backup now.
+journal.window.backup.copy.management.rotate.failed.replaced = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = your recovery key wasn't replaced. keep the one you saved.
 

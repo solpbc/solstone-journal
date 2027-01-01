@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- the backup page used to say that a replaced recovery key stops working right away. but someone who already opened or copied your backup with it can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all. to read what you can do, open "replace your recovery key" on the backup page. a new key can restore only after your next backup has finished, and the page now says that too.
 - in Arabic, searching for شركة now finds الشركة and شركتنا too. you can also type ٣٤ to find 34.
 - on an agent's page, when you change what the agent can see, a bar now stays in view. it says how many changes aren't saved yet, with buttons to save or undo them.
 - on the tiles view, "tiles to try" now says a tile can read your journal but can't change it, so you know before you add one.

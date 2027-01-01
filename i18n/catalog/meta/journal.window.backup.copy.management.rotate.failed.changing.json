@@ -1,5 +1,5 @@
 {
-  "description": "Shown after the reason a recovery key change failed, when it had already started.",
+  "description": "Shown after the reason a recovery key change failed, when it had already started. Also shown by itself, where the key is replaced, for as long as the change isn't finished.",
   "context": "Journal window, backup page. A change of the recovery key that did not finish. Either key may be the one that opens the backup, so the owner has to keep both. \"view recovery key\" is a button on the page.",
   "bundles": [
     "journal-window"

@@ -1,0 +1,16 @@
+{
+  "description": "Follows the line that replacing the key may not be enough. Only for a backup that sol pbc hosts. The services portal is the website where the owner signs in to manage that: use the same words for it as elsewhere on this page.",
+  "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab89b973ed854e93ef4a410c68abb40724f79bd3126e9e9b97dacf3fae44275f",
+  "max_length": 500,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

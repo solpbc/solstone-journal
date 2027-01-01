@@ -1,0 +1,16 @@
+{
+  "description": "Follows the lines on who could still read the backup after the key was replaced. \"them\" is that person. Only for a backup in storage of the owner's own. The order matters: the change to the new key has to finish first, then the credentials. \"change destination\" is the label of a button on the same page: use the same words as that button.",
+  "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1300e8d3c474d0d53edd8325227b73c34a4d3ed8c8afaf59ac6ad5286dd44348",
+  "max_length": 500,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

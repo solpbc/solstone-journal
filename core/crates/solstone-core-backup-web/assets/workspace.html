@@ -266,12 +266,20 @@
       <details class="backup-disclose backup-rotate-key" data-place="new-key">
         <summary data-copy="management.rotate_key_summary"></summary>
         <p class="backup-warning" data-copy="management.rotate_key_caption"></p>
+        <details class="backup-disclose">
+          <summary data-copy="management.rotate_confirm_leak_title"></summary>
+          <p class="backup-warning" data-copy="management.rotate_confirm_leak"></p>
+          <p class="backup-warning" data-copy="management.rotate_failed_changing" data-rotate-unfinished hidden></p>
+          <p class="backup-warning" data-copy="management.rotate_confirm_leak_wait" data-rotate-wait hidden></p>
+          <p class="backup-warning" data-copy="management.rotate_confirm_leak_own" data-rotate-own></p>
+          <p class="backup-warning" data-copy="management.rotate_confirm_leak_hosted" data-rotate-hosted hidden></p>
+        </details>
         <div class="backup-panel-actions">
           <button type="button" class="danger" data-action="rotate-key" data-copy="action_labels.rotate_key"></button>
         </div>
-        <div class="backup-rotate-gate" data-rotate-gate role="group" hidden>
-          <p class="backup-rotate-gate-title" data-copy="management.rotate_confirm_title"></p>
-          <p class="backup-warning" data-copy="management.rotate_confirm_body"></p>
+        <div class="backup-rotate-gate" data-rotate-gate role="group" aria-labelledby="backup-rotate-title" aria-describedby="backup-rotate-body" hidden>
+          <p class="backup-rotate-gate-title" id="backup-rotate-title" data-copy="management.rotate_confirm_title"></p>
+          <p class="backup-warning" id="backup-rotate-body" data-copy="management.rotate_confirm_body"></p>
           <div class="backup-panel-actions">
             <button type="button" class="danger" data-action="rotate-key-confirm" data-copy="management.rotate_confirm_action"></button>
             <button type="button" data-action="rotate-key-cancel" data-copy="management.rotate_confirm_cancel"></button>

@@ -1,0 +1,16 @@
+{
+  "description": "The label of a fold above the button that replaces the recovery key. It's always visible, and opens to what replacing the key can't do and what helps. One sentence without a full stop.",
+  "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "346bc66c67134203da94be03cbbcfdb95c407d9f48e8aa5921f7f96721f16c30",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

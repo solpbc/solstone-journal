@@ -151,6 +151,12 @@
       "rotate_key_caption": window.JournalI18n.render('journal.window.backup.copy.management.rotate.key.caption'),
       "rotate_confirm_title": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.title'),
       "rotate_confirm_body": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.body'),
+      "rotate_confirm_leak_title": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.leak.title'),
+      "rotate_confirm_leak": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.leak'),
+      "rotate_confirm_leak_own": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.leak.own'),
+      "rotate_confirm_leak_hosted": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.leak.hosted'),
+      "rotate_confirm_leak_wait": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.leak.wait'),
+      "rotate_failed_changing": window.JournalI18n.render('journal.window.backup.copy.management.rotate.failed.changing'),
       "rotate_confirm_action": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.action'),
       "rotate_confirm_cancel": window.JournalI18n.render('journal.window.backup.copy.management.rotate.confirm.cancel'),
       "retention_hint": window.JournalI18n.render('journal.window.backup.copy.management.retention.hint'),
@@ -812,6 +818,13 @@
   function renderHostedLocation() {
     const hosted = state.hosted || {};
     setElementHidden('[data-hosted-reconnect]', !state.offer_hosted_reconnect);
+    // Only the owner's own storage has credentials they can replace. A change that
+    // didn't finish needs the ones it began with, so with new ones it never could.
+    const unfinished = state.recovery_key_revocation_unresolved === true;
+    setElementHidden('[data-rotate-unfinished]', !unfinished);
+    setElementHidden('[data-rotate-wait]', state.mode === 'operated' || !unfinished);
+    setElementHidden('[data-rotate-own]', state.mode === 'operated' || unfinished);
+    setElementHidden('[data-rotate-hosted]', state.mode !== 'operated');
     const section = root.querySelector('[data-hosted-location-section]');
     if (!section) return;
     const operated = state.mode === 'operated' && hosted.bound;
