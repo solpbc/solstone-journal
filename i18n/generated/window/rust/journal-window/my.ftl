@@ -2682,6 +2682,102 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e756e72656
    *[other] { $count } files didn't come through
 }
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6269672e66696c6573 = put the big files together. this can take a while too, and shows nothing.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6269672e66696c65732e73697a65 = the number at the end of a part's name is the size of the whole file, in bytes. if a file is smaller than that, the disk is full, or one of its parts is missing.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e636c6f7365 = then close the window. the passphrase is still in it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e656e676c6973682e62656c6f77 = in English: further down in this text
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e65766572797468696e672e6261636b = getting everything back
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6578616d706c65 = an example
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6578616d706c652e6769766573 = step 4 gives
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6578616d706c652e6b6579 = with this made-up recovery key
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c64657273 = files that were saved together are in one folder, with a long name. in it:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e616761696e = files and folders whose name was already taken. what's in them can be different, so look at these too
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e66696c6573 = your files, with their names, folders and dates
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e6c697374 = what was saved, and what couldn't be, as text. words from your files and small copies of photos are here too, but not as separate pictures
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e7061727473 = the parts of big files, before step 8 put them together
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6765742e70726f6772616d = get age yourself, from https://github.com/FiloSottile/age. don't run a program that you find on this drive, whatever it's called.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e676f2e7468657265 = go to this folder. type "cd", a space, and drag the folder itself, "solstone-archive", into the window. then press return.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e686f772e746f2e74797065 = do the steps in order, all in one window. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5 to 8, nothing happens until you've entered the line "done".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e696e73696465 = in it are files that somebody chose to save. the journal itself isn't here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b656570 = keep this archive until you've looked at your files. if the big ones have their full size, you can remove the "parts" folder that's next to "files".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b6579 = enter the recovery key, all on one line. it isn't shown while you type. capitals, spaces and dashes don't matter.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b65792e6c656e677468 = it has to say 64 characters. if it doesn't, do this step again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c656176652e616c6f6e65 = don't change or rename anything in here. you can copy the whole folder.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c697374 = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are two copies of the list, in case one is damaged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e6f70656e = the open keys are now in the new folder, in "keys.txt". if you stop or start over, delete that file first, and empty the trash if it went there.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e776f726b6564 = if the last try gives no error, it worked. if it says "incorrect passphrase" for both, go back to step 3. if it keeps saying that, this is another journal's key. for any other error, go back to step 1.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e616d65732e616c696b65 = if the files came from a linux computer, do all of this on linux. "A.jpg" and "a.jpg" can be two files there. on most macs and on windows they're one, and only the last one stays.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e65656473 = the files are sealed. to open them you need two things:
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e656564732e6b6579 = the recovery key of the solstone journal that saved them. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e656564732e6e6f7468696e672e656c7365 = nothing else is needed, not solstone and not the journal.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e656564732e70726f6772616d = age, version 1.3 or later. it's a free program.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e65772e666f6c646572 = say where your files should go. it has to be a new folder, on a disk with a bit more than twice as much free space as this folder takes up.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e65772e666f6c6465722e6f74686572 = for another name, change "recovered" and leave the rest. for another disk, write the whole path between the quotes, like "/Volumes/photos/recovered" on a mac. if it says "File exists", choose another name and do this step again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373706872617365 = turn it into this archive's passphrase. on a mac, write "shasum -a 256" instead of "sha256sum".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e706173737068726173652e73686f776e = the passphrase is the 64 letters and numbers it shows, without the dash. at the end of this text there's an example to compare with.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f72642e66696c65 = there can also be a file called "password.txt", from step 7. it has the password of the zip that's in "files".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f726473 = skip this if "solstone-archive" has no folder called "passwords", or if that folder is empty. some zips were saved with the password that opens them. this writes each password into a "password.txt" of its own, in the folder that its zip came out in. it asks for the passphrase from step 4 once for each password.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f7264732e77726f6e67 = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e706965636573 = open every piece and unpack it. this can take hours, and shows nothing if all goes well. it's finished when you can type again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e616c6c = if it says "not everything came out" for every piece, look at the version of age again. if it's older than 1.3, get a newer one and do this step again. if not, start over from step 1.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e64616d61676564 = anything else means that the piece is damaged. what's in the other pieces is fine.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e666577 = if it says "not everything came out" for a few pieces, look at the error above it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e66756c6c = "no space left" means that the disk is full. start over from step 2 with another disk.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e6e616d6573 = an error from "tar" means that this disk can't hold some name or link. the other files in that piece came out. a disk that's made for macs or for linux can hold more of them.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e72656d6f76652e6b657973 = remove the keys. anyone who has them can open this archive, and others from the same journal.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7465726d696e616c = these steps are for the terminal, an app that's already on a mac or a linux computer.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e76657273696f6e = first, see which age you have. it has to be 1.3 or later.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e77686174 = this folder is a solstone archive. it was made while the format could still change, so newer ones can be different.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e776861742e796f752e676574 = what you get
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e77696e646f7773 = on windows, first copy this folder to the top of the c: disk. then use a linux terminal (WSL), and get age inside it. for step 1, type "cd /mnt/c/solstone-archive". your files end up in the linux home folder, so copy them out when you're done.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e64726976652e6279 = check it by
 
 m6a6f75726e616c2e77696e646f772e617263686976652e64726976652e636865636b2e61736b6564 = your journal has been asked.
