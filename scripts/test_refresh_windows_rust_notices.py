@@ -3,6 +3,7 @@
 # Copyright (c) 2026 sol pbc
 
 """Dependency-edge admission regressions for the mechanical notice refresh."""
+import contextlib
 import copy
 import io
 import json
@@ -2440,6 +2441,44 @@ class NoticeClosureCheckTest(unittest.TestCase):
         moved = "pin@1.0.0 (git+https://example.test/pin?tag=v2#bbb)"
         self.assertEqual(refresh.uncovered_notice_closure(self.index(), {moved}), [])
 
+    def reached(self, *, kind=None, root="solstone-core", index=None):
+        """`changed` is reached through our own `reader`, and `away` by nothing."""
+        names = [("solstone-core", None), ("reader", None), ("changed", None), ("away", None),
+                 ("other", None), ("ffmpeg-sys-next", None), ("regex", SOURCE)]
+        dep = lambda name, kind=None: {"name": name, "pkg": name, "dep_kinds": [{"kind": kind, "target": None}]}
+        edges = {"solstone-core": [dep("reader"), dep("ffmpeg-sys-next"), dep("regex")], "reader": [dep("changed", kind)]}
+        meta = {"packages": [{"id": name, "name": name, "version": "1.0.0", "source": source} for name, source in names],
+                "resolve": {"nodes": [{"id": name, "deps": edges.get(name, [])} for name, _ in names]}}
+        owned = frozenset({"reader"})
+        return refresh.unlisted_path_dependencies(meta, [root], owned, index or {})
+
+    def test_a_changed_package_without_a_row_is_named(self):
+        self.assertEqual(self.reached(), ["changed@1.0.0"])
+        self.assertEqual(self.reached(kind="build"), ["changed@1.0.0"])
+
+    def test_a_changed_package_that_windows_never_reaches_is_not(self):
+        self.assertEqual(self.reached(kind="dev"), [])
+        self.assertEqual(self.reached(root="other"), [])
+
+    def test_only_a_noticed_row_for_that_version_counts(self):
+        row = {"name": "changed", "version": "1.0.0", "windows_notice_population": True}
+        self.assertEqual(self.reached(index={"path_dependencies": [row]}), [])
+        for wrong in ({"version": "1.0.1"}, {"windows_notice_population": False}):
+            self.assertEqual(self.reached(index={"path_dependencies": [{**row, **wrong}]}), ["changed@1.0.0"])
+
+    def test_the_check_says_both(self):
+        with (patch.object(refresh, "query_cargo_metadata", return_value={}),
+              patch.object(refresh, "windows_roots", return_value=[]),
+              patch.object(refresh, "load_index", return_value=self.index()),
+              patch.object(refresh, "selected_external_identities", return_value={self.noticed}),
+              patch.object(refresh, "unlisted_path_dependencies") as unlisted):
+            for found, code in ([], 0), (["changed@1.0.0"], 1):
+                unlisted.return_value = found
+                said = io.StringIO()
+                with contextlib.redirect_stderr(said):
+                    self.assertEqual(refresh.check_notice_closure(refresh.ROOT), code)
+                self.assertEqual("changed@1.0.0" in said.getvalue(), bool(found))
+
     def test_the_check_needs_no_prior_archive(self):
         with patch.object(refresh, "check_notice_closure", return_value=0) as check:
             self.assertEqual(refresh.main(["--check-closure"]), 0)
@@ -2780,7 +2819,7 @@ class VendoredCrateOutsideWindows(unittest.TestCase):
 
     def test_refusals(self):
         for options, message in (
-            ({"reached": True}, "reaches vendored crate"),
+            ({"reached": True}, "reaches changed package"),
             ({"source": "// somebody's\n"}, "is not the 0.10.0 tree"),
             ({"manifest_name": "hayro-syntax-fork"}, "is not the 0.10.0 tree"),
             ({"manifest_version": "0.10.1"}, "is not the 0.10.0 tree"),
@@ -2794,7 +2833,7 @@ class VendoredCrateOutsideWindows(unittest.TestCase):
     def test_check_closure_refuses_it_only_once_windows_reaches_it(self):
         for reached, status, message in (
             (False, 0, "Windows notice closure covered"),
-            (True, 1, "reaches vendored crate(s) ['hayro-syntax']"),
+            (True, 1, "Windows reaches changed package(s) ['hayro-syntax@0.10.0']"),
         ):
             with self.subTest(reached=reached), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)

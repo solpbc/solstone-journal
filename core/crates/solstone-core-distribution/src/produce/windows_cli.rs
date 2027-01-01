@@ -119,7 +119,8 @@ fn workspace_owned_crate_names(repo: &Path) -> Result<BTreeSet<String>, String> 
 /// pass. The licence basis for redistributing `ffmpeg-sys-next` was reviewed
 /// separately; it is not a condition on this check. `hayro-syntax` isn't built
 /// for Windows, and the notices for the other systems have its licences and
-/// its tree's digest.
+/// its tree's digest. `scripts/refresh_windows_rust_notices.py` refuses, with
+/// `--check-closure` too, once Windows reaches it without a row of its own.
 const KNOWN_THIRD_PARTY_NO_SOURCE_EXCEPTIONS: &[&str] = &["ffmpeg-sys-next", "hayro-syntax"];
 
 const VELOPACK_PUBLISHED_CRATE_SHA256: &str =

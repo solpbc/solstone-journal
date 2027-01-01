@@ -136,6 +136,10 @@ the additions by every addition check in the fourth case, and the closure must
 gain exactly the named additions and lose exactly the named removals and
 departures.
 
+A package that we changed, under `core/vendor`, has no `source` in the lock, so
+none of the above sees one that Windows newly reaches. Both a refresh and
+`--check-closure` refuse it until the index has a `path_dependencies` row for it.
+
 The sixth is a **licence-identical crates.io upgrade**. Each removed version
 must pair with one newer version of the same crate, with lock checksums on
 both sides. Only the upgraded .crate archives are acquired; every other
@@ -296,6 +300,11 @@ FORBIDDEN_PATH_FRAGMENTS = (
     "suze.local",
 )
 FORBIDDEN_ID_PATTERN = re.compile(rb"(?<![a-z0-9])req[_-][a-z0-9]{4,}")
+
+
+# Packages under core/vendor whose own licence asks for nothing to go with a
+# binary (WTFPL), so the index needs no row for them.
+PATH_DEPENDENCIES_WITHOUT_NOTICE = frozenset({"ffmpeg-sys-next"})
 
 
 class RefreshError(Exception):
@@ -724,7 +733,8 @@ def windows_roots(repo: Path) -> list[str]:
     )
 
 
-def selected_external_identities(meta: dict[str, Any], roots: list[str]) -> set[str]:
+def reached_packages(meta: dict[str, Any], roots: list[str]) -> list[dict[str, Any]]:
+    """Every package that what ships for Windows is built from, ours included."""
     packages = {p["id"]: p for p in meta["packages"]}
     nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
     pending = [
@@ -744,20 +754,47 @@ def selected_external_identities(meta: dict[str, Any], roots: list[str]) -> set[
         for dep in nodes[pkg_id]["deps"]:
             if any(kind["kind"] != "dev" for kind in dep["dep_kinds"]):
                 pending.append(dep["pkg"])
-    vendored = sorted(
-        packages[pkg_id]["name"] for pkg_id in seen
-        if not packages[pkg_id]["source"] and packages[pkg_id]["name"] in VENDORED_OUTSIDE_WINDOWS
-    )
-    if vendored:
-        raise RefreshError(
-            f"a Windows binary reaches vendored crate(s) {vendored}, and the "
-            "Windows notices have no row for them; add one before this ships"
-        )
+    return [packages[pkg_id] for pkg_id in seen]
+
+
+def selected_external_identities(meta: dict[str, Any], roots: list[str]) -> set[str]:
     return {
-        f"{packages[pkg_id]['name']}@{packages[pkg_id]['version']} ({packages[pkg_id]['source']})"
-        for pkg_id in seen
-        if packages[pkg_id]["source"]
+        f"{package['name']}@{package['version']} ({package['source']})"
+        for package in reached_packages(meta, roots)
+        if package["source"]
     }
+
+
+def unlisted_path_dependencies(
+    meta: dict[str, Any], roots: list[str], owned: frozenset[str], index: dict[str, Any]
+) -> list[str]:
+    """The packages under core/vendor that Windows reaches and the index has no row for.
+
+    A package that we changed has no `source` in the lock, like one of our own, so
+    neither the population digest nor the notice closure sees it. The roots are
+    what we ship ourselves.
+    """
+    known = owned | set(roots) | PATH_DEPENDENCIES_WITHOUT_NOTICE
+    listed = {
+        (row.get("name"), row.get("version"))
+        for row in index.get("path_dependencies", [])
+        if row.get("windows_notice_population") is True
+    }
+    return sorted(
+        f"{package['name']}@{package['version']}"
+        for package in reached_packages(meta, roots)
+        if not package["source"]
+        and package["name"] not in known
+        and (package["name"], package["version"]) not in listed
+    )
+
+
+def unlisted_message(unlisted: list[str]) -> str:
+    return (
+        f"Windows reaches changed package(s) {unlisted} that the index has no "
+        "path_dependencies row for, so they would ship without their licence. "
+        "This script can't add such a row yet."
+    )
 
 
 def selected_from_graph(graph: dict[str, Any], roots: list[str]) -> set[str]:
@@ -895,7 +932,7 @@ def declared_workspace_crates(repo: Path) -> frozenset[str]:
 # Third-party crates kept in `core/vendor` as changed copies that aren't built
 # for Windows. Cargo.lock gives them no source, like a crate of ours. Their
 # notices are in the other targets' files, and Windows has no row for them, so
-# `selected_external_identities` refuses once a Windows binary reaches one.
+# `unlisted_path_dependencies` names one that a Windows binary reaches.
 VENDORED_OUTSIDE_WINDOWS = frozenset({"hayro-syntax"})
 
 
@@ -1137,15 +1174,21 @@ def check_notice_closure(repo: Path) -> int:
     moves no digest. A cut with no refresh never reaches
     `require_explained_notice_closure`, so this asks the same question directly.
     A package leaving the closure stays noticed, which is the conservative side.
+    A package that we changed is in neither, so it's looked for by itself.
     """
-    closure = selected_external_identities(query_cargo_metadata(repo), windows_roots(repo))
-    uncovered = uncovered_notice_closure(load_index(repo), closure)
+    meta, roots, index = query_cargo_metadata(repo), windows_roots(repo), load_index(repo)
+    unlisted = unlisted_path_dependencies(meta, roots, declared_workspace_crates(repo), index)
+    if unlisted:
+        print(unlisted_message(unlisted), file=sys.stderr)
+    closure = selected_external_identities(meta, roots)
+    uncovered = uncovered_notice_closure(index, closure)
     if uncovered:
         print(
             f"the Windows notice closure reaches package(s) the notices don't cover: {uncovered}. "
             "Review each licence, then refresh with --admit-closure-promotion NAME@VERSION.",
             file=sys.stderr,
         )
+    if unlisted or uncovered:
         return 1
     print(f"Windows notice closure covered: {len(closure)} external packages")
     return 0
@@ -3087,6 +3130,9 @@ def refresh(
     new_meta = query_cargo_metadata(repo)
     new_graph = normalize_graph(new_meta)
     roots = windows_roots(repo)
+    unlisted = unlisted_path_dependencies(new_meta, roots, declared_workspace_crates(repo), old)
+    if unlisted:
+        raise RefreshError(unlisted_message(unlisted))
 
     def added_identity(row: dict[str, Any]) -> str:
         return normalize_identity(f"{row['name']}@{row['version']} ({row['source']})")
