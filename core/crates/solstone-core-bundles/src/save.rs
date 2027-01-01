@@ -22,6 +22,7 @@ use crate::batch::Printed;
 use crate::check::is_an_answer;
 use crate::disk::{self, Disks, PastCache, Step};
 use crate::entry::{Entry, Problem, What};
+use crate::insides::Lengths;
 use crate::intake::Sources;
 use crate::keys::Keys;
 use crate::list::Source;
@@ -93,7 +94,7 @@ pub(crate) struct Item {
     pub(crate) entry: Entry,
     pub(crate) listed: Print,
     /// None when its name can't be made into a path here.
-    file: Option<PathBuf>,
+    pub(crate) file: Option<PathBuf>,
 }
 
 /// Works out where what's listed goes. Several files that were handed over
@@ -564,17 +565,32 @@ impl Workspace<'_> {
         }
     }
 
-    /// Removes what's left on a drive of bundles that were stopped.
+    /// Removes what's left on a drive of bundles that were stopped, and of ones
+    /// that the journal's Trash has erased. That a bundle can't be found is no
+    /// reason for it: that can be a bad disk or half a backup. The names of what
+    /// has to wait stay on record.
     pub(crate) fn remove_left(&self, drive: &Drive<'_>, place: &mut Place) -> Done<()> {
-        while let Some((bundle, names)) = place.to_remove.first_key_value() {
-            // What the journal has isn't anyone's to remove here.
-            if !self.is_finished(bundle) {
-                for name in names {
-                    let removed = drive.remove_piece(name).map_err(Trouble::Drive);
-                    removed.map_err(|trouble| drive.why(trouble))?;
-                }
+        let remove = |names: &[String]| -> Done<()> {
+            for name in names {
+                let removed = drive.remove_piece(name).map_err(Trouble::Drive);
+                removed.map_err(|trouble| drive.why(trouble))?;
             }
-            place.to_remove.pop_first();
+            Ok(())
+        };
+        // What the journal has isn't anyone's to remove here.
+        place.to_remove.retain(|id, _| !self.is_finished(id));
+        let stopped = place.to_remove.keys().filter(|id| self.is_nowhere(id));
+        for id in stopped.cloned().collect::<Vec<_>>() {
+            remove(&place.to_remove[&id])?;
+            place.to_remove.remove(&id);
+            // It can have been cut off right before the journal got it.
+            place.holds.remove(&id);
+        }
+        let erased = place.when_erased.keys().filter(|id| self.is_erased(id));
+        for id in erased.cloned().collect::<Vec<_>>() {
+            remove(&place.when_erased[&id])?;
+            place.when_erased.remove(&id);
+            place.holds.remove(&id);
         }
         self.save_place(place)
     }
@@ -603,7 +619,8 @@ fn needs(
         }
     }
     let lists = state.pieces.values().filter(|live| live.list);
-    let list = (3 * job.length).saturating_sub(lists.map(|live| live.length).sum());
+    let list = 3 * job.length + Lengths::of(folder).sum();
+    let list = list.saturating_sub(lists.map(|live| live.length).sum());
     let sealed = |bytes: u64| bytes + bytes / 1000;
     let pieces = (bytes + list) / (sizes.piece / 2) + 2;
     Ok(sealed(bytes + list) + pieces * 16 * 1024)

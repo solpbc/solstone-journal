@@ -2340,3 +2340,191 @@ fn oversized_table_keeps_the_shorter_layout_when_the_wide_one_hits_the_limit() {
     };
     assert!(doc.truncated && !doc.plain_text.is_empty());
 }
+
+fn build_odt(body: &str, more: &[(&str, &[u8])]) -> Vec<u8> {
+    let content = format!(
+        "<office:document-content><office:body><office:text>{body}</office:text></office:body></office:document-content>"
+    );
+    let mut entries: Vec<(&str, &[u8])> = vec![
+        ("mimetype", b"application/vnd.oasis.opendocument.text"),
+        ("content.xml", content.as_bytes()),
+    ];
+    entries.extend(more);
+    build_zip(&entries)
+}
+
+fn text_of(bytes: &[u8], name: &str) -> String {
+    match extract_bytes(bytes, Some(name), &ExtractLimits::desktop()) {
+        Ok(ExtractOutcome::Extracted(document)) => document.plain_text,
+        other => panic!("{name}: {other:?}"),
+    }
+}
+
+/// These names appear in text about the parser too, and that text is the document's.
+#[test]
+fn a_document_can_mention_the_office_parser() {
+    let line = "office_oxide::limits::set_max_text_chars is a function";
+    let notice = "[output truncated: that is what it said]";
+    let note = format!("{line}\n{notice}\n");
+    assert_eq!(text_of(note.as_bytes(), "a.csv"), note.trim());
+    let page = format!("<html><body><p>{line}</p><p>{notice}</p></body></html>");
+    assert!(text_of(page.as_bytes(), "a.html").contains(line));
+    let odt = build_odt(&format!("<p>{line}</p><p>{notice}</p>"), &[]);
+    let text = text_of(&odt, "a.odt");
+    assert!(text.contains(line) && text.contains(notice));
+    // In an Office document only what looks like the parser's own notice goes.
+    let docx = build_docx(
+        r#"<w:p><w:r><w:t>use office_oxide::Document;</w:t></w:r></w:p>"#,
+        None,
+    );
+    assert_eq!(text_of(&docx, "a.docx"), "use office_oxide::Document;");
+}
+
+/// Each of these is small, and used to take many times longer the longer it was.
+#[test]
+fn documents_that_repeat_themselves_are_read_quickly() {
+    let quick = |name: &str, bytes: Vec<u8>| {
+        let since = std::time::Instant::now();
+        let read = extract_bytes(&bytes, Some(name), &ExtractLimits::desktop());
+        let took = since.elapsed().as_secs();
+        assert!(took < 20, "{name} took {took} s");
+        read
+    };
+    let notices = "(office_oxide::limits::)".repeat(200_000);
+    let docx = build_docx(&format!("<w:p><w:r><w:t>{notices}</w:t></w:r></w:p>"), None);
+    let _ = quick("one-line.docx", docx);
+    let lines: String = (0..60_000)
+        .map(|n| format!("<w:p><w:r><w:t>office_oxide::limits:: {n:x}</w:t></w:r></w:p>"))
+        .collect();
+    let _ = quick("many-lines.docx", build_docx(&lines, None));
+
+    let repeats = " z=\"\"".repeat(60_000);
+    let names: String = (0..60_000).map(|n| format!(" a{n:x}=\"\"")).collect();
+    let odt = build_odt(&format!("<s{names}{repeats}/><p>x</p>"), &[]);
+    let _ = quick("attributes.odt", odt);
+
+    let headers: String = (0..60_000).map(|n| format!("<p>{n:x}</p>")).collect();
+    let styles = format!(
+        "<document-styles><master-styles><master-page>{headers}</master-page></master-styles></document-styles>"
+    );
+    let odt = build_odt("<p>x</p>", &[("styles.xml", styles.as_bytes())]);
+    assert!(matches!(
+        quick("headers.odt", odt),
+        Ok(ExtractOutcome::Extracted(_))
+    ));
+
+    let spaces = " ".repeat(400_000);
+    let cells = "\\nestcell".repeat(40_000);
+    let rtf = format!("{{\\rtf1\\ansi \\intbl x{spaces}{cells}}}");
+    let _ = quick("cells.rtf", rtf.into_bytes());
+
+    let count = 3_000;
+    let long = "n".repeat(3_000);
+    let unread: Vec<String> = (0..count).map(|n| format!("{long}{n}")).collect();
+    let items: String = (0..count)
+        .map(|n| format!("<item id=\"a{n}\" href=\"{n}.html\" media-type=\"text/html\"/>"))
+        .collect();
+    let spine: String = (0..count)
+        .map(|n| format!("<itemref idref=\"a{n}\"/>"))
+        .collect();
+    let opf = format!("<package><manifest>{items}</manifest><spine>{spine}</spine></package>");
+    let container = "<container><rootfiles><rootfile full-path=\"c.opf\"/></rootfiles></container>";
+    let mut entries: Vec<(&str, &[u8])> = vec![
+        ("mimetype", b"application/epub+zip"),
+        ("META-INF/container.xml", container.as_bytes()),
+        ("c.opf", opf.as_bytes()),
+    ];
+    entries.extend(unread.iter().map(|name| (name.as_str(), &b""[..])));
+    let _ = quick("chapters.epub", build_epub(&entries));
+}
+
+/// What each of these keeps in memory is counted, however little it says.
+#[test]
+fn documents_that_grow_when_read_are_stopped() {
+    // Two spaces for each of its 245 lists, in front of every letter.
+    let body = format!(
+        "{}<list-item>{}</list-item>{}",
+        "<list>".repeat(245),
+        "<p>x</p>".repeat(20_000),
+        "</list>".repeat(245)
+    );
+    let odt = build_odt(&body, &[]);
+    let Ok(ExtractOutcome::Extracted(lists)) =
+        extract_bytes(&odt, Some("a.odt"), &ExtractLimits::desktop())
+    else {
+        panic!("expected Extracted");
+    };
+    assert_eq!(lists.plain_text.matches('x').count(), 20_000);
+    let longest = lists.markdown.lines().map(str::len).max();
+    assert!(longest <= Some(40), "{longest:?}");
+
+    let wide = format!(
+        "<table><table-row>{}</table-row>{}</table>",
+        "<table-cell><p>a</p></table-cell>".repeat(256),
+        "<table-row><table-cell><p>a</p></table-cell></table-row>".repeat(2_000)
+    );
+    let nest = |depth: usize| {
+        let open = "<table><table-row><table-cell>".repeat(depth);
+        let close = "</table-cell></table-row></table>".repeat(depth);
+        build_odt(&format!("{open}{wide}{close}"), &[])
+    };
+    let read = |bytes: &[u8]| extract_bytes(bytes, Some("a.odt"), &ExtractLimits::desktop());
+    assert!(matches!(read(&nest(1)), Ok(ExtractOutcome::Extracted(_))));
+    assert!(matches!(
+        read(&nest(40)),
+        Err(ExtractError::LimitExceeded(_))
+    ));
+
+    // Each row is made as wide as the widest.
+    let rtf = format!(
+        "{{\\rtf1\\ansi \\intbl {}\\row {}}}",
+        "y\\cell ".repeat(256),
+        "\\intbl x\\cell\\row ".repeat(3_000)
+    );
+    let Ok(ExtractOutcome::Extracted(table)) =
+        extract_bytes(rtf.as_bytes(), Some("a.rtf"), &ExtractLimits::desktop())
+    else {
+        panic!("expected Extracted");
+    };
+    assert!(table.truncated);
+    assert!(table.plain_text.lines().count() < 2_100);
+    // An ordinary one that's uneven, and what comes after it.
+    let rtf = format!(
+        "{{\\rtf1\\ansi \\intbl {}\\row {}\\pard The ferry.\\par}}",
+        "y\\cell ".repeat(100),
+        "\\intbl x\\cell y\\cell\\row ".repeat(1_100)
+    );
+    let Ok(ExtractOutcome::Extracted(table)) =
+        extract_bytes(rtf.as_bytes(), Some("a.rtf"), &ExtractLimits::desktop())
+    else {
+        panic!("expected Extracted");
+    };
+    assert!(!table.truncated);
+    assert!(table.plain_text.ends_with("The ferry."));
+
+    let commas = |n: usize| format!("a{}\n", ",".repeat(n)).into_bytes();
+    let read = |bytes: &[u8]| extract_bytes(bytes, Some("a.csv"), &ExtractLimits::desktop());
+    assert!(read(&commas(1_000)).is_ok());
+    assert!(matches!(
+        read(&commas(1_000_001)),
+        Err(ExtractError::LimitExceeded(_))
+    ));
+    // Quoted ones are text.
+    let quoted = format!("\"{}\",b\n", ",".repeat(1_000_001));
+    assert!(read(quoted.as_bytes()).is_ok());
+    // A quote only begins one where a field begins.
+    let inches = "24\" TV,\"1,2,3\"\n".repeat(300_000);
+    assert!(read(inches.as_bytes()).is_ok());
+    let hidden = [&b"x\"\"\""[..], &commas(1_000_001)].concat();
+    assert!(matches!(read(&hidden), Err(ExtractError::LimitExceeded(_))));
+
+    let title = "t".repeat(100_000);
+    let meta = format!("<meta><title>{title}</title></meta>");
+    let odt = build_odt("<p>x</p>", &[("meta.xml", meta.as_bytes())]);
+    let Ok(ExtractOutcome::Extracted(titled)) =
+        extract_bytes(&odt, Some("a.odt"), &ExtractLimits::desktop())
+    else {
+        panic!("expected Extracted");
+    };
+    assert_eq!(titled.title.map(|title| title.len()), Some(1024));
+}

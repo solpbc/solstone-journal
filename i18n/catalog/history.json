@@ -183505,6 +183505,38 @@
       }
     },
     {
+      "id": "journal.window.settings.removal.history.group.bundle.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e62756e646c652e636f756e74",
+      "namespace": "journal.window.settings.removal.history.group.bundle",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.settings.removal.history.group.detected.entities.count",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e67726f75702e64657465637465642e656e7469746965732e636f756e74",
       "namespace": "journal.window.settings.removal.history.group.detected.entities",
@@ -184195,6 +184227,18 @@
       "id": "journal.window.settings.removal.kind.backup.backup.copies",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e6261636b75702e6261636b75702e636f70696573",
       "namespace": "journal.window.settings.removal.kind.backup.backup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.removal.kind.bundle",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e62756e646c65",
+      "namespace": "journal.window.settings.removal.kind",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -192717,6 +192761,18 @@
         "enum_values": [],
         "enum_default": null
       }
+    },
+    {
+      "id": "journal.window.settings.trash.kind.label.bundle",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6b696e642e6c6162656c2e62756e646c65",
+      "namespace": "journal.window.settings.trash.kind.label",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
     },
     {
       "id": "journal.window.settings.trash.kind.label.entity.entity",

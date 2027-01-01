@@ -5,6 +5,7 @@
 //! JSON, and it isn't there at all until the journal has the feature.
 
 use std::ffi::OsString;
+use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -16,6 +17,7 @@ use signal_hook::flag;
 use solstone_core_backup::parse_recovery_key;
 
 use crate::disk::ThisComputer;
+use crate::entry::Entry;
 use crate::place::{DriveKind, JournalKey};
 use crate::recover::{RecoverError, Recovered, recover};
 use crate::workspace::{JournalDisk, WorkError, Workspace};
@@ -56,6 +58,12 @@ enum Command {
     },
     /// Every bundle that was saved.
     Saved,
+    /// Copies one file of a bundle into a new one.
+    Take {
+        id: String,
+        file: u64,
+        to: PathBuf,
+    },
     AddPlace {
         folder: PathBuf,
         kind: DriveKind,
@@ -75,16 +83,10 @@ pub fn run_command(args: &[OsString], journal: &Path) -> u8 {
         answer(&json!({"error": {"code": "usage"}}));
         return USAGE;
     };
-    let stop = Arc::new(AtomicBool::new(false));
-    for signal in [SIGINT, SIGTERM] {
-        // The first one asks. The next one doesn't wait, in case a drive has
-        // stopped answering.
-        let asked = flag::register_conditional_shutdown(signal, INTERRUPTED, Arc::clone(&stop))
-            .and_then(|_| flag::register(signal, Arc::clone(&stop)));
-        if let Err(error) = asked {
-            return failed(&error.into());
-        }
-    }
+    let stop = match stop_when_asked() {
+        Ok(stop) => stop,
+        Err(error) => return failed(&error.into()),
+    };
     if let Command::Recover { from, to } = command {
         return match recover_from(&from, &to, &stop) {
             Ok(back) => {
@@ -109,6 +111,17 @@ pub fn run_command(args: &[OsString], journal: &Path) -> u8 {
         }
         Err(error) => failed(&error),
     }
+}
+
+/// Is true from the first signal on that asks the program to end. The next one
+/// doesn't wait, in case a drive has stopped answering.
+pub fn stop_when_asked() -> io::Result<Arc<AtomicBool>> {
+    let stop = Arc::new(AtomicBool::new(false));
+    for signal in [SIGINT, SIGTERM] {
+        flag::register_conditional_shutdown(signal, INTERRUPTED, Arc::clone(&stop))?;
+        flag::register(signal, Arc::clone(&stop))?;
+    }
+    Ok(stop)
 }
 
 fn recover_from(from: &Path, to: &Path, stop: &AtomicBool) -> Result<Recovered, RecoverError> {
@@ -149,6 +162,7 @@ fn run(command: Command, workspace: &Workspace<'_>) -> Result<Value, WorkError> 
             }
         }
         Command::Saved => json!(workspace.saved_bundles()?),
+        Command::Take { id, file, to } => json!({"taken": take(workspace, &id, file, &to)?}),
         Command::AddPlace { folder, kind } => {
             json!({"place": workspace.add_place(&folder, kind)?})
         }
@@ -157,6 +171,21 @@ fn run(command: Command, workspace: &Workspace<'_>) -> Result<Value, WorkError> 
         // It has no journal, and was taken care of already.
         Command::Recover { .. } => json!({}),
     })
+}
+
+/// Never over a file that's there. Half a copy doesn't stay.
+fn take(workspace: &Workspace<'_>, id: &str, file: u64, to: &Path) -> Result<Entry, WorkError> {
+    let copy = File::options()
+        .read(true)
+        .write(true)
+        .create_new(true)
+        .open(to)?;
+    let taken = workspace.take(id, file, &copy);
+    drop(copy);
+    if taken.is_err() {
+        fs::remove_file(to)?;
+    }
+    taken
 }
 
 fn failed(error: &WorkError) -> u8 {
@@ -175,14 +204,17 @@ fn failed_with(error: &(dyn std::error::Error + 'static), why: Option<&io::Error
         // What kind of error it is, and never where.
         said["reason"] = json!(error.kind().to_string());
     }
-    if let Some(WorkError::SavingElsewhere(place)) = error.downcast_ref() {
-        said["place"] = json!(place);
+    match error.downcast_ref() {
+        Some(WorkError::SavingElsewhere(place)) => said["place"] = json!(place),
+        Some(WorkError::NoRoom(needs)) => said["needs"] = json!(needs),
+        _ => {}
     }
     answer(&json!({"error": said}));
     FAILED
 }
 
-fn answer(answer: &Value) {
+/// Prints an answer.
+pub fn answer(answer: &Value) {
     // Nobody's listening any more when this fails.
     let _ = writeln!(io::stdout().lock(), "{answer}");
 }
@@ -219,6 +251,11 @@ fn parse(args: &[OsString]) -> Option<Command> {
             return Some(Command::Left { id, after, limit });
         }
         "saved" => Command::Saved,
+        "take" => {
+            let (id, file) = (id()?, id()?.parse().ok()?);
+            let to = args.next()?.into();
+            Command::Take { id, file, to }
+        }
         "check" => Command::Check(id()?),
         "place" => match id()?.as_str() {
             "list" => Command::Places,
@@ -349,6 +386,14 @@ mod tests {
                 },
             ),
             ("saved", Command::Saved),
+            (
+                "take a1 7 one",
+                Command::Take {
+                    id: id(),
+                    file: 7,
+                    to: "one".into(),
+                },
+            ),
             ("check a1", Command::Check(id())),
             ("place list", Command::Places),
             ("place add one", place(DriveKind::External)),
@@ -386,6 +431,9 @@ mod tests {
             "left",
             "left a1 --limit 0",
             "saved a1",
+            "take a1 7",
+            "take a1 x one",
+            "take a1 7 one two",
             "check",
             "place",
             "place a1",

@@ -117,6 +117,10 @@ pub(crate) struct Place {
     pub(crate) holds: BTreeMap<String, BTreeMap<u32, Hold>>,
     /// By bundle, the names of pieces that are left of one that was stopped.
     pub(crate) to_remove: BTreeMap<String, Vec<String>>,
+    /// The same for bundles that were removed from the journal. These go once
+    /// its Trash has erased the bundle.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) when_erased: BTreeMap<String, Vec<String>>,
     /// How far a check got.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) check: Option<crate::check::Progress>,
@@ -163,6 +167,17 @@ pub struct ShownPlace {
     /// How many bundles it holds in full, and how many it doesn't any more.
     pub holds: usize,
     pub lacks: usize,
+    /// How many more it held that the journal doesn't have now. The Trash can
+    /// have them, or something went wrong. Nothing on the drive changes.
+    pub elsewhere: usize,
+    /// What's on it of bundles that are gone, until it's used again.
+    pub left: LeftThere,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct LeftThere {
+    pub bundles: usize,
+    pub pieces: usize,
 }
 
 /// Our folder on a drive.
@@ -580,6 +595,7 @@ impl<'a> Workspace<'a> {
                     lists: Vec::new(),
                     holds: BTreeMap::new(),
                     to_remove: BTreeMap::new(),
+                    when_erased: BTreeMap::new(),
                     check: None,
                 }
             }
@@ -593,6 +609,8 @@ impl<'a> Workspace<'a> {
         self.look_over(&drive, &mut place)?;
         place.ready = true;
         self.save_place(&place)?;
+        // Whatever can't be removed now is when the drive's next used.
+        let _ = self.remove_left(&drive, &mut place);
         Ok(self.shown(&place, true))
     }
 
@@ -720,7 +738,10 @@ impl<'a> Workspace<'a> {
     fn is_one_lost(&self, keys: &Keys) -> Done<bool> {
         let bundles = list_of(Ok(self.journal.join("bundles")))?;
         let mut ids = bundles.iter().filter_map(|name| name.to_str());
-        Ok(ids.any(|id| is_id(id) && !keys.has(id)))
+        // One in the Trash can come back.
+        let places = self.places_on_record()?;
+        let mut removed = places.iter().flat_map(|place| place.when_erased.keys());
+        Ok(ids.any(|id| is_id(id) && !keys.has(id)) || removed.any(|id| !keys.has(id)))
     }
 
     /// Every key there is, on the drive and in the journal, with a new one for
@@ -831,13 +852,18 @@ impl<'a> Workspace<'a> {
     }
 
     fn shown(&self, place: &Place, there: bool) -> ShownPlace {
-        let (mut holds, mut lacks) = (0, 0);
+        let (mut holds, mut lacks, mut elsewhere) = (0, 0, 0);
         for (bundle, batches) in &place.holds {
             if self.is_finished(bundle) {
                 match batches.values().all(|hold| hold.full) {
                     true => holds += 1,
                     false => lacks += 1,
                 }
+            } else if self.is_nowhere(bundle)
+                && !self.is_erased(bundle)
+                && !place.to_remove.contains_key(bundle)
+            {
+                elsewhere += 1;
             }
         }
         ShownPlace {
@@ -848,7 +874,23 @@ impl<'a> Workspace<'a> {
             there,
             holds,
             lacks,
+            elsewhere,
+            left: self.left_there(place),
         }
+    }
+
+    fn left_there(&self, place: &Place) -> LeftThere {
+        let stopped = place.to_remove.iter();
+        let stopped = stopped.filter(|(id, _)| self.is_nowhere(id));
+        let erased = place.when_erased.iter();
+        // The names are on record for every place, wherever the bundle was.
+        let erased = erased.filter(|(id, _)| place.holds.contains_key(*id) && self.is_erased(id));
+        let mut left = LeftThere::default();
+        for (_, names) in stopped.chain(erased) {
+            left.bundles += 1;
+            left.pieces += names.len();
+        }
+        left
     }
 }
 

@@ -53,7 +53,28 @@ pub struct Options<'a> {
 /// checkpoint. Resuming from it sends them again, with the same ids.
 pub trait Sink {
     fn entry(&mut self, entry: &Entry) -> io::Result<()>;
+
+    /// How many bytes of a file with this path are kept for [`Self::file`].
+    fn wants(&self, _path: &str) -> u64 {
+        0
+    }
+
+    /// Comes right before the entry of a file that something was wanted of.
+    /// The bytes are the ones its SHA-256 is of. None when there are more.
+    fn file(&mut self, _file: Insides<'_>) -> io::Result<()> {
+        Ok(())
+    }
+
     fn checkpoint(&mut self, checkpoint: &Checkpoint) -> io::Result<()>;
+}
+
+/// A file that was read to its end just now.
+#[derive(Debug)]
+pub struct Insides<'a> {
+    pub entry: &'a Entry,
+    /// The names of the containers it's in, outermost first.
+    pub around: Vec<&'a str>,
+    pub bytes: Option<Vec<u8>>,
 }
 
 /// How far a listing got.
@@ -206,6 +227,7 @@ pub fn list(source: &Source, options: Options<'_>, sink: &mut dyn Sink) -> Step<
         seen: Seen::default(),
         finished,
         opening: Vec::new(),
+        kept: None,
     };
     let done = lister.run(walk, resume);
     debug_assert_eq!(lister.scratch.used(), 0);
@@ -276,6 +298,34 @@ struct SoFar {
     cut: bool,
 }
 
+/// Remembers what goes through it, up to a point.
+struct Keeping<'r> {
+    from: &'r mut dyn Read,
+    /// None once it was more than that, or when none of it is wanted.
+    bytes: Option<Vec<u8>>,
+    most: u64,
+}
+
+impl Keeping<'_> {
+    fn kept(self, item: &Item, whole: bool) -> Option<(u64, Option<Vec<u8>>)> {
+        (self.most > 0 && whole).then_some((item.id, self.bytes))
+    }
+}
+
+impl Read for Keeping<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.from.read(buf)?;
+        if let Some(bytes) = &mut self.bytes {
+            if (bytes.len() + n) as u64 > self.most {
+                self.bytes = None;
+            } else {
+                bytes.extend_from_slice(&buf[..n]);
+            }
+        }
+        Ok(n)
+    }
+}
+
 /// A container that's being gone through.
 struct Open<'a> {
     item: &'a Item,
@@ -304,8 +354,10 @@ struct Lister<'a> {
     at: Vec<String>,
     seen: Seen,
     finished: Finished,
-    /// Containers open right now, outermost first.
-    opening: Vec<([u8; 32], u64)>,
+    /// Containers open right now, outermost first, with their names.
+    opening: Vec<([u8; 32], u64, String)>,
+    /// What was read last, when the sink wants it, and whose it is.
+    kept: Option<(u64, Option<Vec<u8>>)>,
 }
 
 impl Lister<'_> {
@@ -485,7 +537,7 @@ impl Lister<'_> {
             return self.emit(entry);
         }
         let bytes: Bytes = Rc::clone(&file) as Bytes;
-        let mut read = self.contents(&mut Cursor::new(&bytes, 0, &self.meter))?;
+        let mut read = self.contents(&item, &mut Cursor::new(&bytes, 0, &self.meter))?;
         if self.changed(&file, stamp)? {
             // Once more, as it is now.
             stamp = match file.refresh() {
@@ -494,7 +546,7 @@ impl Lister<'_> {
             };
             item.size = Some(stamp.0);
             item.modified = stamp.1.and_then(walk::rfc3339);
-            read = self.contents(&mut Cursor::new(&bytes, 0, &self.meter))?;
+            read = self.contents(&item, &mut Cursor::new(&bytes, 0, &self.meter))?;
             if self.changed(&file, stamp)? {
                 return self.emit(item.entry().with(Problem::Changed));
             }
@@ -524,15 +576,42 @@ impl Lister<'_> {
         self.summary.files += u64::from(entry.what == What::File);
         self.summary.problems += u64::from(entry.problem.is_some());
         self.finished.add(&entry);
+        let is_one = entry.format.is_none() && entry.sha256.is_some();
+        if let Some((_, bytes)) = self.kept.take_if(|(id, _)| *id == entry.id)
+            && is_one
+            && entry.problem != Some(Problem::Changed)
+        {
+            let around = self.opening.iter().map(|(_, _, name)| name.as_str());
+            let around = around.collect();
+            let file = Insides {
+                entry: &entry,
+                around,
+                bytes,
+            };
+            self.sink.file(file).map_err(ListError::Sink)?;
+        }
         self.sink.entry(&entry).map_err(ListError::Sink)
     }
 
-    /// Reads something to its end.
-    fn contents(&mut self, from: &mut dyn Read) -> Step<Result<Contents, Problem>> {
-        let mut from = Counted::new(from);
+    /// Reads an item to its end.
+    fn contents(&mut self, item: &Item, from: &mut dyn Read) -> Step<Result<Contents, Problem>> {
+        let mut from = self.keeping(item, from);
+        let mut counted = Counted::new(&mut from);
         self.meter.take_signal();
-        let read = drain(&mut from);
-        self.outcome(read, from.finish())
+        let read = drain(&mut counted);
+        let contents = self.outcome(read, counted.finish())?;
+        self.kept = from.kept(item, contents.is_ok());
+        Ok(contents)
+    }
+
+    fn keeping<'r>(&mut self, item: &Item, from: &'r mut dyn Read) -> Keeping<'r> {
+        self.kept = None;
+        let most = self.sink.wants(&item.path);
+        Keeping {
+            from,
+            bytes: (most > 0).then(Vec::new),
+            most,
+        }
     }
 
     /// A decompressor can take our refusal for the end of its input, so a
@@ -603,8 +682,8 @@ impl Lister<'_> {
             return Ok((entry.with(Problem::UnknownFormat), false));
         }
         let key = contents_key(sha256, &item.path, format);
-        let around = self.opening.iter().find(|(open, _)| *open == key);
-        let around = around.map(|(_, id)| *id);
+        let around = self.opening.iter().find(|(open, ..)| *open == key);
+        let around = around.map(|(_, id, _)| *id);
         if let Some(same) = around.or(self.finished.by_contents.get(&key).copied()) {
             entry.same_as = Some(same);
             return Ok((entry.with(Problem::AlreadyOpened), false));
@@ -626,7 +705,7 @@ impl Lister<'_> {
             top = Some((sha256, bytes.len(), ends));
         }
         let level = self.meter.enter(&self.limits, bytes.len());
-        self.opening.push((key, item.id));
+        self.opening.push((key, item.id, item.path.clone()));
         let mut open = Open {
             item,
             level,
@@ -1032,7 +1111,7 @@ impl Lister<'_> {
     /// A member that's stored as it is, so it can be read where it lies.
     fn in_place(&mut self, item: &Item, bytes: &Bytes, expected: Expected) -> Step<(Entry, bool)> {
         let mut from = Charged::new(Cursor::new(bytes, 0, &self.meter), &self.meter);
-        match self.contents(&mut from)? {
+        match self.contents(item, &mut from)? {
             Ok(contents) => self.known(item, bytes, contents, expected.check(contents)),
             Err(problem) => Ok((item.entry().with(problem), problem.can_pass())),
         }
@@ -1047,7 +1126,8 @@ impl Lister<'_> {
         expected: Expected,
     ) -> Step<(Entry, bool)> {
         self.meter.take_signal();
-        let mut from = Counted::new(from);
+        let mut keeping = self.keeping(item, from);
+        let mut from = Counted::new(&mut keeping);
         let mut head = Vec::new();
         let read = (&mut from).take(kind::HEAD).read_to_end(&mut head);
         let format = kind::format(&head, &item.path);
@@ -1080,6 +1160,7 @@ impl Lister<'_> {
             Ok(contents) => contents,
             Err(problem) => return Ok((item.entry().with(problem), problem.can_pass())),
         };
+        self.kept = keeping.kept(item, true);
         let problem = expected.check(contents);
         if let Some(bytes) = held {
             return self.known(item, &bytes, contents, problem);
@@ -1197,6 +1278,7 @@ mod tests {
             seen: Seen::default(),
             finished: Finished::new(&Limits::with_scratch(0)),
             opening: Vec::new(),
+            kept: None,
         };
         let done = act(&mut lister);
         (done, entries.0)
@@ -1297,7 +1379,7 @@ mod tests {
     fn a_container_inside_itself_isnt_opened_again() {
         let bytes: Bytes = Rc::new(Vec::new());
         let (again, _) = with_lister(|lister| {
-            lister.opening.push(([7; 32], 5));
+            lister.opening.push(([7; 32], 5, String::new()));
             lister
                 .container(&item("a.zip"), &bytes, [7; 32], Format::Zip, None)
                 .unwrap()

@@ -15,41 +15,52 @@
 //! - **Nothing is changed in the source,** and links are never followed.
 
 mod batch;
+mod camera;
 mod check;
 mod command;
 mod decode;
 mod disk;
 mod entry;
+mod insides;
 mod intake;
 mod keys;
 mod kind;
 mod limits;
 mod list;
 mod meter;
+mod photo;
 mod piece;
 mod place;
+mod read;
 mod readat;
 mod recover;
 mod save;
 mod saved;
 mod scratch;
 mod seal;
+mod secret;
+mod take;
 mod tarball;
+mod text;
 mod walk;
 mod workspace;
 mod zipfile;
 
-pub use batch::{Saved, SavedBundles};
+pub use batch::{Nothing, Saved, SavedBundles};
 pub use check::Checked;
-pub use command::run_command;
+pub use command::{answer, run_command, stop_when_asked};
 pub use disk::{Disks, Step, ThisComputer};
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};
+pub use insides::{Found, Why};
 pub use limits::Limits;
 pub use list::{
-    Checkpoint, Finished, ListError, Locks, Options, Resume, Sink, Source, Summary, list, locks,
+    Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary, list,
+    locks,
 };
-pub use place::{DriveKind, JournalKey, NotBound, Recovery, ShownPlace};
+pub use place::{DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace};
+pub use read::{Content, Lines, Part, Parts, Places};
 pub use recover::{RecoverError, Recovered, recover};
+pub use take::{Sought, Taken};
 pub use workspace::{
     Bundle, Counts, JournalDisk, Left, Named, Page, Pause, Progress, Rest, Room, Saving, Wait,
     WorkError, Workspace,

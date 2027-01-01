@@ -127,8 +127,16 @@ target = "x86_64-pc-windows-msvc"
 # Re-derived on 2026-12-30 with the same metadata join: solstone-core-bundles
 # adds one member and one library (163/156 -> 164/157). It is cross-platform
 # Rust with no C in its dependencies, so it compiles under the Linux cross-check.
-workspace_packages = 164
-library_packages = 157
+# Re-derived on 2026-12-31 with the same metadata join: solstone-core-bundles-search
+# adds one member and one library (164/157 -> 165/158). It depends on
+# libsqlite3-sys through rusqlite, so native Windows CI covers it alongside
+# libsqlite3-sys's other dependents.
+# Re-derived on 2026-12-31 with the same metadata join: solstone-core-bundles-journal
+# adds one member and one library (165/158 -> 166/159). It depends on
+# libsqlite3-sys and aws-lc-sys through import-web, so native Windows CI covers
+# it alongside their other dependents.
+workspace_packages = 166
+library_packages = 159
 
 [[exclusions]]
 package = "ring"

@@ -18,9 +18,12 @@ use crate::workspace::{Done, WorkError, Workspace};
 /// How far a check got.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Progress {
+    /// Batches that were read to the end, by bundle.
+    #[serde(default)]
+    read: BTreeMap<String, BTreeSet<u32>>,
+    /// The one it's at, how many of its pieces were read, and since when.
     bundle: String,
     batch: u32,
-    /// How many pieces of that batch were read, and since when.
     pieces: usize,
     since: String,
     /// By bundle, then batch.
@@ -50,6 +53,21 @@ pub struct Checked {
     pub unknown: usize,
 }
 
+impl Progress {
+    /// Forgets the bundles that aren't there any more. One of them can come
+    /// back, and then it's read again.
+    fn forget_all_but(&mut self, there: &[(String, u32)]) {
+        let is_there = |bundle: &String| there.iter().any(|(known, _)| known == bundle);
+        self.read.retain(|bundle, _| is_there(bundle));
+        self.bad.retain(|bundle, _| is_there(bundle));
+        self.no_key.retain(is_there);
+        self.no_record.retain(is_there);
+        if !is_there(&self.bundle) {
+            self.pieces = 0;
+        }
+    }
+}
+
 impl Workspace<'_> {
     pub fn check_place(&self, id: &str) -> Done<Checked> {
         let _lease = self.lease()?;
@@ -77,6 +95,7 @@ impl Workspace<'_> {
             batches.extend(there.map(|number| (bundle.clone(), *number)));
         }
         let mut at = place.check.take().unwrap_or_else(|| Progress {
+            read: BTreeMap::new(),
             bundle: String::new(),
             batch: 0,
             pieces: 0,
@@ -85,6 +104,10 @@ impl Workspace<'_> {
             no_key: BTreeSet::new(),
             no_record: BTreeSet::new(),
         });
+        at.forget_all_but(&batches);
+        // The one it was in the middle of comes first. Others can have come
+        // back since, and that place would be lost.
+        batches.sort_by_key(|(bundle, number)| (bundle, number) != (&at.bundle, &at.batch));
         let mut known = HashSet::new();
         let mut said = Instant::now();
         for (bundle, number) in &batches {
@@ -111,13 +134,20 @@ impl Workspace<'_> {
                 }
                 continue;
             }
-            let from = match (bundle, number).cmp(&(&at.bundle, &at.batch)) {
-                std::cmp::Ordering::Less => usize::MAX,
-                std::cmp::Ordering::Equal => at.pieces,
-                std::cmp::Ordering::Greater => 0,
+            let was_read = at.read.get(bundle);
+            let from = if was_read.is_some_and(|read| read.contains(number)) {
+                usize::MAX
+            } else if (bundle, number) == (&at.bundle, &at.batch) {
+                at.pieces
+            } else {
+                0
             };
             if from == 0 {
                 at.since = jiff::Timestamp::now().to_string();
+                at.bad.retain(|of, bad| {
+                    let _ = of == bundle && bad.remove(number).is_some();
+                    !bad.is_empty()
+                });
             }
             for (n, piece) in pieces.enumerate() {
                 let piece = piece?;
@@ -149,9 +179,11 @@ impl Workspace<'_> {
                 }
             }
             // One that an earlier run finished keeps what was found then.
-            if from < usize::MAX
-                && let Some(hold) = hold_of(&mut place, bundle, *number)
-            {
+            if from == usize::MAX {
+                continue;
+            }
+            at.read.entry(bundle.clone()).or_default().insert(*number);
+            if let Some(hold) = hold_of(&mut place, bundle, *number) {
                 let bad = at.bad.get(bundle).and_then(|bad| bad.get(number));
                 hold.bad = bad.cloned().unwrap_or_default();
                 hold.full = hold.bad.is_empty();
@@ -164,6 +196,9 @@ impl Workspace<'_> {
             .pieces()
             .map_err(|error| drive.why(Trouble::Drive(error)))?;
         let coming = self.coming_to(&place)?;
+        // The Trash still has these, or they couldn't be removed yet.
+        let removed = place.when_erased.values().chain(place.to_remove.values());
+        known.extend(removed.flatten().cloned());
         let unknown = there
             .iter()
             .filter(|name| !known.contains(*name) && !coming.contains(*name));
@@ -239,7 +274,7 @@ impl Workspace<'_> {
     }
 
     /// Every piece of a batch, its list's own at the end.
-    fn pieces_of(
+    pub(crate) fn pieces_of(
         &self,
         bundle: &str,
         number: u32,

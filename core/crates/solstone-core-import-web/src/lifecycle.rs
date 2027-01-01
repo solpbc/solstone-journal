@@ -1158,7 +1158,7 @@ const SPECIFIC_DROP_DETECTORS: &[(solstone_core_import::RegistrySource, &str)] =
     (solstone_core_import::RegistrySource::Ics, "ics"),
 ];
 
-fn detect_specific_non_bulk(path: &Path) -> Option<&'static str> {
+pub(crate) fn detect_specific_non_bulk(path: &Path) -> Option<&'static str> {
     SPECIFIC_DROP_DETECTORS.iter().find_map(|(source, slug)| {
         solstone_core_import_sources::registry::claims(*source, path)
             .unwrap_or(false)

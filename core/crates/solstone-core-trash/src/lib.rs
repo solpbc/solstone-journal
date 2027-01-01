@@ -3111,6 +3111,7 @@ fn describe(unit: &Unit) -> &'static str {
         Unit::Workout { .. } => "workout",
         Unit::Originals { .. } => "original",
         Unit::QuarantinedIngest { .. } => "file",
+        Unit::Bundle { .. } => "bundle",
         _ => "thing",
     }
 }

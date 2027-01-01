@@ -300,6 +300,11 @@ fn view(
             },
             _,
         ) => return quarantined_ingest_view(journal_root, item, day, segment, file),
+        (Unit::Bundle { .. }, _) => {
+            let mut fields = common(item, "bundle");
+            fields.insert("label".to_owned(), json!(item.label));
+            return Value::Object(fields);
+        }
         _ => ("other", String::new(), None, String::new()),
     };
     let mut shown = json!({

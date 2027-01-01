@@ -3,9 +3,9 @@
 
 //! `bundles/<id>/`: a bundle that's been saved, and how it gets there.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -14,9 +14,11 @@ use solstone_core_journal_io::atomic::sync_file;
 
 use crate::disk::{self, Step};
 use crate::entry::{Entry, Problem, What};
+use crate::insides::{self, Found, Lengths, Why};
 use crate::meter::{hex, sha256};
 use crate::piece::{Member, Type};
 use crate::place::{Hold, VERSION};
+use crate::read::Content;
 use crate::save::{Halt, Hashed, Names, Ran, Ready, Save};
 use crate::saved::{Held, Key, Piece, text};
 use crate::seal::Secret;
@@ -26,7 +28,7 @@ use crate::workspace::{
 };
 
 /// There's only one for now. Later ones add to a bundle and change nothing.
-const FIRST: u32 = 1;
+pub(crate) const FIRST: u32 = 1;
 
 /// `bundle.json`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -34,7 +36,7 @@ pub(crate) struct About {
     version: u32,
     id: String,
     name: String,
-    added: String,
+    pub(crate) added: String,
     left_out_journal: bool,
     as_is: Vec<String>,
 }
@@ -42,7 +44,7 @@ pub(crate) struct About {
 /// `batches/<number>/batch.json`. It never changes.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Batch {
-    version: u32,
+    pub(crate) version: u32,
     number: u32,
     saved: String,
     /// The source's own files that were saved.
@@ -53,26 +55,45 @@ pub(crate) struct Batch {
     not_saved: u64,
     /// Everything in it, at every depth.
     counts: Counts,
-    contents: Print,
+    /// Why files gave nothing, and how many.
+    nothing: Nothing,
+    /// Some files that have a preview, from all over the list.
+    shown: Vec<u64>,
+    pub(crate) contents: Print,
     pieces: Print,
+    pub(crate) insides: Print,
+    pub(crate) previews: Print,
     /// The pieces that have this list.
     pub(crate) lists: Vec<Piece>,
+}
+
+/// How many files have no text or no preview, by reason.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Nothing {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub no_text: BTreeMap<Why, u64>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub no_preview: BTreeMap<Why, u64>,
+}
+
+impl Nothing {
+    fn add(&mut self, found: &Found) {
+        for (why, counts) in [
+            (found.no_text, &mut self.no_text),
+            (found.no_preview, &mut self.no_preview),
+        ] {
+            if let Some(why) = why {
+                *counts.entry(why).or_default() += 1;
+            }
+        }
+    }
 }
 
 /// What a file of the batch has to be.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Print {
-    length: u64,
-    sha256: String,
-}
-
-/// A line of `contents`.
-#[derive(Debug, Serialize, Deserialize)]
-struct Content {
-    #[serde(flatten)]
-    entry: Entry,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    not_saved: bool,
+    pub(crate) length: u64,
+    pub(crate) sha256: String,
 }
 
 /// A saved bundle, for showing.
@@ -91,6 +112,9 @@ pub struct Saved {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub as_is: Vec<String>,
     pub counts: Counts,
+    pub nothing: Nothing,
+    /// A few files with a preview, for showing.
+    pub shown: Vec<u64>,
     /// The places that have all of it, as far as anyone knows.
     pub places: Vec<String>,
 }
@@ -140,6 +164,8 @@ impl Workspace<'_> {
                 left_out_journal: about.left_out_journal,
                 as_is: about.as_is,
                 counts: batch.counts,
+                nothing: batch.nothing,
+                shown: batch.shown,
                 places: has_all.map(|place| place.id.clone()).collect(),
             });
         }
@@ -149,7 +175,7 @@ impl Workspace<'_> {
         Ok(bundles)
     }
 
-    fn batch_folder(&self, bundle: &str, number: u32) -> PathBuf {
+    pub(crate) fn batch_folder(&self, bundle: &str, number: u32) -> PathBuf {
         let batches = self.journal.join("bundles").join(bundle).join("batches");
         batches.join(number.to_string())
     }
@@ -166,6 +192,32 @@ impl Workspace<'_> {
     /// Whether the journal has this batch. A place's record can be ahead.
     pub(crate) fn has_batch(&self, bundle: &str, number: u32) -> bool {
         is_id(bundle) && is_folder(&self.batch_folder(bundle, number))
+    }
+
+    /// The names of its pieces, as many as can still be read of a damaged
+    /// record. The rest are ones that nobody knows then.
+    pub(crate) fn names_in(&self, bundle: &str, number: u32) -> Done<Vec<String>> {
+        // That one can't be read now isn't the same as that it's damaged.
+        let open = |name: &str| match File::open(self.batch_folder(bundle, number).join(name)) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            file => file.map(|file| Some(BufReader::new(file))),
+        };
+        let mut names = Vec::new();
+        if let Some(mut file) = open("batch.json")? {
+            let mut record = Vec::new();
+            file.read_to_end(&mut record)?;
+            let record: Result<Batch, _> = serde_json::from_slice(&record);
+            let lists = record.into_iter().flat_map(|record| record.lists);
+            names.extend(lists.map(|piece| piece.name));
+        }
+        if let Some(file) = open("pieces")? {
+            for line in file.split(b'\n') {
+                let piece: Result<Piece, _> = serde_json::from_slice(&line?);
+                names.extend(piece.map(|piece| piece.name));
+            }
+        }
+        names.retain(|name| is_id(name));
+        Ok(names)
     }
 
     /// Where the pieces with its files are written down. A line that went
@@ -202,7 +254,7 @@ impl Save<'_, '_> {
         if done.exists() {
             self.workspace.remove(&done)?;
         }
-        let wanted = 4 * self.job.length + (64 << 20);
+        let wanted = 4 * self.job.length + Lengths::of(&self.folder).sum() + (64 << 20);
         let spare = self.workspace.room.spare()?;
         if spare < signed(wanted) {
             return Err(Halt::Rest(no_room(spare, wanted)));
@@ -218,7 +270,7 @@ impl Save<'_, '_> {
             as_is: self.job.as_is.clone(),
         };
         write_private_json(&done.join("bundle.json"), &about)?;
-        let (contents, told) = self.write_contents(&batch.join("contents"))?;
+        let (contents, insides, told) = self.write_contents(&batch)?;
         if told.saved != files {
             // Two in its list have one path, and only one of them is there.
             return Err(WorkError::Damaged.into());
@@ -229,6 +281,8 @@ impl Save<'_, '_> {
             ("bundle.json", done.join("bundle.json")),
             ("contents", batch.join("contents")),
             ("pieces", batch.join("pieces")),
+            ("insides", batch.join("insides")),
+            ("previews", batch.join("previews")),
         ] {
             cuts.extend(self.cut(name, file)?);
         }
@@ -253,8 +307,12 @@ impl Save<'_, '_> {
             changed: told.changed,
             not_saved: told.not_saved,
             counts: told.counts,
+            nothing: told.nothing,
+            shown: told.few.pick(),
             contents,
             pieces,
+            insides: insides.0,
+            previews: insides.1,
             lists,
         };
         write_private_json(&batch.join("batch.json"), &batch_record)?;
@@ -278,6 +336,10 @@ impl Save<'_, '_> {
         let batches = self.place.holds.entry(self.id.clone()).or_default();
         batches.insert(FIRST, hold);
         self.workspace.save_place(&self.place)?;
+        if batch_record.changed + batch_record.not_saved > 0 {
+            // What was found out about its files was about others.
+            self.workspace.forget_parts(&self.id)?;
+        }
         let disks = self.workspace.disks;
         disks.step(Step::Recorded, &done)?;
         let bundles = self.workspace.journal.join("bundles");
@@ -288,8 +350,9 @@ impl Save<'_, '_> {
         Ok(())
     }
 
-    /// The list as it is now that everything was read once more.
-    fn write_contents(&self, path: &Path) -> Ran<(Print, Told)> {
+    /// The list as it is now that everything was read once more, with what was
+    /// found in the files that are still what they were.
+    fn write_contents(&self, batch: &Path) -> Ran<(Print, (Print, Print), Told)> {
         let mut now = HashMap::new();
         for piece in self.log.pieces(&self.state)? {
             for held in piece?.holds {
@@ -312,7 +375,8 @@ impl Save<'_, '_> {
         }
         stale.extend(open.map(|from| from..u64::MAX));
         let mut told = Told::default();
-        let mut file = Printed::create(path)?;
+        let mut file = Printed::create(&batch.join("contents"))?;
+        let mut insides = Insides::open(&self.folder, batch)?;
         let mut lines = Lines::open(&self.folder.join("entries.jsonl"), 0)?;
         lines.end = self.job.length;
         let mut names = Names::new(&self.source);
@@ -321,6 +385,7 @@ impl Save<'_, '_> {
             stale.get(at).is_some_and(|range| range.contains(&id))
         };
         while let Some(mut entry) = lines.next()? {
+            let found = insides.of(entry.id)?;
             if entry.same_as.is_some_and(is_stale) {
                 // What's in it was only listed there, so nothing says it now.
                 (entry.same_as, entry.problem, entry.cut) = (None, None, true);
@@ -338,11 +403,19 @@ impl Save<'_, '_> {
                 self.content(item.key, item.entry, item.listed, &now, &mut told)
             };
             told.counts.add(&content.entry);
+            let is_what_was_read = content.entry.problem != Some(Problem::Changed);
+            if let Some(found) = found.filter(|_| is_what_was_read && !content.not_saved) {
+                told.nothing.add(&found);
+                if found.preview.is_some() {
+                    told.few.add(found.id);
+                }
+                insides.keep(found)?;
+            }
             let mut line = serde_json::to_vec(&content).map_err(io::Error::from)?;
             line.push(b'\n');
             file.write_all(&line)?;
         }
-        Ok((file.finish()?, told))
+        Ok((file.finish()?, insides.finish()?, told))
     }
 
     fn content(
@@ -511,8 +584,107 @@ impl Cut {
 struct Told {
     counts: Counts,
     saved: u64,
+    nothing: Nothing,
+    few: Few,
     changed: u64,
     not_saved: u64,
+}
+
+/// How many previews stand for a bundle.
+const SHOWN: usize = 6;
+
+/// A few of however many there are, evenly spread.
+#[derive(Default)]
+struct Few {
+    kept: Vec<u64>,
+    seen: usize,
+    /// Every how many of them is kept.
+    every: usize,
+}
+
+impl Few {
+    fn add(&mut self, id: u64) {
+        self.every = self.every.max(1);
+        if self.kept.len() == 4 * SHOWN {
+            let mut n = 0;
+            self.kept.retain(|_| {
+                n += 1;
+                n % 2 == 1
+            });
+            self.every *= 2;
+        }
+        if self.seen.is_multiple_of(self.every) {
+            self.kept.push(id);
+        }
+        self.seen += 1;
+    }
+
+    fn pick(&self) -> Vec<u64> {
+        let all = self.kept.len();
+        let some = all.min(SHOWN);
+        (0..some).map(|n| self.kept[n * all / some]).collect()
+    }
+}
+
+/// What was found, on its way from the workspace into a batch.
+struct Insides {
+    lines: io::Lines<BufReader<File>>,
+    next: Option<Found>,
+    previews: BufReader<File>,
+    at: u64,
+    to: (Printed, Printed),
+}
+
+impl Insides {
+    fn open(from: &Path, batch: &Path) -> io::Result<Self> {
+        let [insides, previews] = insides::paths(from);
+        let to = insides::paths(batch);
+        Ok(Self {
+            lines: BufReader::with_capacity(1 << 20, File::open(insides)?).lines(),
+            next: None,
+            previews: BufReader::with_capacity(1 << 20, File::open(previews)?),
+            at: 0,
+            to: (Printed::create(&to[0])?, Printed::create(&to[1])?),
+        })
+    }
+
+    /// Both lists have their files in the same order.
+    fn of(&mut self, id: u64) -> io::Result<Option<Found>> {
+        if self.next.is_none()
+            && let Some(line) = self.lines.next()
+        {
+            self.next = Some(serde_json::from_str(&line?)?);
+        }
+        Ok(self.next.take_if(|found| found.id == id))
+    }
+
+    fn keep(&mut self, mut found: Found) -> io::Result<()> {
+        if let Some((at, length)) = found.preview {
+            let skip = at.checked_sub(self.at).ok_or(io::ErrorKind::InvalidData)?;
+            self.previews.seek_relative(signed(skip))?;
+            let mut preview = Vec::new();
+            (&mut self.previews)
+                .take(length)
+                .read_to_end(&mut preview)?;
+            if preview.len() as u64 != length {
+                return Err(io::ErrorKind::UnexpectedEof.into());
+            }
+            self.at = at + length;
+            found.preview = Some((self.to.1.length, length));
+            self.to.1.write_all(&preview)?;
+        }
+        let mut line = serde_json::to_vec(&found)?;
+        line.push(b'\n');
+        self.to.0.write_all(&line)
+    }
+
+    fn finish(self) -> io::Result<(Print, Print)> {
+        if self.next.is_some() {
+            // It's of a file that isn't in the list, or not in that order.
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        Ok((self.to.0.finish()?, self.to.1.finish()?))
+    }
 }
 
 /// A container that isn't what was listed. What it holds isn't known.
@@ -560,5 +732,27 @@ impl Printed {
             length: self.length,
             sha256: hex(&self.sha256.finalize()),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_few_from_all_over() {
+        for all in [0, 1, 5, 6, 7, 23, 24, 25, 49, 1000, 100_000] {
+            let mut few = Few::default();
+            (0..all).for_each(|id| few.add(id));
+            let picked = few.pick();
+            assert_eq!(picked.len() as u64, all.min(6));
+            assert!(picked.is_sorted_by(|a, b| a < b), "{picked:?}");
+            // The first one is, and the last one isn't far from the end.
+            assert_eq!(picked.first(), (all > 0).then_some(&0));
+            assert!(
+                picked.last().is_none_or(|last| *last >= all / 2),
+                "{all}: {picked:?}"
+            );
+        }
     }
 }

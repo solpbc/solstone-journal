@@ -69,19 +69,30 @@ fn entries(folder: &Path) -> Vec<Entry> {
         .collect()
 }
 
+/// Nothing in these is read for its text, so that there's a mark after each.
 fn mixed() -> Bundle {
-    let inner = zip_of(&[("a.txt", b"a"), ("b.txt", b"b")]);
+    let inner = zip_of(&[("a.bin", b"a"), ("b.bin", b"b")]);
     let tar = tar_of(&[
         ("inner.zip", &inner),
-        ("c.txt", b"c"),
+        ("c.bin", b"c"),
         ("again.zip", &inner),
     ]);
     Bundle::new(&[
-        ("1.txt", b"one"),
+        // Nothing reads these, so there's a mark after each, however busy the
+        // computer is.
+        ("01.bin", b"any"),
+        ("02.bin", b"any"),
+        ("03.bin", b"any"),
+        ("04.bin", b"any"),
+        ("05.bin", b"any"),
+        ("06.bin", b"any"),
+        ("07.bin", b"any"),
+        ("1.bin", b"one"),
         ("2.tar.gz", &gzip(&tar)),
         ("3.zip", &read_fixture("infozip.zip")),
         ("folder/4.zip", &inner),
-        ("folder/5.txt", b"five"),
+        ("folder/kinds.zip", &read_fixture("kinds.zip")),
+        ("folder/5.bin", b"five"),
     ])
 }
 
@@ -112,7 +123,15 @@ fn the_list_is_what_the_readers_say() {
         .map(|e| e.unwrap().file_name())
         .collect();
     names.sort();
-    assert_eq!(names, ["entries.jsonl", "job.json", "mark.json"]);
+    let meant = [
+        "entries.jsonl",
+        "insides",
+        "job.json",
+        "mark.json",
+        "previews",
+        "reading",
+    ];
+    assert_eq!(names, meant);
     let top = direct.entries.iter().filter(|entry| entry.parent.is_none());
     let bytes: u64 = top.filter_map(|entry| entry.size).sum();
     assert_eq!(
@@ -122,7 +141,7 @@ fn the_list_is_what_the_readers_say() {
     let again = workspace.resume(&shown.id);
     assert!(matches!(again, Err(WorkError::AlreadyListed)));
     #[cfg(unix)]
-    for name in ["", "entries.jsonl", "job.json", "mark.json"] {
+    for name in [""].iter().chain(&meant) {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(folder.join(name))
             .unwrap()
@@ -142,16 +161,21 @@ fn a_crash_at_any_moment_changes_nothing() {
         let folder = only(&journal);
         if let Ok(mark) = std::fs::read(folder.join("mark.json")) {
             // What a mark counts is on the disk before the mark is.
-            let entries = std::fs::read(folder.join("entries.jsonl")).unwrap();
-            marks.borrow_mut().push((mark, entries.len()));
+            let length = |name: &str| std::fs::read(folder.join(name)).unwrap().len();
+            let insides = ["insides", "previews"].map(length);
+            marks
+                .borrow_mut()
+                .push((mark, length("entries.jsonl"), insides));
         }
     });
     let source = [bundle.folder.path().into()];
     let shown = open(&journal, &room).add(&source, None, false).unwrap();
     let folder = folder(&journal, &shown.id);
     let whole = std::fs::read(folder.join("entries.jsonl")).unwrap();
+    let found = ["insides", "previews"].map(|name| std::fs::read(folder.join(name)).unwrap());
+    assert!(found.iter().all(|found| !found.is_empty()));
     let marks = marks.borrow();
-    assert!(marks.len() > 10);
+    assert!(marks.len() > 7, "{}", marks.len());
     let plenty = Asked::plenty();
     let resume = |mark: Option<&[u8]>, entries: &[u8]| {
         paused(&folder);
@@ -168,9 +192,23 @@ fn a_crash_at_any_moment_changes_nothing() {
             (Rest::Listed, shown.counts.clone())
         );
         assert!(std::fs::read(folder.join("entries.jsonl")).unwrap() == whole);
+        for (name, found) in ["insides", "previews"].iter().zip(&found) {
+            assert!(
+                std::fs::read(folder.join(name)).unwrap() == *found,
+                "{name}"
+            );
+        }
         assert!(!folder.join("scratch").exists());
     };
-    for (mark, length) in marks.iter() {
+    for (mark, length, lengths) in marks.iter() {
+        // What was found is cut off at any point too, before the mark or after.
+        for (n, name) in ["insides", "previews"].iter().enumerate() {
+            let (length, all) = (lengths[n], &found[n]);
+            for end in [length, length + 1, length + 90, length.saturating_sub(1)] {
+                std::fs::write(folder.join(name), &all[..end.min(all.len())]).unwrap();
+                resume(Some(mark), &whole);
+            }
+        }
         for more in [0, 1, 40, 700] {
             resume(Some(mark), &whole[..(length + more).min(whole.len())]);
         }
@@ -232,7 +270,7 @@ fn stopping_and_carrying_on() {
         }
         assert_eq!(shown.rest, Rest::Paused(Pause::Stopped));
     }
-    assert!(turns > 10, "{turns}");
+    assert!(turns > 7, "{turns}");
     assert_eq!(entries(&folder(&journal, &shown.id)), direct.entries);
 }
 
@@ -258,22 +296,23 @@ fn a_source_that_goes_or_isnt_the_same_one() {
             .unwrap();
         if !there.exists() {
             assert_eq!(shown.rest, Rest::Listed);
-            assert!(at > 10);
+            assert!(at > 7, "{at}");
             break;
         }
         assert_eq!(shown.rest, Rest::Waiting(Wait::SourceGone), "{at}");
         let folder = folder(&journal, &shown.id);
-        let kept = std::fs::read(folder.join("entries.jsonl")).unwrap();
+        let kept = || std::fs::read(folder.join("mark.json")).unwrap();
+        let before = kept();
         let plenty = Asked::plenty();
         let resume = || open(&journal, &plenty).resume(&shown.id).unwrap().rest;
         assert_eq!(resume(), Rest::Waiting(Wait::SourceGone));
         // The empty folder it was mounted over, then another drive.
         std::fs::create_dir(here).unwrap();
         assert_eq!(resume(), Rest::Waiting(Wait::SourceChanged), "{at}");
-        std::fs::write(here.join("9.txt"), "another").unwrap();
-        std::fs::write(here.join("1.txt"), "another one").unwrap();
+        std::fs::write(here.join("9.bin"), "another").unwrap();
+        std::fs::write(here.join("1.bin"), "another one").unwrap();
         assert_eq!(resume(), Rest::Waiting(Wait::SourceChanged), "{at}");
-        assert!(std::fs::read(folder.join("entries.jsonl")).unwrap() == kept);
+        assert!(kept() == before);
         std::fs::remove_dir_all(here).unwrap();
         std::fs::rename(&there, here).unwrap();
         assert_eq!(resume(), Rest::Listed);
@@ -582,7 +621,15 @@ fn a_nested_container_only_gets_the_room_there_is() {
 
 #[test]
 fn one_at_a_time() {
-    let (journal, bundle) = (tempfile::tempdir().unwrap(), mixed());
+    // Nothing that's read for its text, so every mark is ready at once.
+    let inner = zip_of(&[("a.bin", b"a"), ("b.bin", b"b")]);
+    let bundle = Bundle::new(&[
+        ("1.bin", b"one"),
+        ("2.zip", &inner),
+        ("3.zip", &inner),
+        ("4.bin", b"four"),
+    ]);
+    let journal = tempfile::tempdir().unwrap();
     let source: [PathBuf; 1] = [bundle.folder.path().into()];
     let seen = Cell::new(0);
     let plenty = Asked::plenty();
@@ -718,7 +765,7 @@ fn clearing_a_bundle() {
         Err(WorkError::NoSuchBundle)
     ));
     assert!(workspace.list().unwrap().is_empty());
-    assert!(bundle.folder.path().join("1.txt").exists());
+    assert!(bundle.folder.path().join("1.bin").exists());
 }
 
 #[test]
@@ -756,7 +803,20 @@ fn a_finished_list_with_a_part_gone() {
     let list = std::fs::read(&entries).unwrap();
     let newer = std::fs::read_to_string(&mark).unwrap();
     let newer = newer.replace(r#""version":1"#, r#""version":2"#);
-    let breaks: [&dyn Fn(); 6] = [
+    let [insides, previews] = ["insides", "previews"].map(|name| {
+        let path = folder.join(name);
+        let found = std::fs::read(&path).unwrap();
+        assert!(!found.is_empty());
+        (path, found)
+    });
+    let cut = |(path, found): &(PathBuf, Vec<u8>)| {
+        std::fs::write(path, &found[..found.len() - 1]).unwrap();
+    };
+    let breaks: [&dyn Fn(); 10] = [
+        &|| cut(&insides),
+        &|| cut(&previews),
+        &|| std::fs::remove_file(&insides.0).unwrap(),
+        &|| std::fs::remove_file(&previews.0).unwrap(),
         &|| std::fs::write(&mark, &newer).unwrap(),
         &|| {
             std::fs::remove_file(&mark).unwrap();
@@ -781,6 +841,9 @@ fn a_finished_list_with_a_part_gone() {
             (Rest::Listed, whole.counts.clone())
         );
         assert_eq!(std::fs::read(&entries).unwrap(), list);
+        for (path, found) in [&insides, &previews] {
+            assert!(std::fs::read(path).unwrap() == *found);
+        }
     }
 }
 

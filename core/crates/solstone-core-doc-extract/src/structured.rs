@@ -83,6 +83,39 @@ fn starts_with_ascii_ci(haystack: &[u8], prefix: &[u8]) -> bool {
     haystack.len() >= prefix.len() && haystack[..prefix.len()].eq_ignore_ascii_case(prefix)
 }
 
+const MAX_RECORD_FIELDS: usize = 1_000_000;
+
+/// The csv crate keeps 8 bytes for each field of a record, however empty, before we see any of them.
+fn widest_record(text: &[u8], delimiter: u8) -> usize {
+    enum At {
+        Start,
+        Within,
+        Quoted,
+        QuoteInQuoted,
+    }
+    let (mut at, mut fields, mut widest) = (At::Start, 0usize, 0usize);
+    let text = text.strip_prefix(b"\xef\xbb\xbf").unwrap_or(text);
+    for &byte in text {
+        at = match (at, byte) {
+            // Anywhere else, a quote is a character like any other.
+            (At::Start | At::QuoteInQuoted, b'"') => At::Quoted,
+            (At::Quoted, b'"') => At::QuoteInQuoted,
+            (At::Quoted, _) => At::Quoted,
+            (_, b'\n' | b'\r') => {
+                fields = 0;
+                At::Start
+            }
+            _ if byte == delimiter => {
+                fields += 1;
+                widest = widest.max(fields);
+                At::Start
+            }
+            _ => At::Within,
+        };
+    }
+    widest
+}
+
 fn extract_delimited(
     bytes: &[u8],
     delimiter: u8,
@@ -93,6 +126,11 @@ fn extract_delimited(
     let max_rows = max_csv_rows(limits);
     let stop_chars = limits.max_output_chars.saturating_add(4096);
 
+    if widest_record(text.as_bytes(), delimiter) > MAX_RECORD_FIELDS {
+        return Err(ExtractError::LimitExceeded(format!(
+            "a {format} record has more than {MAX_RECORD_FIELDS} fields"
+        )));
+    }
     let mut reader = csv::ReaderBuilder::new()
         .delimiter(delimiter)
         .flexible(true)

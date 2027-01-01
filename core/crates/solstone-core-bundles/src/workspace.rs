@@ -8,13 +8,13 @@
 //! nothing. What must never happen is a list that's called finished and isn't
 //! whole.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::de::DeserializeOwned;
@@ -27,9 +27,10 @@ use solstone_core_journal_io::{JsonWriteOptions, remove_contained_tree, write_js
 
 use crate::disk::{Disks, ThisComputer};
 use crate::entry::{Entry, Kind, Problem, What};
+use crate::insides::{self, Lengths};
 use crate::intake::{Refused, Whereabouts, drives, look};
 use crate::limits::Limits;
-use crate::list::{Checkpoint, Finished, ListError, Options, Resume, Sink, Source, list};
+use crate::list::{Checkpoint, Finished, Insides, ListError, Options, Resume, Sink, Source, list};
 use crate::meter::hex;
 use crate::place::{NotBound, Place, Recovery, Trouble};
 use crate::save::Sizes;
@@ -39,6 +40,8 @@ use crate::seal::Secret;
 const VERSION: u32 = 1;
 const FOLDER: &str = "bundles/.workspace";
 const REMOVING: &str = ".removing_";
+/// Which files of each bundle can be imported.
+const PARTS: &str = "indexer/bundle-parts";
 /// Names what the last save ended for want of.
 pub(crate) const LEFT: &str = "left";
 const MIB: u64 = 1024 * 1024;
@@ -64,6 +67,19 @@ pub enum WorkError {
     /// Its list has to be whole first.
     #[error("not_listed")]
     NotListed,
+    #[error("no_such_file")]
+    NoSuchFile,
+    /// It's in the list, and was never read to its end or saved.
+    #[error("not_readable")]
+    NotReadable,
+    /// What's there now isn't what's in the list.
+    #[error("file_changed")]
+    FileChanged,
+    #[error("source_gone")]
+    SourceGone,
+    /// It takes this many bytes, for a while.
+    #[error("no_room")]
+    NoRoom(u64),
     #[error("already_saved")]
     AlreadySaved,
     /// This place has some of its pieces.
@@ -133,6 +149,9 @@ pub enum Pause {
     Stopped,
     /// This many bytes have to be freed first.
     NoRoom { free_up: u64 },
+    /// Several files took so long to read that nothing waits for them any
+    /// more. Going on leaves them be.
+    ReadersStuck,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -297,12 +316,13 @@ impl Counts {
     }
 }
 
-/// `mark.json`: how much of `entries.jsonl` counts.
+/// `mark.json`: how much of `entries.jsonl`, `insides` and `previews` counts.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Mark {
     version: u32,
     /// The length the entries had at this checkpoint.
     length: u64,
+    insides: Lengths,
     counts: Counts,
     checkpoint: Checkpoint,
 }
@@ -501,22 +521,68 @@ impl<'a> Workspace<'a> {
             return Err(WorkError::AlreadySaved);
         }
         // Its pieces are on record before anything goes that knows about them.
-        let mut places = self.leaves_pieces(id)?;
+        self.leaves_pieces(id)?;
+        let places = self.places_on_record()?;
         fs::rename(self.folder.join(id), &going)?;
+        self.forget_parts(id)?;
         self.remove(&going)?;
-        for place in &mut places {
-            // Whatever can't be removed now is when the drive's next seen.
-            let _ = self.tidy(place);
+        for mut place in places {
+            let mut erased = place.when_erased.keys().filter(|id| self.is_erased(id));
+            if !place.to_remove.is_empty() || erased.next().is_some() {
+                // Whatever can't be removed now is when the drive's next used.
+                let _ = self.tidy(&mut place);
+            }
         }
         Ok(())
     }
 
+    /// Keeps what was found out about a bundle for as long as that's there. It
+    /// has to be something that can be found out again. False when it isn't
+    /// kept: the workspace is busy, or the bundle was saved in the meantime,
+    /// so its list can be another one.
+    pub fn keep_parts(&self, id: &str, was_saved: bool, parts: &impl Serialize) -> Done<bool> {
+        let _lease = match self.lease() {
+            Err(WorkError::Busy) => return Ok(false),
+            lease => lease?,
+        };
+        if self.is_finished(id) != was_saved {
+            return Ok(false);
+        }
+        if !was_saved {
+            self.known(id)?;
+        }
+        create_private(&self.journal.join(PARTS))?;
+        write_private_json(&self.parts_of(id), parts)?;
+        Ok(true)
+    }
+
+    /// What was kept. None when there's nothing, or nothing that can be read.
+    pub fn kept_parts<T: DeserializeOwned>(&self, id: &str) -> Done<Option<T>> {
+        if !self.is_finished(id) {
+            self.known(id)?;
+        }
+        let kept = fs::read(self.parts_of(id)).ok();
+        Ok(kept.and_then(|kept| serde_json::from_slice(&kept).ok()))
+    }
+
+    /// Also right before the list isn't what it was any more.
+    pub(crate) fn forget_parts(&self, id: &str) -> io::Result<()> {
+        match fs::remove_file(self.parts_of(id)) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
+    }
+
+    fn parts_of(&self, id: &str) -> PathBuf {
+        self.journal.join(PARTS).join(id).with_extension("json")
+    }
+
     /// Writes down which pieces of a bundle are left, with the places that can
     /// have them.
-    fn leaves_pieces(&self, id: &str) -> Done<Vec<Place>> {
+    fn leaves_pieces(&self, id: &str) -> Done<()> {
         let names = saved::names(&self.folder.join(id).join("pieces"))?;
         if names.is_empty() {
-            return Ok(Vec::new());
+            return Ok(());
         }
         let mut places = self.places_on_record()?;
         if let Some(saving) = self.job(id).ok().and_then(|job| job.saving) {
@@ -526,7 +592,7 @@ impl<'a> Workspace<'a> {
             place.to_remove.insert(id.to_owned(), names.clone());
             self.save_place(place)?;
         }
-        Ok(places)
+        Ok(())
     }
 
     fn tidy(&self, place: &mut Place) -> Done<()> {
@@ -538,8 +604,70 @@ impl<'a> Workspace<'a> {
         self.remove_left(&drive, place)
     }
 
+    /// Writes down which pieces a saved bundle has, on every place there is. It's
+    /// for right before the bundle goes into the journal's Trash, which marks it
+    /// in `bundles/erased/` when it's gone for good. Until then nothing on a
+    /// drive changes.
+    pub fn note_pieces(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        if !self.is_finished(id) {
+            return Err(WorkError::NoSuchBundle);
+        }
+        let (mut names, mut is_damaged) = (BTreeSet::new(), false);
+        for batch in fs::read_dir(self.journal.join("bundles").join(id).join("batches"))? {
+            let number = batch?
+                .file_name()
+                .to_str()
+                .and_then(|name| name.parse().ok());
+            let Some(number) = number else { continue };
+            names.extend(self.names_in(id, number)?);
+            is_damaged |= self.open_pieces(id, number).is_err();
+        }
+        let places = self.places_on_record()?;
+        if is_damaged {
+            // Whatever's in a line now, it isn't for removing another's piece.
+            for place in &places {
+                let others = place.when_erased.iter().filter(|(of, _)| *of != id);
+                others.flat_map(|(_, of)| of).for_each(|name| {
+                    names.remove(name);
+                });
+                for (other, numbers) in place.holds.iter().filter(|(of, _)| *of != id) {
+                    for number in numbers.keys() {
+                        for name in self.names_in(other, *number)? {
+                            names.remove(&name);
+                        }
+                    }
+                }
+            }
+        }
+        for mut place in places {
+            place.to_remove.remove(id);
+            // An earlier try can have read more of it.
+            let noted = place.when_erased.entry(id.to_owned()).or_default();
+            let all: BTreeSet<_> = noted.drain(..).chain(names.iter().cloned()).collect();
+            noted.extend(all);
+            self.save_place(&place)?;
+        }
+        Ok(())
+    }
+
+    /// Whether the journal's Trash said that it's gone for good, and it is.
+    pub(crate) fn is_erased(&self, id: &str) -> bool {
+        let mark = self.journal.join("bundles/erased").join(id);
+        is_id(id)
+            && fs::symlink_metadata(mark).is_ok_and(|mark| mark.is_file())
+            && isnt_there(&self.journal.join("bundles").join(id))
+    }
+
+    /// Whether neither the journal nor the workspace has it.
+    pub(crate) fn is_nowhere(&self, id: &str) -> bool {
+        is_id(id)
+            && isnt_there(&self.journal.join("bundles").join(id))
+            && isnt_there(&self.folder.join(id))
+    }
+
     /// Whether the journal has it for good.
-    pub(crate) fn is_finished(&self, id: &str) -> bool {
+    pub fn is_finished(&self, id: &str) -> bool {
         is_id(id) && is_folder(&self.journal.join("bundles").join(id))
     }
 
@@ -651,15 +779,20 @@ impl<'a> Workspace<'a> {
         }
     }
 
-    /// One bundle at a time. Whoever gets the lease clears up what a crash
-    /// left half removed.
-    pub(crate) fn lease(&self) -> Done<FileLease> {
-        // Through a link, this would write outside the journal.
+    /// Through a link, this would write outside the journal.
+    pub(crate) fn not_through_a_link(&self) -> Done<()> {
         for folder in [&self.journal.join("bundles"), &self.folder] {
             if fs::symlink_metadata(folder).is_ok_and(|metadata| !metadata.is_dir()) {
                 return Err(io::Error::from(io::ErrorKind::NotADirectory).into());
             }
         }
+        Ok(())
+    }
+
+    /// One bundle at a time. Whoever gets the lease clears up what a crash
+    /// left half removed.
+    pub(crate) fn lease(&self) -> Done<FileLease> {
+        self.not_through_a_link()?;
         create_private(&self.folder)?;
         // Whoever asks if someone's working holds it for a moment, so it's
         // tried more than once.
@@ -676,6 +809,7 @@ impl<'a> Workspace<'a> {
                 self.remove(&entry.path())?;
             }
         }
+        self.clear_taken()?;
         Ok(lease)
     }
 
@@ -723,9 +857,12 @@ impl<'a> Workspace<'a> {
     /// Whether a finished list still has its length, and a mark that says so.
     /// Something without a single file in it never gets one.
     fn is_all_there(&self, id: &str, length: u64) -> bool {
-        let entries = fs::metadata(self.folder.join(id).join("entries.jsonl"));
-        let marked = self.mark(id).map_or(0, |mark| mark.length);
-        marked == length && entries.is_ok_and(|entries| entries.len() == length)
+        let folder = self.folder.join(id);
+        let entries = fs::metadata(folder.join("entries.jsonl"));
+        let mark = self.mark(id);
+        let marked = mark.map_or((0, Lengths::default()), |mark| (mark.length, mark.insides));
+        marked == (length, Lengths::of(&folder))
+            && entries.is_ok_and(|entries| entries.len() == length)
     }
 
     fn mark(&self, id: &str) -> Option<Mark> {
@@ -766,7 +903,7 @@ impl<'a> Workspace<'a> {
         create_private(&scratch)?;
         // The list needs some of the room too.
         let limits = Limits::with_scratch(spare.unsigned_abs() / 4 * 3);
-        let (mut keeper, resume) = self.carry_on(id, &limits)?;
+        let (mut keeper, resume) = self.carry_on(id, &source, &limits)?;
         let options = Options {
             limits,
             scratch: scratch.clone(),
@@ -776,10 +913,19 @@ impl<'a> Workspace<'a> {
             resume,
         };
         let listed = list(&source, options, &mut keeper);
-        let short = keeper.short;
         // An entry after the last checkpoint is listed again another time.
-        let kept = keeper.settle();
+        let kept = keeper.settle(listed.is_ok());
+        let (short, are_stuck) = (keeper.short, keeper.insides.are_stuck());
+        drop(keeper);
         self.remove(&scratch)?;
+        if kept.is_err() || listed.is_err() {
+            if are_stuck {
+                return Ok(Rest::Paused(Pause::ReadersStuck));
+            }
+            if self.stop.load(Ordering::Relaxed) {
+                return Ok(Rest::Paused(Pause::Stopped));
+            }
+        }
         let rest = match listed {
             Ok(_) => Rest::Listed,
             Err(ListError::Stopped) => Rest::Paused(Pause::Stopped),
@@ -796,10 +942,20 @@ impl<'a> Workspace<'a> {
 
     /// The list so far, cut back to its mark. When it doesn't add up, an
     /// empty one.
-    fn carry_on(&self, id: &str, limits: &Limits) -> Done<(Keeper<'_>, Option<Resume>)> {
+    fn carry_on(
+        &self,
+        id: &str,
+        source: &Source,
+        limits: &Limits,
+    ) -> Done<(Keeper<'_>, Option<Resume>)> {
         let folder = self.folder.join(id);
         let path = folder.join("entries.jsonl");
         let so_far = self.mark(id).and_then(|mark| {
+            let there = Lengths::of(&folder);
+            let is_there = |at: fn(Lengths) -> u64| at(there) >= at(mark.insides);
+            if !is_there(|at| at.insides) || !is_there(|at| at.previews) {
+                return None;
+            }
             let finished = finished(&path, &mark, limits).ok()??;
             Some((mark, finished))
         });
@@ -819,6 +975,7 @@ impl<'a> Workspace<'a> {
         entries.set_len(length)?;
         entries.seek(SeekFrom::Start(length))?;
         let (mark, finished) = so_far.unzip();
+        let lengths = mark.as_ref().map(|mark| mark.insides).unwrap_or_default();
         let resume = mark.as_ref().zip(finished).map(|(mark, finished)| Resume {
             checkpoint: mark.checkpoint.clone(),
             finished,
@@ -828,14 +985,48 @@ impl<'a> Workspace<'a> {
             id: id.to_owned(),
             entries: BufWriter::with_capacity(MIB as usize, entries),
             length,
+            insides: insides::Writer::open(&folder, lengths, Arc::clone(&self.stop))?,
+            in_secret: InSecret::of(source),
             counts: mark.map(|mark| mark.counts).unwrap_or_default(),
-            unsaved: None,
             saved_at: Instant::now(),
             saved_entries: 0,
-            room_at: length,
+            room_at: length + lengths.sum(),
             short: None,
         };
         Ok((keeper, resume))
+    }
+}
+
+/// What's in a folder whose name says that it holds secrets, or in one below
+/// that. The names in the list only begin with what was given.
+enum InSecret {
+    All(bool),
+    /// The ones with these names.
+    Only(HashSet<String>),
+}
+
+impl InSecret {
+    fn of(source: &Source) -> Self {
+        let says_it = |folder: &Path| {
+            let mut names = folder.iter().map(|name| name.to_string_lossy());
+            names.any(|name| crate::secret::is_full_of_them(&name))
+        };
+        let files = match source {
+            Source::Folder(folder) => return Self::All(says_it(folder)),
+            Source::Files(files) => files.iter(),
+        };
+        let files = files.filter(|file| file.parent().is_some_and(says_it));
+        let names = files.filter_map(|file| file.file_name());
+        Self::Only(names.map(|name| name.to_string_lossy().into()).collect())
+    }
+
+    fn has(&self, file: &Insides<'_>) -> bool {
+        let outermost = file.around.first().copied();
+        let path = outermost.unwrap_or(&file.entry.path);
+        match self {
+            Self::All(all) => *all,
+            Self::Only(names) => names.contains(path.split('/').next().unwrap_or(path)),
+        }
     }
 }
 
@@ -905,9 +1096,11 @@ struct Keeper<'a> {
     id: String,
     entries: BufWriter<File>,
     length: u64,
+    /// What's found in the files, and the checkpoints that `mark.json` doesn't
+    /// have yet.
+    insides: insides::Writer<Mark>,
+    in_secret: InSecret,
     counts: Counts,
-    /// The last checkpoint, when `mark.json` doesn't have it yet.
-    unsaved: Option<Mark>,
     saved_at: Instant,
     saved_entries: u64,
     room_at: u64,
@@ -919,20 +1112,27 @@ impl Keeper<'_> {
     const EVERY_ENTRIES: u64 = 100_000;
 
     /// Entries first, and only then the mark that counts them.
-    fn save(&mut self) -> Done<()> {
-        let Some(mark) = self.unsaved.take() else {
-            return Ok(());
+    /// False when there's nothing new to save yet.
+    fn save(&mut self) -> Done<bool> {
+        let Some((insides, mark)) = self.insides.ready()? else {
+            return Ok(false);
         };
+        let mark = Mark { insides, ..mark };
         self.entries.flush()?;
         sync_file(self.entries.get_ref())?;
         self.workspace.write(&self.id, "mark.json", &mark)?;
         self.saved_at = Instant::now();
         self.saved_entries = mark.counts.entries;
-        Ok(())
+        Ok(true)
+    }
+
+    /// How much of the workspace it takes.
+    fn takes(&self) -> u64 {
+        self.length + self.insides.lengths().sum()
     }
 
     fn check_room(&mut self) -> io::Result<()> {
-        self.room_at = self.length;
+        self.room_at = self.takes();
         let spare = self.workspace.room.spare()?;
         if spare < 0 {
             self.short = Some(spare);
@@ -941,8 +1141,14 @@ impl Keeper<'_> {
         Ok(())
     }
 
-    fn settle(mut self) -> Done<()> {
-        self.save()
+    /// Waits for the readers when that's all that's left to do.
+    fn settle(&mut self, is_listed: bool) -> Done<()> {
+        let finished = match is_listed {
+            true => self.insides.finish(),
+            false => self.insides.catch_up(),
+        };
+        self.save()?;
+        Ok(finished?)
     }
 }
 
@@ -953,29 +1159,45 @@ impl Sink for Keeper<'_> {
         self.entries.write_all(&line)?;
         self.length += line.len() as u64;
         self.counts.add(entry);
-        if self.length - self.room_at >= 64 * MIB {
+        if self.takes() - self.room_at >= 64 * MIB {
             self.check_room()?;
         }
         Ok(())
     }
 
+    fn wants(&self, path: &str) -> u64 {
+        insides::wants(path)
+    }
+
+    fn file(&mut self, file: Insides<'_>) -> io::Result<()> {
+        let in_secret = self.in_secret.has(&file);
+        let mut task = insides::Task::new(file);
+        task.in_secret |= in_secret;
+        self.insides.add(task)
+    }
+
     fn checkpoint(&mut self, checkpoint: &Checkpoint) -> io::Result<()> {
-        self.unsaved = Some(Mark {
+        self.insides.mark(Mark {
             version: VERSION,
             length: self.length,
+            insides: Lengths::default(),
             counts: self.counts.clone(),
             checkpoint: checkpoint.clone(),
         });
+        self.insides.catch_up()?;
         if self.saved_at.elapsed() < self.workspace.every
             && self.counts.entries - self.saved_entries < Self::EVERY_ENTRIES
         {
             return Ok(());
         }
-        self.save().map_err(|error| match error {
+        let saved = self.save().map_err(|error| match error {
             WorkError::Workspace(error) => error,
             other => io::Error::other(other),
         })?;
-        self.check_room()
+        match saved {
+            true => self.check_room(),
+            false => Ok(()),
+        }
     }
 }
 
@@ -1005,6 +1227,12 @@ pub(crate) fn new_id() -> io::Result<String> {
     let mut id = [0; 16];
     getrandom::fill(&mut id).map_err(|error| io::Error::other(error.to_string()))?;
     Ok(hex(&id))
+}
+
+/// That it can't be read says nothing.
+fn isnt_there(path: &Path) -> bool {
+    let missing = |error: io::Error| error.kind() == io::ErrorKind::NotFound;
+    fs::symlink_metadata(path).err().is_some_and(missing)
 }
 
 pub(crate) fn is_folder(path: &Path) -> bool {

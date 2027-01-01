@@ -53,6 +53,8 @@ members = [
     "crates/solstone-core-setup",
     "crates/solstone-core-brain-cli",
     "crates/solstone-core-bundles",
+    "crates/solstone-core-bundles-journal",
+    "crates/solstone-core-bundles-search",
     "crates/solstone-core-callosum",
     "crates/solstone-core-cortex-client",
     "crates/solstone-core-possible-names",
@@ -316,6 +318,8 @@ solstone-core-talent-runtime = { path = "crates/solstone-core-talent-runtime" }
 solstone-core-reprocess-cli = { path = "crates/solstone-core-reprocess-cli" }
 solstone-core-backfill-cli = { path = "crates/solstone-core-backfill-cli" }
 solstone-core-bundles = { path = "crates/solstone-core-bundles" }
+solstone-core-bundles-journal = { path = "crates/solstone-core-bundles-journal" }
+solstone-core-bundles-search = { path = "crates/solstone-core-bundles-search" }
 axum = { version = "0.8.9", default-features = false, features = ["json", "multipart", "query"] }
 bytes = "1.12.1"
 hyper = { version = "1.11.0", default-features = false, features = ["server", "http1"] }

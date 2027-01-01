@@ -22,7 +22,13 @@ impl Desk {
     }
 
     /// Runs a save, and ends it as a crash would when this says so.
-    fn cut_off(&self, drives: &Drives, id: &str, place: &str, when: impl Fn(Step) -> bool) {
+    pub(super) fn cut_off(
+        &self,
+        drives: &Drives,
+        id: &str,
+        place: &str,
+        when: impl Fn(Step) -> bool,
+    ) {
         let acting = drives.at_each(|step, _| match when(step) {
             true => resume_unwind(Box::new(Killed)),
             false => Ok(()),
@@ -1691,6 +1697,10 @@ fn a_copy_of_something_that_changed() {
     let copy = line_of(&contents, second);
     assert!(copy["same_as"].is_null() && copy["problem"].is_null());
     assert_eq!(copy["cut"], true);
+    // Neither is what was in it, by any name.
+    let found = fs::read_to_string(batch_file(&desk, &id, "insides")).unwrap();
+    let last = line_of(&contents, "z.txt")["id"].clone();
+    assert_eq!(found, format!("{{\"id\":{last},\"text\":\"z\"}}\n"));
 }
 
 /// A drive that's already full says how much it takes.

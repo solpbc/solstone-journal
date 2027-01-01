@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-bundles-journal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+solstone-core-bundles.workspace = true
+solstone-core-bundles-search.workspace = true
+solstone-core-import.workspace = true
+solstone-core-import-web.workspace = true
+solstone-core-removals.workspace = true
+solstone-core-trash.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+flate2.workspace = true
+sha2 = "0.11.0"
+solstone-core-journal-io.workspace = true
+tar.workspace = true
+tempfile = "3.24.0"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

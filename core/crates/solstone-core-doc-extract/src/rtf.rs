@@ -74,6 +74,8 @@ struct RtfParser<'a> {
     in_tbl: bool,
     pending_nest_sep: Option<&'static str>,
     current_para: String,
+    para_has_text: bool,
+    table_width: usize,
     current_row_cells: Vec<String>,
     pending_table_rows: Vec<Vec<String>>,
     md_blocks: Vec<String>,
@@ -101,6 +103,8 @@ impl<'a> RtfParser<'a> {
             in_tbl: false,
             pending_nest_sep: None,
             current_para: String::new(),
+            para_has_text: false,
+            table_width: 0,
             current_row_cells: Vec::new(),
             pending_table_rows: Vec::new(),
             md_blocks: Vec::new(),
@@ -192,6 +196,7 @@ impl<'a> RtfParser<'a> {
                 {
                     self.flush_pending_table();
                 }
+                self.para_has_text |= text.chars().any(|c| !c.is_whitespace());
                 if text.chars().any(|c| !c.is_whitespace())
                     && let Some(sep) = self.pending_nest_sep.take()
                 {
@@ -245,6 +250,7 @@ impl<'a> RtfParser<'a> {
 
     fn flush_paragraph(&mut self) {
         let raw = std::mem::take(&mut self.current_para);
+        self.para_has_text = false;
         let normalized = normalize_rtf_paragraph(&raw);
         if normalized.is_empty() {
             return;
@@ -265,6 +271,7 @@ impl<'a> RtfParser<'a> {
     fn finish_cell(&mut self) {
         self.pending_nest_sep = None;
         let raw = std::mem::take(&mut self.current_para);
+        self.para_has_text = false;
         let cell = sanitize_table_cell(&raw);
         if self.current_row_cells.len() >= MAX_RTF_COLS {
             self.truncated_cols = true;
@@ -279,6 +286,7 @@ impl<'a> RtfParser<'a> {
             self.finish_cell();
         } else {
             self.current_para.clear();
+            self.para_has_text = false;
         }
         if self.current_row_cells.is_empty() {
             return;
@@ -288,7 +296,16 @@ impl<'a> RtfParser<'a> {
             cells.pop();
         }
         if !cells.is_empty() {
+            self.table_width = self.table_width.max(cells.len());
             self.pending_table_rows.push(cells);
+            // Each cell takes a character at least, however empty it is.
+            let cells = self
+                .pending_table_rows
+                .len()
+                .saturating_mul(self.table_width);
+            if cells > self.limits.max_output_chars.saturating_add(1024) {
+                self.stopped_early = true;
+            }
         }
     }
 
@@ -306,6 +323,7 @@ impl<'a> RtfParser<'a> {
             return;
         }
         let rows = std::mem::take(&mut self.pending_table_rows);
+        self.table_width = 0;
         let (md, plain) = render_gfm_table(&rows);
         if !md.is_empty() {
             self.emitted_output_chars = self
@@ -629,14 +647,14 @@ impl<'a> RtfParser<'a> {
             "nestcell" if self.current_mode() == GroupMode::Emit => {
                 self.flush_hex_run()?;
                 self.flush_unpaired_surrogate()?;
-                if !self.current_para.trim().is_empty() {
+                if self.para_has_text {
                     self.pending_nest_sep = Some(" | ");
                 }
             }
             "nestrow" if self.current_mode() == GroupMode::Emit => {
                 self.flush_hex_run()?;
                 self.flush_unpaired_surrogate()?;
-                if !self.current_para.trim().is_empty() {
+                if self.para_has_text {
                     self.pending_nest_sep = Some("; ");
                 }
             }

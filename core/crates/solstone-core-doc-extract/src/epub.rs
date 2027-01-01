@@ -26,7 +26,7 @@ use quick_xml::events::{BytesStart, Event};
 use crate::html_render;
 use crate::sniff::{
     ZipBudget, ZipReadOutcome, find_all_zip_entries_case_insensitive,
-    find_zip_entry_case_insensitive, normalize_zip_path,
+    find_zip_entry_case_insensitive, normalize_zip_path, zip_names,
 };
 use crate::{BackendOutcome, DocumentFormat, ExtractError, ExtractLimits, RawExtraction};
 
@@ -97,6 +97,7 @@ pub(crate) fn extract_epub(
     let mut skipped_non_html: usize = 0;
     let mut missing_chapters: usize = 0;
 
+    let names = zip_names(&archive);
     for idref in &opf.spine {
         if !seen_idrefs.insert(idref.clone()) {
             continue;
@@ -114,7 +115,7 @@ pub(crate) fn extract_epub(
             skipped_non_html += 1;
             continue;
         }
-        let Some(chapter_idx) = find_zip_entry_case_insensitive(&archive, &lookup_key) else {
+        let Some(chapter_idx) = names.get(&lookup_key).copied() else {
             missing_chapters += 1;
             continue;
         };
@@ -579,7 +580,7 @@ fn local_name_string(raw: &[u8]) -> String {
 }
 
 fn attr_value_local(e: &BytesStart<'_>, expected_local: &str) -> Option<String> {
-    for attr in e.attributes().flatten() {
+    for attr in e.attributes().with_checks(false).flatten() {
         if local_name_eq(attr.key.as_ref(), expected_local.as_bytes())
             && let Ok(val) = attr.normalized_value(quick_xml::XmlVersion::Implicit1_0)
         {
