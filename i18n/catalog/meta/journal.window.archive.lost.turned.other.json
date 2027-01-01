@@ -1,0 +1,25 @@
+{
+  "description": "The pages about a drive of the archive that is lost or broken: saying so, what was only on it, and bringing that in again. { $drive } is the name of a drive. { $place } is the owner's name for the archive's drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "drive",
+      "type": "string"
+    },
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b9448e27428dde926d1efa2aee3bf1dd3bd26886deaeb52ab9500fa922ef60bb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

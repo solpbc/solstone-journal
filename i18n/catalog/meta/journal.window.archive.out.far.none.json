@@ -1,0 +1,25 @@
+{
+  "description": "The page about one thing that is being taken out of the archive. { $done } is how much or how many so far. { $size } is an amount such as 96 GB.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "56748802c98c3f0e48ab3cdbccd9e1c31fa410725eb0b0878337678046711cd3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

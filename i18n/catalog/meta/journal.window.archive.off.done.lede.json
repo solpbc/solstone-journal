@@ -1,0 +1,21 @@
+{
+  "description": "The pages for turning the archive off, and what they say once it is off. { $day } is a date.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b39f2fd85fb81e55b9841cd06a2f1ac16fe143ba513cd9baf1598cd54cffc9ad",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

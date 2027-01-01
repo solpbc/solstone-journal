@@ -1,0 +1,21 @@
+{
+  "description": "The question before something that is being taken out of the archive is stopped, and its answer. { $target } is the name of the drive it was going to. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "target",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a5c6424b0c8503797c7ceee551b50a11f2033c662e3d83bb6ea83fc57a5a20fd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

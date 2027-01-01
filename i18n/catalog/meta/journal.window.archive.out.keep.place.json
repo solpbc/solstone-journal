@@ -1,0 +1,21 @@
+{
+  "description": "The question whether to keep the files that came out so far, when the rest cannot come out now, and its answer. { $place } is the owner's name for the archive's drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a60bd8ebc74737cfeea4eba918342121a86b773cb04b64a639a68dc87aed2714",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

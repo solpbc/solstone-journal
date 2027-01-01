@@ -1,0 +1,25 @@
+{
+  "description": "Something has been taken out of the archive: what came out and where it is. { $name } is the name of a bundle, file or folder. { $folder } is the name of the folder it goes to, such as Downloads. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "folder",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "149086e0688526c028ad812bf11b4ccd274ca0d4b7a91e454804c4888c4dde47",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

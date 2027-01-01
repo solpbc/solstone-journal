@@ -1,0 +1,16 @@
+{
+  "description": "The pages about a drive of the archive that is lost or broken: saying so, what was only on it, and bringing that in again.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "53d79f2949f2108c25c8e2c87efd7e0bd2cf17af3200a2db679fd8b6400ab674",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

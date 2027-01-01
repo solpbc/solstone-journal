@@ -1,0 +1,21 @@
+{
+  "description": "One line under the stars, for something being taken out of the archive that cannot go on without the owner. It is a link. { $name } is the name of a bundle, file or folder. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fb1bd58e1f700760114f62b3285a6d305f9c79aa42e750b8f6134da68440fc8a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

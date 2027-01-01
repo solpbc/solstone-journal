@@ -88,9 +88,10 @@
     saving: 'journal.window.archive.front.way.saving',
     refused: 'journal.window.archive.front.way.refused',
     damaged: 'journal.window.archive.list.damaged',
+    lost: 'journal.window.archive.list.lost',
   };
   function chip(one) {
-    const needs = one.needs_you || ['refused', 'damaged'].includes(one.state);
+    const needs = one.needs_you || ['refused', 'damaged', 'lost'].includes(one.state);
     const words = one.needs_you && one.state !== 'damaged' ? text('journal.window.archive.front.way.needs')
       : one.state === 'saving' && Number.isFinite(one.percent) ? text('journal.window.archive.front.way.percent', [['percent', String(one.percent)]])
         : STATES[one.state] ? text(STATES[one.state]) : '';

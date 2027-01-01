@@ -1,0 +1,25 @@
+{
+  "description": "The pages about a drive of the archive that is lost or broken: saying so, what was only on it, and bringing that in again. { $done } is how much or how many so far. { $size } is an amount such as 96 GB.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4d1935ecb66036657e0aa423e1deb26b278129c070e629ff1229709a68ccd41a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

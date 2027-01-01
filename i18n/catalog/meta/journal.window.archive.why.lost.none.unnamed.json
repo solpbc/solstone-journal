@@ -1,0 +1,16 @@
+{
+  "description": "One short sentence beside the stars of the whole archive: why there are no more of them.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "08639e4a056c84d0c85cae39ccb5b6a6fba1d28069ed2e7f36af4922697b93b8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

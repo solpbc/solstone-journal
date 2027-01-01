@@ -2118,8 +2118,6 @@ m6a6f75726e616c2e77696e646f772e617263686976652e61626f75742e6e6565642e7469746c65 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e61626f75742e6f6e = turn on the archive…
 
-m6a6f75726e616c2e77696e646f772e617263686976652e61626f75742e6f7574 = for now, getting anything back out means typing commands, with your recovery key, a free tool and the instructions you keep with the key.
-
 m6a6f75726e616c2e77696e646f772e617263686976652e61626f75742e73616665 = stars show how well it's all kept, with the reason beside them.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e61626f75742e736166652e7469746c65 = you can see how safe it is
@@ -2195,6 +2193,10 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e66696c65732e63686f6f7
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e66696c65732e77686174 = exports, zips and folders. pick every part of an export at once.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e666f6c646572 = folder
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e666f72 = pick the original, or a copy of it. the lost one stays in the list until you remove it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e666f722e7469746c65 = bring "{ $bundle }" in again
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e666f756e642e6472697665 = bring in all of "{ $source }"?
 
@@ -2280,6 +2282,10 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e726566757365642e726f6
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e726566757365642e74776f = those aren't all on one drive. bring them in one drive at a time.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e73616d65 = use that one
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e73616d652e77686174 = if it has what was in the lost one, use that one instead. then your journal compares the two.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e73656372657473 = an export goes in just as it came. it can include a saved sign-in.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e736565 = see it
@@ -2300,6 +2306,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e73686f72742e736f6d65 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e73746179 = leave it where it is, and plugged in if it's on a drive, until the archive has all of it. keep it after that too. nothing in it changes, and anything you add later stays out.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e737461792e6472697665 = leave it plugged in until the archive has all of it, and keep it after that too. nothing on it changes, and anything you add later stays out.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e74616b656e2e676f6e65 = your journal doesn't know where that copy is anymore. pick its folder yourself.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6272696e672e7469746c65 = bring something in
 
@@ -2486,6 +2494,12 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6566742e756e72656
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6f6164696e67 = loading this bundle…
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6f6f6b = look through its folders
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6f7374 = its only copy in the archive was on "{ $place }", and that drive is lost or broken. your journal still has the list of what was in it, but not the files.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6f73742e676f = see what was only on lost or broken drives
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6f73742e7469746c65 = the archive has no copy of it now
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6d697373696e672e66696c6573 = { $i18nCategory ->
     [one] { $count } file that didn't come through
@@ -3176,6 +3190,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e666f6c64657273 = folder
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e6c6f6164696e67 = loading the list…
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e6c6f7374 = only on a lost drive
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e6e6f6e65 = nothing here right now.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e6e756d6265726564 = { $name } ({ $count })
@@ -3279,6 +3295,230 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6c6f6f6b2e756e6e616d6564 = no nam
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6f6f6b2e796574 = you can look through this once the archive has all of it.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e616464 = then bring in the originals you still have, one after the other.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6164642e676f = add a drive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6164642e7469746c65 = add another drive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e616761696e2e676f = bring it in again
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e6261636b = { $strong }if it turns up or works again,{ $end } pick it again. it counts once your journal has read all of it. if the archive uses another drive by then, it doesn't count, but you can still take out what can be read. keep a broken drive until you have everything back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e636f756e7473 = { $strong }it stops counting right away.{ $end } the archive has no other copy, so there are no stars for now.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e676f = it's lost or broken…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e676f2e6e616d6564 = "{ $place }" is lost or broken…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e6b6e6f7773 = { $i18nCategory ->
+    [one] { $strong }your journal still knows what was on it.{ $end } it lists the { $count } bundle that was only there, so you can bring in the original again.
+   *[other] { $strong }your journal still knows what was on it.{ $end } it lists the { $count } bundles that were only there, so you can bring in the originals again.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e6b6e6f77732e6e6f6e65 = { $strong }no whole bundle was on it yet.{ $end } what's on its way in starts over on the next drive, so keep the originals.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e6b6e6f77732e736f6d65 = { $strong }your journal still knows what was on it.{ $end } it lists what was only there, so you can bring in the originals again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e7469746c65 = is "{ $place }" lost or broken?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61736b2e796573 = it's lost or broken
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e61776179 = if you find it or it works again, plug it in. then this page tells you what you can do with it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6261636b = back to the list
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e636f756e74 = { $i18nCategory ->
+    [one] { $count } bundle, { $size }, has no copy in the archive now.
+   *[other] { $count } bundles, { $size }, have no copy in the archive now. the largest come first.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6661696c6564 = your journal couldn't look this up right now.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66696c65732e6e6f6e65 = no files are listed here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66696c65732e7469746c65 = files only the lost one had
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66696c65732e77686174 = these were in the lost "{ $bundle }", and they aren't in the new one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66696c65732e776861742e756e6e616d6564 = these were in the lost one, and they aren't in the new one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e666f726765742e676f = i don't have the original…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e666f756e642e676f = i found it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e666f756e642e676f2e6e616d6564 = i found "{ $place }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66726f6d2e6472697665 = it came from the drive "{ $source }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66726f6d2e6578706f7274 = it came from an export.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66726f6d2e66696c6573 = it came from "{ $source }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e66726f6d2e666f6c646572 = it came from the folder "{ $source }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e676f696e67 = it's on its way to the trash.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e68657265 = if some of it can still be read, take out what you can first.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e686572652e6f6666 = if it still works, pick it instead, and the archive goes on where it was.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e686572652e7469746c65 = it's plugged in right now
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e686f6c6473 = the lost one holds back the stars until you remove it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e696e = it's in the archive again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6c61636b73 = { $i18nCategory ->
+    [one] { $count } file from the lost one isn't in the new one.
+   *[other] { $count } files from the lost one aren't in the new one.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6c61636b732e6e6f6e65 = the new one has every file of the lost one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6c61636b732e756e6b6e6f776e = your journal can't tell if the new one has every file, because its record of one of the two is damaged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6c6f6f6b696e67 = it's in the archive again. your journal is comparing the two.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6e65656473 = it's on its way in again, and it needs you.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6e656564732e676f = see what it needs
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6e6f6e65 = no bundle is missing because of a lost or broken drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e6e6f6e652e7469746c65 = nothing to bring in again
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656164696e67 = { $done } of { $size } so far. it counts again once everything on it could be read back. that can take a day or more.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656164696e672e73746179 = leave it plugged in. you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656164696e672e7469746c65 = your journal is reading all of it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656164696e672e7475726e = it counts again once everything on it could be read back. that can take a day or more.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7265616479 = "{ $place }" is ready. bring in each original again, if you still have it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7265636f7264 = your journal's own record of it is damaged, so it can't say where it came from.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e6166746572 = after that, the lost bundle can't be taken out here anymore, even if "{ $place }" turns up. if the archive ever uses "{ $place }" again, the files of that bundle are deleted from the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e676f = remove the lost one…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e6e6f74 = this one isn't on a lost drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e6f6e6c79 = its only copy in the archive was on "{ $place }". once it's removed, your journal doesn't ask for it anymore, and it stops holding back the stars.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e7374617973 = { $i18nCategory ->
+    [one] the new one stays. { $count } file was only in the lost one.
+   *[other] the new one stays. { $count } files were only in the lost one.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e73746179732e616c6c = the new one stays, and it has every file of the lost one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e73746179732e756e6b6e6f776e = the new one stays. your journal can't tell if it has every file of the lost one, because its record of one of the two is damaged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e7469746c65 = remove the lost "{ $bundle }"?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e7472617368 = until { $day } you can put the lost bundle back in the list from the trash. the trash doesn't have the files.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e776179 = wait until all of it is in the archive. then you can see if anything is missing from it before you remove this one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e72656d6f76652e7761792e7469746c65 = a new one is on its way in
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6166746572 = after that, they can't be taken out here anymore, even if "{ $place }" turns up. if the archive ever uses "{ $place }" again, their files are deleted from the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e61667465722e7365766572616c = after that, they can't be taken out here anymore, even if one of those drives turns up. if the archive ever uses it again, their files are deleted from the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e637574 = your journal couldn't move the rest right now. they're still in the list.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6375742e7469746c65 = { $i18nCategory ->
+    [one] going to the trash: { $done } of { $count }
+   *[other] going to the trash: { $done } of { $count }
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e646f6e65 = { $i18nCategory ->
+    [one] { $count } bundle is going to the trash
+   *[other] { $count } bundles are going to the trash
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e657863657074 = "{ $bundle }" isn't one of them, because you've started bringing it in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6578636570742e6d616e79 = { $i18nCategory ->
+    [one] { $count } other isn't one of them, because you've started bringing it in again.
+   *[other] { $count } others aren't among them, because you've started bringing them in again.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e666172 = { $i18nCategory ->
+    [one] { $done } of { $count } so far. keep this page open until it's done.
+   *[other] { $done } of { $count } so far. keep this page open until they're all there.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e676f = i don't have any of the others…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6b656570 = keep them
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6d69676874 = if you might find some of the originals, keep these in the list. only the stars wait for them.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6d6f76696e67 = moving them to the trash
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6e6f6e65 = there are no others to remove
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6f6e6c79 = their only copies in the archive were on "{ $place }". once they're removed, your journal doesn't ask for them anymore, and they stop holding back the stars.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e6f6e6c792e7365766572616c = their only copies in the archive were on drives that are lost or broken. once they're removed, your journal doesn't ask for them anymore, and they stop holding back the stars.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e7469746c65 = { $i18nCategory ->
+    [one] remove the other lost bundle?
+   *[other] remove the other { $count } lost bundles?
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e7469746c652e616c6c = { $i18nCategory ->
+    [one] remove the lost bundle?
+   *[other] remove all { $count } lost bundles?
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e7472617368 = until { $day } you can put them back in the list from the trash. the trash doesn't have the files.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e756e6b6e6f776e = { $i18nCategory ->
+    [one] one with a damaged record isn't among them. you can remove that one by itself.
+   *[other] { $count } with a damaged record aren't among them. you can remove those one by one.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e726573742e796573 = move them to the trash
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e736561726368 = searching still finds their names and text, but the files aren't here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e736565 = look through the new one
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e73696e6365 = marked as lost since { $day }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e73697a65 = { $i18nCategory ->
+    [one] { $size }, { $count } file.
+   *[other] { $size }, { $count } files.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7469746c65 = what was only on "{ $place }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7469746c652e7365766572616c = what was only on lost or broken drives
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7475726e65642e676f = take out what was only there…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7475726e65642e6f74686572 = the archive uses "{ $drive }", and it can only use one drive for now. so "{ $place }" doesn't count, and nothing new goes to it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7475726e65642e6f7574 = you can still take out what can be read of it. then you can bring that in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7475726e65642e7069636b = pick it again, and your journal reads everything the archive has on it. it counts once all of that could be read back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7475726e65642e7069636b2e676f = pick it again
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7475726e65642e7469746c65 = "{ $place }" is plugged in
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e776179 = it's on its way in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e7761792e666172 = it's on its way in again. { $done } of { $size } so far.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f73742e776879 = missing files may have been changed or deleted since, or they couldn't be read this time. the lost one holds back the stars until you remove it.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6d6f72652e6e6f6e65 = no stars
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6d6f72652e6f6666 = off
@@ -3286,6 +3526,16 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6d6f72652e6f6666 = off
 m6a6f75726e616c2e77696e646f772e617263686976652e6d6f72652e7374617273 = { $count } of 5 stars
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6d6f72652e796574 = no stars yet
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e616464 = add another drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e616761696e = bring "{ $bundle }" in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e616761696e2e756e6e616d6564 = bring in the original again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e616761696e2e776179 = they're on their way in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e616761696e2e7761792e6f6e65 = it's on its way in again.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e636865636b = check "{ $place }" now.
 
@@ -3315,13 +3565,466 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e706c7567 = plug in "{ $
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e706c75672e736f75726365 = plug "{ $source }" back in.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e72656d6f7665 = look through it, then remove the lost one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e72656d6f76652e64616d61676564 = a new one is in. look through it, then remove the damaged one.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e726f6f6d = make room on "{ $place }".
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e726f6f6d2e6a6f75726e616c = make room on your journal's computer.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e73746179 = leave it plugged in.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e77616974 = it's on its way.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e62757379 = { $done } of { $size } is on "{ $place }" so far. it stops there, and goes on when you turn the archive on again. keep the original.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e627573792e6d616e79 = nothing more goes to "{ $place }" until you turn the archive on again. keep the originals.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e627573792e736f6d65 = nothing more goes to "{ $place }" until you turn the archive on again. keep the original.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e627573792e7469746c65 = "{ $bundle }" isn't all in the archive yet
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e627573792e7469746c652e6d616e79 = { $i18nCategory ->
+    [one] one bundle isn't all in the archive yet
+   *[other] { $count } bundles aren't all in the archive yet
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e646f6e652e616761696e = turn it on again
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e646f6e652e686173 = { $i18nCategory ->
+    [one] "{ $place }" still has { $count } bundle
+   *[other] "{ $place }" still has { $count } bundles
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e646f6e652e696d706f727473 = your imports work as they always do.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e646f6e652e6c656465 = cold storage for whole copies of your originals. you turned it off { $day }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e646f6e652e7469746c65 = the archive is off
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e646f6e652e77686174 = { $size }. to search the archive, look inside or take something out, plug the drive in and turn the archive on again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6661696c6564 = your journal couldn't look this up right now.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e676f = turn the archive off…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e676f696e67 = turning the archive off
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e676f696e672e6c696e65 = your journal finishes what it's doing first. you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6b6579 = keep the drive and your recovery key. without the key, no one can open what's on it. not even sol pbc.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6e6f = keep it on
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6e6f7468696e67 = { $i18nCategory ->
+    [one] { $strong }nothing is deleted.{ $end } the bundle on "{ $place }" stays there, and your journal keeps its list of what's inside.
+   *[other] { $strong }nothing is deleted.{ $end } the { $count } bundles on "{ $place }" stay there, and your journal keeps its list of what's inside.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6e6f7468696e672e6e6f6e65 = { $strong }nothing is deleted.{ $end } your journal keeps its list of what's inside.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6f70656e = { $strong }to open it again,{ $end } turn it on with the same drive. it goes on where it was.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6f7574 = it waits while the archive is off, and goes on by itself when you turn it on again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e6f75742e7469746c65 = something is still being taken out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e7469746c65 = turn the archive off?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e7768696c65 = { $strong }while it's off,{ $end } nothing new goes to the drive, it isn't checked, and there are no stars. you can't search the archive or take anything out.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e796573 = turn it off
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6f6c64 = this couldn't be updated, so it may be out of date.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e61776179 = what you want is on it. this page goes on once it's there.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e617761792e7469746c65 = plug in "{ $place }" first
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6261642e66696c65 = this file isn't in the archive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6261642e6c6f7374 = that drive isn't marked as lost anymore.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6261642e6f74686572 = your journal couldn't look at this.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6261642e70617373776f7264 = it's in a locked zip, and the password isn't saved here. take out the zip it's in, then open that with its password.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e616c6c = { $i18nCategory ->
+    [one] show it
+   *[other] show all { $count }
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e64616d61676564 = the archive's record of "{ $name }" is damaged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e646f6e65 = { $i18nCategory ->
+    [one] one bundle isn't in it
+   *[other] { $count } bundles aren't in it
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e6c6f7374 = "{ $name }" was only on "{ $place }", which is marked as lost.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e6f74686572 = "{ $name }" can't be taken out right now.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e7469746c65 = { $i18nCategory ->
+    [one] one bundle won't be in it
+   *[other] { $count } bundles won't be in it
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e7472617368 = "{ $name }" was removed from the archive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e776179 = "{ $name }" isn't all in the archive yet.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e62726965662e646f6e65 = it's done.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e62726965662e736565 = see it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e62726965662e7365652e6e616d6564 = see "{ $name }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e62726965662e736f6d65 = it's done, but something didn't come out.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e636c6f7365 = you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f696e67 = taking out a copy
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f696e672e616c6c = taking everything out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f696e672e6c6f7374 = taking them out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e6272696e67 = bring them in…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e62756e646c6573 = { $i18nCategory ->
+    [one] the bundle came out
+   *[other] all { $count } bundles came out
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e66696c65 = it's on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e66696c652e6472697665 = it's on the drive "{ $drive }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e66696c6573 = { $i18nCategory ->
+    [one] its only file came out
+   *[other] all { $count } files came out
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e6c6f7374 = to have them in the archive again, bring them in. until they're in, keep "{ $place }" too.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e736f6d65 = { $i18nCategory ->
+    [one] { $count } file came out
+   *[other] { $count } files came out
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c65 = a copy is in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c652e6d616e79 = what came out is in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c652e6e6f6e65 = nothing came out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c652e70617274 = part of a copy is in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7768657265 = look in the folder "{ $name }" in "{ $folder }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6661696c6564 = your journal couldn't look this up.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e666172 = { $i18nCategory ->
+    [one] { $done } of { $size } so far, { $count } file.
+   *[other] { $done } of { $size } so far, { $count } files.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6661722e6e6f6e65 = { $done } of { $size } so far.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e666f6c646572 = if you moved "{ $name }", put it back, then try again. if it's gone, this starts over.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e666f6c6465722e7069636b6564 = if you moved "{ $folder }", put it back, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e666f6c6465722e7069636b65642e7469746c65 = your journal can't find "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e666f6c6465722e7469746c65 = your journal can't find the copy in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e66726f6d = "{ $name }" to "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e66726f6d2e6c6f7374 = what was only on "{ $place }", to "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e676f = take out a copy…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e676f2e616c6c = take out everything…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e676f6e65 = it's over, or the address isn't right.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e676f6e652e7469746c65 = this isn't here anymore
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e676f = keep what came out…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e6c61746572 = nothing changes in the archive. you can take out a whole copy later.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e6e6f = go on waiting
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e706c616365 = nothing changes in the archive. if "{ $place }" comes back, you can take out a whole copy.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e72657374 = { $i18nCategory ->
+    [one] the other one won't come out. it's named in a file called "missing.txt", next to what came out.
+   *[other] the other { $count } won't come out. they're named in a file called "missing.txt", next to what came out.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e726f6f6d = nothing changes in the archive. when there's room, you can take out a whole copy.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e7469746c65 = keep what came out?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e77686174 = { $i18nCategory ->
+    [one] { $count } file stays in "{ $folder }", in a folder of its own.
+   *[other] { $count } files stay in "{ $folder }", in a folder of their own.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b6565702e796573 = keep what came out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6b65657073 = the archive keeps its copy.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6c65617665 = leave "{ $place }" plugged in. you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6c656176652e626f7468 = leave both drives plugged in. you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6c6f6164696e67 = looking it up…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6c6f636b6564 = it's a locked zip. you need its password to open it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6c6f636b65642e6f74686572 = nothing more can come out until your journal has the key for it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6c6f636b65642e7361766564 = it's a locked zip. its password is saved in the archive, and the bundle's page can show it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6d69737365642e6561726c79 = you kept what there was. "missing.txt" in the folder names the rest.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6d69737365642e706c616365 = "{ $place }" was unplugged, and you kept what there was. "missing.txt" in the folder names the rest.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6d69737365642e74657874 = a file called "missing.txt" in the folder names them too.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6d69737365642e7469746c65 = { $i18nCategory ->
+    [one] { $count } file didn't come out
+   *[other] { $count } files didn't come out
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6d69737365642e7469746c652e6f74686572 = not everything came out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6e6f7468696e67 = the archive has nothing here that can come out right now.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6e6f7468696e672e7469746c65 = there's nothing to take out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6f74686572 = your journal tried, and something went wrong.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e6f746865722e7469746c65 = it can't go on right now
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e70617274 = until it's finished, the folder is called "{ $name }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7069636b2e656d707479 = there are no folders in here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7069636b2e68657265 = put it in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7069636b2e6c656465 = open a drive or folder on your journal's computer, then put it there.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7069636b2e7469746c65 = where should it go?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e706c7567 = the rest follows by itself when the drive is back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e706c75672e616761696e = look for it again
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e706c75672e6b656570 = if it doesn't come back, you can keep the files that came out.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e706c75672e6e6f6e65 = it starts by itself when the drive is back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e706c75672e7468657265 = it goes on by itself when the drive is back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e706c75672e7469746c65 = plug "{ $place }" back in
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7175696574 = it may only be slow. drives that are failing stop like this too.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e71756965742e626f7468 = it may only be slow. check both drives and their cables. drives that are failing stop like this too.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e71756965742e6b656570 = to keep what came out, unplug "{ $place }". then this page lets you finish with those files.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e71756965742e73746f70 = this can't be stopped until the drive answers or is unplugged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e71756965742e7469746c65 = a drive hasn't answered for a while
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e72656675736564 = nothing was written anywhere.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726566757365642e64616d61676564 = the archive's record of it is damaged, so it can't be taken out here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726566757365642e676f6e65 = it isn't in the archive anymore.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726566757365642e726f6f6d = there wasn't enough room on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726566757365642e7469746c65 = it couldn't be started
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e72656e616d6564 = { $i18nCategory ->
+    [one] { $count } name couldn't be used as it was.
+   *[other] { $count } names couldn't be used as they were.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e72656e616d65642e6e6f77 = it's called "{ $name }" now
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e72656e616d65642e7469746c65 = some names changed
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726f6f6d = free up { $size }, then it goes on by itself.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726f6f6d2e6f776e2e7469746c65 = there isn't enough room on your journal's computer
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726f6f6d2e7468657265 = free up { $size } there, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e726f6f6d2e7469746c65 = there isn't enough room in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e736f6d65 = { $i18nCategory ->
+    [one] { $done } of { $count } file came out so far.
+   *[other] { $done } of { $count } files came out so far.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f70 = stop…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e61776179 = what came out so far stays on "{ $target }". you can delete it when the drive is back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e6c617374 = to keep what came out, unplug "{ $place }" first.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e6c6173742e617761792e7469746c65 = if "{ $place }" doesn't come back, what came out may be the only copy you can get
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e6c6173742e7469746c65 = what came out may be the only copy you can get
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e6c6f7374 = your journal can't find what came out, so it deletes nothing.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e6e6f = go on
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e6e6f6e65 = nothing has come out yet, so nothing is deleted.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e73616665 = nothing changes on "{ $place }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e7469746c65 = stop taking it out?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e7469746c652e6d616e79 = stop taking them out?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e77686174 = { $i18nCategory ->
+    [one] the { $count } file that came out so far will be deleted from "{ $folder }".
+   *[other] the { $count } files that came out so far will be deleted from "{ $folder }".
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e796573 = stop and delete what came out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f702e7965732e6e6f6e65 = stop
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f70706564 = nothing from it is left in "{ $folder }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f707065642e6c656674 = a folder called "{ $name }" may still be in "{ $folder }", because it couldn't be deleted. you can delete it yourself.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f707065642e7469746c65 = it was stopped
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e73746f7070696e67 = stopping…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e61736b696e67 = asking your journal to take it out…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e62756e646c6573 = { $i18nCategory ->
+    [one] { $some } of { $count } bundle, { $size }, with a folder for each in "{ $name }".
+   *[other] { $some } of { $count } bundles, { $size }, with a folder for each in "{ $name }".
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e62756e646c65732e616c6c = { $i18nCategory ->
+    [one] { $count } bundle, { $size }, in a folder of its own in "{ $name }".
+   *[other] all { $count } bundles, { $size }, with a folder for each in "{ $name }".
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e64617973 = this can take a day or longer. it goes on by itself after a restart, and waits for a drive that was unplugged.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c65 = { $size }. it goes to "{ $folder }" on your journal's computer, and the archive keeps its copy.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c652e6472697665 = { $size }. it goes to "{ $folder }", and the archive keeps its copy.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c652e6f74686572 = somewhere else…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c652e7469746c65 = take out a copy of this file?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c6573 = { $i18nCategory ->
+    [one] { $count } file, { $size }, in a folder called "{ $name }", with its own name, date and folders.
+   *[other] { $count } files, { $size }, in one folder called "{ $name }", with their own names, dates and folders.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c65732e616c6c = { $i18nCategory ->
+    [one] its { $count } file, { $size }, in a folder called "{ $name }", with its own name, date and folders.
+   *[other] all { $count } files, { $size }, in one folder called "{ $name }", with their own names, dates and folders.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66726f6d = from "{ $bundle }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e676f = take out a copy
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e676f2e616c6c = take out everything
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e676f2e6c6f7374 = take them out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e6c6f7374 = this changes nothing on "{ $place }". to have them in the archive again, bring them in once they're out.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e6d697373696e67 = { $i18nCategory ->
+    [one] { $count } file or folder didn't come through when this went in, so it can't come out either.
+   *[other] { $count } files or folders didn't come through when this went in, so they can't come out either.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e7469746c65 = take out a copy
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e7469746c652e616c6c = take out everything
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e7469746c652e6c6f7374 = take out what was only on "{ $place }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e616e6f74686572 = another folder or drive…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e61726368697665 = this is the archive's own folder. pick another one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e636f6d7075746572 = on your journal's computer, with room for { $free }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e6472697665 = a drive on your journal's computer, with room for { $free }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e64726976652e6e616d6564 = on the drive "{ $drive }", with room for { $free }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e6661696c6564 = your journal couldn't check this one. it keeps trying.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e676f6e65 = it isn't there anymore. plug its drive in, or pick another folder.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e6a6f75726e616c = this is part of your journal. pick a folder outside it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e6c6f6f6b696e67 = checking how much room there is…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e6e6f6e65 = pick a folder for it first.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e6f74686572 = it can't go there. pick another folder.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e706c616365 = this is one of the archive's own drives, so nothing can be brought in from here again. pick another one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e73686f7274 = not enough room. it needs { $size }, and there's room for { $free }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e73686f72742e736f6d65 = not enough room. there's room for { $free }, and what it's packed in has to come out too, for a moment.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e7469746c65 = where to
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e746f2e7772697465 = your journal can't write there.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e77686f6c65 = take out a whole copy…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e636c6f736564 = this folder couldn't be opened when the rest came in, so nothing in it was ever in the archive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e64616d61676564 = damaged in the archive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e6561726c79 = hadn't come out yet when you ended it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e6c61726765 = too big for the format of that drive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e6c696e6b73 = that drive can't keep links to other files
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e6e65766572 = never in the archive, because it couldn't be read when the rest came in
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e6f74686572 = didn't come out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e706c616365 = not read, because the drive was unplugged
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e7472617368 = removed from the archive before it came out
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7768792e7772697465 = couldn't be written to that drive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e7772697465 = check that the drive isn't locked or read-only, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e77726974652e7469746c65 = your journal can't write to "{ $folder }"
 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e61776179 = plug in "{ $place }" to import from it.
 
@@ -3422,6 +4125,10 @@ m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e6d6f76696e67 = movi
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e6d6f76696e672e6c696e65 = your journal finishes what it's doing first. you can close this page.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e6e657874 = go on
+
+m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e6f7574 = what hasn't come out before the removal won't come out. wait until it's done, or stop it first.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e6f75742e7469746c65 = it's still being taken out
 
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e73746179 = { $i18nCategory ->
     [one] { $count } import from it stays.
@@ -3618,6 +4325,19 @@ m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e756e6b6e6f776e = a dr
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365 = use "{ $place }"
 
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e75736564 = { $i18nCategory ->
+    [one] { $count } bundle is there, and the archive can only use one drive for now. plug in "{ $place }" and pick that one.
+   *[other] { $count } bundles are there, and the archive can only use one drive for now. plug in "{ $place }" and pick that one.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e6c6f6f6b = look for it again
+
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e6f74686572 = if you don't have it anymore, say so. then you can start on "{ $drive }", and your journal tells you what to bring in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e736f6d65 = the archive can only use one drive for now. plug in "{ $place }" and pick that one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e7469746c65 = your archive is on "{ $place }"
+
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e77696e646f7773 = your journal is on a windows computer, and the archive can't use a drive there yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73746172732e6e6f6e65 = no stars right now.
@@ -3731,6 +4451,16 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6e65656473 = { $i18nCateg
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6e6f7468696e67 = "{ $bundle }" is waiting for you. none of its files could be read.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6f7574 = the copy of "{ $name }" is waiting for you.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6f75742e6e616d656c657373 = something you're taking out is waiting for you.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6f75742e706c7567 = the copy of "{ $name }" is waiting for "{ $place }". plug it back in.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6f75742e726f6f6d = the copy of "{ $name }" is waiting for room. free up { $size }.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6f75742e726f6f6d2e736f6d65 = the copy of "{ $name }" is waiting for room.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e70617274 = "{ $bundle }" is waiting for a missing part.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e70617373776f7264 = "{ $bundle }" is waiting for its password.
@@ -3747,17 +4477,35 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7761792e756e72656164 = "{ $bundle
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e7a697073 = "{ $bundle }" is waiting for you. a zip in it can't be read right now.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e616761696e = "{ $bundle }" is in the archive again.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e656d707479 = nothing here yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6669727374 = no stars until your first bundle is in.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e66697273742e696e = your first bundle is in. the archive's stars start { $day }.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e66697273742e6e6577 = everything in the archive is new, so there are no stars yet.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6f766572647565 = your recovery key check is overdue, so the stars have stopped.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e756e746573746564 = your recovery key hasn't been tested, so there are no stars yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6c6f636b6564 = "{ $place }" has copies your recovery key doesn't open.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6c6f7374 = { $i18nCategory ->
+    [one] { $count } bundle was only on "{ $place }", and it doesn't count anymore.
+   *[other] { $count } bundles were only on "{ $place }", and it doesn't count anymore.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6c6f73742e6e6f6e65 = "{ $place }" doesn't count anymore.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6c6f73742e6e6f6e652e756e6e616d6564 = the archive's drive doesn't count anymore.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6c6f73742e756e6e616d6564 = { $i18nCategory ->
+    [one] { $count } bundle was only on a lost or broken drive.
+   *[other] { $count } bundles were only on lost or broken drives.
+}
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6e6f7768657265 = the archive doesn't have all of "{ $bundle }" yet, so there are no stars.
 
@@ -3766,6 +4514,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6e6f77686572652e756e6e616
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6f6e6c79 = "{ $place }" has the archive's only copy.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6f6e6c792e696e73696465 = "{ $place }" has the archive's only copy, and it's inside your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e72656164696e67 = your journal is reading "{ $place }" again.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e756e636865636b6564 = "{ $place }" needs a check.
 

@@ -1,0 +1,16 @@
+{
+  "description": "Bringing something into the archive again, because its only copy was on a lost or broken drive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "494996d6eaef605f6520bd3e63b84a0ec8cfd81da9062941f903cd564213b355",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

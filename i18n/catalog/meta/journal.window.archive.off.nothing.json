@@ -1,0 +1,42 @@
+{
+  "description": "The pages for turning the archive off, and what they say once it is off. { $count } is how many. { $strong } and { $end } go around the first words, which are shown in bold; keep both, in this order. { $place } is the owner's name for the archive's drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "strong",
+      "type": "string"
+    },
+    {
+      "name": "end",
+      "type": "string"
+    },
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "88ce974cb124976f3929bb23d2102bdd6e431b0d2257a8a846cbc95478cd1445",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

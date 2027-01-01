@@ -257,6 +257,11 @@
       // Why is said above it, in how the asking ended.
       case 'refused': return bundle.last && bundle.last.code ? '' : `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.bundle.refused')}</span></h2></div>`;
       case 'damaged': return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.bundle.damaged.title')}</span></h2><p>${text(stuck(bundle) ? 'journal.window.archive.bundle.stuck' : 'journal.window.archive.bundle.damaged')}</p></div>`;
+      case 'lost': {
+        const [one] = list(bundle.places).filter((each) => each.state === 'lost');
+        return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.bundle.lost.title')}</span></h2><p>${text('journal.window.archive.bundle.lost', [['place', (one && one.name) || plain('journal.window.archive.setup.nameless')]])}</p>
+          <p>${look.linkTo(global.SolArchiveLost.at(), text('journal.window.archive.bundle.lost.go'))}</p></div>`;
+      }
       case 'in_archive': return list(bundle.places).map((one) => place(one, bundle.id)).join('');
       default: return `<div class="archive-card"><p>${text('journal.window.archive.bundle.unknown')}</p></div>`;
     }
@@ -347,16 +352,18 @@
       ? why(bundle) : '';
     const stop = onItsWay(bundle) && !state.asked;
     const saved = bundle.state === 'in_archive';
-    return `${title(state)}${last(bundle, state)}${stands(state, now)}
+    const opens = saved || bundle.state === 'lost'; // the journal still knows what's in it
+    return `${title(state)}<div data-zone="outs"></div>${last(bundle, state)}${stands(state, now)}
       ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
       ${!waitOf(bundle) && state.asked && state.asked !== UNLOCK ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : ''}
       ${keep ? `<p class="archive-card archive-card--note">${text(keep)}</p>` : ''}
       ${saved ? missing(state) + lockOf().card(bundle, state.lock, state.asked === UNLOCK) : ''}
       ${groups.length ? `<h2 class="archive-section">${text('journal.window.archive.bundle.inside')}</h2>
-        <ul class="archive-groups">${groups.map((one) => `<li>${saved ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}
+        <ul class="archive-groups">${groups.map((one) => `<li>${opens ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}
       ${global.SolArchiveParts.way(bundle.id, state.sorted)}
-      ${saved ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle.id))}" data-archive-look>${text('journal.window.archive.bundle.look')}</a></div>${shared(state)}
-        <div class="archive-actions">${button('remove', text('journal.window.archive.remove.go'))}</div>` : ''}
+      ${opens ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle.id))}" data-archive-look>${text('journal.window.archive.bundle.look')}</a></div>` : ''}
+      ${saved ? `${shared(state)}
+        <div class="archive-actions"><a class="archive-button" href="${esc(global.SolArchiveOut.askAt({ bundle: bundle.id }))}" data-archive-look>${text('journal.window.archive.out.go')}</a>${button('remove', text('journal.window.archive.remove.go'))}</div>` : ''}
       ${stop ? (bundle.quiet ? `<p class="archive-note">${text('journal.window.archive.bundle.quiet')}</p>` : `<div class="archive-actions">${button('stop', text('journal.window.archive.bundle.stop'))}</div>`) : ''}`;
   }
 
@@ -385,6 +392,12 @@
     const names = own.map((name) => name || plain('journal.window.archive.setup.nameless'));
     const frees = ['size', size(many(leaving.frees))];
     const until = [['day', day(leaving.erased_at)]];
+    if (leaving.out) {
+      return `${head(named('journal.window.archive.remove.title', nameOf(bundle)))}
+        <div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.remove.out.title')}</span></h2><p>${text('journal.window.archive.remove.out')}</p>
+          <p>${look.linkTo(global.SolArchiveOut.at(leaving.out.id), text('journal.window.archive.out.brief.see'))}</p></div>
+        <div class="archive-actions">${button('no', text('journal.window.archive.bundle.ok'), true)}</div>`;
+    }
     if (state.asking === 'remove_yes') {
       return `${head(named('journal.window.archive.remove.sure.title', nameOf(bundle)))}
         <div class="archive-card"><p>${text('journal.window.archive.remove.sure', until)}</p></div>
@@ -430,7 +443,7 @@
     const state = {
       bundle: null, missing: false, error: null, asking: '', finish: null, folders: false, away: false, changed: false,
       asked: '', askedAt: 0, unsent: '', seen: false, left: null, naming: false, name: '', saving: false, unnamed: false, shared: null,
-      sorted: null, leaving: null, removed: false, lock: lockOf().fresh(),
+      sorted: null, leaving: null, outs: null, removed: false, lock: lockOf().fresh(),
     };
     let gone = false;
     let drawn = '';
@@ -478,6 +491,11 @@
       host.drawn();
     }
 
+    // What's coming out of it changes every other second. It's drawn apart, so
+    // that nobody is taken off the rest of the page for it.
+    const cards = look.canvas(box);
+    const taking = () => Boolean(cards.zone('outs')) && cards.put('outs', state.outs ? state.outs.html() : '');
+
     function draw() {
       if (gone || composing) return;
       if (field()) state.name = field().value;
@@ -491,17 +509,20 @@
       const active = box.ownerDocument.activeElement;
       const inside = Boolean(active && box.contains(active));
       const act = inside ? active.getAttribute('data-bundle') : '';
+      const to = inside ? active.getAttribute('href') : '';
       const held = inside && active.id ? [active.id, active.selectionStart, active.selectionEnd] : null;
       const carried = lock.carry();
       drawn = same;
       box.innerHTML = next;
+      cards.forget();
+      taking();
       if (field()) field().value = state.name;
       carried();
       const again = held && box.querySelector(`#${held[0]}`);
       // Somebody who is on the line above, or further off, stays there.
       if (shown && shown !== at && (inside || !active || active === box.ownerDocument.body)) (field() || box.querySelector('.page-title'))?.focus({ preventScroll: true });
       else if (again) { again.focus({ preventScroll: true }); if (Number.isFinite(held[1])) again.setSelectionRange(held[1], held[2]); }
-      else if (inside) (box.querySelector(`[data-bundle="${act}"]`) || box.querySelector('.page-title'))?.focus({ preventScroll: true });
+      else if (inside) ((act && box.querySelector(`[data-bundle="${act}"]`)) || (to && box.querySelector(`[href="${global.CSS.escape(to)}"]`)) || box.querySelector('.page-title'))?.focus({ preventScroll: true });
       shown = at;
       host.drawn();
     }
@@ -529,7 +550,10 @@
       lock.heard(bundle, ASKED_MS);
       if (!bundle.last) state.seen = false;
       host.names.set(id, bundle.name || '');
-      if (bundle.state === 'in_archive') share();
+      if (bundle.state === 'in_archive') {
+        share();
+        state.outs = state.outs || global.SolArchiveOut.watch(ctx, { of: (one) => one.what === 'bundle' && one.bundle === id, changed: () => { if (!gone && taking()) host.drawn(); } });
+      }
       sort();
       // The list on the page is of something else now.
       if (state.left && state.left.of !== leftId()) { state.left = null; turn += 1; }
@@ -632,13 +656,13 @@
       state.busy = true;
       state.unsent = '';
       try {
-        const [leaving, parts] = await Promise.all([ctx.read(`${url}/remove`, { fresh: true }), ctx.read(`${url}/parts`, { fresh: true }).catch((error) => error)]);
+        const [leaving, parts, outs] = await Promise.all([ctx.read(`${url}/remove`, { fresh: true }), ctx.read(`${url}/parts`, { fresh: true }).catch((error) => error), ctx.read('/app/archive/api/out', { fresh: true })]);
         if (gone) return;
         if (!leaving || !leaving.erased_at) throw new Error('no answer about removing it');
         // Nothing is on its way before the exports were found. In any other
         // case that it isn't known, the owner is told that one would end.
         const bringing = parts && parts.parts ? list(parts.parts).some((one) => one.bringing) : codeOf(parts) !== 'getting_ready';
-        Object.assign(state, { asking: 'remove', leaving: { ...leaving, bringing } });
+        Object.assign(state, { asking: 'remove', leaving: { ...leaving, bringing, out: global.SolArchiveOut.holding(outs, id) } });
       } catch {
         if (gone) return;
         state.unsent = REFUSED;
@@ -728,6 +752,7 @@
       ready: (here) => Boolean(state.missing || state.error || (state.bundle && (here || ((state.bundle.state !== 'in_archive' || state.sharing === false) && sorting.done)))),
       tick() {
         if (state.missing) return;
+        state.outs?.tick();
         const moves = state.asked || (state.bundle && onItsWay(state.bundle) && !waitOf(state.bundle) && !stuck(state.bundle));
         const every = moves || !state.bundle ? MOVES_MS : waitOf(state.bundle) ? WAITS_MS : STILL_MS;
         if (state.left && state.left.again && Date.now() >= state.left.again) which();
@@ -736,7 +761,7 @@
       },
       title: () => (state.bundle ? nameOf(state.bundle) : ''),
       finished: () => false,
-      go() { lock.go(); gone = true; },
+      go() { lock.go(); state.outs?.go(); gone = true; },
     };
   }
 

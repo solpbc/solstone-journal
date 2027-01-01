@@ -55,3 +55,13 @@ fn archive_look_dom_contract() {
 fn archive_last_dom_contract() {
     run("archive_last_dom.js");
 }
+
+#[test]
+fn archive_out_dom_contract() {
+    run("archive_out_dom.js");
+}
+
+#[test]
+fn archive_lost_dom_contract() {
+    run("archive_lost_dom.js");
+}

@@ -77,7 +77,7 @@ function panel(which, { now = NOW, bundle = '', answer }) {
   vm.runInContext(writesSource, context, { filename: 'writes.js' });
   const history = { entries: [{ id: 'e0' }], at: 0 };
   window.history = { get state() { return { solRoute: { id: history.entries[history.at].id } }; } };
-  for (const file of ['stars.js', 'look.js', 'key.js', 'inside.js', 'parts.js', 'drive.js', 'archive.js', 'bring.js', 'lock.js', 'bundle.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'inside.js', 'parts.js', 'drive.js', 'out.js', 'lost.js', 'off.js', 'archive.js', 'bring.js', 'lock.js', 'bundle.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
 
@@ -1581,7 +1581,7 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
   });
 
   await test('it reads often only while something moves', async () => {
-    const reads = async (bundle) => { const at = await open(bundle); const before = at.asked.length; await at.pass(60_000); return at.asked.length - before; };
+    const reads = async (bundle) => { const at = await open(bundle); const all = () => at.asked.filter((url) => url !== 'out').length; const before = all(); await at.pass(60_000); return all() - before; };
     assert.strictEqual(await reads(saving()), 30);
     assert.strictEqual(await reads(saving({ why: 'plug_in_place', can: ['try_again'] })), 6);
     assert.strictEqual(await reads(IN), 2);

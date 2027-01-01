@@ -1,0 +1,16 @@
+{
+  "description": "On the page where it was asked for: how something that is being taken out stands.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c228d0adb67d3e1203288ae961925c8e5e5fa57d1f5e2ef8a7f0c6769ae67fee",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

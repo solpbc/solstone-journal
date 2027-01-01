@@ -221,6 +221,8 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 .archive-rows--files li, .archive-rows--hits li { grid-template-columns: 40px minmax(0, 1fr) auto; }
 .archive-rows--files .archive-thumb, .archive-rows--hits .archive-thumb { width: 40px; height: 40px; }
 .archive-rows--files > li > .archive-icon, .archive-rows--hits > li > .archive-icon { justify-self: center; }
+.archive-rows--lost li { grid-template-columns: 24px minmax(0, 1fr); align-items: start; padding: 14px 0; }
+.archive-rows--lost li > .archive-actions { grid-column: 2; margin: 8px 0 0; }
 .archive-rows--pairs li { grid-template-columns: minmax(0, 1fr); }
 .archive-rows--pairs .archive-row-facts { flex: 0 0 auto; }
 .archive-rows--pairs .archive-link { display: inline-flex; align-items: center; min-height: 44px; }

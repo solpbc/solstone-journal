@@ -20,7 +20,7 @@ const P1 = { id: 'p1', name: 'blue drive', kind: 'external', there: true, added:
 const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
 
 (async () => {
-  const around = { bundles: listed(() => [row(3, B3), row(4)]), 'bundles/b3': B3, shared: { bundles: [], pairs: [] } };
+  const around = { bundles: listed(() => [row(3, B3), row(4)]), 'bundles/b3': B3, shared: { bundles: [], pairs: [] }, out: { out: [] } };
   const on = (search, journal = {}) => open(search, { ...around, 'bundles/b3/parts': PARTS, 'places/p1': P1, ...journal }).mount();
   const choose = (parts, journal = {}) => on('?bundle=b3&page=import', { 'bundles/b3/parts': parts, ...journal });
   const drive = (over, journal = {}) => on('?place=p1', { 'places/p1': { ...P1, ...over }, ...journal });
@@ -261,7 +261,8 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
       const says = (one) => (Array.isArray(one) ? at.says(...one) : at.all('dt, h2, p, h1, span').some((el) => el.textContent.replace(/\s+/g, ' ').trim() === at.words(one)));
       said.forEach((one) => assert.ok(says(one), `says ${one} in ${at.text()}`));
       unsaid.forEach((one) => assert.ok(!says(one), `doesn't say ${one} in ${at.text()}`));
-      assert.deepStrictEqual(buttons(at, 'drive').filter((one) => one !== 'name'), acts);
+      assert.deepStrictEqual(buttons(at, 'drive').filter((one) => !['name', 'lost'].includes(one)), acts);
+      assert.strictEqual(buttons(at, 'drive').includes('lost'), over.state !== 'lost');
       assert.strictEqual(at.text('.archive-code'), said.includes('bundle.last.other') ? 'sunspots' : '');
       assert.ok(at.all('h1').length === 1 && at.text('h1') === 'blue drive' && at.text('.archive-strip').length);
     });
@@ -583,7 +584,7 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
     const leads = [
       [{ do: 'test_key' }, '?page=key'], [{ do: 'bring_in' }, '?page=bring'], [{ do: 'keep_originals' }, '?page=kept'], [{ do: 'wait' }, '?page=kept'],
       [{ do: 'check_place', place: 'p1' }, '?place=p1'], [{ do: 'plug_in', place: 'p1' }, '?place=p1'], [{ do: 'plug_in_place', place: 'p1' }, '?place=p1'], [{ do: 'check_place' }, '?place=p1'],
-      [{ do: 'see_files', bundle: 'b3' }, '?bundle=b3'], [{ do: 'unread_files', bundle: 'b3' }, '?bundle=b3'], [{ do: 'plug_in_source', bundle: 'b3' }, '?bundle=b3'], [{ do: 'password', bundle: 'b3' }, '?bundle=b3'],
+      [{ do: 'see_files', bundle: 'b3' }, '?bundle=b3'], [{ do: 'remove_damaged', bundle: 'b3', place: 'p1' }, '?bundle=b3'], [{ do: 'unread_files', bundle: 'b3' }, '?bundle=b3'], [{ do: 'plug_in_source', bundle: 'b3' }, '?bundle=b3'], [{ do: 'password', bundle: 'b3' }, '?bundle=b3'],
       [{ do: 'dance', bundle: 'b3' }, '?page=kept'], [{ do: 'dance' }, '?page=kept'], [undefined, '?page=kept'],
     ];
     for (const [next, to] of leads) {

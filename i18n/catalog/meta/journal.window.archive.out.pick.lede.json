@@ -1,0 +1,16 @@
+{
+  "description": "Taking something out of the archive: the page where the owner picks the folder it goes to.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "00914fcc1811579902f14dc611f037d787d5a725dec6f3f38928b3f917894857",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -82,6 +82,7 @@
     },
     not_checked(now) {
       const place = placeOf(now, now.reason.place);
+      if (isBack(now)) return ['journal.window.archive.why.reading', { place: place.name }];
       return place ? ['journal.window.archive.why.unchecked', { place: place.name }] : ['journal.window.archive.why.unknown'];
     },
     only_copy(now) {
@@ -90,6 +91,23 @@
       return [place.kind === 'internal' ? 'journal.window.archive.why.only.inside' : 'journal.window.archive.why.only', { place: place.name }];
     },
   };
+
+  // What was only on a drive that's gone comes before everything else. Once one is
+  // in again, it's about that one.
+  WHY.lost_drive = function lost(now) {
+    const { count: all, bundle, place_name: place } = now.reason;
+    const name = bundle && bundleName(now, bundle);
+    if (now.next && now.next.do === 'remove_lost' && name) return ['journal.window.archive.why.again', { bundle: name }];
+    if (!count(all)) return place ? ['journal.window.archive.why.lost.none', { place }] : ['journal.window.archive.why.lost.none.unnamed'];
+    return place ? ['journal.window.archive.why.lost', { count: count(all), place }] : ['journal.window.archive.why.lost.unnamed', { count: count(all) }];
+  };
+  const isLost = (now) => Boolean(now.reason && now.reason.code === 'lost_drive');
+  // It was lost and found again, and is being read from its first file to its
+  // last. One that's only overdue still has the day it was checked.
+  function isBack(now) {
+    const place = now.reason && now.reason.code === 'not_checked' && now.next && now.next.do === 'wait' && placeOf(now, now.reason.place);
+    return Boolean(place && !place.checked);
+  }
 
   // The reasons that are about a bundle no drive has yet.
   const ABSENT = ['journal.window.archive.why.first', 'journal.window.archive.why.nowhere', 'journal.window.archive.why.nowhere.unnamed'];
@@ -102,6 +120,8 @@
       const { mine, inside, coming, first } = waits(now);
       if (!mine && !inside && !coming) return ['journal.window.archive.why.empty'];
       if (first.place_has_it === true && first.counts_from) return ['journal.window.archive.why.first.in', { day: day(first.counts_from) }];
+      // The oldest isn't in, and a newer one is.
+      if (inside) return ['journal.window.archive.why.first.new'];
       return ['journal.window.archive.why.first'];
     }
     return Object.hasOwn(WHY, code) ? WHY[code](now) : ['journal.window.archive.why.unknown'];
@@ -141,7 +161,14 @@
     // "it" is what the reason before it was about, so that has to be what's on
     // its way. Otherwise what's left is time, and the original isn't to go
     // meanwhile, nor afterwards with one drive.
-    wait: (now) => [ABSENT.includes(why(now)[0]) ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep'],
+    wait: (now) => (isLost(now) ? [count(now.reason.count) === 1 ? 'journal.window.archive.next.again.way.one' : 'journal.window.archive.next.again.way'] : isBack(now) && !count(now.waiting && now.waiting.count) ? ['journal.window.archive.next.stay'] : [ABSENT.includes(why(now)[0]) ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep']),
+    add_drive: () => ['journal.window.archive.next.add'],
+    bring_in_again(now, step) {
+      const bundle = bundleName(now, step.bundle);
+      return bundle ? ['journal.window.archive.next.again', { bundle }] : ['journal.window.archive.next.again.unnamed'];
+    },
+    remove_lost: () => ['journal.window.archive.next.remove'],
+    remove_damaged: () => ['journal.window.archive.next.remove.damaged'],
     unread_files(now, step) {
       const bundle = bundleName(now, step.bundle);
       return bundle ? ['journal.window.archive.next.missing', { bundle }] : ['journal.window.archive.next.look'];
@@ -180,6 +207,8 @@
     const reason = now.reason || {};
     if (step.do === 'test_key') return { page: 'key' };
     if (step.do === 'bring_in') return { page: 'bring' };
+    if (step.do === 'add_drive') return { page: count(reason.count) ? 'lost' : 'setup' };
+    if (['bring_in_again', 'remove_lost'].includes(step.do) || (step.do === 'wait' && isLost(now))) return { page: 'lost' };
     if (step.do === 'see_files' && (step.bundle || reason.bundle)) return { page: 'bundle', id: step.bundle || reason.bundle };
     const place = ['check_place', 'plug_in', 'plug_in_place'].includes(step.do) && placeOf(now, step.place);
     if (place && !step.bundle) return { page: 'drive', id: place.place };
@@ -203,6 +232,21 @@
     nothing_saved: 'journal.window.archive.way.nothing',
     failed: 'journal.window.archive.way.failed',
   };
+
+  // Something that's being taken out and can't go on without the owner. It never
+  // changes the stars, so it has a line of its own.
+  function out(now) {
+    const it = now.out;
+    if (!it || !it.id) return null;
+    const says = (words) => ({ out: it.id, tone: 'needs', words });
+    const name = it.name || '';
+    if (!name) return says(['journal.window.archive.way.out.nameless']);
+    const place = it.place_name || (placeOf(now, it.place) || {}).name;
+    if (it.why === 'plug_in_place' && place) return says(['journal.window.archive.way.out.plug', { name, place }]);
+    if (it.why === 'plug_in_target' && it.target && !it.there) return says(['journal.window.archive.way.out.plug', { name, place: it.target }]);
+    if (it.why === 'make_room') return says(it.free_up ? ['journal.window.archive.way.out.room', { name, size: size(it.free_up) }] : ['journal.window.archive.way.out.room.some', { name }]);
+    return says(['journal.window.archive.way.out', { name }]);
+  }
 
   // What is on its way in has its own line, because the stars don't count it
   // yet. Null when there is nothing. What is in and too new to count has no line:
@@ -234,6 +278,8 @@
   // archive, and never add up to more than all of it.
   function bar(now) {
     const all = count(now.bar && now.bar.of);
+    // Without a drive it's an empty one, so that it never looks full.
+    if (!parts(now).length) return [{ place: '', pieces: [] }];
     return parts(now).map((part) => {
       let room = 1;
       const pieces = [];
@@ -274,7 +320,7 @@
     return global.JournalI18n.render('journal.window.archive.stars.of', [['count', String(now.stars)]]);
   }
 
-  const api = { STARS, KINDS, short, size, day, dayKey, parts, waits, why, next, to, way, bar, moving, say, spoken };
+  const api = { STARS, KINDS, short, size, day, dayKey, parts, waits, why, next, to, out, way, bar, moving, say, spoken };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchiveStars = api;
 })(typeof window !== 'undefined' ? window : globalThis);

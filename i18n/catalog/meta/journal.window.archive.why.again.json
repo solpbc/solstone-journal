@@ -1,0 +1,21 @@
+{
+  "description": "One short sentence beside the stars of the whole archive: why there are no more of them. { $bundle } is the name of a bundle. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "bundle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6a7ea8d1b984b8c85c8a042baec597798364a4c7c706f22d89207324fba00d46",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

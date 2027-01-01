@@ -1,0 +1,21 @@
+{
+  "description": "The page about one thing that is being taken out of the archive. { $folder } is the name of the folder it goes to, such as Downloads. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "folder",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d007e075f416bca7adfc16f9e009442e46b6f16d10eb17a91aace04cc19bbf88",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

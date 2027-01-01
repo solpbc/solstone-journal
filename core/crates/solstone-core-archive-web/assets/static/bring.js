@@ -69,13 +69,17 @@
 
   function from(state) {
     const drives = list(state.drives.drives).filter((drive) => !ownPlace(drive));
-    return `${head(text('journal.window.archive.bring.title'), text('journal.window.archive.bring.lede'))}
+    return `${state.again ? head(state.called ? text('journal.window.archive.bring.for.title', [['bundle', state.called]]) : text('journal.window.archive.lost.again.go'), text('journal.window.archive.bring.for')) : head(text('journal.window.archive.bring.title'), text('journal.window.archive.bring.lede'))}
       ${state.lost ? `<p class="archive-note" role="status">${text(state.lost)}</p>` : ''}
       <h2 class="archive-section">${text('journal.window.archive.bring.drives')}</h2>
       ${drives.length ? `<ul class="archive-sources">${drives.map(driveRow).join('')}</ul>` : `<p class="archive-note">${text('journal.window.archive.bring.drives.none')}</p>`}
       <h2 class="archive-section">${text('journal.window.archive.bring.files')}</h2>
       <p class="archive-note">${text('journal.window.archive.bring.files.what')}</p><div class="archive-actions">${button('browse', text('journal.window.archive.bring.files.choose'))}</div>`;
   }
+
+  // The lost bundles that this stands in for. What was taken out of a lost drive
+  // stands in for what's in it, and nothing else that's picked here does.
+  const standsFor = (state) => list((state.source && state.source.for) || state.for);
 
   const isImage = (entry) => entry.what === 'file' && !entry.opens && /\.(dmg|iso|img|vhdx?|vmdk|sparseimage|sparsebundle|e01|dd)$/i.test(entry.name || '');
 
@@ -134,13 +138,15 @@
     }
     const notes = [
       look.already && `${text('journal.window.archive.bring.already')} ${bundleLink(look.already, text('journal.window.archive.bring.see'))}`,
+      look.already && standsFor(state).length && text('journal.window.archive.bring.same.what'),
       parts.length && `${text('journal.window.archive.bring.missing', [['names', parts.join(', ')]])}`,
       ...sets.map((one) => text('journal.window.archive.bring.parts', [['name', one.name], ['parts', one.have.join(', ')]])),
       short && (over > 0 ? text('journal.window.archive.bring.short', [['size', size(over)]]) : text('journal.window.archive.bring.short.some')),
       !short && !away && look.more && !whole && text('journal.window.archive.bring.maybe'),
       away && text(drive ? 'journal.window.archive.bring.away.drive' : 'journal.window.archive.bring.away'),
     ].filter(Boolean);
-    const goes = short ? '' : look.already ? button('again', text('journal.window.archive.bring.again'))
+    const goes = short ? '' : look.already && standsFor(state).length ? button('same', text('journal.window.archive.bring.same'), true)
+      : look.already ? button('again', text('journal.window.archive.bring.again'))
       : parts.length ? button('as_is', text('journal.window.archive.bring.as.is')) : button('send', text('journal.window.archive.bring.send'), true);
     return `${head(text(drive ? 'journal.window.archive.bring.found.drive' : 'journal.window.archive.bring.found.title', [['source', name]]))}
       <div class="archive-card">
@@ -171,7 +177,12 @@
 
   function mount(box, ctx, host) {
     const fresh = () => ({ browsing: false, at: null, shut: '', picks: new Map(), source: null, look: null, looking: false, bad: '', name: '', sending: false, lost: '' });
-    const state = { drives: null, error: null, part: host.bundle || '', ...fresh() };
+    const given = new URLSearchParams(global.location.search);
+    const idIn = (name) => (/^[\w-]{1,64}$/.test(given.get(name) || '') ? given.get(name) : '');
+    // `again` is the lost bundle it's for, and `taken` what was taken out of a
+    // lost drive, which can be for many.
+    const state = { drives: null, error: null, part: host.bundle || '', again: idIn('again'), taken: idIn('taken'), called: '', for: null, ...fresh() };
+    const own = `/app/archive/?${new URLSearchParams({ page: 'bring', ...(state.part ? { part: state.part } : state.again ? { again: state.again } : state.taken ? { taken: state.taken } : {}) })}`;
     // The folder each entry of the history stands for. It lives as long as the page.
     const places = new Map();
     let gone = false;
@@ -250,7 +261,7 @@
         state.at = { ...answer, entries: list(answer && answer.entries) };
         state.picks = new Map();
         state.shut = shut;
-        if (push) ctx.history.push(`/app/archive/?page=bring${state.part ? `&part=${encodeURIComponent(state.part)}` : ''}`, { link: true });
+        if (push) ctx.history.push(own, { link: true });
         places.set(entry(), path);
       } catch (error) {
         if (gone || mine !== turn) return;
@@ -300,7 +311,8 @@
         // A drive that says nothing isn't an empty one.
         if (!answer || answer.quiet) throw refused(answer ? 'quiet' : 'other');
         state.look = answer;
-        state.name = source.name = state.look.name ? nameOf(state.look) : source.name;
+        source.name = state.look.name ? nameOf(state.look) : source.name;
+        state.name = state.called || source.name;
       } catch (error) {
         if (gone || mine !== turn) return;
         if (source.drive && codeOf(error) === 'drive_gone') { unknown(); return; }
@@ -325,19 +337,19 @@
       const mine = ++turn;
       const { source, look: found } = state;
       const name = (field() ? field().value : state.name).trim();
-      const value = { ...body(), ...(name && name !== found.name ? { name } : {}), ...extra };
+      const value = { ...body(), ...(name && name !== found.name ? { name } : {}), ...(standsFor(state).length ? { instead_of: standsFor(state) } : {}), ...extra };
       const before = (source.drive ? source.drive.brought_in : found.already) || '';
       let read = null; // the last look at what became of it, also of an earlier press
       Object.assign(state, { sending: true, lost: '' });
       draw();
-      const made = (answer) => ![before, ''].includes(bundleOf(source, answer));
+      const made = (answer) => (extra.same ? false : ![before, ''].includes(bundleOf(source, answer)));
       // Asked twice, the journal says it's the same bundle. Only a new one from
       // the same place could be made twice, so only that one is asked about. An
       // earlier press that made it is enough, also when the name was another.
       const result = await global.SolWrites.settle(ctx, {
         intent: JSON.stringify(value), refused: refuses,
         ...(value.again ? { subject: `new ${JSON.stringify(body())}`, kind: 'new' } : { subject: `bring ${JSON.stringify(value)}`, repeatable: true }),
-        send: () => post('bundles', value),
+        send: () => { const { same, ...sent } = value; return post('bundles', sent); },
         check: async () => { read = await asked(source); return read; },
         shown: made,
         first: (end) => { if (value.again && read && made(read)) end({ state: 'saved', earlier: true }); },
@@ -392,6 +404,7 @@
       else if (act === 'retry') count(state.source);
       else if (act === 'send') send();
       else if (act === 'as_is') send({ as_is: true });
+      else if (act === 'same') send({ same: true });
       else if (act === 'again') send({ again: true, ...(list(state.look.missing).length ? { as_is: true } : {}) });
     }
 
@@ -420,7 +433,7 @@
     function up() {
       if (state.at && state.at.at) open(state.at.up || '', { push: true });
       else if (state.part) host.open(state.part, { replace: true });
-      else { ctx.history.push('/app/archive/?page=bring', { back: true }); clear(); places.delete(entry()); look(); draw(); }
+      else { ctx.history.push(own, { back: true }); clear(); places.delete(entry()); look(); draw(); }
     }
 
     function pickedLook() {
@@ -455,9 +468,35 @@
     });
 
 
+    // What the lost one is called, which the new one is called too unless the
+    // owner says otherwise.
+    async function begin() {
+      if (state.again) {
+        state.for = [state.again];
+        try { state.called = ((await ctx.read(`${API}bundles/${encodeURIComponent(state.again)}`, { fresh: true })) || {}).name || ''; } catch { /* It's asked for without its name. */ }
+        if (!gone) draw();
+      }
+      if (!state.taken) return;
+      try {
+        const answer = await ctx.read(`${API}out`, { fresh: true });
+        const one = list(answer && answer.out).find((each) => each.id === state.taken && each.state === 'done');
+        if (gone || !one || !one.to || !one.to.path || !one.name) throw new Error('nothing to bring in');
+        // Nothing in it is missing from the archive.
+        if (Array.isArray(one.instead_of) && !one.instead_of.length) { state.taken = ''; draw(); look(); return; }
+        count({ paths: [`${String(one.to.path).replace(/\/$/, '')}/${one.name}`], name: one.name, for: list(one.instead_of) });
+      } catch {
+        if (gone) return;
+        state.taken = '';
+        state.lost = 'journal.window.archive.bring.taken.gone';
+        draw();
+        look();
+      }
+    }
+
     draw();
     if (state.part) open('');
-    else look();
+    else if (!state.taken) look();
+    begin();
 
     return {
       draw,

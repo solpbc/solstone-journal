@@ -1,0 +1,16 @@
+{
+  "description": "The one next step beside the stars of the whole archive, right after the reason.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "419e0c88cde504dadae9d9aefe79ccbd9b275644c39cf4eb4e36b8b3aa0c5102",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "The question whether to keep the files that came out so far, when the rest cannot come out now, and its answer.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c708016463e19d1dd918d9881e09bd2427bf2418205cc80066595e3a67908fb6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "The pages for turning the archive off, and what they say once it is off. { $strong } and { $end } go around the first words, which are shown in bold; keep both, in this order.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "strong",
+      "type": "string"
+    },
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f63359620775923ac57be90819b366803fa95ddcb6a39e41b2452a8801b6ce8e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

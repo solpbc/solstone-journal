@@ -63,6 +63,12 @@
   // What the owner said counts only where the journal can't tell by itself.
   const kindOf = (drive, said) => (['external', 'internal'].includes(drive.kind) ? drive.kind : said || '');
 
+  // The drive that the archive is on, when that keeps another one from it.
+  const used = (job) => (job && job.state === 'failed' && job.in_use && job.in_use.place ? job.in_use : null);
+  const usedName = (it) => it.name || plain('journal.window.archive.setup.nameless');
+  const many = (value) => Number(value) || 0;
+  const counted = (value, more = []) => global.SolArchiveLook.counted(value, more);
+
   // The one thing to show. `state` is what has been read and picked so far.
   function stage(state, now) {
     const job = state.job || {};
@@ -71,6 +77,7 @@
     if (!state.drives) return state.error ? 'failed' : 'loading';
     if (state.drives.refused === 'windows') return 'windows';
     if ((now.key && now.key.state === 'none') || state.code === NO_KEY) return 'key';
+    if (used(job) && !state.code && !state.leftTry) return state.asking === 'lost' ? 'lost' : 'used';
     if (state.code || (job.state === 'failed' && !state.leftTry)) return 'bad';
     const drive = picked(state);
     if (drive && state.asking === 'kind') return 'kind';
@@ -123,7 +130,7 @@
       <fieldset class="archive-fieldset"><legend class="visually-hidden">${text('journal.window.archive.setup.title')}</legend>${list}</fieldset>
       ${lost}
       ${drive ? `<div class="archive-card"><h2>${kind === 'internal' ? named('journal.window.archive.setup.earns.one', drive) : kind === 'external' ? named('journal.window.archive.setup.earns.two', drive) : named('journal.window.archive.setup.earns.ask', drive)}</h2>
-        <p>${text('journal.window.archive.setup.one.copy')}</p><p>${text('journal.window.archive.setup.change')}</p></div>` : ''}
+        <p>${text('journal.window.archive.setup.one.copy')}</p>${drive.already ? '' : `<p>${text('journal.window.archive.setup.change')}</p>`}</div>` : ''}
       <div class="archive-actions">${drive ? button('use', named('journal.window.archive.setup.use', drive), true) : ''}${button('look', text('journal.window.archive.setup.look'))}</div>`;
   }
 
@@ -159,6 +166,22 @@
       case 'trying': return `${head(named('journal.window.archive.setup.trying', drive), text('journal.window.archive.setup.trying.how'))}
         <div class="archive-card" aria-live="polite" data-setup-steps>${steps(state.sending ? null : job)}</div>
         <div role="status" data-setup-note>${slow(state)}</div>`;
+      case 'used': {
+        const it = used(job);
+        const place = usedName(it);
+        return `${head(text('journal.window.archive.setup.used.title', [['place', place]]))}
+          ${state.unsaid ? `<p class="archive-note" role="alert">${text(state.unsaid)}</p>` : ''}
+          <div class="archive-card"><p>${many(it.bundles) ? text('journal.window.archive.setup.used', counted(many(it.bundles), [['place', place]])) : text('journal.window.archive.setup.used.some', [['place', place]])}</p>
+            <p>${text('journal.window.archive.setup.used.other', [['drive', nameNow(state)]])}</p></div>
+          <div class="archive-actions">${button('back', text('journal.window.archive.setup.used.look'), true)}${button('lost', text('journal.window.archive.lost.ask.go.named', [['place', place]]))}</div>`;
+      }
+      case 'lost': {
+        const it = used(job);
+        const there = ((state.drives && state.drives.drives) || []).some((one) => one.already === it.place && !one.quiet);
+        return `${global.SolArchiveLost.question({ name: usedName(it), there, on: now.archive === 'on' })}
+          ${state.unsaid ? `<p class="archive-note" role="alert">${text(state.unsaid)}</p>` : ''}
+          ${state.saying ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : `<div class="archive-actions">${button('lost_yes', text('journal.window.archive.lost.ask.yes'))}${button('lost_no', text('journal.window.archive.bundle.not.now'), true)}</div>`}`;
+      }
       case 'bad': {
         const code = state.code || job.code;
         return `${head(named(TITLES[code] || 'journal.window.archive.setup.bad.title', drive), text(FAILED[code] || 'journal.window.archive.setup.bad.other'))}
@@ -179,7 +202,7 @@
   // `host` gives what the page already knows: `now()`, and `refresh()` once the
   // archive is on. Answers with what the page calls when it changes or goes.
   function mount(box, ctx, host) {
-    const state = { drives: null, job: null, pick: '', said: '', asking: '', yes: false, code: '', name: '', sending: false, done: false, lost: false, long: false, error: null, leftTry: 0, mine: 0, before: null };
+    const state = { drives: null, job: null, pick: '', said: '', asking: '', yes: false, code: '', name: '', sending: false, done: false, lost: false, long: false, error: null, leftTry: 0, mine: 0, before: null, saying: false, unsaid: '' };
     let gone = false;
     let drawn = '';
     let shown = '';
@@ -324,7 +347,28 @@
       draw();
     }
 
+    // The one they picked is used right after, as they wanted.
+    async function sayLost() {
+      const it = used(state.job);
+      if (!it || state.saying) return;
+      Object.assign(state, { saying: true, unsaid: '' });
+      draw();
+      try {
+        await global.SolArchiveLost.say(ctx, it.place);
+        if (gone) return;
+        Object.assign(state, { saying: false, asking: '' });
+        if (picked(state)) { await use(); return; }
+        back();
+      } catch (error) {
+        if (gone) return;
+        Object.assign(state, { saying: false, unsaid: [400, 403, 404, 409].includes(error && error.status) ? 'journal.window.archive.bundle.refused.now' : 'journal.window.archive.bundle.unsent' });
+        draw();
+      }
+    }
+
     function press(act) {
+      if (act === 'lost' || act === 'lost_no') { Object.assign(state, { asking: act === 'lost' ? 'lost' : '', unsaid: '' }); if (act === 'lost') look(); draw(); return; }
+      if (act === 'lost_yes') { sayLost(); return; }
       if (act === 'look') look();
       else if (act === 'use') use();
       else if (act === 'external') { state.said = 'external'; state.asking = ''; use(); }

@@ -1,0 +1,21 @@
+{
+  "description": "The page where an owner asks for a copy of a bundle, a file or everything to be taken out of the archive. { $bundle } is the name of a bundle. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "bundle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1125b2d155c166ee476e448dad2f6ee799db6c31b170cabb0f36346332e27942",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

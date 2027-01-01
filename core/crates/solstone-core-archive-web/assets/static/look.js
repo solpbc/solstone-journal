@@ -273,7 +273,7 @@
   // ── drawing ──
   // Each part of a page is drawn apart, and only when it changed. A control that
   // is drawn again keeps the focus. From one that's gone it goes to the title.
-  const HOLDS = ['data-archive-row', 'data-archive-more', 'data-list-show', 'data-list-pick', 'data-list-again', 'data-inside', 'data-drive', 'data-bundle', 'href', 'id', 'tabindex'];
+  const HOLDS = ['data-archive-row', 'data-archive-more', 'data-list-show', 'data-list-pick', 'data-list-again', 'data-inside', 'data-drive', 'data-bundle', 'data-out', 'data-take', 'data-take-open', 'data-lost', 'data-off', 'href', 'id', 'tabindex'];
   function canvas(box) {
     const drawn = new Map();
     const zone = (name) => box.querySelector(`[data-zone="${name}"]`);

@@ -151,7 +151,7 @@ function page({ search = '', answers = [], journal = null } = {}) {
       }
     },
   };
-  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'take.js', 'out.js', 'lost.js', 'off.js', 'kept.js', 'list.js', 'inside.js', 'archive.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
   // The front page has its own test. Here it's a heading and its buttons.
@@ -159,6 +159,13 @@ function page({ search = '', answers = [], journal = null } = {}) {
     const draw = () => { into.innerHTML = `<h1 class="page-title" tabindex="-1"></h1>${host.buttons(host.now())}`; };
     draw();
     return { draw, tick() {}, popped() {}, finished: () => false, go() {} };
+  };
+  // What's being taken out has its own test, and isn't on this page.
+  context.window.SolArchiveKept.mount = (into, _ctx, host) => {
+    const { kept, earn } = context.window.SolArchivePage;
+    const draw = () => { const html = kept(host.now()) + earn(); if (into.innerHTML !== html) into.innerHTML = html; };
+    draw();
+    return { draw, tick() {}, title: () => context.window.JournalI18n.render('journal.window.archive.kept.title'), finished: () => false, go() {} };
   };
   context.window.history = { state: null };
   const wrote = [];
@@ -284,7 +291,7 @@ function words(now) {
       key_overdue: ['test_key'],
       nowhere: ['wait', 'unread_files', 'plug_in_source', 'plug_in_place', 'make_room', 'missing_part', 'password', 'unknown_lock', 'unread_zips', 'locked_with_others', 'closed_folders', 'place_failing', 'source_changed', 'nothing_saved', 'failed'],
       place_locked: ['check_place', 'plug_in'],
-      unreadable: ['see_files'],
+      unreadable: ['see_files', 'remove_damaged'],
       not_checked: ['check_place', 'plug_in'],
       only_copy: ['keep_originals', 'test_key', 'unread_files', 'plug_in_source', 'make_room'],
     };
@@ -378,8 +385,15 @@ function words(now) {
     // The first is in, and it's another one that isn't yet.
     const keep = next({ stars: undefined, reason: undefined, waiting: waiting({ count: 2, bytes: 115 * GB, saved: { count: 1, bytes: 3 * GB } }, IN) });
     assert.strictEqual(keep, 'journal.window.archive.next.keep');
+    // A new one is in, and the oldest isn't.
+    const early = (over, first) => page().stars.why(on({ stars: undefined, reason: undefined, waiting: waiting(over, first) }))[0];
+    assert.strictEqual(early({ count: 2, saved: { count: 1, bytes: 3 * GB } }, { counts_from: '2027-01-18' }), 'journal.window.archive.why.first.new');
+    assert.strictEqual(early({ count: 2, saved: { count: 1, bytes: 3 * GB } }, IN), 'journal.window.archive.why.first.in');
+    assert.strictEqual(early({}, { counts_from: '2027-01-18' }), 'journal.window.archive.why.first');
     // The drive is being read again while something else comes in.
-    for (const code of ['unreadable', 'not_checked']) assert.strictEqual(next({ stars: 0, reason: { code, bundle: 'b3', name: 'google, march 2024', place: 'p1' }, waiting: waiting() }), keep);
+    const bar = { of: GB, parts: [part({ checked: undefined })] };
+    for (const code of ['unreadable', 'not_checked']) assert.strictEqual(next({ stars: 0, reason: { code, bundle: 'b3', name: 'google, march 2024', place: 'p1' }, bar, waiting: waiting() }), keep);
+    assert.strictEqual(next({ stars: 0, reason: { code: 'not_checked', place: 'p1' }, bar }), 'journal.window.archive.next.stay');
   });
 
   await test('what is wrong is said before anything counts', async () => {

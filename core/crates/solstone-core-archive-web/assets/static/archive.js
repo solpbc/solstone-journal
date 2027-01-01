@@ -26,7 +26,7 @@
 
   // The pages of this view, each an address of its own. Anything else is the
   // front page.
-  const PAGES = ['kept', 'setup', 'key', 'bring'];
+  const PAGES = ['kept', 'setup', 'key', 'bring', 'off'];
   const ID = /^[\w-]{1,64}$/;
 
   // One bundle has an address too, and so do the pages inside it and the part
@@ -34,6 +34,8 @@
   function pageFrom(search) {
     const given = new URLSearchParams(search);
     const page = given.get('page');
+    if (global.SolArchiveOut.pageOf(search)) return 'out';
+    if (global.SolArchiveLost.pageOf(search)) return 'lost';
     if (global.SolArchiveDrive.pageOf(search)) return 'drive';
     if (ID.test(given.get('bundle') || '') && page === 'import') return 'parts';
     if (global.SolArchiveInside.pageOf(search)) return 'inside';
@@ -93,7 +95,8 @@
     const s = stars();
     const way = s.way(now);
     const words = way && (way.bundle ? bundleLink(way.bundle, esc(s.say(way.words))) : `<span>${esc(s.say(way.words))}</span>`);
-    return `${way ? `<p class="archive-way${way.tone ? ' archive-way--needs' : ''}">${way.tone ? icon('triangle-alert') : ''}${words}</p>` : ''}
+    const out = s.out(now);
+    return `${out ? `<p class="archive-way archive-way--needs">${icon('triangle-alert')}${global.SolArchiveLook.linkTo(global.SolArchiveOut.at(out.out), esc(s.say(out.words)))}</p>` : ''}${way ? `<p class="archive-way${way.tone ? ' archive-way--needs' : ''}">${way.tone ? icon('triangle-alert') : ''}${words}</p>` : ''}
       ${old ? `<p class="archive-way archive-way--old" role="status"><span>${text('journal.window.archive.old')}</span><button type="button" class="archive-again" data-archive-again>${text('journal.window.shared.shell.boot.button.label.try.again')}</button></p>` : ''}`;
   }
 
@@ -120,7 +123,8 @@
   }
 
   // Before it is on: what it is for, what it takes, and the way to turn it on.
-  function about() {
+  function about(was) {
+    if (was && was.bundles && was.since) return global.SolArchiveOff.about(was);
     const point = (title, line) => `<li><h2>${text(title)}</h2><p>${text(line)}</p></li>`;
     return `<h1 class="page-title" tabindex="-1">${text('journal.window.view.archive.label')}</h1>
       <p class="archive-lede">${text('journal.window.archive.about.lede')}</p>
@@ -132,8 +136,7 @@
         ${point('journal.window.archive.about.safe.title', 'journal.window.archive.about.safe')}
       </ul>
       <div class="archive-card"><h2>${text('journal.window.archive.about.need.title')}</h2>
-        <p>${text('journal.window.archive.about.need')}</p>
-        <p>${text('journal.window.archive.about.out')}</p></div>
+        <p>${text('journal.window.archive.about.need')}</p></div>
       <div class="archive-actions"><a class="archive-button archive-button--main" href="${urlFor('setup')}" data-archive-page="setup">${text('journal.window.archive.about.on')}</a></div>`;
   }
 
@@ -168,12 +171,15 @@
     && stars().parts(now).every((part) => ['fresh', 'amber', 'red', 'writing', 'unreadable'].every((kind) => !part[kind]));
 
   function kept(now) {
-    const rung = (lit, spoken, line) => `<li><span class="visually-hidden">${text(spoken)}</span>${starRow(lit, { small: true, only: true })}<span>${text(line)}</span></li>`;
     return `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>
       <h1 class="page-title" tabindex="-1">${text('journal.window.archive.kept.title')}</h1>
       ${keyButton(now)}${stars().parts(now).map((part) => place(now, part)).join('')}
-      ${untouched(now) ? `<div class="archive-actions"><a class="archive-button" href="${urlFor('setup')}" data-archive-page="setup">${text('journal.window.archive.setup.another')}</a></div>` : ''}
-      <h2 class="archive-section">${text('journal.window.archive.kept.earn')}</h2>
+      ${untouched(now) ? `<div class="archive-actions"><a class="archive-button" href="${urlFor('setup')}" data-archive-page="setup">${text('journal.window.archive.setup.another')}</a></div>` : ''}`;
+  }
+
+  function earn() {
+    const rung = (lit, spoken, line) => `<li><span class="visually-hidden">${text(spoken)}</span>${starRow(lit, { small: true, only: true })}<span>${text(line)}</span></li>`;
+    return `<h2 class="archive-section">${text('journal.window.archive.kept.earn')}</h2>
       <ul class="archive-rungs">
         ${rung(2, 'journal.window.archive.kept.two', 'journal.window.archive.kept.two.line')}
         ${rung(1, 'journal.window.archive.kept.one', 'journal.window.archive.kept.one.line')}
@@ -232,16 +238,20 @@
     // page that says it worked stays until the owner goes on.
     function asking(on) {
       const done = panel?.page === page && panel.finished();
-      if (page === 'setup' && (!on || untouched(now) || done)) return 'setup';
-      if (!on || page === 'kept') return '';
+      if (page === 'setup' && (!on || untouched(now) || !stars().parts(now).length || done)) return 'setup';
+      if (!on) return '';
       if (page === 'key') return global.SolArchiveKey.known(now) || done ? 'key' : 'front';
-      return ['bring', 'bundle', 'parts', 'inside', 'drive'].includes(page) ? page : 'front';
+      return ['kept', 'bring', 'bundle', 'parts', 'inside', 'drive', 'out', 'lost', 'off'].includes(page) ? page : 'front';
     }
     const PANELS = {
       front: { title: 'journal.window.view.archive.label', mount: (...all) => global.SolArchiveList.mount(...all) },
       inside: { title: 'journal.window.archive.bundle.title', mount: (...all) => global.SolArchiveInside.mount(...all) },
       parts: { title: 'journal.window.archive.parts.title', mount: (...all) => global.SolArchiveParts.mount(...all) },
       drive: { title: 'journal.window.archive.drive.title', mount: (...all) => global.SolArchiveDrive.mount(...all) },
+      kept: { title: 'journal.window.archive.kept.title', mount: (...all) => global.SolArchiveKept.mount(...all) },
+      out: { title: 'journal.window.archive.out.take.title', mount: (...all) => global.SolArchiveOut.mount(...all) },
+      lost: { title: 'journal.window.archive.lost.title.several', mount: (...all) => global.SolArchiveLost.mount(...all) },
+      off: { title: 'journal.window.archive.off.title', mount: (...all) => global.SolArchiveOff.mount(...all) },
       setup: { title: 'journal.window.archive.setup.title', mount: (...all) => global.SolArchiveSetup.mount(...all) },
       key: { title: 'journal.window.archive.key.title', mount: (...all) => global.SolArchiveKey.mount(...all) },
       bring: { title: 'journal.window.archive.bring.title', mount: (...all) => global.SolArchiveBring.mount(...all) },
@@ -273,6 +283,15 @@
       leave() {
         if (gone) return;
         up(urlFor(''));
+      },
+      // To another page of this view, in place of this one or on top of it.
+      go(url, { replace = false } = {}) {
+        if (gone) return;
+        move(url, replace ? {} : { push: true, way: { link: true } });
+        show(pageFrom(global.location.search), bundleFrom(global.location.search));
+      },
+      up(url) {
+        if (!gone) up(url);
       },
     };
     // The next page gets a box of its own, so nothing of this one answers in it.
@@ -352,9 +371,9 @@
       if (panel && panel.page !== asks) close();
       if (panel) panel.draw();
       else if (asks) {
-        put('body', `${['front', 'inside', 'parts', 'drive'].includes(asks) ? '' : `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>`}<div data-archive-panel="${asks}"></div>`);
+        put('body', `${['front', 'kept', 'inside', 'parts', 'drive', 'out', 'lost', 'off'].includes(asks) ? '' : `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>`}<div data-archive-panel="${asks}"></div>`);
         panel = { page: asks, ...PANELS[asks].mount(root.querySelector('[data-archive-panel]'), ctx, { ...HOST, bundle }) };
-      } else put('body', on ? kept(now) : about());
+      } else put('body', about(now.was));
       entitle();
       measure();
       arrive();
@@ -362,7 +381,7 @@
 
     // What the page is about is often only known once it has been read.
     function entitle() {
-      ctx.title(panel?.title?.() || global.JournalI18n.render(panel ? PANELS[panel.page].title : now.archive === 'on' ? 'journal.window.archive.kept.title' : 'journal.window.view.archive.label'));
+      ctx.title(panel?.title?.() || global.JournalI18n.render(panel ? PANELS[panel.page].title : 'journal.window.view.archive.label'));
     }
 
     // What the keyboard reaches stops below the strip, not under it.
@@ -407,6 +426,8 @@
         now = answer;
         goodAt = Date.now();
         missed = 0;
+        // It's off now, and the page that asked about that is over.
+        if (page === 'off' && now.archive !== 'on') { move(urlFor('')); close(); page = ''; }
         draw();
       } catch (error) {
         if (gone) return;
@@ -417,7 +438,7 @@
     }
 
     function show(next, id = '', { back = false } = {}) {
-      if (next !== page || id !== bundle || ['inside', 'drive'].includes(next)) close();
+      if (next !== page || id !== bundle || ['inside', 'drive', 'out', 'lost'].includes(next)) close();
       page = next;
       bundle = id;
       open = false;
@@ -480,10 +501,11 @@
     ctx.on(global, 'popstate', () => {
       // Nothing has moved yet, so this is where the page that's left stood.
       stand();
+      const from = at.url;
       at = entryOf();
       const [to, id] = [pageFrom(global.location.search), bundleFrom(global.location.search)];
       // Folders in the picker share one address, and the list has many.
-      if (to === page && id === bundle && panel?.popped) {
+      if (to === page && id === bundle && panel?.popped && (to !== 'out' || at.url === from)) {
         panel.popped();
         if (to === '') { arriving = { ...at, until: Date.now() + ARRIVES_MS }; arrive(); }
       } else show(to, id, { back: true });
@@ -504,7 +526,7 @@
     }, TICK_MS);
   }
 
-  const api = { mount, pageFrom, bundleFrom, urlFor, starRow, strip, lines, about, kept, TICK_MS, AGAIN_MS, QUIET_MS, OLD_AFTER_MS };
+  const api = { mount, pageFrom, bundleFrom, urlFor, starRow, strip, lines, about, kept, earn, TICK_MS, AGAIN_MS, QUIET_MS, OLD_AFTER_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchivePage = api;
   // It opens from "more" even when its one read fails, so it can say so itself.

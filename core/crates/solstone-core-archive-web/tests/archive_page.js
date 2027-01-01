@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { writesSource } = require('../../solstone-core-convey-shell/tests/view_writes.js');
 
 const SHELL = path.join(__dirname, '../../solstone-core-convey-shell/assets/static');
 const OWN = path.join(__dirname, '../assets/static');
@@ -32,6 +33,7 @@ const decode = (value) => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => 
 
 class El {
   constructor(tag, doc) { Object.assign(this, { tag, doc, attrs: new Map(), nodes: [], parentNode: null, html: '', disabled: false }); }
+  get name() { return this.getAttribute('name') || ''; }
   get tagName() { return this.tag.toUpperCase(); }
   get ownerDocument() { return this.doc; }
   get children() { return this.nodes.filter((node) => node instanceof El); }
@@ -131,6 +133,7 @@ function open(search, journal) {
   root.attrs.set('tabindex', '-1');
   root.parentNode = doc.body;
   doc.body.nodes.push(root);
+  doc.addEventListener = () => {};
   doc.getElementById = (id) => (id === 'archive-root' ? root : null);
   // The shell gives an entry that was opened by its address its id afterwards.
   const entries = [{ id: '', url: `/app/archive/${search}` }];
@@ -141,7 +144,7 @@ function open(search, journal) {
   const high = () => 400 + root.querySelectorAll('li').length * 60;
   const view = { scrollY: 0 };
   const sandbox = {
-    URL, URLSearchParams, document: doc, location,
+    URL, URLSearchParams, AbortController, document: doc, location,
     scrollTo(_, y) { view.scrollY = Math.max(0, Math.min(y, high() - 400)); },
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [clock.now])); }
@@ -159,8 +162,18 @@ function open(search, journal) {
     CSS: { escape: (value) => value.replace(/[^\w-]/g, '\\$&').replace(/^\d/, (digit) => `\\3${digit} `) },
     READ_BOUNDS: { read: {} },
     SolViews: { register: (_, view_) => { window.view = view_; } },
+    // What the shell's own helper for a change stands on. The helper is the real one.
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    addEventListener() {},
+    SolStore: { createAbort: () => new AbortController() },
+    appEvents: { linkLost: () => false, onLink: () => () => {} },
+    solContinuity: { resting: () => false },
+    SolQuestion: { ask: async () => false },
+    writeOutcome: (error, { refused }) => (refused(error) ? 'refused' : 'unknown'),
+    readOutcome: () => 'failed',
   });
-  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
+  vm.runInContext(writesSource, context, { filename: 'writes.js' });
+  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'take.js', 'out.js', 'lost.js', 'off.js', 'kept.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
 
   const handlers = [];
   const timers = new Map();
@@ -173,6 +186,7 @@ function open(search, journal) {
   const settle = async () => { for (let turn = 0; turn < 8; turn += 1) await new Promise((resolve) => setImmediate(resolve)); };
   const ctx = {
     on(target, type, fn) { handlers.push({ target, type, fn }); },
+    view: 'archive', onReturn() {},
     bodyClass() {}, ready() {}, onDispose(fn) { undo.push(fn); },
     title(text) { ctx.titled = text; },
     visibleInterval(fn, ms) { tick = fn; ctx.every = ms; },

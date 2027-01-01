@@ -114,7 +114,9 @@
   const told = (own) => look.unsearched(own.answer).map((line) => `<p class="archive-note archive-note--told">${line}</p>`).join('');
 
   function fact(label, value) { return value ? `<div><dt>${text(label)}</dt><dd>${value}</dd></div>` : ''; }
-  function file(bundle, one, name, blind) {
+  // A link, or something only a computer uses, has nothing in it to take out.
+  const comesOut = (one) => !one.not_saved && !['folder', 'link', 'hard_link', 'special'].includes(one.what);
+  function file(bundle, one, name, blind, outs = '') {
     const pictured = one.preview && !one.not_saved;
     const seen = pictured && !blind;
     const words = typeof one.text === 'string' && one.text.trim() ? one.text : '';
@@ -123,12 +125,13 @@
     const also = list(one.also_in);
     const shown = also.slice(0, ALSO);
     const date = one.taken || one.modified;
-    const open = one.open && !one.not_saved ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle, one.open))}" data-archive-look>${text('journal.window.archive.file.open')}</a></div>` : '';
-    return `${one.not_saved ? `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.look.absent')}</span></h2><p>${text('journal.window.archive.file.absent')}</p></div>` : ''}
+    const opens = one.open && !one.not_saved;
+    const open = opens || comesOut(one) ? `<div class="archive-actions">${opens ? `<a class="archive-button" href="${esc(look.folderAt(bundle, one.open))}" data-archive-look>${text('journal.window.archive.file.open')}</a>` : ''}${comesOut(one) ? `<a class="archive-button" href="${esc(global.SolArchiveOut.askAt({ bundle, file: one.id }))}" data-archive-look>${text('journal.window.archive.out.go')}</a>` : ''}</div>` : '';
+    return `${outs}${one.not_saved ? `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.look.absent')}</span></h2><p>${text('journal.window.archive.file.absent')}</p></div>` : ''}
       ${seen ? `<div class="archive-shot"><img src="${API}bundles/${encodeURIComponent(bundle)}/files/${Number(one.id)}/preview" alt="" data-inside-shot></div>
         <p class="archive-note">${text('journal.window.archive.file.preview')}</p>` : ''}
       ${words ? `<div class="archive-card archive-words"><h2>${text('journal.window.archive.file.words')}</h2><p dir="auto">${esc(words)}</p>${one.text_more ? `<p class="archive-note">${text('journal.window.archive.file.words.more')}</p>` : ''}</div>` : ''}
-      ${pictured || words || one.not_saved || open ? '' : `<p class="archive-card">${text(why(one))}</p>`}
+      ${pictured || words || one.not_saved || opens ? '' : `<p class="archive-card">${text(why(one))}</p>`}
       ${(pictured || words) && one.no_text === 'held_back' ? `<p class="archive-card">${text(WHY.held_back)}</p>` : ''}${open}
       <dl class="archive-facts archive-file-facts">
         ${fact(one.taken ? 'journal.window.archive.file.taken' : 'journal.window.archive.file.dated', date ? esc(look.day(date)) : '')}
@@ -244,7 +247,7 @@
       const { answer } = own;
       // A card about what's missing is drawn once: the owner may be on its button.
       if (!answer) canvas.put('top', missing ? '' : standing(own));
-      else if (at.what === 'file') canvas.put('top', file(at.bundle, answer, bundle(), blind));
+      else if (at.what === 'file') canvas.put('top', file(at.bundle, answer, bundle(), blind, outs.html()));
       else {
         const { row: one, none } = KINDS[at.what];
         canvas.put('top', top(steps));
@@ -277,16 +280,17 @@
       else if (event.target.hasAttribute?.('data-archive-picture')) event.target.closest('.archive-thumb').innerHTML = icon('image');
     }, { capture: true });
 
+    const outs = at.what === 'file' ? global.SolArchiveOut.watch(ctx, { of: (one) => one.what === 'file' && one.bundle === at.bundle && String(one.file) === String(at.file), changed: () => draw() }) : { html: () => '', tick() {}, go() {} };
     draw();
     name();
 
     return {
       draw,
       ready: () => Boolean(own.answer || own.missing || own.error || own.wait),
-      tick() { own.tick(); name(); },
+      tick() { own.tick(); outs.tick(); name(); },
       title: () => shown,
       finished: () => false,
-      go() { gone = true; own.changed = () => {}; },
+      go() { gone = true; outs.go(); own.changed = () => {}; },
     };
   }
 

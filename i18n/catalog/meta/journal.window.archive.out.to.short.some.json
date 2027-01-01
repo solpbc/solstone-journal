@@ -1,0 +1,21 @@
+{
+  "description": "Taking something out of the archive: one line about a folder or drive it could go to. { $free } is an amount such as 412 GB.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "eb9ad4746073fb0fe8bbef1f3e1041bc278ff77545d4b74eec55b6b17ad29109",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -34597,8 +34597,6 @@ journal.window.archive.about.need.title = what you need
 
 journal.window.archive.about.need = an external drive you can unplug and keep. it holds one copy, so keep your originals too.
 
-journal.window.archive.about.out = for now, getting anything back out means typing commands, with your recovery key, a free tool and the instructions you keep with the key.
-
 journal.window.archive.front.lede = cold storage. things go in whole, to the drive you chose, and you can see what's here.
 
 journal.window.archive.front.first.title = your first bundle is on its way in
@@ -35964,6 +35962,758 @@ journal.window.archive.bundle.last.key = your recovery key isn't set up all the 
 journal.window.archive.bundle.last.locked = the archive was locked with another recovery key. keep the drive, and every recovery key you've saved.
 
 journal.window.archive.drive.found.again = if you still have the originals, bring them in again. each comes in as a new bundle, and once that one is in the archive and has everything the old one has, you can remove the old one.
+
+journal.window.archive.way.out = the copy of "{ $name }" is waiting for you.
+
+journal.window.archive.way.out.nameless = something you're taking out is waiting for you.
+
+journal.window.archive.way.out.plug = the copy of "{ $name }" is waiting for "{ $place }". plug it back in.
+
+journal.window.archive.way.out.room = the copy of "{ $name }" is waiting for room. free up { $size }.
+
+journal.window.archive.way.out.room.some = the copy of "{ $name }" is waiting for room.
+
+journal.window.archive.out.take.title = take out a copy
+
+journal.window.archive.out.take.title.all = take out everything
+
+journal.window.archive.out.take.title.lost = take out what was only on "{ $place }"
+
+journal.window.archive.out.take.files.all = { $count_quantity ->
+        [one] its { $count } file, { $size }, in a folder called "{ $name }", with its own name, date and folders.
+       *[other] all { $count } files, { $size }, in one folder called "{ $name }", with their own names, dates and folders.
+    }
+
+journal.window.archive.out.take.files = { $count_quantity ->
+        [one] { $count } file, { $size }, in a folder called "{ $name }", with its own name, date and folders.
+       *[other] { $count } files, { $size }, in one folder called "{ $name }", with their own names, dates and folders.
+    }
+
+journal.window.archive.out.take.bundles.all = { $count_quantity ->
+        [one] { $count } bundle, { $size }, in a folder of its own in "{ $name }".
+       *[other] all { $count } bundles, { $size }, with a folder for each in "{ $name }".
+    }
+
+journal.window.archive.out.take.bundles = { $count_quantity ->
+        [one] { $some } of { $count } bundle, { $size }, with a folder for each in "{ $name }".
+       *[other] { $some } of { $count } bundles, { $size }, with a folder for each in "{ $name }".
+    }
+
+journal.window.archive.out.take.lost = this changes nothing on "{ $place }". to have them in the archive again, bring them in once they're out.
+
+journal.window.archive.out.keeps = the archive keeps its copy.
+
+journal.window.archive.out.take.missing = { $count_quantity ->
+        [one] { $count } file or folder didn't come through when this went in, so it can't come out either.
+       *[other] { $count } files or folders didn't come through when this went in, so they can't come out either.
+    }
+
+journal.window.archive.out.take.days = this can take a day or longer. it goes on by itself after a restart, and waits for a drive that was unplugged.
+
+journal.window.archive.out.take.file.title = take out a copy of this file?
+
+journal.window.archive.out.take.file = { $size }. it goes to "{ $folder }" on your journal's computer, and the archive keeps its copy.
+
+journal.window.archive.out.take.file.drive = { $size }. it goes to "{ $folder }", and the archive keeps its copy.
+
+journal.window.archive.out.take.file.other = somewhere else…
+
+journal.window.archive.out.take.from = from "{ $bundle }"
+
+journal.window.archive.out.take.go = take out a copy
+
+journal.window.archive.out.take.go.all = take out everything
+
+journal.window.archive.out.take.go.lost = take them out
+
+journal.window.archive.out.take.asking = asking your journal to take it out…
+
+journal.window.archive.out.to.title = where to
+
+journal.window.archive.out.to.another = another folder or drive…
+
+journal.window.archive.out.to.computer = on your journal's computer, with room for { $free }.
+
+journal.window.archive.out.to.drive = a drive on your journal's computer, with room for { $free }.
+
+journal.window.archive.out.to.drive.named = on the drive "{ $drive }", with room for { $free }.
+
+journal.window.archive.out.to.looking = checking how much room there is…
+
+journal.window.archive.out.to.failed = your journal couldn't check this one. it keeps trying.
+
+journal.window.archive.out.to.short = not enough room. it needs { $size }, and there's room for { $free }.
+
+journal.window.archive.out.to.short.some = not enough room. there's room for { $free }, and what it's packed in has to come out too, for a moment.
+
+journal.window.archive.out.to.gone = it isn't there anymore. plug its drive in, or pick another folder.
+
+journal.window.archive.out.to.journal = this is part of your journal. pick a folder outside it.
+
+journal.window.archive.out.to.archive = this is the archive's own folder. pick another one.
+
+journal.window.archive.out.to.write = your journal can't write there.
+
+journal.window.archive.out.to.place = this is one of the archive's own drives, so nothing can be brought in from here again. pick another one.
+
+journal.window.archive.out.to.other = it can't go there. pick another folder.
+
+journal.window.archive.out.to.none = pick a folder for it first.
+
+journal.window.archive.out.away.title = plug in "{ $place }" first
+
+journal.window.archive.out.away = what you want is on it. this page goes on once it's there.
+
+journal.window.archive.out.nothing.title = there's nothing to take out
+
+journal.window.archive.out.nothing = the archive has nothing here that can come out right now.
+
+journal.window.archive.out.pick.title = where should it go?
+
+journal.window.archive.out.pick.lede = open a drive or folder on your journal's computer, then put it there.
+
+journal.window.archive.out.pick.empty = there are no folders in here.
+
+journal.window.archive.out.pick.here = put it in "{ $folder }"
+
+journal.window.archive.out.bad.password = it's in a locked zip, and the password isn't saved here. take out the zip it's in, then open that with its password.
+
+journal.window.archive.out.bad.file = this file isn't in the archive.
+
+journal.window.archive.out.bad.lost = that drive isn't marked as lost anymore.
+
+journal.window.archive.out.bad.other = your journal couldn't look at this.
+
+journal.window.archive.out.behind.title = { $count_quantity ->
+        [one] one bundle won't be in it
+       *[other] { $count } bundles won't be in it
+    }
+
+journal.window.archive.out.behind.done = { $count_quantity ->
+        [one] one bundle isn't in it
+       *[other] { $count } bundles aren't in it
+    }
+
+journal.window.archive.out.behind.all = { $count_quantity ->
+        [one] show it
+       *[other] show all { $count }
+    }
+
+journal.window.archive.out.behind.way = "{ $name }" isn't all in the archive yet.
+
+journal.window.archive.out.behind.lost = "{ $name }" was only on "{ $place }", which is marked as lost.
+
+journal.window.archive.out.behind.damaged = the archive's record of "{ $name }" is damaged.
+
+journal.window.archive.out.behind.trash = "{ $name }" was removed from the archive.
+
+journal.window.archive.out.behind.other = "{ $name }" can't be taken out right now.
+
+journal.window.archive.out.loading = looking it up…
+
+journal.window.archive.out.failed = your journal couldn't look this up.
+
+journal.window.archive.out.gone.title = this isn't here anymore
+
+journal.window.archive.out.gone = it's over, or the address isn't right.
+
+journal.window.archive.out.doing = taking out a copy
+
+journal.window.archive.out.doing.all = taking everything out
+
+journal.window.archive.out.doing.lost = taking them out
+
+journal.window.archive.out.from = "{ $name }" to "{ $folder }"
+
+journal.window.archive.out.from.lost = what was only on "{ $place }", to "{ $folder }"
+
+journal.window.archive.out.far = { $count_quantity ->
+        [one] { $done } of { $size } so far, { $count } file.
+       *[other] { $done } of { $size } so far, { $count } files.
+    }
+
+journal.window.archive.out.some = { $count_quantity ->
+        [one] { $done } of { $count } file came out so far.
+       *[other] { $done } of { $count } files came out so far.
+    }
+
+journal.window.archive.out.part = until it's finished, the folder is called "{ $name }".
+
+journal.window.archive.out.leave = leave "{ $place }" plugged in. you can close this page.
+
+journal.window.archive.out.leave.both = leave both drives plugged in. you can close this page.
+
+journal.window.archive.out.close = you can close this page.
+
+journal.window.archive.out.quiet.title = a drive hasn't answered for a while
+
+journal.window.archive.out.quiet = it may only be slow. drives that are failing stop like this too.
+
+journal.window.archive.out.quiet.both = it may only be slow. check both drives and their cables. drives that are failing stop like this too.
+
+journal.window.archive.out.quiet.keep = to keep what came out, unplug "{ $place }". then this page lets you finish with those files.
+
+journal.window.archive.out.quiet.stop = this can't be stopped until the drive answers or is unplugged.
+
+journal.window.archive.out.plug.title = plug "{ $place }" back in
+
+journal.window.archive.out.plug.none = it starts by itself when the drive is back.
+
+journal.window.archive.out.plug = the rest follows by itself when the drive is back.
+
+journal.window.archive.out.plug.there = it goes on by itself when the drive is back.
+
+journal.window.archive.out.plug.keep = if it doesn't come back, you can keep the files that came out.
+
+journal.window.archive.out.plug.again = look for it again
+
+journal.window.archive.out.folder.title = your journal can't find the copy in "{ $folder }"
+
+journal.window.archive.out.folder = if you moved "{ $name }", put it back, then try again. if it's gone, this starts over.
+
+journal.window.archive.out.room.title = there isn't enough room in "{ $folder }"
+
+journal.window.archive.out.room.own.title = there isn't enough room on your journal's computer
+
+journal.window.archive.out.room = free up { $size }, then it goes on by itself.
+
+journal.window.archive.out.locked.other = nothing more can come out until your journal has the key for it.
+
+journal.window.archive.out.write.title = your journal can't write to "{ $folder }"
+
+journal.window.archive.out.write = check that the drive isn't locked or read-only, then try again.
+
+journal.window.archive.out.other.title = it can't go on right now
+
+journal.window.archive.out.other = your journal tried, and something went wrong.
+
+journal.window.archive.out.stop = stop…
+
+journal.window.archive.out.stop.title = stop taking it out?
+
+journal.window.archive.out.stop.title.many = stop taking them out?
+
+journal.window.archive.out.stop.what = { $count_quantity ->
+        [one] the { $count } file that came out so far will be deleted from "{ $folder }".
+       *[other] the { $count } files that came out so far will be deleted from "{ $folder }".
+    }
+
+journal.window.archive.out.stop.none = nothing has come out yet, so nothing is deleted.
+
+journal.window.archive.out.stop.away = what came out so far stays on "{ $target }". you can delete it when the drive is back.
+
+journal.window.archive.out.stop.safe = nothing changes on "{ $place }".
+
+journal.window.archive.out.stop.yes = stop and delete what came out
+
+journal.window.archive.out.stop.yes.none = stop
+
+journal.window.archive.out.stop.no = go on
+
+journal.window.archive.out.stop.last.title = what came out may be the only copy you can get
+
+journal.window.archive.out.stop.last.away.title = if "{ $place }" doesn't come back, what came out may be the only copy you can get
+
+journal.window.archive.out.stop.last = to keep what came out, unplug "{ $place }" first.
+
+journal.window.archive.out.stopping = stopping…
+
+journal.window.archive.out.keep.go = keep what came out…
+
+journal.window.archive.out.keep.title = keep what came out?
+
+journal.window.archive.out.keep.what = { $count_quantity ->
+        [one] { $count } file stays in "{ $folder }", in a folder of its own.
+       *[other] { $count } files stay in "{ $folder }", in a folder of their own.
+    }
+
+journal.window.archive.out.keep.rest = { $count_quantity ->
+        [one] the other one won't come out. it's named in a file called "missing.txt", next to what came out.
+       *[other] the other { $count } won't come out. they're named in a file called "missing.txt", next to what came out.
+    }
+
+journal.window.archive.out.keep.place = nothing changes in the archive. if "{ $place }" comes back, you can take out a whole copy.
+
+journal.window.archive.out.keep.room = nothing changes in the archive. when there's room, you can take out a whole copy.
+
+journal.window.archive.out.keep.later = nothing changes in the archive. you can take out a whole copy later.
+
+journal.window.archive.out.keep.yes = keep what came out
+
+journal.window.archive.out.keep.no = go on waiting
+
+journal.window.archive.out.done.title = a copy is in "{ $folder }"
+
+journal.window.archive.out.done.title.many = what came out is in "{ $folder }"
+
+journal.window.archive.out.done.title.part = part of a copy is in "{ $folder }"
+
+journal.window.archive.out.done.title.none = nothing came out
+
+journal.window.archive.out.done.files = { $count_quantity ->
+        [one] its only file came out
+       *[other] all { $count } files came out
+    }
+
+journal.window.archive.out.done.some = { $count_quantity ->
+        [one] { $count } file came out
+       *[other] { $count } files came out
+    }
+
+journal.window.archive.out.done.bundles = { $count_quantity ->
+        [one] the bundle came out
+       *[other] all { $count } bundles came out
+    }
+
+journal.window.archive.out.done.where = look in the folder "{ $name }" in "{ $folder }".
+
+journal.window.archive.out.done.file = it's on your journal's computer.
+
+journal.window.archive.out.done.lost = to have them in the archive again, bring them in. until they're in, keep "{ $place }" too.
+
+journal.window.archive.out.done.bring = bring them in…
+
+journal.window.archive.out.whole = take out a whole copy…
+
+journal.window.archive.out.missed.title = { $count_quantity ->
+        [one] { $count } file didn't come out
+       *[other] { $count } files didn't come out
+    }
+
+journal.window.archive.out.missed.title.other = not everything came out
+
+journal.window.archive.out.missed.place = "{ $place }" was unplugged, and you kept what there was. "missing.txt" in the folder names the rest.
+
+journal.window.archive.out.missed.early = you kept what there was. "missing.txt" in the folder names the rest.
+
+journal.window.archive.out.missed.text = a file called "missing.txt" in the folder names them too.
+
+journal.window.archive.out.renamed.title = some names changed
+
+journal.window.archive.out.renamed = { $count_quantity ->
+        [one] { $count } name couldn't be used as it was.
+       *[other] { $count } names couldn't be used as they were.
+    }
+
+journal.window.archive.out.renamed.now = it's called "{ $name }" now
+
+journal.window.archive.out.locked = it's a locked zip. you need its password to open it.
+
+journal.window.archive.out.locked.saved = it's a locked zip. its password is saved in the archive, and the bundle's page can show it.
+
+journal.window.archive.out.stopped.title = it was stopped
+
+journal.window.archive.out.stopped = nothing from it is left in "{ $folder }".
+
+journal.window.archive.out.stopped.left = a folder called "{ $name }" may still be in "{ $folder }", because it couldn't be deleted. you can delete it yourself.
+
+journal.window.archive.out.refused.title = it couldn't be started
+
+journal.window.archive.out.refused = nothing was written anywhere.
+
+journal.window.archive.out.refused.damaged = the archive's record of it is damaged, so it can't be taken out here.
+
+journal.window.archive.out.refused.gone = it isn't in the archive anymore.
+
+journal.window.archive.out.refused.room = there wasn't enough room on your journal's computer.
+
+journal.window.archive.out.brief.done = it's done.
+
+journal.window.archive.out.brief.some = it's done, but something didn't come out.
+
+journal.window.archive.out.brief.see = see it
+
+journal.window.archive.out.brief.see.named = see "{ $name }"
+
+journal.window.archive.out.why.damaged = damaged in the archive
+
+journal.window.archive.out.why.never = never in the archive, because it couldn't be read when the rest came in
+
+journal.window.archive.out.why.closed = this folder couldn't be opened when the rest came in, so nothing in it was ever in the archive
+
+journal.window.archive.out.why.place = not read, because the drive was unplugged
+
+journal.window.archive.out.why.early = hadn't come out yet when you ended it
+
+journal.window.archive.out.why.trash = removed from the archive before it came out
+
+journal.window.archive.out.why.large = too big for the format of that drive
+
+journal.window.archive.out.why.write = couldn't be written to that drive
+
+journal.window.archive.out.why.links = that drive can't keep links to other files
+
+journal.window.archive.out.why.other = didn't come out
+
+journal.window.archive.out.go = take out a copy…
+
+journal.window.archive.out.go.all = take out everything…
+
+journal.window.archive.remove.out.title = it's still being taken out
+
+journal.window.archive.remove.out = what hasn't come out before the removal won't come out. wait until it's done, or stop it first.
+
+journal.window.archive.why.lost = { $count_quantity ->
+        [one] { $count } bundle was only on "{ $place }", and it doesn't count anymore.
+       *[other] { $count } bundles were only on "{ $place }", and it doesn't count anymore.
+    }
+
+journal.window.archive.why.lost.unnamed = { $count_quantity ->
+        [one] { $count } bundle was only on a lost or broken drive.
+       *[other] { $count } bundles were only on lost or broken drives.
+    }
+
+journal.window.archive.why.lost.none = "{ $place }" doesn't count anymore.
+
+journal.window.archive.why.lost.none.unnamed = the archive's drive doesn't count anymore.
+
+journal.window.archive.why.again = "{ $bundle }" is in the archive again.
+
+journal.window.archive.why.reading = your journal is reading "{ $place }" again.
+
+journal.window.archive.next.add = add another drive.
+
+journal.window.archive.next.again = bring "{ $bundle }" in again.
+
+journal.window.archive.next.again.unnamed = bring in the original again.
+
+journal.window.archive.next.again.way = they're on their way in again.
+
+journal.window.archive.next.remove = look through it, then remove the lost one.
+
+journal.window.archive.next.stay = leave it plugged in.
+
+journal.window.archive.list.lost = only on a lost drive
+
+journal.window.archive.bundle.lost.title = the archive has no copy of it now
+
+journal.window.archive.bundle.lost = its only copy in the archive was on "{ $place }", and that drive is lost or broken. your journal still has the list of what was in it, but not the files.
+
+journal.window.archive.bundle.lost.go = see what was only on lost or broken drives
+
+journal.window.archive.lost.ask.title = is "{ $place }" lost or broken?
+
+journal.window.archive.lost.ask.go = it's lost or broken…
+
+journal.window.archive.lost.ask.go.named = "{ $place }" is lost or broken…
+
+journal.window.archive.lost.ask.yes = it's lost or broken
+
+journal.window.archive.lost.ask.counts = { $strong }it stops counting right away.{ $end } the archive has no other copy, so there are no stars for now.
+
+journal.window.archive.lost.ask.knows = { $count_quantity ->
+        [one] { $strong }your journal still knows what was on it.{ $end } it lists the { $count } bundle that was only there, so you can bring in the original again.
+       *[other] { $strong }your journal still knows what was on it.{ $end } it lists the { $count } bundles that were only there, so you can bring in the originals again.
+    }
+
+journal.window.archive.lost.ask.knows.some = { $strong }your journal still knows what was on it.{ $end } it lists what was only there, so you can bring in the originals again.
+
+journal.window.archive.lost.ask.knows.none = { $strong }no whole bundle was on it yet.{ $end } what's on its way in starts over on the next drive, so keep the originals.
+
+journal.window.archive.lost.ask.back = { $strong }if it turns up or works again,{ $end } pick it again. it counts once your journal has read all of it. if the archive uses another drive by then, it doesn't count, but you can still take out what can be read. keep a broken drive until you have everything back.
+
+journal.window.archive.lost.here.title = it's plugged in right now
+
+journal.window.archive.lost.here = if some of it can still be read, take out what you can first.
+
+journal.window.archive.lost.here.off = if it still works, pick it instead, and the archive goes on where it was.
+
+journal.window.archive.lost.title = what was only on "{ $place }"
+
+journal.window.archive.lost.title.several = what was only on lost or broken drives
+
+journal.window.archive.lost.back = back to the list
+
+journal.window.archive.lost.failed = your journal couldn't look this up right now.
+
+journal.window.archive.lost.since = marked as lost since { $day }.
+
+journal.window.archive.lost.count = { $count_quantity ->
+        [one] { $count } bundle, { $size }, has no copy in the archive now.
+       *[other] { $count } bundles, { $size }, have no copy in the archive now. the largest come first.
+    }
+
+journal.window.archive.lost.add.title = add another drive
+
+journal.window.archive.lost.add = then bring in the originals you still have, one after the other.
+
+journal.window.archive.lost.add.go = add a drive
+
+journal.window.archive.lost.found.go = i found it
+
+journal.window.archive.lost.ready = "{ $place }" is ready. bring in each original again, if you still have it.
+
+journal.window.archive.lost.none.title = nothing to bring in again
+
+journal.window.archive.lost.none = no bundle is missing because of a lost or broken drive.
+
+journal.window.archive.lost.size = { $count_quantity ->
+        [one] { $size }, { $count } file.
+       *[other] { $size }, { $count } files.
+    }
+
+journal.window.archive.lost.from.drive = it came from the drive "{ $source }".
+
+journal.window.archive.lost.from.folder = it came from the folder "{ $source }".
+
+journal.window.archive.lost.from.files = it came from "{ $source }".
+
+journal.window.archive.lost.from.export = it came from an export.
+
+journal.window.archive.lost.record = your journal's own record of it is damaged, so it can't say where it came from.
+
+journal.window.archive.lost.again.go = bring it in again
+
+journal.window.archive.lost.forget.go = i don't have the original…
+
+journal.window.archive.lost.going = it's on its way to the trash.
+
+journal.window.archive.lost.way = it's on its way in again.
+
+journal.window.archive.lost.way.far = it's on its way in again. { $done } of { $size } so far.
+
+journal.window.archive.lost.needs = it's on its way in again, and it needs you.
+
+journal.window.archive.lost.needs.go = see what it needs
+
+journal.window.archive.lost.looking = it's in the archive again. your journal is comparing the two.
+
+journal.window.archive.lost.in = it's in the archive again.
+
+journal.window.archive.lost.lacks = { $count_quantity ->
+        [one] { $count } file from the lost one isn't in the new one.
+       *[other] { $count } files from the lost one aren't in the new one.
+    }
+
+journal.window.archive.lost.lacks.none = the new one has every file of the lost one.
+
+journal.window.archive.lost.lacks.unknown = your journal can't tell if the new one has every file, because its record of one of the two is damaged.
+
+journal.window.archive.lost.see = look through the new one
+
+journal.window.archive.lost.remove.go = remove the lost one…
+
+journal.window.archive.lost.why = missing files may have been changed or deleted since, or they couldn't be read this time. the lost one holds back the stars until you remove it.
+
+journal.window.archive.lost.holds = the lost one holds back the stars until you remove it.
+
+journal.window.archive.lost.search = searching still finds their names and text, but the files aren't here.
+
+journal.window.archive.lost.rest.go = i don't have any of the others…
+
+journal.window.archive.lost.remove.title = remove the lost "{ $bundle }"?
+
+journal.window.archive.lost.remove.stays = { $count_quantity ->
+        [one] the new one stays. { $count } file was only in the lost one.
+       *[other] the new one stays. { $count } files were only in the lost one.
+    }
+
+journal.window.archive.lost.remove.stays.all = the new one stays, and it has every file of the lost one.
+
+journal.window.archive.lost.remove.stays.unknown = the new one stays. your journal can't tell if it has every file of the lost one, because its record of one of the two is damaged.
+
+journal.window.archive.lost.remove.only = its only copy in the archive was on "{ $place }". once it's removed, your journal doesn't ask for it anymore, and it stops holding back the stars.
+
+journal.window.archive.lost.remove.trash = until { $day } you can put the lost bundle back in the list from the trash. the trash doesn't have the files.
+
+journal.window.archive.lost.remove.after = after that, the lost bundle can't be taken out here anymore, even if "{ $place }" turns up. if the archive ever uses "{ $place }" again, the files of that bundle are deleted from the drive.
+
+journal.window.archive.lost.remove.way.title = a new one is on its way in
+
+journal.window.archive.lost.remove.way = wait until all of it is in the archive. then you can see if anything is missing from it before you remove this one.
+
+journal.window.archive.lost.remove.not = this one isn't on a lost drive.
+
+journal.window.archive.lost.rest.title = { $count_quantity ->
+        [one] remove the other lost bundle?
+       *[other] remove the other { $count } lost bundles?
+    }
+
+journal.window.archive.lost.rest.title.all = { $count_quantity ->
+        [one] remove the lost bundle?
+       *[other] remove all { $count } lost bundles?
+    }
+
+journal.window.archive.lost.rest.only = their only copies in the archive were on "{ $place }". once they're removed, your journal doesn't ask for them anymore, and they stop holding back the stars.
+
+journal.window.archive.lost.rest.only.several = their only copies in the archive were on drives that are lost or broken. once they're removed, your journal doesn't ask for them anymore, and they stop holding back the stars.
+
+journal.window.archive.lost.rest.except = "{ $bundle }" isn't one of them, because you've started bringing it in again.
+
+journal.window.archive.lost.rest.except.many = { $count_quantity ->
+        [one] { $count } other isn't one of them, because you've started bringing it in again.
+       *[other] { $count } others aren't among them, because you've started bringing them in again.
+    }
+
+journal.window.archive.lost.rest.unknown = { $count_quantity ->
+        [one] one with a damaged record isn't among them. you can remove that one by itself.
+       *[other] { $count } with a damaged record aren't among them. you can remove those one by one.
+    }
+
+journal.window.archive.lost.rest.trash = until { $day } you can put them back in the list from the trash. the trash doesn't have the files.
+
+journal.window.archive.lost.rest.after = after that, they can't be taken out here anymore, even if "{ $place }" turns up. if the archive ever uses "{ $place }" again, their files are deleted from the drive.
+
+journal.window.archive.lost.rest.after.several = after that, they can't be taken out here anymore, even if one of those drives turns up. if the archive ever uses it again, their files are deleted from the drive.
+
+journal.window.archive.lost.rest.might = if you might find some of the originals, keep these in the list. only the stars wait for them.
+
+journal.window.archive.lost.rest.yes = move them to the trash
+
+journal.window.archive.lost.rest.keep = keep them
+
+journal.window.archive.lost.rest.none = there are no others to remove
+
+journal.window.archive.lost.rest.moving = moving them to the trash
+
+journal.window.archive.lost.rest.far = { $count_quantity ->
+        [one] { $done } of { $count } so far. keep this page open until it's done.
+       *[other] { $done } of { $count } so far. keep this page open until they're all there.
+    }
+
+journal.window.archive.lost.rest.done = { $count_quantity ->
+        [one] { $count } bundle is going to the trash
+       *[other] { $count } bundles are going to the trash
+    }
+
+journal.window.archive.lost.rest.cut.title = { $count_quantity ->
+        [one] going to the trash: { $done } of { $count }
+       *[other] going to the trash: { $done } of { $count }
+    }
+
+journal.window.archive.lost.rest.cut = your journal couldn't move the rest right now. they're still in the list.
+
+journal.window.archive.lost.files.title = files only the lost one had
+
+journal.window.archive.lost.files.what = these were in the lost "{ $bundle }", and they aren't in the new one.
+
+journal.window.archive.lost.files.what.unnamed = these were in the lost one, and they aren't in the new one.
+
+journal.window.archive.lost.files.none = no files are listed here.
+
+journal.window.archive.lost.away = if you find it or it works again, plug it in. then this page tells you what you can do with it.
+
+journal.window.archive.lost.turned.title = "{ $place }" is plugged in
+
+journal.window.archive.lost.turned.other = the archive uses "{ $drive }", and it can only use one drive for now. so "{ $place }" doesn't count, and nothing new goes to it.
+
+journal.window.archive.lost.turned.out = you can still take out what can be read of it. then you can bring that in again.
+
+journal.window.archive.lost.turned.go = take out what was only there…
+
+journal.window.archive.lost.turned.pick = pick it again, and your journal reads everything the archive has on it. it counts once all of that could be read back.
+
+journal.window.archive.lost.turned.pick.go = pick it again
+
+journal.window.archive.lost.reading.title = your journal is reading all of it
+
+journal.window.archive.lost.reading = { $done } of { $size } so far. it counts again once everything on it could be read back. that can take a day or more.
+
+journal.window.archive.lost.reading.turn = it counts again once everything on it could be read back. that can take a day or more.
+
+journal.window.archive.lost.reading.stay = leave it plugged in. you can close this page.
+
+journal.window.archive.bring.for.title = bring "{ $bundle }" in again
+
+journal.window.archive.bring.for = pick the original, or a copy of it. the lost one stays in the list until you remove it.
+
+journal.window.archive.bring.same = use that one
+
+journal.window.archive.bring.same.what = if it has what was in the lost one, use that one instead. then your journal compares the two.
+
+journal.window.archive.bring.taken.gone = your journal doesn't know where that copy is anymore. pick its folder yourself.
+
+journal.window.archive.off.go = turn the archive off…
+
+journal.window.archive.off.title = turn the archive off?
+
+journal.window.archive.off.failed = your journal couldn't look this up right now.
+
+journal.window.archive.off.busy.title = "{ $bundle }" isn't all in the archive yet
+
+journal.window.archive.off.busy.title.many = { $count_quantity ->
+        [one] one bundle isn't all in the archive yet
+       *[other] { $count } bundles aren't all in the archive yet
+    }
+
+journal.window.archive.off.busy = { $done } of { $size } is on "{ $place }" so far. it stops there, and goes on when you turn the archive on again. keep the original.
+
+journal.window.archive.off.busy.some = nothing more goes to "{ $place }" until you turn the archive on again. keep the original.
+
+journal.window.archive.off.busy.many = nothing more goes to "{ $place }" until you turn the archive on again. keep the originals.
+
+journal.window.archive.off.out.title = something is still being taken out
+
+journal.window.archive.off.out = it waits while the archive is off, and goes on by itself when you turn it on again.
+
+journal.window.archive.off.nothing = { $count_quantity ->
+        [one] { $strong }nothing is deleted.{ $end } the bundle on "{ $place }" stays there, and your journal keeps its list of what's inside.
+       *[other] { $strong }nothing is deleted.{ $end } the { $count } bundles on "{ $place }" stay there, and your journal keeps its list of what's inside.
+    }
+
+journal.window.archive.off.nothing.none = { $strong }nothing is deleted.{ $end } your journal keeps its list of what's inside.
+
+journal.window.archive.off.while = { $strong }while it's off,{ $end } nothing new goes to the drive, it isn't checked, and there are no stars. you can't search the archive or take anything out.
+
+journal.window.archive.off.open = { $strong }to open it again,{ $end } turn it on with the same drive. it goes on where it was.
+
+journal.window.archive.off.key = keep the drive and your recovery key. without the key, no one can open what's on it. not even sol pbc.
+
+journal.window.archive.off.yes = turn it off
+
+journal.window.archive.off.no = keep it on
+
+journal.window.archive.off.going = turning the archive off
+
+journal.window.archive.off.going.line = your journal finishes what it's doing first. you can close this page.
+
+journal.window.archive.off.done.title = the archive is off
+
+journal.window.archive.off.done.lede = cold storage for whole copies of your originals. you turned it off { $day }.
+
+journal.window.archive.off.done.has = { $count_quantity ->
+        [one] "{ $place }" still has { $count } bundle
+       *[other] "{ $place }" still has { $count } bundles
+    }
+
+journal.window.archive.off.done.what = { $size }. to search the archive, look inside or take something out, plug the drive in and turn the archive on again.
+
+journal.window.archive.off.done.again = turn it on again
+
+journal.window.archive.off.done.imports = your imports work as they always do.
+
+journal.window.archive.setup.used.title = your archive is on "{ $place }"
+
+journal.window.archive.setup.used = { $count_quantity ->
+        [one] { $count } bundle is there, and the archive can only use one drive for now. plug in "{ $place }" and pick that one.
+       *[other] { $count } bundles are there, and the archive can only use one drive for now. plug in "{ $place }" and pick that one.
+    }
+
+journal.window.archive.setup.used.some = the archive can only use one drive for now. plug in "{ $place }" and pick that one.
+
+journal.window.archive.setup.used.other = if you don't have it anymore, say so. then you can start on "{ $drive }", and your journal tells you what to bring in again.
+
+journal.window.archive.setup.used.look = look for it again
+
+journal.window.archive.next.again.way.one = it's on its way in again.
+
+journal.window.archive.out.far.none = { $done } of { $size } so far.
+
+journal.window.archive.out.room.there = free up { $size } there, then try again.
+
+journal.window.archive.out.stop.lost = your journal can't find what came out, so it deletes nothing.
+
+journal.window.archive.out.done.file.drive = it's on the drive "{ $drive }".
+
+journal.window.archive.out.folder.picked = if you moved "{ $folder }", put it back, then try again.
+
+journal.window.archive.why.first.new = everything in the archive is new, so there are no stars yet.
+
+journal.window.archive.out.folder.picked.title = your journal can't find "{ $folder }"
+
+journal.window.archive.next.remove.damaged = a new one is in. look through it, then remove the damaged one.
+
+journal.window.archive.lost.found.go.named = i found "{ $place }"
 
 journal.window.archive.text.title = what's missing from "{ $name }"
 

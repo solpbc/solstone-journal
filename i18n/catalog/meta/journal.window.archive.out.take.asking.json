@@ -1,0 +1,16 @@
+{
+  "description": "The page where an owner asks for a copy of a bundle, a file or everything to be taken out of the archive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "608222e9e52691c58a69eb438556dff59f069ddb90a932dd4286fe1a3eb5f5d4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

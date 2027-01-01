@@ -1,0 +1,16 @@
+{
+  "description": "The question before a bundle is removed from the archive, while a copy of it is still being taken out. It can not be removed until that is over.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "12e7d16f3476eaa1de88c39527d5f34c112a5b9005ac3e718a41d7d74035fbf6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

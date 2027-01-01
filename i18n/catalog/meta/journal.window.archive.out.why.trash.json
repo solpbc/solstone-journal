@@ -1,0 +1,16 @@
+{
+  "description": "In a list of files that did not come out of the archive: why this one did not. It follows the name of the file.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba32c2441f1b86aecc77d2c99c855102430fc1621087b39e6d31e447ef84a117",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

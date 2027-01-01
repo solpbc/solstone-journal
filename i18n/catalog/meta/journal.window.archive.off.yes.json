@@ -1,0 +1,16 @@
+{
+  "description": "The pages for turning the archive off, and what they say once it is off.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1b37a92e583e5bc092e5c7d983ed3980b176ebef24f79a0ce85e2edf1ce652ba",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "One line under the stars, for something being taken out of the archive that cannot go on without the owner. It is a link.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5642bfd2288710c590b5590000b83ed5be8cd7b706d4e222cedea5f622b120eb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
