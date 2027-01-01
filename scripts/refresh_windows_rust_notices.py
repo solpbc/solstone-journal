@@ -172,6 +172,10 @@ inventory binary root. It is admitted only when `core/Cargo.toml` declares it
 as a workspace member or exclude, and when every dependency edge it records
 names a workspace crate, an unchanged external package, or a package this lock
 adds. What it brings into Windows reach is the notice-closure check's to decide.
+A third-party crate vendored under `core/vendor/` that isn't built for Windows
+(`VENDORED_OUTSIDE_WINDOWS`) is admitted the same way, while its tree is the one
+its `ORIGIN.toml` records. If a Windows binary reaches it, both the refresh and
+`--check-closure` refuse.
 
 It refuses -- loudly, with the reason -- rather than proceed, when:
   * the external package population upgraded a package outside the
@@ -740,6 +744,15 @@ def selected_external_identities(meta: dict[str, Any], roots: list[str]) -> set[
         for dep in nodes[pkg_id]["deps"]:
             if any(kind["kind"] != "dev" for kind in dep["dep_kinds"]):
                 pending.append(dep["pkg"])
+    vendored = sorted(
+        packages[pkg_id]["name"] for pkg_id in seen
+        if not packages[pkg_id]["source"] and packages[pkg_id]["name"] in VENDORED_OUTSIDE_WINDOWS
+    )
+    if vendored:
+        raise RefreshError(
+            f"a Windows binary reaches vendored crate(s) {vendored}, and the "
+            "Windows notices have no row for them; add one before this ships"
+        )
     return {
         f"{packages[pkg_id]['name']}@{packages[pkg_id]['version']} ({packages[pkg_id]['source']})"
         for pkg_id in seen
@@ -876,6 +889,35 @@ def declared_workspace_crates(repo: Path) -> frozenset[str]:
     ]]:
         manifest = repo / "core" / path / "Cargo.toml"
         names.add(tomllib.loads(manifest.read_text())["package"]["name"])
+    return frozenset(names)
+
+
+# Third-party crates kept in `core/vendor` as changed copies that aren't built
+# for Windows. Cargo.lock gives them no source, like a crate of ours. Their
+# notices are in the other targets' files, and Windows has no row for them, so
+# `selected_external_identities` refuses once a Windows binary reaches one.
+VENDORED_OUTSIDE_WINDOWS = frozenset({"hayro-syntax"})
+
+
+def vendored_crates_outside_windows(repo: Path, lock: dict[str, Any]) -> frozenset[str]:
+    """The `VENDORED_OUTSIDE_WINDOWS` crates in this lock, each one the copy
+    that its own `ORIGIN.toml` records."""
+    names = set()
+    for row in lock["package"]:
+        if row["name"] not in VENDORED_OUTSIDE_WINDOWS or row.get("source"):
+            continue
+        files = vendored_tree_files(repo / "core/vendor" / row["name"])
+        package = tomllib.loads(files.get("Cargo.toml", b"").decode()).get("package", {})
+        origin = tomllib.loads(files.get("ORIGIN.toml", b"").decode())
+        if (
+            (package.get("name"), package.get("version")) != (row["name"], row["version"])
+            or origin.get("patched_tree_sha256") != vendored_tree_sha256(files)
+        ):
+            raise RefreshError(
+                f"core/vendor/{row['name']} is not the {row['version']} tree its "
+                "ORIGIN.toml records"
+            )
+        names.add(row["name"])
     return frozenset(names)
 
 
@@ -3026,7 +3068,8 @@ def refresh(
         new_lock,
         external_unchanged=old_external == existing_new_external,
         added=added_ids | frozenset((p["name"], p["version"], p["source"]) for _, p in upgrades),
-        declared_workspace=declared_workspace_crates(repo),
+        declared_workspace=declared_workspace_crates(repo)
+        | vendored_crates_outside_windows(repo, new_lock),
         removed=removed_ids | frozenset((p["name"], p["version"], p["source"]) for p, _ in upgrades),
         moved_git={
             (old_row["name"], old_row["version"], old_row["source"]):
