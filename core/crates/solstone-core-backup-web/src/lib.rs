@@ -511,6 +511,10 @@ fn pause_confirm_key(journal: &std::path::Path) {
     }
 }
 
+fn now() -> i64 {
+    jiff::Timestamp::now().as_second()
+}
+
 async fn generate_keys(deps: BackupWebDeps) -> axum::response::Response {
     let _guard = match admit_write(&deps.operations, AdmitWrite::DuringOperation) {
         Ok(guard) => guard,
@@ -544,6 +548,7 @@ async fn generate_keys(deps: BackupWebDeps) -> axum::response::Response {
         };
         backup.insert("daily_key".to_owned(), daily);
         backup.insert("recovery_key".to_owned(), recovery.clone());
+        changed |= solstone_core_backup::recovery_key_is_shown(backup, now());
         (changed, recovery.as_str().unwrap_or_default().to_owned())
     });
     match outcome.and_then(|recovery| keys::format(&recovery).map_err(|_| UNUSABLE_KEY.to_owned()))
@@ -578,6 +583,13 @@ async fn reveal_key(deps: BackupWebDeps) -> axum::response::Response {
     )) {
         Ok(Some(recovery)) => match keys::format(&recovery) {
             Ok(display) => {
+                // Someone who can't find their key gets it either way.
+                if let Err(error) = config::saved(solstone_core_backup::note_recovery_key_shown(
+                    &deps.journal_root,
+                    now(),
+                )) {
+                    log::warn!("that the recovery key was shown wasn't kept: {error}");
+                }
                 response::success(json!({"success":true,"recovery_key_display":display}))
             }
             Err(_) => internal_error(UNUSABLE_KEY),
@@ -661,7 +673,8 @@ async fn confirm_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Respon
         }
         let changed = backup.get("confirmed_recovery_key") != Some(&Value::Bool(true));
         backup.insert("confirmed_recovery_key".to_owned(), Value::Bool(true));
-        (changed, ())
+        let tested = solstone_core_backup::recovery_key_was_typed(backup, now());
+        (changed || tested, ())
     }) {
         return internal_error(error);
     }

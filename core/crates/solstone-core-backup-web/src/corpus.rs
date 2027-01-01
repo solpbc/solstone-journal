@@ -611,6 +611,12 @@ async fn reveal_and_disable_follow_their_source_read_contracts() {
     .await;
     assert_eq!(status, 200);
     assert!(response["recovery_key_display"].as_str().is_some());
+    // Whoever types it right after that may have it from there.
+    let shown = |backup: &serde_json::Map<String, Value>| {
+        let shown = &backup["recovery_key_test"]["shown"];
+        shown.as_i64().unwrap()
+    };
+    assert!(shown(&crate::config::backup(&root_path).unwrap()) > 0);
 
     crate::config::mutate(&root_path, |backup| {
         backup.insert(
@@ -3622,6 +3628,8 @@ async fn enable_records_resolved_restic_program_not_path_decoy() {
         assert_eq!(status == 200, valid);
         let backup = crate::config::backup(path).unwrap();
         assert_eq!(backup["confirmed_recovery_key"], valid);
+        let tested = solstone_core_backup::recovery_key_test(path).unwrap();
+        assert_eq!(tested.is_some(), valid);
         assert!(backup["daily_key"].is_null());
     }
     solstone_core_backup::set_destination(path, &dest).unwrap();

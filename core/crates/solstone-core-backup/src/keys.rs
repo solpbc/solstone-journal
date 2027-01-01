@@ -42,18 +42,21 @@ pub fn format_recovery_key_display(canonical: &str) -> Result<String, BackupErro
         .join(" "))
 }
 
+/// What was typed, without what isn't the key's: spaces, and letters that look
+/// like one of its digits.
+pub(crate) fn fold(entered: &str) -> String {
+    let folded = entered.chars().map(|raw| match raw.to_ascii_uppercase() {
+        'I' | 'L' => '1',
+        'O' => '0',
+        value => value,
+    });
+    folded
+        .filter(|folded| folded.is_ascii() && CROCKFORD_ALPHABET.contains(&(*folded as u8)))
+        .collect()
+}
+
 pub fn parse_recovery_key(entered: &str) -> Result<String, BackupError> {
-    let mut output = String::with_capacity(RECOVERY_KEY_LENGTH);
-    for raw in entered.chars() {
-        let folded = match raw.to_ascii_uppercase() {
-            'I' | 'L' => '1',
-            'O' => '0',
-            value => value,
-        };
-        if folded.is_ascii() && CROCKFORD_ALPHABET.contains(&(folded as u8)) {
-            output.push(folded);
-        }
-    }
+    let output = fold(entered);
     if output.len() != RECOVERY_KEY_LENGTH {
         return Err(BackupError::RecoveryParse);
     }

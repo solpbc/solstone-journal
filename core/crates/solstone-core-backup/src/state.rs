@@ -91,6 +91,12 @@ pub fn journal_recovery_key(journal: &Path) -> Result<Option<String>, BackupErro
     }
 }
 
+/// Whether there is one that its owner said they have.
+pub fn recovery_key_is_confirmed(journal: &Path) -> Result<bool, BackupError> {
+    let confirmed = get_backup_config(journal)?.remove("confirmed_recovery_key");
+    Ok(confirmed == Some(Value::Bool(true)) && journal_recovery_key(journal)?.is_some())
+}
+
 /// What else the journal's recovery key opens: its server's recovery, and the
 /// keys of sealed bundles. While one of these is in the backup settings, the
 /// key can't be replaced, and the settings can't be cleared or restored
@@ -357,6 +363,7 @@ pub(crate) fn cleared_settings(backup: &Map<String, Value>) -> Map<String, Value
         "recovery_key",
         "confirmed_recovery_key",
         "pending_key_revocation",
+        crate::key_test::FIELD,
     ]
     .into_iter()
     .chain(RECOVERY_BINDINGS)
@@ -1353,7 +1360,7 @@ pub(crate) fn admit_backup_task() -> Result<(), String> {
     })
 }
 
-fn mutate_backup_section<T>(
+pub(crate) fn mutate_backup_section<T>(
     journal: &Path,
     operation: impl FnOnce(&mut Map<String, Value>) -> Result<(bool, T), BackupError>,
 ) -> Result<T, BackupError> {

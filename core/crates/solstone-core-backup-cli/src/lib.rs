@@ -813,6 +813,7 @@ fn enable_with(
             Ok(display) => display,
             Err(error) => return runtime_error(backup_error(error)),
         };
+        keep_when_shown(journal);
         return success(format!(
             "{}\n",
             copy::display(
@@ -846,6 +847,7 @@ fn enable_with(
         Ok(display) => display,
         Err(error) => return runtime_error(backup_error(error)),
     };
+    keep_when_shown(journal);
     success(copy::display(
         "journal.cli.backup.enable.complete.key",
         [("key_grid", &(recovery_key_grid(&display)))],
@@ -2462,7 +2464,11 @@ fn backup_prune_result(result: PruneResult, paused: bool) -> CliRun {
 }
 
 fn recovery_key_rotate(journal: &Path, services: &BackupServices<'_>) -> CliRun {
-    recovery_key_rotate_result(rotate_recovery_key(journal, services))
+    let result = rotate_recovery_key(journal, services);
+    if result.recovery_key_display.is_some() {
+        keep_when_shown(journal);
+    }
+    recovery_key_rotate_result(result)
 }
 
 /// What to do with the keys after a change that didn't finish.
@@ -2586,7 +2592,15 @@ fn recovery_key_show(journal: &Path) -> CliRun {
         Ok(display) => display,
         Err(error) => return runtime_error(backup_error(error)),
     };
+    keep_when_shown(journal);
     success(recovery_key_grid(&display))
+}
+
+/// The key is about to be printed. Typing it soon after says little about having
+/// it, so the journal keeps when that was. Whoever asks for it gets it either way.
+fn keep_when_shown(journal: &Path) {
+    let now = jiff::Timestamp::now().as_second();
+    let _ = solstone_core_backup::note_recovery_key_shown(journal, now);
 }
 
 fn recovery_key_grid(display: &str) -> String {
@@ -4858,7 +4872,7 @@ mod tests {
         let journal = tempfile::tempdir().unwrap();
         set_test_destination(journal.path());
         let keys = generate_and_store_keys(journal.path()).unwrap();
-        let before = fs::read(journal.path().join("config/journal.json")).unwrap();
+        let before = get_backup_config(journal.path()).unwrap();
         let runner = UnusedRunner;
         let http = UnusedHttp;
         let clock = FixedClock;
@@ -4900,7 +4914,14 @@ mod tests {
             |_, _, _, _| panic!("unconfirmed key display must not initialize"),
         );
         assert_eq!(first.exit_code, 0);
-        let saved = fs::read(second.path().join("config/journal.json")).unwrap();
+        // When it was last shown is the only thing that changes.
+        let settings = || {
+            let mut backup = get_backup_config(second.path()).unwrap();
+            let shown = backup.remove("recovery_key_test").unwrap();
+            assert!(shown["shown"].is_i64() && shown.get("tested").is_none());
+            backup
+        };
+        let saved = settings();
         let repeated = enable_with(
             second.path(),
             &services,
@@ -4909,11 +4930,44 @@ mod tests {
             |_, _, _, _| panic!("repeated key display must not initialize"),
         );
         assert_eq!(repeated.exit_code, 0);
-        assert_eq!(
-            fs::read(second.path().join("config/journal.json")).unwrap(),
-            saved
-        );
+        assert_eq!(settings(), saved);
         assert_ne!(before, saved);
+    }
+
+    /// Whoever types the key right after it was printed may have it from there.
+    /// And typed here it's never a test of having it.
+    #[test]
+    fn a_printed_key_was_shown_and_a_typed_one_is_no_test() {
+        let journal = tempfile::tempdir().unwrap();
+        let journal = journal.path();
+        set_test_destination(journal);
+        let keys = generate_and_store_keys(journal).unwrap();
+        let about = || {
+            let about = get_backup_config(journal).unwrap();
+            about.get("recovery_key_test").cloned().unwrap_or_default()
+        };
+        assert!(about().is_null());
+        let shown = recovery_key_show(journal);
+        assert_eq!(shown.exit_code, 0);
+        assert!(about()["shown"].is_i64());
+        let services =
+            unconfigured_services(&UnusedRunner, &UnusedHttp, &FixedClock, &UnusedMaintenance);
+        enable_with(
+            journal,
+            &services,
+            &keys.recovery_key,
+            || Err("tool unavailable".into()),
+            |_, _, _, _| panic!("there's nothing to start it with"),
+        );
+        assert_eq!(
+            get_backup_config(journal).unwrap()["confirmed_recovery_key"],
+            true
+        );
+        assert!(about().get("tested").is_none());
+        assert_eq!(
+            solstone_core_backup::recovery_key_test(journal).unwrap(),
+            None
+        );
     }
 
     #[test]

@@ -42,6 +42,7 @@ pub mod ios_native;
 ))]
 #[doc(hidden)]
 pub mod ios_repository;
+mod key_test;
 mod keys;
 pub mod lock_wait;
 mod merge;
@@ -77,6 +78,11 @@ pub use hosted::{
     delete_hosted_binding, delete_hosted_binding_if, hosted_binding_read_path, load_hosted_binding,
     load_hosted_binding_at_root, save_hosted_binding,
 };
+pub use key_test::{
+    KEY_GROUPS, KeyAnswer, KeyAsk, KeyTest, KeyTestRefusal, note_recovery_key_shown,
+    recovery_key_ask, recovery_key_is_shown, recovery_key_test, recovery_key_was_typed,
+    try_recovery_key,
+};
 pub use keys::{
     CROCKFORD_ALPHABET, RECOVERY_KEY_LENGTH, confirm_recovery_key, format_recovery_key_display,
     generate_daily_key, generate_recovery_key, parse_recovery_key,
@@ -94,10 +100,10 @@ pub use state::{
     get_destination, get_keys, journal_recovery_key, offload_marked, prepare_daily_key,
     record_backup_attempt, record_backup_result, record_checks, record_earlier_offload,
     record_files_untold, record_offload_result, record_prune_result, record_restore_result,
-    record_verification_result, recovery_bindings, set_backup_paused, set_destination, set_enabled,
-    set_first_destination, set_mode, set_mode_at_root_checked, set_offload,
-    set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root, status_view,
-    with_backup_task_checkpoint,
+    record_verification_result, recovery_bindings, recovery_key_is_confirmed, set_backup_paused,
+    set_destination, set_enabled, set_first_destination, set_mode, set_mode_at_root_checked,
+    set_offload, set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root,
+    status_view, with_backup_task_checkpoint,
 };
 pub use step::{Scheduled, Step, WayOut, failing_backup_guide, way_out, way_out_after_try};
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};
