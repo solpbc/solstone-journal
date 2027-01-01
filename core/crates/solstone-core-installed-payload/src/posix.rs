@@ -603,40 +603,27 @@ impl InstalledPackage {
     pub fn member(&self, path: &str) -> Result<PathBuf, InstalledPayloadRefusal> {
         let listed = self.files.get(path).ok_or_else(|| member_missing(path))?;
         let full = resolve_member(&self.root, path)?;
-        let bytes = read_member(&full, path)?;
-        let digest = sha256_hex(&bytes);
-        if !digest_matches(&bytes, listed.bytes, &listed.sha256) {
-            return Err(member_changed(path));
-        }
+        let native = check_member_bytes(open_member(&full, path)?, path, listed, true)?;
 
         let ns_set = namespaces(&self.files);
         let member_ns_root = ns_set.iter().find(|ns| path.starts_with(&format!("{ns}/")));
 
-        if let Some(ns_root) = member_ns_root {
-            let prefix = format!("{ns_root}/");
+        if member_ns_root.is_some() || native {
+            let prefix = member_ns_root.map(|ns| format!("{ns}/"));
             for (p, l) in &self.files {
-                if p != path && p.starts_with(&prefix) {
+                let sibling = match &prefix {
+                    Some(prefix) => p.starts_with(prefix),
+                    None => ns_set.iter().any(|ns| p.starts_with(&format!("{ns}/"))),
+                };
+                if p != path && sibling {
                     let f = resolve_member(&self.root, p)?;
-                    let b = read_member(&f, p)?;
-                    if is_native(&b) && !digest_matches(&b, l.bytes, &l.sha256) {
-                        return Err(member_changed(p));
-                    }
-                }
-            }
-        } else if is_native(&bytes) {
-            for (p, l) in &self.files {
-                if p != path && ns_set.iter().any(|ns| p.starts_with(&format!("{ns}/"))) {
-                    let f = resolve_member(&self.root, p)?;
-                    let b = read_member(&f, p)?;
-                    if is_native(&b) && !digest_matches(&b, l.bytes, &l.sha256) {
-                        return Err(member_changed(p));
-                    }
+                    check_member_bytes(open_member(&f, p)?, p, l, false)?;
                 }
             }
         }
 
         let mut seen = self.seen.lock().expect("installed payload digest record");
-        seen.insert(path.to_owned(), digest);
+        seen.insert(path.to_owned(), listed.sha256.to_ascii_lowercase());
         let _recorded = seen.get(path);
         Ok(full)
     }
@@ -868,8 +855,10 @@ fn check_listed_members(
         if !namespaced {
             continue;
         }
-        let bytes = read_member(&full, path)?;
-        if bytes.len() as u64 != listed.bytes {
+        // Admission needs an open, readable file of the listed length.
+        // Each use still checks the contents from a fresh handle.
+        let file = open_member(&full, path)?;
+        if file.metadata().map_err(|e| map_read_error(path, e))?.len() != listed.bytes {
             return Err(member_changed(path));
         }
     }
@@ -962,8 +951,44 @@ fn read_manifest_bytes(root: &Path) -> Result<Vec<u8>, InstalledPayloadRefusal> 
     }
 }
 
+fn open_member(path: &Path, relative: &str) -> Result<fs::File, InstalledPayloadRefusal> {
+    fs::File::open(path).map_err(|error| map_read_error(relative, error))
+}
+
+/// Classify and verify from the same handle, without keeping an executable
+/// or model in memory. All supported native formats have a four-byte magic.
+fn check_member_bytes(
+    mut reader: impl Read,
+    path: &str,
+    listed: &ListedFile,
+    requested: bool,
+) -> Result<bool, InstalledPayloadRefusal> {
+    let read_error = |e| map_read_error(path, e);
+    let mut header = Vec::with_capacity(4);
+    reader
+        .by_ref()
+        .take(4)
+        .read_to_end(&mut header)
+        .map_err(read_error)?;
+    let native = is_native(&header);
+    if requested || native {
+        let mut hash = Sha256::new();
+        hash.update(&header);
+        let len = header.len() as u64 + io::copy(&mut reader, &mut hash).map_err(read_error)?;
+        if len != listed.bytes
+            || !format!("{:x}", hash.finalize()).eq_ignore_ascii_case(&listed.sha256)
+        {
+            return Err(member_changed(path));
+        }
+    } else {
+        // Unrequested data files still have to be readable to the end.
+        io::copy(&mut reader, &mut io::sink()).map_err(read_error)?;
+    }
+    Ok(native)
+}
+
 pub fn read_member(path: &Path, relative: &str) -> Result<Vec<u8>, InstalledPayloadRefusal> {
-    let mut file = fs::File::open(path).map_err(|error| map_read_error(relative, error))?;
+    let mut file = open_member(path, relative)?;
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes)
         .map_err(|error| map_read_error(relative, error))?;
@@ -2051,6 +2076,49 @@ mod tests {
     }
 
     #[test]
+    fn streamed_checks_keep_split_headers_and_report_late_read_failures() {
+        use std::io::{Error, ErrorKind, Read};
+
+        struct FailOnce(Option<ErrorKind>);
+        impl Read for FailOnce {
+            fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+                match self.0.take() {
+                    Some(kind) => Err(kind.into()),
+                    None => Ok(0),
+                }
+            }
+        }
+
+        let path = "lib/solstone-a/lib/libx.so";
+        let data = elf(&vec![42; 128 * 1024]);
+        let listed = super::ListedFile {
+            bytes: data.len() as u64,
+            sha256: super::sha256_hex(&data).to_ascii_uppercase(),
+        };
+        let header = (&data[..1])
+            .chain(FailOnce(Some(ErrorKind::Interrupted)))
+            .chain(&data[1..2])
+            .chain(&data[2..3])
+            .chain(&data[3..]);
+        assert!(super::check_member_bytes(header, path, &listed, false).unwrap());
+        let plain = &b"data"[..];
+        assert!(!super::check_member_bytes(plain, path, &listed, false).unwrap());
+        let err = super::check_member_bytes(
+            plain.chain(FailOnce(Some(ErrorKind::PermissionDenied))),
+            path,
+            &listed,
+            false,
+        )
+        .expect_err("non-native siblings must still be readable");
+        assert_eq!(err.code, code::MEMBER_UNREADABLE);
+        assert_eq!(err.path.as_deref(), Some(path));
+        assert_eq!(
+            err.io.as_deref().map(Error::kind),
+            Some(ErrorKind::PermissionDenied)
+        );
+    }
+
+    #[test]
     fn request_scoped_native_hashing_and_isolation() {
         let tmp = scratch();
         let root = tmp.path();
@@ -2058,7 +2126,7 @@ mod tests {
         write_file(root, "bin/helper", &elf(b"-helper-elf-"));
         write_file(root, "share/LICENSE", b"Apache-2.0");
 
-        let libx = elf(b"-libx-so-body-");
+        let libx = elf(&vec![42; 128 * 1024]);
         write_file(root, "lib/solstone-a/lib/libx.so", &libx);
         write_file(root, "lib/solstone-a/bin/tool", &elf(b"-tool-elf-"));
         write_file(root, "lib/solstone-a/share/ca.pem", b"PEM-CERTIFICATE");
