@@ -6,10 +6,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.129] - 2027-01-01
+
 ### Added
 
 - in the sources view, you can now select saved likes from a Bluesky account across days and move them to trash together. your likes on Bluesky stay as they are.
-- transcription now works in Arabic on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings. when your first Arabic recording arrives, your journal downloads about 510 MB of speech files on a mac, or 1.0 GB on linux and windows. Arabic uses the same files as Korean, Vietnamese, English and eight other European languages, so your journal downloads them once for all of them. if your audio goes to confidential processing, nothing is downloaded, and recordings set to Arabic wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
+- transcription now works in Arabic on your journal's computer, on linux, windows, and macs with apple silicon. choose it as the spoken language in settings. when your first Arabic recording arrives, your journal downloads about 510 MB of speech files on a mac, or 1.0 GB on linux and windows. Arabic uses the same files as Korean, Vietnamese, English and eight other European languages, so your journal downloads them once for all of them. if you turned off automatic downloads, install Arabic under speech packs in settings. if your audio goes to confidential processing, nothing is downloaded, and recordings set to Arabic wait in your journal and aren't sent. settings says how to transcribe them on your journal's computer instead.
 - in the terminal, `solstone journal experiences update` now takes `--expected-revision`, so it won't write over a change made since you last looked.
 
 ### Changed
@@ -23,18 +25,18 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, the "updated at" line under your summary now shows only the time if the summary was updated today.
 - new photo activities now say what's in the photo, such as "photographed a bowl of oranges". activities you already have keep their words.
 - when you set up a new journal, the suggested marks skip a short list of words that can be awkward to say aloud. your existing journal mark stays the same.
-- in the entities view, you can now delete more than 200 at once.
+- in the entities view, you can now delete more than 200 entities at once.
 - when you choose who or what to merge with, each choice now says what it is, such as a person or a place.
-- in the terminal, `solstone call entities search` now finds entities by their label too.
-- on macs with apple silicon, Korean and Vietnamese transcription now uses the same speech files as English and the other languages above, one download of about 510 MB. before, each language had its own, about 1.0 GB each. if you have the old files, your journal deletes them after this update and downloads the new ones. recordings in those languages wait until the new files are ready. if you turned off automatic downloads, install the language again under speech packs in settings.
+- on macs with apple silicon, Korean and Vietnamese transcription now uses the same speech files as English and the other languages above, one download of about 510 MB. if you have the old files, your journal deletes them after this update and downloads the new ones. recordings in those languages wait until the new files are ready. if you turned off automatic downloads, install the language again under speech packs in settings.
 - on linux and windows, the software that transcribes Korean and Vietnamese now uses less memory, and runs the new model for English and the other languages above too. if you already have Korean or Vietnamese, your journal downloads only a small update and keeps the speech files you have. recordings in those languages wait until the update is ready. if you turned off automatic downloads, install the language again under speech packs in settings.
-- when recordings come in close together in a language that uses a speech pack, such as Korean or Vietnamese, your journal now starts transcribing the next one sooner. on computers with 8 GB of memory or less, only Arabic, Korean and Vietnamese on a mac start sooner.
+- when recordings come in close together in a language that uses a speech pack, such as Korean or Vietnamese, your journal now starts transcribing the next one sooner. on computers with 8 GB of memory or less, this happens only on a mac, for Arabic, Korean, Vietnamese, English and eight other European languages.
 
 ### Fixed
 
+- when a share included an activity that had no device name, it left out the start and end times of the activity's recordings, though the share sheet listed them. now they're included, in shares you've already made too. what the recordings say still stays in your journal.
 - in the solstone apps, files dropped onto a locked journal could still go to imports. they're now ignored while dashboard lock covers the view.
-- in the solstone apps, dropping files onto any journal view outside imports used to add or refuse them with no message. you now see when they're waiting, sending, in your journal or waiting for review, with a link to imports, and when a file is refused.
-- on the tiles view in the solstone apps, "add a tile" no longer says you can drop a .tile file, and dropping one while it's open won't send it to imports.
+- in the solstone apps, dropping files onto any journal view outside imports used to add or refuse them with no message. you now see when your files are waiting, sending, in your journal or waiting for review, and when one is refused.
+- on the tiles view in the solstone apps, "add a tile" no longer says you can drop a .tile file, and dropping one while it's open now asks you to choose the file, instead of sending it to imports.
 - on windows, an interrupted journal update could leave a large file on your computer. when you open the journal app or start another update, it now tries to remove the leftover file.
 - in memories and search, Arabic transcript lines now read from right to left, so English names and numbers stay in place.
 - when the status view takes a while to load, you'll see one warning. a slow reply no longer makes it look like your journal couldn't read the last integrity check.
@@ -42,7 +44,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - with larger text, the time a device last added something now wraps inside its card in the network and sources views.
 - in settings, the links to edit a facet's description and review its clues are easier to tap.
 - on the memories view, switching between the transcript and audio tabs used to send you back to the start of a recording. now the recording pauses and keeps your place.
-- on a phone, when you went back to the list on the memories view, the photo you just closed could slide out of view as previews loaded. now it stays in view until you scroll.
+- on a phone, when you went back to the list on the memories view, the memory you just closed could slide out of view as previews loaded. now it stays in view until you scroll.
 - when you open a place from search, the map now highlights the matching stop or readings when it can. if it can't tell which one you meant, it shows the day and tells you why. location results also leave out the repeated date unless it helps explain the match.
 - in the stats view, when you pick a day below a bar chart, the chart now outlines that day's bar.
 - when a saved week shows your agent a day with a memory, your journal no longer tells your agent the page is empty.
@@ -63,7 +65,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you'd hidden someone, your journal could still use their name when it wrote your daily summary, matched photos, found experiences or suggested facts about people. now it leaves them out of the people it tells the model about. what's already written, by you or your journal, can still have the name.
 - the words around a glow could include a nickname of someone you'd hidden. now they don't.
 - an agent that can read your summaries could be given a name someone no longer goes by. now the people listed on an activity have the name they go by today, and an agent can find the activity by either one. people you've hidden are left out of who took part and who was connected to whom.
-- an agent could find an activity by the name of someone you'd hidden. now an agent's search leaves them out of the list of people who took part and skips their saved relationships. their name can still appear in the story.
+- an agent could find an activity by the name of someone you'd hidden. now an agent's search leaves them out of the list of people who took part and skips their saved relationships. their name can still appear in what's written about it, such as the title or story.
 - when you shared an experience with one person and then switched to someone else, the share could be refused over something you'd left out that the experience no longer has. now it goes, and what you left out stays out.
 - after you hid an experience you'd shared, you could still choose to change or share it. now you can only stop sharing it.
 - an experience that ran over several days was missing from the third day on. it now shows on each day it has an activity.
@@ -71,21 +73,19 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if an activity had no device name, taking it out of an experience said it had worked but left it in, and adding it could put it in twice. both now work.
 - if your journal's answer got lost while you were saving an edit to an activity, the edit could open again as if it hadn't been saved. now it doesn't.
 - an activity you'd added, unhidden or reworded could stay without its photos. now each of those changes makes your journal match photos again.
-- an activity from an experience you'd hidden or edited could be put in a new one. now it isn't.
+- an activity with no device name, from an experience you'd hidden or edited, could be put in a new one. now it isn't.
 - a call with a friend who has your first name could be written up as time alone. now a friend your journal knows is counted.
-- someone whose name was only on your screen could be counted as being with you. now that alone doesn't count.
-- after you renamed someone, your journal could still use the old name. connections, the people on your activities and the year view now show the new name, and so do new daily summaries.
+- when your journal looked for experiences, someone whose name was only on your screen could be counted as being with you. now that alone doesn't count.
+- after you renamed someone, your journal could still use the old name. connections and the people on your activities now show the new name, and so do new daily summaries.
 - if you'd renamed someone more than once, connections from day entries, documents and messages could go missing. they come back the next time your journal refreshes them.
 - a possible name in a transcript went away when you renamed the person. now it stays, under their new name, as long as the words in the transcript are still close to one of their names.
-- moving someone's notes to another facet could add them to a different person's. when that could happen, your journal now leaves them where they are and tells you.
-- if you'd merged a name into someone else, adding that name again could make a second entry. now your journal says it's taken.
 - if hiding several people at once stopped partway, undoing it could put someone back in a facet you'd taken them out of. now it doesn't. a facet merge that stopped partway also no longer keeps you from hiding anyone.
 - if your journal couldn't read the voices you'd said aren't yours, the next change could lose them. now it stops first and keeps them.
 - when you make a facet with the name of one you deleted, your journal now sorts that name's recordings into it, however you made it. before, only settings did.
 - when you changed how someone is described in a facet, added them to it or took them out, search could keep the old version. it now changes in about a minute.
 - in settings, adding a facet could say it failed when it had worked. now it doesn't, and a facet can't be saved with a blank title.
 - when your journal looked at a recording again, someone it had got wrong the first time could stay on that day's list. now they go, unless another recording found them too or you wrote something about them.
-- in older history, one name could be saved as a person, a project and a tool. now it's saved once at most, as what it was on the most days.
+- in older history, a name read as a person on some days and a project or tool on others could be saved as the wrong kind. now it's saved as what it was on the most days, and ones already saved stay as they are.
 - in mail you bring in, one person writing from the same address under two names could be added twice. their mail now goes to the person you already have.
 - if you brought in transactions from Lunch Money, a payment to yourself could keep your journal from noting anyone else you paid around then. it now notes them.
 - when the only thing left on a day was waiting for you, your journal kept thinking about that day over and over. now it waits, and the status view says which step is waiting and why.
@@ -94,35 +94,34 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone journal share` could put everyone's messages in a group chat under one person's name. now each message goes under whoever wrote it.
 - checking a large import or looking up your journal's first day could delay status updates and keep you waiting when you tried to stop the journal. both checks now run in the background.
 - on a large journal, a daily summary that needed another try could wait over an hour for the next check. your journal now looks again sooner when a retry is due.
-- if your journal couldn't open one day's folder, for example because its permissions had changed, your journal wouldn't start. now it starts anyway.
-- if a day's recordings weren't on disk, for example on a drive that wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back with the day. now they stay, and any already missing come back the next time that day's activities change.
-- when your AI provider's usage limit was reached, the status view said the provider was unreachable. it now says the limit was reached, and to check your plan, or your key on the thinking view.
+- your journal wouldn't start if it couldn't open one day's folder, for example after that folder's permissions changed. now it starts anyway.
+- if your journal couldn't find a day's recordings, for example because their drive wasn't connected, that day's activities could drop out of search and lose their connections to people, and they didn't come back even after the recordings were back. now they stay, and any already missing come back the next time that day's activities change.
+- when your AI provider's usage limit was reached, the status view said the provider was unreachable. it now says the limit was reached.
 - in the solstone app, the words around a glow could still include a name you'd hidden, as part of a phrase such as "Bob's birthday". now your journal leaves those out too. while it can't read what you've hidden, it sends no words.
-- in the curation view, if your journal stopped while it was making a facet from a suggestion, trying again said the facet already existed. trying again now finishes it.
+- in the suggestions view, if your journal stopped while it was making a facet from a suggestion, trying again said the facet already existed. trying again now finishes it.
 - suggestions from agents now show each entity's type in your language.
 - after you edited an entity or changed its photo, the list could still show the old name or photo. it now changes right away.
 - in a facet, if someone had more than 50 notes, choosing an older day said there were none. you now see that day's notes.
 - in the entities view, notes about someone could be missing after you hid and unhid that person. they're now there right away.
-- if you hid a note while you were changing it, your unsaved words were nowhere to be seen, but the page asked about them when you left. you now see them and can discard them.
-- when an answer came late while you were changing several entities at once, the entities view could tell you twice, or not say that some changes weren't saved. now it tells you once, and tells you if a change wasn't saved.
+- if you hid a note while you were changing it, your unsaved words were nowhere to be seen, but you were still asked about them when you left. you now see them and can discard them.
+- if your journal was slow to respond while you were changing several entities at once, the entities view could show the same notice twice, or not say that some changes weren't saved. now it tells you once, and tells you if a change wasn't saved.
 - when your journal replaced a note with a newer one, the note kept its old time. it now has the new time.
-- you could merge a place into a person by hand. now your journal tells you why you can't.
-- when you brought in a journal archive, notes about someone could be added to a different person with almost the same name. those notes are now left out, and your journal asks whether it's the same person. once you've answered, bring the archive in again: if you said it's the same person, the notes go to the one already in your journal. if not, that person is added separately, with their notes. notes an earlier import already added to the wrong person stay where they are.
-- when you brought in a journal archive, a person could be joined to a company, project or tool of the same name, or to someone you'd said is different. your journal now keeps them apart.
-- in the curation view, you could be asked who spoke with no answer you could choose. those questions are now set aside under "automatic review", and each says why.
-- after you moved someone to the trash, suggestions about them could stay in the curation view for up to a day. those suggestions now go right away, and come back if you recover the person.
+- you could merge a place into a person by hand. now your journal stops that and tells you why.
+- when you brought in another journal's export, notes about someone could be added to a different person with almost the same name. those notes are now left out, and your journal asks in the suggestions view whether it's the same person. once you've answered, bring the export in again: if you said it's the same person, the notes go to the one already in your journal. if not, that person is added separately, with their notes. notes an earlier import already added to the wrong person stay where they are.
+- when you brought in another journal's export, a person could be joined to a company, project or tool of the same name, or to someone you'd said was a different person. your journal now keeps them apart.
+- in the suggestions view, you could be asked who spoke with no answer you could choose. those questions are now set aside under "automatic review", and each says why.
+- after you moved someone to the trash, suggestions about them could stay for up to a day. they now go right away, and come back if you recover the person.
 - after you merged two people, your journal could ask again who a name means, and an experience you'd shared could show fewer people until you reviewed it. now it keeps your answer, and the share keeps everyone in it.
 - if you'd said a name means a place, that answer could be replaced when a person with that name came up. it now stays.
-- after you said two entities are different, your journal could still suggest merging them somewhere else, such as in the curation view or from faces in a meeting. now your answer counts everywhere. it can still ask again about two voices if it keeps finding them alike.
-- someone you'd hidden could still show in search and in their facet if you'd renamed their folder by hand, and someone else could be hidden with them. now only the one you hid is hidden.
+- after you said two entities are different, your journal could still suggest merging them somewhere else, such as in the suggestions view or from faces in a meeting. now your answer counts there too. your journal can still ask again about two voices if it keeps finding them alike.
+- someone you'd hidden could still show in search and in their facet if you'd renamed their folder by hand, and someone else could be hidden with them. now the person you hid stays hidden, and only them.
 - if you restored an earlier version of your own entity, your journal could forget it was you. now it doesn't, and your own entity is always a person.
 - names in scripts such as Greek or Japanese could be mismatched when your journal matched faces from your meetings, so a photo could be hidden or a match missed. they're now matched properly.
-- an entity with no type, or saved as an organization by an older version, could show as one thing in one view and something else in another. now the year view, the entity list and merge suggestions agree.
+- an entity with no type, or saved as an organization by an older version, could show as one thing in one view and something else in another. now the year view, your whole journal's entity list and merge suggestions agree.
 - if you switched between Hindi and Telugu with automatic downloads on, the first recording could be left waiting. your journal now transcribes it right away.
 - a recording in a language with its own speech files, such as Korean or Hindi, could be left without its words if your journal restarted while working on it. your journal now tries it again.
 - when an agent looked for a place by name and left out its accents or tone marks, your journal could miss it. now "pho thin" finds "Phở Thìn".
 - on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.
-- when a share included an activity that had no device name, it left out the start and end times of the activity's recordings, though the share sheet listed them. now they go too. what the recordings say still stays in your journal.
 
 ## [2.0.128] - 2026-12-31
 
