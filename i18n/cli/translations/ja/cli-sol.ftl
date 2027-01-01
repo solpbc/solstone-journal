@@ -2740,6 +2740,10 @@ journal.cli.sol.root.inspect = ネイティブ{ $solstone_name }のプロジェ�
 
 journal.cli.sol.root.package = ネイティブ{ $solstone_name }のプロジェクトルート解決に失敗しました: { $path }からGitのチェックアウトまたはインストール済みの{ $solstone_name }パッケージを見つけられませんでした
 
+journal.cli.sol.settings.region.help = { $flag }には、{ $example }のような2文字のISO国コード、または{ $kosovo }を指定してください。ジャーナルのコンピューターの設定にもう一度合わせるには、{ $reset }を使ってください。
+
+journal.cli.sol.settings.region.unconfirmed = 国を確認できませんでした。{ $command }で確かめてください。国が変わっていない場合は、ジャーナルをアップデートしてから、国の変更だけをもう一度お試しください。
+
 journal.cli.sol.skills.agent.invalid = { $skill_command }: エラー: 対応していない{ $agent_flag }です: { $agent }
 
 journal.cli.sol.skills.agent.required = { $skill_command }: エラー: { $agent_flag }には値が必要です

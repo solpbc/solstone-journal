@@ -3279,6 +3279,8 @@ journal.cli.transcribe.owner.running = ジャーナルが実行中で、録音�
 
 journal.cli.transcribe.owner.stopped = ジャーナルが実行されていません。「{ $up }」で起動してから、「{ $import }」で録音を取り込んでください。ジャーナルが文字起こしします。
 
+journal.cli.transcribe.parakeet.not.installed = Parakeetの音声認識ファイルがこのコンピューターにありません。{ $command }でダウンロードしてから、もう一度実行してください。
+
 journal.cli.transcribe.selection.conflict = { $all_flag }と{ $input }は同時に指定できません
 
 journal.cli.transcribe.selection.missing = { $input }または{ $all_flag }を指定してください

@@ -3470,6 +3470,8 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = 自動で再試行するのを待っています。まだ対応は不要です
 
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = AIプロバイダーの利用上限に達しました。プランか、思考ページのキーを確認してください
+
 journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = AIプロバイダーにキーが拒否されました。思考ページで確認してください
 
 journal.window.system.health.backlog.verdict.age.unknown = 最後のステータス更新の信頼できる時刻がないため、最新かどうかジャーナルが判別できません。

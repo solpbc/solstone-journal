@@ -1142,6 +1142,8 @@ journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downlo
 
 journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeetの音声認識モデルを準備しています: { $model_name }
 
+journal.cli.host.install.models.parakeet.not.used = このジャーナルはこのコンピューターでParakeetを使わないため、ダウンロードしませんでした。それでもダウンロードするには{ $force }を付けてください。
+
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = { $literal_1 }チェックに失敗しました: { $path }にモデルがありません
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = { $literal_1 }チェックに失敗しました: { $path }に{ $name }がありません
@@ -3108,7 +3110,19 @@ journal.cli.talent.hook.transcript.read = 文字起こし{ $file }を読み取�
 
 journal.cli.talent.hook.transcript.utf8 = 文字起こし{ $file }がUTF-8ではありません: { $error }
 
+journal.cli.talent.hook.week.arguments = think --weeklyには、--dayの日付を1つだけ指定してください。
+
+journal.cli.talent.hook.week.changed = 週の最初の日が変わりました。週次タスクをもう一度実行する前に、設定で国を確認してください。
+
 journal.cli.talent.hook.week.incomplete = { $end }で終わる週は、今日{ $today }より前に完了していません
+
+journal.cli.talent.hook.week.repair = この週の修正はもう保留中ではありません。別の修正を依頼する前に、保存済みのページを確認してください。
+
+journal.cli.talent.hook.week.start = { $day }は週の途中の日です。{ $start }を最初の日として使うか、設定で国を確認してください。
+
+journal.cli.talent.hook.week.unreadable = ジャーナルは{ $day }の保存済みの週を確認できませんでした。もう一度試す前に、reflections/weeklyのファイルを確認してください。
+
+journal.cli.talent.hook.week.wait = ジャーナルは{ $day }に始まる週を更新できませんでした。もう一度試す前に、保存済みのページと保留中の修正を確認してください。
 
 journal.cli.talent.last.age = { $age }前
 

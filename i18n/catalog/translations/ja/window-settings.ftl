@@ -1866,6 +1866,24 @@ journal.window.settings.redaction.many = 除外ルール:{ $slot1 }{ $count }件
 
 journal.window.settings.redaction.one = 除外ルール:{ $slot1 }{ $count }件
 
+journal.window.settings.region.current = 週の始まりは{ $day }です。
+
+journal.window.settings.region.device = ジャーナルのコンピューターの設定を使う（{ $country }）
+
+journal.window.settings.region.invalid = { $example }のような2文字のISO国コード、または{ $kosovo }を使ってください。ジャーナルのコンピューターの設定を使うには、{ $reset }を送信してください。
+
+journal.window.settings.region.label = 国または地域
+
+journal.window.settings.region.preview = この選択にすると、週の始まりは{ $day }になります。
+
+journal.window.settings.region.reload = 国を保存しました。ほかの編集内容があれば保存してから、再読み込みしてください。
+
+journal.window.settings.region.save = 国を保存
+
+journal.window.settings.region.unavailable = 国の一覧を読み込めませんでした。再読み込みしてもう一度お試しください。
+
+journal.window.settings.region.unknown = 自動（国は不明）
+
 journal.window.settings.removal.backup.operated.storage.sol.pbc.operates = { $slot1 }が運営するストレージ
 
 journal.window.settings.removal.backup.own.your.own.storage = 自分で用意したストレージ
@@ -2706,6 +2724,10 @@ journal.window.settings.removal.history.group.backup.count = { $quantity ->
    *[other] バックアップコピー{ $count }個
 }
 
+journal.window.settings.removal.history.group.bundle.count = { $quantity ->
+   *[other] バンドル{ $count }個
+}
+
 journal.window.settings.removal.history.group.detected.entities.count = { $quantity ->
    *[other] 検出したエンティティ{ $count }件
 }
@@ -2789,6 +2811,8 @@ journal.window.settings.removal.history.imported.day = インポート: { $impor
 journal.window.settings.removal.history.visible.count = { $total }件中、新しい{ $shown }件を表示しています。
 
 journal.window.settings.removal.kind.backup.backup.copies = バックアップコピー
+
+journal.window.settings.removal.kind.bundle = バンドル
 
 journal.window.settings.removal.kind.detected.entities.detected.entity = 検出したエンティティ
 
@@ -3162,13 +3186,13 @@ journal.window.settings.speech.packs.error.unavailable = 現在、ジャーナ�
 
 journal.window.settings.speech.packs.heading = 音声認識パック
 
-journal.window.settings.speech.packs.intro = 追加の言語ファイルはジャーナルのコンピューターに置かれます。ダウンロード設定はジャーナルと一緒に引き継がれます。
+journal.window.settings.speech.packs.intro = 音声認識パックは、ジャーナルのコンピューターで録音をテキストにします。パックのファイルはそのコンピューターに残り、ダウンロード設定はジャーナルと一緒に引き継がれます。
 
 journal.window.settings.speech.packs.metered.active = ジャーナルのコンピューターで従量制課金接続が検出されました。定額制の接続になるまで自動ダウンロードは一時停止されます。
 
 journal.window.settings.speech.packs.metered.unknown = ジャーナルのコンピューターは、接続が従量制かどうか判別できません。データ容量に制限がある場合は自動ダウンロードをオフにしてください。
 
-journal.window.settings.speech.packs.policy.auto.help = オンのときは、録音で必要になったときに初めてジャーナルのコンピューターが追加の音声認識パックを自動でダウンロードします。オフのときは、パックが必要な録音はここでインストールされるまで待機します。インストール済みのパックはオフラインでも動作し続けます。
+journal.window.settings.speech.packs.policy.auto.help = オンのときは、ジャーナルで必要になったときに、ジャーナルのコンピューターが音声認識パックをダウンロードします。オフのときは、ここで自分でパックをインストールします。インストールするまで、ヨーロッパ言語はParakeetが文字起こしし（Parakeetのファイルがない場合は、先にダウンロードされます）、ほかの言語の録音は待機します。インストール済みのパックはオフラインでも動作し続けます。
 
 journal.window.settings.speech.packs.policy.auto.label = 音声認識パックを自動でダウンロード
 
@@ -3213,6 +3237,8 @@ journal.window.settings.speech.packs.remove.confirm.frees = { $language }の音�
 journal.window.settings.speech.packs.remove.confirm.keep = { $language }を残す
 
 journal.window.settings.speech.packs.remove.confirm.opt.out = ここでインストールするまで、自動ダウンロードで{ $language }が再インストールされることはありません。
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = 代わりにParakeetが{ $language }を文字起こしします。Parakeetの音声認識ファイルがジャーナルのコンピューターにない場合は、先にダウンロードされます。
 
 journal.window.settings.speech.packs.remove.confirm.safe = 録音と既存の文字起こしは変更されません。
 
@@ -3284,7 +3310,11 @@ journal.window.settings.speech.packs.waiting = { $count ->
    *[other] このジャーナルで待機中の録音{ $count }件
 }
 
-journal.window.settings.spoken.language.help = ほかのデバイスやインポート分も含め、ジャーナルに入る録音に適用されます。すでに待機中の録音や完了した文字起こしの言語は変わりません。これは文字起こしが想定する言語を指定するもので、翻訳はせず、聞こえたとおりの言葉を残します。
+journal.window.settings.spoken.language.found.computer = ジャーナルのコンピューター、またはセットアップに使ったブラウザで設定されている言語に{ $language }が含まれているため、ジャーナルは{ $language }を選びました。Parakeetは{ $language }と、英語を含むほかの24のヨーロッパ言語を文字起こしします。{ $language }を話さない場合は、ここで自分の言語を選んでください。
+
+journal.window.settings.spoken.language.found.recordings = 最近の録音の一部が{ $language }のため、ジャーナルは{ $language }を選びました。Parakeetは{ $language }と、英語を含むほかの24のヨーロッパ言語を文字起こしします。{ $language }を話さない場合は、ここで自分の言語を選んでください。
+
+journal.window.settings.spoken.language.help = ほかのデバイスやインポート分も含め、ジャーナルに入る録音に適用されます。完了した文字起こしの言語は変わらず、音声認識パックを待っている録音も、ほとんどは今の言語のままです。これは文字起こしが想定する言語を指定するもので、翻訳はせず、聞こえたとおりの言葉を残します。英語と、スウェーデン語のように音声認識パックのないヨーロッパ言語を混ぜて話す場合は、英語ではないほうの言語を選んでください。音声認識モデルのParakeetが両方を文字起こしします。選んだ言語で音声認識パックを使うかどうかは、下のカードに表示されます。
 
 journal.window.settings.spoken.language.option.follow = { $language }（ジャーナルの言語に合わせる）
 
@@ -3322,6 +3352,8 @@ journal.window.settings.spoken.readiness.low.disk = { $language }の音声認識
 
 journal.window.settings.spoken.readiness.manual = このジャーナルでは音声認識パックの自動ダウンロードがオフです。{ $language }に設定した録音は、下の音声認識パックで{ $language }をインストールするまで待機します。
 
+journal.window.settings.spoken.readiness.manual.optional = このジャーナルでは音声認識パックの自動ダウンロードがオフです。{ $language }の音声認識パックを使うには、下の「音声認識パック」でインストールしてください。
+
 journal.window.settings.spoken.readiness.metered = ジャーナルのコンピューターが従量制課金接続のため、自動ダウンロードは一時停止中です。定額制の接続になったときに待機中または新しい{ $language }の録音用の音声認識ファイルをダウンロードします。下の音声認識パックから今すぐダウンロードを始めることもできます。
 
 journal.window.settings.spoken.readiness.not.offered.yet = { $language }の音声をテキストにする機能はまだ準備ができていないため、新しい録音は、話されている言語にかかわらず、ジャーナルで待機します。この機能がジャーナルで使えるようになると、自動で文字起こしされます。主に別の言語を話す場合は、新しい録音のために、上でその言語を選んでください。
@@ -3331,6 +3363,10 @@ journal.window.settings.spoken.readiness.offline = { $language }のダウンロ�
 journal.window.settings.spoken.readiness.offline.zero.saved = { $language }のダウンロードは、ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため一時停止中です。自動で再試行します。
 
 journal.window.settings.spoken.readiness.open.thinking = 思考ページを開く
+
+journal.window.settings.spoken.readiness.parakeet.downloads = { $language }はParakeetが文字起こしします。先に音声認識ファイル（約{ $size }）がジャーナルのコンピューターにダウンロードされ、それが終わるまで録音は待機します。
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = 今のところ、ジャーナルのコンピューターでParakeetが{ $language }を文字起こしします。
 
 journal.window.settings.spoken.readiness.ready = ジャーナルのコンピューターで準備完了。
 
@@ -3502,7 +3538,7 @@ journal.window.settings.tooltip.remove = 外す
 
 journal.window.settings.tooltip.show.token = トークンを表示
 
-journal.window.settings.transcribe.backend.description.local.multilingual = ジャーナルのコンピューターで実行されます。Parakeetは英語とほかの24のヨーロッパ言語に対応し、ほかの対応言語を選んだ場合はオプションのローカル音声認識パックが実行されます。
+journal.window.settings.transcribe.backend.description.local.multilingual = ジャーナルのコンピューターで実行されます。音声認識パックがある言語では、そのパックを使います。ほかのヨーロッパ言語はParakeetが文字起こしします。ヨーロッパ言語のパックの準備ができていないときは、Parakeetが代わりに文字起こしすることもあります。
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 }を使ったデバイス上の音声認識です。Macでは{ $slot2 }ヘルパー、LinuxとWindowsでは同梱の{ $slot3 }ヘルパーを使用します。
 
@@ -3519,6 +3555,10 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing =
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - ローカル処理（LinuxおよびWindows）
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - ローカル処理
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = 音声認識パックと{ $slot1 } - ローカル処理
+
+journal.window.settings.transcribe.language.name.ar = アラビア語
 
 journal.window.settings.transcribe.language.name.hi = ヒンディー語
 
@@ -3735,6 +3775,8 @@ journal.window.settings.trash.erase.when = { $when ->
 journal.window.settings.trash.erase.workout.count = { $quantity ->
    *[other] ジャーナルから{ $count }件のワークアウトを消去しました。
 }
+
+journal.window.settings.trash.kind.label.bundle = バンドル
 
 journal.window.settings.trash.kind.label.entity.entity = エンティティ
 
@@ -4181,6 +4223,8 @@ journal.window.settings.visible.text.optional = （任意）
 journal.window.settings.visible.text.overview = 概要
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot2 }{ $slot3 }{ $slot1 }と音声認識モデルはジャーナルに同梱されており、ジャーナルのコンピューターのプロセッサ上で動作するため、インストールするものは何もありません。{ $slot4 }を参照してください。
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 }はmacでは実行できません。もう一方のエンジンを選んでください。
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 }はジャーナルに同梱されています。実行する前に、{ $slot3 }からこのジャーナルのプロバイダーキャッシュへ音声認識モデル（{ $slot2 }）を取得します。{ $slot4 }を確認してください。インストール方法:
 

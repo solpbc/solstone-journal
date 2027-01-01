@@ -2479,6 +2479,8 @@ journal.window.home.health.devices.view = デバイスを表示 →
 
 journal.window.home.health.empty.registry.headline = まだsolstoneアプリを実行中のデバイスはありません。1台セットアップして、ジャーナルを始めてください。
 
+journal.window.home.health.imported.headline = インポートしたものはジャーナルに入っています。
+
 journal.window.home.health.no.eligible.headline = 今、ジャーナルにデータを追加する設定になっているsolstoneアプリがどのデバイスにもありません。
 
 journal.window.home.health.not.yet.active.headline = solstoneアプリがジャーナルにデータを追加しています。
@@ -3257,9 +3259,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = デバイスとア
 
 journal.window.home.visible.text.it.appears.here.as.text = ここにテキストとして表示されます。
 
-journal.window.home.visible.text.leave.out.of.this.week = この週から外す
+journal.window.home.visible.text.leave.out.of.this.week = 週のページから外す
 
-journal.window.home.visible.text.left.out.of.this.week = この週から除外済み ·
+journal.window.home.visible.text.left.out.of.this.week = 週のページから除外済み ·
 
 journal.window.home.visible.text.loading.your.week = 週を読み込んでいます…
 
@@ -3277,7 +3279,7 @@ journal.window.home.visible.text.often.around.events.only = よく近くにい�
 
 journal.window.home.visible.text.on.your.calendar.only = カレンダー上のみ
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = 変更されるのはこの週だけです。記憶はジャーナルに残ります。
+journal.window.home.visible.text.only.this.week.changes.the.memory = 記憶はジャーナルに残ります。
 
 journal.window.home.visible.text.opens.where.it.came.from.so = 元の場所を開くので確認できます。
 
@@ -3304,6 +3306,8 @@ journal.window.home.vitals.last.check.timestamp = 前回の確認: { $checked_at
 journal.window.home.vitals.last.known = 直近の状態:{ $slot1 }{ $issue }
 
 journal.window.home.vitals.last.reached.timestamp = ジャーナルへの最終接続: { $last_reached_at }
+
+journal.window.home.week.calendar.empty = この週に表示する記憶はありません。
 
 journal.window.home.week.card.empty = この週に表示するものは何もありません。
 
@@ -3413,7 +3417,7 @@ journal.window.home.week.leave.out.apply.failed = 外せませんでした。何
 
 journal.window.home.week.leave.out.undo.failed = 元に戻せませんでした。何も変更されていません。
 
-journal.window.home.week.left.out.unreadable = 外した記憶を確認できなかったため、すべて表示されています。
+journal.window.home.week.left.out.unreadable = 外したものをジャーナルが確認できません。保存済みの記憶と引用は、今のところ非表示になっています。
 
 journal.window.home.week.load.failed = この週を読み込めませんでした。再読み込みしてもう一度お試しください。
 
@@ -3443,9 +3447,13 @@ journal.window.home.week.month.october = 10月
 
 journal.window.home.week.month.september = 9月
 
+journal.window.home.week.navigation.calendar = カレンダーの週ごとに見る
+
 journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
+
+journal.window.home.week.navigation.saved = { $week }の保存済みのページを開く
 
 journal.window.home.week.navigation.today = 今日
 
@@ -3457,17 +3465,21 @@ journal.window.home.week.peek.thinking = 思考ページで開く →
 
 journal.window.home.week.said.heading = 自分の発言
 
-journal.window.home.week.said.leave.out.scope = 変更されるのはこの週だけです。発言はジャーナルに残ります。
+journal.window.home.week.said.leave.out.scope = 発言はジャーナルに残ります。
 
 journal.window.home.week.said.open = 発言した場所を開く →
 
 journal.window.home.week.said.unreadable = 「自分の発言」の一覧を読み取れませんでした。
+
+journal.window.home.week.search.pending = 変更は保存しましたが、検索にはまだ以前の結果が表示されることがあります。もう一度試すか、ヘルプを見てください。
 
 journal.window.home.week.source.link = ソース
 
 journal.window.home.week.title.current = { $slot1 }{ $slot2 }{ $month }{ $day }日の週
 
 journal.window.home.week.title.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ $year }年{ $month }{ $day }日の週
+
+journal.window.home.week.trash.pending = ゴミ箱で何が変わったかをジャーナルが確認できるまで、保存済みの記憶と引用の一部は非表示になります。
 
 journal.window.home.week.unreadable.current = { $slot1 }{ $slot2 }{ $slot3 }{ $month }{ $day }日の週を読み取れませんでした。
 

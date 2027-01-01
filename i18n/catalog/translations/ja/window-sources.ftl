@@ -392,6 +392,70 @@ journal.window.sources.bluesky.kind.reaction.note = 元の投稿者とは別に�
 
 journal.window.sources.bluesky.kind.repost = リポスト
 
+journal.window.sources.bluesky.likes.all = { $quantity ->
+   *[other] すべてのページのいいね{ $count }件を選択
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+   *[other] いいね{ $count }件を復元しました。
+}
+
+journal.window.sources.bluesky.likes.clear = 選択を解除
+
+journal.window.sources.bluesky.likes.dates = 開始日には、終了日以前の日付を選んでください。
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+   *[other] これらのいいねは、{ $count }日間はゴミ箱から復元できます。
+}
+
+journal.window.sources.bluesky.likes.empty = この期間に保存済みのいいねはありません。
+
+journal.window.sources.bluesky.likes.error = これらのいいねを読み込めませんでした。このウィンドウを閉じて、保存済みのいいねをもう一度確認してください。
+
+journal.window.sources.bluesky.likes.from = 開始日
+
+journal.window.sources.bluesky.likes.future = 新しいいいねは引き続きジャーナルに入ります。止めるには、このアカウントから取り込む内容を変更してください。
+
+journal.window.sources.bluesky.likes.loading = 保存済みのいいねを読み込んでいます…
+
+journal.window.sources.bluesky.likes.local = 変更されるのはジャーナルだけです。Blueskyのいいねはそのまま残ります。ジャーナルの要約には、引き続きこれらのいいねへの言及が残る場合があります。
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+   *[other] いいね{ $count }件をゴミ箱へ移動
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+   *[other] いいね{ $count }件をゴミ箱へ移動しました。
+}
+
+journal.window.sources.bluesky.likes.moving = いいねをゴミ箱へ移動しています · { $done }/{ $total }
+
+journal.window.sources.bluesky.likes.next = より古い項目
+
+journal.window.sources.bluesky.likes.page = { $total }件中{ $first }～{ $last }件
+
+journal.window.sources.bluesky.likes.previous = より新しい項目
+
+journal.window.sources.bluesky.likes.recovering = いいねを復元しています · { $done }/{ $total }
+
+journal.window.sources.bluesky.likes.retry = この画面を離れてもかまいません。ジャーナルがBlueskyを確認している場合は、先にその確認を終えます。
+
+journal.window.sources.bluesky.likes.review = 保存済みのいいねを確認
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+   *[other] 変更されたか利用できなかったいいね{ $count }件をスキップしました。
+}
+
+journal.window.sources.bluesky.likes.through = 終了日
+
+journal.window.sources.bluesky.likes.title = { $account }の保存済みのいいね
+
+journal.window.sources.bluesky.likes.trash = ゴミ箱を開く
+
+journal.window.sources.bluesky.likes.undo = これらのいいねを復元
+
+journal.window.sources.bluesky.likes.unknown = 投稿は利用できません
+
 journal.window.sources.bluesky.name = Bluesky
 
 journal.window.sources.bluesky.page.lede = 管理しているアカウントの公開投稿、返信、引用、リアクション、Standard.siteとWhiteWindの記事をジャーナルに取り込みます。

@@ -1285,9 +1285,9 @@ journal.window.search.agent.document.transcript = 書類の文字起こし
 
 journal.window.search.agent.documents = 書類
 
-journal.window.search.agent.entity.attached = ジャーナルの人とプロジェクトから
+journal.window.search.agent.entity.attached = メモ
 
-journal.window.search.agent.entity.detected = ジャーナルの人とプロジェクトから
+journal.window.search.agent.entity.detected = メモ
 
 journal.window.search.agent.event = 予定
 
@@ -1313,7 +1313,7 @@ journal.window.search.agent.note.transcript = メモの文字起こし
 
 journal.window.search.agent.objects = 検出された物体
 
-journal.window.search.agent.observation = ジャーナルの人とプロジェクトから
+journal.window.search.agent.observation = メモ
 
 journal.window.search.agent.possible.names = 名前の候補
 
@@ -3519,6 +3519,8 @@ journal.window.map.place.reload = この場所を再読み込み
 journal.window.map.place.saved.unavailable = 保存しました。ジャーナルはこの場所をもう一度開けませんでした。
 
 journal.window.map.response.places.unavailable = ジャーナルが場所の一覧を読み取れなかったため、どの場所を非表示にしたかを地図が判別できません。
+
+journal.window.map.search.unmatched = ジャーナルは、その検索結果に合う地点を地図上で1つに絞り込めませんでした。この日の全体を表示しています。
 
 journal.window.search.hit.also = ほかに{ $times }
 

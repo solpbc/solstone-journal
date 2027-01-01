@@ -699,6 +699,8 @@ journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
 
 journal.cli.doctor.parakeet.helper.unreachable = { $parakeet }ヘルパーに接続できません: { $error }
 
+journal.cli.doctor.parakeet.not.used = このジャーナルはこのコンピューターでParakeetを使いません
+
 journal.cli.doctor.parakeet.reinstall = ジャーナルを再インストールしてください
 
 journal.cli.doctor.path.repair = { $path }の所有者/権限を修正してください

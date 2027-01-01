@@ -478,6 +478,8 @@ journal.windows.startup.title = 起動
 
 journal.windows.status.failed = ジャーナルの状態を読み取れませんでした
 
+journal.windows.status.retrying = ジャーナルの状態を確認できませんでした。このウィンドウは引き続き確認を試みます。
+
 journal.windows.steps.brain = モデルをセットアップしています
 
 journal.windows.steps.doctor = このPCを確認しています
@@ -597,5 +599,9 @@ journal.windows.what.happened = 起きたこと
 journal.windows.your.devices = デバイス
 
 journal.windows.open.page.again = ページをもう一度開いてみる
+
+journal.windows.page.failed = ブラウザでジャーナルを開けませんでした。
+
+journal.windows.page.pending = ブラウザがページを開くのを待っています…
 
 journal.windows.page.unopened = ジャーナルのページは、まだブラウザで開いていません。空白のタブが表示されている場合は、閉じてかまいません。

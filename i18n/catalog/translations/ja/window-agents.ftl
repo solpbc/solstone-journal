@@ -1756,6 +1756,8 @@ journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantit
    *[other] 古い元のファイルの{ $days }日分（{ $backup_size }）はこのバックアップにしかコピーがないため、ジャーナルはまだ削除しません。先に復元してから、戻ってバックアップをオフにして削除してください。ここでこのバックアップを削除しても、サービスポータルの設定は変わりません。
 }
 
+journal.window.backup.copy.action.labels.confirm.key = キーを確認
+
 journal.window.backup.copy.action.labels.backup.now = 今すぐバックアップ
 
 journal.window.backup.copy.action.labels.cancel = キャンセル
