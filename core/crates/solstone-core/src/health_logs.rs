@@ -3,8 +3,7 @@
 
 use std::io::IsTerminal;
 use std::process::ExitCode;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 
 use solstone_core_cli::{HealthLogsArgs, HealthLogsValueCheck};
 use solstone_core_operational_logs::{
@@ -148,8 +147,10 @@ fn prepare(args: HealthLogsArgs, now: jiff::civil::DateTime) -> Result<PreparedH
 }
 
 fn run_follow_mode(journal: &std::path::Path, is_tty: bool) -> ExitCode {
-    let stopped = Arc::new(AtomicBool::new(false));
-    install_stop_listener(stopped.clone());
+    let stopped = match super::service_logs::install_stop_listener() {
+        Ok(stopped) => stopped,
+        Err(error) => return failure(SafeDiagnostic::dynamic(error.to_string())),
+    };
     let result = run_follow_on_empty(
         journal,
         &|| stopped.load(Ordering::Relaxed),
@@ -170,33 +171,6 @@ fn run_follow_mode(journal: &std::path::Path, is_tty: bool) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => failure(follow_error_message(error)),
     }
-}
-
-fn install_stop_listener(stopped: Arc<AtomicBool>) {
-    let _ = std::thread::spawn(move || {
-        let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-        else {
-            return;
-        };
-        runtime.block_on(async {
-            #[cfg(unix)]
-            {
-                use tokio::signal::unix::{SignalKind, signal};
-                if let Ok(mut term) = signal(SignalKind::terminate()) {
-                    tokio::select! { _ = tokio::signal::ctrl_c() => {}, _ = term.recv() => {} }
-                } else {
-                    let _ = tokio::signal::ctrl_c().await;
-                }
-            }
-            #[cfg(not(unix))]
-            {
-                let _ = tokio::signal::ctrl_c().await;
-            }
-        });
-        stopped.store(true, Ordering::Relaxed);
-    });
 }
 
 fn usage_value_error(message: &str) -> ExitCode {

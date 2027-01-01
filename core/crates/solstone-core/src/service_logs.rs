@@ -61,16 +61,18 @@ pub(super) fn run(args: ServiceLogsArgs) -> ExitCode {
         Ok(snapshot) => snapshot,
         Err(error) => return failure(&mut stderr, collect_error_message(error)),
     };
+    let stop = match args.follow.then(install_stop_listener).transpose() {
+        Ok(stop) => stop,
+        Err(error) => return failure(&mut stderr, SafeDiagnostic::dynamic(error.to_string())),
+    };
     let is_tty = io::stdout().is_terminal();
     let mut stdout = io::stdout().lock();
     if let Err(error) = render_snapshot(&snapshot, is_tty, &mut stdout) {
         return failure(&mut stderr, SafeDiagnostic::source("stdout", &error));
     }
-    if !args.follow {
+    let Some(stopped) = stop else {
         return ExitCode::SUCCESS;
-    }
-    let stopped = Arc::new(AtomicBool::new(false));
-    install_stop_listener(Arc::clone(&stopped));
+    };
     match run_follow_from_snapshot(
         snapshot,
         &journal,
@@ -130,31 +132,35 @@ fn unsupported_platform(platform: HostPlatform, stderr: &mut impl Write) -> Opti
     Some(ExitCode::FAILURE)
 }
 
-fn install_stop_listener(stopped: Arc<AtomicBool>) {
-    let _ = std::thread::spawn(move || {
-        let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-        else {
-            return;
-        };
+/// Register before the first output. A caller can stop following as soon
+/// as it sees that output, before the listener thread gets scheduled.
+pub(super) fn install_stop_listener() -> io::Result<Arc<AtomicBool>> {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    #[cfg(unix)]
+    let (mut term, mut interrupt) = {
+        use tokio::signal::unix::{SignalKind, signal};
+        let _entered = runtime.enter();
+        (
+            signal(SignalKind::terminate())?,
+            signal(SignalKind::interrupt())?,
+        )
+    };
+    let stopped = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&stopped);
+    std::thread::Builder::new().spawn(move || {
         runtime.block_on(async {
             #[cfg(unix)]
-            {
-                use tokio::signal::unix::{SignalKind, signal};
-                if let Ok(mut term) = signal(SignalKind::terminate()) {
-                    tokio::select! { _ = tokio::signal::ctrl_c() => {}, _ = term.recv() => {} }
-                } else {
-                    let _ = tokio::signal::ctrl_c().await;
-                }
-            }
+            tokio::select! { _ = interrupt.recv() => {}, _ = term.recv() => {} }
             #[cfg(not(unix))]
             {
                 let _ = tokio::signal::ctrl_c().await;
             }
         });
-        stopped.store(true, Ordering::Relaxed);
-    });
+        flag.store(true, Ordering::Relaxed);
+    })?;
+    Ok(stopped)
 }
 
 fn final_codepoints(value: &str, count: usize) -> &str {
