@@ -427,7 +427,7 @@ impl Save<'_, '_> {
         // Without its key, none of it would open.
         let keys = self
             .workspace
-            .keep_keys(&self.drive, &mut self.place, secret, None);
+            .keep_keys(&mut self.drive, &mut self.place, secret, None);
         let keys = keys.map_err(|trouble| self.drive.why(trouble))?;
         if keys.of(&self.id).is_empty() || !self.drive.still_there() {
             return Err(WorkError::PlaceGone.into());

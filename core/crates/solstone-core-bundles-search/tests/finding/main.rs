@@ -39,6 +39,10 @@ impl Recovery for Key {
         Ok(Some(KEY.to_owned()))
     }
 
+    fn is_typed_in(&self) -> io::Result<bool> {
+        Ok(true)
+    }
+
     fn bind(&self) -> Result<String, NotBound> {
         Ok(KEY.to_owned())
     }

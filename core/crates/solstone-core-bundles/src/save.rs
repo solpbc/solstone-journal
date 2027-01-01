@@ -587,11 +587,7 @@ impl Workspace<'_> {
         // A full drive may have no room for the keys until that's gone.
         self.remove_left(drive, place)?;
         let keys = self.keep_keys(drive, place, secret, bundle);
-        let keys = keys.map_err(|trouble| drive.why(trouble))?;
-        if !place.is_behind(&secret.print()) {
-            self.dates_the_key(drive, place)?;
-        }
-        Ok(keys)
+        keys.map_err(|trouble| drive.why(trouble))
     }
 
     fn not_on_the_source(

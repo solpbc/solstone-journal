@@ -3,6 +3,7 @@
 
 //! The owner changes the recovery key, and a drive needs the new one.
 
+use std::collections::BTreeSet;
 use std::fs;
 
 use serde_json::{Value, json};
@@ -11,25 +12,36 @@ use solstone_core_backup::{
     try_recovery_key,
 };
 
+use solstone_core_bundles::Todo;
+
 use crate::key::{days_ago, groups_of};
 use crate::kit::Desk;
 
 const NEW: &str = "ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789";
+const THIRD: &str = "ZYXWVTSRQPNMKJHGFEDCBA9876543210ZYXWVTSRQPNMKJHGFEDCBA9876543210";
 
 impl Desk {
-    /// As Backup does it.
     fn changes_key(&self, days: i64) {
+        self.changes_key_to(NEW, days);
+    }
+
+    /// As Backup does it.
+    fn changes_key_to(&self, key: &str, days: i64) {
         let file = self.journal().join("config/journal.json");
         let mut settings: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
         let backup = settings["backup"].as_object_mut().unwrap();
-        replace_recovery_key(backup, NEW, days_ago(days), true).unwrap();
+        replace_recovery_key(backup, key, days_ago(days), true).unwrap();
         fs::write(file, settings.to_string()).unwrap();
         note_recovery_key_shown(&self.journal(), days_ago(days)).unwrap();
     }
 
     fn types_new_key(&self, days: i64) {
+        self.types_key(NEW, days);
+    }
+
+    fn types_key(&self, key: &str, days: i64) {
         set_recovery_key_confirmed(&self.journal(), true).unwrap();
-        let all = KeyAnswer::All(NEW.to_owned());
+        let all = KeyAnswer::All(key.to_owned());
         let right = try_recovery_key(&self.journal(), &all, days_ago(days)).unwrap();
         assert_eq!(right, Ok(true));
     }
@@ -54,10 +66,6 @@ async fn first_the_test_then_the_drive() {
     assert!(blue.get("key").is_none(), "{blue}");
     assert!(desk.read("now").await.get("keep_key").is_none());
     let place = blue["id"].as_str().unwrap().to_owned();
-    let sooner = format!("places/{place}/no_earlier_key");
-    // There's nothing to end, and that's fine.
-    desk.does(&sooner, Value::Null).await;
-    assert!(desk.workspace().asks().unwrap().is_empty());
 
     desk.changes_key(0);
     desk.work();
@@ -76,8 +84,6 @@ async fn first_the_test_then_the_drive() {
         {"place": place, "name": "BLUE", "there": true},
     ]}]);
     assert_eq!(desk.read("now").await["keep_key"], kept);
-    desk.refuses(&sooner, Value::Null, 409, "key_untested")
-        .await;
 
     // What's brought in now is listed, and isn't sealed for the old one.
     desk.plug_in("MORE", &[("more.txt", "more")]);
@@ -99,6 +105,9 @@ async fn first_the_test_then_the_drive() {
     assert_eq!(desk.reason().await, "earlier_key");
     let of = desk.place_called("BLUE").await["key"].clone();
     assert_eq!(of["waits_for"], "drive");
+    let mut away = kept.clone();
+    away[0]["places"][0]["there"] = false.into();
+    assert_eq!(desk.read("now").await["keep_key"], away);
     let original = desk.bundle(&id).await["original"].clone();
     assert_eq!(original["is"], "keep");
 
@@ -107,20 +116,11 @@ async fn first_the_test_then_the_drive() {
     desk.plug_in_again(&drive);
     desk.work();
     assert_eq!(desk.stands().await.1, 2);
-    let now = desk.read("now").await;
-    assert_eq!(now["keep_key"], kept);
-    let blue = desk.place_called("BLUE").await;
-    let wants = json!({"is": "both", "before": before, "waits_for": "test"});
-    assert_eq!((&blue["key"], &blue["checked"]), (&wants, &checked));
-    assert_eq!(desk.bundle(&more).await["state"], "in_archive");
-
-    // Somebody else may have the old one.
-    desk.does(&sooner, Value::Null).await;
-    assert_eq!(desk.place_called("BLUE").await["key"]["ending"], true);
     assert!(desk.read("now").await.get("keep_key").is_none());
-    desk.work();
-    assert!(desk.place_called("BLUE").await.get("key").is_none());
-    assert_eq!(desk.stands().await.1, 2);
+    let blue = desk.place_called("BLUE").await;
+    assert!(blue.get("key").is_none(), "{blue}");
+    assert_eq!(blue["checked"], checked);
+    assert_eq!(desk.bundle(&more).await["state"], "in_archive");
 }
 
 /// There's no room for its lists. A disk that's built in is never plugged in
@@ -154,8 +154,42 @@ async fn a_full_drive_tries_again_when_asked() {
     let begun = desk.place_called("BLUE").await["key"].clone();
     assert_eq!((&begun["is"], begun.get("code")), (&json!("earlier"), None));
     desk.work();
-    let of = desk.place_called("BLUE").await["key"].clone();
-    assert_eq!((&of["is"], of.get("code")), (&json!("both"), None));
+    assert!(desk.place_called("BLUE").await.get("key").is_none());
+}
+
+/// One list for the key before can't be read. The work in the background tries
+/// that once, and comes to an end. The next key is another thing, and doesn't
+/// wait until tomorrow.
+#[tokio::test]
+async fn what_cant_be_read_is_tried_once_for_each_key() {
+    let (desk, _) = Desk::new().with_a_bundle().await;
+    desk.typed_all(3);
+    let keys = "drives/BLUE/solstone-archive/keys";
+    let keys = desk.home().parent().unwrap().join(keys);
+    let list = fs::read_dir(keys).unwrap().next().unwrap().unwrap().path();
+    let file = fs::File::options().write(true).open(list).unwrap();
+    file.set_len(17 << 20).unwrap();
+    for (key, days) in [(NEW, 2), (THIRD, 1)] {
+        desk.changes_key_to(key, days);
+        // What went wrong the last time was about the one before.
+        let of = desk.place_called("BLUE").await["key"].clone();
+        assert_eq!((of.get("code"), of.get("opens")), (None, None), "{of}");
+        desk.types_key(key, days);
+        for _ in 0..2 {
+            desk.work();
+            let of = desk.place_called("BLUE").await["key"].clone();
+            assert_eq!(
+                (&of["is"], &of["code"], &of["opens"]),
+                (&json!("earlier"), &json!("place_failing"), &json!(true))
+            );
+            assert_eq!(desk.stands().await.1, 2);
+            let workspace = desk.workspace();
+            let facts = workspace.facts().unwrap();
+            let place = desk.place_called("BLUE").await["id"].clone();
+            let renew = Todo::Renew(place.as_str().unwrap().to_owned());
+            assert!(workspace.untried(vec![renew], &facts).is_empty());
+        }
+    }
 }
 
 /// The journal is from before the change, and the drive isn't. Nobody is told to
@@ -212,9 +246,10 @@ async fn nothing_waits_for_a_drive_with_a_newer_key() {
     assert_eq!(missing["missing"][0]["why"], "ended_early", "{missing}");
 }
 
-/// Two weeks later, its owner still has the new one.
+/// The test that comes two weeks later is for the stars. By then, nothing there
+/// is for the old key any more.
 #[tokio::test]
-async fn the_old_key_goes_after_the_second_test() {
+async fn the_second_test_changes_nothing_there() {
     let (desk, _) = Desk::new().with_a_bundle().await;
     desk.typed_all(30);
     desk.changes_key(15);
@@ -225,16 +260,30 @@ async fn the_old_key_goes_after_the_second_test() {
         (key, stars, next),
         (json!("due"), json!(2), json!("test_key"))
     );
-    let of = desk.place_called("BLUE").await["key"].clone();
-    assert_eq!(
-        (&of["is"], &of["waits_for"]),
-        (&json!("both"), &json!("test"))
-    );
+    assert!(desk.place_called("BLUE").await.get("key").is_none());
+    let ours = desk
+        .home()
+        .parent()
+        .unwrap()
+        .join("drives/BLUE/solstone-archive");
+    let label = ours.join("label.json");
+    let lists = || {
+        let lists = fs::read_dir(ours.join("keys"))
+            .unwrap()
+            .map(|list| list.unwrap().path());
+        // The label says since when that's the key.
+        let all = lists.chain([label.clone()]);
+        let all = all.map(|file| (fs::read(&file).unwrap(), file));
+        all.collect::<BTreeSet<_>>()
+    };
+    let before = lists();
+    assert_eq!(before.len(), 3);
     let asked = desk.read("key/test").await;
     let right = json!({"groups": groups_of(NEW, &asked)});
     let tried = desk.read_with("key/test", right).await;
     assert_eq!(tried, json!({"right": true}));
     desk.work();
+    assert_eq!(lists(), before);
     assert!(desk.place_called("BLUE").await.get("key").is_none());
     assert!(desk.read("now").await.get("keep_key").is_none());
 }
@@ -258,6 +307,6 @@ async fn a_drive_that_isnt_used_keeps_its_key() {
     );
     // Turned on again, it's moved on right away.
     desk.turn_on("BLUE").await;
-    let of = desk.place_called("BLUE").await["key"].clone();
-    assert_eq!(of["is"], "both");
+    assert!(desk.place_called("BLUE").await.get("key").is_none());
+    assert!(desk.read("now").await.get("keep_key").is_none());
 }

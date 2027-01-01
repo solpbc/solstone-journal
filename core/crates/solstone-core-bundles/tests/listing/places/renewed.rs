@@ -25,7 +25,7 @@ pub(super) fn text_of(path: &Path, key: &str) -> Option<String> {
 }
 
 /// The journal's folder for bundles is as it was before.
-fn put_back(bundles: &Path, before: &BTreeMap<PathBuf, Is>) {
+pub(super) fn put_back(bundles: &Path, before: &BTreeMap<PathBuf, Is>) {
     fs::remove_dir_all(bundles).unwrap();
     fs::create_dir(bundles).unwrap();
     for (path, is) in before {
@@ -43,7 +43,7 @@ impl Desk {
         let secret = bundle_secret(&old);
         let mut earlier = self.journal.earlier.borrow_mut();
         earlier.push(EarlierSecret { until: at, secret });
-        self.journal.has.set(Has::Unknown);
+        self.journal.typed_in.set(false);
     }
 
     pub(super) fn renew(&self, drives: &dyn Disks, place: &str) -> Result<(), WorkError> {
@@ -100,11 +100,10 @@ impl Desk {
     }
 }
 
-/// Typed in, the new key opens everything there, and what was there is never
-/// written again. The one before still does too, until its owner has the new
-/// one for sure.
+/// Typed in, the new key opens everything there, and the one before nothing. No
+/// piece is written again for that.
 #[test]
-fn a_new_key_opens_everything_and_the_old_one_goes_later() {
+fn a_new_key_opens_everything_and_the_old_one_nothing() {
     let two = Two::new();
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
     assert_eq!(desk.known(drives).key, None);
@@ -131,117 +130,109 @@ fn a_new_key_opens_everything_and_the_old_one_goes_later() {
         (Some(4), None)
     );
 
-    // It was typed right off a screen.
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
-    assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
-    assert!(!desk.known(drives).key.unwrap().passwords);
+    assert_eq!(desk.known(drives).key, None);
     assert_eq!(desk.sealed_pieces(), pieces);
-    let all = (desk.files_with(KEY), desk.files_with(NEW));
-    assert_eq!(all, (Some(4), Some(4)));
-    // What's new is only for the new one, and again and again is no more.
-    assert_eq!(desk.save(drives, &third, place), None);
-    desk.renew(drives, place).unwrap();
-    desk.assert_reads_all(drives, place);
-    assert_eq!(desk.lists_of_keys(), 4);
-    assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
-    assert_eq!(desk.files_with(NEW), Some(6));
-    let (out, _) = desk.back_with(KEY).unwrap();
-    assert!(!out.path().join(&third).exists());
-    assert!(two.ids.iter().all(|id| out.path().join(id).exists()));
-
-    desk.journal.has.set(Has::Kept);
-    desk.renew(drives, place).unwrap();
-    assert_eq!(desk.known(drives).key, None);
     assert_eq!(desk.lists_of_keys(), 2);
-    assert_eq!(
-        (desk.files_with(KEY), desk.files_with(NEW)),
-        (None, Some(6))
-    );
+    let all = (desk.files_with(KEY), desk.files_with(NEW));
+    assert_eq!(all, (None, Some(4)));
+    // Again and again is no more.
+    assert!(!desk.todo(drives).contains(&Todo::Renew(place.clone())));
+    let there = tree(desk.drive.path());
+    desk.renew(drives, place).unwrap();
+    same(&there, &tree(desk.drive.path()));
+    assert_eq!(desk.save(drives, &third, place), None);
     desk.assert_reads_all(drives, place);
-}
-
-/// Somebody else may have the old key and the drive.
-#[test]
-fn its_owner_can_end_the_old_one_sooner() {
-    let two = Two::new();
-    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
-    desk.gets_key(NEW, 1);
-    let ends = || desk.workspace(drives).no_earlier_key(place);
-    assert!(matches!(ends(), Err(WorkError::KeyNotConfirmed)));
-    desk.journal.has.set(Has::Copied);
-    desk.renew(drives, place).unwrap();
-    ends().unwrap();
-    let key = desk.known(drives).key.unwrap();
-    assert!(key.is == WhichKey::Both && key.is_ending);
-    desk.renew(drives, place).unwrap();
-    assert_eq!(desk.known(drives).key, None);
-    assert_eq!(
-        (desk.files_with(KEY), desk.files_with(NEW)),
-        (None, Some(4))
-    );
-    // That was about this key, and not about the next one.
-    desk.gets_key(THIRD, 2);
-    desk.journal.has.set(Has::Copied);
-    desk.renew(drives, place).unwrap();
-    let all = (desk.files_with(NEW), desk.files_with(THIRD));
-    assert_eq!(all, (Some(4), Some(4)));
-    assert!(!desk.known(drives).key.unwrap().is_ending);
+    assert_eq!((desk.lists_of_keys(), desk.opened_by(drives)), (2, None));
+    let all = (desk.files_with(KEY), desk.files_with(NEW));
+    assert_eq!(all, (None, Some(6)));
 }
 
 /// Wherever it's cut off, one of the keys opens everything, and the journal
 /// never says too much. Then it goes on.
 #[test]
 fn killed_at_any_step_one_key_opens_everything() {
-    for (from, to) in [
-        (Has::Unknown, Has::Copied),
-        (Has::Unknown, Has::Kept),
-        (Has::Copied, Has::Kept),
-    ] {
-        let steps = steps_of(|at| {
-            let two = Two::new();
-            let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
-            desk.gets_key(NEW, 1);
-            desk.journal.has.set(from);
-            desk.renew(drives, place).unwrap();
-            desk.journal.has.set(to);
-            let steps = Cell::new(0);
-            let acting = drives.at_each(|_, _| {
-                steps.set(steps.get() + 1);
-                if steps.get() == at {
-                    resume_unwind(Box::new(Killed));
-                }
-                Ok(())
-            });
-            let done = killed(|| desk.renew(&acting, place).unwrap());
-            let (old, new) = (desk.files_with(KEY), desk.files_with(NEW));
-            assert!(old == Some(4) || new == Some(4), "{to:?} at {at}");
-            // What its owner is told to have opens everything.
-            match desk.known(drives).key {
-                None => assert_eq!((old, new), (None, Some(4)), "{to:?} at {at}"),
-                Some(key) if key.is == WhichKey::Both => {
-                    assert_eq!(new, Some(4), "{to:?} at {at}");
-                }
-                Some(key) => {
-                    assert_eq!(key.is, WhichKey::Earlier);
-                    assert_eq!(key.before, [Some("1970-01-01T00:00:01Z".to_owned())]);
-                    assert_eq!(old, Some(4), "{to:?} at {at}");
-                }
+    let steps = steps_of(|at| {
+        let two = Two::new();
+        let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+        desk.gets_key(NEW, 1);
+        desk.journal.typed_in.set(true);
+        let steps = Cell::new(0);
+        let acting = drives.at_each(|_, _| {
+            steps.set(steps.get() + 1);
+            if steps.get() == at {
+                resume_unwind(Box::new(Killed));
             }
-            // The journal can still read it, whatever there is.
-            desk.assert_reads_all(drives, place);
-            desk.renew(drives, place).unwrap();
-            let is_over = to == Has::Kept;
-            assert_eq!(desk.files_with(NEW), Some(4), "{to:?} at {at}");
-            assert_eq!(desk.files_with(KEY).is_none(), is_over, "{to:?} at {at}");
-            assert_eq!(desk.lists_of_keys(), if is_over { 2 } else { 4 });
-            fs::remove_file(desk.own_keys()).unwrap();
-            desk.assert_reads_all(drives, place);
-            done.is_none()
+            Ok(())
         });
-        // Two lists go, whatever else there is to do.
-        assert!(steps > 2, "{steps}");
-    }
+        let done = killed(|| desk.renew(&acting, place).unwrap());
+        let (old, new) = (desk.files_with(KEY), desk.files_with(NEW));
+        // What its owner is told to have opens everything.
+        let known = desk.known(drives);
+        let is_behind = known.is_behind();
+        match known.key {
+            None => assert_eq!((old, new), (None, Some(4)), "{at}"),
+            Some(key) => {
+                assert_eq!(key.is, WhichKey::Earlier);
+                assert_eq!(key.before, [Some("1970-01-01T00:00:01Z".to_owned())]);
+                let opens = if is_behind { old } else { new };
+                assert_eq!(opens, Some(4), "{at}");
+            }
+        }
+        // The journal can still read it, whatever there is.
+        desk.assert_reads_all(drives, place);
+        desk.renew(drives, place).unwrap();
+        assert_eq!(desk.known(drives).key, None, "{at}");
+        let all = (desk.files_with(KEY), desk.files_with(NEW));
+        assert_eq!(all, (None, Some(4)), "{at}");
+        assert_eq!(desk.lists_of_keys(), 2);
+        fs::remove_file(desk.own_keys()).unwrap();
+        desk.assert_reads_all(drives, place);
+        done.is_none()
+    });
+    // Two lists go, whatever else there is to do.
+    assert!(steps > 2, "{steps}");
+}
+
+/// Wherever it's cut off, a journal from before the change can still read all of
+/// it, or it says that there's a newer key. It never takes it for another drive.
+#[test]
+fn killed_at_any_step_a_journal_from_before_knows() {
+    let newer = AtomicUsize::new(0);
+    everywhere(|at| {
+        let two = Two::new();
+        let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+        let bundles = desk.journal.folder.path().join("bundles");
+        let before = tree(&bundles);
+        desk.gets_key(NEW, 4_000_000_000);
+        desk.journal.typed_in.set(true);
+        let steps = Cell::new(0);
+        let acting = drives.at_each(|_, _| {
+            steps.set(steps.get() + 1);
+            if steps.get() == at {
+                resume_unwind(Box::new(Killed));
+            }
+            Ok(())
+        });
+        let done = killed(|| desk.renew(&acting, place).unwrap());
+        put_back(&bundles, &before);
+        *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
+        desk.journal.earlier.take();
+        match desk.workspace(drives).check_place(place) {
+            Ok(checked) => {
+                assert!(checked.done && checked.bad.is_empty() && checked.no_key.is_empty());
+                assert_eq!(desk.files_with(KEY), Some(4), "{at}");
+            }
+            Err(WorkError::NewerKey { .. }) => {
+                newer.fetch_add(1, Ordering::Relaxed);
+                assert_eq!(desk.files_with(NEW), Some(4), "{at}");
+            }
+            Err(error) => panic!("{error} at {at}"),
+        }
+        done.is_none()
+    });
+    assert!(newer.into_inner() > 2);
 }
 
 /// The drive says no, in every way. What's on it stays good, and it doesn't
@@ -251,7 +242,7 @@ fn a_drive_that_wont_take_the_new_keys() {
     let two = Two::new();
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     let keys = desk.ours().join("keys");
     for n in 0..9 {
         let acting = drives.at_each(|step, path| {
@@ -283,10 +274,9 @@ fn a_drive_that_wont_take_the_new_keys() {
         assert!(desk.lists_of_keys() <= 4, "{n}");
     }
     desk.renew(drives, place).unwrap();
-    let key = desk.known(drives).key.unwrap();
-    assert_eq!((key.is, key.code), (WhichKey::Both, None));
-    assert_eq!(desk.files_with(NEW), Some(4));
-    assert_eq!(desk.lists_of_keys(), 4);
+    assert_eq!((desk.lists_of_keys(), desk.opened_by(drives)), (2, None));
+    let all = (desk.files_with(KEY), desk.files_with(NEW));
+    assert_eq!(all, (None, Some(4)));
 }
 
 /// A try for the key in between left nothing that opens, and nobody knew. The
@@ -304,32 +294,29 @@ fn what_a_try_in_between_left_is_damaged() {
         Ok(())
     });
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     assert!(desk.renew(&tears, place).is_err());
     desk.gets_key(THIRD, 2);
-    desk.journal.has.set(Has::Copied);
-    desk.renew(drives, place).unwrap();
-    let all = [KEY, THIRD].map(|key| desk.files_with(key));
-    assert_eq!(all, [Some(4), Some(4)]);
     let back = desk.back_with(NEW).err();
     assert!(matches!(back, Some(RecoverError::KeysDamaged)), "{back:?}");
     let key = desk.known(drives).key.unwrap();
     let before = |second: i64| Some(format!("1970-01-01T00:00:0{second}Z"));
-    assert_eq!(key.is, WhichKey::Both);
+    assert_eq!(key.is, WhichKey::Earlier);
     // The one that opens it comes first.
     assert_eq!(key.before, [before(1), before(2)]);
-    // It's damaged, and everything in it is in the others too.
-    assert!(!key.may_be_last);
+    assert_eq!(desk.files_with(KEY), Some(4));
     // Then there's nothing left of either.
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
-    assert_eq!(desk.known(drives).key, None);
-    assert_eq!(desk.lists_of_keys(), 2);
+    assert_eq!((desk.lists_of_keys(), desk.opened_by(drives)), (2, None));
+    let all = [KEY, THIRD].map(|key| desk.files_with(key));
+    assert_eq!(all, [None, Some(4)]);
 }
 
-/// Damaged lists go with the key before, like any other.
+/// Damaged lists go with the key before, like any other. Each bundle has its key
+/// in the journal's own.
 #[test]
-fn what_is_damaged_goes_when_its_time_comes() {
+fn what_is_damaged_goes_too() {
     let two = Two::new();
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
     for list in fs::read_dir(desk.ours().join("keys")).unwrap() {
@@ -338,12 +325,8 @@ fn what_is_damaged_goes_when_its_time_comes() {
         fs::write(&list, &bytes[..bytes.len() / 2]).unwrap();
     }
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
-    desk.renew(drives, place).unwrap();
+    desk.journal.typed_in.set(true);
     let renew = Todo::Renew(place.clone());
-    assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
-    assert!(desk.lists_of_keys() == 4 && !desk.todo(drives).contains(&renew));
-    desk.journal.has.set(Has::Kept);
     assert!(desk.todo(drives).contains(&renew));
     desk.renew(drives, place).unwrap();
     assert_eq!((desk.lists_of_keys(), desk.opened_by(drives)), (2, None));
@@ -358,27 +341,39 @@ fn its_safe_before_the_record_says_so() {
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
     let keys = desk.ours().join("keys");
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
-    desk.renew(drives, place).unwrap();
-    desk.journal.has.set(Has::Kept);
-    for is_pulled in [true, false] {
+    desk.journal.typed_in.set(true);
+    let (label, aside) = (desk.ours().join("label.json"), desk.ours().join("aside"));
+    for (is_pulled, is_silent) in [(true, false), (false, true), (false, false)] {
         let (gone, safe) = (Cell::new(0), Cell::new(false));
         let looks = drives.at_each(|step, path| {
             match step {
                 Step::Remove if path.starts_with(&keys) => gone.set(gone.get() + 1),
                 Step::Synced => {
                     safe.set(true);
-                    assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
+                    assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
                     if is_pulled {
                         return Err(io::Error::other("no"));
+                    }
+                    // Some disks say that it went well when they aren't there.
+                    if is_silent {
+                        fs::rename(&label, &aside).unwrap();
                     }
                 }
                 _ => {}
             }
             Ok(())
         });
-        assert_eq!(desk.renew(&looks, place).is_err(), is_pulled);
+        let renewed = desk.renew(&looks, place);
+        assert_eq!(renewed.is_err(), is_pulled || is_silent);
         assert!(safe.get() && gone.get() == if is_pulled { 2 } else { 0 });
+        if is_silent {
+            assert!(matches!(renewed, Err(WorkError::PlaceGone)));
+            fs::rename(&aside, &label).unwrap();
+            assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
+            continue;
+        }
+        // All of it opens, so that counts.
+        assert!(!desk.known(drives).is_behind());
         // Nobody knows whether they're gone, so that's looked at again.
         let comes_back = desk.todo(drives).contains(&Todo::Renew(place.clone()));
         assert_eq!(comes_back, is_pulled);
@@ -394,13 +389,13 @@ fn its_on_record_before_the_old_ones_go() {
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
     let keys = desk.ours().join("keys");
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
     let gone = Cell::new(0);
     let looks = drives.at_each(|step, path| {
         if step == Step::Remove && path.starts_with(&keys) {
             gone.set(gone.get() + 1);
-            assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
+            assert!(!desk.known(drives).is_behind());
         }
         Ok(())
     });
@@ -420,20 +415,20 @@ fn an_old_drive_needs_the_key_from_then() {
     // It can be on the one in between, if all of this is from a backup.
     let before = desk.known(drives).key.unwrap().before;
     assert_eq!(before, [needs("15"), needs("22")].concat());
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
-    assert_eq!(desk.known(drives).key.unwrap().before, needs("15"));
+    assert_eq!(desk.known(drives).key, None);
     let all = [KEY, NEW, THIRD].map(|key| desk.files_with(key));
-    assert_eq!(all, [Some(4), None, Some(4)]);
+    assert_eq!(all, [None, None, Some(4)]);
 
-    // This time it was there in between, so either of the last two is enough.
+    // This time it was there in between, so that one is enough.
     desk.gets_key(NEW, days(14));
     let key = desk.known(drives).key.unwrap();
     assert_eq!(
         (key.is, &key.before[..]),
         (WhichKey::Earlier, &needs("29")[..])
     );
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
     let all = [KEY, NEW, THIRD].map(|key| desk.files_with(key));
     assert_eq!(all, [None, Some(4), None]);
@@ -443,67 +438,65 @@ fn an_old_drive_needs_the_key_from_then() {
 /// never puts an old key back, and it doesn't call the drive a stranger's.
 #[test]
 fn a_journal_from_before_the_change() {
-    for has in [Has::Copied, Has::Kept] {
-        let two = Two::new();
-        let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
-        let bundles = desk.journal.folder.path().join("bundles");
-        let before = tree(&bundles);
-        desk.gets_key(NEW, 4_000_000_000);
-        desk.journal.has.set(has);
-        desk.renew(drives, place).unwrap();
-        let there = tree(desk.drive.path());
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let bundles = desk.journal.folder.path().join("bundles");
+    let before = tree(&bundles);
+    desk.gets_key(NEW, 4_000_000_000);
+    desk.journal.typed_in.set(true);
+    desk.renew(drives, place).unwrap();
+    let there = tree(desk.drive.path());
 
-        put_back(&bundles, &before);
-        *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
-        let earlier = desk.journal.earlier.take();
-        desk.journal.has.set(Has::Kept);
-        let workspace = desk.workspace(drives);
-        let is_newer = |error: Option<WorkError>| {
-            let since = "2096-10-02T07:06:40Z";
-            matches!(error, Some(WorkError::NewerKey { since: of }) if of == since)
-        };
-        assert!(is_newer(workspace.check_place(place).err()));
-        assert!(is_newer(desk.renew(drives, place).err()));
-        let added = workspace.add_place(desk.drive.path(), DriveKind::External);
-        assert!(is_newer(added.err()));
-        let chosen = workspace.choose_place(desk.drive.path(), DriveKind::External, None, 1);
-        assert!(is_newer(chosen.err()));
-        desk.put("name.txt", "three");
-        let third = desk.list(drives);
-        assert!(is_newer(
-            desk.workspace(drives).save_to(&third, place).err()
-        ));
-        let waits = Some(Rest::Waiting(Wait::PlaceGone));
-        assert_eq!(desk.rests(drives, &third), waits);
-        same(&there, &tree(desk.drive.path()));
-        let key = desk.known(drives).key.unwrap();
-        assert_eq!(key.is, WhichKey::Newer);
-        assert!(key.since.is_some());
+    put_back(&bundles, &before);
+    *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
+    let earlier = desk.journal.earlier.take();
+    desk.journal.typed_in.set(true);
+    let workspace = desk.workspace(drives);
+    let is_newer = |error: Option<WorkError>| {
+        let since = "2096-10-02T07:06:40Z";
+        matches!(error, Some(WorkError::NewerKey { since: of }) if of == since)
+    };
+    assert!(is_newer(workspace.check_place(place).err()));
+    assert!(is_newer(desk.renew(drives, place).err()));
+    let added = workspace.add_place(desk.drive.path(), DriveKind::External);
+    assert!(is_newer(added.err()));
+    let chosen = workspace.choose_place(desk.drive.path(), DriveKind::External, None, 1);
+    assert!(is_newer(chosen.err()));
+    desk.put("name.txt", "three");
+    let third = desk.list(drives);
+    assert!(is_newer(
+        desk.workspace(drives).save_to(&third, place).err()
+    ));
+    let waits = Some(Rest::Waiting(Wait::PlaceGone));
+    assert_eq!(desk.rests(drives, &third), waits);
+    same(&there, &tree(desk.drive.path()));
+    let key = desk.known(drives).key.unwrap();
+    assert_eq!(key.is, WhichKey::Newer);
+    assert!(key.since.is_some());
 
-        // Without the drive, that's as true as it was. It's looked for when
-        // another one is plugged in.
-        let away = desk.source.path().with_extension("away");
-        fs::rename(desk.drive.path(), &away).unwrap();
-        drives.volumes.replace(vec!["/".into()]);
-        let gone = desk.workspace(drives).check_place(place);
-        assert!(matches!(gone, Err(WorkError::PlaceGone)));
-        assert_eq!(desk.opened_by(drives), Some(WhichKey::Newer));
-        fs::rename(&away, desk.drive.path()).unwrap();
-        assert!(is_newer(desk.renew(drives, place).err()));
+    // Without the drive, that's as true as it was. It's looked for when
+    // another one is plugged in.
+    let away = desk.source.path().with_extension("away");
+    fs::rename(desk.drive.path(), &away).unwrap();
+    drives.volumes.replace(vec!["/".into()]);
+    let gone = desk.workspace(drives).check_place(place);
+    assert!(matches!(gone, Err(WorkError::PlaceGone)));
+    assert_eq!(desk.opened_by(drives), Some(WhichKey::Newer));
+    fs::rename(&away, desk.drive.path()).unwrap();
+    assert!(is_newer(desk.renew(drives, place).err()));
 
-        // With the settings of now, all of it goes on. Nobody has to ask the
-        // drive before this journal knows that key.
-        *desk.journal.key.borrow_mut() = Some(NEW.to_owned());
-        *desk.journal.earlier.borrow_mut() = earlier;
-        assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
-        desk.renew(drives, place).unwrap();
-        assert_eq!(desk.known(drives).key, None);
-        desk.assert_reads_all(drives, place);
-        assert_eq!(
-            (desk.files_with(KEY), desk.files_with(NEW)),
-            (None, Some(4))
-        );
-    }
+    // With the settings of now, all of it goes on. Nobody has to ask the
+    // drive before this journal knows that key.
+    *desk.journal.key.borrow_mut() = Some(NEW.to_owned());
+    *desk.journal.earlier.borrow_mut() = earlier;
+    assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
+    desk.renew(drives, place).unwrap();
+    assert_eq!(desk.known(drives).key, None);
+    desk.assert_reads_all(drives, place);
+    assert_eq!(
+        (desk.files_with(KEY), desk.files_with(NEW)),
+        (None, Some(4))
+    );
 }
 
 /// Somebody restores a backup. It has nothing of what was under way, and what it
@@ -518,13 +511,13 @@ fn a_restored_journal_looks_at_its_drives() {
         let before = tree(&bundles);
         if is_newer {
             desk.gets_key(NEW, 4_000_000_000);
-            desk.journal.has.set(Has::Copied);
+            desk.journal.typed_in.set(true);
             desk.renew(drives, place).unwrap();
         }
         two.restored(&before);
         *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
         desk.journal.earlier.take();
-        desk.journal.has.set(Has::Kept);
+        desk.journal.typed_in.set(true);
         let there = tree(desk.drive.path());
 
         // Until somebody looks, it only has what the backup says.
@@ -655,12 +648,12 @@ fn a_look_that_isnt_on_record_is_taken_again() {
     let bundles = desk.journal.folder.path().join("bundles");
     let before = tree(&bundles);
     desk.gets_key(NEW, 4_000_000_000);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
     two.restored(&before);
     *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
     desk.journal.earlier.take();
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     let look = [Todo::Tidy(place.clone())];
     assert_eq!(desk.todo(drives), look);
     let can_write = |can: bool| {
@@ -691,7 +684,7 @@ fn a_damaged_list_is_for_no_newer_key() {
     let record = places.join(place).with_extension("json");
     let before = fs::read(&record).unwrap();
     desk.gets_key(NEW, 4_000_000_000);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
     fs::write(&record, before).unwrap();
     let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
@@ -702,9 +695,7 @@ fn a_damaged_list_is_for_no_newer_key() {
 
     desk.assert_reads_all(drives, place);
     desk.renew(drives, place).unwrap();
-    assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
-    desk.journal.has.set(Has::Kept);
-    desk.renew(drives, place).unwrap();
+    assert_eq!(desk.opened_by(drives), None);
     assert_eq!(
         (desk.files_with(KEY), desk.files_with(NEW)),
         (None, Some(4))
@@ -737,23 +728,112 @@ fn a_list_that_cant_be_read_may_have_the_last_key() {
     let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
     let lists = lists.map(|list| list.unwrap().path());
     let lists: Vec<_> = lists.map(|list| (makes_unreadable(&list), list)).collect();
+    let is_there = |(_, list): &(_, PathBuf)| fs::metadata(list).unwrap().len() > 1 << 24;
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
-    desk.renew(&drives, &place).unwrap();
-    let key = desk.known(&drives).key.unwrap();
-    assert_eq!((key.is, key.before.len()), (WhichKey::Both, 1));
-    assert!(key.may_be_last);
-
-    // It's tried again when it's their turn.
-    desk.journal.has.set(Has::Kept);
-    assert!(desk.todo(&drives).contains(&Todo::Renew(place.clone())));
-    for (bytes, list) in &lists {
-        fs::write(list, bytes).unwrap();
+    desk.journal.typed_in.set(true);
+    for is_first in [true, false] {
+        desk.renew(&drives, &place).unwrap();
+        let known = desk.known(&drives);
+        // The new one opens whatever there's a key for, and nobody may take that
+        // for all there is.
+        assert!(!known.is_behind());
+        assert_eq!(known.checks.wanted, is_first);
+        assert!(!desk.check(&drives, &place).no_key.is_empty());
+        let key = known.key.unwrap();
+        assert_eq!((key.is, key.before.len()), (WhichKey::Earlier, 1));
+        assert_eq!(key.code.as_deref(), Some("place_failing"));
+        assert!(lists.iter().all(is_there) && desk.lists_of_keys() == 4);
+        // Somebody looks again some time, without being asked to.
+        assert!(desk.todo(&drives).contains(&Todo::Renew(place.clone())));
+    }
+    // A check found no key, and was cut off after that.
+    let places = desk.journal.folder.path().join("bundles/places");
+    let record = places.join(&place).with_extension("json");
+    let mut begun: serde_json::Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    begun["check"] = serde_json::json!({
+        "read": {}, "bundle": "", "batch": 0, "pieces": 0, "since": "",
+        "bad": {}, "no_key": [second], "no_record": [],
+    });
+    fs::write(&record, begun.to_string()).unwrap();
+    // One of the two is enough, because they have the same in them.
+    for (short, (bytes, list)) in lists.iter().enumerate() {
+        fs::write(list, &bytes[..bytes.len() - short]).unwrap();
     }
     desk.renew(&drives, &place).unwrap();
-    assert!(desk.known(&drives).key.is_none());
+    let known = desk.known(&drives);
+    assert!(known.key.is_none() && known.checks.wanted);
+    assert_eq!(desk.lists_of_keys(), 2);
+    desk.assert_reads_all(&drives, &place);
     let has_both = |keys: BTreeSet<String>| keys.contains(&first) && keys.contains(&second);
     assert!(desk.bundles_with(NEW).into_iter().all(has_both));
+}
+
+/// The drive has a bundle that this journal doesn't know, and its key is only in
+/// lists that can't be read at the moment. Wherever it's cut off, and when there's
+/// no room, they're still there.
+#[test]
+fn killed_at_any_step_what_cant_be_read_stays() {
+    let tries = |at: usize, is_full: bool| {
+        let two = Two::new();
+        let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+        let bundles = desk.journal.folder.path().join("bundles");
+        let unknown = &two.ids[1];
+        fs::write(desk.own_keys(), &two.first_keys.last().unwrap().1).unwrap();
+        fs::remove_dir_all(bundles.join(unknown)).unwrap();
+        let record = bundles.join("places").join(place).with_extension("json");
+        let mut old: serde_json::Value =
+            serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+        let holds = old["holds"].as_object_mut().unwrap();
+        assert!(holds.remove(unknown).is_some());
+        fs::write(&record, old.to_string()).unwrap();
+        let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+        let lists = lists.map(|list| list.unwrap().path());
+        let lists: Vec<_> = lists.map(|list| (makes_unreadable(&list), list)).collect();
+
+        desk.gets_key(NEW, 1);
+        desk.journal.typed_in.set(true);
+        let keys = desk.ours().join("keys");
+        let steps = Cell::new(0);
+        let acting = drives.at_each(|step, path| {
+            steps.set(steps.get() + 1);
+            if steps.get() == at {
+                resume_unwind(Box::new(Killed));
+            }
+            match step {
+                Step::Write if is_full && path.starts_with(&keys) => {
+                    Err(io::ErrorKind::StorageFull.into())
+                }
+                _ => Ok(()),
+            }
+        });
+        let done = killed(|| drop(desk.renew(&acting, place)));
+        let are_there = || {
+            let is_there = |(_, list): &(_, PathBuf)| {
+                fs::metadata(list).is_ok_and(|there| there.len() > 1 << 24)
+            };
+            lists.len() == 2 && lists.iter().all(is_there)
+        };
+        assert!(are_there(), "{at}");
+        let key = desk.known(drives).key.unwrap();
+        assert_eq!(key.before, [Some("1970-01-01T00:00:01Z".to_owned())]);
+        // Everything else goes on there.
+        assert!(desk.check(drives, place).done, "{at}");
+        desk.renew(drives, place).unwrap();
+        desk.put("name.txt", "three");
+        let third = desk.list(drives);
+        assert_eq!(desk.save(drives, &third, place), None, "{at}");
+        assert!(are_there() && !desk.known(drives).is_behind(), "{at}");
+
+        for (bytes, list) in &lists {
+            fs::write(list, bytes).unwrap();
+        }
+        desk.renew(drives, place).unwrap();
+        assert_eq!((desk.lists_of_keys(), desk.opened_by(drives)), (2, None));
+        assert_eq!(desk.files_with(NEW), Some(6), "{at}");
+        done.is_none()
+    };
+    assert!(!tries(usize::MAX, true));
+    everywhere(|at| tries(at, false));
 }
 
 /// Its key is the only one to keep, however many come after it.
@@ -767,12 +847,12 @@ fn an_old_list_that_cant_be_read_is_one_key() {
     }
     for (new, at) in [(NEW, 1), (THIRD, 2)] {
         desk.gets_key(new, at);
-        desk.journal.has.set(Has::Kept);
+        desk.journal.typed_in.set(true);
         desk.renew(drives, place).unwrap();
         let key = desk.known(drives).key.unwrap();
         let before = vec![Some("1970-01-01T00:00:01Z".to_owned())];
-        assert_eq!((key.is, key.before), (WhichKey::Both, before), "{at}");
-        assert!(key.may_be_last, "{at}");
+        assert_eq!((key.is, key.before), (WhichKey::Earlier, before), "{at}");
+        assert_eq!(key.code.as_deref(), Some("place_failing"), "{at}");
     }
 }
 
@@ -787,7 +867,7 @@ fn a_drive_can_be_on_a_later_key_than_the_record_says() {
     let record = places.join(place).with_extension("json");
     let before = fs::read(&record).unwrap();
     desk.gets_key(NEW, 4_000_000_000);
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
     fs::write(&record, before).unwrap();
     desk.gets_key(THIRD, 4_000_000_001);
@@ -822,10 +902,11 @@ fn a_drive_can_be_on_a_later_key_than_the_record_says() {
     drop(workspace);
     fs::write(&record, whole).unwrap();
 
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
-    assert_eq!(keeps(), (WhichKey::Both, vec![at(1)]));
-    assert_eq!(desk.files_with(THIRD), Some(4));
+    assert_eq!(desk.known(drives).key, None);
+    let all = [NEW, THIRD].map(|key| desk.files_with(key));
+    assert_eq!(all, [None, Some(4)]);
 }
 
 /// The same, and the lists for the key in between can't be read. Nobody knows
@@ -838,7 +919,7 @@ fn a_list_nobody_knows_that_cant_be_read() {
     let record = places.join(place).with_extension("json");
     let before = fs::read(&record).unwrap();
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
     let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
     let lists = lists.map(|list| list.unwrap().path());
@@ -848,53 +929,55 @@ fn a_list_nobody_knows_that_cant_be_read() {
     fs::write(&record, before).unwrap();
 
     desk.gets_key(THIRD, 2);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
     let at = |second: i64| Some(format!("1970-01-01T00:00:0{second}Z"));
-    let key = desk.known(drives).key.unwrap();
-    assert_eq!((key.is, key.before), (WhichKey::Both, vec![at(1), at(2)]));
-    assert!(key.may_be_last);
+    let known = desk.known(drives);
+    assert!(!known.is_behind());
+    let key = known.key.unwrap();
+    assert_eq!(
+        (key.is, key.before),
+        (WhichKey::Earlier, vec![at(2), at(1)])
+    );
+    assert_eq!(key.code.as_deref(), Some("place_failing"));
+    assert!(desk.todo(drives).contains(&Todo::Renew(place.clone())));
 
     for (bytes, list) in lists {
         fs::write(list, bytes).unwrap();
     }
-    desk.journal.has.set(Has::Kept);
     desk.renew(drives, place).unwrap();
     assert!(desk.known(drives).key.is_none());
+    assert_eq!(desk.lists_of_keys(), 2);
 }
 
-/// Nobody typed in enough to have any of the earlier ones go. Each still opens
-/// what it did, and the last one opens everything.
+/// Each opens everything in its turn, and none before it opens anything.
 #[test]
 fn one_new_key_after_another() {
     let two = Two::new();
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
-    let keys = (1..9).map(|n| format!("{n}{}", &NEW[1..]));
+    let keys = (1..4).map(|n| format!("{n}{}", &NEW[1..]));
     let keys: Vec<_> = [KEY.to_owned()].into_iter().chain(keys).collect();
     for (key, at) in keys[1..].iter().zip(1..) {
         desk.gets_key(key, at);
-        desk.journal.has.set(Has::Copied);
+        desk.journal.typed_in.set(true);
         desk.renew(drives, place).unwrap();
+        assert_eq!((desk.lists_of_keys(), desk.opened_by(drives)), (2, None));
+        for other in &keys {
+            let opens = (other == key).then_some(4);
+            assert_eq!(desk.files_with(other), opens, "{other} for {key}");
+        }
     }
-    assert_eq!(desk.lists_of_keys(), 2 * keys.len());
-    for key in &keys {
-        assert_eq!(desk.files_with(key), Some(4), "{key}");
-    }
-    desk.journal.has.set(Has::Kept);
-    desk.renew(drives, place).unwrap();
-    assert_eq!(desk.lists_of_keys(), 2);
-    assert_eq!(desk.files_with(keys.last().unwrap()), Some(4));
 }
 
 /// The journal's own list is damaged. The drive has all of it, for the key
 /// before too, and reading is enough to get it back.
 #[test]
 fn a_damaged_list_comes_back_from_the_drive() {
-    for has in [Has::Unknown, Has::Copied, Has::Kept] {
+    for is_typed_in in [false, true] {
         let two = Two::new();
         let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
         desk.gets_key(NEW, 1);
-        desk.journal.has.set(has);
+        desk.journal.typed_in.set(is_typed_in);
         for n in 1..3 {
             let mut bytes = fs::read(desk.own_keys()).unwrap();
             let last = bytes.len() - 1;
@@ -907,13 +990,14 @@ fn a_damaged_list_comes_back_from_the_drive() {
             assert_ne!(fs::read(desk.own_keys()).unwrap(), bytes);
         }
         let old = desk.files_with(KEY);
-        assert_eq!(old.is_none(), has == Has::Kept);
+        assert_eq!(old.is_none(), is_typed_in);
     }
 }
 
 /// Another key comes while something is being saved. What was begun for the one
-/// before doesn't go on, and nothing is lost. Whoever has the one before can
-/// open what was there by then, and nothing that came later.
+/// before doesn't go on, and nothing is lost. Whoever has the one before, and a
+/// copy of its lists, can open what was there by then, and nothing that came
+/// later.
 #[test]
 fn a_new_key_in_the_middle_of_a_save() {
     let went_on = AtomicUsize::new(0);
@@ -932,7 +1016,7 @@ fn a_new_key_in_the_middle_of_a_save() {
             steps.set(steps.get() + 1);
             if steps.get() == at {
                 desk.gets_key(NEW, 1);
-                desk.journal.has.set(Has::Copied);
+                desk.journal.typed_in.set(true);
                 then.replace(names());
             }
             Ok(())
@@ -943,6 +1027,8 @@ fn a_new_key_in_the_middle_of_a_save() {
         let sealed_before = names();
         let on_its_way = sealed_before.difference(&then.borrow()).count();
         assert!(!was_there || on_its_way < 2, "{at}");
+        let mut copied = desk.keys();
+        copied.retain(|(list, _)| list.starts_with(desk.ours()));
         if was_there {
             desk.renew(&drives, &place).unwrap();
         }
@@ -950,10 +1036,19 @@ fn a_new_key_in_the_middle_of_a_save() {
             assert_eq!(desk.save(&drives, &id, &place), None, "{at}");
         }
         desk.assert_reads_all(&drives, &place);
+        let key = if was_there { NEW } else { KEY };
+        let (out, back) = desk.back_with(key).unwrap();
+        assert_eq!((back.missing, back.not_written), (0, 0), "{at}");
+        assert!(back.damaged_pieces.is_empty() && back.unlisted.is_empty());
+        let files = tree(&out.path().join(&id).join("files"));
+        same(&tree(desk.source.path()), &files);
         if was_there {
             let later: BTreeSet<_> = names().difference(&sealed_before).cloned().collect();
             // At the very end, all that it needs is there already.
             went_on.fetch_add(usize::from(!later.is_empty()), Ordering::Relaxed);
+            for (list, bytes) in copied {
+                fs::write(list, bytes).unwrap();
+            }
             let opened = match desk.back_with(KEY) {
                 Ok((_, back)) => {
                     let closed: BTreeSet<_> = back.damaged_pieces.into_iter().collect();
@@ -964,12 +1059,6 @@ fn a_new_key_in_the_middle_of_a_save() {
             };
             assert!(opened.is_disjoint(&later), "{at}");
         }
-        let key = if was_there { NEW } else { KEY };
-        let (out, back) = desk.back_with(key).unwrap();
-        assert_eq!((back.missing, back.not_written), (0, 0), "{at}");
-        assert!(back.damaged_pieces.is_empty() && back.unlisted.is_empty());
-        let files = tree(&out.path().join(&id).join("files"));
-        same(&tree(desk.source.path()), &files);
         was_there
     });
     assert!(went_on.into_inner() > 5);
@@ -993,7 +1082,7 @@ fn what_is_gone_has_no_key_any_more() {
     fs::write(bundles.join("erased").join(gone), "").unwrap();
 
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     let both = BTreeSet::from([gone.clone(), in_trash.clone()]);
     let one = BTreeSet::from([in_trash.clone()]);
     assert_eq!(desk.bundles_with(KEY), vec![both; 3]);
@@ -1005,12 +1094,9 @@ fn what_is_gone_has_no_key_any_more() {
     assert_eq!(desk.bundles_with(NEW), vec![one.clone(); 3]);
 
     desk.gets_key(THIRD, 2);
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
-    assert_eq!(desk.bundles_with(THIRD), vec![one.clone(); 3]);
-    assert_eq!(desk.bundles_with(NEW), vec![one; 2]);
-    desk.journal.has.set(Has::Kept);
-    desk.renew(drives, place).unwrap();
+    assert_eq!(desk.bundles_with(THIRD), vec![one; 3]);
     assert!(desk.bundles_with(NEW).is_empty());
 }
 
@@ -1018,46 +1104,42 @@ fn what_is_gone_has_no_key_any_more() {
 /// owner is told to have. In the end, what's gone has none.
 #[test]
 fn killed_at_any_step_the_trash_still_opens() {
-    for to in [Has::Copied, Has::Kept] {
-        everywhere(|at| {
-            let two = Two::new();
-            let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
-            let bundles = desk.journal.folder.path().join("bundles");
-            let [gone, in_trash] = &two.ids;
-            for id in [gone, in_trash] {
-                desk.workspace(drives).note_pieces(id).unwrap();
-                let trash = desk.journal.folder.path().join(id);
-                fs::rename(bundles.join(id), trash).unwrap();
-            }
-            fs::create_dir_all(bundles.join("erased")).unwrap();
-            fs::write(bundles.join("erased").join(gone), "").unwrap();
+    everywhere(|at| {
+        let two = Two::new();
+        let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+        let bundles = desk.journal.folder.path().join("bundles");
+        let [gone, in_trash] = &two.ids;
+        for id in [gone, in_trash] {
+            desk.workspace(drives).note_pieces(id).unwrap();
+            let trash = desk.journal.folder.path().join(id);
+            fs::rename(bundles.join(id), trash).unwrap();
+        }
+        fs::create_dir_all(bundles.join("erased")).unwrap();
+        fs::write(bundles.join("erased").join(gone), "").unwrap();
 
-            desk.gets_key(NEW, 1);
-            desk.journal.has.set(to);
-            let steps = Cell::new(0);
-            let acting = drives.at_each(|_, _| {
-                steps.set(steps.get() + 1);
-                if steps.get() == at {
-                    resume_unwind(Box::new(Killed));
-                }
-                Ok(())
-            });
-            let done = killed(|| desk.renew(&acting, place).unwrap());
-            let has = match desk.opened_by(drives) {
-                Some(WhichKey::Earlier) => KEY,
-                _ => NEW,
-            };
-            let (out, back) = desk.back_with(has).unwrap();
-            assert!(back.damaged_pieces.is_empty(), "{to:?} at {at}");
-            let files = tree(&out.path().join(in_trash).join("files"));
-            assert_eq!(files.len(), 2, "{to:?} at {at}");
-            desk.renew(drives, place).unwrap();
-            let one = BTreeSet::from([in_trash.clone()]);
-            assert_eq!(desk.bundles_with(NEW), vec![one; 3], "{to:?} at {at}");
-            assert_eq!(desk.files_with(NEW), Some(2));
-            done.is_none()
+        desk.gets_key(NEW, 1);
+        desk.journal.typed_in.set(true);
+        let steps = Cell::new(0);
+        let acting = drives.at_each(|_, _| {
+            steps.set(steps.get() + 1);
+            if steps.get() == at {
+                resume_unwind(Box::new(Killed));
+            }
+            Ok(())
         });
-    }
+        let done = killed(|| desk.renew(&acting, place).unwrap());
+        let is_behind = desk.known(drives).is_behind();
+        let has = if is_behind { KEY } else { NEW };
+        let (out, back) = desk.back_with(has).unwrap();
+        assert!(back.damaged_pieces.is_empty(), "{at}");
+        let files = tree(&out.path().join(in_trash).join("files"));
+        assert_eq!(files.len(), 2, "{at}");
+        desk.renew(drives, place).unwrap();
+        let one = BTreeSet::from([in_trash.clone()]);
+        assert_eq!(desk.bundles_with(NEW), vec![one; 3], "{at}");
+        assert_eq!(desk.files_with(NEW), Some(2));
+        done.is_none()
+    });
 }
 
 /// A lost drive can be found again, and then somebody has to be able to open
@@ -1081,7 +1163,7 @@ fn what_a_lost_drive_has_keeps_its_key() {
     fs::write(bundles.join("erased").join(gone), "").unwrap();
 
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, &new).unwrap();
     let own = desk.bundles_in(&desk.own_keys(), NEW).unwrap();
     assert!(own.contains(gone), "{own:?}");
@@ -1110,7 +1192,7 @@ fn what_waited_for_the_new_key_goes_on() {
         place: place.clone(),
     };
     assert!(!desk.todo(drives).contains(&save));
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     let todo = desk.todo(drives);
     assert_eq!(todo.first(), Some(&Todo::Renew(place.clone())), "{todo:?}");
     desk.renew(drives, place).unwrap();
@@ -1139,7 +1221,7 @@ fn what_says_nothing_about_its_key() {
     assert_eq!(desk.known(drives).key, None);
     fs::write(&record, old.to_string()).unwrap();
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
     desk.renew(drives, place).unwrap();
     assert_eq!(desk.known(drives).key, None);
@@ -1167,28 +1249,35 @@ fn a_drive_that_isnt_on_record() {
     let known = desk.workspace(drives).known_places().unwrap();
     assert!(known.is_empty());
 
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     let place = adds().unwrap().id;
-    assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
+    assert_eq!(desk.opened_by(drives), None);
     let all = (desk.files_with(KEY), desk.files_with(NEW));
-    assert_eq!(all, (Some(4), Some(4)));
+    assert_eq!(all, (None, Some(4)));
     let checked = desk.check(drives, &place);
     assert!(checked.done && checked.bad.is_empty() && checked.no_key.is_empty());
 }
 
 /// The journal is from before the change, and from before it had the drive on
-/// record too. What's there for the newer key is left alone.
+/// record too. The change was cut off, so there are lists for both keys. What's
+/// there for the newer one is left alone.
 #[test]
 fn a_drive_that_isnt_on_record_has_a_newer_key() {
     let two = Two::new();
     let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Copied);
-    desk.renew(drives, place).unwrap();
+    desk.journal.typed_in.set(true);
+    let keys = desk.ours().join("keys");
+    let stays = drives.at_each(|step, path| match step {
+        Step::Remove if path.starts_with(&keys) => Err(io::Error::other("no")),
+        _ => Ok(()),
+    });
+    assert!(desk.renew(&stays, place).is_err());
+    assert_eq!(desk.lists_of_keys(), 4);
     fs::remove_dir_all(desk.journal.folder.path().join("bundles/places")).unwrap();
     *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
     let earlier = desk.journal.earlier.take();
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     let there = tree(desk.drive.path());
     let workspace = desk.workspace(drives);
     let added = workspace.add_place(desk.drive.path(), DriveKind::External);
@@ -1222,7 +1311,7 @@ fn a_drive_that_is_off_needs_the_key_from_then() {
     let (desk, drives) = (&two.desk, &two.drives);
     desk.workspace(drives).turn_off().unwrap();
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Kept);
+    desk.journal.typed_in.set(true);
     let known = desk.known(drives);
     assert!(known.off && desk.todo(drives).is_empty());
     let key = known.key.unwrap();
@@ -1248,13 +1337,17 @@ fn a_damaged_list_can_be_all_there_is() {
         damaged.push((list, bytes));
     }
     desk.gets_key(NEW, 1);
-    desk.journal.has.set(Has::Kept);
-    for _ in 0..2 {
+    desk.journal.typed_in.set(true);
+    for is_first in [true, false] {
         desk.renew(drives, place).unwrap();
-        let key = desk.known(drives).key.unwrap();
-        assert_eq!((key.is, key.before.len()), (WhichKey::Both, 1));
-        // And nobody tries that again.
-        assert!(key.is_all && !desk.todo(drives).contains(&Todo::Renew(place.clone())));
+        let known = desk.known(drives);
+        assert!(!known.is_behind());
+        // Only reading all of it shows which bundle that is.
+        assert_eq!(known.checks.wanted, is_first);
+        assert!(!desk.check(drives, place).no_key.is_empty());
+        let key = known.key.unwrap();
+        assert_eq!((key.is, key.before.len()), (WhichKey::Earlier, 1));
+        assert_eq!(key.code.as_deref(), Some("damaged"));
         assert_eq!(desk.lists_of_keys(), 4);
         for (list, bytes) in &damaged {
             assert_eq!(fs::read(list).unwrap(), *bytes);
@@ -1271,15 +1364,108 @@ fn a_damaged_list_can_be_all_there_is() {
     };
     let both = ["2Z".to_owned(), "1Z".to_owned()];
     assert_eq!(keeps(), (WhichKey::Earlier, both.to_vec()));
-    desk.journal.has.set(Has::Copied);
+    desk.journal.typed_in.set(true);
     desk.renew(drives, place).unwrap();
-    assert_eq!(keeps(), (WhichKey::Both, both.to_vec()));
-    desk.journal.has.set(Has::Kept);
-    desk.renew(drives, place).unwrap();
-    assert_eq!(keeps(), (WhichKey::Both, both[1..].to_vec()));
+    assert_eq!(keeps(), (WhichKey::Earlier, both[1..].to_vec()));
     for (list, bytes) in &damaged {
         assert_eq!(fs::read(list).unwrap(), *bytes);
     }
+}
+
+/// The lists couldn't be read when a bundle that only they had a key for got
+/// another one. Then they turn out to be damaged, and by that time nothing else
+/// says that a key was lost.
+#[test]
+fn damaged_once_it_can_be_read() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    desk.put("a.txt", "a");
+    let place = desk.place(&drives);
+    let first = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &first, &place), None);
+    let own = fs::read(desk.own_keys()).unwrap();
+    desk.put("more.bin", noise(1, 300 * KIB));
+    let id = desk.list(&drives);
+    let acting = drives.at_each(|step, _| match step {
+        Step::Confirmed => resume_unwind(Box::new(Killed)),
+        _ => Ok(()),
+    });
+    assert!(killed(|| desk.save(&acting, &id, &place)).is_none());
+    fs::write(desk.own_keys(), own).unwrap();
+    let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+    let lists = lists.map(|list| list.unwrap().path());
+    let lists: Vec<_> = lists.map(|list| (makes_unreadable(&list), list)).collect();
+    desk.gets_key(NEW, 1);
+    desk.journal.typed_in.set(true);
+    desk.save(&drives, &id, &place);
+    let has = |keys: BTreeSet<String>| keys.contains(&id);
+    let with_new = desk.bundles_with(NEW);
+    assert!(with_new.len() == 3 && with_new.into_iter().all(has));
+    for (bytes, list) in &lists {
+        fs::write(list, &bytes[..bytes.len() - 1]).unwrap();
+    }
+    for _ in 0..2 {
+        desk.renew(&drives, &place).unwrap();
+        for (bytes, list) in &lists {
+            assert_eq!(fs::read(list).unwrap(), bytes[..bytes.len() - 1]);
+        }
+        let key = desk.known(&drives).key.unwrap();
+        assert_eq!(key.code.as_deref(), Some("damaged"));
+    }
+}
+
+/// A bundle is on its way to the drive, and its key is in nothing but damaged
+/// lists for the key before. It gets another for what comes later. Wherever
+/// that's cut off, the damaged ones stay.
+#[test]
+fn killed_at_any_step_a_damaged_list_stays() {
+    everywhere(|at| {
+        let (desk, drives) = (Desk::new(), Drives::new());
+        desk.put("a.txt", "a");
+        let place = desk.place(&drives);
+        let first = desk.list(&drives);
+        assert_eq!(desk.save(&drives, &first, &place), None);
+        let own = fs::read(desk.own_keys()).unwrap();
+        desk.put("more.bin", noise(1, 300 * KIB));
+        let id = desk.list(&drives);
+        let acting = drives.at_each(|step, _| match step {
+            Step::Confirmed => resume_unwind(Box::new(Killed)),
+            _ => Ok(()),
+        });
+        assert!(killed(|| desk.save(&acting, &id, &place)).is_none());
+        fs::write(desk.own_keys(), own).unwrap();
+        let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+        let damaged = lists.map(|list| {
+            let list = list.unwrap().path();
+            let bytes = fs::read(&list).unwrap();
+            fs::write(&list, &bytes[..bytes.len() - 1]).unwrap();
+            (list, bytes[..bytes.len() - 1].to_vec())
+        });
+        let damaged: Vec<_> = damaged.collect();
+        desk.gets_key(NEW, 1);
+        desk.journal.typed_in.set(true);
+
+        let steps = Cell::new(0);
+        let acting = drives.at_each(|_, _| {
+            steps.set(steps.get() + 1);
+            if steps.get() == at {
+                resume_unwind(Box::new(Killed));
+            }
+            Ok(())
+        });
+        let done = killed(|| desk.save(&acting, &id, &place));
+        match desk.workspace(&drives).save_to(&id, &place) {
+            // It was over, and only cleaning up was cut off.
+            Ok(()) | Err(WorkError::AlreadySaved) => {}
+            Err(error) => panic!("{at}: {error}"),
+        }
+        for (list, bytes) in &damaged {
+            assert_eq!(fs::read(list).unwrap(), *bytes, "{at}");
+        }
+        let has = |keys: BTreeSet<String>| keys.contains(&id);
+        assert!(desk.bundles_with(NEW).into_iter().all(has), "{at}");
+        assert_eq!(desk.opened_by(&drives), Some(WhichKey::Earlier), "{at}");
+        done.is_none()
+    });
 }
 
 /// Wherever the journal still knows that bundle from, and also once it has
@@ -1325,14 +1511,10 @@ fn a_damaged_list_stays_for_whoever_needs_it() {
             damaged.len() == 2 && damaged.iter().all(is_there)
         };
         desk.gets_key(NEW, 1);
-        desk.journal.has.set(Has::Copied);
+        desk.journal.typed_in.set(true);
         desk.renew(&drives, &place).unwrap();
-        // That's so from the beginning, and not only once it was its turn.
         let key = desk.known(&drives).key.unwrap();
-        assert_eq!(key.is, WhichKey::Both, "{from}");
-        assert!(key.may_be_last, "{from}");
-        desk.journal.has.set(Has::Kept);
-        desk.renew(&drives, &place).unwrap();
+        assert_eq!(key.code.as_deref(), Some("damaged"), "{from}");
         assert!(are_there(), "{from}");
         if is_half {
             desk.save(&drives, &id, &place);
@@ -1341,6 +1523,7 @@ fn a_damaged_list_stays_for_whoever_needs_it() {
         }
         desk.renew(&drives, &place).unwrap();
         assert!(are_there(), "{from}");
-        assert!(desk.known(&drives).key.unwrap().is_all, "{from}");
+        let key = desk.known(&drives).key.unwrap();
+        assert_eq!(key.code.as_deref(), Some("damaged"), "{from}");
     }
 }

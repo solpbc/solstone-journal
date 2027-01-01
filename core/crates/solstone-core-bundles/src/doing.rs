@@ -99,11 +99,12 @@ impl Workspace<'_> {
                 check.map(crate::check::Progress::far).hash(&mut far);
             }
             Todo::Out(id) => self.how_far_out(id).hash(&mut far),
+            // With the next recovery key it's another thing to do.
+            Todo::Renew(_) => self.prints().ok().and_then(|of| of.now).hash(&mut far),
             Todo::Clear(_)
             | Todo::Import { .. }
             | Todo::Sort(_)
             | Todo::Tidy(_)
-            | Todo::Renew(_)
             | Todo::Index(_) => {}
         }
         far.finish()
@@ -221,16 +222,23 @@ impl Workspace<'_> {
         }
         let mut tried: Tried = self.kept(TRIED)?;
         tried.0.retain(|_, then| then.is_still_so(facts));
-        let then = |todo| {
+        let then = |todo: &Todo| {
             let then = Then {
                 at: facts.now.to_string(),
                 mounts: facts.since.mounts,
                 by: env!("CARGO_PKG_VERSION").to_owned(),
             };
-            (format!("{todo:?}"), then)
+            (self.tried_as(todo), then)
         };
         tried.0.extend(todo.iter().map(then));
         self.keep(TRIED, &tried)
+    }
+
+    fn tried_as(&self, todo: &Todo) -> String {
+        match todo {
+            Todo::Renew(_) => format!("{todo:?} {:x}", self.how_far(todo)),
+            _ => format!("{todo:?}"),
+        }
     }
 
     /// Nothing counts as tried any more.
@@ -243,7 +251,7 @@ impl Workspace<'_> {
     pub fn untried(&self, todo: Vec<Todo>, facts: &Facts) -> Vec<Todo> {
         let tried: Tried = self.kept(TRIED).unwrap_or_default();
         let is_new = |todo: &Todo| {
-            let then = tried.0.get(&format!("{todo:?}"));
+            let then = tried.0.get(&self.tried_as(todo));
             !then.is_some_and(|then| then.is_still_so(facts))
         };
         todo.into_iter().filter(is_new).collect()
@@ -265,9 +273,7 @@ impl Workspace<'_> {
                 }
                 Todo::Renew(place) => {
                     let _lease = self.lease()?;
-                    let mut place = self.place(place)?;
-                    place.not_renewed = Some(code());
-                    self.save_place(&place)?;
+                    self.wasnt_renewed(place, self.prints()?.now, code())?;
                     // That's said, and only leaving it alone for a while ends it.
                     return Ok(false);
                 }

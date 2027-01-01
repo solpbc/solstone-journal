@@ -65,7 +65,7 @@ impl KnownPlace {
     /// Nobody gets anything back from it with the recovery key of now alone.
     pub fn is_behind(&self) -> bool {
         let key = self.key.as_ref();
-        key.is_some_and(|key| key.is != WhichKey::Both)
+        key.is_some_and(|key| key.is_behind || key.is == WhichKey::Newer)
     }
 
     /// Nothing here can read or write there until this journal has that key.
@@ -78,16 +78,29 @@ impl KnownPlace {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WhichKey {
-    /// Only one from before the one of now.
+    /// One from before the one of now. The drive wasn't moved on yet, or it can
+    /// still have something that only that one opens.
     Earlier,
-    /// The one of now opens all of it. An earlier one still opens what was there
-    /// before.
-    Both,
     /// One that this journal doesn't know. It's older than what the drive is for.
     Newer,
 }
 
-/// Which recovery keys open a place.
+/// The print of what everything is sealed with, and the ones before it with when
+/// each was replaced, in that order.
+pub(crate) struct Prints {
+    pub(crate) now: Option<String>,
+    earlier: Vec<(String, i64)>,
+}
+
+impl Prints {
+    /// One was replaced before the other was, or before the one of now.
+    pub(crate) fn is_before(&self, one: &str, other: &str) -> bool {
+        let at = |key: &str| self.earlier.iter().position(|(print, _)| print == key);
+        at(one).is_some_and(|one| at(other).is_none_or(|other| one < other))
+    }
+}
+
+/// Which other recovery key a place needs, or may need.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PlaceKey {
     pub is: WhichKey,
@@ -95,45 +108,23 @@ pub struct PlaceKey {
     /// first, and then the last one that was replaced. None is one that this
     /// journal doesn't remember.
     pub before: Vec<Option<String>>,
-    /// A list for an earlier one can't be read, or it's damaged and a bundle has
-    /// no key anywhere else. So that one may still be needed, whatever `is` says.
+    /// The one of now doesn't open it yet.
     #[serde(skip)]
-    pub may_be_last: bool,
-    /// Nothing more can be done there. What's left for an earlier one is
-    /// damaged, and may still be all there is of something.
-    #[serde(skip)]
-    pub is_all: bool,
-    /// A zip's password is saved there. Those are only ever sealed for one key,
-    /// so once the one of now opens everything, no earlier one opens them.
-    #[serde(skip)]
-    pub passwords: bool,
+    pub is_behind: bool,
     /// When the newer one came.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub since: Option<String>,
-    /// The owner wants no earlier one to open it.
-    pub is_ending: bool,
-    /// Why it couldn't be moved on to the one of now, the last time.
+    /// Why that's still so after it was moved on to the one of now, or why it
+    /// couldn't be, the last time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
 }
 
 impl PlaceKey {
-    /// `now` is the print of what everything is sealed with, `earlier` has the
-    /// ones before it with when each was replaced, in that order, `newer` is
-    /// since when it has a newer one than this journal, and `going` is the
-    /// bundles whose passwords are removed there.
-    fn of(
-        place: &Place,
-        now: &str,
-        earlier: &[(String, i64)],
-        newer: Option<&String>,
-        going: &[String],
-    ) -> Option<Self> {
-        let is = match newer {
-            Some(_) => WhichKey::Newer,
-            None if place.is_behind(now) => WhichKey::Earlier,
-            None => WhichKey::Both,
-        };
+    /// None when it needs no other than the one of now. `newer` is since when it
+    /// has a newer one than this journal.
+    pub(crate) fn of(place: &Place, prints: &Prints, newer: Option<&String>) -> Option<Self> {
+        let (now, earlier) = (prints.now.as_deref()?, &prints.earlier);
         // Not by the time, because a clock can be wrong.
         let at = |key: &str| earlier.iter().position(|(print, _)| print == key);
         let mut lists: Vec<_> = place.earlier(now).collect();
@@ -167,16 +158,16 @@ impl PlaceKey {
             Some(jiff::Timestamp::from_second(*until).ok()?.to_string())
         });
         let key = Self {
-            is,
+            is: match newer {
+                Some(_) => WhichKey::Newer,
+                None => WhichKey::Earlier,
+            },
             before: before.collect(),
-            may_be_last: !all_known || lists.iter().any(|list| list.stays || list.unread),
-            is_all: is == WhichKey::Both && lists.iter().all(|list| list.stays),
-            passwords: place.passwords.keys().any(|id| !going.contains(id)),
+            is_behind: place.is_behind(now),
             since: newer.cloned(),
-            is_ending: place.only.as_deref() == Some(now),
-            code: place.not_renewed.clone(),
+            code: place.why_not_renewed(now).cloned(),
         };
-        (is != WhichKey::Both || !key.before.is_empty()).then_some(key)
+        (newer.is_some() || key.is_behind || !key.before.is_empty()).then_some(key)
     }
 }
 
@@ -216,14 +207,19 @@ fn own_name(path: &str) -> String {
 }
 
 impl Workspace<'_> {
+    pub(crate) fn prints(&self) -> Done<Prints> {
+        let now = self.secret_if_any()?.map(|secret| secret.print());
+        let earlier = self.recovery.earlier()?.into_iter();
+        let earlier = earlier.map(|one| (print_of(&one.secret), one.until));
+        let earlier = earlier.collect();
+        Ok(Prints { now, earlier })
+    }
+
     /// The places that are on record, without asking any drive.
     pub fn known_places(&self) -> Done<Vec<KnownPlace>> {
         let mounts = self.mounts()?;
         let volumes = self.disks.mounts();
-        let now = self.secret_if_any()?.map(|secret| secret.print());
-        let earlier = self.recovery.earlier()?.into_iter();
-        let earlier = earlier.map(|one| (print_of(&one.secret), one.until));
-        let earlier: Vec<_> = earlier.collect();
+        let prints = self.prints()?;
         let changes = self.changes()?;
         // One that never took anything isn't a place yet.
         let places = self.places_on_record()?.into_iter();
@@ -237,8 +233,7 @@ impl Workspace<'_> {
             // put back. A drive that isn't used is never asked again.
             let newer = place.newer.as_ref();
             let newer = newer.filter(|since| !changes.contains(since));
-            let key = now.as_ref();
-            let key = key.and_then(|now| PlaceKey::of(&place, now, &earlier, newer, &going));
+            let key = PlaceKey::of(&place, &prints, newer);
             // Plugged in again, it's still no use to this journal.
             let is_newer = key.as_ref().is_some_and(|key| key.is == WhichKey::Newer);
             let shown = self.shown(&place, is_mounted && was_there && !is_newer);

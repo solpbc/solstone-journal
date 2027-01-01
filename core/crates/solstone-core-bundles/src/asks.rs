@@ -76,10 +76,6 @@ pub enum Ask {
         place: String,
         at: String,
     },
-    /// See [`Workspace::no_earlier_key`].
-    NoEarlierKey {
-        place: String,
-    },
     /// See [`Workspace::try_place_again`].
     TryPlaceAgain {
         place: String,
@@ -171,7 +167,6 @@ impl Ask {
             Self::Check { .. } => "check",
             Self::StopCheck { .. } => "stop_check",
             Self::Lost { .. } => "lost",
-            Self::NoEarlierKey { .. } => "no_earlier_key",
             Self::TryPlaceAgain { .. } => "try_place_again",
             Self::Off => "off",
             Self::Import { .. } => "import",
@@ -202,7 +197,6 @@ impl Ask {
             Self::Check { place }
             | Self::StopCheck { place }
             | Self::Lost { place, .. }
-            | Self::NoEarlierKey { place }
             | Self::TryPlaceAgain { place } => place,
             Self::Place { .. } | Self::Off => PLACE,
         }

@@ -81,9 +81,7 @@ pub use out::{
     Behind, Goal, Missing, MissingOne, NoGoal, NotIn, NotOut, Out, OutAsked, OutRest, OutWait,
     RenamedOne, TakeOut, Tally, ToTakeOut, Told, Words,
 };
-pub use place::{
-    Checks, DriveKind, Has, JournalKey, LeftThere, NotBound, Recovery, ShownPlace, Tried,
-};
+pub use place::{Checks, DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace, Tried};
 pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
 #[cfg(feature = "full-tests")]

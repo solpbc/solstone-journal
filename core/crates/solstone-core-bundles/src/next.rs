@@ -12,7 +12,7 @@ use std::collections::HashSet;
 use jiff::{SignedDuration, Timestamp};
 
 use crate::out::{OutRest, OutWait};
-use crate::place::{Checks, Has};
+use crate::place::Checks;
 use crate::workspace::{Pause, Rest, Saving, Since, Wait};
 
 pub(crate) const DAY: SignedDuration = SignedDuration::from_hours(24);
@@ -43,8 +43,8 @@ pub struct Records {
     pub unsearched: Vec<String>,
     /// What's being taken out, oldest first.
     pub outs: Vec<OnWayOut>,
-    /// Whether the owner has the recovery key.
-    pub has: Has,
+    /// The owner typed in the recovery key of now.
+    pub is_typed_in: bool,
 }
 
 /// Something that's being taken out.
@@ -91,10 +91,9 @@ pub struct OnRecord {
     /// An earlier recovery key opens it. Nothing is saved there until it's the
     /// one of now.
     pub is_behind: bool,
-    /// An earlier one still opens what was there before.
-    pub has_earlier: bool,
-    /// Its owner wants that to end.
-    pub no_earlier: bool,
+    /// Something there is, or may be, for an earlier one. That's also so as long
+    /// as it's behind.
+    pub needs_earlier: bool,
 }
 
 /// One thing to do, with the id it's about.
@@ -174,11 +173,7 @@ impl Records {
             let places = places();
             places.filter(|place| place.gone_at.is_none_or(|then| then != facts.since.mounts))
         };
-        let renew = usable().filter(|place| match self.has {
-            Has::Unknown => false,
-            Has::Copied => place.is_behind || place.has_earlier && place.no_earlier,
-            Has::Kept => place.is_behind || place.has_earlier,
-        });
+        let renew = usable().filter(|place| self.is_typed_in && place.needs_earlier);
         let tidy = usable().filter(|place| place.has_left);
         let check = usable().filter(|place| wants_check(place, facts.now));
         clear
@@ -531,7 +526,7 @@ mod tests {
             unsorted: vec!["old".into(), "s".into()],
             unsearched: vec!["s".into()],
             outs: Vec::new(),
-            has: Has::Kept,
+            is_typed_in: true,
         };
         let all = [
             Todo::Clear("old".into()),
@@ -547,6 +542,23 @@ mod tests {
             Todo::Check("p".into()),
         ];
         assert_eq!(records.next(&facts(MOUNTS, ROOM)), all);
+    }
+
+    /// Nothing on a drive is changed for a recovery key that nobody typed in.
+    #[test]
+    fn a_new_key_waits_until_its_typed_in() {
+        let with = |is_typed_in: bool| Records {
+            places: vec![OnRecord {
+                is_behind: true,
+                needs_earlier: true,
+                ..place()
+            }],
+            is_typed_in,
+            ..Records::default()
+        };
+        assert_eq!(with(false).next(&facts(MOUNTS, ROOM)), []);
+        let renew = Todo::Renew("p".into());
+        assert_eq!(with(true).next(&facts(MOUNTS, ROOM)), [renew]);
     }
 
     /// One file or bundle comes before anything that's brought in, and all of

@@ -201,15 +201,20 @@ impl Records {
     }
 
     pub(crate) fn strip(&self) -> Value {
-        let (to_keep, newer) = (self.keys_to_keep(), self.with_a_newer_key());
+        let about_keys = |out: &mut Value| {
+            for (name, all) in [
+                ("keep_key", self.keys_to_keep()),
+                ("newer_key", self.with_a_newer_key()),
+                ("unused", self.not_used()),
+            ] {
+                if !all.is_empty() {
+                    out[name] = all.into();
+                }
+            }
+        };
         if self.places.is_empty() && self.lost.is_empty() {
             let mut out = json!({"archive": "can_turn_on", "key": self.key});
-            if !to_keep.is_empty() {
-                out["keep_key"] = to_keep.into();
-            }
-            if !newer.is_empty() {
-                out["newer_key"] = newer.into();
-            }
+            about_keys(&mut out);
             if let Some(was) = self.was_on() {
                 out["was"] = was;
             }
@@ -260,12 +265,7 @@ impl Records {
         if let Some(waiting) = self.waiting(&items) {
             out["waiting"] = waiting;
         }
-        if !to_keep.is_empty() {
-            out["keep_key"] = to_keep.into();
-        }
-        if !newer.is_empty() {
-            out["newer_key"] = newer.into();
-        }
+        about_keys(&mut out);
         if let Some(place) = self.is_renewed() {
             out["doing"] = json!({"what": "renew", "place": place.id});
         }
@@ -631,8 +631,8 @@ pub(crate) mod tests {
     use std::collections::BTreeMap;
 
     use solstone_core_bundles::{
-        Ask, Bundle, Checks, Counts, Held, LeftThere, Looks, Nothing, PlaceKey, Rest, Saved,
-        WhichKey, Years,
+        Bundle, Checks, Counts, Held, LeftThere, Looks, Nothing, PlaceKey, Rest, Saved, WhichKey,
+        Years,
     };
     use solstone_core_journal_config::TimeZone;
 
@@ -804,11 +804,8 @@ pub(crate) mod tests {
         Some(PlaceKey {
             is,
             before: before.iter().map(|at| Some((*at).to_owned())).collect(),
-            may_be_last: false,
-            is_all: false,
-            passwords: false,
+            is_behind: is == WhichKey::Earlier,
             since: None,
-            is_ending: false,
             code: None,
         })
     }
@@ -872,46 +869,29 @@ pub(crate) mod tests {
         records.places.push(drive("q", Internal, 1, &ALL));
         assert_eq!(said(&records).0, 1);
 
-        // Both open it, and it has all its stars.
+        // The one of now opens it by now, so it has all its stars. Something for
+        // the earlier one is still there, and can't be read.
         records.places.pop();
-        records.places[0].key = key(WhichKey::Both, &["2027-01-15T08:00:00Z"]);
+        let key = records.places[0].key.as_mut().unwrap();
+        (key.is_behind, key.code) = (false, Some("place_failing".to_owned()));
         records.key.is_to_be_done_again = true;
         assert_eq!(
             said(&records),
             (2.into(), "only_copy".into(), "keep_originals".into())
         );
         assert!(records.strip().get("doing").is_none());
-        // Of a password that's saved there, only one of them opens it.
-        let passwords = |records: &Records| {
-            let key = records.key_of(&records.places[0]).unwrap();
-            key.get("passwords").cloned()
-        };
-        assert_eq!(passwords(&records), None);
-        records.places[0].key.as_mut().unwrap().passwords = true;
-        assert_eq!(passwords(&records), Some(json!(true)));
-        records.places[0].key.as_mut().unwrap().is = WhichKey::Earlier;
-        assert_eq!(passwords(&records), None);
-        records.places[0].key.as_mut().unwrap().is = WhichKey::Both;
-
-        // What's left for the earlier one is damaged, so nothing will change.
-        records.key.is_to_be_done_again = false;
-        assert!(records.strip().get("doing").is_some());
-        let code = |records: &Records| {
-            let key = records.key_of(&records.places[0]).unwrap();
-            key.get("code").cloned()
-        };
-        assert_eq!(code(&records), None);
-        records.places[0].key.as_mut().unwrap().may_be_last = true;
-        assert_eq!(code(&records), Some(json!("old_key_stays")));
-        // That can be tried again, but not while the drive is away.
-        records.places[0].key.as_mut().unwrap().code = Some("place_full".to_owned());
-        assert_eq!(code(&records), Some(json!("place_full")));
-        records.places[0].there = false;
-        assert_eq!(code(&records), Some(json!("old_key_stays")));
-        records.places[0].there = true;
+        let strip = records.strip();
+        assert_eq!(strip["keep_key"][0]["places"][0]["opens"], true);
+        let key = records.key_of(&records.places[0]).unwrap();
+        assert_eq!(
+            (&key["is"], &key["code"], &key["opens"]),
+            (&json!("earlier"), &json!("place_failing"), &json!(true))
+        );
+        // Asked to, it's tried again. How long the one of now had been on a
+        // screen says nothing about that.
         records.places[0].key.as_mut().unwrap().code = None;
-        records.places[0].key.as_mut().unwrap().is_all = true;
-        assert!(records.strip().get("doing").is_none());
+        let strip = records.strip();
+        assert_eq!(strip["doing"], json!({"what": "renew", "place": "p"}));
     }
 
     /// Each has to be kept for as long as something only opens with it, used
@@ -926,8 +906,9 @@ pub(crate) mod tests {
         };
         let mut all = records(&["a"], vec![with("new", None)]);
         assert!(all.strip().get("keep_key").is_none());
-        all.places
-            .push(with("both", key(WhichKey::Both, &[second])));
+        let mut rest = with("rest", key(WhichKey::Earlier, &[second]));
+        rest.key.as_mut().unwrap().is_behind = false;
+        all.places.push(rest);
         all.places
             .push(with("behind", key(WhichKey::Earlier, &[second])));
         let mut lost = with("lost", key(WhichKey::Earlier, &[first]));
@@ -956,41 +937,13 @@ pub(crate) mod tests {
             let places = places.iter().map(|place| (*place).to_owned());
             (before.to_owned(), places.collect::<Vec<_>>())
         };
-        // The one of now was typed in while it was on the screen.
-        all.key.is_to_be_done_again = true;
+        // Also where the one of now opens everything that there's a key for.
         let strip = all.strip();
+        let opens = |at: usize| strip["keep_key"][0]["places"][at].get("opens");
+        assert_eq!((opens(0), opens(1)), (Some(&json!(true)), None));
         let of_first = wants(first, &["lost lost", "off off"]);
-        assert_eq!(
-            named(&strip),
-            [
-                wants(second, &["both used", "behind used", "off off"]),
-                of_first.clone()
-            ]
-        );
-        // Nobody needs it for one whose owner wants it to end, but for what it
-        // alone opens until then.
-        for place in ["both", "behind"] {
-            all.asks.push(Ask::NoEarlierKey {
-                place: place.to_owned(),
-            });
-        }
-        assert_eq!(
-            named(&all.strip()),
-            [wants(second, &["behind used", "off off"]), of_first.clone()]
-        );
-        // The same for everybody who has the one of now.
-        all.asks.clear();
-        all.key.is_to_be_done_again = false;
-        assert_eq!(
-            named(&all.strip()),
-            [wants(second, &["behind used", "off off"]), of_first.clone()]
-        );
-        // What's damaged there stays, and only that one may open it.
-        all.places[1].key.as_mut().unwrap().may_be_last = true;
-        assert_eq!(
-            named(&all.strip())[0],
-            wants(second, &["both used", "behind used", "off off"])
-        );
+        let of_second = wants(second, &["rest used", "behind used", "off off"]);
+        assert_eq!(named(&strip), [of_second, of_first]);
         // Nothing is turned on, and the drives still lie in a drawer.
         all.places.clear();
         all.lost.clear();
@@ -1372,6 +1325,43 @@ pub(crate) mod tests {
         // With one in use it's only an old drive.
         all.places = vec![drive("p", External, 1, &["a"])];
         assert!(all.strip().get("was").is_none());
+    }
+
+    /// Nobody thinks of a drive in a drawer before the recovery key is changed,
+    /// and after that only the one before opens it.
+    #[test]
+    fn what_else_the_recovery_key_opens() {
+        let mut all = records(&["a"], vec![drive("p", External, 1, &["a"])]);
+        assert!(all.strip().get("unused").is_none());
+        let off = |id: &str, of: Option<PlaceKey>| {
+            let mut place = drive(id, External, 20, &["a"]);
+            (place.off, place.there, place.key) = (true, false, of);
+            place
+        };
+        let mut lost = drive("lost", External, 20, &["a"]);
+        (lost.lost, lost.there) = (Some(ago(3)), false);
+        all.lost = vec![lost];
+        let mut empty = off("empty", None);
+        empty.holds.clear();
+        let before = key(WhichKey::Earlier, &["2027-01-15T08:00:00Z"]);
+        all.unused = vec![off("same", None), off("before", before), empty];
+        let wants = json!([
+            {"place": "lost", "name": "lost", "there": false, "state": "lost", "opens": true},
+            {"place": "same", "name": "same", "there": false, "state": "off", "opens": true},
+            {"place": "before", "name": "before", "there": false, "state": "off"},
+        ]);
+        assert_eq!(all.strip()["unused"], wants);
+        // There's no recovery key here, so it opens nothing.
+        let state = std::mem::take(&mut all.key.state);
+        let opens = |one: &Value| one.get("opens").is_some();
+        assert!(!all.strip()["unused"].as_array().unwrap().iter().any(opens));
+        all.key.state = state;
+        // With nothing on it's the same.
+        all.places.clear();
+        all.lost.clear();
+        let strip = all.strip();
+        assert_eq!(strip["archive"], "can_turn_on");
+        assert_eq!(strip["unused"], json!([wants[1], wants[2]]));
     }
 
     /// With nothing on it, all that's missing is another one.

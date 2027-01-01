@@ -564,6 +564,10 @@ impl Recovery for NoKey {
         Ok(None)
     }
 
+    fn is_typed_in(&self) -> io::Result<bool> {
+        Ok(false)
+    }
+
     fn bind(&self) -> Result<String, NotBound> {
         Err(NotBound::NotConfirmed)
     }
@@ -1139,11 +1143,11 @@ impl<'a> Workspace<'a> {
             Err(WorkError::Damaged) => Vec::new(),
             places => places?,
         };
-        let now = self.secret_if_any()?.map(|secret| secret.print());
+        let prints = self.prints()?;
         let places = places.iter();
-        let places = places.map(|place| self.on_record(place, now.as_deref()));
+        let places = places.map(|place| self.on_record(place, &prints));
         Ok(Records {
-            has: self.recovery.has()?,
+            is_typed_in: self.recovery.is_typed_in()?,
             bundles: bundles.collect(),
             places: places.collect(),
             outs: self.on_way_out()?,

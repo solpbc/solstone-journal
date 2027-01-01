@@ -174,6 +174,8 @@ impl Workspace<'_> {
             if own.is_empty() {
                 // Its pieces can be fine. Nothing here can tell.
                 at.no_key.insert(bundle.clone());
+                // With its key back, it's read from the start.
+                at.read.remove(bundle);
                 for piece in pieces {
                     known.insert(piece?.name);
                 }
@@ -183,6 +185,8 @@ impl Workspace<'_> {
                 }
                 continue;
             }
+            // An earlier run can have had none.
+            at.no_key.remove(bundle);
             let was_read = at.read.get(bundle);
             let from = if was_read.is_some_and(|read| read.contains(number)) {
                 usize::MAX

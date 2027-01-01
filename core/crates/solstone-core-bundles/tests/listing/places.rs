@@ -18,8 +18,8 @@ use std::time::{Duration, SystemTime};
 
 use solstone_core_backup::{EarlierSecret, bundle_secret};
 use solstone_core_bundles::{
-    Disks, DriveKind, Found, Has, NotBound, Pause, Problem, RecoverError, Recovered, Recovery,
-    Rest, Room, Saved, Step, Wait, Why, WorkError, Workspace, recover,
+    Disks, DriveKind, Found, NotBound, Pause, Problem, RecoverError, Recovered, Recovery, Rest,
+    Room, Saved, Step, Wait, Why, WorkError, Workspace, recover,
 };
 use tempfile::TempDir;
 
@@ -49,7 +49,7 @@ struct Journal {
     spare: Cell<i64>,
     key: RefCell<Option<String>>,
     earlier: RefCell<Vec<EarlierSecret>>,
-    has: Cell<Has>,
+    typed_in: Cell<bool>,
     bound: Cell<bool>,
 }
 
@@ -68,12 +68,12 @@ impl Recovery for Journal {
         Ok(self.earlier.borrow().clone())
     }
 
-    fn has(&self) -> io::Result<Has> {
-        Ok(self.has.get())
+    fn is_typed_in(&self) -> io::Result<bool> {
+        Ok(self.typed_in.get())
     }
 
     fn bind(&self) -> Result<String, NotBound> {
-        if self.has.get() == Has::Unknown {
+        if !self.typed_in.get() {
             return Err(NotBound::NotConfirmed);
         }
         self.bound.set(true);
@@ -189,7 +189,7 @@ impl Desk {
                 spare: Cell::new(1 << 40),
                 key: RefCell::new(Some(KEY.to_owned())),
                 earlier: RefCell::default(),
-                has: Cell::new(Has::Kept),
+                typed_in: Cell::new(true),
                 bound: Cell::new(false),
             },
             drive: folder(),
@@ -1910,9 +1910,9 @@ fn by_hand_with_the_official_program() {
         let locked = [(); 2].map(|()| passwords::saved_with_it(&desk, &drives, &place));
         if changed {
             desk.gets_key(new, 1);
-            desk.journal.has.set(Has::Copied);
+            desk.journal.typed_in.set(true);
             desk.renew(&drives, &place).unwrap();
-            assert_eq!(desk.lists_of_keys(), 4);
+            assert_eq!(desk.lists_of_keys(), 2);
         }
         let ours = desk.drive.path().join("solstone-archive");
         let mut lost = Vec::new();

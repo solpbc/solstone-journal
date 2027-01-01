@@ -116,7 +116,8 @@ impl Records {
         out
     }
 
-    /// Which recovery keys open it. None when it's only the one of now.
+    /// Which other recovery key it needs, or may need. None when it's only the
+    /// one of now.
     pub(crate) fn key_of(&self, place: &KnownPlace) -> Option<Value> {
         let key = place.key.as_ref()?;
         let mut out = json!({"is": key.is, "waits_for": self.key_waits_for(place)});
@@ -126,39 +127,20 @@ impl Records {
         if let Some(since) = &key.since {
             out["since"] = since.clone().into();
         }
-        if key.is == WhichKey::Both && key.passwords {
-            out["passwords"] = true.into();
-        }
-        // Then the one of now may not open everything, and may never do. Where
-        // something went wrong too, that comes first while it can be tried again.
-        let stays = key.is == WhichKey::Both && key.may_be_last;
-        if let Some(code) = key.code.as_ref().filter(|_| place.there || !stays) {
+        if let Some(code) = &key.code {
             out["code"] = code_of(code).into();
-        } else if stays {
-            out["code"] = "old_key_stays".into();
         }
-        if self.is_ending(place) {
-            out["ending"] = true.into();
+        if self.opens(place) {
+            out["opens"] = true.into();
         }
         Some(out)
-    }
-
-    /// The owner wants no earlier recovery key to open it.
-    fn is_ending(&self, place: &KnownPlace) -> bool {
-        let is_it = |ask: &Ask| matches!(ask, Ask::NoEarlierKey { place: of } if *of == place.id);
-        place.key.as_ref().is_some_and(|key| key.is_ending) || self.asks.iter().any(is_it)
     }
 
     /// What has to happen before the recovery key of now is the only one that
     /// opens it. None when that's being done, or when nothing here can do it.
     fn key_waits_for(&self, place: &KnownPlace) -> Option<&'static str> {
-        let is = place.key.as_ref()?.is;
-        let test = match self.key.state {
-            KeyState::None | KeyState::Untested => true,
-            // It was typed right off a screen, so the one before stays for now.
-            _ => is == WhichKey::Both && self.key.is_to_be_done_again && !self.is_ending(place),
-        };
-        match is {
+        let test = matches!(self.key.state, KeyState::None | KeyState::Untested);
+        match place.key.as_ref()?.is {
             WhichKey::Newer => None,
             _ if place.off || place.lost.is_some() => Some("off"),
             _ if test => Some("test"),
@@ -171,8 +153,7 @@ impl Records {
     pub(crate) fn is_renewed(&self) -> Option<&KnownPlace> {
         let is_it = |place: &&KnownPlace| {
             let key = place.key.as_ref();
-            let can_be = key
-                .is_some_and(|key| key.is != WhichKey::Newer && key.code.is_none() && !key.is_all);
+            let can_be = key.is_some_and(|key| key.is != WhichKey::Newer && key.code.is_none());
             can_be && self.key_waits_for(place).is_none()
         };
         self.places.iter().find(is_it)
@@ -184,21 +165,8 @@ impl Records {
     pub(crate) fn keys_to_keep(&self) -> Vec<Value> {
         let mut all: BTreeMap<Reverse<Option<&str>>, Vec<Value>> = BTreeMap::new();
         for place in self.places.iter().chain(&self.lost).chain(&self.unused) {
-            let has_any = !place.holds.is_empty() || place.elsewhere > 0;
-            let Some(key) = place.key.as_ref().filter(|_| has_any) else {
-                continue;
-            };
-            // The one of now opens it too, and the owner has that, or wants no
-            // other. What's damaged may still be all that's left of a key.
-            let has_now = match self.key.state {
-                KeyState::None | KeyState::Untested => false,
-                _ => !self.key.is_to_be_done_again,
-            };
-            let is_enough = key.is == WhichKey::Both && !key.may_be_last;
-            if is_enough && (has_now || self.is_ending(place)) {
-                continue;
-            }
-            for before in &key.before {
+            let key = place.key.as_ref().filter(|_| has_any(place));
+            for before in key.iter().flat_map(|key| &key.before) {
                 let shown = self.named_with_state(place);
                 all.entry(Reverse(before.as_deref()))
                     .or_default()
@@ -218,8 +186,24 @@ impl Records {
         newer.map(|place| self.named_with_state(place)).collect()
     }
 
+    /// The ones with something on them that aren't used, or are lost. Before the
+    /// recovery key is changed, its owner can want to know which of them need it.
+    pub(crate) fn not_used(&self) -> Vec<Value> {
+        let all = self.lost.iter().chain(&self.unused);
+        let all = all.filter(|place| has_any(place));
+        all.map(|place| self.named_with_state(place)).collect()
+    }
+
+    /// The recovery key of now opens what's there, as far as anything does.
+    fn opens(&self, place: &KnownPlace) -> bool {
+        self.key.state != KeyState::None && !place.is_behind()
+    }
+
     fn named_with_state(&self, place: &KnownPlace) -> Value {
         let mut shown = self.named_place(place);
+        if self.opens(place) {
+            shown["opens"] = true.into();
+        }
         if place.lost.is_some() {
             shown["state"] = "lost".into();
         } else if place.off {
@@ -389,34 +373,8 @@ pub(crate) async fn try_again(
     .await
 }
 
-/// From now on, or from when it's there again, no earlier recovery key opens
-/// it. Nobody gets that before they've typed in the one of now.
-pub(crate) async fn no_earlier_key(
-    State(archive): State<Arc<Archive>>,
-    Named(id): Named<String>,
-) -> Response {
-    act(archive, move |archive| {
-        let records = Records::of(archive)?;
-        let place = records.place_called(&id)?;
-        let id = used(place)?;
-        match place.key.as_ref().map(|key| key.is) {
-            None => return Ok(done()),
-            Some(WhichKey::Newer) => return Err(No::now("newer_key")),
-            Some(_) => {}
-        }
-        if matches!(records.key.state, KeyState::None | KeyState::Untested) {
-            return Err(No::now("key_untested"));
-        }
-        if !records.is_ending(place) {
-            // What went wrong before that is over.
-            archive.workspace().seen(id)?;
-            archive.wants(&Ask::NoEarlierKey {
-                place: id.to_owned(),
-            })?;
-        }
-        Ok(done())
-    })
-    .await
+fn has_any(place: &KnownPlace) -> bool {
+    !place.holds.is_empty() || place.elsewhere > 0
 }
 
 #[derive(Deserialize)]
