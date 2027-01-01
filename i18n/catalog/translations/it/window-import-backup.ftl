@@ -2432,8 +2432,8 @@ journal.window.import.removal.items.body.span = dati del corpo da { $first_day }
 
 journal.window.import.removal.items.originals = { $quantity ->
     [one] il file originale che ha conservato
-    [many] i { $original_count } di file originali che ha conservato
-   *[other] i { $original_count } file originali che ha conservato
+    [many] i file originali che ha conservato ({ $original_count })
+   *[other] i file originali che ha conservato ({ $original_count })
 }
 
 journal.window.import.removal.items.segment.day = { $quantity ->
@@ -2608,14 +2608,14 @@ journal.window.import.removal.shared.move = { $quantity ->
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
     [one] il segmento che viene da esse e che era già stato spostato singolarmente nel cestino viene cancellato con esse.
-    [many] i { $waiting_segments } di segmenti che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
-   *[other] i { $waiting_segments } segmenti che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
+    [many] i segmenti ({ $waiting_segments }) che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
+   *[other] i segmenti ({ $waiting_segments }) che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
 }
 
 journal.window.import.removal.waiting.one.import = { $quantity ->
     [one] il segmento che viene da essa e che era già stato spostato singolarmente nel cestino viene cancellato con essa.
-    [many] i { $waiting_segments } di segmenti che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
-   *[other] i { $waiting_segments } segmenti che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
+    [many] i segmenti ({ $waiting_segments }) che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
+   *[other] i segmenti ({ $waiting_segments }) che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
 }
 
 journal.window.import.response.apple.insufficient.space = servono circa{ $slot1 }{ $need }{ $slot2 }liberi e il disco ha{ $slot3 }{ $free }{ $slot4 }liberi, come riporta il sistema. libera circa{ $slot5 }{ $difference }, poi avvia l'importazione.
@@ -4020,11 +4020,11 @@ journal.window.import.journal.archive.start.merge = avvia l'unione
 
 journal.window.import.transfer.discard.action = scarta il caricamento
 
-journal.window.import.transfer.discard.body.device = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
+journal.window.import.transfer.discard.body.device = verrà scartato ciò che è stato caricato finora nel tuo diario ({ $sent }), quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
 
 journal.window.import.transfer.discard.body.empty = il caricamento verrà interrotto, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
 
-journal.window.import.transfer.discard.body.generic = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
+journal.window.import.transfer.discard.body.generic = verrà scartato ciò che è stato caricato finora nel tuo diario ({ $sent }), quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
 
 journal.window.import.transfer.discard.keep.paused = conserva il caricamento in pausa
 

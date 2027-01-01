@@ -132,7 +132,7 @@ journal.window.entities.copy.conn.evidence.more = visualizzati: { $slot1 } di { 
 
 journal.window.entities.copy.conn.evidence.view.entity = vedi l'entità →
 
-journal.window.entities.copy.conn.horizon = le connessioni per il tempo passato nello stesso luogo risalgono solo fino a { $slot1 }. i { $slot2 } giorni precedenti restano nel tuo diario; mancano ancora le connessioni.
+journal.window.entities.copy.conn.horizon = le connessioni per il tempo passato nello stesso luogo risalgono solo fino a { $slot1 }. i giorni precedenti ({ $slot2 }) restano nel tuo diario; mancano ancora le connessioni.
 
 journal.window.entities.copy.conn.horizon.one = le connessioni per il tempo passato nello stesso luogo risalgono solo fino a { $slot1 }. un giorno precedente resta nel tuo diario; mancano ancora le connessioni.
 
@@ -358,7 +358,7 @@ journal.window.entities.copy.grid.lede = { $slot1 } { $slot2 } su { $slot3 } { $
 
 journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
-journal.window.entities.copy.grid.show.all = mostra tutti i { $slot1 } { $slot2 }
+journal.window.entities.copy.grid.show.all = mostra tutte le { $slot2 } ({ $slot1 })
 
 journal.window.entities.copy.grid.title = note nel tempo
 

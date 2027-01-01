@@ -7439,7 +7439,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656e63652e766965772e656e74697479 = vedi l'entità →
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e686f72697a6f6e = le connessioni per il tempo passato nello stesso luogo risalgono solo fino a { "{day}" }. i { "{n}" } giorni precedenti restano nel tuo diario; mancano ancora le connessioni.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e686f72697a6f6e = le connessioni per il tempo passato nello stesso luogo risalgono solo fino a { "{day}" }. i giorni precedenti ({ "{n}" }) restano nel tuo diario; mancano ancora le connessioni.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e686f72697a6f6e2e6f6e65 = le connessioni per il tempo passato nello stesso luogo risalgono solo fino a { "{day}" }. un giorno precedente resta nel tuo diario; mancano ancora le connessioni.
 
@@ -7669,7 +7669,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e6c656465 = 
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e72616e6765 = { "{from}" } – { "{to}" }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e73686f772e616c6c = mostra tutti i { "{n}" } { "{observation_unit}" }
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e73686f772e616c6c = mostra tutte le { "{observation_unit}" } ({ "{n}" })
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e7469746c65 = note nel tempo
 
@@ -14843,8 +14843,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e636f6e6e656374696f6e732e686f72697a6f6e2
 
 m6a6f75726e616c2e77696e646f772e686f6d652e636f6e6e656374696f6e732e686f72697a6f6e2e6561726c6965722e64617973 = { $i18nCategory ->
     [one] un giorno precedente è ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
-    [many] i { $earlier_days } di giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
-   *[other] i { $earlier_days } giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
+    [many] i giorni precedenti ({ $earlier_days }) sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
+   *[other] i giorni precedenti ({ $earlier_days }) sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
 }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e636f6e6e656374696f6e732e6d656e74696f6e732e636f756e74 = { $i18nCategory ->
@@ -17929,8 +17929,8 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e626f647
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e6f726967696e616c73 = { $i18nCategory ->
     [one] il file originale che ha conservato
-    [many] i { $original_count } di file originali che ha conservato
-   *[other] i { $original_count } file originali che ha conservato
+    [many] i file originali che ha conservato ({ $original_count })
+   *[other] i file originali che ha conservato ({ $original_count })
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e6974656d732e7365676d656e742e646179 = { $i18nCategory ->
@@ -18117,14 +18117,14 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e7368617265642e6d6f7
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e77616974696e672e6d616e792e696d706f727473 = { $i18nCategory ->
     [one] il segmento che viene da esse e che era già stato spostato singolarmente nel cestino viene cancellato con esse.
-    [many] i { $waiting_segments } di segmenti che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
-   *[other] i { $waiting_segments } segmenti che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
+    [many] i segmenti ({ $waiting_segments }) che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
+   *[other] i segmenti ({ $waiting_segments }) che vengono da esse e che erano già stati spostati singolarmente nel cestino vengono cancellati con esse.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e77616974696e672e6f6e652e696d706f7274 = { $i18nCategory ->
     [one] il segmento che viene da essa e che era già stato spostato singolarmente nel cestino viene cancellato con essa.
-    [many] i { $waiting_segments } di segmenti che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
-   *[other] i { $waiting_segments } segmenti che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
+    [many] i segmenti ({ $waiting_segments }) che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
+   *[other] i segmenti ({ $waiting_segments }) che vengono da essa e che erano già stati spostati singolarmente nel cestino vengono cancellati con essa.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e696e73756666696369656e742e7370616365 = servono circa{ " " }{ $need }{ " " }liberi e il disco ha{ " " }{ $free }{ " " }liberi, come riporta il sistema. libera circa{ " " }{ $difference }, poi avvia l'importazione.
@@ -18985,11 +18985,11 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e64657461696c2e707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e616374696f6e = scarta il caricamento
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e646576696365 = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e646576696365 = verrà scartato ciò che è stato caricato finora nel tuo diario ({ $sent }), quindi dovrai ricominciare il caricamento. sul tuo { $device } non cambia nulla.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e656d707479 = il caricamento verrà interrotto, quindi dovrai ricominciarlo. sul tuo dispositivo non cambia nulla.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e67656e65726963 = verranno scartati i { $sent } caricati finora nel tuo diario, quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
+m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e626f64792e67656e65726963 = verrà scartato ciò che è stato caricato finora nel tuo diario ({ $sent }), quindi dovrai ricominciare il caricamento. sul tuo dispositivo non cambia nulla.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e646973636172642e6b6565702e706175736564 = conserva il caricamento in pausa
 
@@ -26178,7 +26178,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e696d706f727465642e646179 = importato { $imported_day }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e76697369626c652e636f756e74 = mostra i { $shown } più recenti di { $total }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e76697369626c652e636f756e74 = vengono mostrati i più recenti ({ $shown } su { $total }).
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6b696e642e6261636b75702e6261636b75702e636f70696573 = copie di backup
 
@@ -32654,8 +32654,8 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e68656164696e672e6e6f2e73656e746
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6b6e6f776e2e616c6c2e73616d706c6573 = { $i18nCategory ->
     [one] { $samples } campione
-    [many] tutti i { $samples } campioni
-   *[other] tutti i { $samples } campioni
+    [many] tutti i campioni ({ $samples })
+   *[other] tutti i campioni ({ $samples })
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6b6e6f776e2e636c6f73652e706c61796572 = chiudi lettore

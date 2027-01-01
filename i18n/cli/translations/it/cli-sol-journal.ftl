@@ -2052,9 +2052,9 @@ journal.cli.sol.entities.observations.oldest.moments.for.in.oldest.first = { $qu
    *[other] { $total } momenti per '{ $name }' in '{ $facet }', dal meno recente:
 }
 
-journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recent.of = visualizzi i { $shown } momenti più recenti su { $total } per '{ $name }'. aggiungi { $option_all } per vederli tutti.
+journal.cli.sol.entities.observations.partial.most.recent.showing.the.most.recent.of = visualizzi i momenti più recenti ({ $shown } su { $total }) per '{ $name }'. aggiungi { $option_all } per vederli tutti.
 
-journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = visualizzi i { $shown } momenti meno recenti su { $total } per '{ $name }'. aggiungi { $option_all } per vederli tutti.
+journal.cli.sol.entities.observations.partial.oldest.showing.the.oldest.of.moments = visualizzi i momenti meno recenti ({ $shown } su { $total }) per '{ $name }'. aggiungi { $option_all } per vederli tutti.
 
 journal.cli.sol.entities.observe.added.added.moments.for.in = { $quantity ->
     [one] aggiunto. { $count } momento per '{ $name }' in '{ $facet }'.

@@ -5186,8 +5186,8 @@ journal.window.speakers.known.close.player = chiudi lettore
 
 journal.window.speakers.known.all.samples = { $samples_quantity ->
     [one] { $samples } campione
-    [many] tutti i { $samples } campioni
-   *[other] tutti i { $samples } campioni
+    [many] tutti i campioni ({ $samples })
+   *[other] tutti i campioni ({ $samples })
 }
 
 journal.window.speakers.known.sample.counter = campione { $current } di { $total }

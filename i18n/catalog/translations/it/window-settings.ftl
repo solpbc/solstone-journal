@@ -2746,7 +2746,7 @@ journal.window.settings.removal.history.group.workout.count = { $quantity ->
 
 journal.window.settings.removal.history.imported.day = importato { $imported_day }
 
-journal.window.settings.removal.history.visible.count = mostra i { $shown } più recenti di { $total }.
+journal.window.settings.removal.history.visible.count = vengono mostrati i più recenti ({ $shown } su { $total }).
 
 journal.window.settings.removal.kind.backup.backup.copies = copie di backup
 

@@ -1571,8 +1571,8 @@ journal.window.home.connections.horizon.day = i collegamenti basati sul tempo pa
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
     [one] un giorno precedente è ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
-    [many] i { $earlier_days } di giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
-   *[other] i { $earlier_days } giorni precedenti sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
+    [many] i giorni precedenti ({ $earlier_days }) sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
+   *[other] i giorni precedenti ({ $earlier_days }) sono ancora nel tuo diario; quei collegamenti non sono ancora stati generati.
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->

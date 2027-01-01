@@ -5040,7 +5040,7 @@ m6a6f75726e616c2e636c692e686f73742e75736167652e636f6d6d616e6473 = Uso:{ "\u000a"
 
 m6a6f75726e616c2e636c692e686f73742e7761726d2e646576656c6f706d656e74 = Un GAP indica un componente accanto all'eseguibile di sviluppo che non è stato compilato e quindi non è stato verificato. warm lo indica per nome, senza considerarlo un errore.
 
-m6a6f75726e616c2e636c692e686f73742e7761726d2e696e76656e746f7279 = Warm verifica i { $count } binari nativi dichiarati nei pacchetti maturin { "bindings=\"bin\"" } dello strumento host.
+m6a6f75726e616c2e636c692e686f73742e7761726d2e696e76656e746f7279 = Warm controlla i binari nativi ({ $count }) dichiarati nei pacchetti maturin { "bindings=\"bin\"" } dello strumento host.
 
 m6a6f75726e616c2e636c692e686f73742e7761726d2e6c696e75782e64796e616d6963 = Su Linux, { "solstone-core-speakers-analyze" } e { "solstone-core-vad-analyze" } caricano dinamicamente { "ONNX Runtime" } incluso nel pacchetto, e { "solstone-core-vulkan-probe" } carica dinamicamente il loader { "Vulkan" } dell'host. Warm dimostra la risoluzione del loro loader e anche il loro avvio. qui non si afferma che { "solstone-core-describe" } sia statico o dinamico; la validazione della wheel vieta solo { "FFmpeg" } collegato dinamicamente.
 
@@ -10930,9 +10930,9 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e6f6
    *[other] { $total } momenti per '{ $name }' in '{ $facet }', dal meno recente:
 }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6d6f73742e726563656e742e73686f77696e672e7468652e6d6f73742e726563656e742e6f66 = visualizzi i { $shown } momenti più recenti su { $total } per '{ $name }'. aggiungi { "--all" } per vederli tutti.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6d6f73742e726563656e742e73686f77696e672e7468652e6d6f73742e726563656e742e6f66 = visualizzi i momenti più recenti ({ $shown } su { $total }) per '{ $name }'. aggiungi { "--all" } per vederli tutti.
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6f6c646573742e73686f77696e672e7468652e6f6c646573742e6f662e6d6f6d656e7473 = visualizzi i { $shown } momenti meno recenti su { $total } per '{ $name }'. aggiungi { "--all" } per vederli tutti.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f62736572766174696f6e732e7061727469616c2e6f6c646573742e73686f77696e672e7468652e6f6c646573742e6f662e6d6f6d656e7473 = visualizzi i momenti meno recenti ({ $shown } su { $total }) per '{ $name }'. aggiungi { "--all" } per vederli tutti.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6f6273657276652e61646465642e61646465642e6d6f6d656e74732e666f722e696e = { $i18nCategory ->
     [one] aggiunto. { $count } momento per '{ $name }' in '{ $facet }'.

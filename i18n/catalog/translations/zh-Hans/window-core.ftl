@@ -2619,13 +2619,13 @@ journal.window.home.week.said.unreadable = 无法读取“你说的”列表。
 
 journal.window.home.week.source.link = 来源
 
-journal.window.home.week.title.current = { $month }{ $slot1 }{ $day }日{ $slot2 }这一周
+journal.window.home.week.title.current = { $slot1 }{ $slot2 }{ $month }{ $day }日这一周
 
-journal.window.home.week.title.with.year = { $year }年{ $slot3 }{ $month }{ $slot1 }{ $day }日{ $slot2 }这一周
+journal.window.home.week.title.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ $year }年{ $month }{ $day }日这一周
 
-journal.window.home.week.unreadable.current = { $month }{ $slot1 }{ $day }日{ $slot2 }这一周{ $slot3 }无法读取。
+journal.window.home.week.unreadable.current = { $slot1 }{ $slot2 }{ $slot3 }{ $month }{ $day }日这一周无法读取。
 
-journal.window.home.week.unreadable.with.year = { $year }年{ $slot3 }{ $month }{ $slot1 }{ $day }日{ $slot2 }这一周无法读取。
+journal.window.home.week.unreadable.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ $year }年{ $month }{ $day }日这一周无法读取。
 
 journal.window.home.welcome.first.week.framing = 你的 journal 留着的大部分内容，大约一周后会变得有用，那时你的 journal 里有足够多天的内容来显示规律。目前，已经在发生的是：
 

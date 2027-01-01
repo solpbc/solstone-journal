@@ -2870,7 +2870,7 @@ journal.cli.host.usage.commands = Uso:{ $line_break }{ $commands }
 
 journal.cli.host.warm.development = Un GAP indica un componente accanto all'eseguibile di sviluppo che non è stato compilato e quindi non è stato verificato. warm lo indica per nome, senza considerarlo un errore.
 
-journal.cli.host.warm.inventory = Warm verifica i { $count } binari nativi dichiarati nei pacchetti maturin { $bindings } dello strumento host.
+journal.cli.host.warm.inventory = Warm controlla i binari nativi ({ $count }) dichiarati nei pacchetti maturin { $bindings } dello strumento host.
 
 journal.cli.host.warm.linux.dynamic = Su Linux, { $solstone_core_speakers_analyze } e { $solstone_core_vad_analyze } caricano dinamicamente { $onnx } incluso nel pacchetto, e { $solstone_core_vulkan_probe } carica dinamicamente il loader { $vulkan } dell'host. Warm dimostra la risoluzione del loro loader e anche il loro avvio. qui non si afferma che { $solstone_core_describe } sia statico o dinamico; la validazione della wheel vieta solo { $ffmpeg } collegato dinamicamente.
 
