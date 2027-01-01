@@ -46,8 +46,9 @@ pub struct HydratedSegmentEvidence {
     pub day: String,
     pub stream: String,
     pub segment: String,
+    /// The devices whose live recording this is, when the activity names none.
     #[serde(skip)]
-    photo_stream: Option<String>,
+    found_in: Vec<String>,
     pub transcript_url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub photo_url: Option<String>,
@@ -55,6 +56,30 @@ pub struct HydratedSegmentEvidence {
     /// output, when it has one that can be read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
+}
+
+impl HydratedSegmentEvidence {
+    /// Every device this segment may have been recorded on: the activity's
+    /// own, or those found when it names none.
+    pub fn recorded_on(&self) -> &[String] {
+        if self.found_in.is_empty() {
+            std::slice::from_ref(&self.stream)
+        } else {
+            &self.found_in
+        }
+    }
+
+    /// The one device whose photo and words can stand for this segment.
+    fn source(&self) -> &str {
+        one_device(&self.found_in, &self.stream)
+    }
+}
+
+fn one_device<'a>(found_in: &'a [String], stream: &'a str) -> &'a str {
+    match found_in {
+        [only] => only,
+        _ => stream,
+    }
 }
 
 /// Hydrated constituent activity view resolved live from facet JSONL.
@@ -720,8 +745,7 @@ fn hydrate_experience_cached<'a>(
     for act in &activities {
         for seg in &act.segment_evidence {
             if seg.photo_url.is_some() {
-                let source = seg.photo_stream.as_ref().unwrap_or(&seg.stream);
-                let mref = format!("{}/{}/{}", seg.day, source, seg.segment);
+                let mref = format!("{}/{}/{}", seg.day, seg.source(), seg.segment);
                 if seen_avail.insert(mref.clone())
                     && let Some(item) = hydrate_media_ref_cached(journal_root, &mref, cache)
                     && item.live
@@ -1161,19 +1185,14 @@ fn hydrate_activity_row_with(
             {
                 stats.live_segment_dir_calls += 1;
             }
-            // Local evidence can identify a source without changing participation or a share.
-            let inferred = if stream.is_empty() {
-                match recordings
-                    .unnamed_live_streams(journal_root, &act_ref.day, row, seg)
-                    .as_slice()
-                {
-                    [name] => Some(name.clone()),
-                    _ => None,
-                }
+            // `stream` stays empty when the activity names none: who took part,
+            // and what is deleted, follow it.
+            let found_in = if stream.is_empty() {
+                recordings.unnamed_live_streams(journal_root, &act_ref.day, row, seg)
             } else {
-                None
+                Vec::new()
             };
-            let source = inferred.as_ref().unwrap_or(&stream);
+            let source = one_device(&found_in, &stream);
             let live_dir = if source.is_empty() {
                 None
             } else {
@@ -1188,9 +1207,9 @@ fn hydrate_activity_row_with(
                 stream: stream.clone(),
                 segment: seg.clone(),
                 transcript_url: transcript_segment_url(&act_ref.day, source, seg),
-                photo_stream: inferred,
                 photo_url,
                 summary,
+                found_in,
             }
         })
         .collect();

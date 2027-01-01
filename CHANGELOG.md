@@ -113,6 +113,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a recording in a language with its own speech files, such as Korean or Hindi, could be left without its words if your journal restarted while working on it. your journal now tries it again.
 - when an agent looked for a place by name and left out its accents or tone marks, your journal could miss it. now "pho thin" finds "Phở Thìn".
 - on the thinking view, Google, OpenAI or Anthropic could say "saved" when the key was only set as an environment variable on your journal's computer, which your journal doesn't use. now it shows only the keys you've saved.
+- when a share included an activity that had no device name, it left out the start and end times of the activity's recordings, though the share sheet listed them. now they go too. what the recordings say still stays in your journal.
 
 ## [2.0.128] - 2026-12-31
 

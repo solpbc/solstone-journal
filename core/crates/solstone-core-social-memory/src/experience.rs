@@ -423,9 +423,10 @@ fn activity(
         if segments.len() >= 200 {
             break;
         }
-        if solstone_core_segment::live_segment_dir(journal, &ev.day, &ev.stream, &ev.segment)
-            .is_none()
-        {
+        // Two devices that recorded the same minutes give the same times.
+        if !ev.recorded_on().iter().any(|stream| {
+            solstone_core_segment::live_segment_dir(journal, &ev.day, stream, &ev.segment).is_some()
+        }) {
             continue;
         }
         let mut day = ev.day.clone();
@@ -671,36 +672,65 @@ mod tests {
         .unwrap();
         let exp = json!({"id":"exp_20260304_walk","primary_facet":"work","anchor_day":"20260304","started_at":"2026-03-04T18:00:00","ended_at":"2026-03-04T18:10:00",
             "activities":[{"day":"20260304","stream":"","id":"social_180000_600"}]});
-        let share = || {
+        let rest = std::cell::OnceCell::new();
+        let share = |mask: &Mask| {
             let h = solstone_core_facets::hydrate_experience(
                 root,
                 serde_json::from_value(exp.clone()).unwrap(),
                 None,
             );
-            let value = super::project::<&'static str>(
+            assert!(mask.validate(&h));
+            super::project::<&'static str>(
                 root,
                 &h,
                 ShareDetailPolicy::FullHydratedDetail,
-                &Mask::default(),
+                mask,
                 Timestamp::UNIX_EPOCH,
                 Timestamp::UNIX_EPOCH,
                 |_| panic!(),
             )
             .unwrap()
-            .unwrap();
-            assert_eq!(value["activities"][0]["id"], "a1");
-            serde_json::to_string(&value).unwrap()
+            .map(|mut value| {
+                assert_eq!(value["activities"][0]["id"], "a1");
+                let segments = value["activities"][0]["segments"].take();
+                // Finding the recordings changes nothing else that goes.
+                assert_eq!(rest.get_or_init(|| value.clone()), &value);
+                segments
+            })
         };
-        let original = share();
-        let dir = root.join("chronicle/20260304/watch/180000_300");
-        std::fs::create_dir_all(dir.join("talents")).unwrap();
-        std::fs::write(
-            dir.join("talents/sense.json"),
-            r#"{"activity_summary":"Dinner"}"#,
-        )
-        .unwrap();
-        std::fs::write(dir.join("original.jpg"), b"image").unwrap();
-        assert_eq!(share(), original);
+        let times = Some(
+            json!([{"id":"s1","startedAt":"2026-03-04T18:00:00Z","endedAt":"2026-03-04T18:05:00Z"}]),
+        );
+        assert_eq!(share(&Mask::default()), Some(Value::Null));
+
+        let record = |device: &str| {
+            let dir = root.join(format!("chronicle/20260304/{device}/180000_300"));
+            std::fs::create_dir_all(dir.join("talents")).unwrap();
+            std::fs::write(
+                dir.join("talents/sense.json"),
+                r#"{"activity_summary":"Dinner"}"#,
+            )
+            .unwrap();
+            std::fs::write(dir.join("original.jpg"), b"image").unwrap();
+            dir
+        };
+        // The times go. What was said goes only when the owner picks it.
+        let watch = record("watch");
+        assert_eq!(share(&Mask::default()), times);
+        let picked = Mask {
+            segment_text: ["20260304//180000_300".to_owned()].into(),
+            ..Mask::default()
+        };
+        assert_eq!(share(&picked).unwrap()[0]["summary"], "Dinner");
+
+        // A second device over the same minutes adds nothing, and its words can't be told apart.
+        record("desk");
+        assert_eq!(share(&Mask::default()), times);
+        assert_eq!(share(&picked), times);
+
+        // Once one is deleted, nothing of the activity goes until its record is rewritten.
+        std::fs::write(watch.join("tombstone.json"), "{}").unwrap();
+        assert_eq!(share(&Mask::default()), None);
     }
 
     #[test]
