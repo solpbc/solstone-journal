@@ -2736,5 +2736,49 @@ class VendoredPathDependencyTree(unittest.TestCase):
             self.assertFalse((root / "out").exists())
 
 
+class VendoredCrateOutsideWindows(unittest.TestCase):
+    """Our changed copy of a PDF parser joins the lock, and isn't built for Windows."""
+
+    def refresh(self, root, *, name="hayro-syntax", reached=False, source="// ours\n"):
+        base = VendoredPathDependencyTree()
+        archive, meta, _ = base.fixture(root, base.tree())
+        vendor = root / "core/vendor" / name
+        (vendor / "src").mkdir(parents=True)
+        (vendor / "Cargo.toml").write_text(f'[package]\nname = "{name}"\nversion = "0.10.0"\n')
+        (vendor / "src/lib.rs").write_text("// ours\n")
+        tree = refresh.vendored_tree_sha256(refresh.vendored_tree_files(vendor))
+        (vendor / "ORIGIN.toml").write_text(f'patched_tree_sha256 = "{tree}"\n')
+        (vendor / "src/lib.rs").write_text(source)
+        lock = root / refresh.LOCK_RELATIVE_PATH
+        lock.write_text(
+            lock.read_text().replace('name="app"\nversion="1.0.0"\n',
+                                     f'name="app"\nversion="1.0.0"\ndependencies=["{name}"]\n')
+            + f'[[package]]\nname="{name}"\nversion="0.10.0"\n'
+        )
+        meta["packages"].append({**package(name, "0.10.0"), "id": name, "source": None})
+        meta["resolve"]["nodes"].append({"id": name, "features": [], "deps": []})
+        if reached:
+            meta["resolve"]["nodes"][0]["deps"] = [
+                {"name": name, "pkg": name, "dep_kinds": [{"kind": None, "target": None}]}
+            ]
+        return base.run_refresh(root, archive, meta)
+
+    def test_it_changes_no_windows_notice(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            result = self.refresh(Path(temporary))
+            self.assertIsNone(result["new_notices"])
+            self.assertEqual([row["name"] for row in result["new_index"]["path_dependencies"]], ["shim"])
+
+    def test_refusals(self):
+        for options, message in (
+            ({"reached": True}, "reaches vendored crate"),
+            ({"source": "// somebody's\n"}, "is not the 0.10.0 tree"),
+            ({"name": "somebody-elses"}, "crate was added"),
+        ):
+            with self.subTest(options), tempfile.TemporaryDirectory() as temporary:
+                with self.assertRaisesRegex(refresh.RefreshError, message):
+                    self.refresh(Path(temporary), **options)
+
+
 if __name__ == "__main__":
     unittest.main()
