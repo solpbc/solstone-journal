@@ -787,6 +787,14 @@ function asyncCase(name, fn) {
   });
 }
 
+// A browser can send what is typed in a text field to its maker, to suggest the
+// next words.
+testCase('the recovery key field takes no help from the browser', () => {
+  const workspace = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
+  const field = workspace.match(/<textarea\b[^>]*data-confirm-input[^>]*>/)[0];
+  for (const off of ['writingsuggestions="false"', 'spellcheck="false"', 'autocomplete="off"']) assert.ok(field.includes(off), off);
+});
+
 testCase('the backup page offers no whole-journal restore', () => {
   const workspace = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
   assert.ok(!workspace.includes('data-backup-panel="restore"'));
