@@ -2506,6 +2506,23 @@ test('a recording waiting for its language offers no button to transcribe it now
   assert.equal(card.querySelector('button'), null);
 });
 
+test('a paused recording keeps its second while another tab is open and analysis finishes', async () => {
+  const env = await createEnvironment();
+  click(getBrowseRows(env.doc)[0]);
+  const notes = { md_files: { topics: 'notes' } };
+  await env.releasePendingSegmentGets('analyzing', halfHeard('analyzing', notes));
+  env.doc.querySelector('#tr-tabpanel-transcript audio').currentTime = 19;
+  openTab(env, 'md-topics');
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolve('analyzed', halfHeard('analyzed', notes));
+  await poll;
+  assert.strictEqual(getActiveTab(env.doc), 'md-topics');
+  openTab(env, 'audio');
+  const after = env.doc.querySelector('#tr-tabpanel-audio audio');
+  assert.strictEqual(after.currentTime, 19);
+  assert.ok(!after._playing);
+});
+
 test('trying the rest keeps the words, and sound that was playing goes on when they arrive', async () => {
   const env = await createEnvironment();
   click(getBrowseRows(env.doc)[0]);

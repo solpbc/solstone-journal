@@ -2657,6 +2657,11 @@
     const audioUrl = audio => audio.dataset.audioUrl || audio.dataset.src || '';
     const tabSeconds = new Map();
 
+    function rememberSecond(audio) {
+      const url = audioUrl(audio);
+      if (url) tabSeconds.set(url, audio._probingFrom ?? audio.currentTime);
+    }
+
     function setPausedSecond(audio, second) {
       audio._keptSecond = second;
       if (audio._probingFrom != null) audio._probingFrom = second;
@@ -3011,6 +3016,7 @@
       browser.resetFilm();
       // Clear old data, videos, tabs, and show loading message immediately
       stopAllAudioIn(panel);
+      tabSeconds.clear();
       retargetUiState.clear();
       paneSpeechReceipt = null;
       segmentData = null;
@@ -3340,15 +3346,13 @@
 
       let pane = tabPanes[tabId];
       // Only the tab being left knows the latest position. Keep it through
-      // tabs without sound, until this entry's panes are replaced.
+      // tabs without sound and redraws until the owner leaves this entry.
       const leaving = tabPanes[activeTab];
-      if (!leaving) tabSeconds.clear();
-      else {
+      if (leaving) {
         leaving.querySelectorAll('audio').forEach(audio => {
           audio._cancelPendingSeek?.();
           audio.pause();
-          const url = audioUrl(audio);
-          if (url) tabSeconds.set(url, audio._probingFrom ?? audio.currentTime);
+          rememberSecond(audio);
         });
         leaving.classList.remove('active');
       }
@@ -5498,6 +5502,7 @@
         ? { url: player.dataset.audioUrl, at: player.currentTime, rate: player.playbackRate }
         : null;
       const scrolled = contentEl.scrollTop;
+      tabPanes[activeTab]?.querySelectorAll('audio').forEach(rememberSecond);
       stopAllAudioIn(panel);
       currentVideoFiles = {};
       currentImageFiles = {};
@@ -11668,6 +11673,7 @@
 
       // Stop and clear audio player reference and transient retarget state
       stopAllAudioIn(panel);
+      tabSeconds.clear();
       retargetUiState.clear();
       paneSpeechReceipt = null;
 
