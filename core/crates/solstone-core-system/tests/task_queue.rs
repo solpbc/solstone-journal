@@ -882,7 +882,8 @@ fn ac22_three_deadline_passes_start_one_termination_attempt() {
     for _ in 0..3 {
         queue.enforce_deadlines(Instant::now() + Duration::from_secs(1));
     }
-    wait_until(|| count.exists());
+    // The child creates the file before it writes the line.
+    wait_until(|| fs::read_to_string(&count).is_ok_and(|text| text.ends_with('\n')));
     assert_eq!(
         fs::read_to_string(&count).expect("count").lines().count(),
         1
