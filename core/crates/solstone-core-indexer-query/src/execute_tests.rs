@@ -7906,6 +7906,9 @@ fn partial_word_coverage_does_not_degrade_other_searches() {
         .unwrap();
     assert!(matches!(partial.degraded, Some(IndexDegraded::Unknown)));
     assert!(partial.results.is_empty());
+    let request = SearchRequest::new("شركة", Order::Relevance);
+    let arabic = owner.resolve_counts(&request, reference_date()).unwrap();
+    assert!(arabic.counts.degraded.is_some());
     drop(owner);
     drop(conn);
     fs::remove_dir_all(root).unwrap();
@@ -8801,7 +8804,7 @@ fn a_two_script_entry_is_found_by_either_while_entries_are_read_again() {
     // still has its other script's words, and is to be read again.
     let connection = Connection::open(db_path(&root)).unwrap();
     connection
-        .execute_batch("UPDATE word_search_state SET cursor=-9223372036854775808;")
+        .execute_batch("UPDATE word_search_state SET cursor=9223372036854775807;")
         .unwrap();
     let projected: Vec<(i64, String)> = connection
         .prepare("SELECT rowid, content FROM word_chunks")

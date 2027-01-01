@@ -1,4 +1,9 @@
 [
+  {"query": "ريم", "name": "ريم", "marks": ["ريم"], "named": true, "listed": true},
+  {"query": "ريم", "name": "كريم", "marks": [], "named": false, "listed": false},
+  {"query": "ندا", "name": "كندا", "marks": [], "named": false, "listed": false},
+  {"query": "علي", "name": "على", "marks": [], "named": false, "listed": false},
+  {"query": "شركة", "name": "وشركتنا", "marks": ["وشركتنا"], "named": false, "listed": false},
   {"query": "übung", "name": "Übung", "marks": ["Übung"], "named": true, "listed": true},
   {"query": "uber brau", "name": "Über Bräu", "marks": ["Über", "Bräu"], "named": true, "listed": true},
   {"query": "cafe olive", "name": "Café Olive", "marks": ["Café", "Olive"], "named": true, "listed": true},

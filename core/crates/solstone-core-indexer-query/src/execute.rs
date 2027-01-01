@@ -5122,10 +5122,13 @@ impl QueryConnection {
                 let mut hit = hit_from_row(row)?;
                 let marked: Option<String> = row.get(14)?;
                 hit.display_stamp = row.get(15)?;
-                let projected: bool = row.get(16)?;
+                let projected: u8 = row.get(16)?;
                 if let Some(marked) = marked {
                     hit.match_spans = solstone_core_indexer_store::word_search::passage_spans(
-                        &hit.text, &marked, projected,
+                        &hit.text,
+                        &marked,
+                        projected != 0,
+                        projected == 2,
                     );
                 }
                 Ok((hit, projected))
@@ -5280,7 +5283,7 @@ impl QueryConnection {
         &self,
         hit: &mut SearchHit,
         parameters: &[String],
-        projected: bool,
+        projected: u8,
     ) -> Result<(), IndexAccessError> {
         if !matches!(
             hit.metadata.path.rsplit('/').next(),
@@ -5293,7 +5296,12 @@ impl QueryConnection {
         ) {
             return Ok(());
         }
-        let (sql, expression) = if projected {
+        let (sql, expression) = if projected == 2 {
+            (
+                "SELECT highlight(arabic_chunks,0,char(1),char(1)) FROM arabic_chunks WHERE rowid=? AND arabic_chunks MATCH ?",
+                &parameters[2],
+            )
+        } else if projected == 1 {
             (
                 "SELECT highlight(word_chunks,0,char(1),char(1)) FROM word_chunks WHERE rowid=? AND word_chunks MATCH ?",
                 &parameters[0],
@@ -5314,7 +5322,10 @@ impl QueryConnection {
             .map_err(|error| self.classify(error))?;
         if let Some(marked) = marked {
             hit.match_spans = solstone_core_indexer_store::word_search::passage_spans(
-                &hit.text, &marked, projected,
+                &hit.text,
+                &marked,
+                projected != 0,
+                projected == 2,
             );
         }
         Ok(())

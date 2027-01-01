@@ -4,7 +4,7 @@
 //! Scripts whose words are kept whole because the base index drops their vowel
 //! signs. Each script says how its words are spelled and which endings they take.
 
-use super::{devanagari, telugu};
+use super::{arabic, devanagari, telugu};
 
 /// Joiners only shape the letters around them.
 pub(super) const ZERO_WIDTH: [char; 2] = ['\u{200c}', '\u{200d}'];
@@ -13,6 +13,7 @@ pub(super) const ZERO_WIDTH: [char; 2] = ['\u{200c}', '\u{200d}'];
 pub(super) enum WholeWords {
     Devanagari,
     Telugu,
+    Arabic,
 }
 
 impl WholeWords {
@@ -21,13 +22,17 @@ impl WholeWords {
             Some(Self::Devanagari)
         } else if telugu::is_telugu(character) {
             Some(Self::Telugu)
+        } else if arabic::is_arabic(character) {
+            Some(Self::Arabic)
         } else {
             None
         }
     }
 
     pub(super) fn continues(self, character: char) -> bool {
-        Self::of(character) == Some(self) || ZERO_WIDTH.contains(&character)
+        Self::of(character) == Some(self)
+            || (ZERO_WIDTH.contains(&character)
+                && !(self == Self::Arabic && character == '\u{200c}'))
     }
 
     /// The words in a run of this script, each with its one spelling.
@@ -36,6 +41,7 @@ impl WholeWords {
             Self::Devanagari => devanagari::words(run)
                 .map(|word| (word, devanagari::fold(word)))
                 .collect(),
+            Self::Arabic => arabic::words(run).collect(),
             Self::Telugu => vec![(run, telugu::fold(run))],
         }
     }
@@ -67,6 +73,7 @@ pub fn search_forms(term: &str) -> Option<Vec<Form>> {
     }
     match script {
         WholeWords::Devanagari => devanagari::search_forms(word),
+        WholeWords::Arabic => Some(arabic::search_forms(word)),
         WholeWords::Telugu => Some(telugu::search_forms(word)),
     }
 }

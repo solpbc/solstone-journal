@@ -1203,16 +1203,36 @@ async fn search_says_it_is_rebuilding_only_while_a_full_pass_works_through_an_un
         r#"{"setup":{"completed_at":1}}"#,
     );
     let note = fixture.root.join("chronicle/20260731/talents/note.md");
-    write(&note, "# Note\n\nthe kestrel launch\n");
+    write(&note, "# Note\n\nthe kestrel launch الشركة\n");
     solstone_core_indexer_store::scan::scan_journal(&fixture.root, true).expect("scan");
     let search = || async {
         response_json(request(&fixture.root, "/app/search/api/search?q=kestrel").await).await
     };
     assert!(search().await.get("rebuilding").is_none());
 
+    let arabic = || async {
+        // الشركة, as typed, is also available through the base index.
+        response_json(
+            request(
+                &fixture.root,
+                "/app/search/api/search?q=%D8%A7%D9%84%D8%B4%D8%B1%D9%83%D8%A9",
+            )
+            .await,
+        )
+        .await
+    };
+    let db = open_index(&fixture.root).unwrap();
+    db.execute_batch("DELETE FROM arabic_chunks; UPDATE word_search_state SET cursor=9223372036854775807, legacy_complete=1;").unwrap();
+    drop(db);
+    assert!(arabic().await.get("rebuilding").is_none());
+
     // A full pass over a finished index, as a small merge queues: no line.
     enqueue_token(&fixture.root, Token::ScanFull).unwrap();
     assert!(search().await.get("rebuilding").is_none());
+
+    let body = arabic().await;
+    assert_eq!(body["total"], 1);
+    assert_eq!(body["rebuilding"], true);
 
     // An unfinished index with its full pass still queued.
     solstone_core_indexer_store::db::reset_index(&fixture.root).expect("reset");
@@ -1235,6 +1255,7 @@ async fn search_says_it_is_rebuilding_only_while_a_full_pass_works_through_an_un
     let mut entry = read_entry(&token, false).unwrap().unwrap();
     entry.attempts = 3;
     rewrite(&token, &entry).unwrap();
+    assert!(arabic().await.get("rebuilding").is_none());
     assert!(search().await.get("rebuilding").is_none());
 
     // The pass is gone, though a file that always fails left the build unfinished.

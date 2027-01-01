@@ -4623,6 +4623,7 @@ mod tests {
             "chunks",
             "chunk_sources",
             "word_chunks",
+            "arabic_chunks",
             "activity_membership",
             "activity_provenance",
             "calendar_notes",

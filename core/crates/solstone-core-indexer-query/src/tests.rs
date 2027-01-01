@@ -429,11 +429,38 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "arabic",
         Accepted,
-        "\"اجتماع\"",
+        "(\"اجتماع\" OR \"الاجتماع\" OR \"والاجتماع\" OR \"فالاجتماع\" OR \"بالاجتماع\" OR \"كالاجتماع\" OR \
+        \"للاجتماع\" OR \"وبالاجتماع\" OR \"وكالاجتماع\" OR \"وللاجتماع\" OR \"فبالاجتماع\" OR \"فكالاجتماع\" OR \
+        \"فللاجتماع\" OR \"واجتماع\" OR \"فاجتماع\" OR \"باجتماع\" OR \"لاجتماع\" OR \"كاجتماع\" OR \
+        \"وباجتماع\" OR \"ولاجتماع\" OR \"وكاجتماع\" OR \"فباجتماع\" OR \"فلاجتماع\" OR \"فكاجتماع\" OR \
+        \"اجتماعهما\" OR \"اجتماعكما\" OR \"اجتماعها\" OR \"اجتماعهم\" OR \"اجتماعهن\" OR \"اجتماعكم\" OR \
+        \"اجتماعكن\" OR \"اجتماعني\" OR \"اجتماعنا\" OR \"اجتماعه\" OR \"اجتماعك\" OR \"اجتماعي\" OR \
+        \"واجتماعهما\" OR \"واجتماعكما\" OR \"واجتماعها\" OR \"واجتماعهم\" OR \"واجتماعهن\" OR \"واجتماعكم\" OR \
+        \"واجتماعكن\" OR \"واجتماعني\" OR \"واجتماعنا\" OR \"واجتماعه\" OR \"واجتماعك\" OR \"واجتماعي\" OR \
+        \"فاجتماعهما\" OR \"فاجتماعكما\" OR \"فاجتماعها\" OR \"فاجتماعهم\" OR \"فاجتماعهن\" OR \"فاجتماعكم\" OR \
+        \"فاجتماعكن\" OR \"فاجتماعني\" OR \"فاجتماعنا\" OR \"فاجتماعه\" OR \"فاجتماعك\" OR \"فاجتماعي\" OR \
+        \"باجتماعهما\" OR \"باجتماعكما\" OR \"باجتماعها\" OR \"باجتماعهم\" OR \"باجتماعهن\" OR \"باجتماعكم\" OR \
+        \"باجتماعكن\" OR \"باجتماعني\" OR \"باجتماعنا\" OR \"باجتماعه\" OR \"باجتماعك\" OR \"باجتماعي\" OR \
+        \"لاجتماعهما\" OR \"لاجتماعكما\" OR \"لاجتماعها\" OR \"لاجتماعهم\" OR \"لاجتماعهن\" OR \"لاجتماعكم\" OR \
+        \"لاجتماعكن\" OR \"لاجتماعني\" OR \"لاجتماعنا\" OR \"لاجتماعه\" OR \"لاجتماعك\" OR \"لاجتماعي\" OR \
+        \"كاجتماعهما\" OR \"كاجتماعكما\" OR \"كاجتماعها\" OR \"كاجتماعهم\" OR \"كاجتماعهن\" OR \"كاجتماعكم\" OR \
+        \"كاجتماعكن\" OR \"كاجتماعني\" OR \"كاجتماعنا\" OR \"كاجتماعه\" OR \"كاجتماعك\" OR \"كاجتماعي\" OR \
+        \"وباجتماعهما\" OR \"وباجتماعكما\" OR \"وباجتماعها\" OR \"وباجتماعهم\" OR \"وباجتماعهن\" OR \"وباجتماعكم\" OR \
+        \"وباجتماعكن\" OR \"وباجتماعني\" OR \"وباجتماعنا\" OR \"وباجتماعه\" OR \"وباجتماعك\" OR \"وباجتماعي\" OR \
+        \"ولاجتماعهما\" OR \"ولاجتماعكما\" OR \"ولاجتماعها\" OR \"ولاجتماعهم\" OR \"ولاجتماعهن\" OR \"ولاجتماعكم\" OR \
+        \"ولاجتماعكن\" OR \"ولاجتماعني\" OR \"ولاجتماعنا\" OR \"ولاجتماعه\" OR \"ولاجتماعك\" OR \"ولاجتماعي\" OR \
+        \"وكاجتماعهما\" OR \"وكاجتماعكما\" OR \"وكاجتماعها\" OR \"وكاجتماعهم\" OR \"وكاجتماعهن\" OR \"وكاجتماعكم\" OR \
+        \"وكاجتماعكن\" OR \"وكاجتماعني\" OR \"وكاجتماعنا\" OR \"وكاجتماعه\" OR \"وكاجتماعك\" OR \"وكاجتماعي\" OR \
+        \"فباجتماعهما\" OR \"فباجتماعكما\" OR \"فباجتماعها\" OR \"فباجتماعهم\" OR \"فباجتماعهن\" OR \"فباجتماعكم\" OR \
+        \"فباجتماعكن\" OR \"فباجتماعني\" OR \"فباجتماعنا\" OR \"فباجتماعه\" OR \"فباجتماعك\" OR \"فباجتماعي\" OR \
+        \"فلاجتماعهما\" OR \"فلاجتماعكما\" OR \"فلاجتماعها\" OR \"فلاجتماعهم\" OR \"فلاجتماعهن\" OR \"فلاجتماعكم\" OR \
+        \"فلاجتماعكن\" OR \"فلاجتماعني\" OR \"فلاجتماعنا\" OR \"فلاجتماعه\" OR \"فلاجتماعك\" OR \"فلاجتماعي\" OR \
+        \"فكاجتماعهما\" OR \"فكاجتماعكما\" OR \"فكاجتماعها\" OR \"فكاجتماعهم\" OR \"فكاجتماعهن\" OR \"فكاجتماعكم\" OR \
+        \"فكاجتماعكن\" OR \"فكاجتماعني\" OR \"فكاجتماعنا\" OR \"فكاجتماعه\" OR \"فكاجتماعك\" OR \"فكاجتماعي\")",
         "اجتماع",
         None,
         None,
-        "D1 preserves an Arabic token instead of deleting it"
+        "Arabic keeps the typed word first, then its article, prefixes and attached pronouns"
     ),
     entry!(
         "hebrew",
@@ -1295,4 +1322,210 @@ fn match_count(connection: &Connection, expression: &str) -> usize {
         )
         .expect("MATCH query succeeds");
     usize::try_from(count).expect("count is non-negative")
+}
+
+#[test]
+fn arabic_forms_mark_the_original_word_and_keep_names_distinct() {
+    use crate::SearchedWords;
+    for (term, text) in [
+        ("محمد", "مُحَمَّد محمــد"),
+        ("شكرا", "شكرًا شكراً"),
+        ("مدرس", "مدرّس"),
+        ("ابراهيم", "إبراهيم وإبراهيم"),
+        ("امال", "آمال"),
+        ("احمد", "أحمد"),
+        ("اسم", "ٱسم"),
+        (
+            "شركة",
+            "شركة الشركة للشركة وبالشركة فبالشركة شركتنا وشركتنا",
+        ),
+        ("تقرير", "والتقرير وللتقرير فالتقرير فللتقرير"),
+        ("مكتبة", "مكتبتهم مكتبه وبالمكتبة"),
+        ("بندقية", "بندقيته"),
+        ("حصول", "للحصول"),
+        ("كتابه", "كتابة"),
+        ("كتابة", "كتابه"),
+        ("على", "عليها وعلى"),
+        ("من", "فمن"),
+        ("كل", "لكل"),
+        ("طلب", "بطلب"),
+        ("مال", "والمال"),
+        ("أعمال", "والأعمال"),
+        (
+            "كتاب",
+            "كتابه كتابها كتابهم كتابهن كتابهما كتابك كتابكم كتابكن كتابكما كتابي كتابني كتابنا",
+        ),
+        ("بيت", "بيته"),
+        ("مكتبتهم", "مكتبة"),
+        ("والتقرير", "تقرير"),
+        ("شركتنا", "شركة"),
+        ("عليها", "على"),
+        ("٣٤", "٣٤ 34"),
+        ("١٢٠٠", "1200 ١٢٠٠"),
+        ("می‌روم", "می‌روم"),
+    ] {
+        let shown: Vec<_> = SearchedWords::of(term)
+            .spans(text)
+            .into_iter()
+            .map(|(a, b)| &text[a..b])
+            .collect();
+        assert_eq!(shown, text.split_whitespace().collect::<Vec<_>>(), "{term}");
+    }
+    for (a, b) in [
+        ("باسم", "اسم"),
+        ("كريم", "ريم"),
+        ("كندا", "ندا"),
+        ("والدين", "دين"),
+        ("فلسطين", "سطين"),
+        ("وسام", "سام"),
+        ("مبارك", "مبار"),
+        ("فواكه", "فواك"),
+        ("مياه", "ميا"),
+        ("علي", "على"),
+        ("علي", "عليها"),
+        ("ألمانيا", "مانيا"),
+        ("الله", "له"),
+        ("التي", "تي"),
+        ("الآن", "آن"),
+        ("گزارش", "وگزارش"),
+        ("پاکستان", "وپاکستان"),
+        ("می‌روم", "میروم"),
+        ("۳۴", "٣٤"),
+        ("تقارير", "تقرير"),
+    ] {
+        for (term, text) in [(a, b), (b, a)] {
+            assert!(
+                SearchedWords::of(term).spans(text).is_empty(),
+                "{term} in {text}"
+            );
+            assert!(
+                !SearchedWords::of_name(term).all_show_in(text),
+                "{term} in name {text}"
+            );
+        }
+    }
+    for (q, text) in [
+        (r#""كتابة""#, "كتابه"),
+        (r#""والتقرير""#, "تقرير"),
+        (r#""علي""#, "على"),
+        ("34", "٣٤"),
+    ] {
+        assert!(SearchedWords::of(q).spans(text).is_empty());
+    }
+}
+
+#[test]
+fn arabic_search_uses_the_index_that_has_read_each_row() {
+    use solstone_core_indexer_store::word_search as ws;
+    let conn = Connection::open_in_memory().unwrap();
+    conn.execute_batch(CREATE_CHUNKS).unwrap();
+    conn.execute_batch("CREATE VIRTUAL TABLE arabic_chunks USING fts5(content);
+ CREATE VIRTUAL TABLE word_chunks USING fts5(content);
+ CREATE TABLE word_search_pending(rowid INTEGER PRIMARY KEY);
+ CREATE TABLE word_search_state(id INTEGER PRIMARY KEY,revision INTEGER,cursor INTEGER,legacy_complete INTEGER);
+ INSERT INTO word_search_state VALUES(1,5,9223372036854775807,1);
+ CREATE TRIGGER word_source_insert AFTER INSERT ON word_search_pending BEGIN SELECT 1; END;
+ CREATE TRIGGER word_source_delete AFTER DELETE ON word_search_pending BEGIN SELECT 1; END;
+ CREATE TRIGGER word_content_insert AFTER INSERT ON word_search_pending BEGIN SELECT 1; END;
+ CREATE TRIGGER word_content_delete AFTER DELETE ON word_search_pending BEGIN SELECT 1; END;").unwrap();
+    let rows = [
+        "مُحَمَّد 预算 أحمد الشركة ٣٤",
+        "预算 34",
+        "وشركتنا 34",
+        "34",
+        "ती घरी आहे",
+        "तो घरी आहे",
+    ];
+    for (i, text) in rows.iter().enumerate() {
+        conn.execute(
+            "INSERT INTO chunks(rowid,content) VALUES(?,?)",
+            params![i as i64, text],
+        )
+        .unwrap();
+        if matches!(i, 0 | 1 | 4 | 5) {
+            conn.execute(
+                "INSERT INTO word_chunks(rowid,content) VALUES(?,?)",
+                params![i as i64, ws::project_content(text, false)],
+            )
+            .unwrap();
+        }
+    }
+    let hits = |q: &str| {
+        let expr = crate::atomize::compile_expression(q).unwrap();
+        let words = crate::matching::words_available(&conn, &expr).unwrap();
+        let sql = format!(
+            "SELECT rowid FROM chunks WHERE {} ORDER BY rowid",
+            crate::matching::predicate(&expr, words)
+        );
+        let bindings = crate::matching::bindings(&expr, words);
+        conn.prepare(&sql)
+            .unwrap()
+            .query_map(rusqlite::params_from_iter(bindings), |row| {
+                row.get::<_, i64>(0)
+            })
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+    };
+    for ready in [false, true] {
+        if ready {
+            for i in [0, 2] {
+                conn.execute(
+                    "INSERT INTO arabic_chunks(rowid,content) VALUES(?,?)",
+                    params![i as i64, ws::project_content(rows[i], true)],
+                )
+                .unwrap();
+            }
+            conn.execute("UPDATE word_search_state SET cursor=NULL", [])
+                .unwrap();
+        }
+        assert_eq!(ws::complete(&conn).unwrap(), ready);
+        assert!(ws::complete_for(&conn, false).unwrap());
+        assert_eq!(hits("तो"), [5]);
+        assert_eq!(hits("预算 34"), [1]);
+        assert_eq!(hits("预算 NOT أحمد"), [1]);
+        assert_eq!(hits("34"), [1, 2, 3]);
+        assert_eq!(hits("٣٤"), [0, 1, 2, 3]);
+        assert_eq!(hits("الشركة"), if ready { vec![0, 2] } else { vec![0] });
+        assert_eq!(hits("شركة 34"), if ready { vec![0, 2] } else { vec![] });
+        let (table, q) = if ready {
+            ("arabic_chunks", "محمد")
+        } else {
+            ("word_chunks", "预算")
+        };
+        let marked:String=conn.query_row(&format!("SELECT highlight({table},0,char(1),char(1)) FROM {table} WHERE rowid=0 AND {table} MATCH ?"),[ws::project_query(&format!("\"{q}\""),ready)],|r|r.get(0)).unwrap();
+        let spans = ws::passage_spans(rows[0], &marked, true, ready);
+        assert_eq!(
+            &rows[0][spans[0].clone()],
+            if ready { "مُحَمَّد" } else { "预算" }
+        );
+    }
+}
+
+#[test]
+fn arabic_activity_rechecks_only_the_lines_an_agent_may_read() {
+    use crate::activity_search::{ActivityText, register};
+    let db = Connection::open_in_memory().unwrap();
+    register(
+        &db,
+        Box::new(|_, _, _| ActivityText::Visible("وشركتنا".into())),
+    )
+    .unwrap();
+    for (query, expected) in [
+        ("شركة", true),
+        ("تقرير", false),
+        ("شركة NOT تقرير", true),
+        ("شركة NOT شركتنا", false),
+    ] {
+        let expr = crate::atomize::compile_expression(query).unwrap();
+        let args = crate::matching::bindings(&expr, true);
+        let matched: bool = db
+            .query_row(
+                "SELECT solstone_activity_matches('a',1,x'01','وشركتنا والتقرير',1,2,?,?,?)",
+                rusqlite::params_from_iter(args),
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(matched, expected, "{query}");
+    }
 }

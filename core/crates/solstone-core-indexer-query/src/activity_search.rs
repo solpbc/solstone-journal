@@ -30,7 +30,12 @@ pub(super) fn admit(plan: &mut SqlPlan, expression: &str, query: &str, words: bo
     let bindings = matching::bindings(expression, words);
     // Use the same side of the word index as the postings. A pending
     // projection is read in the base index until the writer catches up.
-    let projected = if words {
+    let arabic = words && expression.contains(word_search::is_arabic);
+    let projected = if arabic {
+        "CASE WHEN EXISTS (SELECT 1 FROM word_search_pending WHERE rowid=chunks.rowid) THEN 0
+              WHEN EXISTS (SELECT 1 FROM arabic_chunks_docsize WHERE id=chunks.rowid) THEN 2
+              ELSE EXISTS (SELECT 1 FROM word_chunks_docsize WHERE id=chunks.rowid) END"
+    } else if words {
         "EXISTS (SELECT 1 FROM word_chunks_docsize w WHERE w.id=chunks.rowid
          AND NOT EXISTS (SELECT 1 FROM word_search_pending p WHERE p.rowid=w.id))"
     } else {
@@ -40,22 +45,24 @@ pub(super) fn admit(plan: &mut SqlPlan, expression: &str, query: &str, words: bo
     plan.where_clause.push_str(&format!(
         " AND NOT EXISTS (SELECT 1 FROM activity_provenance a WHERE a.rowid=chunks.rowid
          AND NOT solstone_activity_matches(chunks.path,chunks.idx,a.digest,chunks.content,
-         {again},{projected},?,?))"
+         {again},{projected},?,?,?))"
     ));
     plan.params.push(bindings[0].clone());
     plan.params.push(bindings[usize::from(words)].clone());
+    plan.params
+        .push(bindings.get(2).cloned().unwrap_or_default());
     if excluded && let Some(positive) = crate::atomize::without_exclusions(query) {
         plan.key = None;
         plan.where_clause = plan.where_clause.replacen(
             matching::BASE_MATCH,
-            &matching::activity_predicate(words),
+            &matching::activity_predicate(words, arabic),
             1,
         );
         plan.params.splice(
             ..1,
             bindings
                 .into_iter()
-                .chain(matching::bindings(&positive, words)),
+                .chain(matching::bindings_for(&positive, words, arabic)),
         );
         return true;
     }
@@ -67,7 +74,7 @@ pub(super) fn register(connection: &Connection, read: ActivityTextReader) -> rus
     let scratch = std::cell::RefCell::new(None);
     connection.create_scalar_function(
         "solstone_activity_matches",
-        8,
+        9,
         FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
         move |args| {
             let Some(idx) = row_index(args.get_raw(1)) else {
@@ -92,13 +99,17 @@ pub(super) fn register(connection: &Connection, read: ActivityTextReader) -> rus
                     scratch.insert(db)
                 }
             };
-            let projected = args.get::<bool>(5)?;
-            let text = if projected {
-                word_search::project_content(&text)
+            let projected = args.get::<u8>(5)?;
+            let text = if projected != 0 {
+                word_search::project_content(&text, projected == 2)
             } else {
                 text
             };
-            let expression = args.get::<String>(if projected { 6 } else { 7 })?;
+            let expression = args.get::<String>(match projected {
+                1 => 6,
+                2 => 8,
+                _ => 7,
+            })?;
             db.prepare_cached("INSERT OR REPLACE INTO entry(rowid,content) VALUES(1,?)")?
                 .execute([text])?;
             db.prepare_cached("SELECT EXISTS(SELECT 1 FROM entry WHERE entry MATCH ?)")?

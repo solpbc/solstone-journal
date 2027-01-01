@@ -503,6 +503,7 @@ pub(crate) fn recall_until(
         && !solstone_core_indexer_store::word_search::memory_source_complete(
             &connection,
             source_key.as_str(),
+            expression.contains(solstone_core_indexer_store::word_search::is_arabic),
         )
         .unwrap_or(false)
     {

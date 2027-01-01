@@ -206,6 +206,10 @@ impl Folded {
             if let Some((start, end, word)) = whole_words.next_if(|word| word.0 == cursor) {
                 folded.end_word(&mut word_start);
                 let at = folded.text.len();
+                if word.is_empty() {
+                    cursor = end;
+                    continue;
+                }
                 folded.push(&word, start);
                 folded.words.push(Word {
                     at: at..folded.text.len(),
@@ -282,8 +286,10 @@ impl Folded {
 /// రవికిరణ్).
 #[must_use]
 pub fn whole_words_only(name: &str) -> bool {
-    name.chars()
-        .any(|letter| ('\u{0c00}'..='\u{0c7f}').contains(&letter))
+    name.chars().any(|letter| {
+        ('\u{0c00}'..='\u{0c7f}').contains(&letter)
+            || solstone_core_indexer_store::word_search::is_arabic(letter)
+    })
 }
 
 fn in_word(character: char) -> bool {

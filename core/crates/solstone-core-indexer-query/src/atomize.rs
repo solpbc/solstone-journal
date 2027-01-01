@@ -76,6 +76,9 @@ impl Term {
     /// A term in a name. The name may be stored without the marks it was typed
     /// with, so it stands for that spelling too.
     fn of_name(atom: &Atom) -> Self {
+        if atom.text.contains(word_search::is_arabic) {
+            return Self::as_typed(atom);
+        }
         let mut term = Self::of(atom);
         if searched_as_word(atom)
             && let Some(plain) = vietnamese::marked_syllable(&atom.text)
@@ -149,12 +152,63 @@ enum Part {
     Term(Term),
 }
 
+// Keep digit identity in other languages, even when a row also has Arabic.
+// In Arabic searches include both keyboards, including grouped numbers.
+fn search_term(atom: &Atom, arabic: bool) -> Term {
+    let mut term = Term::of(atom);
+    if arabic
+        && !atom.text.ends_with('*')
+        && atom
+            .text
+            .contains(|c: char| c.is_ascii_digit() || ('٠'..='٩').contains(&c))
+    {
+        let count = term.spellings.len();
+        for i in 0..count {
+            let text = &term.spellings[i].text;
+            let other = if text.contains(['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'])
+            {
+                western_digits(text)
+            } else {
+                text.chars()
+                    .map(|c| {
+                        if c.is_ascii_digit() {
+                            char::from_u32('٠' as u32 + c as u32 - '0' as u32).unwrap()
+                        } else {
+                            c
+                        }
+                    })
+                    .collect()
+            };
+            let spelling = Spelling::whole(other);
+            if !term.spellings.contains(&spelling) {
+                term.spellings.push(spelling);
+                term.listed = true;
+            }
+        }
+    }
+    term
+}
+
+fn western_digits(text: &str) -> String {
+    text.chars()
+        .map(|c| {
+            if ('٠'..='٩').contains(&c) {
+                char::from(b'0' + (c as u32 - '٠' as u32) as u8)
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 fn parts(text: &str) -> Vec<Part> {
     let atoms = searched_atoms(&normalize_compile_text(text));
+    let arabic = text.contains(word_search::is_arabic);
     (0..atoms.len())
         .filter_map(|index| match operator_at(&atoms, index) {
             Some(operator) => Some(Part::Operator(operator)),
-            None => is_indexable(&atoms[index].text).then(|| Part::Term(Term::of(&atoms[index]))),
+            None => is_indexable(&atoms[index].text)
+                .then(|| Part::Term(search_term(&atoms[index], arabic))),
         })
         .collect()
 }
@@ -431,7 +485,7 @@ fn number_term(atom: &Atom) -> Option<Term> {
         return None;
     }
     let typed = atom.text.trim_matches(|c: char| !c.is_alphanumeric());
-    let core = word_search::ascii_digits(typed);
+    let core = western_digits(&word_search::ascii_digits(typed));
     let groups: Vec<&str> = core.split([',', '.']).collect();
     let plain = if groups.len() == 1 {
         core.clone()

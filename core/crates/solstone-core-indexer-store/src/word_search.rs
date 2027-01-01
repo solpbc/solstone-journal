@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! Additive word postings for scripts the base index can't split into words:
-//! those written without spaces, and Devanagari and Telugu, whose vowel signs
+//! those written without spaces, and Arabic, Devanagari and Telugu, whose vowel signs
 //! it drops.
 
 use std::fmt::Write as _;
@@ -17,18 +17,20 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::{StoreError, db::admit_scan_journal};
 
+mod arabic;
 mod baked;
 mod devanagari;
 mod telugu;
 mod whole_words;
 
+pub use arabic::is_arabic;
 pub use devanagari::ascii_digits;
 pub use telugu::is_telugu;
 use whole_words::WholeWords;
 pub use whole_words::{Form, folded_words, is_whole_word_letter, search_forms};
 
 /// Revision of the separate word projection, independent of the base index.
-pub const REVISION: i64 = 4;
+pub const REVISION: i64 = 5;
 
 /// The base shadow-table triggers disappear when an older binary rebuilds FTS.
 pub const TRACKING_TRIGGERS: &str = "SELECT count(*)=4 FROM sqlite_schema WHERE type='trigger'
@@ -121,7 +123,10 @@ fn has_script(text: &str, target: Script) -> bool {
             .any(|character| script(character) == Some(target))
 }
 
-fn run_kind(character: char, han_mode: HanMode) -> Option<RunKind> {
+fn run_kind(character: char, han_mode: HanMode, arabic: bool) -> Option<RunKind> {
+    if arabic && is_arabic(character) {
+        return Some(RunKind::Whole(WholeWords::Arabic));
+    }
     match script(character)? {
         Script::Han => Some(match han_mode {
             HanMode::Jieba => RunKind::Jieba,
@@ -134,7 +139,10 @@ fn run_kind(character: char, han_mode: HanMode) -> Option<RunKind> {
 
 /// Whether text can use the additional postings. The ordinary path remains cheap.
 pub fn uses_word_search(text: &str) -> bool {
-    !text.is_ascii() && text.chars().any(|character| script(character).is_some())
+    !text.is_ascii()
+        && text
+            .chars()
+            .any(|character| is_arabic(character) || script(character).is_some())
 }
 
 struct Replacement {
@@ -199,7 +207,7 @@ impl Projection {
     }
 }
 
-fn project_with_mode(text: &str, han_mode: HanMode) -> Projection {
+fn project_with_mode(text: &str, han_mode: HanMode, arabic: bool) -> Projection {
     static JIEBA: LazyLock<jieba_rs::Jieba> = LazyLock::new(|| {
         // Jieba 0.10.4's default dictionary, with a pure-Rust decoder.
         let compressed = &include_bytes!("word_search/data/jieba-dict.txt.gz")[..];
@@ -218,11 +226,14 @@ fn project_with_mode(text: &str, han_mode: HanMode) -> Projection {
     let mut cursor = 0;
     while cursor < text.len() {
         let rest = &text[cursor..];
-        let current = rest.chars().next().and_then(|ch| run_kind(ch, han_mode));
+        let current = rest
+            .chars()
+            .next()
+            .and_then(|ch| run_kind(ch, han_mode, arabic));
         let end = rest
             .char_indices()
             .find(|&(_, ch)| {
-                run_kind(ch, han_mode) != current
+                run_kind(ch, han_mode, arabic) != current
                     && !matches!(current, Some(RunKind::Whole(script)) if script.continues(ch))
             })
             .map_or(text.len(), |(offset, _)| cursor + offset);
@@ -263,17 +274,21 @@ fn project_with_mode(text: &str, han_mode: HanMode) -> Projection {
 }
 
 fn project(text: &str) -> Projection {
+    project_for(text, false)
+}
+
+fn project_for(text: &str, arabic: bool) -> Projection {
     let han_mode = if has_script(text, Script::Kana) {
         HanMode::Icu
     } else {
         HanMode::Jieba
     };
-    project_with_mode(text, han_mode)
+    project_with_mode(text, han_mode, arabic)
 }
 
 /// The same searchable words as a stored chunk, for rechecking a shorter view.
-pub fn project_content(text: &str) -> String {
-    project(text).text
+pub fn project_content(text: &str, arabic: bool) -> String {
+    project_for(text, arabic).text
 }
 
 /// Transform compiled FTS operands and keep syntax and other scripts intact.
@@ -283,6 +298,10 @@ pub fn project_content(text: &str) -> String {
 /// (for Japanese chunks containing kana), emitting a parenthesized `OR`
 /// whenever the two segmentations differ so `NOT`/`AND`/`OR` precedence holds.
 pub fn project_expression(expression: &str) -> String {
+    project_query(expression, false)
+}
+
+pub fn project_query(expression: &str, arabic: bool) -> String {
     let bytes = expression.as_bytes();
     let mut output = String::with_capacity(expression.len());
     let mut cursor = 0;
@@ -303,7 +322,7 @@ pub fn project_expression(expression: &str) -> String {
         if plain_start < cursor {
             let outside = &expression[plain_start..cursor];
             if uses_word_search(outside) {
-                output.push_str(&project(outside).text);
+                output.push_str(&project_for(outside, arabic).text);
             } else {
                 push_reserved_literal(&mut output, outside);
             }
@@ -326,7 +345,7 @@ pub fn project_expression(expression: &str) -> String {
             // Unclosed quote: fall back to projecting the remainder literally.
             let rest = &expression[cursor..];
             if uses_word_search(rest) {
-                output.push_str(&project(rest).text);
+                output.push_str(&project_for(rest, arabic).text);
             } else {
                 push_reserved_literal(&mut output, rest);
             }
@@ -341,18 +360,18 @@ pub fn project_expression(expression: &str) -> String {
             ""
         };
         if has_script(body, Script::Kana) {
-            let projected = project_with_mode(body, HanMode::Icu).text;
+            let projected = project_with_mode(body, HanMode::Icu, arabic).text;
             let _ = write!(output, "\"{projected}\"{star}");
         } else if has_script(body, Script::Han) {
-            let jieba = project_with_mode(body, HanMode::Jieba).text;
-            let icu = project_with_mode(body, HanMode::Icu).text;
+            let jieba = project_with_mode(body, HanMode::Jieba, arabic).text;
+            let icu = project_with_mode(body, HanMode::Icu, arabic).text;
             if jieba == icu {
                 let _ = write!(output, "\"{jieba}\"{star}");
             } else {
                 let _ = write!(output, "(\"{jieba}\"{star} OR \"{icu}\"{star})");
             }
         } else if uses_word_search(body) {
-            let projected = project_with_mode(body, HanMode::Jieba).text;
+            let projected = project_with_mode(body, HanMode::Jieba, arabic).text;
             let _ = write!(output, "\"{projected}\"{star}");
         } else {
             output.push('"');
@@ -367,7 +386,7 @@ pub fn project_expression(expression: &str) -> String {
     if plain_start < bytes.len() {
         let tail = &expression[plain_start..];
         if uses_word_search(tail) {
-            output.push_str(&project(tail).text);
+            output.push_str(&project_for(tail, arabic).text);
         } else {
             push_reserved_literal(&mut output, tail);
         }
@@ -376,11 +395,16 @@ pub fn project_expression(expression: &str) -> String {
 }
 
 /// Map highlighted offsets in the projected text back to the stored text.
-pub fn passage_spans(original: &str, marked: &str, projected: bool) -> Vec<Range<usize>> {
+pub fn passage_spans(
+    original: &str,
+    marked: &str,
+    projected: bool,
+    arabic: bool,
+) -> Vec<Range<usize>> {
     if original.contains('\u{1}') {
         return Vec::new();
     }
-    let projection = projected.then(|| project(original));
+    let projection = projected.then(|| project_for(original, arabic));
     let mut offset = 0;
     let mut spans = Vec::new();
     for (index, text) in marked.split('\u{1}').enumerate() {
@@ -423,13 +447,17 @@ fn at_revision(conn: &Connection, revision: i64) -> rusqlite::Result<bool> {
 }
 
 pub fn complete(conn: &Connection) -> rusqlite::Result<bool> {
+    complete_for(conn, true)
+}
+
+pub fn complete_for(conn: &Connection, arabic: bool) -> rusqlite::Result<bool> {
     if !available(conn)? {
         return Ok(false);
     }
     conn.query_row(
-        "SELECT cursor IS NULL AND NOT EXISTS (SELECT 1 FROM word_search_pending)
+        "SELECT (cursor IS NULL OR (legacy_complete AND NOT ?)) AND NOT EXISTS (SELECT 1 FROM word_search_pending)
          FROM word_search_state WHERE id=1",
-        [],
+        [arabic],
         |r| r.get(0),
     )
 }
@@ -438,18 +466,30 @@ pub(crate) fn ensure_schema(conn: &Connection, empty_base: bool) -> rusqlite::Re
     if !empty_base && available(conn)? {
         return Ok(());
     }
-    // Revision 3 only added Devanagari, and revision 4 Telugu. The other
-    // scripts' postings still hold, so keep them while every entry is read again.
-    if !empty_base && (at_revision(conn, 2)? || at_revision(conn, 3)?) {
+    // Keep the previous corpus intact: adding unrelated rows changes BM25
+    // scores and even the first page of results for other languages.
+    let previous = !empty_base && at_revision(conn, 4)?;
+    let legacy_complete = previous
+        && conn.query_row(
+            "SELECT cursor IS NULL FROM word_search_state WHERE id=1",
+            [],
+            |r| r.get::<_, bool>(0),
+        )?;
+    if !empty_base && (previous || at_revision(conn, 2)? || at_revision(conn, 3)?) {
         conn.execute_batch(DROP_TRIGGERS)?;
+        // A downgrade may have left Arabic postings with stale row IDs.
+        conn.execute_batch("DROP TABLE IF EXISTS arabic_chunks; DROP TABLE word_search_state;")?;
     } else {
         clear_schema(conn)?;
         conn.execute_batch(
             "CREATE VIRTUAL TABLE word_chunks USING fts5(content);
-             CREATE TABLE word_search_pending(rowid INTEGER PRIMARY KEY);
-             CREATE TABLE word_search_state(id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, cursor INTEGER);",
+             CREATE TABLE word_search_pending(rowid INTEGER PRIMARY KEY);",
         )?;
     }
+    conn.execute_batch(
+        "CREATE VIRTUAL TABLE arabic_chunks USING fts5(content);
+         CREATE TABLE word_search_state(id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, cursor INTEGER, legacy_complete INTEGER NOT NULL);",
+    )?;
     let pattern = script_pattern();
     // Bundled FTS5 stores content in chunks_content (c0 is the first column).
     // An in-place FTS UPDATE deletes and reinserts this row, even when an
@@ -458,12 +498,14 @@ pub(crate) fn ensure_schema(conn: &Connection, empty_base: bool) -> rusqlite::Re
     conn.execute_batch(&format!(
         "CREATE TRIGGER word_source_insert AFTER INSERT ON chunk_sources BEGIN
            DELETE FROM word_chunks WHERE rowid=new.rowid;
+           DELETE FROM arabic_chunks WHERE rowid=new.rowid;
            INSERT OR IGNORE INTO word_search_pending
              SELECT new.rowid FROM chunks WHERE rowid=new.rowid
                AND (content GLOB '{pattern}' OR instr(content,char(0))>0);
          END;
          CREATE TRIGGER word_source_delete AFTER DELETE ON chunk_sources BEGIN
            DELETE FROM word_chunks WHERE rowid=old.rowid;
+           DELETE FROM arabic_chunks WHERE rowid=old.rowid;
            DELETE FROM word_search_pending WHERE rowid=old.rowid;
          END;
          CREATE TRIGGER word_content_insert AFTER INSERT ON chunks_content
@@ -471,20 +513,29 @@ pub(crate) fn ensure_schema(conn: &Connection, empty_base: bool) -> rusqlite::Re
            INSERT OR IGNORE INTO word_search_pending VALUES (new.id);
          END;
          CREATE TRIGGER word_content_delete AFTER DELETE ON chunks_content
-         WHEN EXISTS (SELECT 1 FROM word_chunks_docsize WHERE id=old.id) BEGIN
+         WHEN EXISTS (SELECT 1 FROM word_chunks_docsize WHERE id=old.id)
+           OR EXISTS (SELECT 1 FROM arabic_chunks_docsize WHERE id=old.id) BEGIN
            INSERT OR IGNORE INTO word_search_pending VALUES (old.id);
          END;"
     ))?;
     conn.execute(
-        "INSERT OR REPLACE INTO word_search_state VALUES (1, ?, ?)",
-        params![REVISION, (!empty_base).then_some(i64::MIN)],
+        "INSERT OR REPLACE INTO word_search_state VALUES (1, ?, ?, ?)",
+        params![REVISION, (!empty_base).then_some(i64::MAX), legacy_complete],
     )?;
     Ok(())
 }
 
 fn script_pattern() -> String {
+    pattern(
+        script_ranges()
+            .map(|(_, start, end)| (start, end))
+            .chain(arabic::RANGES),
+    )
+}
+
+fn pattern(ranges: impl IntoIterator<Item = (char, char)>) -> String {
     let mut glob = String::from("*[");
-    for (_, start, end) in script_ranges() {
+    for (start, end) in ranges {
         write!(glob, "{start}-{end}").expect("write to String");
     }
     glob.push_str("]*");
@@ -492,8 +543,12 @@ fn script_pattern() -> String {
 }
 
 /// Whether the additive backfill still owes any postings in this memory source.
-pub fn memory_source_complete(conn: &Connection, source_key: &str) -> rusqlite::Result<bool> {
-    if complete(conn)? {
+pub fn memory_source_complete(
+    conn: &Connection,
+    source_key: &str,
+    arabic: bool,
+) -> rusqlite::Result<bool> {
+    if complete_for(conn, arabic)? {
         return Ok(true);
     }
     if !available(conn)? {
@@ -505,10 +560,11 @@ pub fn memory_source_complete(conn: &Connection, source_key: &str) -> rusqlite::
            CROSS JOIN chunk_sources s ON s.path=m.path AND s.stream=m.stream
            CROSS JOIN chunks c ON c.rowid=s.rowid
            WHERE m.source_key=? AND (c.content GLOB ? OR instr(c.content,char(0))>0)
-             AND (s.rowid > (SELECT cursor FROM word_search_state WHERE id=1)
+             AND (EXISTS (SELECT 1 FROM word_search_state WHERE id=1 AND s.rowid<cursor
+                        AND (NOT legacy_complete OR (? AND (c.content GLOB ? OR instr(c.content,char(0))>0))))
                   OR EXISTS (SELECT 1 FROM word_search_pending p WHERE p.rowid=s.rowid))
          )",
-        params![source_key, script_pattern()],
+        params![source_key, script_pattern(),arabic,pattern(arabic::RANGES)],
         |r| r.get(0),
     )
 }
@@ -517,6 +573,7 @@ pub(crate) fn clear_schema(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(DROP_TRIGGERS)?;
     conn.execute_batch(
         "DROP TABLE IF EXISTS word_chunks;
+         DROP TABLE IF EXISTS arabic_chunks;
          DROP TABLE IF EXISTS word_search_pending;
          DROP TABLE IF EXISTS word_search_state;",
     )
@@ -528,13 +585,7 @@ pub(crate) fn project_new_chunk(
     rowid: i64,
     content: &str,
 ) -> rusqlite::Result<()> {
-    if !project_stored_chunk(conn, rowid, Some(content))? {
-        conn.prepare_cached(
-            "DELETE FROM word_chunks WHERE rowid=?1 AND
-             EXISTS (SELECT 1 FROM word_search_pending WHERE rowid=?1)",
-        )?
-        .execute([rowid])?;
-    }
+    project_stored_chunk(conn, rowid, content, true, false)?;
     conn.prepare_cached("DELETE FROM word_search_pending WHERE rowid=?")?
         .execute([rowid])?;
     Ok(())
@@ -543,15 +594,26 @@ pub(crate) fn project_new_chunk(
 fn project_stored_chunk(
     conn: &Connection,
     rowid: i64,
-    content: Option<&str>,
-) -> rusqlite::Result<bool> {
-    let Some(content) = content.filter(|text| uses_word_search(text)) else {
-        return Ok(false);
-    };
-    let projected = project(content).text;
-    conn.prepare_cached("INSERT OR REPLACE INTO word_chunks(rowid,content) VALUES (?,?)")?
-        .execute(params![rowid, projected])?;
-    Ok(true)
+    content: &str,
+    replace: bool,
+    arabic_only: bool,
+) -> rusqlite::Result<()> {
+    let non_ascii = !content.is_ascii();
+    if !arabic_only {
+        if non_ascii && content.chars().any(|c| script(c).is_some()) {
+            conn.prepare_cached("INSERT OR REPLACE INTO word_chunks(rowid,content) VALUES (?,?)")?
+                .execute(params![rowid, project(content).text])?;
+        } else if replace {
+            conn.prepare_cached("DELETE FROM word_chunks WHERE rowid=?1 AND EXISTS (SELECT 1 FROM word_search_pending WHERE rowid=?1)")?.execute([rowid])?;
+        }
+    }
+    if non_ascii && content.contains(is_arabic) {
+        conn.prepare_cached("INSERT OR REPLACE INTO arabic_chunks(rowid,content) VALUES (?,?)")?
+            .execute(params![rowid, project_for(content, true).text])?;
+    } else if replace {
+        conn.prepare_cached("DELETE FROM arabic_chunks WHERE rowid=?1 AND EXISTS (SELECT 1 FROM word_search_pending WHERE rowid=?1)")?.execute([rowid])?;
+    }
+    Ok(())
 }
 
 /// Let admitted index work make progress without making base writes depend on
@@ -578,10 +640,11 @@ fn advance_batch(
     conn: &mut Connection,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<bool, StoreError> {
-    let cursor: Option<i64> =
-        conn.query_row("SELECT cursor FROM word_search_state WHERE id=1", [], |r| {
-            r.get(0)
-        })?;
+    let (cursor, legacy_complete): (Option<i64>, bool) = conn.query_row(
+        "SELECT cursor,legacy_complete FROM word_search_state WHERE id=1",
+        [],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
     let pending: bool = conn.query_row(
         "SELECT EXISTS(SELECT 1 FROM word_search_pending)",
         [],
@@ -596,7 +659,7 @@ fn advance_batch(
         "SELECT p.rowid,c.content FROM word_search_pending p
          LEFT JOIN chunks c ON c.rowid=p.rowid ORDER BY p.rowid LIMIT ?1"
     } else {
-        "SELECT rowid,content FROM chunks WHERE rowid>?2 ORDER BY rowid LIMIT ?1"
+        "SELECT rowid,content FROM chunks WHERE rowid<?2 ORDER BY rowid DESC LIMIT ?1"
     })?;
     let mut rows = if pending {
         statement.query([BATCH_ROWS])?
@@ -611,10 +674,13 @@ fn advance_batch(
         let rowid: i64 = row.get(0)?;
         let content: Option<String> = row.get(1)?;
         remaining_bytes = remaining_bytes.saturating_sub(content.as_ref().map_or(0, String::len));
-        if !project_stored_chunk(&tx, rowid, content.as_deref())? && pending {
-            tx.prepare_cached("DELETE FROM word_chunks WHERE rowid=?")?
-                .execute([rowid])?;
-        }
+        project_stored_chunk(
+            &tx,
+            rowid,
+            content.as_deref().unwrap_or_default(),
+            pending,
+            legacy_complete && !pending,
+        )?;
         last = Some(rowid);
     }
     drop(rows);
@@ -637,10 +703,11 @@ mod tests {
 
     #[test]
     fn an_index_already_written_covers_the_same_characters() {
-        assert_eq!(REVISION, 4);
+        assert_eq!(REVISION, 5);
         let kind = |character| match script(character) {
             Some(Script::Whole(WholeWords::Devanagari)) => "Devanagari",
             Some(Script::Whole(WholeWords::Telugu)) => "Telugu",
+            Some(Script::Whole(WholeWords::Arabic)) => unreachable!(),
             Some(Script::Thai) => "Thai",
             Some(Script::Myanmar) => "Myanmar",
             Some(Script::Kana) => "Kana",
@@ -725,32 +792,32 @@ mod tests {
         assert!(advance_batch(&mut conn, &|| Ok(())).unwrap());
         let committed = cursor(&conn).unwrap();
         assert!(committed > 10 && committed < 6000);
-        assert_eq!(matches(&conn, "预算"), [10]);
+        assert_eq!(matches(&conn, "เพื่อน"), [6000]);
         assert!(advance_batch(&mut conn, &|| Err("stopped".into())).is_err());
         assert_eq!(cursor(&conn), Some(committed));
-        assert!(matches(&conn, "เพื่อน").is_empty());
+        assert!(matches(&conn, "预算").is_empty());
 
-        // An old connection reuses a previously indexed row behind the cursor.
+        // An old connection reuses a previously indexed row already passed by the cursor.
         // Its trigger must admit scripts occurring after an embedded NUL too.
         conn.execute_batch(
             "BEGIN;
-             DELETE FROM chunk_sources WHERE rowid=10;
-             DELETE FROM chunks WHERE rowid=10;
+             DELETE FROM chunk_sources WHERE rowid=6000;
+             DELETE FROM chunks WHERE rowid=6000;
              INSERT INTO chunks(rowid,content,path,stream)
-                VALUES (10,'prefix'||char(0)||'သူကျောင်းသွားတယ်','a.md','notes');
-             INSERT INTO chunk_sources(rowid,path,stream) VALUES (10,'a.md','notes');
+                VALUES (6000,'prefix'||char(0)||'သူကျောင်းသွားတယ်','c.md','notes');
+             INSERT INTO chunk_sources(rowid,path,stream) VALUES (6000,'c.md','notes');
              COMMIT;",
         )
         .unwrap();
-        assert!(matches(&conn, "预算").is_empty());
+        assert!(matches(&conn, "เพื่อน").is_empty());
         assert!(matches(&conn, "ကျောင်း").is_empty());
         assert!(!complete(&conn).unwrap());
         drop(conn);
 
         crate::scan::scan_journal(&root, false).unwrap();
         let conn = crate::db::open_index_reader(&root).unwrap();
-        assert_eq!(matches(&conn, "เพื่อน"), [6000]);
-        assert_eq!(matches(&conn, "ကျောင်း"), [10]);
+        assert_eq!(matches(&conn, "预算"), [10]);
+        assert_eq!(matches(&conn, "ကျောင်း"), [6000]);
         assert!(matches(&conn, "เพือน").is_empty());
         assert!(complete(&conn).unwrap());
         assert_eq!(read_stamp(&conn).unwrap(), original_generation);
@@ -985,8 +1052,9 @@ fn revision_one_index_reports_unavailable_read_only_and_upgrades_additively() {
          INSERT INTO word_search_state VALUES (1, 1, NULL);"
     ))
     .unwrap();
-    let stale_jieba = project_with_mode("東京都の補助金について調べた。", HanMode::Jieba).text;
-    let zh_jieba = project_with_mode("今天的会议讨论了预算。", HanMode::Jieba).text;
+    let stale_jieba =
+        project_with_mode("東京都の補助金について調べた。", HanMode::Jieba, false).text;
+    let zh_jieba = project_with_mode("今天的会议讨论了预算。", HanMode::Jieba, false).text;
     conn.execute(
         "INSERT INTO chunks(rowid,content,path,stream) VALUES
             (1,'東京都の補助金について調べた。','ja.md','notes'),
@@ -1070,4 +1138,74 @@ fn revision_one_index_reports_unavailable_read_only_and_upgrades_additively() {
     assert_eq!(pending, vec![99]);
     drop(rw);
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn arabic_upgrade_resumes_newest_first_and_invalidates_old_writes() {
+    let mut db = Connection::open_in_memory().unwrap();
+    db.execute_batch("CREATE VIRTUAL TABLE chunks USING fts5(content);
+        CREATE TABLE chunk_sources(rowid INTEGER PRIMARY KEY,path TEXT,stream TEXT);
+        CREATE TABLE memory_originals(source_key TEXT,path TEXT,stream TEXT);
+        INSERT INTO chunk_sources VALUES(1,'ar','m'),(2,'zh','m');
+        INSERT INTO memory_originals VALUES('a','ar','m'),('b','zh','m');
+        CREATE VIRTUAL TABLE word_chunks USING fts5(content);
+        CREATE TABLE word_search_pending(rowid INTEGER PRIMARY KEY);
+        CREATE TABLE word_search_state(id INTEGER PRIMARY KEY,revision INTEGER NOT NULL,cursor INTEGER);
+        INSERT INTO word_search_state VALUES(1,4,NULL);
+        CREATE TRIGGER word_source_insert AFTER INSERT ON chunk_sources BEGIN SELECT 1; END;
+        CREATE TRIGGER word_source_delete AFTER DELETE ON chunk_sources BEGIN SELECT 1; END;
+        CREATE TRIGGER word_content_insert AFTER INSERT ON chunks_content BEGIN SELECT 1; END;
+        CREATE TRIGGER word_content_delete AFTER DELETE ON chunks_content BEGIN SELECT 1; END;
+        INSERT INTO chunks(rowid,content) VALUES(1,'الشركة'),(5000,'شركتنا');
+        WITH RECURSIVE n(i) AS (VALUES(2) UNION ALL SELECT i+1 FROM n WHERE i<4999)
+        INSERT INTO chunks(rowid,content) SELECT i,'other' FROM n;
+        UPDATE chunks SET content='甲' WHERE rowid=2;
+        UPDATE chunks SET content='甲 甲 丙 丙' WHERE rowid=3;").unwrap();
+    for (rowid, text) in [(2, "甲"), (3, "甲 甲 丙 丙")] {
+        db.execute(
+            "INSERT INTO word_chunks(rowid,content) VALUES(?,?)",
+            params![rowid, project(text).text],
+        )
+        .unwrap();
+    }
+    let winner = |db: &Connection| {
+        db.query_row(
+            "SELECT rowid FROM word_chunks WHERE word_chunks MATCH ? ORDER BY rank LIMIT 1",
+            [project("甲").text],
+            |r| r.get::<_, i64>(0),
+        )
+        .unwrap()
+    };
+    let first = winner(&db);
+    ensure_schema(&db, false).unwrap();
+    let ids = |db: &Connection| {
+        db.prepare("SELECT rowid FROM arabic_chunks ORDER BY rowid")
+            .unwrap()
+            .query_map([], |r| r.get::<_, i64>(0))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+    };
+    advance_batch(&mut db, &|| Ok(())).unwrap();
+    assert_eq!(ids(&db), [5000]);
+    assert_eq!(winner(&db), first);
+    assert!(memory_source_complete(&db, "b", true).unwrap());
+    assert!(memory_source_complete(&db, "a", false).unwrap());
+    assert!(!memory_source_complete(&db, "a", true).unwrap());
+    assert!(advance_batch(&mut db, &|| Err("pause".into())).is_err());
+    assert_eq!(ids(&db), [5000]);
+    ensure_schema(&db, false).unwrap();
+    advance(&mut db, &|| Ok(()), true);
+    assert_eq!(ids(&db), [1, 5000]);
+    assert_eq!(winner(&db), first);
+    db.execute("UPDATE chunks SET content='other' WHERE rowid=5000", [])
+        .unwrap();
+    assert!(!complete(&db).unwrap());
+    advance(&mut db, &|| Ok(()), true);
+    assert_eq!(ids(&db), [1]);
+    db.execute("UPDATE word_search_state SET revision=4", [])
+        .unwrap();
+    ensure_schema(&db, false).unwrap();
+    assert!(ids(&db).is_empty());
 }

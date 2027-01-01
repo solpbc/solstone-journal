@@ -614,7 +614,8 @@ fn roster_skips_missing_sources_and_rechecks_live_candidates_after_sampling() {
 /// Whether `text` shows a place as it was typed: any part of its name finds it,
 /// and so does what search would find it by.
 pub(crate) fn shows_place(text: &str, typed: &str) -> bool {
-    fold_literal(text).contains(&fold_literal(typed))
+    (!typed.contains(solstone_core_indexer_store::word_search::is_arabic)
+        && fold_literal(text).contains(&fold_literal(typed)))
         || SearchedWords::of_name(typed).all_show_in(text)
 }
 
@@ -651,7 +652,9 @@ fn place_matches_filters(
         let mut tokens: Vec<&str> = Vec::new();
         let mut negated = false;
         for word in query_filter
-            .split(|c: char| !c.is_alphanumeric())
+            .split(|c: char| {
+                !c.is_alphanumeric() && !solstone_core_indexer_store::word_search::is_arabic(c)
+            })
             .filter(|t| !t.is_empty())
         {
             match word {
@@ -1015,6 +1018,11 @@ mod tests {
         }
         assert!(by_query("Café Olive", "cafe OR museum"));
         assert!(!by_query("Café Olive", "museum NOT cafe"));
+        assert!(by_place("ريم", "ريم"));
+        assert!(!by_place("كريم", "ريم"));
+        assert!(!by_query("كندا", "ندا"));
+        assert!(!by_query("ريم", "كَريم"));
+        assert!(!by_query("ريم", "سوق NOT كَريم"));
         assert!(!by_place("Phở Thìn", "museum"));
         assert!(!by_query("Phở Thìn", "museum"));
     }
