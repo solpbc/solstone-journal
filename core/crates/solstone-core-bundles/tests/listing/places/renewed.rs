@@ -24,6 +24,18 @@ pub(super) fn text_of(path: &Path, key: &str) -> Option<String> {
     Some(text)
 }
 
+/// The journal's folder for bundles is as it was before.
+fn put_back(bundles: &Path, before: &BTreeMap<PathBuf, Is>) {
+    fs::remove_dir_all(bundles).unwrap();
+    fs::create_dir(bundles).unwrap();
+    for (path, is) in before {
+        match is {
+            Is::File(bytes, ..) => fs::write(bundles.join(path), bytes).unwrap(),
+            _ => fs::create_dir_all(bundles.join(path)).unwrap(),
+        }
+    }
+}
+
 impl Desk {
     /// Its owner has a new one, and hasn't shown that yet.
     pub(super) fn gets_key(&self, new: &str, at: i64) {
@@ -436,22 +448,12 @@ fn a_journal_from_before_the_change() {
         let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
         let bundles = desk.journal.folder.path().join("bundles");
         let before = tree(&bundles);
-        let put_back = |from: &BTreeMap<PathBuf, Is>| {
-            fs::remove_dir_all(&bundles).unwrap();
-            fs::create_dir(&bundles).unwrap();
-            for (path, is) in from {
-                match is {
-                    Is::File(bytes, ..) => fs::write(bundles.join(path), bytes).unwrap(),
-                    _ => fs::create_dir_all(bundles.join(path)).unwrap(),
-                }
-            }
-        };
         desk.gets_key(NEW, 4_000_000_000);
         desk.journal.has.set(has);
         desk.renew(drives, place).unwrap();
         let there = tree(desk.drive.path());
 
-        put_back(&before);
+        put_back(&bundles, &before);
         *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
         let earlier = desk.journal.earlier.take();
         desk.journal.has.set(Has::Kept);
@@ -502,6 +504,181 @@ fn a_journal_from_before_the_change() {
             (None, Some(4))
         );
     }
+}
+
+/// Somebody restores a backup. It has nothing of what was under way, and what it
+/// says about the drives can be older than what's on them.
+#[test]
+fn a_restored_journal_looks_at_its_drives() {
+    for is_newer in [false, true] {
+        let two = Two::new();
+        let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+        assert_eq!(desk.todo(drives), []);
+        let bundles = desk.journal.folder.path().join("bundles");
+        let before = tree(&bundles);
+        if is_newer {
+            desk.gets_key(NEW, 4_000_000_000);
+            desk.journal.has.set(Has::Copied);
+            desk.renew(drives, place).unwrap();
+        }
+        two.restored(&before);
+        *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
+        desk.journal.earlier.take();
+        desk.journal.has.set(Has::Kept);
+        let there = tree(desk.drive.path());
+
+        // Until somebody looks, it only has what the backup says.
+        let look = [Todo::Tidy(place.clone())];
+        assert_eq!(desk.known(drives).key, None);
+        assert_eq!(desk.todo(drives), look);
+
+        // Without the drive there's nothing to see, until another one comes.
+        let away = desk.source.path().with_extension("away");
+        fs::rename(desk.drive.path(), &away).unwrap();
+        let gone = desk.workspace(drives).tidy_place(place);
+        assert!(matches!(gone, Err(WorkError::PlaceGone)));
+        assert_eq!(desk.todo(drives), []);
+        fs::rename(&away, desk.drive.path()).unwrap();
+        drives.volumes.replace(vec!["/".into()]);
+        assert_eq!(desk.todo(drives), look);
+
+        let looked = desk.workspace(drives).tidy_place(place);
+        assert_eq!(
+            matches!(looked, Err(WorkError::NewerKey { .. })),
+            is_newer,
+            "{looked:?}"
+        );
+        assert_eq!(looked.is_ok(), !is_newer);
+        let newer = is_newer.then_some(WhichKey::Newer);
+        assert_eq!(desk.known(drives).key.map(|key| key.is), newer);
+        assert_eq!(desk.todo(drives), []);
+        same(&there, &tree(desk.drive.path()));
+    }
+}
+
+impl Two {
+    /// Somebody restores a backup of the journal, with what it says of its drive.
+    fn restored(&self, before: &BTreeMap<PathBuf, Is>) {
+        let bundles = self.desk.journal.folder.path().join("bundles");
+        put_back(&bundles, before);
+        fs::remove_dir_all(bundles.join(".workspace")).unwrap();
+    }
+}
+
+/// The drive was away when the backup was made. The restored journal counts what's
+/// plugged in from the beginning again, and that says nothing of then.
+#[test]
+fn a_drive_that_was_away_before_a_restore() {
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let bundles = desk.journal.folder.path().join("bundles");
+    let away = desk.source.path().with_extension("away");
+    fs::rename(desk.drive.path(), &away).unwrap();
+    let gone = desk.workspace(drives).tidy_place(place);
+    assert!(matches!(gone, Err(WorkError::PlaceGone)));
+    let before = tree(&bundles);
+    fs::rename(&away, desk.drive.path()).unwrap();
+
+    let top = desk.known(drives).top.unwrap();
+    let look = [Todo::Tidy(place.clone())];
+    for volumes in [vec![], vec!["/other".into()]] {
+        drives.volumes.replace(volumes);
+        two.restored(&before);
+        assert_eq!(desk.todo(drives), look);
+        // Also once it's away again, until something is plugged in.
+        fs::rename(desk.drive.path(), &away).unwrap();
+        let gone = desk.workspace(drives).tidy_place(place);
+        assert!(matches!(gone, Err(WorkError::PlaceGone)));
+        assert_eq!(desk.todo(drives), []);
+        assert_eq!(desk.todo(drives), []);
+        fs::rename(&away, desk.drive.path()).unwrap();
+        drives.volumes.borrow_mut().push(top.clone());
+        assert_eq!(desk.todo(drives), look);
+        desk.workspace(drives).tidy_place(place).unwrap();
+        assert!(desk.known(drives).there);
+        assert_eq!(desk.todo(drives), []);
+    }
+}
+
+/// On the computer that it's restored on, there's something else in the same spot.
+/// That says nothing of what's saved.
+#[test]
+fn something_else_is_there_after_a_restore() {
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let top = desk.known(drives).top.unwrap();
+    drives.volumes.replace(vec![top]);
+    desk.workspace(drives).check_place(place).unwrap();
+    let before = tree(&desk.journal.folder.path().join("bundles"));
+    let saved = || {
+        let saved = desk.workspace(drives).saved_bundles().unwrap().saved;
+        saved
+            .into_iter()
+            .map(|bundle| bundle.places)
+            .collect::<Vec<_>>()
+    };
+    let has = saved();
+    assert!(
+        !has.is_empty()
+            && has
+                .iter()
+                .all(|places| places == std::slice::from_ref(place))
+    );
+    let away = desk.source.path().with_extension("away");
+    fs::rename(desk.drive.path(), &away).unwrap();
+    for is_restored in [true, false] {
+        if is_restored {
+            two.restored(&before);
+        }
+        fs::create_dir_all(desk.ours()).unwrap();
+        let other = desk.workspace(drives).tidy_place(place);
+        assert!(matches!(other, Err(WorkError::PlaceIsAnother)));
+        let known = desk.known(drives);
+        assert!(!known.there);
+        assert_eq!(known.another, !is_restored);
+        assert_eq!(known.checks.whole.is_some(), is_restored);
+        assert_eq!(saved() == has, is_restored);
+        // The right one comes, and from then on it does say something.
+        fs::remove_dir_all(desk.drive.path()).unwrap();
+        fs::rename(&away, desk.drive.path()).unwrap();
+        desk.workspace(drives).tidy_place(place).unwrap();
+        fs::rename(desk.drive.path(), &away).unwrap();
+    }
+}
+
+/// What the look found can't be written down. Then it's for another time.
+#[cfg(unix)]
+#[test]
+fn a_look_that_isnt_on_record_is_taken_again() {
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let bundles = desk.journal.folder.path().join("bundles");
+    let before = tree(&bundles);
+    desk.gets_key(NEW, 4_000_000_000);
+    desk.journal.has.set(Has::Copied);
+    desk.renew(drives, place).unwrap();
+    two.restored(&before);
+    *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
+    desk.journal.earlier.take();
+    desk.journal.has.set(Has::Kept);
+    let look = [Todo::Tidy(place.clone())];
+    assert_eq!(desk.todo(drives), look);
+    let can_write = |can: bool| {
+        let mode = fs::Permissions::from_mode(if can { 0o700 } else { 0o500 });
+        fs::set_permissions(bundles.join("places"), mode).unwrap();
+    };
+    can_write(false);
+    let looked = desk.workspace(drives).tidy_place(place);
+    can_write(true);
+    assert!(matches!(looked, Err(WorkError::Workspace(_))), "{looked:?}");
+    assert_eq!(desk.todo(drives), look);
+    let looked = desk.workspace(drives).tidy_place(place);
+    assert!(matches!(looked, Err(WorkError::NewerKey { .. })));
+    assert_eq!(
+        desk.known(drives).key.map(|key| key.is),
+        Some(WhichKey::Newer)
+    );
+    assert_eq!(desk.todo(drives), []);
 }
 
 /// The journal's own files are from before the change, and its settings aren't.

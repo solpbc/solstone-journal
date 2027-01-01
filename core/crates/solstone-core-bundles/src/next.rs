@@ -78,7 +78,8 @@ pub struct OnRecord {
     pub turned_off: bool,
     /// That's why it's off. A save to it begins anew on another one.
     pub is_lost: bool,
-    /// There's something on it that can be removed.
+    /// There's something on it that can be removed, or this copy of the journal
+    /// never looked at it.
     pub has_left: bool,
     /// It has a bundle that the journal has too.
     pub holds_any: bool,

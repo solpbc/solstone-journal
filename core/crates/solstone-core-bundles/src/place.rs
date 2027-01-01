@@ -137,6 +137,10 @@ pub enum DriveKind {
 
 /// Has the last [`Trying`].
 const TRYING: &str = "trying.json";
+/// The places that this copy of the journal looked at. No backup has it, so a
+/// restored journal looks at each of its drives once. What its records say can
+/// be older than the drive.
+const LOOKED_AT: &str = "looked_at.json";
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct Trying {
@@ -1019,6 +1023,8 @@ impl<'a> Workspace<'a> {
         }
         place.ready = true;
         self.save_place(&place)?;
+        // Without that, it's only looked at once more.
+        let _ = self.note_look(&place.id);
         // Whatever can't be removed now is when the drive's next used.
         let _ = self.remove_left(&drive, &mut place);
         Ok(self.shown(&place, true))
@@ -1209,7 +1215,7 @@ impl<'a> Workspace<'a> {
             off,
             turned_off: place.off,
             is_lost,
-            has_left: !off && self.has_left(place),
+            has_left: !off && (self.has_left(place) || !self.was_looked_at(&place.id)),
             holds_any: there().next().is_some(),
             holds_stale: there().any(|(_, of)| of.values().any(|hold| hold.stale)),
             added: place.added.clone(),
@@ -1218,6 +1224,20 @@ impl<'a> Workspace<'a> {
             is_behind: now.is_some_and(|now| place.is_behind(now)),
             has_earlier: now.is_some_and(|now| place.earlier(now).any(|list| !list.stays)),
             no_earlier: now.is_some_and(|now| place.only.as_deref() == Some(now)),
+        }
+    }
+
+    fn was_looked_at(&self, id: &str) -> bool {
+        let all: BTreeSet<String> = self.kept(LOOKED_AT).unwrap_or_default();
+        all.contains(id)
+    }
+
+    /// It was there, whatever it had to say.
+    pub(crate) fn note_look(&self, id: &str) -> Done<()> {
+        let mut all: BTreeSet<String> = self.kept(LOOKED_AT).unwrap_or_default();
+        match all.insert(id.to_owned()) {
+            true => self.keep(LOOKED_AT, &all),
+            false => Ok(()),
         }
     }
 
@@ -1274,7 +1294,9 @@ impl<'a> Workspace<'a> {
     pub(crate) fn couldnt_use(&self, id: &str, why: &WorkError) -> Done<()> {
         let mut place = self.place(id)?;
         place.gone_at = Some(self.mounts()?);
-        place.another = matches!(why, WorkError::PlaceIsAnother);
+        // What's in the same spot says nothing of a drive that this copy of the
+        // journal never saw there. After a restore that can be another computer.
+        place.another = matches!(why, WorkError::PlaceIsAnother) && self.was_looked_at(id);
         match why {
             WorkError::NewerKey { since } => place.newer = Some(since.clone()),
             // That's as true as before when the drive isn't there.

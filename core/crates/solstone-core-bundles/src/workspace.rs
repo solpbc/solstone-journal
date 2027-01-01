@@ -890,6 +890,10 @@ impl<'a> Workspace<'a> {
         {
             self.couldnt_use(id, why)?;
         }
+        // Only now is what it said on record.
+        if matches!(tidied, Ok(()) | Err(WorkError::NewerKey { .. })) {
+            self.note_look(id)?;
+        }
         tidied
     }
 
@@ -1151,18 +1155,35 @@ impl<'a> Workspace<'a> {
     /// somebody asked. No drive is asked for this.
     pub fn mounts(&self) -> Done<u64> {
         let path = self.folder.join("mounted.json");
-        let was: Mounted = read_json(&path).unwrap_or_default();
+        let was: Option<Mounted> = read_json(&path);
+        let is_first = was.is_none();
+        let was = match was {
+            Some(was) => was,
+            None => self.before_any_mount(),
+        };
         let volumes = self.disks.volumes().into_iter();
         let volumes: BTreeSet<_> = volumes
             .map(|volume| volume.to_string_lossy().into_owned())
             .collect();
-        if volumes == was.volumes || !is_folder(&self.folder) {
+        if !is_first && volumes == was.volumes || !is_folder(&self.folder) {
             return Ok(was.count);
         }
         let is_new = !volumes.is_subset(&was.volumes);
         let count = was.count + u64::from(is_new);
         write_private_json(&path, &Mounted { count, volumes })?;
         Ok(count)
+    }
+
+    /// What's on record of a drive that was away can be from another copy of this
+    /// journal, which counted by itself. So this one begins above all of that.
+    fn before_any_mount(&self) -> Mounted {
+        // Nothing is done with any while they can't be read.
+        let places = self.places_on_record().unwrap_or_default();
+        let away = places.iter().filter_map(|place| place.gone_at).max();
+        Mounted {
+            count: away.map_or(0, |at| at.saturating_add(1)),
+            volumes: BTreeSet::new(),
+        }
     }
 
     /// What there is now. None when that can't be told, and then whatever
