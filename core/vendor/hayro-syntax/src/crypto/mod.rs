@@ -1,4 +1,5 @@
 //! Ported from pdf.js.
+//! Changed here from the published `hayro-syntax` 0.10.0. See `ORIGIN.toml`.
 
 use crate::crypto::DecryptionError::{InvalidEncryption, PasswordProtected, UnsupportedAlgorithm};
 use crate::crypto::aes::{AES128Cipher, AES256Cipher};

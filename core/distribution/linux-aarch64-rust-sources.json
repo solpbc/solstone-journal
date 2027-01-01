@@ -21578,7 +21578,7 @@
     }
   ],
   "path_dependency_trees": {
-    "hayro-syntax@0.10.0 (path+core/vendor/hayro-syntax)": "1c6d15c7fb6a953dc0cb41ebe616c2f7d1f2730f1fc9204b5420a2011d501dcd"
+    "hayro-syntax@0.10.0 (path+core/vendor/hayro-syntax)": "ed632ac6d4e7f90365f4e5dfc4a0d56c1c79c2e5bffa330aa82412c3dd148202"
   },
   "schema": "solstone.rust-notices.v1",
   "shipped_feature_arguments": [
