@@ -909,8 +909,8 @@ const leaves = (view) => JSON.parse(JSON.stringify(view.ctx.kept.save()));
 
 test('coming back to a day finds its open lines, the record chosen and the map as they were', async () => {
   const entries = [readingsAt('07:41', 5, '08:10'), readingsAt('08:30', 7, '09:05'), stayDay.entries[0], readingsAt('19:00')];
-  const at = (place, list) => run({ pathname: '/app/map/20261002', place, withLeaflet: true, responses: {
-    '/app/map/api/day/20261002': { ...stayDay, map: day.map, entries: list },
+  const at = (place, list, hash = '') => run({ pathname: '/app/map/20261002', hash, place, withLeaflet: true, responses: {
+    '/app/map/api/day/20261002': { ...stayDay, map: day.map, entries: list, search_rows: { reading: list.indexOf(entries[0]) } },
   } });
   const first = await at(null, entries);
   assert.strictEqual(leaves(first).state.view, null, 'a map nobody moved is drawn to fit');
@@ -935,6 +935,13 @@ test('coming back to a day finds its open lines, the record chosen and the map a
   assert.deepStrictEqual(folds(back), ['false', 'true', 'false'], 'the line that was open, wherever it is now');
   assert.deepStrictEqual(parts(back).filter((part) => part.open).map((part) => part.textContent), open);
   assert.deepStrictEqual(leaves(again).state.view, [[39.7, -105.1], 900]);
+
+  const linked = await at(null, entries, '#location=reading');
+  const list = linked.elements['map-view-root'];
+  assert.strictEqual(list.querySelector('[data-active]').getAttribute('data-map-entry'), '0');
+  list.querySelector('[data-map-show="2"]').click();
+  const restored = await at(leaves(linked).state, entries, '#location=reading');
+  assert.strictEqual(restored.elements['map-view-root'].querySelector('[data-active]').getAttribute('data-map-entry'), '2');
 });
 
 test('coming back to a month finds the area or the day that was open', async () => {

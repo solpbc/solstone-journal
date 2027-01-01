@@ -2184,10 +2184,9 @@ button.map-month-row:hover { background: var(--cream); }
     }
   }
 
-  function renderDay(data, unmatched) {
+  function renderDay(data, unmatched, was, chosen) {
     dayData = data;
     dayShown = data.day;
-    const was = wasLeft();
     const devices = asArray(data.devices);
     const mapCard = data.map
       ? `<section class="map-card map-figure-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.map')}">
@@ -2232,8 +2231,7 @@ button.map-month-row:hover { background: var(--cream); }
     if (["downloading", "verifying"].includes(data.accuracy?.job?.state)) showAccuracy(data.accuracy, data);
     drawMap(data);
     openAgain(was.open);
-    const chosen = was.chosen ? asArray(data.entries).findIndex((entry) => recordKey(entry) === was.chosen) : -1;
-    if (!unmatched && chosen !== -1) focusEntry(chosen, false, null);
+    if (chosen !== -1) focusEntry(chosen, false, null);
     if (was.view) mapState?.map.setView(...was.view, { animate: false });
     const drawn = mapView();
     keepPage = () => {
@@ -2522,14 +2520,16 @@ button.map-month-row:hover { background: var(--cream); }
       }
       const index = linkedEntry(entries, data.day, data.search_rows);
       const fromSearch = new URLSearchParams(window.location.hash.slice(1)).has("location");
-      renderDay(data, fromSearch && index === -1);
+      const was = wasLeft();
+      const chosen = was.chosen ? entries.findIndex((entry) => recordKey(entry) === was.chosen) : -1;
+      renderDay(data, fromSearch && index === -1 && chosen === -1, was, chosen);
       const hasStopOrPlace = entries.some((entry) => entry && (entry.kind === "visit" || entry.kind === "stay" || entry.place));
       syncMapPinOffer(hasStopOrPlace ? "places" : "location");
       if (refocus) focusArrived();
       reportMapReady("content");
-      if (index !== -1) {
-        // Let the router restore scroll and focus first. Back already has
-        // its own saved position, but should still show the highlight.
+      // On Back a later choice on the map wins over the original link.
+      if (index !== -1 && chosen === -1) {
+        // Let the router restore scroll and focus first.
         const hash = window.location.hash;
         ctx.setTimeout(() => {
           if (mine !== epoch || !alive() || window.location.hash !== hash) return;
