@@ -115,6 +115,49 @@ class RefreshTests(unittest.TestCase):
         builder.assert_not_called()
         self.assert_untouched()
 
+    def record_review(self):
+        self.previous["input_bytes"] = {
+            "admin1CodesASCII.txt": 1000,
+            "cities500.zip": 1000,
+        }
+        self.previous["stats"]["admin1"] = 3900
+        self.previous["reviewed"] = {
+            "input_bytes": {"admin1CodesASCII.txt": 900},
+            "stats": {"admin1": 3800},
+        }
+        path = refresh.GEO / "sources.json"
+        self.files[path] = json.dumps(self.previous).encode()
+        (self.root / path).write_bytes(self.files[path])
+        self.inputs["admin1CodesASCII.txt"] = b"a" * 900
+        self.inputs["cities500.zip"] = b"c" * 1000
+
+    def test_reviewed_shrink_refreshes_and_is_not_carried_forward(self):
+        self.record_review()
+        stats = {**self.previous["stats"], "admin1": 3800}
+        result = self.run_refresh(b"new area tier", stats)
+        self.assertEqual(result["status"], "refreshed")
+        current = json.loads((self.root / refresh.GEO / "sources.json").read_text())
+        self.assertNotIn("reviewed", current)
+        self.assertEqual(current["stats"]["admin1"], 3800)
+
+    def test_reviewed_shrink_admits_no_further_or_unrelated_loss(self):
+        self.record_review()
+        reviewed = {**self.previous["stats"], "admin1": 3800}
+        good = dict(self.inputs)
+        for name, size in (("admin1CodesASCII.txt", 890), ("cities500.zip", 980)):
+            with self.subTest(input=name):
+                self.inputs[name] = good[name][:size]
+                result = self.run_refresh(b"must not publish", reviewed)
+                self.assertIn(f"shrunken input: {name}", result["reason"])
+                self.inputs[name] = good[name]
+        for key, value in (("admin1", 3750), ("towns", 222_000)):
+            with self.subTest(count=key):
+                result = self.run_refresh(
+                    b"must not publish", {**reviewed, key: value}
+                )
+                self.assertIn(f"shrunken area tier: {key}", result["reason"])
+        self.assert_untouched()
+
     def test_unknown_country_schema_is_rejected_by_the_real_parser(self):
         self.inputs["countryInfo.txt"] = b"unexpected upstream schema\n"
         with mock.patch.object(refresh, "build") as builder:

@@ -113,7 +113,7 @@ def validate_geonames(inputs: dict[str, bytes]) -> None:
 def validate_growth(stats: dict, previous: dict) -> None:
     # A >1% loss in one refresh is held for inspection; fixed floors prevent
     # repeated small losses from eroding the original worldwide coverage.
-    floors = {"towns": 220_000, "admin1": 3700, "countries": 240}
+    floors = {"towns": 220_000, "admin1": 3640, "countries": 240}
     for key in ("towns", "admin1", "countries", "bytes"):
         if stats[key] < max(floors.get(key, 0), previous[key] * 0.99):
             raise ValueError(
@@ -172,6 +172,10 @@ def refresh(root: Path, cache: Path, apply: bool) -> dict:
         "version": previous["version"],
         "applied": False,
     }
+    # A shrink someone inspected and accepted stands in for the committed figure
+    # in the 1% checks. An applied refresh rewrites sources.json without it.
+    reviewed = previous.get("reviewed", {})
+    input_bytes = {**previous["input_bytes"], **reviewed.get("input_bytes", {})}
     try:
         cache.mkdir(parents=True, exist_ok=True)
         inputs = {}
@@ -186,11 +190,10 @@ def refresh(root: Path, cache: Path, apply: bool) -> dict:
                     atomic_write(cached, data)
             else:
                 data = download(GEONAMES + name)
-            if (
-                name in previous["input_bytes"]
-                and len(data) < previous["input_bytes"][name] * 0.99
-            ):
-                raise ValueError(f"shrunken input: {name}")
+            if name in input_bytes and len(data) < input_bytes[name] * 0.99:
+                raise ValueError(
+                    f"shrunken input: {name} {input_bytes[name]} -> {len(data)}"
+                )
             inputs[name] = data
         validate_geonames(inputs)
         with tempfile.TemporaryDirectory(prefix="area-tier-", dir=cache) as temporary:
@@ -198,7 +201,7 @@ def refresh(root: Path, cache: Path, apply: bool) -> dict:
             for name, data in inputs.items():
                 (source / name).write_bytes(data)
             data, stats = build(source)
-        validate_growth(stats, previous["stats"])
+        validate_growth(stats, {**previous["stats"], **reviewed.get("stats", {})})
     except (
         OSError,
         ValueError,

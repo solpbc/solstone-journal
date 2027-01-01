@@ -42,3 +42,13 @@ surviving readings with current names. The small build record changes and queues
 a search-index refresh; the location document itself changes only when the
 rendered words do. Days without location are skipped. Unchanged output causes no
 extra pass.
+
+### when a check holds a real change
+
+The refresh keeps the last good file when an input or an output count shrinks by
+more than 1%. If you inspect the new files and the shrink is real, add
+`reviewed` to `sources.json`: the new `input_bytes` and `stats` for only what
+shrank, and `why` in a sentence. `scripts/build_location_area_tier.py` prints
+the new counts. Those figures stand in for the committed ones in the 1% checks.
+The fixed minimums still apply. The next applied refresh rewrites `sources.json`
+without `reviewed`.
