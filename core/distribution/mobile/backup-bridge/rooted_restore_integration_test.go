@@ -724,13 +724,19 @@ func TestRootedRestoreCurrentKeyFromNewerJournalOnly(t *testing.T) {
 	var doc struct {
 		Label  string
 		Backup struct {
-			Key     string `json:"recovery_key"`
-			Bound   bool   `json:"pds_recovery_bound"`
-			Bundles bool   `json:"bundles_recovery_bound"`
+			Key     string          `json:"recovery_key"`
+			Bound   bool            `json:"pds_recovery_bound"`
+			Bundles bool            `json:"bundles_recovery_bound"`
+			Earlier []earlierSecret `json:"earlier_bundle_secrets"`
 		}
 	}
+	// printf 'solstone archive trial 1\n%s\n' BB...B | sha256sum
+	const before = "2e306bd364bc02a18d96dcc4404fe12b5330926bc415d27c645669ee0cbcd983"
 	if err != nil || json.Unmarshal(body, &doc) != nil || doc.Label != "selected" || doc.Backup.Key != string(f.recovery) || !doc.Backup.Bound || !doc.Backup.Bundles {
 		t.Fatal("incorrect settings")
+	}
+	if earlier := doc.Backup.Earlier; len(earlier) != 1 || earlier[0].Secret != before || earlier[0].Until == 0 {
+		t.Fatal("lost what opened bundles before", len(doc.Backup.Earlier))
 	}
 	if content, err := os.ReadFile(filepath.Join(target, "owner.txt")); err != nil || string(content) != "original record" {
 		t.Fatal("wrong memories")

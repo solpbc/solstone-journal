@@ -12,7 +12,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::place::{Checks, Drive, Hold, Place, Trouble};
 use crate::saved::Piece;
-use crate::seal::Secret;
 use crate::workspace::{Done, WorkError, Workspace};
 
 /// How far a check got.
@@ -124,7 +123,7 @@ impl Workspace<'_> {
         let checked = self.check(place);
         match &checked {
             Ok(_) => {}
-            Err(why @ (WorkError::PlaceGone | WorkError::PlaceIsAnother)) => {
+            Err(why) if why.is_away() => {
                 self.couldnt_use(id, why)?;
             }
             Err(error) => self.no_check(id, Some(error.to_string()))?,
@@ -133,10 +132,9 @@ impl Workspace<'_> {
     }
 
     fn check(&self, mut place: Place) -> Done<Checked> {
-        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        let secret = Secret::new(&key);
+        let secret = self.secret()?;
         let mut drive = self.find(&mut place, &secret)?;
-        self.own_keys(&secret)?;
+        self.opens_something(&drive, &secret)?;
         let keys = self.made_ready(&mut drive, &mut place, &secret, None)?;
         let mut batches = Vec::new();
         for (bundle, numbers) in &place.holds {

@@ -29,7 +29,7 @@ use crate::place::Drive;
 use crate::read::Content;
 use crate::recover::{dress, open_folder, private_options, safe};
 use crate::saved::{Held, Piece, bytes, lines, text};
-use crate::seal::{Key, Secret};
+use crate::seal::Key;
 use crate::take::{Here, out_of};
 use crate::walk;
 use crate::workspace::{Done, StoredPath, WORKING, WorkError, Workspace, isnt_there, signed};
@@ -722,9 +722,8 @@ impl<'r> Run<'r> {
 
     /// The drives that have it, the ones that are likely whole first.
     fn drives(&self, bundle: &str) -> Ran<Vec<Has<'r>>> {
-        let key = self.workspace.recovery.key()?;
-        let key = key.ok_or(Halt::Waits(OutWait::PlaceLocked))?;
-        let secret = Secret::new(&key);
+        let secret = self.workspace.secret_if_any()?;
+        let secret = secret.ok_or(Halt::Waits(OutWait::PlaceLocked))?;
         let own = match self.workspace.own_keys(&secret) {
             // The drive can still have been sealed for this key.
             Err(WorkError::KeysNeedAnotherKey) => None,
@@ -735,7 +734,7 @@ impl<'r> Run<'r> {
         for mut place in self.workspace.places_with(bundle)? {
             let drive = match self.workspace.find(&mut place, &secret) {
                 Ok(drive) => drive,
-                Err(WorkError::PlaceGone | WorkError::PlaceIsAnother) => {
+                Err(why) if why.is_away() => {
                     gone.get_or_insert(place.id);
                     continue;
                 }

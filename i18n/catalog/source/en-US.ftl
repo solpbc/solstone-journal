@@ -36051,7 +36051,7 @@ journal.window.archive.by.hand.new.folder = say where your files should go. it h
 
 journal.window.archive.by.hand.new.folder.other = for another name, change "recovered" and leave the rest. for another disk, write the whole path between the quotes, like "/Volumes/photos/recovered" on a mac. if it says "File exists", choose another name and do this step again.
 
-journal.window.archive.by.hand.key = enter the recovery key, all on one line. it isn't shown while you type. capitals, spaces and dashes don't matter.
+journal.window.archive.by.hand.key = enter the recovery key, all on one line. it isn't shown while you type. capitals, spaces and dashes don't matter. if you have more than one, start with the newest.
 
 journal.window.archive.by.hand.key.length = it has to say 64 characters. if it doesn't, do this step again.
 
@@ -36059,9 +36059,9 @@ journal.window.archive.by.hand.passphrase = turn it into this archive's passphra
 
 journal.window.archive.by.hand.passphrase.shown = the passphrase is the 64 letters and numbers it shows, without the dash. at the end of this text there's an example to compare with.
 
-journal.window.archive.by.hand.list = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are two copies of the list, in case one is damaged.
+journal.window.archive.by.hand.list = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are a few copies of the list, and it asks again for each one until one opens.
 
-journal.window.archive.by.hand.list.worked = if the last try gives no error, it worked. if it says "incorrect passphrase" for both, go back to step 3. if it keeps saying that, this is another journal's key. for any other error, go back to step 1.
+journal.window.archive.by.hand.list.worked = if the last try gives no error, it worked. if it says "incorrect passphrase" every time, go back to step 3. if it keeps saying that, try any other recovery key from the same journal, older or newer. if none of them works, this archive needs a recovery key you don't have. for any other error, go back to step 1.
 
 journal.window.archive.by.hand.list.open = the open keys are now in the new folder, in "keys.txt". if you stop or start over, delete that file first, and empty the trash if it went there.
 
@@ -36073,13 +36073,13 @@ journal.window.archive.by.hand.pieces.full = "no space left" means that the disk
 
 journal.window.archive.by.hand.pieces.names = an error from "tar" means that this disk can't hold some name or link. the other files in that piece came out. a disk that's made for macs or for linux can hold more of them.
 
-journal.window.archive.by.hand.pieces.damaged = anything else means that the piece is damaged. what's in the other pieces is fine.
+journal.window.archive.by.hand.pieces.damaged = anything else means that the piece is damaged or needs a newer recovery key. what's in the other pieces is fine.
 
 journal.window.archive.by.hand.pieces.all = if it says "not everything came out" for every piece, look at the version of age again. if it's older than 1.3, get a newer one and do this step again. if not, start over from step 1.
 
 journal.window.archive.by.hand.passwords = skip this if "solstone-archive" has no folder called "passwords", or if that folder is empty. some zips were saved with the password that opens them. this writes each password into a "password.txt" of its own, in the folder that its zip came out in. it asks for the passphrase from step 4 once for each password.
 
-journal.window.archive.by.hand.passwords.wrong = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
+journal.window.archive.by.hand.passwords.wrong = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged or needs a newer recovery key, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
 
 journal.window.archive.by.hand.big.files = put the big files together. this can take a while too, and shows nothing.
 

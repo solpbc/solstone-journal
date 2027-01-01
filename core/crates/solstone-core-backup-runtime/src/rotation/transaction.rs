@@ -16,7 +16,8 @@ use solstone_core_backup::load_hosted_binding_at_root;
 use solstone_core_backup::{
     PendingExecution, PendingKeyRevocation, backup_setup_fingerprint, candidate_binding,
     clear_pending_key_revocation_at_root, credential_binding, destination_from_config,
-    format_recovery_key_display, generate_recovery_key, stage_pending_key_revocation_at_root,
+    format_recovery_key_display, generate_recovery_key, replace_recovery_key_at_root,
+    stage_pending_key_revocation_at_root,
 };
 use solstone_core_journal_config_write::BoundConfigOutcome;
 use solstone_core_journal_config_write::DirectoryFlush;
@@ -173,6 +174,10 @@ fn clear_intent(
         BoundConfigOutcome::Published(ref p) if is_confirmed_publication(p) => {}
         _ => return stopped("clearing the note of the key being replaced"),
     }
+    replaced(candidate)
+}
+
+fn replaced(candidate: &str) -> RotationResult {
     match format_recovery_key_display(candidate) {
         Ok(display) => RotationResult {
             status: "ok".into(),
@@ -183,6 +188,18 @@ fn clear_intent(
             keys: None,
         },
         Err(_) => stopped("showing the new key"),
+    }
+}
+
+/// For a journal that has bundles and no backup. It's one write, and what opened
+/// the bundles until now is in it.
+fn replace_alone(root: &Arc<JournalRoot>, visible_sha: &str, now: i64) -> RotationResult {
+    let Ok(new) = generate_recovery_key() else {
+        return stopped("making a new key");
+    };
+    match replace_recovery_key_at_root(root, visible_sha, &new, now) {
+        Ok(BoundConfigOutcome::Published(p)) if is_confirmed_publication(&p) => replaced(&new),
+        _ => stopped("saving the new key in the journal's settings"),
     }
 }
 
@@ -251,8 +268,9 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
     // Serialize with server creation and archive adoption, even in builds
     // without the server. A restored journal can lack the local server tree.
-    if let Some(binding) = solstone_core_backup::recovery_bindings(Some(backup)).first() {
-        return error(*binding);
+    let bindings = solstone_core_backup::recovery_bindings(Some(backup));
+    if bindings.contains(&"pds_recovery_bound") {
+        return error("pds_recovery_bound");
     }
     let Ok(file) = std::fs::File::options()
         .read(true)
@@ -277,15 +295,14 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         Ok(_) => return error("pds_recovery_bound"),
     }
     // A copy of the journal can have these and not the mark in its settings.
-    match root
-        .canonical_path()
-        .join("bundles/keys.age")
-        .symlink_metadata()
-    {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+    let bundle_keys = root.canonical_path().join("bundles/keys.age");
+    let opens_bundles = match bundle_keys.symlink_metadata() {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            bindings.contains(&"bundles_recovery_bound")
+        }
         Err(_) => return stopped("reading the bundles folder"),
-        Ok(_) => return error("bundles_recovery_bound"),
-    }
+        Ok(_) => true,
+    };
     let pending_intent = match backup.get("pending_key_revocation") {
         None => None,
         Some(value) => match PendingKeyRevocation::parse(value) {
@@ -300,9 +317,16 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         return stopped("the backup settings name a kind of backup this journal doesn't know");
     }
 
+    let recovery_key = backup.get("recovery_key").and_then(Value::as_str);
+    if mode == "byo" && destination_from_config(backup).is_none() {
+        return match opens_bundles && recovery_key.is_some() {
+            true => replace_alone(&root, &visible_sha, services.clock.now_unix()),
+            false => RotationResult::skipped(),
+        };
+    }
     let (Some(daily_key), Some(recovery_key)) = (
         backup.get("daily_key").and_then(Value::as_str),
-        backup.get("recovery_key").and_then(Value::as_str),
+        recovery_key,
     ) else {
         return RotationResult::skipped();
     };
@@ -507,6 +531,8 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             &candidate,
             &parsed,
             hosted_binding.as_ref(),
+            services.clock.now_unix(),
+            opens_bundles,
         ) {
             Ok(outcome) => outcome,
             Err(_) => return stopped("saving the new key in the journal's settings"),
@@ -692,6 +718,8 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             &candidate,
             &pending,
             hosted_binding.as_ref(),
+            services.clock.now_unix(),
+            opens_bundles,
         ) {
             Ok(outcome) => outcome,
             Err(_) => return stopped("saving the new key in the journal's settings"),
@@ -965,8 +993,6 @@ mod tests {
         for state in [
             "live",
             "restored",
-            "bundles",
-            "bundles without the mark",
             #[cfg(unix)]
             "unavailable",
         ] {
@@ -980,13 +1006,6 @@ mod tests {
                     serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
                 state["backup"]["pds_recovery_bound"] = true.into();
                 std::fs::write(&config, serde_json::to_vec(&state).unwrap()).unwrap();
-            } else if state == "bundles" {
-                solstone_core_backup::set_recovery_key_confirmed(dir.path(), true).unwrap();
-                let bound = solstone_core_backup::bind_recovery_key_to_bundles(dir.path());
-                assert!(bound.unwrap().is_ok());
-            } else if state == "bundles without the mark" {
-                std::fs::create_dir(dir.path().join("bundles")).unwrap();
-                std::fs::write(dir.path().join("bundles/keys.age"), "sealed").unwrap();
             } else {
                 let live = dir.path().join("pds/live");
                 std::fs::create_dir_all(&live).unwrap();
@@ -1006,12 +1025,274 @@ mod tests {
                 &services(&runner, &Http, &TestClock, &Maintenance),
             );
             assert_eq!(result.status, "error");
-            let bundles = result.reason_code.as_deref() == Some("bundles_recovery_bound");
-            assert_eq!(bundles, state.starts_with("bundles"));
+            assert_eq!(result.reason_code.as_deref(), Some("pds_recovery_bound"));
             assert!(runner.commands.borrow().is_empty());
             assert_eq!(std::fs::read(config).unwrap(), before);
         }
     }
+    /// Marks a journal as one that has bundles.
+    fn with_bundles(journal: &Path, has_mark: bool) {
+        match has_mark {
+            true => {
+                solstone_core_backup::set_recovery_key_confirmed(journal, true).unwrap();
+                let bound = solstone_core_backup::bind_recovery_key_to_bundles(journal);
+                assert!(bound.unwrap().is_ok());
+            }
+            false => {
+                std::fs::create_dir(journal.join("bundles")).unwrap();
+                std::fs::write(journal.join("bundles/keys.age"), "sealed").unwrap();
+            }
+        }
+    }
+
+    fn key_of(journal: &Path) -> String {
+        let key = solstone_core_backup::journal_recovery_key(journal).unwrap();
+        key.unwrap()
+    }
+
+    fn earlier(journal: &Path) -> Vec<String> {
+        let all = solstone_core_backup::earlier_bundle_secrets(journal).unwrap();
+        all.into_iter().map(|one| one.secret).collect()
+    }
+
+    /// From the write that has the new key on, and never before it.
+    #[test]
+    fn what_opens_bundles_comes_with_the_new_key() {
+        struct Watched<'a> {
+            inner: Script,
+            journal: &'a Path,
+            before: &'a str,
+        }
+        impl ToolRunner for Watched<'_> {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                let secret = solstone_core_backup::bundle_secret(self.before);
+                let is_new = key_of(self.journal) != self.before;
+                assert_eq!(is_new, request.argv[1] == "remove");
+                assert_eq!(earlier(self.journal).contains(&secret), is_new);
+                self.inner.run(request)
+            }
+            fn run_cancellable(
+                &self,
+                request: &ToolRequest<'_>,
+                _: &ArchiveCancellation,
+            ) -> io::Result<ToolOutput> {
+                self.run(request)
+            }
+        }
+        for has_mark in [true, false] {
+            let journal = journal();
+            with_bundles(journal.path(), has_mark);
+            let mut secrets = Vec::new();
+            for _ in 0..2 {
+                let before = key_of(journal.path());
+                let runner = Watched {
+                    inner: Script {
+                        outputs: RefCell::new(VecDeque::from([
+                            output(0, "[{\"id\":\"old\",\"current\":true}]"),
+                            output(0, ""),
+                            output(0, ""),
+                            output(0, ""),
+                        ])),
+                        commands: RefCell::new(vec![]),
+                    },
+                    journal: journal.path(),
+                    before: &before,
+                };
+                let services = services(&runner, &Http, &TestClock, &Maintenance);
+                let result = rotate_recovery_key(journal.path(), &services);
+                assert_eq!(result.status, "ok", "{result:?}");
+                assert_eq!(result.recovery_key, Some(key_of(journal.path())));
+                secrets.push(solstone_core_backup::bundle_secret(&before));
+                assert_eq!(earlier(journal.path()), secrets);
+            }
+            // They outlive the backup.
+            solstone_core_backup::clear_backup_config(journal.path()).unwrap();
+            assert_eq!(earlier(journal.path()), secrets);
+        }
+    }
+
+    /// Without a backup, the key can be changed for the bundles alone, and no
+    /// backup tool is needed for it.
+    #[test]
+    fn bundles_get_a_new_key_without_a_backup() {
+        for is_turned_off in [true, false] {
+            let journal = journal();
+            if is_turned_off {
+                solstone_core_backup::clear_backup_config(journal.path()).unwrap();
+            } else {
+                std::fs::remove_file(journal.path().join("config/journal.json")).unwrap();
+                solstone_core_backup::generate_and_store_keys(journal.path()).unwrap();
+            }
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::new()),
+                commands: RefCell::new(vec![]),
+            };
+            let services = BackupServices {
+                restic: None,
+                ..services(&runner, &Http, &TestClock, &Maintenance)
+            };
+            let before = key_of(journal.path());
+            // Nothing needs the key yet.
+            let result = rotate_recovery_key(journal.path(), &services);
+            assert_eq!(result.status, "skipped");
+            assert_eq!(key_of(journal.path()), before);
+
+            with_bundles(journal.path(), true);
+            let result = rotate_recovery_key(journal.path(), &services);
+            assert_eq!(result.status, "ok", "{result:?}");
+            assert_ne!(key_of(journal.path()), before);
+            assert_eq!(result.recovery_key, Some(key_of(journal.path())));
+            let secret = solstone_core_backup::bundle_secret(&before);
+            assert_eq!(earlier(journal.path()), [secret]);
+            let confirmed = solstone_core_backup::recovery_key_is_confirmed(journal.path());
+            assert!(!confirmed.unwrap());
+            assert!(runner.commands.borrow().is_empty());
+        }
+    }
+
+    /// Neither the new key nor what the old one opens is there without the
+    /// other, also when the settings can't be written.
+    #[cfg(unix)]
+    #[test]
+    fn a_change_that_cant_be_written_changes_nothing() {
+        use solstone_core_journal_io::{
+            BoundPublicationPrimitive as Part, run_with_bound_publication_fault,
+        };
+        for part in [Part::TempCreate, Part::Write, Part::FileSync, Part::Rename] {
+            let journal = journal();
+            solstone_core_backup::clear_backup_config(journal.path()).unwrap();
+            with_bundles(journal.path(), true);
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::new()),
+                commands: RefCell::new(vec![]),
+            };
+            let services = services(&runner, &Http, &TestClock, &Maintenance);
+            let file = journal.path().join("config/journal.json");
+            let before = std::fs::read(&file).unwrap();
+            let change = || rotate_recovery_key(journal.path(), &services);
+            let (result, is_used) = run_with_bound_publication_fault(part, 1, 28, change);
+            assert!(is_used, "{part:?}");
+            assert_ne!(result.status, "ok", "{part:?}");
+            assert!(result.recovery_key.is_none(), "{part:?}");
+            assert_eq!(std::fs::read(&file).unwrap(), before, "{part:?}");
+            // Both are in the first thing that's written, and nothing comes
+            // after it.
+            let (result, is_used) = run_with_bound_publication_fault(part, 2, 28, change);
+            assert!(!is_used, "{part:?}");
+            assert_eq!(result.status, "ok", "{part:?}");
+            assert_eq!(earlier(journal.path()).len(), 1);
+        }
+    }
+
+    /// The new key is in the settings, and the old one couldn't be taken out of
+    /// the backup.
+    fn cut_short(journal: &Path) {
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, "[{\"id\":\"old\",\"current\":true}]"),
+                output(0, ""),
+                output(0, ""),
+                output(1, ""),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let services = services(&runner, &Http, &TestClock, &Maintenance);
+        let before = key_of(journal);
+        let result = rotate_recovery_key(journal, &services);
+        assert_ne!(result.status, "ok");
+        assert_ne!(key_of(journal), before);
+        let backup = solstone_core_backup::get_backup_config(journal).unwrap();
+        assert!(backup["pending_key_revocation"].is_object());
+    }
+
+    /// Its owner has the new one already, and that stays so. What opened the
+    /// bundles before is there once.
+    #[test]
+    fn going_on_with_a_change_forgets_nothing() {
+        let journal = journal();
+        with_bundles(journal.path(), true);
+        let old = solstone_core_backup::bundle_secret(&key_of(journal.path()));
+        cut_short(journal.path());
+        assert_eq!(earlier(journal.path()), std::slice::from_ref(&old));
+        let new = key_of(journal.path());
+        let said = solstone_core_backup::KeyAnswer::All(new.clone());
+        solstone_core_backup::set_recovery_key_confirmed(journal.path(), true).unwrap();
+        let right = solstone_core_backup::try_recovery_key(journal.path(), &said, 5).unwrap();
+        assert!(right.unwrap());
+        let tested = solstone_core_backup::recovery_key_test(journal.path()).unwrap();
+        assert!(tested.is_some());
+
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(0, "[{\"id\":\"new\",\"current\":true}]"),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let services = services(&runner, &Http, &TestClock, &Maintenance);
+        let result = rotate_recovery_key(journal.path(), &services);
+        assert_eq!(result.recovery_key, Some(new), "{result:?}");
+        assert_eq!(earlier(journal.path()), [old]);
+        let still = solstone_core_backup::recovery_key_test(journal.path()).unwrap();
+        assert_eq!(still, tested);
+    }
+
+    /// The backup was turned off in the middle of a change. Nobody can end that
+    /// one, and it doesn't keep the key from being changed again.
+    #[test]
+    fn a_change_that_was_cut_off_doesnt_block_the_next_one() {
+        let journal = journal();
+        with_bundles(journal.path(), true);
+        let first = key_of(journal.path());
+        cut_short(journal.path());
+        let second = key_of(journal.path());
+        solstone_core_backup::clear_backup_config(journal.path()).unwrap();
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::new()),
+            commands: RefCell::new(vec![]),
+        };
+        let services = BackupServices {
+            restic: None,
+            ..services(&runner, &Http, &TestClock, &Maintenance)
+        };
+        let mut keys = vec![first, second];
+        for _ in 0..2 {
+            let result = rotate_recovery_key(journal.path(), &services);
+            assert_eq!(result.status, "ok", "{result:?}");
+            let secrets = keys
+                .iter()
+                .map(|key| solstone_core_backup::bundle_secret(key));
+            assert_eq!(earlier(journal.path()), secrets.collect::<Vec<_>>());
+            keys.push(key_of(journal.path()));
+        }
+        let backup = solstone_core_backup::get_backup_config(journal.path()).unwrap();
+        assert!(
+            backup
+                .get("pending_key_revocation")
+                .is_none_or(Value::is_null)
+        );
+    }
+
+    /// With a backup, it's never changed past it.
+    #[test]
+    fn a_backup_that_cant_be_reached_keeps_the_key() {
+        let journal = journal();
+        with_bundles(journal.path(), true);
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::new()),
+            commands: RefCell::new(vec![]),
+        };
+        let services = BackupServices {
+            restic: None,
+            ..services(&runner, &Http, &TestClock, &Maintenance)
+        };
+        let before = std::fs::read(journal.path().join("config/journal.json")).unwrap();
+        let result = rotate_recovery_key(journal.path(), &services);
+        assert_eq!(result.reason_code.as_deref(), Some("restic_unavailable"));
+        let after = std::fs::read(journal.path().join("config/journal.json")).unwrap();
+        assert_eq!(after, before);
+    }
+
     #[test]
     fn rotation_confirms_local_candidate_before_removing_original() {
         let journal = journal();
@@ -1082,8 +1363,8 @@ mod tests {
             vec!["key list", "key add", "cat config", "key remove"]
         );
     }
-    /// Bundles need the key to stay, so binding them stops a change that's under
-    /// way, until the new key is in the settings. Then binding is refused.
+    /// A change that's under way doesn't know of bundles that are bound now. So it
+    /// stops, until the new key is in the settings, and that isn't confirmed.
     #[test]
     fn a_change_under_way_never_takes_the_key_from_bundles() {
         struct Binding<'a> {

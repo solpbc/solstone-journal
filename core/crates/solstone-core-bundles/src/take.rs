@@ -30,7 +30,7 @@ use crate::readat::{Bytes, Cursor, FileBytes, part};
 use crate::save::{Hashed, Names};
 use crate::saved::{self, Piece};
 use crate::scratch::Scratch;
-use crate::seal::{self, Secret};
+use crate::seal;
 use crate::tarball::{Feed, Tar};
 use crate::walk;
 use crate::workspace::{
@@ -450,8 +450,7 @@ impl Workspace<'_> {
             let part = piece.holds[*at].part.as_ref();
             part.map_or(0, |part| part.start)
         });
-        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        let secret = Secret::new(&key);
+        let secret = self.secret()?;
         let mut why = WorkError::PlaceGone;
         for mut place in self.places_with(bundle)? {
             let drive = match self.find(&mut place, &secret) {
@@ -463,9 +462,12 @@ impl Workspace<'_> {
                     continue;
                 }
             };
-            let keys = match self.own_keys(&secret)? {
-                Some(keys) if keys.has(bundle) => keys,
-                _ => drive.keys(&secret)?.unwrap_or_default(),
+            let keys = match self.own_keys(&secret) {
+                Ok(Some(keys)) if keys.has(bundle) => keys,
+                Ok(_) | Err(WorkError::KeysNeedAnotherKey) => {
+                    drive.keys(&secret)?.unwrap_or_default()
+                }
+                Err(error) => return Err(error),
             };
             for _ in 0..2 {
                 self.goes_on()?;
@@ -925,6 +927,9 @@ fn again(error: &WorkError) -> WorkError {
         WorkError::NoRoom(needs) => WorkError::NoRoom(*needs),
         WorkError::PlaceGone => WorkError::PlaceGone,
         WorkError::PlaceIsAnother => WorkError::PlaceIsAnother,
+        WorkError::NewerKey { since } => WorkError::NewerKey {
+            since: since.clone(),
+        },
         WorkError::SourceGone => WorkError::SourceGone,
         WorkError::KeyNotConfirmed => WorkError::KeyNotConfirmed,
         WorkError::KeysNeedAnotherKey => WorkError::KeysNeedAnotherKey,

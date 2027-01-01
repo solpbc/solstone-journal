@@ -49,8 +49,8 @@ pub(crate) struct OwnBundle {
     /// When that was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) asked: Option<String>,
-    /// The ones that were only on a lost drive, when this is to take their
-    /// place.
+    /// The ones that were only on a lost drive or are damaged, when this is to
+    /// take their place.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) instead_of: Vec<String>,
 }

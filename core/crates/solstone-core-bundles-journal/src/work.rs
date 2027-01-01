@@ -75,7 +75,7 @@ impl Ends {
             Todo::List(bundle) | Todo::Save { bundle, .. } | Todo::Sort(bundle) => Some(bundle),
             Todo::Import { bundle, .. } | Todo::Index(bundle) => Some(bundle),
             Todo::Out(id) => Some(id),
-            Todo::Clear(_) | Todo::Tidy(_) | Todo::Check(_) => None,
+            Todo::Clear(_) | Todo::Tidy(_) | Todo::Check(_) | Todo::Renew(_) => None,
         };
         *self.on.lock().unwrap_or_else(PoisonError::into_inner) = on.cloned();
         self.now.store(false, Ordering::Relaxed);
@@ -283,6 +283,7 @@ impl Work<'_> {
             Todo::List(bundle) => drop(self.workspace.resume(bundle)?),
             Todo::Sort(bundle) => drop(self.bundles.parts(bundle)?),
             Todo::Save { bundle, place } => self.workspace.save_to(bundle, place)?,
+            Todo::Renew(place) => self.workspace.renew_place(place)?,
             Todo::Tidy(place) => self.workspace.tidy_place(place)?,
             Todo::Index(bundle) => drop(self.search().prepare(bundle)),
             Todo::Check(place) => drop(self.workspace.check_place(place)?),
@@ -348,6 +349,7 @@ impl Work<'_> {
             Ask::Check { place } => self.workspace.want_check(place)?,
             Ask::StopCheck { place } => self.workspace.stop_check(place)?,
             Ask::Lost { place, at } => self.workspace.lose_place(place, at)?,
+            Ask::NoEarlierKey { place } => self.workspace.no_earlier_key(place)?,
             Ask::Off => self.workspace.turn_off()?,
             Ask::Import { bundle, file } => self.bundles.want_import(bundle, *file)?,
             Ask::Remove { bundle, item, from } => {

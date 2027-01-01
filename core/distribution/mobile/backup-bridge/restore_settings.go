@@ -6,13 +6,16 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/restic/restic/internal/data"
 	"github.com/restic/restic/internal/repository"
@@ -28,6 +31,52 @@ var (
 
 // What else the journal's recovery key opens. No restore may drop one.
 var recoveryBindings = [...]string{"pds_recovery_bound", "bundles_recovery_bound"}
+
+// What opened saved bundles before the recovery key was changed. A drive that
+// was away then still needs it, so no restore may drop any of it either. It's
+// made the same way in solstone-core-backup.
+const (
+	earlierSecrets = "earlier_bundle_secrets"
+	secretPurpose  = "solstone archive trial 1"
+)
+
+type earlierSecret struct {
+	Until  int64  `json:"until"`
+	Secret string `json:"secret"`
+}
+
+// Everything that any copy of the settings has, and the secret of the key that
+// an older copy of the journal still had.
+func keepEarlierSecrets(backup, newer journalSettings, known []journalSettings, key, current string, now time.Time) error {
+	var all []earlierSecret
+	seen := make(map[string]bool)
+	keep := func(secrets []earlierSecret) {
+		for _, one := range secrets {
+			if !seen[one.Secret] {
+				seen[one.Secret] = true
+				all = append(all, one)
+			}
+		}
+	}
+	for _, settings := range append([]journalSettings{backup, newer}, known...) {
+		var secrets []earlierSecret
+		if kept := settings[earlierSecrets]; kept != nil && json.Unmarshal(kept, &secrets) != nil {
+			return errRestoreSettings
+		}
+		keep(secrets)
+	}
+	isBound := newer["bundles_recovery_bound"] != nil || backup["bundles_recovery_bound"] != nil
+	if isBound && key != current {
+		secret := sha256.Sum256([]byte(secretPurpose + "\n" + key + "\n"))
+		keep([]earlierSecret{{Until: now.Unix(), Secret: hex.EncodeToString(secret[:])}})
+	}
+	if len(all) == 0 {
+		return nil
+	}
+	kept, err := json.Marshal(all)
+	backup[earlierSecrets] = kept
+	return err
+}
 
 // A retry can outlive the snapshot that supplied the binding. A matching
 // password alone does not prove that the journal was never bound.
@@ -220,6 +269,9 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, id restic
 	}
 	// Even matching settings must never be truncated in place. A crash
 	// must leave either a readable prior binding or the entire new config.
+	if err := keepEarlierSecrets(backup, newer, known, key, current, time.Now()); err != nil {
+		return nil, err
+	}
 	backup["recovery_key"] = newer["recovery_key"]
 	for _, settings := range append(known, newer, backup) {
 		for _, binding := range recoveryBindings {

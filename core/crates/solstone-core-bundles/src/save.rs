@@ -370,6 +370,9 @@ pub(crate) struct Save<'w, 'a> {
     /// The first one seals. More than one is there when a list of keys was
     /// lost for a while, and any of them can be a piece's own.
     keys: Vec<seal::Key>,
+    /// What everything is sealed with from now on.
+    seals: seal::Key,
+    secret: Secret,
     pub(crate) log: Log,
     pub(crate) state: State,
     /// Everything has to be read again before it counts.
@@ -465,8 +468,10 @@ impl Workspace<'_> {
             Err(Halt::Work(WorkError::PlaceFailing)) => {
                 (Some(Rest::Waiting(Wait::PlaceFailing)), Ok(()))
             }
+            // It goes on by itself, once its place is for that key.
+            Err(Halt::Work(WorkError::NewKey)) => (Some(Rest::Paused(Pause::Stopped)), Ok(())),
             // The right one can still be somewhere else.
-            Err(Halt::Work(error @ WorkError::PlaceIsAnother)) => {
+            Err(Halt::Work(error @ (WorkError::PlaceIsAnother | WorkError::NewerKey { .. }))) => {
                 match self.couldnt_use(&place.id, &error) {
                     Ok(()) => (Some(Rest::Waiting(Wait::PlaceGone)), Err(error)),
                     Err(error) => (Some(Rest::failed(&error)), Err(error)),
@@ -496,8 +501,7 @@ impl Workspace<'_> {
         let source = job.source().ok_or(WorkError::Damaged)?;
         let drives: Vec<_> = job.drives.iter().map(|drive| drive.path()).collect();
         let sources = Sources::of(&source, &drives, &self.on_another_volume(job));
-        let secret = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        let secret = Secret::new(&secret);
+        let secret = self.secret()?;
         let mut drive = self.find(place, &secret)?;
         self.not_on_the_source(&drive, &sources, &source, &drives)?;
         let folder = self.folder.join(id);
@@ -514,7 +518,7 @@ impl Workspace<'_> {
                 state.leave_out(*key, *why);
             }
         }
-        self.own_keys(&secret)?;
+        self.opens_something(&drive, &secret)?;
         // Its names belong to this save again, unless it began anew since.
         let all = place.to_remove.remove(id).unwrap_or_default();
         let old = self.unused_of(id, &all);
@@ -532,10 +536,8 @@ impl Workspace<'_> {
             keys => keys?,
         };
         self.look_over(&drive, place)?;
+        let seals = keys.to_seal(id, &secret).ok_or(WorkError::Damaged)?;
         let keys = keys.of(id);
-        if keys.is_empty() {
-            return Err(WorkError::Damaged.into());
-        }
         let mut save = Save {
             workspace: self,
             id: id.to_owned(),
@@ -546,6 +548,8 @@ impl Workspace<'_> {
             place: place.clone(),
             drive,
             keys,
+            seals,
+            secret: secret.clone(),
             away: Vec::new(),
             missed: HashMap::new(),
             changed_in: BTreeSet::new(),
@@ -583,7 +587,11 @@ impl Workspace<'_> {
         // A full drive may have no room for the keys until that's gone.
         self.remove_left(drive, place)?;
         let keys = self.keep_keys(drive, place, secret, bundle);
-        keys.map_err(|trouble| drive.why(trouble))
+        let keys = keys.map_err(|trouble| drive.why(trouble))?;
+        if !place.is_behind(&secret.print()) {
+            self.dates_the_key(drive, place)?;
+        }
+        Ok(keys)
     }
 
     fn not_on_the_source(
@@ -1399,6 +1407,11 @@ impl Save<'_, '_> {
 
     /// Starts a piece in the workspace, if there's room for it.
     pub(crate) fn begin(&self, list: bool) -> Ran<Sealing> {
+        // Somebody else may have that one by now.
+        match self.workspace.is_still_the_key(&self.secret) {
+            Err(WorkError::NewKey) => return Err(Halt::Rest(Rest::Paused(Pause::Stopped))),
+            still => still?,
+        }
         // What an earlier run left there isn't in the way of this one.
         let path = self.folder.join("piece.age");
         disk::remove(&path)?;
@@ -1414,7 +1427,7 @@ impl Save<'_, '_> {
         let file = options.open(path)?;
         let file = Hashed::new(BufWriter::with_capacity(CHUNK, file));
         Ok(Sealing {
-            tar: Writer::new(self.keys[0].seal(file)?),
+            tar: Writer::new(self.seals.seal(file)?),
             list,
             holds: Vec::new(),
         })

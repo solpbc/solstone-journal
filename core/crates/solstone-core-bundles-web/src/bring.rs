@@ -442,7 +442,7 @@ struct Take {
     as_is: bool,
     #[serde(default)]
     again: bool,
-    /// The ones that were only on a lost drive.
+    /// The ones that were only on a lost drive, or that are damaged.
     instead_of: Option<Instead>,
 }
 
@@ -475,14 +475,14 @@ pub(crate) async fn take_on(State(archive): State<Arc<Archive>>, bytes: Bytes) -
                     Instead::One(lost) => vec![lost],
                     Instead::Many(all) => all,
                 };
-                match all.iter().find(|id| !records.is_lost(id)) {
+                match all.iter().find(|id| !records.is_to_come_again(id)) {
                     Some(other) if records.is_there(other) => return Err(No::now("not_lost")),
                     Some(other) => return Err(records.no_such(other)),
                     None => all,
                 }
             }
             // From the same source, it's for those without anybody saying so.
-            None => records.lost_from(&looked.paths, &looked.volumes, looked.what),
+            None => records.to_come_again_from(&looked.paths, &looked.volumes, looked.what),
         };
         let is_one = |id: &str| !take.again || records.is_only_read(id);
         if let Some(id) = same(&is_one) {

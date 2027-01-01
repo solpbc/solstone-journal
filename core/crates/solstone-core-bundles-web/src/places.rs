@@ -3,6 +3,8 @@
 
 //! The drives that bundles are saved to, and checking them.
 
+use std::cmp::Reverse;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::body::Bytes;
@@ -11,11 +13,12 @@ use axum::response::Response;
 use jiff::{SignedDuration, Timestamp};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use solstone_core_bundles::{Ask, DriveKind, KnownPlace, ages};
+use solstone_core_bundles::{Ask, DriveKind, KnownPlace, WhichKey, ages};
 
 use crate::Archive;
 use crate::answer::{Answer, Named, No, act, body, code_of, done, read};
 use crate::bundles::{Records, whole};
+use crate::key::KeyState;
 use crate::setup::DRIVE;
 
 pub(crate) async fn all(State(archive): State<Arc<Archive>>) -> Response {
@@ -66,6 +69,9 @@ impl Records {
             "still_there": place.left,
             "elsewhere": place.elsewhere,
         });
+        if let Some(key) = self.key_of(place) {
+            out["key"] = key;
+        }
         if let Some(lost) = &place.lost {
             // Nothing more is asked of it, and how old its copies are doesn't
             // matter.
@@ -108,6 +114,91 @@ impl Records {
             out["last"] = json!({"ask": "check", "code": code_of(code), "at": at});
         }
         out
+    }
+
+    /// Which recovery keys open it. None when it's only the one of now.
+    fn key_of(&self, place: &KnownPlace) -> Option<Value> {
+        let key = place.key.as_ref()?;
+        let mut out = json!({"is": key.is, "waits_for": self.key_waits_for(place)});
+        if let Some(Some(before)) = key.before.first() {
+            out["before"] = before.clone().into();
+        }
+        if let Some(since) = &key.since {
+            out["since"] = since.clone().into();
+        }
+        if let Some(code) = &key.code {
+            out["code"] = code_of(code).into();
+        }
+        if self.is_ending(place) {
+            out["ending"] = true.into();
+        }
+        Some(out)
+    }
+
+    /// The owner wants no earlier recovery key to open it.
+    fn is_ending(&self, place: &KnownPlace) -> bool {
+        let is_it = |ask: &Ask| matches!(ask, Ask::NoEarlierKey { place: of } if *of == place.id);
+        place.key.as_ref().is_some_and(|key| key.is_ending) || self.asks.iter().any(is_it)
+    }
+
+    /// What has to happen before the recovery key of now is the only one that
+    /// opens it. None when that's being done, or when nothing here can do it.
+    fn key_waits_for(&self, place: &KnownPlace) -> Option<&'static str> {
+        let is = place.key.as_ref()?.is;
+        let test = match self.key.state {
+            KeyState::None | KeyState::Untested => true,
+            // It was typed right off a screen, so the one before stays for now.
+            _ => is == WhichKey::Both && self.key.is_to_be_done_again && !self.is_ending(place),
+        };
+        match is {
+            WhichKey::Newer => None,
+            _ if place.off || place.lost.is_some() => Some("off"),
+            _ if test => Some("test"),
+            _ if !place.there => Some("drive"),
+            _ => None,
+        }
+    }
+
+    /// The one that's moved on to the recovery key of now at the moment.
+    pub(crate) fn is_renewed(&self) -> Option<&KnownPlace> {
+        let is_it = |place: &&KnownPlace| {
+            let key = place.key.as_ref();
+            let can_be = key
+                .is_some_and(|key| key.is != WhichKey::Newer && key.code.is_none() && !key.is_all);
+            can_be && self.key_waits_for(place).is_none()
+        };
+        self.places.iter().find(is_it)
+    }
+
+    /// The earlier recovery keys that the owner has to keep, by when each was
+    /// replaced, the last one first, and what for. Also for drives that are
+    /// lost or aren't used any more.
+    pub(crate) fn keys_to_keep(&self) -> Vec<Value> {
+        let mut all: BTreeMap<Reverse<Option<&str>>, Vec<Value>> = BTreeMap::new();
+        for place in self.places.iter().chain(&self.lost).chain(&self.unused) {
+            let has_any = !place.holds.is_empty() || place.elsewhere > 0;
+            let Some(key) = place.key.as_ref().filter(|_| has_any) else {
+                continue;
+            };
+            // What may be all that's left of a key stays, whatever its owner wants.
+            if key.is == WhichKey::Both && !key.is_all && self.is_ending(place) {
+                continue;
+            }
+            for before in &key.before {
+                let mut shown = self.named_place(place);
+                if place.lost.is_some() {
+                    shown["state"] = "lost".into();
+                } else if place.off {
+                    shown["state"] = "off".into();
+                }
+                all.entry(Reverse(before.as_deref()))
+                    .or_default()
+                    .push(shown);
+            }
+        }
+        let all = all.into_iter();
+        all.map(|(Reverse(before), places)| json!({"before": before, "places": places}))
+            .collect()
     }
 
     /// Whether it's being read again, or is about to be.
@@ -248,6 +339,36 @@ pub(crate) async fn stop(
         archive.wants(&Ask::StopCheck {
             place: used(place)?.to_owned(),
         })
+    })
+    .await
+}
+
+/// From now on, or from when it's there again, no earlier recovery key opens
+/// it. Nobody gets that before they've typed in the one of now.
+pub(crate) async fn no_earlier_key(
+    State(archive): State<Arc<Archive>>,
+    Named(id): Named<String>,
+) -> Response {
+    act(archive, move |archive| {
+        let records = Records::of(archive)?;
+        let place = records.place_called(&id)?;
+        let id = used(place)?;
+        match place.key.as_ref().map(|key| key.is) {
+            None => return Ok(done()),
+            Some(WhichKey::Newer) => return Err(No::now("newer_key")),
+            Some(_) => {}
+        }
+        if matches!(records.key.state, KeyState::None | KeyState::Untested) {
+            return Err(No::now("key_untested"));
+        }
+        if !records.is_ending(place) {
+            // What went wrong before that is over.
+            archive.workspace().seen(id)?;
+            archive.wants(&Ask::NoEarlierKey {
+                place: id.to_owned(),
+            })?;
+        }
+        Ok(done())
     })
     .await
 }

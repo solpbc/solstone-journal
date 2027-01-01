@@ -1238,6 +1238,8 @@ async fn confirm_key_confirms_current_candidate_with_pending_intent() {
         &candidate,
         &pending,
         None,
+        7,
+        false,
     )
     .unwrap();
 
@@ -1300,6 +1302,8 @@ async fn status_shows_pending_revocation_without_secrets_and_reveal_shows_candid
         &candidate,
         &pending,
         None,
+        7,
+        false,
     )
     .unwrap();
 

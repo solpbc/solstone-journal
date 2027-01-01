@@ -400,6 +400,75 @@ async fn the_same_source_with_other_files() {
     assert_eq!(desk.get(&other).await.0, 409);
 }
 
+/// The drive is fine, and what it has of one bundle isn't.
+#[tokio::test]
+async fn damaged_and_brought_in_again() {
+    let desk = Desk::new();
+    let blue = desk.plug_in("BLUE", &[]);
+    let card = desk.plug_in("CARD", &[("1.jpg", "one"), ("2.jpg", "two")]);
+    let place = desk.turn_on("BLUE").await;
+    let pieces = blue.join("solstone-archive/pieces");
+    let all = || -> std::collections::BTreeSet<_> {
+        let folders = fs::read_dir(&pieces).unwrap();
+        let files = folders.flat_map(|folder| fs::read_dir(folder.unwrap().path()).unwrap());
+        files.map(|file| file.unwrap().path()).collect()
+    };
+    let old = desk.bring("CARD").await;
+    desk.work();
+    let its_own = all();
+    desk.is_old(&old);
+    desk.typed_all(0);
+    let source = json!({"drive": desk.number_of("CARD").await});
+    let brings = json!({"drive": source["drive"], "instead_of": old});
+    assert_eq!(desk.read_with("look", source.clone()).await["already"], old);
+    desk.refuses("bundles", brings.clone(), 409, "not_lost")
+        .await;
+    for piece in &its_own {
+        fs::write(piece, "nothing").unwrap();
+    }
+    let check = format!("places/{place}/check");
+    desk.does(&check, json!({})).await;
+    desk.work();
+    let next = async || desk.read("now").await["next"].clone();
+    let see = json!({"do": "see_files", "bundle": old, "place": place});
+    assert_eq!(next().await, see);
+
+    // Somebody used the card in the meantime.
+    fs::remove_file(card.join("1.jpg")).unwrap();
+    assert!(
+        desk.read_with("look", source.clone())
+            .await
+            .get("already")
+            .is_none()
+    );
+    let new = desk.does("bundles", source).await["id"].clone();
+    assert!(new != old && desk.does("bundles", brings).await["id"] == new);
+    let remove = format!("bundles/{old}/remove");
+    assert_eq!(desk.bundle(&old).await["again"], new);
+    assert!(desk.read(&remove).await.get("again").is_none());
+    assert_eq!(next().await, json!({"do": "wait"}));
+    desk.work();
+    let removes = json!({"do": "remove_damaged", "bundle": old, "place": place});
+    assert_eq!(next().await, removes);
+    let asked = desk.read(&remove).await;
+    assert_eq!(
+        (&asked["again"], &asked["not_in_it"], &asked["places"]),
+        (&new, &json!(1), &json!([place]))
+    );
+    let lacks = desk.read(&format!("bundles/{old}/not_in_it")).await;
+    assert_eq!(lacks["files"], json!(["1.jpg"]));
+    assert!(its_own.is_subset(&all()));
+    desk.does(&remove, json!({})).await;
+    assert!(next().await["do"] != "remove_damaged");
+    desk.work();
+    assert!(
+        desk.bundle(new.as_str().unwrap())
+            .await
+            .get("again")
+            .is_none()
+    );
+}
+
 /// Somebody got everything off it in one go.
 #[tokio::test]
 async fn one_folder_instead_of_many() {

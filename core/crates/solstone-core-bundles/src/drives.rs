@@ -18,7 +18,6 @@ use crate::What;
 use crate::intake::{Intake, given, have, is_drive};
 use crate::list::Source;
 use crate::place::{DriveKind, Whose};
-use crate::seal::Secret;
 use crate::walk::Walk;
 use crate::workspace::{Done, WorkError, Workspace};
 
@@ -55,6 +54,8 @@ pub enum NoPlace {
     CantTell,
     /// It has a folder like ours, and nothing of ours opens there.
     NotOurs,
+    /// It's ours, and its recovery key is newer than this journal.
+    NewerKey,
     CantWrite,
 }
 
@@ -118,6 +119,7 @@ impl Workspace<'_> {
                 Ok(Some(place)) => (None, Some(place)),
                 Ok(None) if is_read_only(&folder) => (Some(NoPlace::CantWrite), None),
                 Ok(None) => (None, None),
+                Err(WorkError::NewerKey { .. }) => (Some(NoPlace::NewerKey), None),
                 Err(_) => (Some(NoPlace::NotOurs), None),
             },
         };
@@ -137,12 +139,13 @@ impl Workspace<'_> {
     /// The place of ours that's on a drive. An error when something else is
     /// where it would be.
     fn place_on(&self, folder: &Path) -> Done<Option<String>> {
-        let key = self.recovery.key()?;
-        if let Some(secret) = key.as_deref().map(Secret::new) {
+        if let Some(secret) = self.secret_if_any()? {
             for place in self.places_on_record()? {
                 let at = folder.join(place.inside.path());
-                if matches!(self.whose(&place, &at, &secret), Ok(Whose::Ours(_))) {
-                    return Ok(Some(place.id));
+                match self.whose(&place, &at, &secret) {
+                    Ok(Whose::Ours(_)) => return Ok(Some(place.id)),
+                    Ok(Whose::Newer(since)) => return Err(WorkError::NewerKey { since }),
+                    _ => {}
                 }
             }
             // From a journal that was put back, or a place that was let go of.
@@ -162,10 +165,9 @@ impl Workspace<'_> {
         if places.is_empty() {
             return Ok(false);
         }
-        let Some(key) = self.recovery.key()? else {
+        let Some(secret) = self.secret_if_any()? else {
             return Ok(false);
         };
-        let secret = Secret::new(&key);
         Ok(places.iter().any(|place| {
             let at = volume.join(place.inside.path());
             matches!(self.whose(place, &at, &secret), Ok(Whose::Ours(_)))

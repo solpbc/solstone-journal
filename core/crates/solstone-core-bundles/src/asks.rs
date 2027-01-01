@@ -76,6 +76,10 @@ pub enum Ask {
         place: String,
         at: String,
     },
+    /// See [`Workspace::no_earlier_key`].
+    NoEarlierKey {
+        place: String,
+    },
     /// See [`Workspace::turn_off`].
     Off,
     /// A file to bring into the journal.
@@ -163,6 +167,7 @@ impl Ask {
             Self::Check { .. } => "check",
             Self::StopCheck { .. } => "stop_check",
             Self::Lost { .. } => "lost",
+            Self::NoEarlierKey { .. } => "no_earlier_key",
             Self::Off => "off",
             Self::Import { .. } => "import",
             Self::Remove { .. } => "remove",
@@ -189,7 +194,10 @@ impl Ask {
             | Self::FinishOut { id }
             | Self::TryOutAgain { id }
             | Self::ForgetOut { id } => id,
-            Self::Check { place } | Self::StopCheck { place } | Self::Lost { place, .. } => place,
+            Self::Check { place }
+            | Self::StopCheck { place }
+            | Self::Lost { place, .. }
+            | Self::NoEarlierKey { place } => place,
             Self::Place { .. } | Self::Off => PLACE,
         }
     }

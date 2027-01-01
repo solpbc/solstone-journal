@@ -12,7 +12,7 @@ use solstone_core_bundles::RecoverError;
 const OTHER_KEY: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYY0123456789ABCDEFGHJKMNPQRSTVWXYY";
 
 impl Desk {
-    fn ours(&self) -> PathBuf {
+    pub(super) fn ours(&self) -> PathBuf {
         self.drive.path().join("solstone-archive")
     }
 
@@ -91,7 +91,7 @@ impl Desk {
         parts
     }
 
-    fn lists_of_keys(&self) -> usize {
+    pub(super) fn lists_of_keys(&self) -> usize {
         fs::read_dir(self.ours().join("keys")).unwrap().count()
     }
 }
@@ -1842,7 +1842,8 @@ fn a_place_that_was_never_ready_takes_no_other_drive() {
 }
 
 /// What the journal has is for another recovery key. Nothing is written with
-/// this one.
+/// this one, unless a drive has all of it under this one. Then the journal's own
+/// is put aside.
 #[test]
 fn a_journal_with_keys_for_another_recovery_key() {
     let two = Two::new();
@@ -1861,15 +1862,37 @@ fn a_journal_with_keys_for_another_recovery_key() {
     let place = desk.place(&drives);
     desk.put("a.txt", "a");
     let id = desk.list(&drives);
-    fs::write(desk.own_keys(), &own).unwrap();
+    // That would be put back before anything else.
     fs::remove_file(desk.ours().join("README.txt")).unwrap();
-    let before = tree(desk.drive.path());
+    let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+    let lists: Vec<_> = lists.map(|list| list.unwrap().path()).collect();
+    let (before, kept) = (tree(desk.drive.path()), desk.ours().join("away"));
+    fs::create_dir(&kept).unwrap();
+    for list in &lists {
+        fs::rename(list, kept.join(list.file_name().unwrap())).unwrap();
+    }
+    fs::write(desk.own_keys(), &own).unwrap();
     let saved = desk.workspace(&drives).save_to(&id, &place);
     assert!(matches!(saved, Err(WorkError::KeysNeedAnotherKey)));
     let checked = desk.workspace(&drives).check_place(&place);
     assert!(matches!(checked, Err(WorkError::KeysNeedAnotherKey)));
-    same(&before, &tree(desk.drive.path()));
     assert_eq!(fs::read(desk.own_keys()).unwrap(), own);
+    for list in &lists {
+        fs::rename(kept.join(list.file_name().unwrap()), list).unwrap();
+    }
+    fs::remove_dir(&kept).unwrap();
+    let files = |tree: BTreeMap<PathBuf, Is>| {
+        let is_file = |is: &Is| matches!(is, Is::File(..));
+        tree.into_iter().filter(|(_, is)| is_file(is)).collect()
+    };
+    same(&files(before), &files(tree(desk.drive.path())));
+
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    let aside = desk.own_keys().with_file_name("keys.unopened.1.age");
+    assert_eq!(fs::read(aside).unwrap(), own);
+    let checked = desk.check(&drives, &place);
+    assert!(checked.no_key.is_empty() && checked.bad.is_empty());
+    assert_eq!(desk.back_with(OTHER_KEY).unwrap().1.missing, 0);
 }
 
 /// Damaged lists stay as long as they may be all that's left of a key.

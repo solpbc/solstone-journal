@@ -17,7 +17,7 @@ use crate::kit::{Desk, KEY};
 
 const DAY: i64 = 24 * 60 * 60;
 
-fn days_ago(days: i64) -> i64 {
+pub fn days_ago(days: i64) -> i64 {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
     i64::try_from(now.as_secs()).unwrap() - days * DAY
 }
@@ -32,7 +32,7 @@ impl Desk {
 
     /// Archive with one bundle in it, on one external drive, for so long that
     /// it counts.
-    async fn with_a_bundle(self) -> (Self, String) {
+    pub async fn with_a_bundle(self) -> (Self, String) {
         self.plug_in("BLUE", &[]);
         self.plug_in("OLD", &[("a.txt", "a")]);
         self.turn_on("BLUE").await;
@@ -53,7 +53,7 @@ impl Desk {
     }
 
     /// How the key stands, the stars of everything, and what to do next.
-    async fn stands(&self) -> (Value, Value, Value) {
+    pub async fn stands(&self) -> (Value, Value, Value) {
         let now = self.read("now").await;
         (
             now["key"]["state"].clone(),
@@ -69,9 +69,13 @@ impl Desk {
 
 /// The groups with these numbers, as somebody would copy them from paper.
 fn groups(asked: &Value) -> BTreeMap<String, String> {
+    groups_of(KEY, asked)
+}
+
+pub fn groups_of(key: &str, asked: &Value) -> BTreeMap<String, String> {
     let of = |group: &Value| {
         let at = usize::try_from(group.as_u64().unwrap()).unwrap();
-        let group = KEY[4 * (at - 1)..4 * at].to_lowercase();
+        let group = key[4 * (at - 1)..4 * at].to_lowercase();
         (at.to_string(), format!(" {group} "))
     };
     asked["groups"].as_array().unwrap().iter().map(of).collect()

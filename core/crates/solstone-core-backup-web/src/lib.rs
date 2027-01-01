@@ -912,11 +912,19 @@ fn services<'a>(
     tools: &'a solstone_core_backup_runtime::ResolvedTools,
 ) -> BackupServices<'a> {
     BackupServices {
+        restic: Some(tools.restic.invocation()),
+        rclone_path: tools.rclone_path.as_deref(),
+        ..without_tools(deps, runner)
+    }
+}
+
+fn without_tools<'a>(deps: &'a BackupWebDeps, runner: &'a dyn ToolRunner) -> BackupServices<'a> {
+    BackupServices {
         runner,
         http: deps.http.as_ref(),
         clock: deps.clock.as_ref(),
-        restic: Some(tools.restic.invocation()),
-        rclone_path: tools.rclone_path.as_deref(),
+        restic: None,
+        rclone_path: None,
         version: deps.version,
         journal_maintenance: deps.journal_maintenance.as_ref(),
     }
@@ -1431,12 +1439,19 @@ async fn rotate_key(deps: BackupWebDeps) -> axum::response::Response {
         Err(error) => return error,
     };
     spawn_backup_worker(deps.clone(), started.generation, move |worker| {
-        let tools = match resolve_tools(&worker) {
-            Ok(tools) => tools,
-            Err(error) => return Terminal::tool_error(error),
-        };
+        let tools = resolve_tools(&worker);
         let runner = lifetime_runner(&worker);
-        let result = rotate_recovery_key(&worker.journal_root, &services(&worker, &runner, &tools));
+        // Without a backup, there's nothing that needs them.
+        let services = match &tools {
+            Ok(tools) => services(&worker, &runner, tools),
+            Err(_) => without_tools(&worker, &runner),
+        };
+        let result = rotate_recovery_key(&worker.journal_root, &services);
+        if let Err(error) = tools
+            && result.reason_code.as_deref() == Some("restic_unavailable")
+        {
+            return Terminal::tool_error(error);
+        }
         match result.status.as_str() {
             "ok" => Terminal::done(),
             "skipped" => Terminal::error("invalid_operation_for_state"),

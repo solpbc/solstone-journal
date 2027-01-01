@@ -9,6 +9,7 @@
 //! same bytes. No list, batch or piece has anything of it, so it can be removed
 //! at any time.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -49,6 +50,19 @@ pub(crate) fn open(secret: &Secret, sealed: &[u8]) -> Option<Password> {
     Password::written(&typed.to_owned().into(), way)
 }
 
+/// What both are to have: the first one that's for the recovery key of now, or
+/// the first that opens, sealed for it. None when neither opens.
+pub(crate) fn renewed(secret: &Secret, both: [&Option<Vec<u8>>; 2]) -> io::Result<Option<Vec<u8>>> {
+    let now = secret.print();
+    let sealed = || both.into_iter().flatten();
+    let is_now = |sealed: &&Vec<u8>| secret.opened(sealed).is_some_and(|(_, print)| print == now);
+    if let Some(sealed) = sealed().find(is_now) {
+        return Ok(Some(sealed.clone()));
+    }
+    let password = sealed().find_map(|sealed| open(secret, sealed));
+    password.map(|password| seal(secret, &password)).transpose()
+}
+
 fn read(path: &Path) -> io::Result<Option<Vec<u8>>> {
     match fs::metadata(path) {
         Ok(metadata) if metadata.len() > LONGEST => Ok(Some(Vec::new())),
@@ -59,11 +73,6 @@ fn read(path: &Path) -> io::Result<Option<Vec<u8>>> {
 }
 
 impl Workspace<'_> {
-    fn secret(&self) -> Done<Secret> {
-        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        Ok(Secret::new(&key))
-    }
-
     /// Whether this is what the zip waits for, and then as
     /// [`Workspace::seal_password`] has to have it. It reads the zip, and
     /// nothing changes.
@@ -217,6 +226,47 @@ impl Workspace<'_> {
         put.map_err(|trouble| drive.why(trouble))
     }
 
+    /// The same passwords, for the recovery key of now. One that opens with
+    /// nothing stays as it is.
+    pub(crate) fn renew_passwords(
+        &self,
+        drive: &Drive<'_>,
+        place: &Place,
+        secret: &Secret,
+    ) -> Done<()> {
+        let known = place.passwords.iter();
+        let mut all: BTreeSet<_> = known
+            .filter(|(_, goes)| !**goes)
+            .map(|(id, _)| id)
+            .collect();
+        let there = drive.passwords().map_err(Trouble::Drive);
+        let there = there.map_err(|trouble| drive.why(trouble))?;
+        all.extend(there.iter().filter(|id| !place.passwords.contains_key(*id)));
+        for id in all {
+            let there = drive.password(id).map_err(Trouble::Drive);
+            let there = there.map_err(|trouble| drive.why(trouble))?;
+            let own = self.journal.join("bundles").join(id).join(FILE);
+            // The journal can be older than the drive, and then it's the drive
+            // that knows.
+            let in_journal = match place.passwords.contains_key(id) {
+                true => read(&own).unwrap_or_default(),
+                false => None,
+            };
+            let Some(fresh) = renewed(secret, [&in_journal, &there])? else {
+                continue;
+            };
+            if in_journal.is_some_and(|sealed| sealed != fresh) {
+                write_private(&own, &fresh)?;
+            }
+            if there.is_some_and(|sealed| sealed != fresh) {
+                // It's as unknown as it was.
+                let put = drive.put_password(id, &fresh).map_err(Trouble::Drive);
+                put.map_err(|trouble| drive.why(trouble))?;
+            }
+        }
+        Ok(())
+    }
+
     /// Has the journal and a drive have the same, as far as one of them has one
     /// that opens. What the place has on record decides: a drive can be a copy
     /// from before its owner removed one. Nothing here is worth ending a check
@@ -243,14 +293,22 @@ impl Workspace<'_> {
                 continue;
             }
             let opens = |sealed: &Vec<u8>| open(secret, sealed).is_some();
-            if let Some(sealed) = in_journal.filter(opens) {
-                match self.put_password(drive, place, id, &sealed) {
+            let fresh = match place.is_behind(&secret.print()) {
+                true if in_journal.as_ref().is_some_and(opens) => continue,
+                // It's sealed again when its place is.
+                true => there.clone().filter(opens),
+                false => renewed(secret, [&in_journal, &there])?,
+            };
+            let Some(fresh) = fresh else { continue };
+            if there.as_ref() != Some(&fresh) {
+                match self.put_password(drive, place, id, &fresh) {
                     Err(WorkError::PlaceFull | WorkError::PlaceFailing) => {}
                     put => put?,
                 }
-            } else if let Some(sealed) = there.filter(opens) {
+            }
+            if in_journal.as_ref() != Some(&fresh) {
                 // Half a backup, or a bad disk.
-                write_private(&own, &sealed)?;
+                write_private(&own, &fresh)?;
             }
         }
         Ok(())

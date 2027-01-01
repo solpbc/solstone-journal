@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_bundles::{
     Ask, Bundle, Counts, DriveKind, Ended, Handed, Held, Kind, KnownPlace, Left, Looks, Out, Pause,
-    Problem, Rest, Saved, Saving, Tone, Wait, WorkError, Years, stars, tone,
+    Problem, Rest, Saved, Saving, Tone, Wait, WhichKey, WorkError, Years, stars, tone,
 };
 use solstone_core_bundles_journal::{Bundles, Parts};
 use solstone_core_bundles_search::is_in_name;
@@ -62,6 +62,14 @@ pub(crate) fn whole<'a>(place: &'a KnownPlace, id: &str) -> Option<&'a Held> {
     let held = place.holds.get(id);
     let held = held.filter(|held| held.full && !held.stale)?;
     (!is_locked(place, id)).then_some(held)
+}
+
+/// Why the recovery key of now doesn't open a place.
+pub(crate) fn reason_of_key(place: &KnownPlace) -> &'static str {
+    match place.key.as_ref().map(|key| key.is) {
+        Some(WhichKey::Newer) => "newer_key",
+        _ => "earlier_key",
+    }
 }
 
 /// The owner's recovery key didn't open what's there of it.
@@ -228,7 +236,7 @@ impl Records {
     }
 
     /// The newest one from just there that's good enough. One that was only on
-    /// a lost drive has to be brought in again.
+    /// a lost drive has to be brought in again, and so has a damaged one.
     pub(crate) fn same_as(
         &self,
         paths: &[PathBuf],
@@ -236,21 +244,21 @@ impl Records {
         looks: Looks,
         is_one: impl Fn(&str) -> bool,
     ) -> Option<String> {
-        let is_one = |id: &str| is_one(id) && !self.is_lost(id);
+        let is_one = |id: &str| is_one(id) && !self.is_to_come_again(id);
         let mut all = self.made_from(paths, volumes, looks);
         all.find(|id| is_one(id)).map(str::to_owned)
     }
 
-    /// The ones from just there that were lost with their drive, and nothing was
-    /// brought in for yet.
-    pub(crate) fn lost_from(
+    /// The ones from just there that were lost with their drive or are damaged,
+    /// and nothing was brought in for yet.
+    pub(crate) fn to_come_again_from(
         &self,
         paths: &[PathBuf],
         volumes: &[Option<String>],
         looks: Looks,
     ) -> Vec<String> {
         let all = self.made_from(paths, volumes, looks);
-        let all = all.filter(|id| self.is_lost(id) && self.brought_again(id).is_none());
+        let all = all.filter(|id| self.is_to_come_again(id) && self.brought_again(id).is_none());
         all.map(str::to_owned).collect()
     }
 
@@ -292,13 +300,30 @@ impl Records {
         self.lost_with(id).is_some()
     }
 
-    /// The bundle that was brought in instead of a lost one, and whether a
-    /// place has all of it by now.
+    /// The last time it was read back, some of it was damaged on every place
+    /// that has it. What's there of a lost one nobody knows, and the same goes
+    /// for one that couldn't be read because its key or its record is damaged.
+    pub(crate) fn is_damaged(&self, id: &str) -> bool {
+        let mut held = self.places.iter().filter_map(|place| {
+            let held = place.holds.get(id)?;
+            Some(!held.full && !held.stale && held.unreadable > 0 && !is_locked(place, id))
+        });
+        let has_record = self.saved.iter().any(|saved| saved.id == id);
+        has_record && held.next().is_some_and(|first| first && held.all(|is| is))
+    }
+
+    /// Whether another one can stand in for it, when it's brought in again.
+    pub(crate) fn is_to_come_again(&self, id: &str) -> bool {
+        self.is_lost(id) || self.is_damaged(id)
+    }
+
+    /// The bundle that was brought in instead of a lost or a damaged one, and
+    /// whether a place has all of it by now.
     pub(crate) fn brought_again(&self, id: &str) -> Option<(&str, bool)> {
         let own = self.owner.bundles.iter();
         let all = own.filter(|(new, own)| {
             let is_for_it = own.instead_of.iter().any(|of| of == id);
-            is_for_it && self.is_there(new) && !self.is_going(new) && !self.is_lost(new)
+            is_for_it && self.is_there(new) && !self.is_going(new) && !self.is_to_come_again(new)
         });
         let all = all.map(|(new, _)| (new.as_str(), self.is_whole(new)));
         all.max_by_key(|(_, is_whole)| *is_whole)
@@ -307,6 +332,11 @@ impl Records {
     fn is_whole(&self, id: &str) -> bool {
         let mut places = self.places.iter();
         self.is_saved(id) && places.any(|place| whole(place, id).is_some())
+    }
+
+    /// The first place that the recovery key of now doesn't open yet.
+    pub(crate) fn behind(&self) -> Option<&KnownPlace> {
+        self.places.iter().find(|place| place.is_behind())
     }
 
     /// The colors of a copy, by when it was read back.
@@ -329,7 +359,9 @@ impl Records {
 
     /// How many bytes and files the copies of a bundle are worth in stars.
     pub(crate) fn copies(&self, id: &str) -> impl Iterator<Item = (&KnownPlace, DriveKind, Tone)> {
-        self.places.iter().filter_map(move |place| {
+        // Stars say that the recovery key the owner has now is enough.
+        let places = self.places.iter().filter(|place| !place.is_behind());
+        places.filter_map(move |place| {
             let held = whole(place, id)?;
             let kind = self.owner.kind(place);
             Some((place, kind, tone(kind, &held.checked, self.now)))
@@ -349,10 +381,33 @@ impl Records {
             Ask::GoOn { bundle: on, .. } | Ask::Unlock { bundle: on, .. } => *on == bundle.id,
             _ => false,
         };
-        match self.asks.iter().any(is_on) {
-            true => None,
-            false => waits(bundle),
+        if self.asks.iter().any(is_on) {
+            return None;
         }
+        waits(bundle).or_else(|| {
+            let place = self.waits_for_key(bundle)?;
+            Some(Waits {
+                why: "new_key",
+                place: Some(place.id.clone()),
+                ..Waits::default()
+            })
+        })
+    }
+
+    /// The place that a bundle would be saved to, if the recovery key of now
+    /// opened it.
+    fn waits_for_key(&self, bundle: &Bundle) -> Option<&KnownPlace> {
+        if state(bundle) != Stand::Saving {
+            return None;
+        }
+        let goes_to = |place: &&KnownPlace| match &bundle.saving {
+            Some(saving) => saving.place == place.id,
+            None => true,
+        };
+        let mut places = self.places.iter().filter(goes_to);
+        let first = places.next()?;
+        let are_all = first.is_behind() && places.all(KnownPlace::is_behind);
+        are_all.then_some(first)
     }
 }
 
@@ -661,7 +716,8 @@ impl Records {
         let row = Row::new(&saved.id, name, state).counting(&saved.counts);
         let parts = kept_parts(archive, &saved.id);
         let source = saved.paths.first().filter(|_| is_lost);
-        let again = self.brought_again(&saved.id).filter(|_| is_lost);
+        let again = self.brought_again(&saved.id);
+        let again = again.filter(|_| self.is_to_come_again(&saved.id));
         Row {
             from: Some(saved.from),
             service: service(parts.as_ref(), saved.files),
@@ -991,6 +1047,13 @@ impl Records {
             return out;
         }
         let Some(saving) = &bundle.saving else {
+            if let Some(waits) = waits {
+                let done = json!({"files": 0, "bytes": 0});
+                let saving = json!({
+                    "place": waits.place, "done": done, "of": of, "waits": waits,
+                });
+                out.insert("saving".into(), saving);
+            }
             return out;
         };
         let done = json!({"files": saving.done.files, "bytes": saving.done.bytes});
@@ -1046,6 +1109,9 @@ impl Records {
             shown["state"] = "saved".into();
             shown["since"] = saved.saved.clone().into();
             shown["tone"] = json!(self.tone(place, held));
+            if let Some(key) = place.key.as_ref().filter(|_| place.is_behind()) {
+                shown["key"] = json!(key.is);
+            }
             if !held.stale {
                 shown["checked"] = self.day(&held.checked).into();
             }
@@ -1083,7 +1149,7 @@ impl Records {
     }
 
     /// Whether the original can go. It can only be let go of with five stars.
-    fn original(&self, saved: &Saved) -> Value {
+    pub(crate) fn original(&self, saved: &Saved) -> Value {
         let is_hurt = |why: &Problem| {
             matches!(
                 why,
@@ -1094,6 +1160,8 @@ impl Records {
             || saved.counts.closed > 0
             || saved.counts.problems.keys().any(is_hurt);
         let mut copies = self.copies(&saved.id).peekable();
+        let holds_it = |place: &&KnownPlace| place.holds.contains_key(&saved.id);
+        let behind = self.behind().filter(holds_it);
         let why = if self.is_lost(&saved.id) {
             "only_on_lost"
         } else if is_missing {
@@ -1102,6 +1170,8 @@ impl Records {
             "key_untested"
         } else if self.key.is_to_be_done_again {
             "key_again"
+        } else if let Some(place) = behind.filter(|_| copies.peek().is_none()) {
+            reason_of_key(place)
         } else if copies.peek().is_none() || copies.any(|(_, _, tone)| tone == Tone::Red) {
             "not_checked"
         } else if self.stars(&saved.id) < 5 {
@@ -1195,7 +1265,7 @@ pub(crate) struct In {
     limit: Option<usize>,
 }
 
-/// The files of a lost bundle that the one instead of it hasn't got.
+/// The files of a lost or damaged bundle that the one instead of it hasn't got.
 pub(crate) async fn not_in_it(
     State(archive): State<Arc<Archive>>,
     Named(id): Named<String>,
@@ -1205,7 +1275,7 @@ pub(crate) async fn not_in_it(
         archive.is_on()?;
         let records = Records::of(archive)?;
         let again = records.brought_again(&id);
-        let again = again.filter(|(_, is_whole)| *is_whole && records.is_lost(&id));
+        let again = again.filter(|(_, is_whole)| *is_whole && records.is_to_come_again(&id));
         let (again, _) = again.ok_or_else(|| No::now("not_lost"))?;
         let files = archive.lacking(&records, &id, again)?;
         let files = files.ok_or(WorkError::Damaged)?;
@@ -1216,7 +1286,7 @@ pub(crate) async fn not_in_it(
 }
 
 impl Archive {
-    /// The files of a lost one that the one instead of it has nowhere. None
+    /// The files of such a one that the one instead of it has nowhere. None
     /// when the record of either is damaged, because nobody can tell then.
     pub(crate) fn lacking(
         &self,
@@ -1237,7 +1307,7 @@ impl Archive {
         let own = records.owner.bundles.get(other).into_iter();
         let all = own.flat_map(|own| own.instead_of.iter());
         let is_new = |of: &&String| !known.contains_key(&((*of).clone(), other.to_owned()));
-        let all = all.filter(|of| records.is_lost(of)).filter(is_new);
+        let all = all.filter(|of| records.is_to_come_again(of)).filter(is_new);
         let all: Vec<_> = all.cloned().collect();
         let found = match self.workspace().not_in(&all, other) {
             Err(WorkError::Damaged) => return Ok(None),

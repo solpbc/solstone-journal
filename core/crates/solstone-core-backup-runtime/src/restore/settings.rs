@@ -104,9 +104,10 @@ impl InitRestore<'_> {
         authorities: &[&JournalSnapshot],
         snapshot: &JournalSnapshot,
         already_bound: &[&'static str],
+        now: i64,
     ) -> Result<Config, RestoreStop> {
         let mut selected = self.settings(&snapshot.id, self.tree_path)?;
-        let mut donor = if latest.id == snapshot.id {
+        let donor = if latest.id == snapshot.id {
             None
         } else {
             if latest.time <= snapshot.time {
@@ -121,6 +122,7 @@ impl InitRestore<'_> {
         if current["backup"]["recovery_key"] != self.key {
             return Err("restore_retired_key".into());
         }
+        let mut priors = Vec::new();
         let mut bound = already_bound.to_vec();
         bound.extend(recovery_bindings(current["backup"].as_object()));
         for authority in authorities {
@@ -135,13 +137,20 @@ impl InitRestore<'_> {
                 return Err("restore_retired_key".into());
             }
             bound.extend(recovery_bindings(prior["backup"].as_object()));
+            priors.push(prior);
         }
         let backup = selected
             .get_mut("backup")
             .and_then(Value::as_object_mut)
             .ok_or("restore_key_invalid")?;
-        if let Some(ref mut doc) = donor {
-            backup.insert("recovery_key".into(), doc["backup"]["recovery_key"].take());
+        if let Some(newest) = donor.as_ref().and_then(|doc| doc["backup"].as_object()) {
+            solstone_core_backup::take_over_recovery_key(backup, newest, now)
+                .map_err(|_| "restore_key_invalid")?;
+        }
+        // A newer journal can come without these, as it can without a binding.
+        for prior in priors.iter().filter_map(|doc| doc["backup"].as_object()) {
+            solstone_core_backup::keep_earlier_bundle_secrets(backup, prior)
+                .map_err(|_| "restore_key_invalid")?;
         }
         for binding in bound {
             backup.entry(binding).or_insert(Value::Bool(true));

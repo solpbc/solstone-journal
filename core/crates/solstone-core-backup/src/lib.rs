@@ -13,6 +13,7 @@ pub mod archive_admission;
 pub mod archive_readback;
 #[cfg(unix)]
 pub mod bounded_child;
+mod bundle_secret;
 mod check;
 mod defaults;
 mod destination;
@@ -65,6 +66,10 @@ pub use answer::{
     BackupAnswer, BackupState, LatestTry, PERSISTENT_BACKUP_REASONS, TrySetup, backup_answer,
 };
 pub use archive_readback::SUPPORTED_RESTIC_VERSION;
+pub use bundle_secret::{
+    EarlierSecret, bundle_secret, earlier_bundle_secrets, keep_earlier_bundle_secrets,
+    replace_recovery_key, take_over_recovery_key,
+};
 pub use check::{
     Check, CheckedStorage, SetupInUse, VERIFICATION_INTEGRITY_REASONS,
     VERIFICATION_MAX_AGE_SECONDS, WeeklyCheck, check_offload_reads, check_shown, hosted_storage,
@@ -100,10 +105,11 @@ pub use state::{
     get_destination, get_keys, journal_recovery_key, offload_marked, prepare_daily_key,
     record_backup_attempt, record_backup_result, record_checks, record_earlier_offload,
     record_files_untold, record_offload_result, record_prune_result, record_restore_result,
-    record_verification_result, recovery_bindings, recovery_key_is_confirmed, set_backup_paused,
-    set_destination, set_enabled, set_first_destination, set_mode, set_mode_at_root_checked,
-    set_offload, set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root,
-    status_view, with_backup_task_checkpoint,
+    record_verification_result, recovery_bindings, recovery_key_is_confirmed,
+    replace_recovery_key_at_root, set_backup_paused, set_destination, set_enabled,
+    set_first_destination, set_mode, set_mode_at_root_checked, set_offload,
+    set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root, status_view,
+    with_backup_task_checkpoint,
 };
 pub use step::{Scheduled, Step, WayOut, failing_backup_guide, way_out, way_out_after_try};
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};

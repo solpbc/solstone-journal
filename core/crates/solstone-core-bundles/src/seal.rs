@@ -8,12 +8,10 @@ use std::io::{self, BufRead, Read, Write};
 use age::secrecy::{ExposeSecret, SecretString};
 use age::stream::{StreamReader, StreamWriter};
 use sha2::{Digest, Sha256};
+use solstone_core_backup::EarlierSecret;
 
 use crate::meter::hex;
 
-/// The line that says what the secret is for. The word `trial` keeps anything
-/// sealed now from opening under the final recipe.
-const PURPOSE: &str = "solstone archive trial 1";
 /// What scrypt costs, as a power of two. It guards a random key, so more of it
 /// would add nothing.
 const COST: u8 = 16;
@@ -46,21 +44,53 @@ const HEADER: usize = 16 * 1024;
 /// What opens a list of keys. It's worked out from the recovery key, one way,
 /// in steps that can be done by hand.
 #[derive(Clone)]
-pub struct Secret(SecretString);
+pub struct Secret {
+    now: SecretString,
+    /// From recovery keys before this one, the last one first. They open what
+    /// was sealed then, and nothing is sealed with them any more.
+    earlier: Vec<SecretString>,
+}
+
+/// Tells a secret from others, and says nothing about it.
+pub(crate) fn print_of(secret: &str) -> String {
+    hex(&Sha256::digest(secret)[..16])
+}
 
 impl Secret {
     /// Takes a recovery key as the journal keeps it: 64 characters, nothing
     /// between them.
     pub fn new(recovery_key: &str) -> Self {
-        let mut said = Sha256::new();
-        for part in [PURPOSE, "\n", recovery_key, "\n"] {
-            said.update(part);
+        Self {
+            now: solstone_core_backup::bundle_secret(recovery_key).into(),
+            earlier: Vec::new(),
         }
-        Self(hex(&said.finalize()).into())
+    }
+
+    /// The same, for a journal that had others before. They're in the order
+    /// they were replaced in.
+    pub(crate) fn after(mut self, earlier: Vec<EarlierSecret>) -> Self {
+        let others = earlier.into_iter().rev().map(|one| one.secret);
+        let others = others.filter(|secret| secret != self.now.expose_secret());
+        self.earlier = others.map(SecretString::from).collect();
+        self
+    }
+
+    /// Whether that's the key everything is sealed for.
+    pub(crate) fn is_of(&self, recovery_key: &str) -> bool {
+        self.print() == Self::new(recovery_key).print()
+    }
+
+    /// Which one everything is sealed with.
+    pub(crate) fn print(&self) -> String {
+        print_of(self.now.expose_secret())
+    }
+
+    fn all(&self) -> impl Iterator<Item = &SecretString> {
+        std::iter::once(&self.now).chain(&self.earlier)
     }
 
     pub(crate) fn lock(&self, text: &SecretString) -> io::Result<Vec<u8>> {
-        let mut to = age::scrypt::Recipient::new(self.0.clone());
+        let mut to = age::scrypt::Recipient::new(self.now.clone());
         to.set_work_factor(cost());
         let mut sealed = seal(&to, Vec::new())?;
         sealed.write_all(text.expose_secret().as_bytes())?;
@@ -69,20 +99,28 @@ impl Secret {
 
     /// Whether it was sealed with this. The rest of it can still be damaged.
     pub(crate) fn fits(&self, sealed: &[u8]) -> bool {
-        let mut with = age::scrypt::Identity::new(self.0.clone());
-        with.set_max_work_factor(MOST_COST);
-        open([&with as &dyn age::Identity], sealed).is_ok()
+        self.all().any(|secret| begin(secret, sealed).is_some())
     }
 
     /// None when it isn't ours, or isn't whole.
     pub(crate) fn unlock(&self, sealed: &[u8]) -> Option<SecretString> {
-        let mut with = age::scrypt::Identity::new(self.0.clone());
-        with.set_max_work_factor(MOST_COST);
-        let mut text = String::new();
-        let mut opened = open([&with as &dyn age::Identity], sealed).ok()?;
-        opened.read_to_string(&mut text).ok()?;
-        Some(text.into())
+        Some(self.opened(sealed)?.0)
     }
+
+    /// The same, and the print of what it was sealed with.
+    pub(crate) fn opened(&self, sealed: &[u8]) -> Option<(SecretString, String)> {
+        let begins = |secret| Some((begin(secret, sealed)?, secret));
+        let (mut opened, secret) = self.all().find_map(begins)?;
+        let mut text = String::new();
+        opened.read_to_string(&mut text).ok()?;
+        Some((text.into(), print_of(secret.expose_secret())))
+    }
+}
+
+fn begin<'a>(secret: &SecretString, sealed: &'a [u8]) -> Option<impl Read + use<'a>> {
+    let mut with = age::scrypt::Identity::new(secret.clone());
+    with.set_max_work_factor(MOST_COST);
+    open([&with as &dyn age::Identity], sealed).ok()
 }
 
 /// A bundle's own key. Whoever has it can open its pieces, and add to them.
@@ -158,7 +196,7 @@ mod tests {
     fn the_secret_is_the_one_made_by_hand() {
         let secret = Secret::new(RECOVERY_KEY);
         assert_eq!(
-            secret.0.expose_secret(),
+            secret.now.expose_secret(),
             "6028d0f2b72a3135de3be7ad9944736b7ce6db59dbe1d52daf5702662833be8a"
         );
     }

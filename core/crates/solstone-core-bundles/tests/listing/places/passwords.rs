@@ -10,12 +10,21 @@ use std::rc::Rc;
 use zip::unstable::write::FileOptionsExt as _;
 use zip::write::{SimpleFileOptions, ZipWriter};
 
+use super::renewed::{NEW, THIRD, text_of};
 use super::taking::number;
 use super::*;
-use crate::take::{contents, take};
-use solstone_core_bundles::{ExposeSecret, Handed, Password, at_each_record, new_id};
+use crate::take::{assert_all, contents, take};
+use solstone_core_bundles::{ExposeSecret, Handed, Password, WhichKey, at_each_record, new_id};
 
 const PASSWORD: &str = "open sesame";
+const FOURTH: &str = "456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123";
+
+/// The password that's sealed there for a recovery key. None when this isn't the
+/// one.
+fn password_in(path: &Path, key: &str) -> Option<String> {
+    let text = text_of(path, key)?;
+    text.lines().next().map(str::to_owned)
+}
 
 impl Desk {
     /// Puts these into the source, each with what's in the fixture, or with its
@@ -742,4 +751,209 @@ fn a_part_is_added_to_a_locked_one() {
     workspace.clear(&old).unwrap();
     let waits = Rest::Waiting(Wait::LockedWithOthers { at: vec![1] });
     assert_eq!(workspace.show(&id).unwrap().rest, waits);
+}
+
+/// Wherever it's cut off, one of the two recovery keys opens it, and the journal
+/// knows which. In the end that's the new one.
+#[test]
+fn a_new_recovery_key_opens_it_too() {
+    everywhere(|at| {
+        let (desk, drives) = (Desk::new(), Drives::new());
+        let place = desk.place(&drives);
+        let id = desk.unlocked(&drives, true);
+        assert_eq!(desk.save(&drives, &id, &place), None);
+        desk.gets_key(NEW, 1);
+        desk.journal.has.set(Has::Copied);
+        let ends = Ends::at(at);
+        let acting = drives.at_each(|_, _| ends.step());
+        ends.killed(|| desk.renew(&acting, &place).unwrap());
+
+        let opens = |path: PathBuf, key| password_in(&path, key).is_some_and(|is| is == PASSWORD);
+        let (old, new) = (
+            opens(desk.on_drive(&id), KEY),
+            opens(desk.on_drive(&id), NEW),
+        );
+        assert!(old != new, "{at}");
+        if desk.opened_by(&drives) != Some(WhichKey::Earlier) {
+            assert!(new, "{at}");
+        }
+        assert_eq!(desk.shown(&drives, &id).as_deref(), Some(PASSWORD));
+        desk.renew(&drives, &place).unwrap();
+        assert!(opens(desk.on_drive(&id), NEW), "{at}");
+        assert!(opens(desk.in_journal(&id), NEW), "{at}");
+        assert_eq!(desk.passwords().len(), 1);
+        desk.assert_sealed(at);
+        ends.over()
+    });
+}
+
+/// The first change was cut off wherever it was, and the drive was away for the
+/// next two. What its owner is told to keep opens all of it, also when a clock
+/// was wrong at the time.
+#[test]
+fn cut_off_and_then_away_for_two_more_keys() {
+    let clocks = [
+        (Has::Copied, [1, 2, 3]),
+        (Has::Kept, [1, 2, 3]),
+        (Has::Kept, [3, 1, 2]),
+    ];
+    for (has, clock) in clocks {
+        everywhere(|at| {
+            let (desk, drives) = (Desk::new(), Drives::new());
+            let place = desk.place(&drives);
+            let id = desk.unlocked(&drives, true);
+            assert_eq!(desk.save(&drives, &id, &place), None);
+            desk.gets_key(NEW, clock[0]);
+            desk.journal.has.set(has);
+            let ends = Ends::at(at);
+            let acting = drives.at_each(|_, _| ends.step());
+            ends.killed(|| desk.renew(&acting, &place).unwrap());
+
+            desk.gets_key(THIRD, clock[1]);
+            desk.gets_key(FOURTH, clock[2]);
+            let named = desk.known(&drives).key.unwrap().before;
+            let keys = [KEY, NEW, THIRD].into_iter().zip(clock);
+            let kept = keys.filter(|(_, until)| {
+                let until = format!("1970-01-01T00:00:0{until}Z");
+                named.contains(&Some(until))
+            });
+            let kept: Vec<_> = kept.map(|(key, _)| key).collect();
+            let opens = |key: &&str| desk.files_with(key) == Some(1);
+            assert!(kept.iter().any(opens), "{has:?} at {at}: {kept:?}");
+            let sealed = desk.on_drive(&id);
+            let opens = |key: &&str| password_in(&sealed, key).as_deref() == Some(PASSWORD);
+            assert!(kept.iter().any(opens), "{has:?} at {at}: {kept:?}");
+
+            desk.journal.has.set(Has::Kept);
+            desk.renew(&drives, &place).unwrap();
+            assert_eq!(desk.known(&drives).key, None);
+            assert_eq!(desk.files_with(FOURTH), Some(1));
+            assert!(opens(&FOURTH));
+            ends.over()
+        });
+    }
+}
+
+/// The journal's record of the drive is from before the password was saved
+/// there, and so is everything else it has of it.
+#[test]
+fn one_that_only_the_drive_knows_of() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    let place = desk.place(&drives);
+    let id = desk.unlocked(&drives, true);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    let places = desk.journal.folder.path().join("bundles/places");
+    let record = places.join(&place).with_extension("json");
+    let mut old: serde_json::Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    let known = old.as_object_mut().unwrap().remove("passwords").unwrap();
+    assert!(known.get(&id).is_some(), "{known}");
+    fs::write(&record, old.to_string()).unwrap();
+    let other = Password::new("not this one".to_owned().into());
+    let sealed = desk.workspace(&drives).seal_password(&other).unwrap();
+    let digits = sealed.as_bytes().chunks(2);
+    let digits = digits.map(|two| std::str::from_utf8(two).unwrap());
+    let own: Vec<_> = digits
+        .map(|two| u8::from_str_radix(two, 16).unwrap())
+        .collect();
+    fs::write(desk.in_journal(&id), &own).unwrap();
+
+    desk.gets_key(NEW, 1);
+    desk.journal.has.set(Has::Kept);
+    desk.renew(&drives, &place).unwrap();
+    assert_eq!(desk.known(&drives).key, None);
+    let sealed = desk.on_drive(&id);
+    assert_eq!(password_in(&sealed, NEW).as_deref(), Some(PASSWORD));
+    assert_eq!(fs::read(desk.in_journal(&id)).unwrap(), own);
+}
+
+/// Until its owner has typed in the new key, whatever else goes on there leaves
+/// the lists and the passwords as they are. The journal still gets its own copy
+/// back from there.
+#[test]
+fn nothing_there_is_for_a_key_that_wasnt_typed_in() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    let place = desk.place(&drives);
+    let id = desk.unlocked(&drives, true);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    fs::remove_file(desk.source.path().join("a.zip")).unwrap();
+    desk.put("b.txt", "b");
+    let gone = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &gone, &place), None);
+    desk.workspace(&drives).note_pieces(&gone).unwrap();
+    let bundles = desk.journal.folder.path().join("bundles");
+    fs::remove_dir_all(bundles.join(&gone)).unwrap();
+    fs::create_dir_all(bundles.join("erased")).unwrap();
+    fs::write(bundles.join("erased").join(&gone), "").unwrap();
+
+    desk.gets_key(NEW, 1);
+    fs::write(desk.in_journal(&id), "damaged").unwrap();
+    let sealed = || ["keys", "passwords"].map(|folder| tree(&desk.ours().join(folder)));
+    let (before, pieces) = (sealed(), desk.pieces().len());
+    let workspace = desk.workspace(&drives);
+    assert!(desk.check(&drives, &place).done);
+    workspace.tidy_place(&place).unwrap();
+    assert!(desk.pieces().len() < pieces);
+    assert!(assert_all(&workspace, &id) > 0);
+    desk.put("c.txt", "c");
+    let third = desk.list(&drives);
+    let waits = desk.save(&drives, &third, &place);
+    assert_eq!(waits, Some(Rest::Paused(Pause::Stopped)));
+    desk.renew(&drives, &place).unwrap();
+    for (before, now) in before.iter().zip(sealed()) {
+        assert!(!before.is_empty());
+        same(before, &now);
+    }
+    assert_eq!(desk.files_with(NEW), None);
+    assert!(password_in(&desk.on_drive(&id), NEW).is_none());
+    let copies = [desk.in_journal(&id), desk.on_drive(&id)].map(|copy| fs::read(copy).unwrap());
+    assert_eq!(copies[0], copies[1]);
+}
+
+/// It was typed in before the key changed, and the bundle is saved after that.
+#[test]
+fn one_from_right_before_the_new_recovery_key() {
+    for has in [Has::Copied, Has::Kept] {
+        let (desk, drives) = (Desk::new(), Drives::new());
+        let place = desk.place(&drives);
+        let id = desk.locked(&drives);
+        let sealed = desk.sealed(&drives, &id);
+        desk.gets_key(NEW, 1);
+        let workspace = desk.workspace(&drives);
+        workspace.unlock(&id, true, &sealed).unwrap();
+        assert_eq!(workspace.resume(&id).unwrap().rest, Rest::Listed);
+        desk.journal.has.set(has);
+        desk.renew(&drives, &place).unwrap();
+        assert_eq!(desk.save(&drives, &id, &place), None);
+        for path in [desk.on_drive(&id), desk.in_journal(&id)] {
+            assert_eq!(password_in(&path, NEW).as_deref(), Some(PASSWORD));
+        }
+        assert_eq!(desk.shown(&drives, &id).as_deref(), Some(PASSWORD));
+    }
+}
+
+/// The journal's own files were put back from before the change, and its
+/// settings are the ones of now.
+#[test]
+fn an_older_one_comes_back_to_the_journal() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    let place = desk.place(&drives);
+    let id = desk.unlocked(&drives, true);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    let bundles = desk.journal.folder.path().join("bundles");
+    let before = tree(&bundles);
+    desk.gets_key(NEW, 1);
+    desk.journal.has.set(Has::Kept);
+    desk.renew(&drives, &place).unwrap();
+    for (path, is) in &before {
+        if let Is::File(bytes, ..) = is {
+            fs::write(bundles.join(path), bytes).unwrap();
+        }
+    }
+    assert!(password_in(&desk.in_journal(&id), KEY).is_some());
+    assert!(desk.check(&drives, &place).done);
+    desk.renew(&drives, &place).unwrap();
+    for path in [desk.on_drive(&id), desk.in_journal(&id)] {
+        assert_eq!(password_in(&path, NEW).as_deref(), Some(PASSWORD));
+    }
+    assert_eq!(desk.known(&drives).key, None);
 }

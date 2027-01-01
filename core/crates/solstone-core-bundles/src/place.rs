@@ -6,15 +6,15 @@
 //! What counts is the journal's own record. What a drive says about itself is
 //! a hint, and everything on it can have been written by anyone.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, DirBuilder};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use solstone_core_backup::{
-    RecoveryKeyRefusal, bind_recovery_key_to_bundles, journal_recovery_key,
-    recovery_key_is_confirmed,
+    EarlierSecret, RecoveryKeyRefusal, bind_recovery_key_to_bundles, earlier_bundle_secrets,
+    journal_recovery_key, recovery_key_is_confirmed, recovery_key_test,
 };
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 
@@ -26,11 +26,11 @@ use crate::meter::{hex, sha256};
 use crate::next::OnRecord;
 use crate::password;
 use crate::saved;
-use crate::seal::{self, Key, Secret};
+use crate::seal::{self, Secret};
 use crate::walk::open;
 use crate::workspace::{
-    Done, Job, StoredPath, WorkError, Workspace, create_private, is_id, new_id, read_if_there,
-    read_json, write_private_json,
+    Done, Job, StoredPath, WorkError, Workspace, create_private, is_id, isnt_there, new_id,
+    read_if_there, read_json, write_private_json,
 };
 
 pub(crate) const VERSION: u32 = 1;
@@ -42,8 +42,9 @@ pub(crate) const FOLDER: &str = "solstone-archive";
 const WHAT: &str = "solstone archive";
 /// Where the passwords are that an owner wanted to have here.
 const PASSWORDS: &str = "passwords";
-/// The most lists of keys that are tried. Opening one takes a moment each.
-const MOST_LISTS: usize = 8;
+/// The most lists of keys that are tried. Opening one takes a moment each. Every
+/// recovery key that can still be needed has two.
+const MOST_LISTS: usize = 32;
 /// The most files that are looked at to find them.
 const MOST_NAMES: usize = 1000;
 
@@ -51,20 +52,42 @@ const MOST_NAMES: usize = 1000;
 pub trait Recovery {
     /// The journal's recovery key.
     fn key(&self) -> io::Result<Option<String>>;
+    /// What's left of the ones before it, in the order they were replaced in.
+    fn earlier(&self) -> io::Result<Vec<EarlierSecret>> {
+        Ok(Vec::new())
+    }
     /// Whether the owner said that they have it.
     fn is_confirmed(&self) -> io::Result<bool> {
         Ok(self.key()?.is_some())
     }
+    /// How sure it is that they have it.
+    fn has(&self) -> io::Result<Has> {
+        Ok(match self.is_confirmed()? {
+            true => Has::Kept,
+            false => Has::Unknown,
+        })
+    }
     /// Writes down that bundles need this key from now on, and gives it. An
-    /// error when it isn't confirmed, or is being changed.
+    /// error when it isn't confirmed.
     fn bind(&self) -> Result<String, NotBound>;
+}
+
+/// Whether the owner has the recovery key.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Has {
+    /// They never typed it in.
+    #[default]
+    Unknown,
+    /// They did, right after it was on a screen. So it may be nowhere else.
+    Copied,
+    /// They have it somewhere.
+    Kept,
 }
 
 #[derive(Debug)]
 pub enum NotBound {
     /// There's none, or the owner hasn't confirmed it.
     NotConfirmed,
-    Changing,
     Failed(io::Error),
 }
 
@@ -77,15 +100,27 @@ impl Recovery for JournalKey {
         journal_recovery_key(&self.0).map_err(|_| io::ErrorKind::InvalidData.into())
     }
 
+    fn earlier(&self) -> io::Result<Vec<EarlierSecret>> {
+        earlier_bundle_secrets(&self.0).map_err(|_| io::ErrorKind::InvalidData.into())
+    }
+
     fn is_confirmed(&self) -> io::Result<bool> {
         recovery_key_is_confirmed(&self.0).map_err(|_| io::ErrorKind::InvalidData.into())
+    }
+
+    fn has(&self) -> io::Result<Has> {
+        let test = recovery_key_test(&self.0).map_err(|_| io::ErrorKind::InvalidData)?;
+        Ok(match test {
+            None => Has::Unknown,
+            Some(test) if test.was_on_screen => Has::Copied,
+            Some(_) => Has::Kept,
+        })
     }
 
     fn bind(&self) -> Result<String, NotBound> {
         match bind_recovery_key_to_bundles(&self.0) {
             Ok(Ok(key)) => Ok(key),
             Ok(Err(RecoveryKeyRefusal::NotConfirmed)) => Err(NotBound::NotConfirmed),
-            Ok(Err(RecoveryKeyRefusal::Changing)) => Err(NotBound::Changing),
             Err(_) => Err(NotBound::Failed(io::ErrorKind::InvalidData.into())),
         }
     }
@@ -138,6 +173,21 @@ pub(crate) struct Place {
     pub(crate) ready: bool,
     /// The lists of keys that are ours, also ones that never got there.
     pub(crate) lists: Vec<KeyList>,
+    /// The print of the recovery key that opens everything there, passwords too.
+    #[serde(default)]
+    pub(crate) opens: String,
+    /// The same for one whose owner wants no other to open it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) only: Option<String>,
+    /// What its label says since when that's its key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) key_since: Option<String>,
+    /// Since when there's a newer key there than this journal has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) newer: Option<String>,
+    /// Why it couldn't be moved on to the recovery key of now, the last time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) not_renewed: Option<String>,
     /// By bundle, then batch. One that isn't in the journal means nothing.
     pub(crate) holds: BTreeMap<String, BTreeMap<u32, Hold>>,
     /// By bundle, the names of pieces that are left of one that was stopped.
@@ -179,6 +229,16 @@ impl Place {
     pub(crate) fn is_in_use(&self) -> bool {
         self.lost.is_none() && self.has_any()
     }
+
+    /// What's sealed for it waits until the recovery key of now opens it.
+    pub(crate) fn is_behind(&self, now: &str) -> bool {
+        self.opens != now
+    }
+
+    /// The prints of earlier keys that still open something there.
+    pub(crate) fn earlier<'a>(&'a self, now: &'a str) -> impl Iterator<Item = &'a KeyList> {
+        self.lists.iter().filter(move |list| list.key != now)
+    }
 }
 
 /// What's known about reading all of a place again.
@@ -209,6 +269,28 @@ pub struct Checks {
 pub(crate) struct KeyList {
     pub(crate) name: String,
     pub(crate) sha256: String,
+    /// The print of the secret that opens it.
+    #[serde(default)]
+    pub(crate) key: String,
+    /// It doesn't open any more.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) hurt: bool,
+    /// Nor did it go when it was its turn, because it may be all that's left of
+    /// a key.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) stays: bool,
+}
+
+impl KeyList {
+    fn new(name: &str, bytes: &[u8], key: &str) -> Self {
+        Self {
+            name: name.to_owned(),
+            sha256: hex(&sha256(bytes)),
+            key: key.to_owned(),
+            hurt: false,
+            stays: false,
+        }
+    }
 }
 
 /// How a place has a batch.
@@ -244,6 +326,20 @@ struct Label {
     id: String,
     /// When the recovery key last changed that opens this.
     key_since: String,
+}
+
+impl Label {
+    fn bytes(&self) -> io::Result<Vec<u8>> {
+        let mut bytes = serde_json::to_vec_pretty(self)?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
+}
+
+/// Whether one time is later than another. Not when one of them isn't one.
+fn is_later(one: &str, other: &str) -> bool {
+    let at = |time: &str| time.parse::<jiff::Timestamp>().ok();
+    matches!((at(one), at(other)), (Some(one), Some(other)) if one > other)
 }
 
 /// A place, for showing.
@@ -376,8 +472,7 @@ impl<'a> Drive<'a> {
                     id: place.id.clone(),
                     key_since: jiff::Timestamp::now().to_string(),
                 };
-                let mut bytes = serde_json::to_vec_pretty(&label)?;
-                bytes.push(b'\n');
+                let bytes = label.bytes()?;
                 let wrote = self.write(&folder.join("label.json"), &bytes);
                 self.tried.wrote = Some(wrote.is_ok());
                 wrote?;
@@ -618,7 +713,25 @@ impl<'a> Drive<'a> {
             use io::ErrorKind::{InvalidData, NotFound};
             !matches!(error.kind(), InvalidData | NotFound)
         });
-        label.is_ok_and(|label| label == self.label) && !no_answer
+        // When its key changed can be written there while somebody reads it.
+        let id = |label: &[u8]| Some(serde_json::from_slice::<Label>(label).ok()?.id);
+        let is_ours = |label: Vec<u8>| label == self.label || id(&label) == id(&self.label);
+        label.is_ok_and(is_ours) && !no_answer
+    }
+
+    /// Since when its recovery key is what it is, going by its label. That's
+    /// written there when it's from before `changed`.
+    fn dated(&mut self, changed: Option<&str>) -> io::Result<Option<String>> {
+        let Some((_, mut label)) = self.read_label() else {
+            return Ok(None);
+        };
+        if let Some(changed) = changed.filter(|changed| is_later(changed, &label.key_since)) {
+            label.key_since = changed.to_owned();
+            self.label = label.bytes()?;
+            self.write(&self.folder(&[])?.join("label.json"), &self.label)?;
+            self.flush()?;
+        }
+        Ok(Some(label.key_since))
     }
 
     /// There's nothing in it but what setting it up starts with, so there's
@@ -635,11 +748,11 @@ impl<'a> Drive<'a> {
 
     /// Removes everything that setting it up put there, and our folder with it.
     /// Whatever else is in it stays, and so does the folder then. Nothing goes
-    /// while there's a piece, or a key that isn't among these.
-    fn remove_ours(&self, secret: &Secret, own: &Keys) -> io::Result<()> {
+    /// while there's a piece, or a list with a key that isn't kept elsewhere.
+    fn remove_ours(&self, secret: &Secret, is_kept: impl Fn(Keys) -> bool) -> io::Result<()> {
         let folder = self.folder(&[])?;
         let lists = self.read_lists(&[])?;
-        let is_kept = |found: &Found| found.open(secret).is_some_and(|keys| own.holds(&keys));
+        let is_kept = |found: &Found| found.open(secret).is_some_and(&is_kept);
         let is_empty = self.pieces()?.is_empty() && self.passwords()?.is_empty();
         if !is_empty || !lists.iter().all(is_kept) {
             return Ok(());
@@ -712,7 +825,7 @@ impl<'a> Drive<'a> {
             let bytes = self.read(&path, keys::LONGEST).ok();
             Some(Found { name, bytes })
         });
-        Ok(lists.take(MOST_LISTS).collect())
+        Ok(lists.take(MOST_LISTS.max(first.len() + 2)).collect())
     }
 
     /// Whether any list on it was sealed with this secret, however damaged.
@@ -737,8 +850,22 @@ impl Found {
     }
 
     fn open(&self, secret: &Secret) -> Option<Keys> {
-        Keys::unlock(secret, self.bytes.as_deref()?)
+        Some(self.opened(secret)?.0)
     }
+
+    /// The same, and the print of what opened it.
+    fn opened(&self, secret: &Secret) -> Option<(Keys, String)> {
+        Keys::opened(secret, self.bytes.as_deref()?)
+    }
+}
+
+/// The journal's own list of keys.
+enum Own {
+    /// With the print of what opens it.
+    Open(Keys, String),
+    /// Damaged, or for another recovery key.
+    Closed,
+    Missing,
 }
 
 /// A folder with something in it stays.
@@ -766,6 +893,8 @@ pub(crate) enum Whose<'a> {
     Ours(Drive<'a>),
     /// There's a drive, and it's another one, or it was wiped.
     Another,
+    /// It's ours, and a newer journal changed its recovery key since this.
+    Newer(String),
     NotThere,
 }
 
@@ -778,11 +907,11 @@ impl<'a> Workspace<'a> {
         }
         let _lease = self.lease()?;
         self.on_its_own_disk(&folder)?;
-        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        let secret = Secret::new(&key);
-        self.own_keys(&secret)?;
+        let secret = self.secret()?;
         let mut drive = Drive::new(&folder, self.disks);
+        self.opens_something(&drive, &secret)?;
         let places = self.places_on_record()?;
+        self.has_no_newer_key(&places, &folder, &secret)?;
         let known = places
             .iter()
             .find(|place| matches!(self.whose(place, &folder, &secret), Ok(Whose::Ours(_))));
@@ -801,10 +930,9 @@ impl<'a> Workspace<'a> {
         // Nothing was written until now, and this is the first.
         let bound = self.recovery.bind().map_err(|error| match error {
             NotBound::NotConfirmed => WorkError::KeyNotConfirmed,
-            NotBound::Changing => WorkError::KeyChanging,
             NotBound::Failed(error) => error.into(),
         })?;
-        if bound != key {
+        if !secret.is_of(&bound) {
             return Err(WorkError::KeyChanging);
         }
         let now = jiff::Timestamp::now().to_string();
@@ -825,6 +953,11 @@ impl<'a> Workspace<'a> {
                     inside: (&PathBuf::new()).into(),
                     ready: false,
                     lists: Vec::new(),
+                    opens: String::new(),
+                    only: None,
+                    key_since: None,
+                    newer: None,
+                    not_renewed: None,
                     holds: BTreeMap::new(),
                     to_remove: BTreeMap::new(),
                     when_erased: BTreeMap::new(),
@@ -840,7 +973,7 @@ impl<'a> Workspace<'a> {
         };
         place.folder = (&folder).into();
         place.inside = (&self.inside(&folder)).into();
-        place.gone_at = None;
+        (place.gone_at, place.newer) = (None, None);
         place.off = false;
         self.save_place(&place)?;
         let set_up = drive.set_up(&place, &self.journal).map_err(Trouble::Drive);
@@ -849,6 +982,9 @@ impl<'a> Workspace<'a> {
         self.keep(TRYING, &trying)?;
         let set_up = set_up.and_then(|()| self.keep_keys(&drive, &mut place, &secret, None));
         set_up.map_err(|trouble| drive.why(trouble))?;
+        if !place.is_behind(&secret.print()) {
+            self.dates_the_key(&mut drive, &mut place)?;
+        }
         self.look_over(&drive, &mut place)?;
         if place.lost.take().is_some() {
             self.nobody_knows(&mut place)?;
@@ -883,7 +1019,7 @@ impl<'a> Workspace<'a> {
     }
 
     pub fn places(&self) -> Done<Vec<ShownPlace>> {
-        let secret = self.recovery.key()?.as_deref().map(Secret::new);
+        let secret = self.secret_if_any()?;
         let places = self.places_on_record()?;
         let there = |place: &Place| {
             let secret = secret.as_ref().filter(|_| place.lost.is_none());
@@ -915,8 +1051,8 @@ impl<'a> Workspace<'a> {
         let mut used = self.places_on_record()?;
         used.retain(Place::is_in_use);
         if !used.is_empty() {
-            let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-            let secret = Secret::new(&key);
+            let secret = self.secret()?;
+            self.has_no_newer_key(&used, &folder, &secret)?;
             let is_it = |place| matches!(self.whose(place, &folder, &secret), Ok(Whose::Ours(_)));
             if !used.iter().any(is_it) {
                 return Err(WorkError::PlaceInUse);
@@ -988,8 +1124,7 @@ impl<'a> Workspace<'a> {
     }
 
     fn clear_drive(&self, place: &mut Place) -> Done<()> {
-        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        let secret = Secret::new(&key);
+        let secret = self.secret()?;
         let own = self.own_keys(&secret)?.unwrap_or_default();
         let drive = self.find(place, &secret)?;
         // Nothing was ever saved here, so all of these are from saves that go
@@ -999,7 +1134,12 @@ impl<'a> Workspace<'a> {
         }
         place.to_remove.clear();
         self.tidy(place)?;
-        Ok(self.find(place, &secret)?.remove_ours(&secret, &own)?)
+        let drive = self.find(place, &secret)?;
+        // The key of something that was erased everywhere opens nothing, and the
+        // journal may have left it out by now.
+        let is_kept =
+            |mut keys: Keys| self.leave_out_erased(&mut keys, place).is_ok() && own.holds(&keys);
+        Ok(drive.remove_ours(&secret, is_kept)?)
     }
 
     /// From now on nothing is done with any place. What's on the drives stays,
@@ -1025,7 +1165,8 @@ impl<'a> Workspace<'a> {
     }
 
     /// As far as it says what's to be done.
-    pub(crate) fn on_record(&self, place: &Place) -> OnRecord {
+    /// `now` is the print of what everything is sealed with.
+    pub(crate) fn on_record(&self, place: &Place, now: Option<&str>) -> OnRecord {
         let is_lost = place.lost.is_some();
         // One that's lost isn't used either, and neither is one that never got
         // as far as taking anything.
@@ -1041,7 +1182,48 @@ impl<'a> Workspace<'a> {
             added: place.added.clone(),
             checks: place.checks.clone(),
             gone_at: place.gone_at,
+            is_behind: now.is_some_and(|now| place.is_behind(now)),
+            has_earlier: now.is_some_and(|now| place.earlier(now).any(|list| !list.stays)),
+            no_earlier: now.is_some_and(|now| place.only.as_deref() == Some(now)),
         }
+    }
+
+    /// Its owner wants nothing but the recovery key of now to open it. Nobody
+    /// gets that before they've typed it in.
+    pub fn no_earlier_key(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        let secret = self.secret()?;
+        if self.recovery.has()? == Has::Unknown {
+            return Err(WorkError::KeyNotConfirmed);
+        }
+        self.is_still_the_key(&secret)?;
+        let mut place = self.used_place(id)?;
+        place.only = Some(secret.print());
+        self.save_place(&place)
+    }
+
+    /// Moves a place on to the recovery key of now.
+    pub fn renew_place(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        let mut place = self.used_place(id)?;
+        let renewed = self.renew(&mut place);
+        match &renewed {
+            Ok(()) => {}
+            Err(why) if why.is_away() => self.couldnt_use(id, why)?,
+            Err(why) => {
+                let mut place = self.place(id)?;
+                place.not_renewed = Some(why.to_string());
+                self.save_place(&place)?;
+            }
+        }
+        renewed
+    }
+
+    fn renew(&self, place: &mut Place) -> Done<()> {
+        let secret = self.secret()?;
+        let mut drive = self.find(place, &secret)?;
+        self.opens_something(&drive, &secret)?;
+        self.made_ready(&mut drive, place, &secret, None).map(drop)
     }
 
     /// Writes down that it couldn't be used.
@@ -1049,6 +1231,12 @@ impl<'a> Workspace<'a> {
         let mut place = self.place(id)?;
         place.gone_at = Some(self.mounts()?);
         place.another = matches!(why, WorkError::PlaceIsAnother);
+        match why {
+            WorkError::NewerKey { since } => place.newer = Some(since.clone()),
+            // That's as true as before when the drive isn't there.
+            WorkError::PlaceGone => {}
+            _ => place.newer = None,
+        }
         if place.another {
             self.nobody_knows(&mut place)?;
         }
@@ -1058,8 +1246,10 @@ impl<'a> Workspace<'a> {
     /// The same for whoever only wanted to read something there, without the
     /// lease.
     pub(crate) fn couldnt_read(&self, place: &Place, why: &WorkError) -> Done<()> {
-        let is_known = place.another && place.gone_at == Some(self.mounts()?);
-        if is_known || place.lost.is_some() || !matches!(why, WorkError::PlaceIsAnother) {
+        let is_known = place.another || place.newer.is_some();
+        let is_known = is_known && place.gone_at == Some(self.mounts()?);
+        let is_news = why.is_away() && !matches!(why, WorkError::PlaceGone);
+        if is_known || place.lost.is_some() || !is_news {
             return Ok(());
         }
         match self.lease() {
@@ -1138,10 +1328,11 @@ impl<'a> Workspace<'a> {
             match self.whose(place, &folder, secret)? {
                 Whose::Ours(drive) => {
                     place.seen = jiff::Timestamp::now().to_string();
-                    place.gone_at = None;
+                    (place.gone_at, place.newer) = (None, None);
                     return Ok(drive);
                 }
                 Whose::Another => another |= folder == last,
+                Whose::Newer(since) => return Err(WorkError::NewerKey { since }),
                 Whose::NotThere => {}
             }
         }
@@ -1165,6 +1356,21 @@ impl<'a> Workspace<'a> {
             .as_ref()
             .is_some_and(|(_, label)| label.id == place.id);
         let recorded = |found: &Found| place.lists.iter().any(|list| found.name == list.name);
+        if let Some((_, label)) = label.as_ref().filter(|_| labeled) {
+            // The label alone could have been written by anyone, and so could a
+            // list that doesn't open.
+            let known = place.key_since.as_deref();
+            let is_later = known.is_some_and(|known| is_later(&label.key_since, known));
+            let mut unknown = lists.iter().filter(|list| !recorded(list));
+            // Without its record of the drive, a journal can still know the
+            // change. Then a list that doesn't open is a damaged one.
+            if is_later
+                && unknown.any(|list| list.open(secret).is_none())
+                && !self.changes()?.contains(&label.key_since)
+            {
+                return Ok(Whose::Newer(label.key_since.clone()));
+            }
+        }
         // Nobody else can have made up a name of ours. Without any list, it's
         // the label's word, and nothing there can be lost.
         let ours = lists.iter().any(recorded)
@@ -1182,6 +1388,21 @@ impl<'a> Workspace<'a> {
         Ok(Whose::Ours(drive))
     }
 
+    /// An error when one of these is there, with a newer recovery key than ours.
+    pub(crate) fn has_no_newer_key(
+        &self,
+        places: &[Place],
+        folder: &Path,
+        secret: &Secret,
+    ) -> Done<()> {
+        for place in places {
+            if let Ok(Whose::Newer(since)) = self.whose(place, folder, secret) {
+                return Err(WorkError::NewerKey { since });
+            }
+        }
+        Ok(())
+    }
+
     /// Whether a place could begin in this folder, or one of ours go on there.
     pub(crate) fn is_free(&self, folder: &Path, secret: &Secret) -> Done<bool> {
         let drive = Drive::new(folder, self.disks);
@@ -1189,36 +1410,98 @@ impl<'a> Workspace<'a> {
         Ok(is_empty || self.has_our_keys(&drive, secret)?)
     }
 
+    /// Whether a list there opens. An error when there are others for a newer
+    /// recovery key.
     fn has_our_keys(&self, drive: &Drive<'_>, secret: &Secret) -> Done<bool> {
         let lists = drive.read_lists(&[])?;
-        Ok(lists.iter().any(|found| found.open(secret).is_some()))
+        let (open, closed): (Vec<_>, Vec<_>) =
+            lists.iter().partition(|list| list.open(secret).is_some());
+        // Each key has two that are the same. So two that don't open and are
+        // the same aren't damaged.
+        let mut closed = closed.iter().filter_map(|list| list.bytes.as_ref());
+        let mut seen = BTreeSet::new();
+        if !open.is_empty()
+            && !closed.all(|list| seen.insert(list))
+            && let Some((_, Label { key_since, .. })) = drive.read_label()
+            && !self.changes()?.contains(&key_since)
+        {
+            return Err(WorkError::NewerKey { since: key_since });
+        }
+        Ok(!open.is_empty())
+    }
+
+    /// What opens everything that the journal has the keys of.
+    pub(crate) fn secret(&self) -> Done<Secret> {
+        self.secret_if_any()?.ok_or(WorkError::KeyNotConfirmed)
+    }
+
+    pub(crate) fn secret_if_any(&self) -> Done<Option<Secret>> {
+        // In this order, or one that's replaced in between would be in neither.
+        let key = self.recovery.key()?;
+        let earlier = self.recovery.earlier()?;
+        Ok(key.map(|key| Secret::new(&key).after(earlier)))
     }
 
     /// The keys the journal has. An error when they're for another recovery
     /// key, and then nothing is written anywhere.
     pub(crate) fn own_keys(&self, secret: &Secret) -> Done<Option<Keys>> {
+        match self.own(secret)? {
+            Own::Open(keys, _) => Ok(Some(keys)),
+            Own::Missing => Ok(None),
+            Own::Closed => Err(WorkError::KeysNeedAnotherKey),
+        }
+    }
+
+    fn own(&self, secret: &Secret) -> Done<Own> {
         match fs::read(self.journal.join(OWN_KEYS)) {
             Ok(sealed) => {
-                let keys = Keys::unlock(secret, &sealed);
-                keys.map(Some).ok_or(WorkError::KeysNeedAnotherKey)
+                let opened = Keys::opened(secret, &sealed);
+                Ok(opened.map_or(Own::Closed, |(keys, print)| Own::Open(keys, print)))
             }
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Own::Missing),
             Err(error) => Err(error.into()),
+        }
+    }
+
+    /// An error when the journal's list doesn't open and the drive has none
+    /// either that could take its place. Then nothing is written anywhere.
+    pub(crate) fn opens_something(&self, drive: &Drive<'_>, secret: &Secret) -> Done<()> {
+        match self.own_keys(secret) {
+            Err(WorkError::KeysNeedAnotherKey) if self.has_our_keys(drive, secret)? => Ok(()),
+            own => own.map(drop),
         }
     }
 
     /// Whether there's a bundle that none of these keys is for.
     fn is_one_lost(&self, keys: &Keys) -> Done<bool> {
+        let is_lost = |id: &str| is_id(id) && !keys.has(id);
         let bundles = list_of(Ok(self.journal.join("bundles")))?;
-        let mut ids = bundles.iter().filter_map(|name| name.to_str());
-        // One in the Trash can come back.
+        if bundles.iter().filter_map(|id| id.to_str()).any(is_lost) {
+            return Ok(true);
+        }
+        // What's still being saved has pieces there too.
+        for id in list_of(Ok(self.folder.clone()))? {
+            if let Some(id) = id.to_str().filter(|id| is_lost(id)) {
+                let pieces = self.folder.join(id).join("pieces");
+                if !crate::saved::names(&pieces)?.is_empty() {
+                    return Ok(true);
+                }
+            }
+        }
+        // Half a backup can have lost a bundle, and one in the Trash can come
+        // back.
         let places = self.places_on_record()?;
-        let mut removed = places.iter().flat_map(|place| place.when_erased.keys());
-        Ok(ids.any(|id| is_id(id) && !keys.has(id)) || removed.any(|id| !keys.has(id)))
+        let mut there = places
+            .iter()
+            .flat_map(|place| place.holds.keys().chain(place.when_erased.keys()));
+        Ok(there.any(|id| is_lost(id)))
     }
 
-    /// Every key there is, on the drive and in the journal, with a new one for
-    /// `bundle` if it has none yet. When this is done, both have all of them.
+    /// Every key there is, on the drive and in the journal, with one for
+    /// `bundle` that it can be sealed with. When this is done, both have all of
+    /// them, and only the recovery key of now opens them. That last part waits
+    /// until the owner has shown that they have it: until then, a drive that an
+    /// earlier one opens stays as it is, and nothing new is sealed for it.
     pub(crate) fn keep_keys(
         &self,
         drive: &Drive<'_>,
@@ -1226,46 +1509,86 @@ impl<'a> Workspace<'a> {
         secret: &Secret,
         bundle: Option<&str>,
     ) -> Result<Keys, Trouble> {
-        let in_journal = self.own_keys(secret)?;
+        // In this order, or it could be about another one.
+        let has = self.recovery.has()?;
+        self.is_still_the_key(secret)?;
+        let now = secret.print();
+        let own = self.own(secret)?;
         let there = drive.read_lists(&place.lists).map_err(Trouble::Drive)?;
-        let opened: Vec<_> = there.iter().map(|found| found.open(secret)).collect();
-        let mut keys = Keys::default();
-        for some in in_journal.iter().chain(opened.iter().flatten()) {
-            keys.extend(some);
-        }
-        if let Some(bundle) = bundle.filter(|bundle| !keys.has(bundle)) {
-            keys.add(bundle, &Key::new().text());
-        }
-        // Whole, and still it doesn't open: it's for another recovery key.
+        let opened: Vec<_> = there.iter().map(|found| found.opened(secret)).collect();
         let recorded = |found: &Found| place.lists.iter().find(|list| list.name == found.name);
-        let closed = there.iter().zip(&opened).any(|(found, opened)| {
+        // Whole, and still it doesn't open: it's for another recovery key.
+        let is_closed = there.iter().zip(&opened).any(|(found, opened)| {
             opened.is_none() && recorded(found).is_some_and(|list| found.is(list))
         });
-        if closed {
+        let is_any_open = opened.iter().any(Option::is_some);
+        if is_closed || matches!(own, Own::Closed) && !is_any_open {
             return Err(WorkError::KeysNeedAnotherKey.into());
         }
-        // Two lists that hold every key are all it takes.
+        let mut keys = Keys::default();
+        if let Own::Open(own, _) = &own {
+            keys.extend(own);
+        }
+        for (some, _) in opened.iter().flatten() {
+            keys.extend(some);
+        }
+        // Each is on record with what opens it, before there are any others.
+        let mut known = place.lists.clone();
+        for (found, opened) in there.iter().zip(&opened) {
+            if let (Some((_, print)), Some(bytes)) = (opened, &found.bytes) {
+                known.retain(|list| list.name != found.name);
+                known.push(KeyList::new(&found.name, bytes, print));
+            }
+        }
+        if known != place.lists {
+            place.lists = known;
+            self.save_place(place)?;
+        }
+        let was_behind = place.is_behind(&now);
+        if was_behind && place.earlier(&now).next().is_some() && has == Has::Unknown {
+            if bundle.is_some() {
+                return Err(WorkError::NewKey.into());
+            }
+            self.keep_own(&own, &keys, secret, None)?;
+            return Ok(keys);
+        }
+        // What was there keeps opening with the key before, until the owner has
+        // the new one for sure, or wants it gone.
+        let is_over = has == Has::Kept || place.only.as_ref() == Some(&now);
+        self.leave_out_erased(&mut keys, place)?;
+        // Before one that lost its key gets another.
+        let is_one_lost = self.is_one_lost(&keys)?;
+        if let Some(bundle) = bundle.filter(|bundle| keys.to_seal(bundle, secret).is_none()) {
+            keys.make(bundle, secret);
+        }
+        // Two lists that hold every key are all it takes. Right after a change,
+        // the ones that are gone for good are in neither.
+        let is_right = |own: &Keys| own.holds(&keys) && (!was_behind || keys.holds(own));
+        let goes = |list: &&KeyList| list.key == now || is_over;
+        let recorded = |found: &Found| place.lists.iter().find(|list| list.name == found.name);
         let (mut lists, mut older, mut torn, mut whole) =
             (Vec::new(), Vec::new(), Vec::new(), None);
         for (found, opened) in there.iter().zip(&opened) {
-            let bytes = found.bytes.as_ref();
-            match (opened, bytes) {
-                (Some(own), Some(bytes)) if own.holds(&keys) && lists.len() < 2 => {
-                    let (name, sha256) = (found.name.clone(), hex(&sha256(bytes)));
-                    lists.push(KeyList { name, sha256 });
+            match (opened, &found.bytes) {
+                (Some((own, print)), Some(bytes))
+                    if *print == now && is_right(own) && lists.len() < 2 =>
+                {
+                    lists.push(KeyList::new(&found.name, bytes, print));
                     whole = Some(bytes.clone());
                 }
-                (Some(_), _) => older.push(found.name.clone()),
                 // One that nobody knows isn't ours, and one that can't be read
                 // may have more than it seems.
-                (None, Some(_)) if recorded(found).is_some() => torn.push(found.name.clone()),
-                _ => {}
+                (_, None) => {}
+                (opened, Some(_)) => match (opened, recorded(found).filter(goes)) {
+                    (_, None) => {}
+                    (Some(_), _) => older.push(found.name.clone()),
+                    // Damaged, and it may be all that's left of a key: somebody
+                    // may get it out by hand. Its bundle can have another one
+                    // by now, and that's only for what came later.
+                    (None, Some(list)) if is_one_lost || list.stays => {}
+                    (None, Some(_)) => torn.push(found.name.clone()),
+                },
             }
-        }
-        // Damaged, and still all that's left of a key: somebody may get it out
-        // by hand.
-        if self.is_one_lost(&keys)? {
-            torn.clear();
         }
         let remove = |names: &[String]| -> Result<(), Trouble> {
             for name in names {
@@ -1284,12 +1607,21 @@ impl<'a> Workspace<'a> {
             Some(whole) => whole,
             None => keys.lock(secret).map_err(WorkError::from)?,
         };
+        // A try that never got as far as the drive left names that are still free.
+        let is_there = |name: &String| there.iter().any(|found| found.name == *name);
+        let free = place.lists.iter().map(|list| &list.name);
+        let mut free = free
+            .filter(|name| !is_there(name))
+            .cloned()
+            .collect::<Vec<_>>();
         while lists.len() < 2 {
-            let (name, sha256) = (new_id().map_err(WorkError::from)?, hex(&sha256(&sealed)));
-            lists.push(KeyList { name, sha256 });
+            let name = free.pop().map_or_else(new_id, Ok);
+            lists.push(KeyList::new(&name.map_err(WorkError::from)?, &sealed, &now));
         }
         if new < 2 {
             // On record first. A torn list and a stranger's look the same.
+            let is_new = |list: &KeyList| lists[new..].iter().any(|new| new.name == list.name);
+            place.lists.retain(|list| !is_new(list));
             place.lists.extend(lists[new..].iter().cloned());
             self.save_place(place)?;
             drive.make_folder(&["keys"]).map_err(Trouble::Drive)?;
@@ -1301,27 +1633,145 @@ impl<'a> Workspace<'a> {
             for list in &lists[new..] {
                 let path = drive.key_list(&list.name).map_err(Trouble::Drive)?;
                 let back = drive.read(&path, keys::LONGEST).map_err(Trouble::Drive)?;
-                let whole = Keys::unlock(secret, &back).is_some_and(|back| back.holds(&keys));
+                let whole = Keys::opened(secret, &back)
+                    .is_some_and(|(back, print)| print == now && back.holds(&keys));
                 if back != sealed || !whole {
                     return Err(Trouble::Drive(io::ErrorKind::InvalidData.into()));
                 }
             }
         }
-        if !in_journal.is_some_and(|own| own.holds(&keys)) {
-            let own = self.journal.join(OWN_KEYS);
-            let step = self.disks.step(Step::OwnKeys, &own);
-            step.map_err(WorkError::from)?;
-            let options = AtomicWriteOptions { mode: Some(0o600) };
-            let replaced = atomic_replace(&own, &sealed, options);
-            replaced.map_err(|error| io::Error::other(error.to_string()))?;
+        self.keep_own(&own, &keys, secret, Some((&sealed, was_behind)))?;
+        if was_behind || is_over && place.earlier(&now).next().is_some() {
+            // There's one file for each, so the key before doesn't open them any
+            // longer. It still opens every bundle.
+            self.renew_passwords(drive, place, secret)?;
+        }
+        if was_behind {
+            // From here on, the one before can't be all it takes.
+            place.opens.clone_from(&now);
+            self.save_place(place)?;
         }
         remove(&older)?;
-        if place.lists == lists {
-            return Ok(keys);
+        let is_gone = |name| older.contains(name) || torn.contains(name);
+        // It was read, and isn't what was written. It may never have been.
+        let is_damaged = |list: &KeyList| {
+            let found = there.iter().find(|found| found.name == list.name);
+            found.is_some_and(|found| found.bytes.is_some() && !found.is(list))
+        };
+        for list in &place.lists {
+            let is_new = lists.iter().any(|new| new.name == list.name);
+            if !is_new && is_there(&list.name) && !is_gone(&list.name) {
+                let stays = list.stays || goes(&list);
+                lists.push(KeyList {
+                    hurt: list.hurt || stays || is_damaged(list),
+                    stays,
+                    ..list.clone()
+                });
+            }
         }
-        place.lists = lists;
-        self.save_place(place)?;
+        let is_kept = |old: &KeyList| lists.iter().any(|list| list.name == old.name);
+        if !place.lists.iter().all(is_kept) {
+            // Before the record says so. One that came back after the drive was
+            // pulled out would open it, and nobody would know.
+            drive.flush().map_err(Trouble::Drive)?;
+            let synced = self.disks.step(Step::Synced, drive.around());
+            synced.map_err(Trouble::Drive)?;
+        }
+        if place.lists != lists || place.not_renewed.is_some() {
+            (place.lists, place.not_renewed) = (lists, None);
+            self.save_place(place)?;
+        }
         Ok(keys)
+    }
+
+    /// When the recovery key was replaced, as a label has it.
+    fn changes(&self) -> Done<Vec<String>> {
+        let earlier = self.recovery.earlier()?.into_iter();
+        let at = earlier.filter_map(|one| jiff::Timestamp::from_second(one.until).ok());
+        Ok(at.map(|at| at.to_string()).collect())
+    }
+
+    /// Has the label say since when its recovery key is the one it is.
+    pub(crate) fn dates_the_key(&self, drive: &mut Drive<'_>, place: &mut Place) -> Done<()> {
+        let changes = self.changes()?;
+        let changed = changes.last().map(String::as_str);
+        let dated = drive.dated(changed).map_err(Trouble::Drive);
+        let dated = dated.map_err(|trouble| drive.why(trouble))?;
+        if place.key_since != dated {
+            place.key_since = dated;
+            self.save_place(place)?;
+        }
+        Ok(())
+    }
+
+    /// Whether it's the one everything is sealed for now, and not one from when
+    /// whoever asks began.
+    pub(crate) fn is_still_the_key(&self, secret: &Secret) -> Done<()> {
+        let key = self.recovery.key()?;
+        match key.is_some_and(|key| secret.is_of(&key)) {
+            true => Ok(()),
+            false => Err(WorkError::NewKey),
+        }
+    }
+
+    /// Has the journal's own list have these, and maybe no others. One that
+    /// doesn't open is put aside: somebody may get a key out of it by hand.
+    fn keep_own(
+        &self,
+        own: &Own,
+        keys: &Keys,
+        secret: &Secret,
+        sealed: Option<(&[u8], bool)>,
+    ) -> Done<()> {
+        let path = self.journal.join(OWN_KEYS);
+        let now = secret.print();
+        let is_right = |own: &Keys, print: &String| match sealed {
+            // Until there's another on the drive, this is as good.
+            None => own.holds(keys),
+            Some((_, exactly)) => *print == now && own.holds(keys) && (!exactly || keys.holds(own)),
+        };
+        match own {
+            Own::Open(own, print) if is_right(own, print) => return Ok(()),
+            Own::Open(..) | Own::Missing => {}
+            Own::Closed => {
+                let aside = |at: u32| path.with_file_name(format!("keys.unopened.{at}.age"));
+                let aside = (1..).map(aside).find(|path| isnt_there(path));
+                fs::rename(&path, aside.ok_or(WorkError::Damaged)?)?;
+            }
+        }
+        self.disks.step(Step::OwnKeys, &path)?;
+        let sealed = match sealed {
+            Some((sealed, _)) => sealed,
+            None => &keys.lock(secret)?,
+        };
+        let options = AtomicWriteOptions { mode: Some(0o600) };
+        let replaced = atomic_replace(&path, sealed, options);
+        Ok(replaced.map_err(|error| io::Error::other(error.to_string()))?)
+    }
+
+    /// Takes out the keys of bundles that the journal's Trash has erased, once
+    /// no place has anything of them. A drive that's lost still has it.
+    fn leave_out_erased(&self, keys: &mut Keys, place: &Place) -> Done<()> {
+        // Nothing comes back from there. So when nobody has it after that, that
+        // stays so.
+        let erased: Vec<_> = keys
+            .bundles()
+            .filter(|id| self.is_erased(id))
+            .map(str::to_owned)
+            .collect();
+        if erased.is_empty() {
+            return Ok(());
+        }
+        let places = self.places_on_record()?;
+        let has = |place: &Place, id: &String| {
+            place.holds.contains_key(id)
+                || place.to_remove.contains_key(id)
+                || place.when_erased.contains_key(id)
+        };
+        let is_gone = |id: &String| !has(place, id) && !places.iter().any(|place| has(place, id));
+        let gone: Vec<_> = erased.into_iter().filter(is_gone).collect();
+        keys.leave_out(|bundle| gone.iter().any(|id| id == bundle));
+        Ok(())
     }
 
     pub(crate) fn shown(&self, place: &Place, there: bool) -> ShownPlace {

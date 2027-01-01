@@ -14,8 +14,8 @@ use serde_json::{Value, json};
 use solstone_core_bundles::{DriveKind, KnownPlace, Tone};
 
 use crate::Archive;
-use crate::answer::read;
-use crate::bundles::{Records, Waits, is_locked, last, whole};
+use crate::answer::{code_of, read};
+use crate::bundles::{Records, Waits, is_locked, last, reason_of_key, whole};
 use crate::key::KeyState;
 
 /// Something new doesn't pull the stars down for this long.
@@ -32,7 +32,9 @@ struct Item {
     /// Some place has all of it.
     is_full: bool,
     /// It was only on a lost drive.
-    lost: Option<Lost>,
+    lost: Option<Again>,
+    /// Some of it is damaged, and no place has all of it.
+    damaged: Option<Again>,
     stars: u8,
     waits: Option<Waits>,
     /// What it came from, for the ones that need it again.
@@ -42,9 +44,9 @@ struct Item {
 /// How far it is to being replaced, in the order that the owner hears of it.
 /// The ones that take one more tap come first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Lost {
-    BroughtAgain,
-    Gone,
+enum Again {
+    Here,
+    NotYet,
     OnItsWay,
 }
 
@@ -116,20 +118,20 @@ impl Records {
             let is_held = self.places.iter().any(|place| place.holds.contains_key(id));
             (is_held, places.any(|place| whole(place, id).is_some()))
         };
-        let lost = |id: &str| {
-            self.lost_with(id)?;
-            Some(match self.brought_again(id) {
-                None => Lost::Gone,
-                Some((_, false)) => Lost::OnItsWay,
-                Some((_, true)) => Lost::BroughtAgain,
-            })
+        let again = |id: &str| match self.brought_again(id) {
+            None => Again::NotYet,
+            Some((_, false)) => Again::OnItsWay,
+            Some((_, true)) => Again::Here,
         };
+        let lost = |id: &str| self.is_lost(id).then(|| again(id));
         // One that the owner has just removed isn't asked about again.
         let saved = self.saved.iter();
-        let saved = saved.filter(|saved| !(self.is_lost(&saved.id) && self.is_going(&saved.id)));
+        let saved =
+            saved.filter(|saved| !(self.is_to_come_again(&saved.id) && self.is_going(&saved.id)));
         let saved = saved.map(|saved| Item {
             source: saved.paths.first().map(|path| last(path)),
             lost: lost(&saved.id),
+            damaged: self.is_damaged(&saved.id).then(|| again(&saved.id)),
             id: saved.id.clone(),
             name: self.owner.bundle_name(&saved.id, &saved.name),
             bytes: saved.bytes,
@@ -150,6 +152,7 @@ impl Records {
             is_full: held(id).1,
             stars: self.stars(id),
             lost: lost(id),
+            damaged: None,
             waits: None,
             source: None,
         });
@@ -168,6 +171,7 @@ impl Records {
                 is_held: false,
                 is_full: false,
                 lost: None,
+                damaged: None,
                 stars: 0,
                 waits,
                 source: source.map(|path| last(path)),
@@ -184,6 +188,7 @@ impl Records {
                 is_held: false,
                 is_full: false,
                 lost: None,
+                damaged: None,
                 stars: 0,
                 waits: None,
                 source: None,
@@ -196,8 +201,13 @@ impl Records {
     }
 
     pub(crate) fn strip(&self) -> Value {
+        let to_keep = self.keys_to_keep();
         if self.places.is_empty() && self.lost.is_empty() {
-            return json!({"archive": "can_turn_on", "key": self.key});
+            let mut out = json!({"archive": "can_turn_on", "key": self.key});
+            if !to_keep.is_empty() {
+                out["keep_key"] = to_keep.into();
+            }
+            return out;
         }
         let items = self.items();
         let counted: Vec<_> = items.iter().filter(|item| item.counts(self.now)).collect();
@@ -234,6 +244,12 @@ impl Records {
         }
         if let Some(waiting) = self.waiting(&items) {
             out["waiting"] = waiting;
+        }
+        if !to_keep.is_empty() {
+            out["keep_key"] = to_keep.into();
+        }
+        if let Some(place) = self.is_renewed() {
+            out["doing"] = json!({"what": "renew", "place": place.id});
         }
         if let Some(waits) = self.out_for_owner() {
             out["out"] = waits;
@@ -281,8 +297,26 @@ impl Records {
         let is_stale = |place: &KnownPlace, item: &Item| {
             place.holds.get(&item.id).is_some_and(|held| held.stale)
         };
-        on("place_locked", &|place, item| is_locked(place, &item.id))
-            .or_else(|| on("unreadable", &is_short))
+        let is_behind = |place: &KnownPlace, item: &Item| {
+            place.is_behind() && place.holds.contains_key(&item.id)
+        };
+        let behind = on("earlier_key", &is_behind);
+        let behind = behind.map(|reason| Reason {
+            code: reason.place.map_or(reason.code, reason_of_key),
+            ..reason
+        });
+        behind
+            .or_else(|| on("place_locked", &|place, item| is_locked(place, &item.id)))
+            .or_else(|| {
+                // What the owner can do something about comes first.
+                let stages = [Again::Here, Again::NotYet, Again::OnItsWay].into_iter();
+                let mut stages = stages.map(Some).chain([None]);
+                stages.find_map(|stage| {
+                    on("unreadable", &|place, item| {
+                        item.damaged == stage && is_short(place, item)
+                    })
+                })
+            })
             .or_else(|| on("not_checked", &is_stale))
     }
 
@@ -347,20 +381,36 @@ impl Records {
             next["place"] = place.map(|place| place.id.clone()).into();
             next
         };
+        // Plugging it in is all that the owner can do for that.
+        let to_renew = |place: &KnownPlace| {
+            let key = place.key.as_ref();
+            let code = key.and_then(|key| key.code.as_deref());
+            let mut next = step(match code {
+                _ if reason_of_key(place) == "newer_key" => "newer_key",
+                _ if !place.there => "plug_in",
+                Some(_) => "renew_failed",
+                None => return step("wait"),
+            });
+            next["place"] = place.id.clone().into();
+            if let Some(code) = code.filter(|_| next["do"] == "renew_failed") {
+                next["code"] = code_of(code).into();
+            }
+            next
+        };
         let is_lost = reason.is_some_and(|reason| reason.code == "lost_drive");
         if is_lost && self.places.is_empty() {
             return step("add_drive");
         }
         if let Some(item) = reason.and_then(|reason| reason.bundle) {
             let what = match item.lost {
-                Some(Lost::BroughtAgain) => Some("remove_lost"),
-                Some(Lost::Gone) => Some("bring_in_again"),
-                Some(Lost::OnItsWay) | None => None,
+                Some(Again::Here) => Some("remove_lost"),
+                Some(Again::NotYet) => Some("bring_in_again"),
+                Some(Again::OnItsWay) | None => None,
             };
             if let Some(what) = what {
                 let mut next = step(what);
                 next["bundle"] = item.id.clone().into();
-                if let (Some(Lost::Gone), Some(source)) = (item.lost, &item.source) {
+                if let (Some(Again::NotYet), Some(source)) = (item.lost, &item.source) {
                     next["source"] = source.clone().into();
                 }
                 return next;
@@ -374,8 +424,18 @@ impl Records {
                         .and_then(Item::step)
                         .unwrap_or_else(|| step("wait")),
                     "place_locked" | "not_checked" => to_place(reason),
+                    "earlier_key" | "newer_key" => {
+                        reason.place.map_or_else(|| step("wait"), to_renew)
+                    }
                     "unreadable" => {
-                        let mut next = step("see_files");
+                        let mut next = match reason.bundle.and_then(|item| item.damaged) {
+                            Some(Again::Here) => step("remove_damaged"),
+                            Some(Again::OnItsWay) => {
+                                let mut steps = items.iter().filter_map(Item::step);
+                                return steps.next().unwrap_or_else(|| step("wait"));
+                            }
+                            Some(Again::NotYet) | None => step("see_files"),
+                        };
                         next["bundle"] = reason.bundle.map(|item| item.id.clone()).into();
                         next["place"] = reason.place.map(|place| place.id.clone()).into();
                         next
@@ -385,6 +445,9 @@ impl Records {
             }
             _ if !self.key.counts() => return step("test_key"),
             _ => {}
+        }
+        if let Some(place) = self.behind() {
+            return to_renew(place);
         }
         if let Some(next) = items.iter().find_map(Item::step) {
             return next;
@@ -525,7 +588,9 @@ mod tests {
     use super::*;
     use std::collections::BTreeMap;
 
-    use solstone_core_bundles::{Checks, Counts, Held, LeftThere, Looks, Nothing, Saved, Years};
+    use solstone_core_bundles::{
+        Ask, Checks, Counts, Held, LeftThere, Looks, Nothing, PlaceKey, Saved, WhichKey, Years,
+    };
     use solstone_core_journal_config::TimeZone;
 
     use crate::key::Key;
@@ -569,6 +634,7 @@ mod tests {
             in_use: true,
             left: LeftThere::default(),
             passwords_to_go: Vec::new(),
+            key: None,
         }
     }
 
@@ -689,6 +755,152 @@ mod tests {
         );
     }
 
+    fn key(is: WhichKey, before: &[&str]) -> Option<PlaceKey> {
+        Some(PlaceKey {
+            is,
+            before: before.iter().map(|at| Some((*at).to_owned())).collect(),
+            is_all: false,
+            since: None,
+            is_ending: false,
+            code: None,
+        })
+    }
+
+    /// Stars say that the recovery key its owner has now brings everything back.
+    #[test]
+    fn a_drive_that_only_an_earlier_key_opens() {
+        let mut records = records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        records.places[0].key = key(WhichKey::Earlier, &["2027-01-15T08:00:00Z"]);
+        records.places[0].there = false;
+        let wants = |records: &Records, code: &str, next: &str| {
+            assert_eq!(said(records), (0.into(), code.into(), next.into()));
+            records.strip()
+        };
+        let strip = wants(&records, "earlier_key", "plug_in");
+        assert_eq!(
+            (&strip["reason"]["place"], &strip["next"]["place"]),
+            (&json!("p"), &json!("p"))
+        );
+        assert!(strip.get("doing").is_none());
+        let original = records.original(&records.saved[0]);
+        assert_eq!(original, json!({"is": "keep", "why": "earlier_key"}));
+        // The test comes first, wherever the drive is.
+        records.key.state = KeyState::None;
+        wants(&records, "key_untested", "test_key");
+        records.places[0].there = true;
+        records.key.state = KeyState::Tested;
+        let strip = wants(&records, "earlier_key", "wait");
+        assert_eq!(strip["doing"], json!({"what": "renew", "place": "p"}));
+        records.places[0].key.as_mut().unwrap().code = Some("place_full".to_owned());
+        let strip = wants(&records, "earlier_key", "renew_failed");
+        assert_eq!(strip["next"]["code"], "place_full");
+        assert!(strip.get("doing").is_none());
+
+        let newer = key(WhichKey::Newer, &[]);
+        records.places[0].key = newer;
+        let strip = wants(&records, "newer_key", "newer_key");
+        assert!(strip.get("keep_key").is_none());
+
+        // Another drive that opens still counts.
+        records.places.push(drive("q", Internal, 1, &ALL));
+        assert_eq!(said(&records).0, 1);
+
+        // Both open it, and it has all its stars.
+        records.places.pop();
+        records.places[0].key = key(WhichKey::Both, &["2027-01-15T08:00:00Z"]);
+        records.key.is_to_be_done_again = true;
+        assert_eq!(
+            said(&records),
+            (2.into(), "only_copy".into(), "keep_originals".into())
+        );
+        assert!(records.strip().get("doing").is_none());
+
+        // What's left for the earlier one is damaged, so nothing will change.
+        records.key.is_to_be_done_again = false;
+        assert!(records.strip().get("doing").is_some());
+        records.places[0].key.as_mut().unwrap().is_all = true;
+        assert!(records.strip().get("doing").is_none());
+    }
+
+    /// Each has to be kept for as long as something only opens with it, used
+    /// or not.
+    #[test]
+    fn which_earlier_keys_have_to_be_kept() {
+        let (first, second) = ("2027-01-15T08:00:00Z", "2027-01-15T17:30:00Z");
+        let with = |id: &str, of: Option<PlaceKey>| {
+            let mut place = drive(id, External, 1, &["a"]);
+            place.key = of;
+            place
+        };
+        let mut all = records(&["a"], vec![with("new", None)]);
+        assert!(all.strip().get("keep_key").is_none());
+        all.places
+            .push(with("both", key(WhichKey::Both, &[second])));
+        all.places
+            .push(with("behind", key(WhichKey::Earlier, &[second])));
+        let mut lost = with("lost", key(WhichKey::Earlier, &[first]));
+        lost.lost = Some(ago(3));
+        all.lost.push(lost);
+        let mut off = with("off", key(WhichKey::Earlier, &[second, first]));
+        off.off = true;
+        all.unused.push(off);
+        let mut empty = with("empty", key(WhichKey::Earlier, &[first]));
+        (empty.off, empty.holds) = (true, BTreeMap::new());
+        all.unused.push(empty);
+        let named = |strip: &Value| {
+            let all = strip["keep_key"].as_array().unwrap().iter();
+            let all = all.map(|one| {
+                let places = one["places"].as_array().unwrap().iter();
+                let places = places.map(|place| {
+                    let state = place["state"].as_str().unwrap_or("used");
+                    format!("{} {state}", place["place"].as_str().unwrap())
+                });
+                let places = places.collect::<Vec<_>>();
+                (one["before"].as_str().unwrap().to_owned(), places)
+            });
+            all.collect::<Vec<_>>()
+        };
+        let wants = |before: &str, places: &[&str]| {
+            let places = places.iter().map(|place| (*place).to_owned());
+            (before.to_owned(), places.collect::<Vec<_>>())
+        };
+        let strip = all.strip();
+        let of_first = wants(first, &["lost lost", "off off"]);
+        assert_eq!(
+            named(&strip),
+            [
+                wants(second, &["both used", "behind used", "off off"]),
+                of_first.clone()
+            ]
+        );
+        // Nobody needs it for one whose owner wants it to end, but for what it
+        // alone opens until then.
+        for place in ["both", "behind"] {
+            all.asks.push(Ask::NoEarlierKey {
+                place: place.to_owned(),
+            });
+        }
+        assert_eq!(
+            named(&all.strip()),
+            [wants(second, &["behind used", "off off"]), of_first.clone()]
+        );
+        // What's damaged there stays, and only that one may open it.
+        all.places[1].key.as_mut().unwrap().is_all = true;
+        assert_eq!(
+            named(&all.strip())[0],
+            wants(second, &["both used", "behind used", "off off"])
+        );
+        // Nothing is turned on, and the drives still lie in a drawer.
+        all.places.clear();
+        all.lost.clear();
+        let strip = all.strip();
+        assert_eq!(strip["archive"], "can_turn_on");
+        assert_eq!(
+            named(&strip),
+            [wants(second, &["off off"]), wants(first, &["off off"])]
+        );
+    }
+
     #[test]
     fn nothing_counts_without_a_key_that_was_tested() {
         let on = || records(&ALL, vec![drive("p", External, 1, &ALL)]);
@@ -779,6 +991,78 @@ mod tests {
             said(&locked),
             (0.into(), "place_locked".into(), "plug_in".into())
         );
+    }
+
+    /// From then on, it's about the next one that nobody has done anything about.
+    #[test]
+    fn what_was_damaged_and_brought_in_again() {
+        let mut short = drive("p", External, 1, &ALL);
+        for id in ["a", "b"] {
+            let held = short.holds.get_mut(id).unwrap();
+            (held.full, held.unreadable) = (false, 30);
+        }
+        let mut all = records(&ALL, vec![short]);
+        assert!(all.is_damaged("a") && !all.is_damaged("c"));
+        // With a whole one somewhere else, nobody has to bring it in again.
+        all.places.push(drive("q", External, 1, &["a"]));
+        assert!(!all.is_damaged("a") && all.is_damaged("b"));
+        all.places.pop();
+        let next = |all: &Records| {
+            let strip = all.strip();
+            assert_eq!(
+                (&strip["stars"], &strip["reason"]["code"]),
+                (&json!(0), &json!("unreadable"))
+            );
+            strip["next"].clone()
+        };
+        let see = |id: &str| json!({"do": "see_files", "bundle": id, "place": "p"});
+        let remove = |id: &str| json!({"do": "remove_damaged", "bundle": id, "place": "p"});
+        assert_eq!(next(&all), see("a"));
+        for id in ["a", "b"] {
+            let (new, mut own) = (format!("new {id}"), crate::owner::OwnBundle::default());
+            own.instead_of = vec![id.to_owned()];
+            all.owner.bundles.insert(new.clone(), own);
+            all.saved.push(bundle(&new, 1));
+            assert_eq!(
+                next(&all),
+                if id == "a" {
+                    see("b")
+                } else {
+                    json!({"do": "wait"})
+                }
+            );
+        }
+        let whole = all.places[0].holds["c"].clone();
+        all.places[0]
+            .holds
+            .insert("new b".to_owned(), whole.clone());
+        assert_eq!(next(&all), remove("b"));
+        // The new one can be damaged too, and then it's no help.
+        let hurt = all.places[0].holds.get_mut("new b").unwrap();
+        (hurt.full, hurt.unreadable) = (false, 30);
+        assert_eq!(next(&all), see("b"));
+        all.places[0].holds.insert("new a".to_owned(), whole);
+        assert_eq!(next(&all), remove("a"));
+        all.asks.push(solstone_core_bundles::Ask::Remove {
+            bundle: "a".to_owned(),
+            item: "i".to_owned(),
+            from: Value::Null,
+        });
+        assert_eq!(next(&all), see("b"));
+    }
+
+    /// It couldn't be read because the journal's key or record of it is damaged.
+    /// The pieces can be fine, so nobody is told to bring it in again.
+    #[test]
+    fn what_nobody_could_read_isnt_damaged() {
+        let mut all = records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        let held = all.places[0].holds.get_mut("a").unwrap();
+        held.full = false;
+        assert!(!all.is_to_come_again("a"));
+        all.places[0].holds.get_mut("a").unwrap().unreadable = 30;
+        assert!(all.is_to_come_again("a"));
+        all.no_record.push(all.saved.remove(0).id);
+        assert!(!all.is_to_come_again("a"));
     }
 
     /// It's as damaged on its first day, and nobody has to wait two weeks to

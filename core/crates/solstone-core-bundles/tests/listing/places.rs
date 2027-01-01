@@ -15,9 +15,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
+use solstone_core_backup::{EarlierSecret, bundle_secret};
 use solstone_core_bundles::{
-    Disks, DriveKind, Found, NotBound, Pause, Problem, Recovered, Recovery, Rest, Room, Saved,
-    Step, Wait, Why, WorkError, Workspace, recover,
+    Disks, DriveKind, Found, Has, NotBound, Pause, Problem, RecoverError, Recovered, Recovery,
+    Rest, Room, Saved, Step, Wait, Why, WorkError, Workspace, recover,
 };
 use tempfile::TempDir;
 
@@ -33,6 +34,7 @@ mod out;
 #[cfg(feature = "full-tests")]
 mod passwords;
 mod rare;
+mod renewed;
 mod stubborn;
 mod taking;
 
@@ -43,6 +45,8 @@ struct Journal {
     folder: TempDir,
     spare: Cell<i64>,
     key: RefCell<Option<String>>,
+    earlier: RefCell<Vec<EarlierSecret>>,
+    has: Cell<Has>,
     bound: Cell<bool>,
 }
 
@@ -57,7 +61,18 @@ impl Recovery for Journal {
         Ok(self.key.borrow().clone())
     }
 
+    fn earlier(&self) -> io::Result<Vec<EarlierSecret>> {
+        Ok(self.earlier.borrow().clone())
+    }
+
+    fn has(&self) -> io::Result<Has> {
+        Ok(self.has.get())
+    }
+
     fn bind(&self) -> Result<String, NotBound> {
+        if self.has.get() == Has::Unknown {
+            return Err(NotBound::NotConfirmed);
+        }
         self.bound.set(true);
         self.key.borrow().clone().ok_or(NotBound::NotConfirmed)
     }
@@ -159,6 +174,8 @@ impl Desk {
                 folder: folder(),
                 spare: Cell::new(1 << 40),
                 key: RefCell::new(Some(KEY.to_owned())),
+                earlier: RefCell::default(),
+                has: Cell::new(Has::Kept),
                 bound: Cell::new(false),
             },
             drive: folder(),
@@ -239,9 +256,14 @@ impl Desk {
 
     /// Everything on the drive, unpacked with nothing but the drive.
     fn back(&self) -> (TempDir, Recovered) {
+        self.back_with(KEY).unwrap()
+    }
+
+    /// The same with any recovery key.
+    fn back_with(&self, key: &str) -> Result<(TempDir, Recovered), RecoverError> {
         let out = tempfile::tempdir().unwrap();
-        let back = recover(self.drive.path(), out.path(), KEY, &AtomicBool::new(false));
-        (out, back.unwrap())
+        let back = recover(self.drive.path(), out.path(), key, &AtomicBool::new(false));
+        Ok((out, back?))
     }
 
     fn pieces(&self) -> Vec<PathBuf> {
@@ -549,6 +571,11 @@ fn killed<T>(run: impl FnOnce() -> T) -> Option<T> {
 /// Runs a test for step 1, 2 and so on, until it says that there's no such
 /// step any more.
 fn everywhere(test: impl Fn(usize) -> bool + Sync) {
+    assert!(steps_of(test) > 5);
+}
+
+/// The same, and how many there are.
+fn steps_of(test: impl Fn(usize) -> bool + Sync) -> usize {
     let (next, last) = (AtomicUsize::new(1), AtomicUsize::new(usize::MAX));
     // Other tests run next to this one.
     let half = std::thread::available_parallelism().map_or(1, |all| all.get() / 2);
@@ -567,7 +594,7 @@ fn everywhere(test: impl Fn(usize) -> bool + Sync) {
             });
         }
     });
-    assert!(last.into_inner() > 5);
+    last.into_inner()
 }
 
 fn small_bundle(desk: &Desk) {
@@ -1793,7 +1820,8 @@ fn steps_by_hand(text: &str) -> Vec<String> {
 }
 
 /// With only what's on the drive, the recovery key as somebody would type it,
-/// and the official program.
+/// and the official program. When the key has changed, the one before still
+/// opens every bundle, and the passwords are for the new one.
 #[cfg(all(target_os = "linux", feature = "full-tests"))]
 #[test]
 #[ignore = "requires the official age, 1.3 or later; set SOLSTONE_NATIVE_AGE"]
@@ -1803,7 +1831,13 @@ fn by_hand_with_the_official_program() {
     let age = PathBuf::from(std::env::var_os("SOLSTONE_NATIVE_AGE").unwrap());
     let version = Command::new(&age).arg("--version").output().unwrap();
     println!("age {}", String::from_utf8_lossy(&version.stdout));
-    for hurt in [false, true] {
+    let new = renewed::NEW;
+    for (hurt, changed, key) in [
+        (false, false, KEY),
+        (true, false, KEY),
+        (false, true, new),
+        (false, true, KEY),
+    ] {
         let (desk, drives) = (Desk::new(), Drives::new());
         // The steps are the same in every language.
         let language = if hurt { "ja" } else { "en-US" };
@@ -1828,6 +1862,12 @@ fn by_hand_with_the_official_program() {
         assert_eq!(desk.save(&drives, &second, &place), None);
         // It asks once for each of these.
         let locked = [(); 2].map(|()| passwords::saved_with_it(&desk, &drives, &place));
+        if changed {
+            desk.gets_key(new, 1);
+            desk.journal.has.set(Has::Copied);
+            desk.renew(&drives, &place).unwrap();
+            assert_eq!(desk.lists_of_keys(), 4);
+        }
         let ours = desk.drive.path().join("solstone-archive");
         let mut lost = Vec::new();
         if hurt {
@@ -1865,8 +1905,13 @@ fn by_hand_with_the_official_program() {
         fs::create_dir(&programs).unwrap();
         symlink(&age, programs.join("age")).unwrap();
         let path = format!("{}:/usr/bin:/bin", programs.display());
-        let typed =
-            "0123 4567 89ab cdef ghjk mnpq rstv wxyz  oi23-4567-89AB-CDEF GHJK MNPQ RSTV WXYZ";
+        let typed = match key == KEY {
+            true => {
+                "0123 4567 89ab cdef ghjk mnpq rstv wxyz  oi23-4567-89AB-CDEF GHJK MNPQ RSTV WXYZ"
+            }
+            // The terminal shows what's typed before it's asked for.
+            false => &key.to_lowercase(),
+        };
         // The passphrase is what step 4 shows for it.
         let mut shell = Command::new("bash");
         shell.args(["-c", &format!("{}{}", steps[2], steps[3])]);
@@ -1882,7 +1927,7 @@ fn by_hand_with_the_official_program() {
             .strip_suffix("  -")
             .unwrap()
             .to_owned();
-        assert!(text.contains(&passphrase));
+        assert_eq!(text.contains(&passphrase), key == KEY);
 
         // The program only takes a passphrase from a terminal.
         let all = home.path().join("steps.sh");
@@ -1900,7 +1945,8 @@ fn by_hand_with_the_official_program() {
             .stdout(Stdio::piped());
         let mut terminal = terminal.spawn().unwrap();
         let mut keyboard = terminal.stdin.take().unwrap();
-        let again = format!("{passphrase}\n").repeat(4);
+        // Once for each list until one opens, and for each password.
+        let again = format!("{passphrase}\n").repeat(6);
         write!(keyboard, "{typed}\n{again}").unwrap();
         let shown = terminal.wait_with_output().unwrap();
         drop(keyboard);
@@ -1910,7 +1956,8 @@ fn by_hand_with_the_official_program() {
             hurt,
             "{shown}"
         );
-        assert!(!shown.contains(KEY) && !shown.contains("AGE-SECRET-KEY"));
+        assert!([KEY, new].iter().all(|key| !shown.contains(key)));
+        assert!(!shown.contains("AGE-SECRET-KEY"));
 
         let out = home.path().join("recovered");
         assert!(!out.join("keys.txt").exists() && !out.join("piece.tar").exists());
@@ -1934,11 +1981,13 @@ fn by_hand_with_the_official_program() {
         }
         assert_eq!(back.len() + lost.len(), tree(desk.source.path()).len());
         // It says the same of one that's damaged as of a wrong passphrase.
-        assert_eq!(shown.contains("incorrect passphrase"), hurt, "{shown}");
+        // With lists for two keys, which one comes first is chance.
+        let is_wrong = shown.contains("incorrect passphrase");
+        assert!(changed || is_wrong == hurt, "{shown}");
         for (at, (password, id)) in locked.iter().enumerate() {
             let given = fs::read_to_string(out.join(id).join("password.txt"));
-            let is_damaged = hurt && at == 0;
-            let whole = if is_damaged {
+            let is_closed = hurt && at == 0 || changed && key == KEY;
+            let whole = if is_closed {
                 String::new()
             } else {
                 format!("{password}\n")

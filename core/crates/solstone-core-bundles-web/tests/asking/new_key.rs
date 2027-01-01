@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! The owner changes the recovery key, and a drive needs the new one.
+
+use std::fs;
+
+use serde_json::{Value, json};
+use solstone_core_backup::{
+    KeyAnswer, note_recovery_key_shown, replace_recovery_key, set_recovery_key_confirmed,
+    try_recovery_key,
+};
+
+use crate::key::{days_ago, groups_of};
+use crate::kit::Desk;
+
+const NEW: &str = "ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789";
+
+impl Desk {
+    /// As Backup does it.
+    fn changes_key(&self, days: i64) {
+        let file = self.journal().join("config/journal.json");
+        let mut settings: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        let backup = settings["backup"].as_object_mut().unwrap();
+        replace_recovery_key(backup, NEW, days_ago(days), true).unwrap();
+        fs::write(file, settings.to_string()).unwrap();
+        note_recovery_key_shown(&self.journal(), days_ago(days)).unwrap();
+    }
+
+    fn types_new_key(&self, days: i64) {
+        set_recovery_key_confirmed(&self.journal(), true).unwrap();
+        let all = KeyAnswer::All(NEW.to_owned());
+        let right = try_recovery_key(&self.journal(), &all, days_ago(days)).unwrap();
+        assert_eq!(right, Ok(true));
+    }
+
+    async fn place_called(&self, name: &str) -> Value {
+        let places = self.read("places").await;
+        let mut places = places["places"].as_array().unwrap().iter();
+        places.find(|place| place["name"] == name).unwrap().clone()
+    }
+
+    async fn reason(&self) -> Value {
+        self.read("now").await["reason"]["code"].clone()
+    }
+}
+
+#[tokio::test]
+async fn first_the_test_then_the_drive() {
+    let (desk, id) = Desk::new().with_a_bundle().await;
+    desk.typed_all(1);
+    assert_eq!(desk.stands().await.1, 2);
+    let blue = desk.place_called("BLUE").await;
+    assert!(blue.get("key").is_none(), "{blue}");
+    assert!(desk.read("now").await.get("keep_key").is_none());
+    let place = blue["id"].as_str().unwrap().to_owned();
+    let sooner = format!("places/{place}/no_earlier_key");
+    // There's nothing to end, and that's fine.
+    desk.does(&sooner, Value::Null).await;
+    assert!(desk.workspace().asks().unwrap().is_empty());
+
+    desk.changes_key(0);
+    desk.work();
+    let (key, stars, next) = desk.stands().await;
+    assert_eq!(
+        (key, stars, next),
+        (json!("none"), json!(0), json!("test_key"))
+    );
+    assert_eq!(desk.reason().await, "key_untested");
+    let of = desk.place_called("BLUE").await["key"].clone();
+    let before = of["before"].clone();
+    assert!(before.is_string(), "{of}");
+    let wants = json!({"is": "earlier", "before": before, "waits_for": "test"});
+    assert_eq!(of, wants);
+    let kept = json!([{"before": before, "places": [
+        {"place": place, "name": "BLUE", "there": true},
+    ]}]);
+    assert_eq!(desk.read("now").await["keep_key"], kept);
+    desk.refuses(&sooner, Value::Null, 409, "key_untested")
+        .await;
+
+    // What's brought in now is listed, and isn't sealed for the old one.
+    desk.plug_in("MORE", &[("more.txt", "more")]);
+    let more = desk.bring("MORE").await;
+    desk.work();
+    let waits = desk.bundle(&more).await["saving"]["waits"].clone();
+    assert_eq!(waits["why"], "new_key", "{waits}");
+
+    // Tested, and the drive isn't there.
+    let drive = desk.home().parent().unwrap().join("drives/BLUE");
+    desk.pull_out(&drive);
+    desk.types_new_key(0);
+    desk.work();
+    let (key, stars, next) = desk.stands().await;
+    assert_eq!(
+        (key, stars, next),
+        (json!("tested"), json!(0), json!("plug_in"))
+    );
+    assert_eq!(desk.reason().await, "earlier_key");
+    let of = desk.place_called("BLUE").await["key"].clone();
+    assert_eq!(of["waits_for"], "drive");
+    let original = desk.bundle(&id).await["original"].clone();
+    assert_eq!(original["is"], "keep");
+
+    // It's all there is to do, and nothing was read again for it.
+    let checked = desk.place_called("BLUE").await["checked"].clone();
+    desk.plug_in_again(&drive);
+    desk.work();
+    assert_eq!(desk.stands().await.1, 2);
+    let now = desk.read("now").await;
+    assert_eq!(now["keep_key"], kept);
+    let blue = desk.place_called("BLUE").await;
+    let wants = json!({"is": "both", "before": before, "waits_for": "test"});
+    assert_eq!((&blue["key"], &blue["checked"]), (&wants, &checked));
+    assert_eq!(desk.bundle(&more).await["state"], "in_archive");
+
+    // Somebody else may have the old one.
+    desk.does(&sooner, Value::Null).await;
+    assert_eq!(desk.place_called("BLUE").await["key"]["ending"], true);
+    assert!(desk.read("now").await.get("keep_key").is_none());
+    desk.work();
+    assert!(desk.place_called("BLUE").await.get("key").is_none());
+    assert_eq!(desk.stands().await.1, 2);
+}
+
+/// Two weeks later, its owner still has the new one.
+#[tokio::test]
+async fn the_old_key_goes_after_the_second_test() {
+    let (desk, _) = Desk::new().with_a_bundle().await;
+    desk.typed_all(30);
+    desk.changes_key(15);
+    desk.types_new_key(15);
+    desk.work();
+    let (key, stars, next) = desk.stands().await;
+    assert_eq!(
+        (key, stars, next),
+        (json!("due"), json!(2), json!("test_key"))
+    );
+    let of = desk.place_called("BLUE").await["key"].clone();
+    assert_eq!(
+        (&of["is"], &of["waits_for"]),
+        (&json!("both"), &json!("test"))
+    );
+    let asked = desk.read("key/test").await;
+    let right = json!({"groups": groups_of(NEW, &asked)});
+    let tried = desk.read_with("key/test", right).await;
+    assert_eq!(tried, json!({"right": true}));
+    desk.work();
+    assert!(desk.place_called("BLUE").await.get("key").is_none());
+    assert!(desk.read("now").await.get("keep_key").is_none());
+}
+
+/// It's in a drawer, and nothing is done with it any more.
+#[tokio::test]
+async fn a_drive_that_isnt_used_keeps_its_key() {
+    let (desk, _) = Desk::new().with_a_bundle().await;
+    desk.typed_all(1);
+    desk.does("off", Value::Null).await;
+    desk.work();
+    desk.changes_key(0);
+    desk.types_new_key(0);
+    desk.work();
+    let now = desk.read("now").await;
+    assert_eq!(now["archive"], "can_turn_on");
+    let place = &now["keep_key"][0]["places"][0];
+    assert_eq!(
+        (&place["name"], &place["state"]),
+        (&json!("BLUE"), &json!("off"))
+    );
+    // Turned on again, it's moved on right away.
+    desk.turn_on("BLUE").await;
+    let of = desk.place_called("BLUE").await["key"].clone();
+    assert_eq!(of["is"], "both");
+}

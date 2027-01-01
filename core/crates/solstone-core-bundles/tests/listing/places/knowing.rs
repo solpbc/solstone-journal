@@ -8,7 +8,7 @@ use super::*;
 use solstone_core_bundles::{Held, KnownPlace, Looks, NoPlace, Todo};
 
 impl Desk {
-    fn known(&self, drives: &dyn Disks) -> KnownPlace {
+    pub(super) fn known(&self, drives: &dyn Disks) -> KnownPlace {
         let mut known = self.workspace(drives).known_places().unwrap();
         assert_eq!(known.len(), 1);
         known.remove(0)

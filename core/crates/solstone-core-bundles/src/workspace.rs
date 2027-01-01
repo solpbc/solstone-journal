@@ -40,7 +40,6 @@ use crate::next::{Facts, OnWay, Records};
 use crate::place::{NotBound, Place, Recovery, Trouble, list_of};
 use crate::save::Sizes;
 use crate::saved::{self, Key};
-use crate::seal::Secret;
 
 const VERSION: u32 = 1;
 const FOLDER: &str = "bundles/.workspace";
@@ -144,11 +143,28 @@ pub enum WorkError {
     KeyNotConfirmed,
     #[error("recovery_key_changing")]
     KeyChanging,
+    /// There's another recovery key by now, and the drive still waits for it.
+    #[error("new_key")]
+    NewKey,
+    /// The drive's is newer than this journal.
+    #[error("newer_key")]
+    NewerKey { since: String },
     /// The journal's list of keys was sealed with another one.
     #[error("keys_need_another_recovery_key")]
     KeysNeedAnotherKey,
     #[error("workspace_failed")]
     Workspace(#[source] io::Error),
+}
+
+impl WorkError {
+    /// The drive that's asked for isn't there, or not as this journal knows it.
+    /// Another can only come with something being mounted.
+    pub(crate) fn is_away(&self) -> bool {
+        matches!(
+            self,
+            Self::PlaceGone | Self::PlaceIsAnother | Self::NewerKey { .. }
+        )
+    }
 }
 
 impl From<io::Error> for WorkError {
@@ -867,7 +883,9 @@ impl<'a> Workspace<'a> {
         let _lease = self.lease()?;
         let mut place = self.used_place(id)?;
         let tidied = self.tidy(&mut place);
-        if let Err(why @ (WorkError::PlaceGone | WorkError::PlaceIsAnother)) = &tidied {
+        if let Err(why) = &tidied
+            && why.is_away()
+        {
             self.couldnt_use(id, why)?;
         }
         tidied
@@ -974,8 +992,7 @@ impl<'a> Workspace<'a> {
     }
 
     pub(crate) fn tidy(&self, place: &mut Place) -> Done<()> {
-        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
-        let mut drive = self.find(place, &Secret::new(&key))?;
+        let mut drive = self.find(place, &self.secret()?)?;
         // Without its label, there's no asking whether it's still there.
         let set_up = drive.set_up(place, &self.journal).map_err(Trouble::Drive);
         set_up.map_err(|trouble| drive.why(trouble))?;
@@ -1116,8 +1133,11 @@ impl<'a> Workspace<'a> {
             Err(WorkError::Damaged) => Vec::new(),
             places => places?,
         };
-        let places = places.iter().map(|place| self.on_record(place));
+        let now = self.secret_if_any()?.map(|secret| secret.print());
+        let places = places.iter();
+        let places = places.map(|place| self.on_record(place, now.as_deref()));
         Ok(Records {
+            has: self.recovery.has()?,
             bundles: bundles.collect(),
             places: places.collect(),
             outs: self.on_way_out()?,

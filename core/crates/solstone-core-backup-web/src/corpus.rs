@@ -2199,6 +2199,44 @@ async fn rotate_does_not_echo_recovery_key() {
     hold_until_rotate_done(deps, runner).await;
 }
 
+/// The archive has bundles that the key opens, and Backup was never set up. Then
+/// nothing needs the backup's tools, which aren't there.
+#[cfg(feature = "full-tests")]
+#[tokio::test]
+async fn a_new_key_for_bundles_alone_needs_no_tools() {
+    let root = tempfile::tempdir().unwrap();
+    solstone_core_backup::generate_and_store_keys(root.path()).unwrap();
+    let settings = || -> Value {
+        let text = std::fs::read(root.path().join("config/journal.json")).unwrap();
+        serde_json::from_slice(&text).unwrap()
+    };
+    let runner = Arc::new(ScriptRunner::with_outputs(vec![]));
+    let http = Arc::new(HttpScript::default());
+    let deps = engine_deps(root.path().to_path_buf(), runner.clone(), http, None);
+    let before = settings()["backup"]["recovery_key"].clone();
+    let change = || post_json(&deps, "/app/backup/recovery-key/rotate", None);
+
+    // Nothing is opened by it yet.
+    assert_eq!(change().await.0, 200);
+    assert_eq!(wait_terminal(&deps).await["operation"]["phase"], "error");
+    assert_eq!(settings()["backup"]["recovery_key"], before);
+
+    std::fs::create_dir_all(root.path().join("bundles")).unwrap();
+    std::fs::write(root.path().join("bundles/keys.age"), "").unwrap();
+    assert_eq!(change().await.0, 200);
+    let done = wait_terminal(&deps).await;
+    assert_eq!(done["operation"]["phase"], "done", "{done}");
+    let backup = settings()["backup"].clone();
+    let new = backup["recovery_key"].as_str().unwrap();
+    assert_ne!(backup["recovery_key"], before);
+    assert!(!done.to_string().contains(new));
+    let earlier = solstone_core_backup::earlier_bundle_secrets(root.path()).unwrap();
+    let secret = solstone_core_backup::bundle_secret(before.as_str().unwrap());
+    assert_eq!(earlier.len(), 1);
+    assert!(earlier[0].secret == secret);
+    assert!(runner.argv_heads().is_empty());
+}
+
 #[cfg(unix)]
 #[cfg(feature = "full-tests")]
 async fn hold_until_rotate_done(deps: crate::BackupWebDeps, runner: Arc<ScriptRunner>) {

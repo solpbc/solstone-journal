@@ -465,9 +465,9 @@ impl Save<'_, '_> {
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
             sealed => sealed?,
         };
-        if password::open(secret, &sealed).is_none() {
+        let Some(sealed) = password::renewed(secret, [&Some(sealed), &None])? else {
             return Ok(());
-        }
+        };
         self.workspace.has_password(&mut self.place, &self.id)?;
         self.on_drive(|save| save.drive.put_password(&save.id, &sealed))?;
         Ok(write_private(&done.join(password::FILE), &sealed)?)

@@ -1775,8 +1775,13 @@ fn restore_journal_with(
         );
     }
     #[cfg(not(target_os = "ios"))]
-    let replacement = match operation.replacement(&latest, &authorities, &snapshot, &already_bound)
-    {
+    let replacement = match operation.replacement(
+        &latest,
+        &authorities,
+        &snapshot,
+        &already_bound,
+        services.clock.now_unix(),
+    ) {
         Ok(value) => value,
         Err(stop) => return unrecorded_outcome(stop.draft()),
     };
@@ -3638,11 +3643,13 @@ mod tests {
         }
         let current = solstone_core_backup::generate_recovery_key().unwrap();
         let old = solstone_core_backup::generate_recovery_key().unwrap();
+        // The bundles that come back can still need it, whichever copy it is.
+        let earlier = json!([{"until":5,"secret":solstone_core_backup::bundle_secret(&old)}]);
         for selected in [&current, &old] {
             let mut runner = History {
                 listing: two_snapshot_catalog(),
                 selected: json!({"label":"old","backup":{"recovery_key":selected}}),
-                latest: json!({"label":"new","backup":{"recovery_key":current,"pds_recovery_bound":true}}),
+                latest: json!({"label":"new","backup":{"recovery_key":current,"pds_recovery_bound":true,"bundles_recovery_bound":true,"earlier_bundle_secrets":earlier}}),
                 interrupt: true,
                 fail_check: false,
             };
@@ -3731,6 +3738,7 @@ mod tests {
                     .unwrap();
             assert_eq!(cfg["backup"]["pds_recovery_bound"], true);
             assert_eq!(cfg["backup"]["recovery_key"], current);
+            assert_eq!(cfg["backup"]["earlier_bundle_secrets"], earlier);
             assert_eq!(cfg["label"], "old");
         }
     }

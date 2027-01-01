@@ -103,6 +103,7 @@ impl Workspace<'_> {
             | Todo::Import { .. }
             | Todo::Sort(_)
             | Todo::Tidy(_)
+            | Todo::Renew(_)
             | Todo::Index(_) => {}
         }
         far.finish()
@@ -261,6 +262,14 @@ impl Workspace<'_> {
                 Todo::Check(place) => {
                     let _lease = self.lease()?;
                     self.no_check(place, Some(code()))?;
+                }
+                Todo::Renew(place) => {
+                    let _lease = self.lease()?;
+                    let mut place = self.place(place)?;
+                    place.not_renewed = Some(code());
+                    self.save_place(&place)?;
+                    // That's said, and only leaving it alone for a while ends it.
+                    return Ok(false);
                 }
                 Todo::Out(id) => self.give_up_out(id, code())?,
                 _ => return Ok(false),

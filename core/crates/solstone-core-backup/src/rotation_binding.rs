@@ -194,7 +194,9 @@ mod tests {
                 &sha,
                 &candidate,
                 &pending,
-                Some(&original)
+                Some(&original),
+                7,
+                false
             )
             .unwrap(),
             BoundConfigOutcome::Unchanged
@@ -210,7 +212,9 @@ mod tests {
                 &sha,
                 &candidate,
                 &pending,
-                Some(&original)
+                Some(&original),
+                7,
+                false
             )
             .unwrap(),
             BoundConfigOutcome::Published(_)

@@ -98,9 +98,9 @@ pub fn recovery_key_is_confirmed(journal: &Path) -> Result<bool, BackupError> {
 }
 
 /// What else the journal's recovery key opens: its server's recovery, and the
-/// keys of sealed bundles. While one of these is in the backup settings, the
-/// key can't be replaced, and the settings can't be cleared or restored
-/// without it.
+/// keys of sealed bundles. While one of these is in the backup settings, they
+/// can't be cleared or restored without the key. The server's can't be replaced
+/// either.
 pub const RECOVERY_BINDINGS: [&str; 2] = ["pds_recovery_bound", "bundles_recovery_bound"];
 
 /// The bindings that a journal's backup settings have.
@@ -114,19 +114,15 @@ pub fn recovery_bindings(backup: Option<&Map<String, Value>>) -> Vec<&'static st
 pub enum RecoveryKeyRefusal {
     /// There's none, or its owner never confirmed having it.
     NotConfirmed,
-    /// It's being replaced, or that was cut off half way.
-    Changing,
 }
 
 /// Binds the recovery key to the journal's sealed bundles, and gives it. That's
-/// in one write, so no replacement can come in between.
+/// in one write, so no replacement can come in between. From then on, one leaves
+/// behind what opens them.
 pub fn bind_recovery_key_to_bundles(
     journal: &Path,
 ) -> Result<Result<String, RecoveryKeyRefusal>, BackupError> {
     mutate_backup_section(journal, |backup| {
-        if backup.contains_key("pending_key_revocation") {
-            return Ok((false, Err(RecoveryKeyRefusal::Changing)));
-        }
         let confirmed = backup.get("confirmed_recovery_key") == Some(&Value::Bool(true));
         let key = backup.get("recovery_key").and_then(Value::as_str);
         let Some(key) = key.filter(|_| confirmed).map(str::to_owned) else {
@@ -364,6 +360,7 @@ pub(crate) fn cleared_settings(backup: &Map<String, Value>) -> Map<String, Value
         "confirmed_recovery_key",
         "pending_key_revocation",
         crate::key_test::FIELD,
+        crate::bundle_secret::FIELD,
     ]
     .into_iter()
     .chain(RECOVERY_BINDINGS)
@@ -543,16 +540,19 @@ mod pending_revocation_tests {
     #[test]
     fn exact_restage_preserves_owner_confirmation_and_refuses_substitution() {
         let pending = intent("new");
-        let mut staged = staged_revocation_configuration(&config(), "new", &pending).unwrap();
+        let mut staged =
+            staged_revocation_configuration(&config(), "new", &pending, 7, false).unwrap();
         assert_eq!(staged["backup"]["confirmed_recovery_key"], false);
         staged.get_mut("backup").unwrap()["confirmed_recovery_key"] = Value::Bool(true);
-        let restaged = staged_revocation_configuration(&staged, "new", &pending).unwrap();
+        let restaged = staged_revocation_configuration(&staged, "new", &pending, 8, false).unwrap();
         assert_eq!(restaged["backup"]["confirmed_recovery_key"], true);
-        assert!(staged_revocation_configuration(&staged, "other", &pending).is_none());
-        assert!(staged_revocation_configuration(&staged, "other", &intent("other")).is_none());
+        assert!(staged_revocation_configuration(&staged, "other", &pending, 8, false).is_none());
+        assert!(
+            staged_revocation_configuration(&staged, "other", &intent("other"), 8, false).is_none()
+        );
         let mut malformed = config();
         malformed.get_mut("backup").unwrap()["pending_key_revocation"] = Value::Null;
-        assert!(staged_revocation_configuration(&malformed, "new", &pending).is_none());
+        assert!(staged_revocation_configuration(&malformed, "new", &pending, 8, false).is_none());
     }
 }
 
@@ -593,10 +593,36 @@ pub fn stage_pending_key_revocation_at_root(
     candidate_key: &str,
     pending: &PendingKeyRevocation,
     expected_binding: Option<&HostedBinding>,
+    now: i64,
+    opens_bundles: bool,
 ) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
     update_pending_with_binding(root, expected_sha256, pending, expected_binding, |config| {
-        staged_revocation_configuration(config, candidate_key, pending)
+        staged_revocation_configuration(config, candidate_key, pending, now, opens_bundles)
     })
+}
+
+/// Replaces the recovery key of a journal that has no backup. There's nothing
+/// else to change then. The note of a change that was cut off goes: that one
+/// could only be ended in a backup that isn't set up any more. Only with the
+/// settings as they were read.
+pub fn replace_recovery_key_at_root(
+    root: &Arc<JournalRoot>,
+    expected_sha256: &str,
+    new: &str,
+    now: i64,
+) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
+    solstone_core_journal_config_write::conditional_update_journal_config_at_root(
+        root,
+        expected_sha256,
+        |config| {
+            let mut replacement = config.clone();
+            let backup = replacement.get_mut("backup")?.as_object_mut()?;
+            crate::replace_recovery_key(backup, new, now, true).ok()?;
+            backup.remove("pending_key_revocation");
+            Some(replacement)
+        },
+        mutation_lock_options(),
+    )
 }
 
 fn update_pending_with_binding(
@@ -644,6 +670,8 @@ pub(crate) fn staged_revocation_configuration(
     config: &Map<String, Value>,
     candidate_key: &str,
     pending: &PendingKeyRevocation,
+    now: i64,
+    opens_bundles: bool,
 ) -> Option<Map<String, Value>> {
     let mut replacement = config.clone();
     let mut backup = replacement
@@ -667,13 +695,9 @@ pub(crate) fn staged_revocation_configuration(
             return None;
         }
     } else {
-        backup.insert("confirmed_recovery_key".into(), Value::Bool(false));
+        crate::replace_recovery_key(&mut backup, candidate_key, now, opens_bundles).ok()?;
     }
 
-    backup.insert(
-        "recovery_key".into(),
-        Value::String(candidate_key.to_owned()),
-    );
     backup.insert(
         "pending_key_revocation".into(),
         serde_json::to_value(pending).ok()?,
@@ -1458,12 +1482,13 @@ mod tests {
         let path = config_path(journal.path());
         let before = fs::read(&path).unwrap();
         let mut config: Value = serde_json::from_slice(&before).unwrap();
-        // Whatever it holds, a replacement isn't over while it's there.
+        // The new key is there already, and the old one may still open a backup
+        // that isn't even set up any more.
         config["backup"]["pending_key_revocation"] = Value::Null;
         fs::write(&path, serde_json::to_vec(&config).unwrap()).unwrap();
-        assert_eq!(bind(), Err(RecoveryKeyRefusal::Changing));
-        assert!(bound().is_empty());
+        assert_eq!(bind(), Ok(key.clone()));
         fs::write(&path, before).unwrap();
+        assert!(bound().is_empty());
         for _ in 0..2 {
             assert_eq!(bind(), Ok(key.clone()));
             assert_eq!(bound(), ["bundles_recovery_bound"]);

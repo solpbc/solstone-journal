@@ -12,7 +12,7 @@ use std::collections::HashSet;
 use jiff::{SignedDuration, Timestamp};
 
 use crate::out::{OutRest, OutWait};
-use crate::place::Checks;
+use crate::place::{Checks, Has};
 use crate::workspace::{Pause, Rest, Saving, Since, Wait};
 
 pub(crate) const DAY: SignedDuration = SignedDuration::from_hours(24);
@@ -43,6 +43,8 @@ pub struct Records {
     pub unsearched: Vec<String>,
     /// What's being taken out, oldest first.
     pub outs: Vec<OnWayOut>,
+    /// Whether the owner has the recovery key.
+    pub has: Has,
 }
 
 /// Something that's being taken out.
@@ -81,6 +83,13 @@ pub struct OnRecord {
     pub added: String,
     pub checks: Checks,
     pub gone_at: Option<u64>,
+    /// An earlier recovery key opens it. Nothing is saved there until it's the
+    /// one of now.
+    pub is_behind: bool,
+    /// An earlier one still opens what was there before.
+    pub has_earlier: bool,
+    /// Its owner wants that to end.
+    pub no_earlier: bool,
 }
 
 /// One thing to do, with the id it's about.
@@ -99,6 +108,8 @@ pub enum Todo {
         bundle: String,
         place: String,
     },
+    /// Has the recovery key of now open a place, and not the one before.
+    Renew(String),
     /// Removes what's left on a place of bundles that are gone.
     Tidy(String),
     /// Makes its search file.
@@ -119,6 +130,7 @@ impl Records {
             bundles.filter(|bundle| !replaced.contains(&bundle.id))
         };
         let places = || self.places.iter().filter(|place| !place.off);
+        let ready = || places().filter(|place| !place.is_behind);
         let clear = self.bundles.iter().filter(|old| replaced.contains(&old.id));
         let imports = self.imports.iter().cloned();
         let imports = imports.map(|(bundle, file)| Todo::Import { bundle, file });
@@ -136,11 +148,11 @@ impl Records {
         let save = bundles().filter_map(|bundle| {
             let place = match &bundle.saving {
                 _ if bundle.rest != Rest::Listed => return None,
-                None => places().next()?,
-                Some(saving) if is_lost(saving) => places().next()?,
+                None => ready().next()?,
+                Some(saving) if is_lost(saving) => ready().next()?,
                 Some(saving) => {
                     let goes_on = goes_on(&saving.rest, saving.since.as_ref(), facts);
-                    places().find(|place| goes_on && place.id == saving.place)?
+                    ready().find(|place| goes_on && place.id == saving.place)?
                 }
             };
             Some(Todo::Save {
@@ -153,6 +165,11 @@ impl Records {
             let places = places();
             places.filter(|place| place.gone_at.is_none_or(|then| then != facts.since.mounts))
         };
+        let renew = usable().filter(|place| match self.has {
+            Has::Unknown => false,
+            Has::Copied => place.is_behind || place.has_earlier && place.no_earlier,
+            Has::Kept => place.is_behind || place.has_earlier,
+        });
         let tidy = usable().filter(|place| place.has_left);
         let check = usable().filter(|place| wants_check(place, facts.now));
         clear
@@ -164,6 +181,8 @@ impl Records {
             .chain(sort.cloned().map(Todo::Sort))
             // That takes minutes, and a save can take days.
             .chain(self.unsearched.iter().cloned().map(Todo::Index))
+            // Saves wait for it, and so does a key that somebody else may have.
+            .chain(renew.map(|place| Todo::Renew(place.id.clone())))
             .chain(save)
             .chain(out(true))
             .chain(tidy.map(|place| Todo::Tidy(place.id.clone())))
@@ -501,6 +520,7 @@ mod tests {
             unsorted: vec!["old".into(), "s".into()],
             unsearched: vec!["s".into()],
             outs: Vec::new(),
+            has: Has::Kept,
         };
         let all = [
             Todo::Clear("old".into()),

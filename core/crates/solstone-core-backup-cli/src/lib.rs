@@ -3533,6 +3533,30 @@ mod tests {
         assert!(error.stderr.contains(&step), "{}", error.stderr);
     }
 
+    /// Nothing but the archive's bundles needs the key, so no tool is needed for
+    /// a new one.
+    #[test]
+    fn a_new_key_for_bundles_alone_needs_no_tools() {
+        let journal = tempfile::tempdir().unwrap();
+        generate_and_store_keys(journal.path()).unwrap();
+        std::fs::create_dir_all(journal.path().join("bundles")).unwrap();
+        std::fs::write(journal.path().join("bundles/keys.age"), "").unwrap();
+        let none = journal.path().join("no/bin/solstone");
+        let rotate = ["recovery-key", "rotate"].map(str::to_owned);
+        let run = run_cli_with_deps(
+            &rotate,
+            journal.path(),
+            &UnusedRunner,
+            &UnusedHttp,
+            &solstone_core_backup_runtime::NativeRestoreRecorder,
+            &none,
+        );
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        assert!(run.stdout.lines().count() >= 4);
+        let earlier = solstone_core_backup::earlier_bundle_secrets(journal.path()).unwrap();
+        assert_eq!(earlier.len(), 1);
+    }
+
     #[test]
     fn rotation_result_branches_use_four_group_rows() {
         let display =

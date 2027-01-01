@@ -117,6 +117,7 @@ fn no_place(why: NoPlace) -> &'static str {
         NoPlace::JournalsOwn => "journals_own",
         NoPlace::CantTell => "cant_tell",
         NoPlace::NotOurs => "not_ours",
+        NoPlace::NewerKey => "newer_key",
         NoPlace::CantWrite => "cant_write",
     }
 }

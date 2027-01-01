@@ -69,7 +69,7 @@ pub use drives::{Looked, Looks, NoPlace, ShownDrive};
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};
 pub use insides::{Found, Why};
 pub use kind::opens;
-pub use known::{Held, HowFar, KnownPlace};
+pub use known::{Held, HowFar, KnownPlace, PlaceKey, WhichKey};
 pub use limits::Limits;
 pub use list::{
     Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary,
@@ -81,7 +81,9 @@ pub use out::{
     Behind, Goal, Missing, MissingOne, NoGoal, NotIn, NotOut, Out, OutAsked, OutRest, OutWait,
     RenamedOne, TakeOut, Tally, ToTakeOut, Told, Words,
 };
-pub use place::{Checks, DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace, Tried};
+pub use place::{
+    Checks, DriveKind, Has, JournalKey, LeftThere, NotBound, Recovery, ShownPlace, Tried,
+};
 pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
 #[cfg(feature = "full-tests")]

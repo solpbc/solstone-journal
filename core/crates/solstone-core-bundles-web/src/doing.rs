@@ -203,7 +203,7 @@ fn instead(
     let name = own.name.or_else(|| is_given.then(|| bundle.name.clone()));
     let looked = paths.first().map(|path| called(path)).unwrap_or_default();
     let mut lost = own.instead_of;
-    lost.extend(records.lost_from(&paths, &volumes, bundle.from));
+    lost.extend(records.to_come_again_from(&paths, &volumes, bundle.from));
     let handed = Handed {
         id: new_id()?,
         paths,
@@ -278,7 +278,7 @@ pub(crate) async fn apart(
         for (path, volume) in others {
             let looked = called(&path);
             let (paths, volumes) = (vec![path], vec![volume]);
-            let lost = records.lost_from(&paths, &volumes, Looks::Files);
+            let lost = records.to_come_again_from(&paths, &volumes, Looks::Files);
             let zip = Handed {
                 id: new_id()?,
                 paths,
@@ -485,7 +485,8 @@ pub(crate) async fn before_removing(
         });
         // From the same place isn't always the same: a camera's card is used
         // again and again.
-        if let Some((again, true)) = records.brought_again(&id).filter(|_| records.is_lost(&id)) {
+        let again = records.brought_again(&id);
+        if let Some((again, true)) = again.filter(|_| records.is_to_come_again(&id)) {
             out["again"] = again.into();
             match archive.lacking(&records, &id, again)? {
                 Some(lacking) => out["not_in_it"] = lacking.len().into(),
