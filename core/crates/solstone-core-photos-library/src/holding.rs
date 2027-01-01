@@ -6016,6 +6016,8 @@ pub(crate) fn lease_wanted_at(
         || range.is_none()
     {
         return Ok(WantedResponse {
+            device_remaining: None,
+            remaining_asset_ids: None,
             // Phones that read this field keep it; the journal never backs off a receipt.
             backpressured: false,
             paused: state.paused,
@@ -6078,7 +6080,49 @@ pub(crate) fn lease_wanted_at(
 
     // `cached.wanted_order` is already filtered to Keep/StageOthersFaceCheck and
     // sorted newest-first (deterministic tie-break by id).
+    let wire_identity = |d: &CompactDecision| {
+        let alias_entry = aliases.as_ref().and_then(|a| a.assets.get(&d.id));
+        let is_foreign_cloud_peer = if let Some(entry) = alias_entry
+            && !entry.device_local_ids.is_empty()
+        {
+            let caller_owns = entry.device_local_ids.contains_key(cid)
+                || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID);
+            let owner_is_synthetic = authorized
+                .as_ref()
+                .is_some_and(|auth| !entry.device_local_ids.keys().any(|o| auth.contains(o)));
+            !caller_owns && !owner_is_synthetic
+        } else if let Some(legacy_owner) = state.last_valid_scan_cid.as_deref()
+            && legacy_owner != cid
+        {
+            let owner_is_synthetic = authorized
+                .as_ref()
+                .is_some_and(|auth| !auth.contains(legacy_owner));
+            !owner_is_synthetic
+        } else {
+            false
+        };
+        let wire_asset_id = if is_foreign_cloud_peer
+            && let Some(cl) = d
+                .cloud_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+        {
+            // Never hand a foreign device's raw `localIdentifier` to an unscanned peer;
+            // an opaque `cloud:<sha256>` handle forces even released Apple clients
+            // straight through to `PHPhotoLibrary` cloud-ID mapping.
+            cloud_peer_wire_id(cl)
+        } else {
+            alias_entry
+                .and_then(|e| e.device_local_ids.get(cid))
+                .cloned()
+                .unwrap_or_else(|| d.id.clone())
+        };
+        (wire_asset_id, is_foreign_cloud_peer)
+    };
     let mut total_candidates = 0usize;
+    let mut device_total = 0usize;
+    let mut device_items = Vec::new();
     let mut leased = Vec::with_capacity(take_n);
     let mut retries = Vec::new();
     for (rank, &idx) in cached.wanted_order.iter().enumerate() {
@@ -6149,6 +6193,25 @@ pub(crate) fn lease_wanted_at(
             continue;
         }
         let status_opt = wanted_state.status(&d.id, d.cloud_id.as_deref());
+        let leased_elsewhere = matches!(status_opt, Some(WantedAssetStatus::Leased {
+            cid: holder, expires_at, ..
+        }) if holder != cid && expires_at.parse::<Timestamp>().is_ok_and(|end| end > now));
+        if !leased_elsewhere
+            && !matches!(
+                status_opt,
+                Some(
+                    WantedAssetStatus::NoiseDropped { .. }
+                        | WantedAssetStatus::OthersNoFaceMatch { .. }
+                        | WantedAssetStatus::Gone { .. }
+                        | WantedAssetStatus::Received { .. }
+                )
+            )
+        {
+            device_total += 1;
+            if device_items.len() < 128 {
+                device_items.push(d);
+            }
+        }
         let mut last_attempt = match status_opt {
             Some(
                 WantedAssetStatus::NoiseDropped { .. }
@@ -6249,43 +6312,7 @@ pub(crate) fn lease_wanted_at(
                 expires_at: expires_iso.clone(),
             },
         );
-        let alias_entry = aliases.as_ref().and_then(|a| a.assets.get(&d.id));
-        let is_foreign_cloud_peer = if let Some(entry) = alias_entry
-            && !entry.device_local_ids.is_empty()
-        {
-            let caller_owns = entry.device_local_ids.contains_key(cid)
-                || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID);
-            let owner_is_synthetic = authorized
-                .as_ref()
-                .is_some_and(|auth| !entry.device_local_ids.keys().any(|o| auth.contains(o)));
-            !caller_owns && !owner_is_synthetic
-        } else if let Some(legacy_owner) = state.last_valid_scan_cid.as_deref()
-            && legacy_owner != cid
-        {
-            let owner_is_synthetic = authorized
-                .as_ref()
-                .is_some_and(|auth| !auth.contains(legacy_owner));
-            !owner_is_synthetic
-        } else {
-            false
-        };
-        let wire_asset_id = if is_foreign_cloud_peer
-            && let Some(cl) = d
-                .cloud_id
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-        {
-            // Never hand a foreign device's raw `localIdentifier` to an unscanned peer;
-            // an opaque `cloud:<sha256>` handle forces even released Apple clients
-            // straight through to `PHPhotoLibrary` cloud-ID mapping.
-            cloud_peer_wire_id(cl)
-        } else {
-            alias_entry
-                .and_then(|e| e.device_local_ids.get(cid))
-                .cloned()
-                .unwrap_or_else(|| d.id.clone())
-        };
+        let (wire_asset_id, is_foreign_cloud_peer) = wire_identity(d);
         let can_report = !is_foreign_cloud_peer
             && asset_can_report_gone(aliases.as_ref(), &devices, authorized.as_ref(), &d.id, cid);
         out_items.push(WantedItem {
@@ -6304,14 +6331,32 @@ pub(crate) fn lease_wanted_at(
         save_wanted_state(journal, &wanted_state)?;
     }
 
-    Ok(WantedResponse {
+    let remaining_asset_ids = (device_items.len() == device_total).then(|| {
+        let page: BTreeSet<_> = out_items.iter().map(|item| &item.asset_id).collect();
+        device_items
+            .into_iter()
+            .map(|d| wire_identity(d).0)
+            .filter(|id| !page.contains(id))
+            .collect()
+    });
+    let mut reply = WantedResponse {
+        device_remaining: Some(device_total.saturating_sub(out_items.len())),
+        remaining_asset_ids,
         // Phones that read this field keep it; the journal never backs off a receipt.
         backpressured: false,
         paused: false,
         range,
         remaining: total_candidates.saturating_sub(out_items.len()),
         wanted: out_items,
-    })
+    };
+    // Older clients read at most 64 KiB, even when they ignore the extra fields.
+    if (reply.remaining_asset_ids.is_some() || !reply.wanted.is_empty())
+        && serde_json::to_vec(&reply).map_err(|e| e.to_string())?.len() > 65_536
+    {
+        reply.remaining_asset_ids = None;
+        reply.device_remaining = None;
+    }
+    Ok(reply)
 }
 
 /// Record that a wanted asset has left the device library (`"gone"`) or is

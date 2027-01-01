@@ -1038,6 +1038,8 @@ mod tests {
         let waiting = lease_wanted(journal, "phone", 2, None).unwrap();
         assert!(waiting.wanted.is_empty());
         assert_eq!(waiting.remaining, 6);
+        assert_eq!(waiting.device_remaining, Some(6));
+        assert_eq!(waiting.remaining_asset_ids.as_ref().unwrap().len(), 6);
 
         // A peer can supply the iCloud item now via an opaque `cloud:<sha256>` handle
         // (never exposing the phone's bare local identifier) and cannot steal any live lease.
@@ -1047,6 +1049,8 @@ mod tests {
         assert!(peer.wanted[0].asset_id.starts_with("cloud:"));
         assert!(!peer.wanted[0].can_report_gone);
         assert_eq!(peer.remaining, 5);
+        assert_eq!(peer.device_remaining, Some(0));
+        assert_eq!(peer.remaining_asset_ids, Some(vec![]));
         assert_eq!(
             mark_wanted_non_copy(journal, "phone", "asset-4", "icloud_waiting").unwrap(),
             "deferred"

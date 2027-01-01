@@ -525,6 +525,12 @@ pub struct WantedItem {
 /// Response returned by `GET /app/devices/photos-library/wanted`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct WantedResponse {
+    /// Outstanding on this device, excluding this page and active peer leases.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device_remaining: Option<usize>,
+    /// Complete small tail in the requester's namespace, never a partial list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remaining_asset_ids: Option<Vec<String>>,
     #[serde(default)]
     pub backpressured: bool,
     pub paused: bool,

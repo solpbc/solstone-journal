@@ -2041,7 +2041,10 @@ fn folder_and_library_collections_clear_gone_on_fresh_observation() {
             .map(|w| w.candidate_id.as_str())
             .collect();
         leased_ids.sort_unstable();
-        assert_eq!(leased_ids, vec!["f-a", "f-b", "f-leased", "f-wait"]);
+        assert_eq!(
+            leased_ids,
+            vec!["f-a", "f-b", "f-leased", "f-noface", "f-wait"]
+        );
 
         // Report `f-b` Gone via mark_folder_non_copy and `f-wait` CloudWaiting.
         let wrev_b = lease_initial
@@ -2115,10 +2118,7 @@ fn folder_and_library_collections_clear_gone_on_fresh_observation() {
             serde_json::from_slice(&fs::read(&wanted_path).unwrap()).unwrap();
         assert_eq!(raw_after_rem["items"]["f-a"]["kind"], "gone");
         assert_eq!(raw_after_rem["items"]["f-noise"]["kind"], "noise_dropped");
-        assert_eq!(
-            raw_after_rem["items"]["f-noface"]["kind"],
-            "others_no_face_match"
-        );
+        assert_eq!(raw_after_rem["items"]["f-noface"]["kind"], "gone");
 
         // Unrelated delta + hidden re-add must NOT clear `f-b`'s Gone, and same-revision
         // delta for `f-leased`/`f-wait`/`f-recv` must preserve those statuses.
@@ -2182,7 +2182,7 @@ fn folder_and_library_collections_clear_gone_on_fresh_observation() {
         .unwrap();
         // Waiting: f-a, f-b, f-def, f-leased, f-wait, f-other (6); f-recv is pending_analysis.
         assert_eq!(status_restored.counts.waiting_on_device, 6);
-        // Restore `f-noise` and `f-noface` as well; neither may be re-leased.
+        // Only the now-kept photo can be leased again.
         folder_scan_changes(
             journal,
             cid,
@@ -2205,7 +2205,7 @@ fn folder_and_library_collections_clear_gone_on_fresh_observation() {
             .map(|w| w.candidate_id.as_str())
             .collect();
         restored_ids.sort_unstable();
-        assert_eq!(restored_ids, vec!["f-a", "f-b", "f-def"]);
+        assert_eq!(restored_ids, vec!["f-a", "f-b", "f-def", "f-noface"]);
 
         // Now mark `f-b` Gone again and verify `folder_scan_finish` clears it while
         // preserving `f-leased`, `f-wait`, `f-recv`, `f-noise`, and `f-noface`.
@@ -2263,10 +2263,7 @@ fn folder_and_library_collections_clear_gone_on_fresh_observation() {
             raw_after_finish["items"]["f-noise"]["kind"],
             "noise_dropped"
         );
-        assert_eq!(
-            raw_after_finish["items"]["f-noface"]["kind"],
-            "others_no_face_match"
-        );
+        assert_eq!(raw_after_finish["items"]["f-noface"]["kind"], "leased");
         let status_after_finish =
             folder_collection_status_at(journal, &col, store.as_ref(), now).unwrap();
         assert_eq!(

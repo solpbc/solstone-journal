@@ -4614,3 +4614,118 @@ fn erase_same_second_import_keeps_the_next_photos_links() {
         matches!(deliver("again",&first),CollectionPhotoReceiptOutcome::AlreadyReceived{coordinate,..} if coordinate.segment==reimport.1)
     );
 }
+
+#[test]
+fn folder_face_miss_leaves_progress_and_can_be_kept_later() {
+    use super::gone_recovery::{folder_item, init_folder_journal, scan_and_configure_folder};
+    use crate::collections::{folder_collection_status_at, lease_folder_wanted_at};
+    use solstone_core_format::photo_collection::{FolderInterpretation, FolderOriginSignal};
+
+    let tmp = init_folder_journal();
+    let journal = tmp.path();
+    let _encoder = seed_meeting_person(journal, "ent-alice", "Alice", 3);
+    fs::write(
+        journal.join("config/journal.json"),
+        r#"{"folder_photos":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+    )
+    .unwrap();
+    let cid = "sha256:folder-owner";
+    let folder_id = "mixed";
+    let col = folder_collection(cid, folder_id);
+    let store = default_photo_receipt_store(journal);
+    let own = folder_item("a", "a.jpg", "2026-12-01T10:00:00Z", "one");
+    let mut other = folder_item("b", "b.jpg", "2026-12-01T10:30:00Z", "one");
+    other.origin_signal = FolderOriginSignal::None;
+    scan_and_configure_folder(journal, cid, folder_id, "initial", vec![own, other], false);
+    let configure = |interpretation| {
+        folder_configure(
+            journal,
+            &col,
+            FolderConfigureRequest {
+                interpretation: Some(interpretation),
+                keep_originals: Some(true),
+                range: Some(RangeSpec::Preset("all".into())),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .unwrap()
+    };
+    let now = jiff::Timestamp::now();
+    let lease =
+        || lease_folder_wanted_at(journal, cid, folder_id, 10, None, now, store.as_ref()).unwrap();
+    configure(FolderInterpretation::Mixed);
+    let page = lease();
+    let staged = page.wanted.iter().find(|w| w.candidate_id == "b").unwrap();
+    assert_eq!(staged.reason_kind, "others_face_check");
+    let img = distinct_jpeg(86);
+    let deliver_original =
+        |collection: &PhotoCollectionRef, cand_id: &str, wrev: &str, bytes: &[u8]| {
+            receive_collection_photo_copy(
+                journal,
+                &CollectionPhotoCopyRequest {
+                    collection,
+                    submitter_cid: cid,
+                    candidate_id: cand_id,
+                    submitter_local_id: Some(cand_id),
+                    cloud_id: None,
+                    wanted_revision: Some(wrev),
+                    delivery_mode: DeliveryMode::Original,
+                    rendition: RenditionIdentity {
+                        rendition_kind: RenditionKind::Original,
+                        revision: None,
+                        edit_id: None,
+                        parent_original_sha256: None,
+                        transform_reason: None,
+                    },
+                    submitted_filename: "photo_original.jpg",
+                    bytes,
+                    sender_original_sha256: None,
+                    overrides: None,
+                    owner_zone: None,
+                    now_ms: None,
+                    device_name: Some("Linux"),
+                    facet: None,
+                    folder_event_link: None,
+                    conditional_face_check: false,
+                },
+                store.as_ref(),
+            )
+        };
+
+    let first = deliver_original(&col, "b", &staged.wanted_revision, &img).unwrap();
+    let raw = journal
+        .join("chronicle")
+        .join(&first.coordinate.day)
+        .join(PHOTOS_SOURCE)
+        .join(&first.coordinate.segment)
+        .join(LIBRARY_PHOTO_RAW);
+    process_raw_photo_with(
+        journal,
+        &raw,
+        &CountingWire::kept(),
+        &empty_detector(),
+        &|| false,
+    )
+    .unwrap();
+    let status = folder_collection_status_at(journal, &col, store.as_ref(), now).unwrap();
+    assert_eq!(status.counts.waiting_on_device, 1);
+    assert_eq!(status.counts.selected, 1);
+    assert_eq!(status.counts.available, 1);
+    assert_eq!(status.counts.left_out, 1);
+    assert_eq!(status.counts.left_out_reasons["saved_and_shared"], 1);
+    assert_eq!(lease().remaining, 1);
+
+    configure(FolderInterpretation::PersonalPhotoCollection);
+    let reopened = lease();
+    let keep = reopened
+        .wanted
+        .iter()
+        .find(|w| w.candidate_id == "b")
+        .unwrap();
+    assert_eq!(keep.reason_kind, "keep");
+    let second = deliver_original(&col, "b", &keep.wanted_revision, &img).unwrap();
+    assert!(!second.duplicate);
+    assert_ne!(first.coordinate, second.coordinate);
+    assert!(lease().wanted.is_empty());
+}

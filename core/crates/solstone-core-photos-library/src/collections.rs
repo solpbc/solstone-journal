@@ -607,6 +607,7 @@ pub(crate) fn record_collection_photo_settled(
         } else {
             let entry = if left_out_reason == Some("others_no_face_match") {
                 CollectionWantedEntry::OthersNoFaceMatch {
+                    candidate_revision,
                     at: now_iso,
                     reason: left_out_reason.map(str::to_owned),
                     receipt_id: Some(existing_rid),
@@ -910,6 +911,8 @@ enum CollectionWantedEntry {
         cloud_id: Option<String>,
     },
     OthersNoFaceMatch {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        candidate_revision: Option<String>,
         at: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<String>,
@@ -924,6 +927,12 @@ enum CollectionWantedEntry {
 }
 
 impl CollectionWantedEntry {
+    fn face_miss(&self, decision: &PhotoDecision, revision: Option<&str>) -> bool {
+        decision.decision == DecisionKind::StageOthersFaceCheck
+            && matches!(self, Self::OthersNoFaceMatch { candidate_revision, .. }
+                if candidate_revision.as_deref().is_none_or(|rev| Some(rev) == revision))
+    }
+
     fn is_gone(&self) -> bool {
         matches!(
             self,
@@ -1761,6 +1770,7 @@ fn folder_copy_unavailable(
     journal: &Path,
     coordinate: &PhotoSegmentCoordinate,
     receipt_id: &str,
+    keep: bool,
 ) -> Result<bool, String> {
     if coordinate.stream != PHOTOS_SOURCE {
         return Ok(false);
@@ -1777,7 +1787,9 @@ fn folder_copy_unavailable(
     };
     match proof["status"].as_str() {
         Some("copy_unavailable") => Ok(proof["receipt_id"].as_str() == Some(receipt_id)),
-        Some("left_out") if withdrawn_copy(&proof) => {
+        Some("left_out")
+            if withdrawn_copy(&proof) || (keep && proof["reason"] == "others_no_face_match") =>
+        {
             Ok(proof["receipt_id"].as_str() == Some(receipt_id))
         }
         // The pending marker is a fixed tag. Its matching ID is in the input.
@@ -2993,14 +3005,19 @@ pub fn lease_folder_wanted_at(
         let retry_at = match wanted_state.items.get(&d.id) {
             Some(entry) if entry.is_gone() => continue,
             Some(CollectionWantedEntry::NoiseDropped { .. }) if !is_edited_new_rev => continue,
-            Some(CollectionWantedEntry::OthersNoFaceMatch { .. }) => continue,
+            Some(entry) if entry.face_miss(d, cand.revision.as_deref()) => continue,
             Some(CollectionWantedEntry::Received {
                 candidate_revision,
                 coordinate,
                 receipt_id,
                 ..
             }) if *candidate_revision == cand.revision
-                && !folder_copy_unavailable(journal, coordinate, receipt_id)? =>
+                && !folder_copy_unavailable(
+                    journal,
+                    coordinate,
+                    receipt_id,
+                    d.decision == DecisionKind::Keep,
+                )? =>
             {
                 continue;
             }
@@ -4440,6 +4457,8 @@ fn read_folder_collection_dashboard_snapshot_at(
         let mut receipt_live = false;
         let mut receipt_suppressed = false;
         let mut pending_analysis = false;
+        let mut face_miss = w_entry
+            .is_some_and(|entry| entry.face_miss(d, cand.and_then(|c| c.revision.as_deref())));
         let mut noise_dropped = !is_edited_new_rev
             && matches!(w_entry, Some(CollectionWantedEntry::NoiseDropped { .. }));
         let mut matched_duplicate = !is_edited_new_rev
@@ -4508,11 +4527,14 @@ fn read_folder_collection_dashboard_snapshot_at(
                             w_entry
                         && seg_dir.path().join(LIBRARY_PHOTO_RAW).is_file()
                         && count_evidence(
-                            folder_copy_unavailable(journal, coordinate, receipt_id),
+                            folder_copy_unavailable(journal, coordinate, receipt_id, false),
                             strict_count,
                         )? == Some(false) =>
                 {
                     pending_analysis = true;
+                }
+                Some("left_out") if same_revision && res["reason"] == "others_no_face_match" => {
+                    face_miss = d.decision == DecisionKind::StageOthersFaceCheck;
                 }
                 Some("left_out") if same_revision && !withdrawn_copy(&res) => {
                     noise_dropped = true;
@@ -4606,7 +4628,7 @@ fn read_folder_collection_dashboard_snapshot_at(
 
         let is_received = receipt_live || receipt_suppressed || pending_analysis;
         let is_gone = w_entry.is_some_and(CollectionWantedEntry::is_gone);
-        if !is_received && !noise_dropped && !is_gone {
+        if !is_received && !noise_dropped && !face_miss && !is_gone {
             match w_entry {
                 Some(CollectionWantedEntry::NonCopy { status, .. }) => match status.canonical() {
                     WantedNonCopyStatus::UnsupportedOriginal => {
@@ -4663,7 +4685,9 @@ fn read_folder_collection_dashboard_snapshot_at(
             }
         }
 
-        if eligible_now {
+        if face_miss && !is_received {
+            active_left_out_reasons.push("others_no_face_match");
+        } else if eligible_now {
             counts.selected += 1;
             if desired_delivery_mode(&state, &d.id) == DeliveryMode::Original {
                 counts.selected_originals += 1;
@@ -5718,6 +5742,8 @@ pub fn lease_library_collection_wanted(
         || collection_turned_off_path(journal, collection).is_file()
     {
         return Ok(WantedResponse {
+            device_remaining: None,
+            remaining_asset_ids: None,
             backpressured: false,
             paused: false,
             range: None,
@@ -5728,6 +5754,8 @@ pub fn lease_library_collection_wanted(
     let _lock = lock_collection(journal, collection)?;
     let Some(state) = load_collection_state(journal, collection)? else {
         return Ok(WantedResponse {
+            device_remaining: None,
+            remaining_asset_ids: None,
             backpressured: false,
             paused: false,
             range: None,
@@ -5742,6 +5770,8 @@ pub fn lease_library_collection_wanted(
         || state.chosen_range.is_none()
     {
         return Ok(WantedResponse {
+            device_remaining: None,
+            remaining_asset_ids: None,
             backpressured: false,
             paused: state.paused,
             range: state.chosen_range,
@@ -5849,6 +5879,8 @@ pub fn lease_library_collection_wanted(
         save_collection_wanted(journal, collection, &wanted)?;
     }
     Ok(WantedResponse {
+        device_remaining: None,
+        remaining_asset_ids: None,
         backpressured: false,
         paused: false,
         range: state.chosen_range,
