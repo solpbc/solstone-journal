@@ -12,6 +12,13 @@ publish = false
 [features]
 full-tests = []
 
+# It opens lists of keys thousands of times over, and only this feature lets a
+# test make that cheap.
+[[test]]
+name = "listing"
+path = "tests/listing/main.rs"
+required-features = ["full-tests"]
+
 [lints]
 workspace = true
 

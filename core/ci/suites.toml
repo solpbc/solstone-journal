@@ -3238,7 +3238,7 @@ platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 # Each has folders of its own, and most of the time goes to deriving keys.
 test_threads = 4

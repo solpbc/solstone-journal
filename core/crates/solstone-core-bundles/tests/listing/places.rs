@@ -147,6 +147,7 @@ struct Desk {
 
 impl Desk {
     fn new() -> Self {
+        solstone_core_bundles::lock_lists_cheaply();
         // A Mac's own folder for them is behind a link, and a place's path isn't.
         let within = std::env::temp_dir().canonicalize().unwrap();
         let folder = || tempfile::tempdir_in(&within).unwrap();
@@ -546,8 +547,10 @@ fn killed<T>(run: impl FnOnce() -> T) -> Option<T> {
 /// step any more.
 fn everywhere(test: impl Fn(usize) -> bool + Sync) {
     let (next, last) = (AtomicUsize::new(1), AtomicUsize::new(usize::MAX));
+    // Other tests run next to this one.
+    let half = std::thread::available_parallelism().map_or(1, |all| all.get() / 2);
     std::thread::scope(|scope| {
-        for _ in 0..8 {
+        for _ in 0..half.clamp(1, 8) {
             scope.spawn(|| {
                 loop {
                     let at = next.fetch_add(1, Ordering::Relaxed);

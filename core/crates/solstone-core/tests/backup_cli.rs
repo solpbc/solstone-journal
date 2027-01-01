@@ -267,7 +267,7 @@ fn status_redacts_config_and_hosted_binding_secrets() {
 }
 
 #[test]
-fn recovery_key_show_is_read_only_and_renders_four_rows() {
+fn recovery_key_show_only_keeps_when_that_was_and_renders_four_rows() {
     let journal = tempfile::tempdir().expect("journal");
     let recovery = "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ";
     let config = write_config(
@@ -278,11 +278,8 @@ fn recovery_key_show_is_read_only_and_renders_four_rows() {
         .unwrap()
         .as_bytes(),
     );
-    let before = fs::read(&config).unwrap();
-    let metadata = fs::metadata(&config).unwrap();
-    let modified = metadata.modified().unwrap();
-    #[cfg(unix)]
-    let inode = std::os::unix::fs::MetadataExt::ino(&metadata);
+    let read = || serde_json::from_slice::<Value>(&fs::read(&config).unwrap()).unwrap();
+    let before = read();
 
     let result = output(&journal, &["recovery-key", "show"]);
     assert_eq!(result.status.code(), Some(0));
@@ -301,11 +298,14 @@ fn recovery_key_show_is_read_only_and_renders_four_rows() {
         assert_eq!(groups.len(), 4);
         assert!(groups.iter().all(|group| group.len() == 4));
     }
-    assert_eq!(fs::read(&config).unwrap(), before);
-    let after = fs::metadata(&config).unwrap();
-    assert_eq!(after.modified().unwrap(), modified);
-    #[cfg(unix)]
-    assert_eq!(std::os::unix::fs::MetadataExt::ino(&after), inode);
+    // Typing a key that was just on a screen says little about having it.
+    let mut after = read();
+    let backup = after["backup"].as_object_mut().unwrap();
+    let kept = backup
+        .remove("recovery_key_test")
+        .expect("when it was shown");
+    assert!(!kept.to_string().contains(recovery));
+    assert_eq!(after, before);
 }
 
 #[test]

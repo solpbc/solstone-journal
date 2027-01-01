@@ -75,6 +75,9 @@ pub use place::{
 };
 pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
+#[cfg(feature = "full-tests")]
+#[doc(hidden)]
+pub use seal::lock_lists_cheaply;
 pub use stars::{Tone, ages, stars, tone};
 pub use take::{Sought, Taken};
 #[cfg(feature = "full-tests")]

@@ -17,6 +17,25 @@ const PURPOSE: &str = "solstone archive trial 1";
 /// What scrypt costs, as a power of two. It guards a random key, so more of it
 /// would add nothing.
 const COST: u8 = 16;
+#[cfg(feature = "full-tests")]
+static CHEAP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// For tests that open such a list at every step of something, thousands of
+/// times over. It counts for the whole process.
+#[cfg(feature = "full-tests")]
+#[doc(hidden)]
+pub fn lock_lists_cheaply() {
+    CHEAP.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn cost() -> u8 {
+    #[cfg(feature = "full-tests")]
+    if CHEAP.load(std::sync::atomic::Ordering::Relaxed) {
+        return 4;
+    }
+    COST
+}
+
 /// The most that's spent on opening a list somebody else can have written.
 const MOST_COST: u8 = 18;
 /// How a file starts that only a passphrase opens.
@@ -42,7 +61,7 @@ impl Secret {
 
     pub(crate) fn lock(&self, text: &SecretString) -> io::Result<Vec<u8>> {
         let mut to = age::scrypt::Recipient::new(self.0.clone());
-        to.set_work_factor(COST);
+        to.set_work_factor(cost());
         let mut sealed = seal(&to, Vec::new())?;
         sealed.write_all(text.expose_secret().as_bytes())?;
         sealed.finish()
