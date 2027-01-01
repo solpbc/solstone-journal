@@ -1,0 +1,30 @@
+{
+  "description": "On the archive's front page.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "73c48ff4a24833be12e51d03178e17001bd6db24a9e90e5a48ca96e3fbbaaeb4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

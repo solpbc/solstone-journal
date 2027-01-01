@@ -1484,7 +1484,12 @@ async fn registry_contract_is_stable() {
     // `/api/shell` names the served apps; their definitions ship with the code.
     let names = shell["app_names"].as_array().expect("app names");
     assert_eq!(names.len(), 24 + usize::from(cfg!(feature = "tiles-dev")));
-    let apps = solstone_core_convey_shell::registry::shell_payload().apps;
+    // The archive is hidden until its setting says otherwise.
+    let apps: Vec<_> = solstone_core_convey_shell::registry::shell_payload()
+        .apps
+        .into_iter()
+        .filter(|app| app.name != "archive")
+        .collect();
     assert_eq!(
         names
             .iter()

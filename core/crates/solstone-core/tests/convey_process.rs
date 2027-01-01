@@ -266,6 +266,8 @@ fn convey_process_serves_shell_on_both_loopbacks_and_writes_its_port_file() {
         app_names,
         solstone_core_convey_shell::registry::served_apps(cfg!(feature = "journal-mcp-endpoint"))
             .map(|app| app.name)
+            // Hidden until its setting says otherwise.
+            .filter(|name| *name != "archive")
             .collect::<Vec<_>>()
     );
     assert_eq!(

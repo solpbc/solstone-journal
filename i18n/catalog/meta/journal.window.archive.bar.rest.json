@@ -1,0 +1,16 @@
+{
+  "description": "In the box that explains the bar under the stars. Meaning of the empty part of the bar.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "69caf8164fc5f2d30a57710154cbe5b83075440b285c222431c68f5971be77ce",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

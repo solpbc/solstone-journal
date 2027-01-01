@@ -225,7 +225,7 @@ const regEnd = regSection.indexOf('];');
 for (const m of regSection.slice(0, regEnd).matchAll(/view\(\s*\n\s*"([a-z0-9-]+)"/g)) {
   appNames.push(m[1]);
 }
-if (!appNames.includes('home') || appNames.length < 26) {
+if (!appNames.includes('home') || appNames.length < 27) {
   throw new Error(`unexpected APP_REGISTRY parse: ${appNames.length} (${appNames.join(', ')})`);
 }
 const allViews = [...appNames, 'agents'];
@@ -251,6 +251,7 @@ const VIEW_TEMPLATES = {
   settings: 'core/crates/solstone-core-settings-web/assets/workspace.html',
   sources: 'core/crates/solstone-core-convey-shell/assets/sources/workspace.html',
   speakers: 'core/crates/solstone-core-convey-shell/assets/speakers/workspace.html',
+  archive: 'core/crates/solstone-core-archive-web/assets/workspace.html',
   stats: 'core/crates/solstone-core-stats-web/assets/workspace.html',
   support: 'core/crates/solstone-core-support-web/assets/workspace.html',
   thinking: 'core/crates/solstone-core-convey-shell/assets/thinking/workspace.html',
@@ -478,6 +479,8 @@ function probeViewScripts() {
     ['health', 'core/crates/solstone-core-health-web/assets/static/health.js'],
     ['backup', 'core/crates/solstone-core-backup-web/assets/backup.js'],
     ['settings', 'core/crates/solstone-core-settings-web/assets/workspace.html'],
+    ['archive', 'core/crates/solstone-core-archive-web/assets/static/archive.js'],
+    ['archive', 'core/crates/solstone-core-archive-web/assets/static/stars.js'],
     ['stats', 'core/crates/solstone-core-stats-web/assets/static/dashboard.js'],
     ['thinking', 'core/crates/solstone-core-convey-shell/assets/thinking/thinking.js'],
     ['year', 'core/crates/solstone-core-convey-shell/assets/year/year.js'],
@@ -646,7 +649,7 @@ const report = {
     window_bundle: windowBundleOk,
     select_branches: selectBranchesOk,
     arg_token_roundtrip: argTokenRoundtripOk,
-    views_complete: viewsComplete && views.size >= 28,
+    views_complete: viewsComplete && views.size >= 29,
   },
   unhandled_rejections: unhandledRejections,
   entries,

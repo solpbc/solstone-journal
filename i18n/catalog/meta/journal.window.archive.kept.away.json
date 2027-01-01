@@ -1,0 +1,16 @@
+{
+  "description": "On the page that says where the archive is kept. The drive isn't connected.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3d04a4f76e8bdbb33302cf2de5ce720081087efd107063e54a08e525a219e2b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

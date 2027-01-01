@@ -1,0 +1,252 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// How safely the archive is kept, in words and as a bar. The journal works out
+// the stars, the one reason and the one next step; this says them. It reads
+// nothing and keeps nothing.
+//
+// A page is sent only the messages its own files name in full, so every code
+// has its message's whole id here. Never build one.
+(function (global) {
+  'use strict';
+
+  const STARS = 5;
+  // A name the owner gave can be a whole path. The strip shows its start, so
+  // the words after it keep their place. What is read aloud has all of it.
+  const SHOWN_NAME = 28;
+
+  const count = (value) => (Number.isFinite(value) && value > 0 ? value : 0);
+
+  function short(name) {
+    const letters = Array.from(String(name));
+    return letters.length > SHOWN_NAME ? `${letters.slice(0, SHOWN_NAME - 1).join('').trimEnd()}…` : String(name);
+  }
+
+  function size(bytes) {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    let value = count(bytes);
+    let at = 0;
+    while (value >= 1000 && at < units.length - 1) {
+      value /= 1000;
+      at += 1;
+    }
+    if (at === 0 || value >= 10) return `${Math.round(value)} ${units[at]}`;
+    return `${global.JournalI18n.decimal(value, 1)} ${units[at]}`;
+  }
+
+  const day = (date) => global.JournalI18n.dateInSentence(global.JournalFormat.day(String(date).replaceAll('-', '')));
+
+  const parts = (now) => (Array.isArray(now.bar && now.bar.parts) ? now.bar.parts : []);
+  const placeOf = (now, id) => parts(now).find((part) => part.place === id) || (parts(now).length === 1 ? parts(now)[0] : null);
+
+  function bundleName(now, id) {
+    const first = now.waiting && now.waiting.first;
+    const reason = now.reason && { id: now.reason.bundle, name: now.reason.name };
+    return [reason, first, now.lowest].find((one) => one && one.name && (!id || one.id === id))?.name || '';
+  }
+
+  // What waits is of three kinds: bundles that need the owner, bundles on their
+  // way, and bundles the drive has all of that are too new to count.
+  function waits(now) {
+    const waiting = now.waiting || {};
+    const all = count(waiting.count);
+    const mine = Math.min(all, count(waiting.needs_you));
+    const first = waiting.first || {};
+    const saved = waiting.saved || (all === 1 && first.place_has_it === true ? { count: 1, bytes: waiting.bytes } : {});
+    const inside = Math.min(all - mine, count(saved.count));
+    return { mine, inside, coming: all - mine - inside, bytes: Math.max(0, count(waiting.bytes) - count(saved.bytes)), first };
+  }
+
+  // Each answers [message id, arguments]. A name that isn't known changes the
+  // sentence, and is never left as a gap in it.
+  const WHY = {
+    key_untested: () => ['journal.window.archive.why.key.untested'],
+    key_overdue: () => ['journal.window.archive.why.key.overdue'],
+    nowhere(now) {
+      const bundle = bundleName(now, now.reason.bundle);
+      return bundle ? ['journal.window.archive.why.nowhere', { bundle }] : ['journal.window.archive.why.nowhere.unnamed'];
+    },
+    place_locked(now) {
+      const place = placeOf(now, now.reason.place);
+      return place ? ['journal.window.archive.why.locked', { place: place.name }] : ['journal.window.archive.why.unknown'];
+    },
+    unreadable(now) {
+      const bundle = bundleName(now, now.reason.bundle);
+      return bundle ? ['journal.window.archive.why.unreadable', { bundle }] : ['journal.window.archive.why.unreadable.unnamed'];
+    },
+    not_checked(now) {
+      const place = placeOf(now, now.reason.place);
+      return place ? ['journal.window.archive.why.unchecked', { place: place.name }] : ['journal.window.archive.why.unknown'];
+    },
+    only_copy(now) {
+      const place = placeOf(now, now.reason.place);
+      if (!place) return ['journal.window.archive.why.unknown'];
+      return [place.kind === 'internal' ? 'journal.window.archive.why.only.inside' : 'journal.window.archive.why.only', { place: place.name }];
+    },
+  };
+
+  function why(now) {
+    // Nothing counts yet: nothing was put in, or the first is on its way, or it
+    // is in and too new to count.
+    if (now.stars === undefined) {
+      const { mine, inside, coming, first } = waits(now);
+      if (!mine && !inside && !coming) return ['journal.window.archive.why.empty'];
+      if (first.place_has_it === true && first.counts_from) return ['journal.window.archive.why.first.in', { day: day(first.counts_from) }];
+      return ['journal.window.archive.why.first'];
+    }
+    const code = now.reason && now.reason.code;
+    return Object.hasOwn(WHY, code) ? WHY[code](now) : ['journal.window.archive.why.unknown'];
+  }
+
+  const needs = (now, step) => {
+    const bundle = bundleName(now, step.bundle);
+    return bundle ? ['journal.window.archive.next.needs', { bundle }] : ['journal.window.archive.next.look'];
+  };
+  const plugBack = (now, step) => {
+    const place = placeOf(now, step.place);
+    return place ? ['journal.window.archive.next.plug', { place: place.name }] : ['journal.window.archive.next.look'];
+  };
+
+  const NEXT = {
+    // The key is typed only on the journal's own computer. "it" is the key only
+    // when the reason before it was about the key.
+    test_key(now, step) {
+      if (step.by) return ['journal.window.archive.next.key.by', { day: day(step.by) }];
+      const code = now.reason && now.reason.code;
+      if (code === 'key_overdue') {
+        return [now.here ? 'journal.window.archive.next.key.again' : 'journal.window.archive.next.key.again.there'];
+      }
+      if (code === 'key_untested') {
+        return [now.here ? 'journal.window.archive.next.key' : 'journal.window.archive.next.key.there'];
+      }
+      return [now.here ? 'journal.window.archive.next.key.named' : 'journal.window.archive.next.key.named.there'];
+    },
+    bring_in(now) {
+      const inside = parts(now).length > 0 && parts(now).every((part) => part.kind === 'internal');
+      return [inside ? 'journal.window.archive.next.first.inside' : 'journal.window.archive.next.first'];
+    },
+    keep_originals: () => ['journal.window.archive.next.keep'],
+    plug_in: plugBack,
+    plug_in_place: plugBack,
+    place_failing: needs,
+    check_place(now, step) {
+      const place = placeOf(now, step.place);
+      return place ? ['journal.window.archive.next.check', { place: place.name }] : ['journal.window.archive.next.look'];
+    },
+    see_files: () => ['journal.window.archive.next.files'],
+    // With nothing on its way, what's left is the two weeks. The original isn't
+    // to go meanwhile, nor after them with one drive.
+    wait: (now) => [waits(now).coming ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep'],
+    unread_files(now, step) {
+      const bundle = bundleName(now, step.bundle);
+      return bundle ? ['journal.window.archive.next.missing', { bundle }] : ['journal.window.archive.next.look'];
+    },
+    plug_in_source(now, step) {
+      if (step.source) return ['journal.window.archive.next.plug.source', { source: step.source }];
+      return needs(now, step);
+    },
+    make_room(now, step) {
+      const first = waits(now).first;
+      const on = step.on || (first.why === 'make_room' && first.on);
+      if (on === 'journal') return ['journal.window.archive.next.room.journal'];
+      const place = on && placeOf(now, on);
+      return place ? ['journal.window.archive.next.room', { place: place.name }] : ['journal.window.archive.next.look'];
+    },
+    missing_part: needs,
+    password: needs,
+    closed_folders: needs,
+    source_changed: needs,
+    nothing_saved: needs,
+    failed: needs,
+  };
+
+  function next(now) {
+    const step = now.next || {};
+    return Object.hasOwn(NEXT, step.do) ? NEXT[step.do](now, step) : ['journal.window.archive.next.look'];
+  }
+
+  const WAITS = {
+    unread_files: 'journal.window.archive.way.unread',
+    plug_in_source: 'journal.window.archive.way.source.gone',
+    plug_in_place: 'journal.window.archive.way.place',
+    place_failing: 'journal.window.archive.way.failing',
+    make_room: 'journal.window.archive.way.room',
+    missing_part: 'journal.window.archive.way.part',
+    password: 'journal.window.archive.way.password',
+    closed_folders: 'journal.window.archive.way.folders',
+    source_changed: 'journal.window.archive.way.changed',
+    nothing_saved: 'journal.window.archive.way.nothing',
+    failed: 'journal.window.archive.way.failed',
+  };
+
+  // What is on its way in has its own line, because the stars don't count it
+  // yet. Null when there is nothing. What is in and too new to count has no line:
+  // it is as safe as the drive it is on, and its own page says from when it counts.
+  function way(now) {
+    const { mine, coming, first, ...left } = waits(now);
+    if (!mine && !coming) return null;
+    const bundle = first.name || '';
+    const bytes = left.bytes ? size(left.bytes) : '';
+    if (mine) {
+      const code = first.why;
+      const source = now.next && now.next.do === code && now.next.source;
+      if (mine === 1 && bundle && source) return { tone: 'needs', words: ['journal.window.archive.way.source', { bundle, source }] };
+      const known = mine === 1 && bundle && Object.hasOwn(WAITS, code);
+      return { tone: 'needs', words: known ? [WAITS[code], { bundle }] : ['journal.window.archive.way.needs', { count: mine }] };
+    }
+    // The one that is named is the oldest, which may be in by now.
+    const many = coming > 1 || !bundle || first.place_has_it === true;
+    if (!bytes) return { tone: '', words: many ? ['journal.window.archive.way.coming.many', { count: coming }] : ['journal.window.archive.way.coming', { bundle }] };
+    return { tone: '', words: many ? ['journal.window.archive.way.coming.many.size', { count: coming, size: bytes }] : ['journal.window.archive.way.coming.size', { bundle, size: bytes }] };
+  }
+
+  const KINDS = ['fresh', 'amber', 'red', 'writing', 'unreadable'];
+
+  // One part for each place. Its pieces are shares of everything in the
+  // archive, and never add up to more than all of it.
+  function bar(now) {
+    const all = count(now.bar && now.bar.of);
+    return parts(now).map((part) => {
+      let room = 1;
+      const pieces = [];
+      for (const kind of KINDS) {
+        const share = all ? Math.min(room, count(part[kind]) / all) : 0;
+        room -= share;
+        if (share > 0) pieces.push({ kind, share });
+      }
+      return { place: part.place, pieces };
+    });
+  }
+
+  const moving = (now) => Boolean(now && (parts(now).some((part) => count(part.writing))
+    || waits(now).coming));
+
+  // Arguments as the catalog takes them: a count picks the word form, and its
+  // written form is a string beside it.
+  function say([id, args = {}], { whole = false } = {}) {
+    const given = [];
+    for (const [name, value] of Object.entries(args)) {
+      if (name === 'count') {
+        given.push(['count_quantity', global.JournalI18n.cardinalQuantity(value)],
+          ['count', value.toLocaleString(global.JournalI18n.formatLocale)]);
+      } else {
+        given.push([name, whole || name === 'day' || name === 'size' ? String(value) : short(value)]);
+      }
+    }
+    return global.JournalI18n.render(id, given);
+  }
+
+  // How many, for someone who can't see them. None yet, and none right now,
+  // are two different things.
+  function spoken(now) {
+    if (now.stars === undefined || (now.reason && now.reason.code === 'key_untested')) {
+      return global.JournalI18n.render('journal.window.archive.stars.yet');
+    }
+    if (!now.stars) return global.JournalI18n.render('journal.window.archive.stars.none');
+    return global.JournalI18n.render('journal.window.archive.stars.of', [['count', String(now.stars)]]);
+  }
+
+  const api = { STARS, KINDS, short, size, day, parts, waits, why, next, way, bar, moving, say, spoken };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.SolArchiveStars = api;
+})(typeof window !== 'undefined' ? window : globalThis);

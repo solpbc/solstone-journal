@@ -1,0 +1,16 @@
+{
+  "description": "On the page that says where the archive is kept. What earns two stars.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc5f01e46f79567768dfacbda6d4f4bf2470626e3db6c37447a6747d02f561dd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

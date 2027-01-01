@@ -1,0 +1,25 @@
+{
+  "description": "On the page that says where the archive is kept. How much of the archive the drive has.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $size } is a file size, such as 700 GB. { $all } is a file size, such as 812 GB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    },
+    {
+      "name": "all",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b54b88a0090fd6c50d99c3b5f20f1d75aa8393f19cd9b5ac8f53841376b728e3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Line under the stars about a bundle that isn't in the archive yet. One file of an export that came in several parts isn't there.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $bundle } is the name the owner gave the bundle. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "bundle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b5755f3bfa39abede705a9c1eea7f3c26464c9cf1e73a3645a3f25ad5d7fb77e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -5382,6 +5382,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-archive-web"
+version = "2.0.128"
+dependencies = [
+ "axum",
+ "solstone-core-convey-http",
+]
+
+[[package]]
 name = "solstone-core-artifact-download"
 version = "2.0.128"
 dependencies = [
@@ -5855,6 +5863,7 @@ dependencies = [
  "sha2 0.10.9",
  "socket2",
  "solstone-core-about",
+ "solstone-core-archive-web",
  "solstone-core-backup",
  "solstone-core-backup-cli",
  "solstone-core-backup-runtime",

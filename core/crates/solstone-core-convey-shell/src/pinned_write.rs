@@ -18,7 +18,8 @@ use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_c
 use solstone_core_journal_io::LockOptions;
 
 use crate::JournalRoot;
-use crate::pinned::{current_view, is_pinnable, known_view, mark_offer_seen, toggle};
+use crate::pinned::{current_view, is_pinnable, known_view, mark_offer_seen, shown, toggle};
+use crate::session_gate::hidden_app;
 
 /// A pin request is one view name and a boolean.
 const MAX_BODY_BYTES: usize = 4096;
@@ -69,7 +70,7 @@ pub(crate) async fn put_pins(
             ),
         );
     };
-    if !known_view(&view) {
+    if !known_view(&view) || hidden_app(&view, &journal.0) {
         return refuse(
             locale,
             window_catalog::text(locale, "journal.window.shell.error.unknown.view"),
@@ -101,7 +102,7 @@ pub(crate) async fn put_pins(
         Ok(transaction) => match transaction.value {
             Ok(pinned) => (
                 StatusCode::OK,
-                Json(serde_json::json!({ "pinned": pinned })),
+                Json(serde_json::json!({ "pinned": shown(pinned, &journal.0) })),
             )
                 .into_response(),
             Err(detail) => refuse(locale, detail),
@@ -151,7 +152,7 @@ pub(crate) async fn put_pin_offers(
         );
     };
     let view = view.to_owned();
-    if !known_view(&view) {
+    if !known_view(&view) || hidden_app(&view, &journal.0) {
         return refuse(
             locale,
             window_catalog::text(locale, "journal.window.shell.error.unknown.view"),
@@ -186,7 +187,7 @@ pub(crate) async fn put_pin_offers(
         Ok(transaction) => match transaction.value {
             Ok(seen) => (
                 StatusCode::OK,
-                Json(serde_json::json!({ "pin_offers_seen": seen })),
+                Json(serde_json::json!({ "pin_offers_seen": shown(seen, &journal.0) })),
             )
                 .into_response(),
             Err(detail) => refuse(locale, detail),
@@ -740,13 +741,15 @@ mod tests {
                 "thinking",
                 "curation",
                 "agents",
+                "archive",
                 "backup",
             ])
         );
         let journal = established();
         let app = router(journal.path().to_path_buf());
         for field in fields {
-            if field.view == "agents" {
+            // The archive is hidden, and what it reads isn't served yet.
+            if field.view == "agents" || field.view == "archive" {
                 continue;
             }
             let (status, _, body) = call(app.clone(), "GET", &field.url, None, b"").await;

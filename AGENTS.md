@@ -471,7 +471,7 @@ readers with `make windows-app-catalog`. Keep setup event names, command
 arguments and journal responses in their existing contracts.
 
 Use `i18n/catalog/source/en-US.ftl` for copy in `solstone-core-convey-shell`,
-`solstone-core-backup-web`, `solstone-core-facets-web`,
+`solstone-core-archive-web`, `solstone-core-backup-web`, `solstone-core-facets-web`,
 `solstone-core-health-web`, `solstone-core-home-web`, `solstone-core-import-web`,
 `solstone-core-map-web`, `solstone-core-records-web`, `solstone-core-settings-web`,
 `solstone-core-stats-web`, `solstone-core-support-web` and

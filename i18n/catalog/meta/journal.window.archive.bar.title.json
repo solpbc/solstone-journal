@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the box that explains the bar under the stars, and the name of the button that opens it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82b7771abfee76c60a461bd22f175df59734c6b3dce844ea1e8991a458e1876c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

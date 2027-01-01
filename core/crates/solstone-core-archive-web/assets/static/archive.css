@@ -1,0 +1,87 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+   Copyright (c) 2026 sol pbc */
+
+.archive-view { min-width: 0; container: archive-view / inline-size; }
+.archive-view:focus { outline: none; }
+.archive-view [hidden] { display: none; }
+
+/* The stars, pinned where the page starts. The view around them is as tall as
+   the page, so they stay to its end. Room for three lines on a phone and two
+   beside the stars: every reason and next step fits, so the page under it never
+   moves. */
+.archive-strip { position: sticky; top: var(--window-top, 0px); z-index: 5; display: flex; background: var(--paper); border-bottom: 1px solid var(--hairline-2); color: var(--ink); }
+body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
+.archive-strip-link { flex: 1; min-width: 0; display: grid; gap: 7px; padding: 10px 16px 11px; color: inherit; text-decoration: none; }
+.archive-strip-words { min-height: 4.05em; font-size: 0.875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.archive-strip-words b { font-weight: 600; }
+.archive-strip-link:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.archive-strip-link:focus-visible, .archive-info:focus-visible, .archive-button:focus-visible, .archive-again:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.archive-info { position: absolute; inset-block-start: 2px; inset-inline-start: 176px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ink-soft); cursor: pointer; }
+.archive-icon { display: inline-flex; flex: none; }
+.archive-icon svg { width: 20px; height: 20px; }
+
+.archive-stars { display: inline-flex; gap: 2px; flex: none; }
+.archive-stars svg { width: 28px; height: 28px; fill: none; stroke: var(--ink-faint); stroke-width: 1.4; stroke-linejoin: round; }
+.archive-stars svg.is-lit { fill: var(--orange); stroke: var(--orange-ink); }
+.archive-stars--small svg { width: 18px; height: 18px; }
+
+/* One part for each place. Solid is written and read back, stripes are being
+   written, and what is left empty isn't there yet. */
+.archive-bar { display: flex; gap: 4px; height: 10px; }
+.archive-bar-place { flex: 1; display: flex; overflow: hidden; border-radius: 4px; background: var(--cream); box-shadow: inset 0 0 0 1px var(--hairline-2); }
+.archive-bar-fresh { background: var(--orange-ink); }
+.archive-bar-writing { background: repeating-linear-gradient(115deg, var(--orange-ink) 0 3px, var(--orange-wash) 3px 7px); }
+.archive-bar-amber { background: repeating-linear-gradient(90deg, var(--ink-soft) 0 5px, var(--hairline-2) 5px 8px); }
+.archive-bar-red { background: var(--danger); }
+.archive-bar-unreadable { background: repeating-linear-gradient(45deg, var(--danger) 0 3px, var(--paper) 3px 6px); }
+.archive-bar-rest { background: var(--cream); box-shadow: inset 0 0 0 1px var(--hairline-2); }
+
+.archive-info-box { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-start: 12px; box-sizing: border-box; width: min(400px, calc(100% - 24px)); max-height: calc(100dvh - var(--window-top, 0px) - var(--archive-strip-height, 140px) - 90px); overflow-y: auto; padding: 14px 16px; border: 1px solid var(--hairline-2); border-radius: 12px; background: var(--paper); box-shadow: 0 10px 34px rgb(0 0 0 / 0.18); font-size: 0.9375rem; line-height: 1.4; }
+.archive-info-box h2, .archive-card h2, .archive-points h2 { margin: 0 0 4px; font-size: 1rem; line-height: 1.3; }
+.archive-info-box p { margin: 0 0 10px; }
+.archive-info-box ul { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
+.archive-info-box li { display: flex; align-items: center; gap: 11px; }
+.archive-swatch { flex: none; width: 34px; height: 10px; border-radius: 4px; }
+
+.archive-way { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 16px; min-height: 44px; box-sizing: border-box; border-bottom: 1px solid var(--hairline-2); background: var(--paper); color: var(--ink); font-size: 0.875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.archive-way--needs { background: var(--orange-wash); }
+.archive-way--old { color: var(--ink-soft); }
+.archive-button, .archive-again { min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--cream-bright); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+
+.archive-page { box-sizing: border-box; }
+.archive-lede { max-width: 62ch; margin: 0 0 16px; color: var(--ink-soft); }
+.archive-card { max-width: none; margin: 0 0 16px; padding: 16px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--paper); line-height: 1.45; }
+.archive-card p { max-width: 62ch; margin: 0 0 8px; color: var(--ink-soft); }
+.archive-card p:last-child { margin-bottom: 0; }
+.archive-what { font-size: 1.0625rem; }
+.archive-points { display: grid; gap: 16px 26px; margin: 4px 0 20px; padding: 0; list-style: none; }
+.archive-points p { margin: 0; color: var(--ink-soft); line-height: 1.4; }
+
+.archive-place { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.archive-place .archive-icon { color: var(--ink-soft); }
+.archive-place h2 { margin: 0; overflow-wrap: anywhere; }
+.archive-place p { margin: 0; font-size: 0.9375rem; }
+.archive-place-checked, .archive-place .archive-bar, .archive-place-held { grid-column: 1 / -1; }
+.archive-place .archive-bar { margin: 6px 0 2px; }
+.archive-section { margin: 22px 0 6px; font-size: 1rem; }
+.archive-rungs { margin: 0 0 14px; padding: 0; list-style: none; }
+.archive-rungs li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hairline); line-height: 1.35; }
+.archive-note { max-width: 62ch; margin: 0 0 10px; color: var(--ink-soft); }
+
+@container archive-view (min-width: 640px) {
+  .archive-strip-link { grid-template-columns: 246px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 26px; align-items: center; padding: 12px 20px; }
+  .archive-strip-words { grid-column: 2; grid-row: 1 / 3; display: block; align-content: center; min-height: 2.7em; font-size: 0.9375rem; }
+  .archive-info { inset-block-start: 4px; inset-inline-start: 176px; }
+  .archive-way { padding-inline: 20px; }
+  .archive-points { grid-template-columns: 1fr 1fr; }
+  .archive-place { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .archive-place-checked { grid-column: auto; text-align: end; }
+}
+
+/* Narrower than that, the longest sentences take a third line. */
+@container archive-view (min-width: 640px) and (max-width: 960px) {
+  .archive-strip-words { min-height: 4.05em; }
+}
+
+/* What the keyboard reaches stops below the stars. */
+html:has(body.archive-strip-shown) { scroll-padding-top: calc(var(--window-top, 0px) + var(--archive-strip-height, 0px) + 8px); }

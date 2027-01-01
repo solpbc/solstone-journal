@@ -1,0 +1,21 @@
+{
+  "description": "Read aloud in place of the drawn stars.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $count } is a number from 1 to 5.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "361af770c76230644675b2b3abf4a255c498313e6ab32aa7cba5676feb6d7589",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -19,6 +19,7 @@ use serde_json::{Map, Value};
 use solstone_core_journal_config::{ConfigLoadError, read_journal_config};
 
 use crate::registry::served_apps;
+use crate::session_gate::hidden_app;
 
 pub(crate) const PINNED_VIEWS_KEY: &str = "pinned_views";
 pub(crate) const PIN_OFFERS_SEEN_KEY: &str = "pin_offers_seen";
@@ -128,9 +129,16 @@ pub fn read_shell_pin_state(journal_root: &Path) -> Result<ShellPinState, Config
     let read = read_journal_config(journal_root)?;
     let config = read.config.as_ref();
     Ok(ShellPinState {
-        pinned: pinned_from_config(config),
-        pin_offers_seen: pin_offers_seen_from_config(config),
+        pinned: shown(pinned_from_config(config), journal_root),
+        pin_offers_seen: shown(pin_offers_seen_from_config(config), journal_root),
     })
+}
+
+/// What an answer may name. The saved list keeps a hidden view's pin, because
+/// the next change writes the list back, and the view can return.
+pub(crate) fn shown(mut views: Vec<String>, journal_root: &Path) -> Vec<String> {
+    views.retain(|view| !hidden_app(view, journal_root));
+    views
 }
 
 pub(crate) fn pinned_from_config(config: Option<&Map<String, Value>>) -> Vec<String> {

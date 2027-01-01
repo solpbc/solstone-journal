@@ -5,6 +5,7 @@ const MORE_STATE_FIELDS = [
   {"view":"experiences","url":"/app/experiences/api/index","path":["coverage"]},
   {"view":"activities","url":"/app/activities/api/index","path":["coverage"]},
   {"view":"memories","url":"/app/transcripts/api/index","path":["coverage"]},
+  {"view":"archive","url":"/app/archive/api/now","path":["archive"]},
   {"view":"map","url":"/app/map/api/index","path":["coverage"]},
   {"view":"body","url":"/app/body/api/index","path":["coverage"]},
   {"view":"items","url":"/app/items/api/list?limit=0","path":["total_all"]},
@@ -97,6 +98,15 @@ const MORE_STATE_FIELDS = [
       if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return null;
       if (count > 0) return { text: window.JournalI18n.render('journal.window.more.items.count', [['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', formatCount(count)]]), action: false };
       return { text: window.JournalI18n.render('journal.window.more.text.nothing.yet'), action: false };
+    }
+    if (view === 'archive') {
+      if (body.archive === 'can_turn_on') return { text: window.JournalI18n.render('journal.window.archive.more.off'), action: false };
+      if (body.archive !== 'on') return null;
+      if (!body.bundles) return { text: window.JournalI18n.render('journal.window.more.text.nothing.yet'), action: false };
+      if (!Number.isInteger(body.stars)) return { text: window.JournalI18n.render('journal.window.archive.more.yet'), action: false };
+      return body.stars > 0
+        ? { text: window.JournalI18n.render('journal.window.archive.more.stars', [['count', String(body.stars)]]), action: false }
+        : { text: window.JournalI18n.render('journal.window.archive.more.none'), action: true };
     }
     if (view === 'import') {
       if (typeof body.total !== 'number') return null;

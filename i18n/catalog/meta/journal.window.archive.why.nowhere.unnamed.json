@@ -1,0 +1,16 @@
+{
+  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. Used when the bundle's name isn't known.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5ba0a1c6542466fe36c6010daff75f90bdf2bd4a69ef25d4f4723b1ef1b71614",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. A check reads everything on the drive back.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name the owner gave the drive. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d0ac36ac098f32a21b72f20d0fc68e962d9cb9b4fc3c61aad1559853feff0c1c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

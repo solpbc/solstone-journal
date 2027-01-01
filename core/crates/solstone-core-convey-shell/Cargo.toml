@@ -326,6 +326,7 @@ solstone-core-transcripts-web.workspace = true
 solstone-core-map-web.workspace = true
 solstone-core-health-web.workspace = true
 solstone-core-profile-web.workspace = true
+solstone-core-archive-web.workspace = true
 solstone-core-stats-web.workspace = true
 solstone-core-home-web.workspace = true
 solstone-core-home.workspace = true

@@ -26,13 +26,18 @@ mod bundle {
 }
 
 fn established_journal() -> tempfile::TempDir {
+    journal_with(br#"{"setup":{"completed_at":1}}"#)
+}
+
+/// A journal that shows every view there is, the hidden archive too.
+fn released_journal() -> tempfile::TempDir {
+    journal_with(br#"{"setup":{"completed_at":1},"bundles":{"released":true}}"#)
+}
+
+fn journal_with(settings: &[u8]) -> tempfile::TempDir {
     let journal = tempfile::tempdir().unwrap();
     std::fs::create_dir(journal.path().join("config")).unwrap();
-    std::fs::write(
-        journal.path().join("config/journal.json"),
-        br#"{"setup":{"completed_at":1}}"#,
-    )
-    .unwrap();
+    std::fs::write(journal.path().join("config/journal.json"), settings).unwrap();
     journal
 }
 
@@ -1039,7 +1044,7 @@ async fn the_shipped_app_table_and_the_served_names_match_each_router() {
 
     // A router without the agents routes names exactly its served apps, and
     // `/api/shell` carries only the per-request part.
-    let journal = established_journal();
+    let journal = released_journal();
     let app = served(journal.path());
     let (status, headers, body) = get(&app, "/api/shell", &[]).await;
     assert_eq!(status, StatusCode::OK);
@@ -1072,11 +1077,108 @@ async fn the_shipped_app_table_and_the_served_names_match_each_router() {
     );
 }
 
+// Nothing tells an owner that the archive exists until `bundles.released` is
+// set: not its addresses, before setup or with damaged settings either, and
+// not the shell's answer or the pins. Each answers as for a name nobody knows.
+#[tokio::test]
+async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
+    for settings in [
+        &br#"{"setup":{"completed_at":1}}"#[..],
+        br#"{"setup":{"completed_at":1},"bundles":{"released":false}}"#,
+        br#"{"setup":{"completed_at":1},"bundles":{"released":"true"}}"#,
+        br#"{}"#,
+        br#"{"setup":{"completed_at":1"#,
+    ] {
+        let journal = journal_with(settings);
+        let app = served(journal.path());
+        for rest in ["", "/", "/workspace", "/static/archive.js", "/api/now"] {
+            let (status, _, body) = get(&app, &format!("/app/archive{rest}"), &[]).await;
+            let unknown = get(&app, &format!("/app/nothing{rest}"), &[]).await;
+            let settings = String::from_utf8_lossy(settings);
+            assert_eq!((status, body), (unknown.0, unknown.2), "{rest} {settings}");
+            assert_eq!(status, StatusCode::NOT_FOUND, "{rest} {settings}");
+            let post = async |path: String| {
+                let request = Request::post(path)
+                    .extension(solstone_core_convey_http::identity::AccessBasis::Localhost)
+                    .body(Body::empty())
+                    .unwrap();
+                let response = app.clone().oneshot(request).await.unwrap();
+                let status = response.status();
+                let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+                    .await
+                    .unwrap();
+                (status, body)
+            };
+            let hidden = post(format!("/app/archive{rest}")).await;
+            let unknown = post(format!("/app/nothing{rest}")).await;
+            assert_eq!(hidden, unknown, "POST {rest} {settings}");
+        }
+    }
+
+    async fn put(app: &Router, path: &str, body: Value) -> (StatusCode, Value) {
+        let request = Request::put(path)
+            .extension(solstone_core_convey_http::identity::AccessBasis::Localhost)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        let status = response.status();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, serde_json::from_slice(&body).unwrap())
+    }
+    async fn shell(app: &Router) -> String {
+        String::from_utf8(get(app, "/api/shell", &[]).await.2).unwrap()
+    }
+    let pin = |view: &str| serde_json::json!({ "view": view, "pinned": true });
+    let seen = |view: &str| serde_json::json!({ "view": view });
+
+    let journal = released_journal();
+    let app = served(journal.path());
+    assert_eq!(
+        put(&app, "/api/shell/pins", pin("archive")).await.0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        put(&app, "/api/shell/pin-offers", seen("archive")).await.0,
+        StatusCode::OK
+    );
+    assert_eq!(shell(&app).await.matches("\"archive\"").count(), 3);
+
+    // Hidden again, in the same running journal.
+    let file = journal.path().join("config/journal.json");
+    let released = std::fs::read_to_string(&file).unwrap();
+    let mut settings: Value = serde_json::from_str(&released).unwrap();
+    settings["bundles"]["released"] = Value::Bool(false);
+    std::fs::write(&file, settings.to_string()).unwrap();
+    assert!(!shell(&app).await.contains("archive"));
+    for (path, body) in [
+        ("/api/shell/pins", pin as fn(&str) -> Value),
+        ("/api/shell/pin-offers", seen),
+    ] {
+        let hidden = put(&app, path, body("archive")).await;
+        assert_eq!(hidden, put(&app, path, body("nothing")).await, "{path}");
+        assert_eq!(hidden.0, StatusCode::BAD_REQUEST, "{path}");
+    }
+    // Another pin's change neither names it nor loses it.
+    let (status, answer) = put(&app, "/api/shell/pins", pin("search")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(!answer.to_string().contains("archive"), "{answer}");
+    let saved: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    assert!(
+        saved["convey"]["pinned_views"]
+            .as_array()
+            .unwrap()
+            .contains(&Value::String("archive".to_owned()))
+    );
+}
+
 // Every compressible file is answered from its build-time gzip copy, and the
 // answer is the plain answer gzipped, with the same validator rules as before.
 #[tokio::test]
 async fn every_precompressed_answer_is_the_plain_answer_with_its_validators() {
-    let journal = established_journal();
+    let journal = released_journal();
     let app = served(journal.path());
     let mut checked = 0;
     let mut paths: Vec<(String, Option<&'static str>)> = Vec::new();
@@ -1334,7 +1436,7 @@ fn stem(path: &str) -> String {
 
 #[tokio::test]
 async fn the_entry_table_is_every_views_fragment_tags_at_names_the_journal_serves() {
-    let journal = established_journal();
+    let journal = released_journal();
     let app = served(journal.path());
     let (status, _, page) = get(&app, "/app/home/", &[]).await;
     assert_eq!(status, StatusCode::OK);
@@ -1480,7 +1582,7 @@ fn a_declaration_a_page_could_not_honour_stops_the_build() {
 /// run on every open, so each declared address has to be in the view's code.
 #[tokio::test]
 async fn every_declared_first_read_is_one_the_views_code_asks_for() {
-    let journal = established_journal();
+    let journal = released_journal();
     let app = served(journal.path());
     let mut checked = 0;
     for view in &shell_registry().apps {

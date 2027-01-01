@@ -1132,7 +1132,7 @@ asyncCase('more page groups every served view except more', async () => {
 
   const groupNames = (group) => root.querySelectorAll('[data-focus="' + group + '"] .more-card')
     .map((card) => card.getAttribute('data-app-name'));
-  assert.deepStrictEqual(groupNames('keeps'), ['home', 'experiences', 'activities', 'memories', 'items', 'map', 'body', 'year', 'search']);
+  assert.deepStrictEqual(groupNames('keeps'), ['home', 'experiences', 'activities', 'memories', 'archive', 'items', 'map', 'body', 'year', 'search']);
   assert.strictEqual(root.querySelector('[data-pin-view="memories"]').getAttribute('aria-pressed'), 'false');
   assert.deepStrictEqual(groupNames('shape'), ['entities', 'speakers', 'curation']);
   assert.deepStrictEqual(groupNames('runs'), ['thinking', 'health', 'network', 'sources', 'agents', 'backup', 'import', 'export', 'stats', 'settings', 'support', 'notifications']);
@@ -1464,6 +1464,32 @@ asyncCase('state lines skip a rejection, a hang, and an unexpected shape', async
   assert.ok(stateOf('thinking').classList.contains('more-state-action'));
   assert.ok(!root.querySelector('.more-pin-error'));
   assert.ok(!root.innerHTML.includes("couldn't"));
+});
+
+asyncCase('the archive card says how it stands, and without a card nothing asks', async () => {
+  const lineFor = async (answer) => {
+    const harness = createHarness({ pinned: [] });
+    harness.window.apiJson = (url) => (url === '/app/archive/api/now' ? Promise.resolve(answer) : Promise.reject(new Error(url)));
+    const root = await paintMore(harness, { timeout: 40 });
+    const slot = root.querySelector('.more-card[data-app-name="archive"] .more-state');
+    return [slot.hidden ? '' : slot.textContent, slot.classList.contains('more-state-action')];
+  };
+  assert.deepStrictEqual(await lineFor({ archive: 'can_turn_on' }), ['off', false]);
+  assert.deepStrictEqual(await lineFor({ archive: 'on' }), ['nothing yet', false]);
+  assert.deepStrictEqual(await lineFor({ archive: 'on', bundles: 1 }), ['no stars yet', false]);
+  assert.deepStrictEqual(await lineFor({ archive: 'on', bundles: 1, stars: 0 }), ['no stars', true]);
+  assert.deepStrictEqual(await lineFor({ archive: 'on', bundles: 3, stars: 2 }), ['2 of 5 stars', false]);
+  assert.deepStrictEqual(await lineFor({ unexpected: true }), ['', false]);
+
+  const shell = shellFixture({ pinned: [] });
+  shell.apps = shell.apps.filter((app) => app.name !== 'archive');
+  const hidden = createHarness({ shell });
+  const asked = [];
+  hidden.window.apiJson = (url) => { asked.push(url); return Promise.reject(new Error(url)); };
+  const root = await paintMore(hidden, { timeout: 40 });
+  assert.ok(asked.length > 3);
+  assert.deepStrictEqual(asked.filter((url) => url.includes('archive')), []);
+  assert.ok(!root.innerHTML.includes('archive'));
 });
 
 asyncCase('state lines show positive and zero states for curation, agents, and backup', async () => {

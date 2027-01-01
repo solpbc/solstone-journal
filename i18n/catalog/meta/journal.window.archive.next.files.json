@@ -1,0 +1,16 @@
+{
+  "description": "The one next step beside the stars, in bold, after the sentence with the reason. The reason before says that some files couldn't be read back.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ef66554fc8632c929b29d03c858b775e59d2ce3410cef12bbb1e021103d2492f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

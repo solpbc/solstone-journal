@@ -1,0 +1,16 @@
+{
+  "description": "What the archive view is for, on its card in the more view.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a0c2d4423ea871a3f3899ef2fd2b54f11d5a6eb3c1dcd90822060980b2d026a6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

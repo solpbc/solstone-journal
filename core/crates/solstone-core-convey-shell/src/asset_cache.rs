@@ -644,7 +644,8 @@ mod tests {
         std::fs::create_dir(journal.path().join("config")).unwrap();
         std::fs::write(
             journal.path().join("config/journal.json"),
-            br#"{"setup":{"completed_at":1}}"#,
+            // Every view there is, the hidden archive too.
+            br#"{"setup":{"completed_at":1},"bundles":{"released":true}}"#,
         )
         .unwrap();
         journal

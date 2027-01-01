@@ -34401,3 +34401,235 @@ journal.window.settings.region.reload = country saved. save any other edits, the
 journal.window.settings.region.invalid = use a two-letter ISO country code such as { $example }, or { $kosovo }. send { $reset } to use the journal computer's setting.
 
 journal.window.map.search.unmatched = your journal couldn't match that search result to one spot on the map. here's the whole day.
+
+journal.window.view.archive.label = archive
+
+journal.window.view.archive.description = cold storage for whole copies of your originals
+
+journal.window.view.archive.source = from drives, folders and exports you put in
+
+journal.window.view.archive.keywords = bundle, cold storage, drive, disk, old computer, backup, export, takeout, zip, folder, originals, stars, copy
+
+journal.window.archive.more.off = off
+
+journal.window.archive.more.stars = { $count } of 5 stars
+
+journal.window.archive.more.yet = no stars yet
+
+journal.window.archive.more.none = no stars
+
+journal.window.archive.loading = loading the archive…
+
+journal.window.archive.failed = couldn't load this page
+
+journal.window.archive.old = this couldn't be updated, so it may be out of date.
+
+journal.window.archive.strip.open = see where it's all kept.
+
+journal.window.archive.stars.of = { $count } of 5 stars.
+
+journal.window.archive.stars.none = no stars right now.
+
+journal.window.archive.stars.yet = no stars yet.
+
+journal.window.archive.why.empty = nothing here yet.
+
+journal.window.archive.why.first = no stars until your first bundle is in.
+
+journal.window.archive.why.first.in = your first bundle is in. its stars start { $day }.
+
+journal.window.archive.why.key.untested = your recovery key hasn't been tested, so there are no stars yet.
+
+journal.window.archive.why.key.overdue = your recovery key check is overdue, so the stars have stopped.
+
+journal.window.archive.why.nowhere = the archive doesn't have all of "{ $bundle }" yet, so there are no stars.
+
+journal.window.archive.why.nowhere.unnamed = the archive doesn't have all of one bundle yet, so there are no stars.
+
+journal.window.archive.why.locked = your recovery key doesn't open the copies on "{ $place }", so there are no stars.
+
+journal.window.archive.why.unreadable = some files in "{ $bundle }" couldn't be read back, and the archive has no other copy.
+
+journal.window.archive.why.unreadable.unnamed = some files couldn't be read back, and the archive has no other copy.
+
+journal.window.archive.why.unchecked = "{ $place }" hasn't been checked for over a year.
+
+journal.window.archive.why.only = "{ $place }" has the archive's only copy.
+
+journal.window.archive.why.only.inside = "{ $place }" has the archive's only copy, and it's inside your journal's computer.
+
+journal.window.archive.why.unknown = this page can't say why.
+
+journal.window.archive.next.key = test it now.
+
+journal.window.archive.next.key.there = test it on your journal's computer.
+
+journal.window.archive.next.key.again = check it now.
+
+journal.window.archive.next.key.again.there = check it on your journal's computer.
+
+journal.window.archive.next.key.named = test your recovery key.
+
+journal.window.archive.next.key.named.there = test your recovery key on your journal's computer.
+
+journal.window.archive.next.key.by = check your recovery key by { $day }.
+
+journal.window.archive.next.first = your first bundle earns two stars.
+
+journal.window.archive.next.first.inside = your first bundle earns one star.
+
+journal.window.archive.next.keep = keep your originals.
+
+journal.window.archive.next.plug = plug in "{ $place }".
+
+journal.window.archive.next.plug.source = plug "{ $source }" back in.
+
+journal.window.archive.next.check = check "{ $place }" now.
+
+journal.window.archive.next.files = see which files.
+
+journal.window.archive.next.wait = it's on its way.
+
+journal.window.archive.next.missing = see what "{ $bundle }" is missing.
+
+journal.window.archive.next.needs = see what "{ $bundle }" needs.
+
+journal.window.archive.next.room = make room on "{ $place }".
+
+journal.window.archive.next.room.journal = make room on your journal's computer.
+
+journal.window.archive.next.look = see where it's all kept.
+
+journal.window.archive.way.coming = "{ $bundle }" is on its way in.
+
+journal.window.archive.way.coming.size = "{ $bundle }" is on its way in, { $size } in all.
+
+journal.window.archive.way.coming.many = { $count_quantity ->
+        [one] { $count } bundle is on its way in.
+       *[other] { $count } bundles are on their way in.
+    }
+
+journal.window.archive.way.coming.many.size = { $count_quantity ->
+        [one] { $count } bundle is on its way in, { $size } in all.
+       *[other] { $count } bundles are on their way in, { $size } in all.
+    }
+
+journal.window.archive.way.needs = { $count_quantity ->
+        [one] { $count } bundle is waiting for you.
+       *[other] { $count } bundles are waiting for you.
+    }
+
+journal.window.archive.way.unread = "{ $bundle }" is waiting for you. some files didn't come through.
+
+journal.window.archive.way.source.gone = "{ $bundle }" is waiting. your journal can't find what it comes from.
+
+journal.window.archive.way.place = "{ $bundle }" is waiting for the archive's drive.
+
+journal.window.archive.way.failing = "{ $bundle }" is waiting. the archive's drive isn't taking files right now.
+
+journal.window.archive.way.room = "{ $bundle }" is waiting for more room.
+
+journal.window.archive.way.part = "{ $bundle }" is waiting for a missing part.
+
+journal.window.archive.way.password = "{ $bundle }" is waiting for its password.
+
+journal.window.archive.way.folders = "{ $bundle }" is waiting for you. some folders didn't open.
+
+journal.window.archive.way.changed = "{ $bundle }" changed while it was coming in.
+
+journal.window.archive.way.nothing = "{ $bundle }" is waiting for you. none of its files could be read.
+
+journal.window.archive.way.failed = "{ $bundle }" is waiting for you. something went wrong while it was coming in.
+
+journal.window.archive.way.source = "{ $bundle }" is waiting for "{ $source }", the drive it comes from.
+
+journal.window.archive.bar.title = what the bar shows
+
+journal.window.archive.bar.how = it fills as your bundles are written to your drive.
+
+journal.window.archive.bar.fresh = written, and read back to check
+
+journal.window.archive.bar.writing = being written now
+
+journal.window.archive.bar.amber = written, and due a check
+
+journal.window.archive.bar.red = not checked for over a year
+
+journal.window.archive.bar.unreadable = written, but some files couldn't be read back
+
+journal.window.archive.bar.rest = still to go
+
+journal.window.archive.bar.lowest = the archive's stars are those of the bundle with the fewest.
+
+journal.window.archive.bar.close = close
+
+journal.window.archive.about.lede = cold storage for whole copies of your originals. it's off right now.
+
+journal.window.archive.about.what = your journal stores memories from what you import. the archive keeps a whole copy of the originals: all of an export, or the old laptop's drive, on a drive that's yours.
+
+journal.window.archive.about.whole.title = whole things only
+
+journal.window.archive.about.whole = all of an export, a folder or a drive goes in, just as it came. to bring in part of one, import it.
+
+journal.window.archive.about.alongside.title = it works alongside importing
+
+journal.window.archive.about.alongside = most things you'll do both: import what your journal can use, and archive a whole copy.
+
+journal.window.archive.about.inside.title = you can see what's inside
+
+journal.window.archive.about.inside = your journal lists what it can open and makes it searchable.
+
+journal.window.archive.about.safe.title = you can see how safe it is
+
+journal.window.archive.about.safe = stars show how well it's all kept, with the reason beside them.
+
+journal.window.archive.about.need.title = what you need
+
+journal.window.archive.about.need = an external drive you can unplug and keep. it holds one copy, so keep your originals too.
+
+journal.window.archive.about.out = for now, getting anything back out means typing commands, with your recovery key, a free tool and the instructions you keep with the key.
+
+journal.window.archive.front.lede = cold storage. things go in whole, to the drive you chose, and you can always see what's here.
+
+journal.window.archive.front.bundles = { $count_quantity ->
+        [one] { $count } bundle in the archive.
+       *[other] { $count } bundles in the archive.
+    }
+
+journal.window.archive.front.first.title = your first bundle is on its way in
+
+journal.window.archive.front.empty.title = this is cold storage.
+
+journal.window.archive.front.empty.what = put in an old drive, or a whole export. each one is a bundle, kept just as it came.
+
+journal.window.archive.front.empty.list = your journal lists what's inside and makes it searchable, so you can always see what's here.
+
+journal.window.archive.front.empty.where = the files go to "{ $place }". your journal holds the list.
+
+journal.window.archive.kept.title = where it's all kept
+
+journal.window.archive.kept.external = an external drive
+
+journal.window.archive.kept.inside = inside your journal's computer
+
+journal.window.archive.kept.checked = last checked { $day }
+
+journal.window.archive.kept.nothing = nothing on it yet
+
+journal.window.archive.kept.all = all { $size }
+
+journal.window.archive.kept.some = { $size } of { $all }
+
+journal.window.archive.kept.away = not plugged in right now
+
+journal.window.archive.kept.earn = how a bundle earns its stars
+
+journal.window.archive.kept.two = two stars:
+
+journal.window.archive.kept.two.line = a full copy on an external drive
+
+journal.window.archive.kept.one = one star:
+
+journal.window.archive.kept.one.line = a full copy on a drive inside a computer, or on any drive not checked for over a year
+
+journal.window.archive.kept.limit = one drive can earn two stars at most. the other three are for a second copy somewhere else, and the archive can't keep one yet.

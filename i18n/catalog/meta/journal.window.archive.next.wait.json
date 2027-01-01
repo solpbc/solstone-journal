@@ -1,0 +1,16 @@
+{
+  "description": "The one next step beside the stars, in bold, after the sentence with the reason. \"it\" is the bundle in the reason before. Nothing for the owner to do.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c4ee6053bf5a838b1243c8d18e242ab7c270bada0a7f57dbb572d8a0fccc531d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

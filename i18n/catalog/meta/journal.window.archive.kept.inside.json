@@ -1,0 +1,16 @@
+{
+  "description": "On the page that says where the archive is kept. Under the drive's name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bbf9a66d0338d0a85fc5b46227f0cb415fe497adab7d25abb3edfa31ba9d73f3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

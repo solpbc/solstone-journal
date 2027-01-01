@@ -1,0 +1,20 @@
+[package]
+name = "solstone-core-archive-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+# Hands the dashboard shell's build script this crate's served asset list.
+links = "solstone_convey_assets_archive_web"
+build = "build.rs"
+
+[features]
+full-tests = []
+
+[lints]
+workspace = true
+
+[dependencies]
+axum = { workspace = true, features = ["tokio"] }
+solstone-core-convey-http.workspace = true

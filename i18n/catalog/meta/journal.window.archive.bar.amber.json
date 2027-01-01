@@ -1,0 +1,16 @@
+{
+  "description": "In the box that explains the bar under the stars. Meaning of one pattern in the bar.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3c94e4a443c1b7e7c2dc3456df351e44e50b33236e6f784bc31f4cae2835a5f9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

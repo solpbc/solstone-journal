@@ -1,0 +1,16 @@
+{
+  "description": "The one next step beside the stars, in bold, after the sentence with the reason. Used when nothing more exact is known.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1705927f405e0db53460ec81b8f6ff671fd9bb223cac7d1d41a42460ed5bf03e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

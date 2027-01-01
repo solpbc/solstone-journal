@@ -1,0 +1,16 @@
+{
+  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. Nothing was put in the archive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "80a3ceab81f2a0b5870493352452138071bdabcfc64c79026702ae1f70c77a5b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

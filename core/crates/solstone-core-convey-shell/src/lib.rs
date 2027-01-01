@@ -3619,6 +3619,7 @@ fn router_with_roots_and_options(
             Arc::clone(&speech.readiness),
             Arc::clone(&speech.ocr_backend),
         ))
+        .merge(solstone_core_archive_web::routes())
         .merge(solstone_core_profile_web::routes(journal_root.clone()))
         .merge(solstone_core_stats_web::routes_with_talent_roots(
             journal_root.clone(),
@@ -3692,9 +3693,10 @@ fn router_with_roots_and_options(
         }))
         .route(
             "/app/{app}",
-            get(move |app: Path<String>, query: RawQuery| app_bare(app, query, include_agents)),
+            get(move |app: Path<String>, query: RawQuery| app_bare(app, query, include_agents))
+                .fallback(not_found),
         )
-        .route("/app/{app}/", get(not_found))
+        .route("/app/{app}/", get(not_found).fallback(not_found))
         .route("/app/{app}/{*tail}", get(not_found).fallback(not_found))
         .merge(solstone_core_records_web::api_router(journal_root.clone()))
         .merge(match payload_roots {
@@ -3836,6 +3838,7 @@ async fn shell_api(
             shell
                 .apps
                 .iter()
+                .filter(|app| !session_gate::hidden_app(app.name, &journal.0))
                 .map(|app| Value::String(app.name.to_owned()))
                 .collect(),
         ),
@@ -4480,7 +4483,7 @@ mod tests {
         fs::create_dir_all(journal.path().join("config")).expect("config directory");
         fs::write(
             journal.path().join("config/journal.json"),
-            br#"{"setup":{"completed_at":1700000000000}}"#,
+            br#"{"setup":{"completed_at":1700000000000},"bundles":{"released":true}}"#,
         )
         .expect("journal config");
         for include_agents in [false, true] {

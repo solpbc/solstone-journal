@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use axum::body::Body;
 use axum::extract::State;
@@ -9,8 +9,9 @@ use axum::http::{Request, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use solstone_core_convey_http::envelope::error_envelope;
+use solstone_core_journal_config::bundles_released;
 
-use crate::registry::served_app;
+use crate::registry::{ARCHIVE, served_app};
 use crate::session::{SessionState, classify_session};
 use solstone_core_journal_io::whole_journal_restore::TargetUseOwner;
 
@@ -67,6 +68,20 @@ pub(crate) fn apply_layer_with_owner(
     ))
 }
 
+/// The archive stays hidden until `bundles.released` is set in the journal's
+/// settings. Until then the shell answers for its name as for one nobody has
+/// heard of: every address under it, `/api/shell`, and the pins. Read on every
+/// request, so the setting needs no restart.
+pub(crate) fn hidden_app(name: &str, journal_root: &Path) -> bool {
+    name == ARCHIVE && !bundles_released(journal_root)
+}
+
+fn app_name(path: &str) -> Option<&str> {
+    let mut segments = path.trim_start_matches('/').split('/');
+    segments.next().filter(|first| *first == "app")?;
+    segments.next()
+}
+
 #[cfg(test)]
 fn is_exempt(path: &str) -> bool {
     is_exempt_with_agents(path, false)
@@ -120,6 +135,10 @@ async fn require_session(
     let path = request.uri().path();
     if is_exempt_with_agents(path, state.include_agents) {
         return next.run(request).await;
+    }
+    // Before setup, a restore or a damaged settings file can answer for it.
+    if app_name(path).is_some_and(|name| hidden_app(name, &state.journal_root)) {
+        return crate::not_found_response();
     }
     if solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(
         &state.journal_root,

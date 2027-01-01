@@ -1,0 +1,16 @@
+{
+  "description": "The one next step beside the stars, in bold, after the sentence with the reason. The archive is empty and on a drive inside the computer.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "877bfc456643a400b0f452d7d3af63f45f387a307a8e728b4c531b2caa8ebf42",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

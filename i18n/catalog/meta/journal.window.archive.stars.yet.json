@@ -1,0 +1,16 @@
+{
+  "description": "Read aloud in place of the drawn stars, before any could be earned.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "37d881ff21d8670afd472876ae1a2fac0df6962257a589cee022f1b3780f18c0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

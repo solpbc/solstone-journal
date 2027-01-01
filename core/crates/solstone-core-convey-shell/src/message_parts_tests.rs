@@ -482,7 +482,7 @@ async fn every_view_as_the_server_sends_it_names_only_messages_its_page_has() {
     std::fs::create_dir_all(journal.path().join("config")).unwrap();
     std::fs::write(
         journal.path().join("config/journal.json"),
-        br#"{"setup":{"completed_at":1700000000000}}"#,
+        br#"{"setup":{"completed_at":1700000000000},"bundles":{"released":true}}"#,
     )
     .unwrap();
     // Agents is served only where its own routes are, as in the desktop journal.

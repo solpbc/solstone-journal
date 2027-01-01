@@ -1,0 +1,16 @@
+{
+  "description": "State line on the archive's card in the more view: the first bundle is still being copied.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a34ee69cd7bef9dcf2795ea928f47c724637e148e4c540800efd921961e4474",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

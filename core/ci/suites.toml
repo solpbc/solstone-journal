@@ -1873,6 +1873,18 @@ runtime = "none"
 features = ["full-tests"]
 
 [[package_suites]]
+id = "package::solstone-core-archive-web"
+package = "solstone-core-archive-web"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+runtime = "none"
+features = ["full-tests"]
+
+[[package_suites]]
 id = "package::solstone-core-stats-web"
 package = "solstone-core-stats-web"
 set = "component"
@@ -5647,6 +5659,19 @@ package = "solstone-core-facets-web"
 target = "curation_dom"
 set = "component"
 areas = ["facets"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
+id = "solstone-core-archive-web::archive_web_dom"
+package = "solstone-core-archive-web"
+target = "archive_web_dom"
+set = "component"
+areas = ["formats"]
 platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"

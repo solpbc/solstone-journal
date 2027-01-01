@@ -1,0 +1,16 @@
+{
+  "description": "State line on the archive's card in the more view: something in it isn't safely kept and needs the owner.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45edebcae4cb2f396a6d07849ed02d9494cc5d094e469cff36e12dd6732d35de",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

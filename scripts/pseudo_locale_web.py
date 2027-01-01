@@ -43,7 +43,7 @@ import pseudo_locale_cli_win as shared  # noqa: E402
 ROOT = SCRIPT_DIR.parent
 
 MIN_CATALOG_COUNT = 13500
-MIN_VIEWS_COVERED = 28  # 26 APP_REGISTRY + agents + init
+MIN_VIEWS_COVERED = 29  # 27 APP_REGISTRY + agents + init
 MIN_DOM_ENTRIES = 400
 MIN_DOM_SCENARIOS = 40
 

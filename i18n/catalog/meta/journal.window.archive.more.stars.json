@@ -1,0 +1,21 @@
+{
+  "description": "State line on the archive's card in the more view: how safely everything in it is kept.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $count } is a number from 1 to 5.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "98cf24d89af17167992677f02fc4a4771dea85fba9ce8d9b1213f392fed9959e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
