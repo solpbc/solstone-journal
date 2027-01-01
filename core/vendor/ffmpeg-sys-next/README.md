@@ -47,7 +47,7 @@ With `default-features = false` and the `build` feature, this vendored copy buil
 
 Windows still generates its bindings with bindgen at build time. So does any build that enables the `generate-bindings` feature, which is required for a prebuilt FFmpeg or for the `avdevice`, `avfilter`, `postproc`, `avresample` or `non-exhaustive-enums` features.
 
-After the FFmpeg pin moves, regenerate every committed file with the pinned archive in place (`solstone-distribution acquire ffmpeg`):
+After the FFmpeg pin moves, run `solstone-distribution acquire ffmpeg` and regenerate the Linux and Apple bindings.
 
 ```sh
 solstone-distribution ffmpeg-bindings linux-x86_64    # on Linux, with zig
@@ -56,3 +56,11 @@ solstone-distribution ffmpeg-bindings macos-arm64     # on macOS; also writes aa
 ```
 
 Each command builds FFmpeg for that target's Rust triples with the same toolchains as a release build and rewrites their files.
+
+Regenerate the Android binding separately on Linux x86_64. Run this from the repository root with a fresh `CARGO_TARGET_DIR` so Cargo runs the generator even if you built the same revision earlier.
+
+```sh
+python3 scripts/android_cross_build.py --work-dir core/android-build --generate-bindings
+```
+
+Include `bindings/aarch64-linux-android.rs` in the same commit as the pin change. Run `make check-rust-android` from a fresh checkout to verify the committed binding. See the [Android cross-build guide](../../../docs/ANDROID_CROSS_BUILD.md) for prerequisites and build receipts.
