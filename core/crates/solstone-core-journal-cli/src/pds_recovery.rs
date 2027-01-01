@@ -63,7 +63,8 @@ pub(super) fn bind(journal: &Path, key: &str) -> io::Result<()> {
                     .get("confirmed_recovery_key")
                     .and_then(|v| v.as_bool())
                     == Some(true)
-                && !backup.contains_key("pending_key_revocation");
+                && !backup.contains_key("pending_key_revocation")
+                && !backup.contains_key("deferred_key_revocation");
             // Publish on retry too. A visible bit may have survived a failed sync.
             let valid = valid && backup.get("pds_recovery_bound").is_none_or(|v| v == true);
             if valid {
@@ -112,6 +113,7 @@ pub(super) fn adopt(journal: &Path, key: &str) -> io::Result<()> {
             .or_insert_with(|| serde_json::json!({}));
         let empty = backup.is_object()
             && backup.get("pending_key_revocation").is_none()
+            && backup.get("deferred_key_revocation").is_none()
             && backup.get("pds_recovery_bound").is_none()
             && backup["recovery_key"].is_null()
             && backup["daily_key"].is_null()

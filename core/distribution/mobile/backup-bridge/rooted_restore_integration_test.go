@@ -811,3 +811,63 @@ func TestRootedRestoreMatchingJournalInterruptedBeforeSettings(t *testing.T) {
 		t.Fatal("lost binding or key after retry")
 	}
 }
+
+func TestRootedRestoreInterruptedKeyChange(t *testing.T) {
+	f := newRootedTestFixture(t, true)
+	if err := os.Rename(f.source+"-retained", f.source); err != nil {
+		t.Fatal(err)
+	}
+	present := f.call(t, OpOpen, f.password).keyID
+	if !lowerHexID(present) {
+		t.Fatal("missing daily key")
+	}
+	absent := strings.Repeat("c", 64)
+	location := "s3:" + strings.TrimRight(f.cfg.endpoint, "/") + "/" + f.cfg.bucket + "/" + f.cfg.prefix
+	target := t.TempDir()
+	for _, id := range []string{present, present[:8], absent} {
+		var note rotationNote
+		note.ID = id
+		note.Setup, note.Candidate, note.Execution.Credential = absent, absent, absent
+		note.Execution.Mode, note.Execution.Repository, note.Execution.Backend = "byo", location, "s3"
+		body, err := json.Marshal(map[string]any{"backup": map[string]any{"recovery_key": string(f.recovery), "pending_key_revocation": note, "destination": map[string]any{"repository": note.Execution.Repository, "backend": "s3"}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(f.source, "config", "journal.json"), body, 0600); err != nil {
+			t.Fatal(err)
+		}
+		snapshot := f.call(t, OpSnapshot, f.password)
+		if snapshot.status != StatusOk {
+			t.Fatal(snapshot.diagnostic)
+		}
+		attempt := func(success bool) {
+			op, h := rootedTestStart(t, f, rootedTestRequest(t, f, target, snapshot.snapshotID, f.recovery))
+			actual, mutated, _ := rootedTestWait(t, op, h)
+			if (actual.status == StatusOk) != success || mutated != success {
+				t.Fatal("restore", actual.status, actual.diagnostic, mutated)
+			}
+		}
+		if id == absent {
+			config := filepath.Join(target, "config")
+			if err := os.MkdirAll(config, 0700); err != nil {
+				t.Fatal(err)
+			}
+			file := filepath.Join(config, "journal.json")
+			if err := os.WriteFile(file, body, 0600); err != nil {
+				t.Fatal(err)
+			}
+			attempt(false)
+			if err := os.Remove(file); err != nil {
+				t.Fatal(err)
+			}
+		}
+		attempt(id == absent)
+	}
+	body, err := os.ReadFile(filepath.Join(target, "config", "journal.json"))
+	if err != nil || strings.Contains(string(body), "key_revocation") {
+		t.Fatal("stale intent", err)
+	}
+	if content, err := os.ReadFile(filepath.Join(target, "owner.txt")); err != nil || string(content) != "changed record" {
+		t.Fatal("wrong content", err)
+	}
+}

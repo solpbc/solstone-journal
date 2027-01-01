@@ -27,6 +27,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you tried to delete something in the memories view while your journal was busy, the view didn't say why it couldn't. it now says your journal is busy with another job.
 - when a view in your journal took a long time to load, you could wait an hour for a new transcript. your journal can now start transcribing while the view loads.
 - on windows, quitting could close the window while your journal kept running. if the journal app can't confirm that your journal stopped, the window now stays open and shows what went wrong.
+- if you changed your storage credentials while replacing your recovery key, you could get stuck. you can now finish replacing the key and restore backups made during the change.
 - a folder could still count a photo as waiting after your journal left it out because no face matched. if you later choose to keep it, your journal asks for it again.
 - in a facet, clicking a day in someone's "notes over time" did nothing. now you can click a day twice to see that day's notes, or click two days to see the notes from those days and the days between.
 - in backup setup, the button that confirms your recovery key said "turn on backup" even before you'd chosen where backups go, when all it did was confirm the key. it now says "confirm key" until you've chosen.

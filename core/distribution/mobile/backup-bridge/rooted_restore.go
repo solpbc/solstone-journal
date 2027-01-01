@@ -385,7 +385,9 @@ func executeRootedRestore(ctx context.Context, req *bridgeRequest, setWrote func
 	// serve generic, non-journal trees in the bridge ABI.
 	var replacement []byte
 	if req.remote != nil {
-		replacement, err = restoreSettings(lockCtx, repo, id, snapshot, req.password, req.restoreRoot, req.rootedRestore.borrowed != nil)
+		cfg := req.remote.cfg
+		location := "s3:" + strings.TrimRight(cfg.endpoint, "/") + "/" + cfg.bucket + "/" + cfg.prefix
+		replacement, err = restoreSettings(lockCtx, repo, location, id, snapshot, req.password, req.restoreRoot, req.rootedRestore.borrowed != nil)
 		switch err {
 		case errRetiredKey:
 			return bridgeResult{status: StatusFailed, diagnostic: "RESTORE_RETIRED_KEY"}, err

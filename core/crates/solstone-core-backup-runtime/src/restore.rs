@@ -1785,6 +1785,13 @@ fn restore_journal_with(
         Ok(value) => value,
         Err(stop) => return unrecorded_outcome(stop.draft()),
     };
+    #[cfg(not(target_os = "ios"))]
+    if let Ok(local) = get_backup_config(journal)
+        && let Some(note) = local.get("deferred_key_revocation")
+        && replacement["backup"].get("deferred_key_revocation") != Some(note)
+    {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING));
+    }
     // Before anything is copied, so a restore never goes ahead at their cost.
     #[cfg(not(target_os = "ios"))]
     if confirm.is_none()

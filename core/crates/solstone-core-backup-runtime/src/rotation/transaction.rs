@@ -235,6 +235,27 @@ pub(super) fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>)
     execute_rotate_recovery_key(journal, services)
 }
 
+pub(crate) fn retry_inventory(
+    daily: &[(String, bool)],
+    recovery: &[(String, bool)],
+    original: &str,
+) -> Option<bool> {
+    let active = |rows: &[(String, bool)]| rows.iter().position(|(_, current)| *current);
+    let d = &daily[active(daily)?].0;
+    let r = &recovery[active(recovery)?].0;
+    if d == r
+        || d == original
+        || r == original
+        || daily.len() != recovery.len()
+        || daily.iter().any(|(id, _)| {
+            !crate::repo::full_key_id(id) || !recovery.iter().any(|(other, _)| id == other)
+        })
+    {
+        return None;
+    }
+    Some(daily.iter().any(|(id, _)| id == original))
+}
+
 fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) -> RotationResult {
     #[cfg(not(target_os = "ios"))]
     let read = match solstone_core_journal_config::read_journal_config(journal) {
@@ -303,7 +324,14 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         Err(_) => return stopped("reading the bundles folder"),
         Ok(_) => true,
     };
-    let pending_intent = match backup.get("pending_key_revocation") {
+    let deferred = backup.contains_key("deferred_key_revocation");
+    if deferred && backup.contains_key("pending_key_revocation") {
+        return setup_changed();
+    }
+    let pending_intent = match backup
+        .get("pending_key_revocation")
+        .or_else(|| backup.get("deferred_key_revocation"))
+    {
         None => None,
         Some(value) => match PendingKeyRevocation::parse(value) {
             Some(pending) => Some(pending),
@@ -319,6 +347,9 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
 
     let recovery_key = backup.get("recovery_key").and_then(Value::as_str);
     if mode == "byo" && destination_from_config(backup).is_none() {
+        if pending_intent.is_some() {
+            return setup_changed();
+        }
         return match opens_bundles && recovery_key.is_some() {
             true => replace_alone(&root, &visible_sha, services.clock.now_unix()),
             false => RotationResult::skipped(),
@@ -354,16 +385,6 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             let Some(binding) = binding_opt else {
                 return RotationResult::skipped();
             };
-            let current_setup = backup_setup_fingerprint(&normalized_backup, Some(&binding));
-            if current_setup.is_none() {
-                return stopped("the backup's setup can't be told from its settings");
-            }
-            if pending_intent
-                .as_ref()
-                .is_some_and(|pending| pending.setup_fingerprint != current_setup)
-            {
-                return setup_changed();
-            }
             let credentials = match crate::hosted_runtime::fetch_hosted_credentials(
                 services.http,
                 &binding,
@@ -436,114 +457,195 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             );
         }
     };
+    let mut original_location = None;
     let (candidate, pending) = if let Some(parsed) = pending_intent {
         let candidate = recovery_key.to_owned();
 
         let expected_candidate_binding = candidate_binding(daily_key, &candidate);
 
-        let drifted = expected_candidate_binding.as_deref() != Some(&parsed.candidate_binding)
-            || mode != parsed.execution.mode
-            || destination.repository != parsed.execution.repository
-            || destination.backend != parsed.execution.backend
-            || execution_credential_binding != parsed.execution.credential_binding
-            || parsed.setup_fingerprint.as_deref() != Some(setup_fingerprint.as_str());
-
-        if drifted {
+        let same_place = parsed.at(mode, &destination);
+        let same_setup = parsed.setup_fingerprint.as_deref() == Some(setup_fingerprint.as_str());
+        if same_setup
+            && (!same_place
+                || expected_candidate_binding.as_deref() != Some(&parsed.candidate_binding)
+                || execution_credential_binding != parsed.execution.credential_binding)
+        {
             return setup_changed();
         }
 
-        #[cfg(target_os = "ios")]
-        if !admits_journal_root(&root, journal) {
-            return stopped("the journal folder changed while the key was being replaced");
-        }
-
-        let timeout = match runner.remaining_timeout(timeout) {
-            Ok(timeout) => timeout,
-            Err(_) => return error("timeout"),
-        };
-
-        let verified =
-            match validate_destination(&runner, &destination, &candidate, restic, timeout) {
-                Ok(status) => status,
-                Err(_) => return stopped("the backup tool couldn't be started"),
-            };
-        if !(verified.repo_exists && verified.reason_code == "repo_exists") {
-            return new_key_refused(verified);
-        }
-
-        #[cfg(target_os = "ios")]
-        if !admits_journal_root(&root, journal) {
-            return stopped("the journal folder changed while the key was being replaced");
-        }
-
-        #[cfg(target_os = "ios")]
-        {
-            let timeout = match runner.remaining_timeout(timeout) {
-                Ok(timeout) => timeout,
-                Err(_) => return error("timeout"),
-            };
-
-            let candidate_id =
-                match capture_rotation_key_id(&runner, &destination, &candidate, restic, timeout) {
-                    Ok(id) => id,
-                    Err(_) => return stopped("reading the new key's place in the backup"),
-                };
-            if candidate_id == parsed.original_key_id {
-                return stopped("the new key is the old one");
+        // A retry may have new credentials or a regenerated daily key. Prove
+        // both current keys against the same inventory before changing the
+        // binding. Never use a prefix as the authority to remove a key.
+        if !same_setup || deferred {
+            if !crate::repo::full_key_id(&parsed.original_key_id) {
+                return setup_changed();
             }
-        }
-
-        let timeout = match runner.remaining_timeout(timeout) {
-            Ok(timeout) => timeout,
-            Err(_) => return error("timeout"),
-        };
-
-        match strict_key_list_absence(
-            &runner,
-            &destination,
-            daily_key,
-            &parsed.original_key_id,
-            restic,
-            timeout,
-        ) {
-            Ok(true) if !cfg!(target_os = "ios") => {
+            let inventory = |key| {
+                let limit = runner
+                    .remaining_timeout(timeout)
+                    .map_err(|_| Box::new(error("timeout")))?;
+                crate::repo::strict_key_list(&runner, &destination, key, restic, limit)
+                    .map_err(|err| Box::new(map_error(err, "reading the backup's list of keys")))
+            };
+            let daily = match inventory(daily_key) {
+                Ok(keys) => keys,
+                Err(reason) => return *reason,
+            };
+            let recovery = match inventory(&candidate) {
+                Ok(keys) => keys,
+                Err(reason) => return *reason,
+            };
+            let Some(present) = retry_inventory(&daily, &recovery, &parsed.original_key_id) else {
+                return setup_changed();
+            };
+            let away = !same_place && !present;
+            if away && (daily.len() != 2 || deferred) {
+                return setup_changed();
+            }
+            let current = PendingKeyRevocation {
+                original_key_id: parsed.original_key_id.clone(),
+                candidate_binding: match expected_candidate_binding {
+                    Some(value) => value,
+                    None => return setup_changed(),
+                },
+                execution: PendingExecution {
+                    mode: mode.to_owned(),
+                    repository: destination.repository.clone(),
+                    backend: destination.backend.clone(),
+                    credential_binding: execution_credential_binding,
+                },
+                setup_fingerprint: Some(setup_fingerprint),
+            };
+            match solstone_core_backup::rebind_key_revocation_at_root(
+                &root,
+                &visible_sha,
+                &parsed,
+                &current,
+                hosted_binding.as_ref(),
+                away,
+            ) {
+                Ok(BoundConfigOutcome::Published(p)) if is_confirmed_publication(&p) => {
+                    visible_sha = p.candidate_sha256;
+                }
+                _ => return stopped("saving the new key in the journal's settings"),
+            }
+            if away {
+                publish_verifier(&candidate);
+                return replaced(&candidate);
+            }
+            if !present && !cfg!(target_os = "ios") {
                 publish_verifier(&candidate);
                 return clear_intent(
                     &root,
                     &visible_sha,
                     &candidate,
-                    &parsed,
+                    &current,
                     hosted_binding.as_ref(),
                 );
             }
-            Ok(_) => {}
-            Err(err) => return map_error(err, "reading the backup's list of keys"),
+            if !same_place {
+                original_location = Some(parsed);
+            }
+            (candidate, current)
+        } else {
+            #[cfg(target_os = "ios")]
+            if !admits_journal_root(&root, journal) {
+                return stopped("the journal folder changed while the key was being replaced");
+            }
+
+            let timeout = match runner.remaining_timeout(timeout) {
+                Ok(timeout) => timeout,
+                Err(_) => return error("timeout"),
+            };
+
+            let verified =
+                match validate_destination(&runner, &destination, &candidate, restic, timeout) {
+                    Ok(status) => status,
+                    Err(_) => return stopped("the backup tool couldn't be started"),
+                };
+            if !(verified.repo_exists && verified.reason_code == "repo_exists") {
+                return new_key_refused(verified);
+            }
+
+            #[cfg(target_os = "ios")]
+            if !admits_journal_root(&root, journal) {
+                return stopped("the journal folder changed while the key was being replaced");
+            }
+
+            #[cfg(target_os = "ios")]
+            {
+                let timeout = match runner.remaining_timeout(timeout) {
+                    Ok(timeout) => timeout,
+                    Err(_) => return error("timeout"),
+                };
+
+                let candidate_id = match capture_rotation_key_id(
+                    &runner,
+                    &destination,
+                    &candidate,
+                    restic,
+                    timeout,
+                ) {
+                    Ok(id) => id,
+                    Err(_) => return stopped("reading the new key's place in the backup"),
+                };
+                if candidate_id == parsed.original_key_id {
+                    return stopped("the new key is the old one");
+                }
+            }
+
+            let timeout = match runner.remaining_timeout(timeout) {
+                Ok(timeout) => timeout,
+                Err(_) => return error("timeout"),
+            };
+
+            match strict_key_list_absence(
+                &runner,
+                &destination,
+                daily_key,
+                &parsed.original_key_id,
+                restic,
+                timeout,
+            ) {
+                Ok(true) if !cfg!(target_os = "ios") => {
+                    publish_verifier(&candidate);
+                    return clear_intent(
+                        &root,
+                        &visible_sha,
+                        &candidate,
+                        &parsed,
+                        hosted_binding.as_ref(),
+                    );
+                }
+                Ok(_) => {}
+                Err(err) => return map_error(err, "reading the backup's list of keys"),
+            }
+
+            #[cfg(target_os = "ios")]
+            if !admits_journal_root(&root, journal) {
+                return stopped("the journal folder changed while the key was being replaced");
+            }
+
+            let stage_outcome = match stage_pending_key_revocation_at_root(
+                &root,
+                &visible_sha,
+                &candidate,
+                &parsed,
+                hosted_binding.as_ref(),
+                services.clock.now_unix(),
+                opens_bundles,
+            ) {
+                Ok(outcome) => outcome,
+                Err(_) => return stopped("saving the new key in the journal's settings"),
+            };
+            let pub_receipt = match stage_outcome {
+                BoundConfigOutcome::Published(p) if is_confirmed_publication(&p) => p,
+                _ => return stopped("saving the new key in the journal's settings"),
+            };
+            visible_sha = pub_receipt.candidate_sha256;
+
+            (candidate, parsed)
         }
-
-        #[cfg(target_os = "ios")]
-        if !admits_journal_root(&root, journal) {
-            return stopped("the journal folder changed while the key was being replaced");
-        }
-
-        let stage_outcome = match stage_pending_key_revocation_at_root(
-            &root,
-            &visible_sha,
-            &candidate,
-            &parsed,
-            hosted_binding.as_ref(),
-            services.clock.now_unix(),
-            opens_bundles,
-        ) {
-            Ok(outcome) => outcome,
-            Err(_) => return stopped("saving the new key in the journal's settings"),
-        };
-        let pub_receipt = match stage_outcome {
-            BoundConfigOutcome::Published(p) if is_confirmed_publication(&p) => p,
-            _ => return stopped("saving the new key in the journal's settings"),
-        };
-        visible_sha = pub_receipt.candidate_sha256;
-
-        (candidate, parsed)
     } else {
         #[cfg(target_os = "ios")]
         if !admits_journal_root(&root, journal) {
@@ -819,6 +921,23 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         }
     }
 
+    // A copy of a repository can contain the very same key file. Removing
+    // it here says nothing about the original storage.
+    if let Some(saved) = original_location {
+        return match solstone_core_backup::rebind_key_revocation_at_root(
+            &root,
+            &visible_sha,
+            &saved,
+            &pending,
+            hosted_binding.as_ref(),
+            true,
+        ) {
+            Ok(BoundConfigOutcome::Published(p)) if is_confirmed_publication(&p) => {
+                replaced(&candidate)
+            }
+            _ => stopped("clearing the note of the key being replaced"),
+        };
+    }
     clear_intent(
         &root,
         &visible_sha,
@@ -1237,40 +1356,24 @@ mod tests {
         assert_eq!(still, tested);
     }
 
-    /// The backup was turned off in the middle of a change. Nobody can end that
-    /// one, and it doesn't keep the key from being changed again.
     #[test]
-    fn a_change_that_was_cut_off_doesnt_block_the_next_one() {
+    fn turning_off_keeps_the_only_key_that_can_finish_the_change() {
         let journal = journal();
         with_bundles(journal.path(), true);
-        let first = key_of(journal.path());
         cut_short(journal.path());
-        let second = key_of(journal.path());
+        let saved = key_of(journal.path());
         solstone_core_backup::clear_backup_config(journal.path()).unwrap();
         let runner = Script {
             outputs: RefCell::new(VecDeque::new()),
             commands: RefCell::new(vec![]),
         };
-        let services = BackupServices {
-            restic: None,
-            ..services(&runner, &Http, &TestClock, &Maintenance)
-        };
-        let mut keys = vec![first, second];
-        for _ in 0..2 {
-            let result = rotate_recovery_key(journal.path(), &services);
-            assert_eq!(result.status, "ok", "{result:?}");
-            let secrets = keys
-                .iter()
-                .map(|key| solstone_core_backup::bundle_secret(key));
-            assert_eq!(earlier(journal.path()), secrets.collect::<Vec<_>>());
-            keys.push(key_of(journal.path()));
-        }
-        let backup = solstone_core_backup::get_backup_config(journal.path()).unwrap();
-        assert!(
-            backup
-                .get("pending_key_revocation")
-                .is_none_or(Value::is_null)
+        let result = rotate_recovery_key(
+            journal.path(),
+            &services(&runner, &Http, &TestClock, &Maintenance),
         );
+        assert_eq!(result.reason_code.as_deref(), Some("backup_setup_changed"));
+        assert_eq!(key_of(journal.path()), saved);
+        assert!(solstone_core_backup::get_backup_config(journal.path()).unwrap()["pending_key_revocation"].is_object());
     }
 
     /// With a backup, it's never changed past it.
@@ -2136,6 +2239,29 @@ mod tests {
     }
 
     #[test]
+    fn changed_setup_requires_two_distinct_keys_and_a_complete_matching_list() {
+        let original = "a".repeat(64);
+        let daily = vec![
+            ("b".repeat(64), true),
+            ("c".repeat(64), false),
+            (original.clone(), false),
+        ];
+        let mut recovery = daily.clone();
+        recovery[0].1 = false;
+        recovery[1].1 = true;
+        assert_eq!(retry_inventory(&daily, &recovery, &original), Some(true));
+        assert_eq!(retry_inventory(&daily, &daily, &original), None);
+        assert_eq!(retry_inventory(&daily, &recovery, &daily[0].0), None);
+        assert_eq!(retry_inventory(&daily, &recovery, &recovery[1].0), None);
+        recovery[2].0 = "d".repeat(64);
+        assert_eq!(retry_inventory(&daily, &recovery, &original), None);
+        recovery[2].0.truncate(8);
+        let mut short = daily;
+        short[2].0.truncate(8);
+        assert_eq!(retry_inventory(&short, &recovery, &original), None);
+    }
+
+    #[test]
     fn drift_refuses_removal_and_keeps_intent() {
         let journal = journal();
         let runner_first = Script {
@@ -2514,7 +2640,7 @@ mod tests {
         )
         .unwrap();
         let pending = PendingKeyRevocation {
-            original_key_id: "old_key".into(),
+            original_key_id: "a".repeat(64),
             candidate_binding: candidate_bind,
             execution: PendingExecution {
                 mode: "operated".into(),

@@ -485,7 +485,14 @@ pub(crate) fn strict_key_list_absence<'invocation>(
     )
 }
 
-fn strict_key_list<'invocation>(
+pub(crate) fn full_key_id(id: &str) -> bool {
+    id.len() == 64
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+pub(crate) fn strict_key_list<'invocation>(
     runner: &dyn ToolRunner,
     destination: &Destination,
     password: &str,

@@ -178,9 +178,30 @@ pub fn generate_and_store_keys(journal: &Path) -> Result<BackupKeys, BackupError
 
 pub fn set_destination(journal: &Path, destination: &Destination) -> Result<(), BackupError> {
     let value = destination_value(destination);
-    mutate_backup_section(journal, |backup| set_value(backup, "destination", value))?;
+    mutate_backup_section(journal, |backup| {
+        save_destination(backup, destination, value)
+    })?;
     crate::forget_turn_off_proof(journal);
     Ok(())
+}
+
+fn save_destination(
+    backup: &mut Map<String, Value>,
+    destination: &Destination,
+    value: Value,
+) -> Result<(bool, ()), BackupError> {
+    let (changed, ()) = set_value(backup, "destination", value)?;
+    if !backup.contains_key("pending_key_revocation")
+        && backup
+            .get("deferred_key_revocation")
+            .and_then(PendingKeyRevocation::parse)
+            .is_some_and(|pending| pending.at("byo", destination))
+        && let Some(note) = backup.remove("deferred_key_revocation")
+    {
+        backup.insert("pending_key_revocation".into(), note);
+        return Ok((true, ()));
+    }
+    Ok((changed, ()))
 }
 
 fn destination_value(destination: &Destination) -> Value {
@@ -219,7 +240,7 @@ pub fn set_first_destination(
         if destination_in_use(backup) {
             return Ok((false, false));
         }
-        let (changed, ()) = set_value(backup, "destination", value)?;
+        let (changed, ()) = save_destination(backup, destination, value)?;
         Ok((changed, true))
     })?;
     if saved {
@@ -264,7 +285,19 @@ pub fn set_mode(journal: &Path, mode: &str) -> Result<(), BackupError> {
         return Err(BackupError::InvalidMode);
     }
     mutate_backup_section(journal, |backup| {
-        set_value(backup, "mode", Value::String(mode.to_owned()))
+        let (changed, ()) = set_value(backup, "mode", Value::String(mode.to_owned()))?;
+        if mode == "operated"
+            && !backup.contains_key("pending_key_revocation")
+            && backup
+                .get("deferred_key_revocation")
+                .and_then(PendingKeyRevocation::parse)
+                .is_some_and(|pending| pending.execution.mode == mode)
+            && let Some(note) = backup.remove("deferred_key_revocation")
+        {
+            backup.insert("pending_key_revocation".into(), note);
+            return Ok((true, ()));
+        }
+        Ok((changed, ()))
     })
 }
 
@@ -359,6 +392,7 @@ pub(crate) fn cleared_settings(backup: &Map<String, Value>) -> Map<String, Value
         "recovery_key",
         "confirmed_recovery_key",
         "pending_key_revocation",
+        "deferred_key_revocation",
         crate::key_test::FIELD,
         crate::bundle_secret::FIELD,
     ]
@@ -468,6 +502,12 @@ pub struct PendingExecution {
 }
 
 impl PendingKeyRevocation {
+    pub fn at(&self, mode: &str, destination: &Destination) -> bool {
+        self.execution.mode == mode
+            && self.execution.repository == destination.repository
+            && self.execution.backend == destination.backend
+    }
+
     /// A present malformed intent remains unresolved and permits no remote work.
     pub fn parse(value: &Value) -> Option<Self> {
         let pending: Self = serde_json::from_value(value.clone()).ok()?;
@@ -601,10 +641,49 @@ pub fn stage_pending_key_revocation_at_root(
     })
 }
 
-/// Replaces the recovery key of a journal that has no backup. There's nothing
-/// else to change then. The note of a change that was cut off goes: that one
-/// could only be ended in a backup that isn't set up any more. Only with the
-/// settings as they were read.
+/// Keep the only key that can reopen a backup with an unfinished change.
+pub fn rebind_key_revocation_at_root(
+    root: &Arc<JournalRoot>,
+    expected_sha256: &str,
+    saved: &PendingKeyRevocation,
+    current: &PendingKeyRevocation,
+    binding: Option<&HostedBinding>,
+    defer: bool,
+) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
+    update_pending_with_binding(root, expected_sha256, current, binding, |config| {
+        let mut replacement = config.clone();
+        let backup = replacement.get_mut("backup")?.as_object_mut()?;
+        let prior = backup
+            .remove("pending_key_revocation")
+            .or_else(|| backup.remove("deferred_key_revocation"))?;
+        if backup.contains_key("deferred_key_revocation")
+            || PendingKeyRevocation::parse(&prior).as_ref() != Some(saved)
+            || saved.original_key_id != current.original_key_id
+            || candidate_binding(
+                backup.get("daily_key")?.as_str()?,
+                backup.get("recovery_key")?.as_str()?,
+            )? != current.candidate_binding
+        {
+            return None;
+        }
+        if defer {
+            backup.insert("deferred_key_revocation".into(), prior);
+        } else if saved.execution.repository != current.execution.repository
+            || saved.execution.mode != current.execution.mode
+            || saved.execution.backend != current.execution.backend
+        {
+            backup.insert("pending_key_revocation".into(), prior);
+        } else {
+            backup.insert(
+                "pending_key_revocation".into(),
+                serde_json::to_value(current).ok()?,
+            );
+        }
+        Some(replacement)
+    })
+}
+
+/// Replace a standalone key only when nothing still needs it for a retry.
 pub fn replace_recovery_key_at_root(
     root: &Arc<JournalRoot>,
     expected_sha256: &str,
@@ -618,7 +697,11 @@ pub fn replace_recovery_key_at_root(
             let mut replacement = config.clone();
             let backup = replacement.get_mut("backup")?.as_object_mut()?;
             crate::replace_recovery_key(backup, new, now, true).ok()?;
-            backup.remove("pending_key_revocation");
+            if backup.contains_key("pending_key_revocation")
+                || backup.contains_key("deferred_key_revocation")
+            {
+                return None;
+            }
             Some(replacement)
         },
         mutation_lock_options(),

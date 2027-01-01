@@ -223,6 +223,8 @@ fn custody_round_trip_after_off_with_and_without_server() {
 enum Stop {
     Never,
     BeforeRestore,
+    BeforeRemoval,
+    TimeoutOnce,
     AfterRestore,
     RestoreFails,
     CheckFails,
@@ -231,6 +233,7 @@ enum Stop {
 
 struct Restic {
     stop: Cell<Stop>,
+    expired: Cell<bool>,
     restores: Cell<usize>,
     exclusions: RefCell<Vec<PathBuf>>,
     make_late_log: Cell<bool>,
@@ -241,6 +244,7 @@ impl Restic {
     fn stopping(stop: Stop) -> Self {
         Self {
             stop: Cell::new(stop),
+            expired: Cell::new(false),
             restores: Cell::new(0),
             exclusions: RefCell::new(Vec::new()),
             make_late_log: Cell::new(false),
@@ -255,6 +259,14 @@ impl Restic {
 
 impl ToolRunner for Restic {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if self.expired.get()
+            && request
+                .env
+                .get(&std::ffi::OsString::from("AWS_ACCESS_KEY_ID"))
+                .is_some_and(|v| v == "access")
+        {
+            return Ok(output(1, "AccessDenied"));
+        }
         let flag = |name: &str| request.argv.iter().any(|arg| arg == name);
         let restore = request.argv.first().is_some_and(|arg| arg == "restore");
         let check = request.argv.first().is_some_and(|arg| arg == "check");
@@ -289,6 +301,14 @@ impl ToolRunner for Restic {
             self.restores.set(self.restores.get() + 1);
         }
         match self.stop.get() {
+            Stop::TimeoutOnce => {
+                self.stop.set(Stop::Never);
+                return Err(io::ErrorKind::TimedOut.into());
+            }
+            Stop::BeforeRemoval if flag("remove") => {
+                self.stop.set(Stop::Never);
+                return Ok(output(1, ""));
+            }
             Stop::BeforeRestore if real_restore => {
                 self.stop.set(Stop::Never);
                 return Err(io::Error::from(io::ErrorKind::Interrupted));
@@ -1070,5 +1090,252 @@ fn late_log_writers_and_private_exclusion_files_survive_until_child_settlement()
         let mut bytes = String::new();
         file.read_to_string(&mut bytes).unwrap();
         assert!(bytes.contains("late before restore") && bytes.contains("late after restore"));
+    }
+}
+
+#[test]
+#[ignore = "requires native restic; set SOLSTONE_NATIVE_RESTIC"]
+fn interrupted_replacement_survives_setup_changes() {
+    use crate::destination_edit::{EditConfirmations, edit_destination};
+    use solstone_core_backup::{
+        clear_backup_config, generate_and_store_keys, get_keys, set_destination, set_enabled,
+    };
+    let binary = PathBuf::from(std::env::var_os("SOLSTONE_NATIVE_RESTIC").unwrap());
+    let restic = binary.as_path();
+    for change in ["credentials", "move", "restart", "copy"] {
+        let tmp = tempfile::tempdir().unwrap();
+        let source = tmp.path().join("source");
+        fs::create_dir(&source).unwrap();
+        let runner = Restic::stopping(Stop::BeforeRemoval);
+        let mut tools = services(&runner, &TestClock, &Maintenance);
+        tools.restic = Some(restic.into());
+        let mut first = destination();
+        first.repository = tmp.path().join("first").to_string_lossy().into_owned();
+        let old = generate_and_store_keys(&source).unwrap();
+        set_destination(&source, &first).unwrap();
+        crate::repo::init_repository(&runner, &first, &old.daily_key, &old.recovery_key, restic)
+            .unwrap();
+        set_enabled(&source, true).unwrap();
+        assert_eq!(crate::rotate_recovery_key(&source, &tools).status, "error");
+        assert!(runner.stop.get() == Stop::Never);
+        let saved = get_keys(&source).unwrap().unwrap();
+        assert_ne!(saved.recovery_key, old.recovery_key);
+        let old_access = |d: &Destination| {
+            crate::validate_destination(
+                &runner,
+                d,
+                &old.recovery_key,
+                restic,
+                Some(Duration::from_secs(30)),
+            )
+            .unwrap()
+            .reason_code
+        };
+        assert_eq!(old_access(&first), "repo_exists");
+        let edit = |d: &Destination| {
+            edit_destination(
+                &runner,
+                &source,
+                d,
+                restic,
+                EditConfirmations {
+                    new_repository: true,
+                    existing_backup: true,
+                },
+            )
+            .unwrap();
+        };
+        let mut active = first.clone();
+        match change {
+            "credentials" => {
+                runner.expired.set(true);
+                assert_ne!(old_access(&first), "repo_exists");
+                active
+                    .credentials
+                    .insert("access_key_id".into(), "renewed".into());
+                edit(&active);
+            }
+            "move" | "copy" => {
+                let next = tmp.path().join("second");
+                if change == "move" {
+                    let mut earlier = first.clone();
+                    earlier.repository = tmp.path().join("earlier").to_string_lossy().into_owned();
+                    crate::repo::init_repository(
+                        &runner,
+                        &earlier,
+                        &old.daily_key,
+                        &old.recovery_key,
+                        restic,
+                    )
+                    .unwrap();
+                    runner.stop.set(Stop::TimeoutOnce);
+                    assert!(matches!(
+                        edit_destination(
+                            &runner,
+                            &source,
+                            &earlier,
+                            restic,
+                            EditConfirmations {
+                                new_repository: true,
+                                existing_backup: true
+                            }
+                        ),
+                        Err(crate::destination_edit::DestinationEditRefusal::Unusable(_))
+                    ));
+                    assert!(matches!(
+                        edit_destination(
+                            &runner,
+                            &source,
+                            &earlier,
+                            restic,
+                            EditConfirmations {
+                                new_repository: true,
+                                existing_backup: true
+                            }
+                        ),
+                        Err(
+                            crate::destination_edit::DestinationEditRefusal::SetupFailed {
+                                reason: "backup_setup_changed",
+                                ..
+                            }
+                        )
+                    ));
+                    assert!(
+                        solstone_core_backup::get_destination(&source)
+                            .unwrap()
+                            .unwrap()
+                            == first
+                    );
+                }
+                if change == "copy" {
+                    // Empty restic repository, including the very same key files.
+                    fs::create_dir(&next).unwrap();
+                    for entry in fs::read_dir(&first.repository).unwrap() {
+                        let entry = entry.unwrap();
+                        let path = next.join(entry.file_name());
+                        if entry.file_type().unwrap().is_dir() {
+                            fs::create_dir(path).unwrap();
+                        } else {
+                            fs::copy(entry.path(), path).unwrap();
+                        }
+                    }
+                    for byte in 0..=255 {
+                        fs::create_dir_all(next.join(format!("data/{byte:02x}"))).unwrap();
+                    }
+                    let candidate = crate::repo::capture_rotation_key_id(
+                        &runner,
+                        &first,
+                        &saved.recovery_key,
+                        restic,
+                        Some(Duration::from_secs(30)),
+                    )
+                    .unwrap();
+                    for entry in fs::read_dir(Path::new(&first.repository).join("keys")).unwrap() {
+                        let entry = entry.unwrap();
+                        // Copy as it stood *before* the replacement started.
+                        if entry.file_name().to_string_lossy() != candidate {
+                            fs::copy(entry.path(), next.join("keys").join(entry.file_name()))
+                                .unwrap();
+                        }
+                    }
+                }
+                active.repository = next.to_string_lossy().into_owned();
+                edit(&active);
+            }
+            _ => {
+                clear_backup_config(&source).unwrap();
+                let new = generate_and_store_keys(&source).unwrap();
+                assert_ne!(new.daily_key, old.daily_key);
+                set_destination(&source, &active).unwrap();
+                crate::init_own_repository(
+                    &runner,
+                    &active,
+                    &new.daily_key,
+                    &new.recovery_key,
+                    restic,
+                    true,
+                )
+                .unwrap();
+                set_enabled(&source, true).unwrap();
+            }
+        }
+        let save = |label: &str| {
+            write(&source, "notes/example.txt", label);
+            let dest = solstone_core_backup::get_destination(&source)
+                .unwrap()
+                .unwrap();
+            let prepared = crate::engine::prepare_backup_args(&source).unwrap();
+            let result = run_restic(
+                &runner,
+                &prepared.args,
+                &dest.repository,
+                &get_keys(&source).unwrap().unwrap().daily_key,
+                restic,
+                None,
+                true,
+                None,
+                Some(Duration::from_secs(60)),
+                &[],
+            )
+            .unwrap();
+            assert_eq!(result.returncode, 0);
+        };
+        let restore = |d: &Destination, label: &str| {
+            let fresh = tmp.path().join(label);
+            fs::create_dir(&fresh).unwrap();
+            let result = restore_during_setup(
+                &fresh,
+                &tools,
+                &Recorder::new(),
+                d.clone(),
+                &saved.recovery_key,
+            );
+            assert_eq!(result.status, "ok", "{change} {label} {result:?}");
+            assert_eq!(read(&fresh, "notes/example.txt"), label);
+            assert!(
+                !get_backup_config(&fresh)
+                    .unwrap()
+                    .contains_key("pending_key_revocation")
+            );
+            fresh
+        };
+        let finish = |d: &Destination| {
+            let result = crate::rotate_recovery_key(&source, &tools);
+            assert_eq!(result.status, "ok", "{change} {result:?}");
+            assert_eq!(result.recovery_key.as_ref(), Some(&saved.recovery_key));
+            assert_eq!(old_access(d), "auth_failed");
+        };
+        save("interim");
+        finish(&active);
+        let restored = restore(&active, "interim");
+        save("after");
+        restore(&active, "after");
+        if change == "restart" {
+            // The original daily key is a sibling, not the retirement target.
+            assert_eq!(
+                crate::validate_destination(
+                    &runner,
+                    &first,
+                    &old.daily_key,
+                    restic,
+                    Some(Duration::from_secs(30))
+                )
+                .unwrap()
+                .reason_code,
+                "repo_exists"
+            );
+        }
+        if change == "move" || change == "copy" {
+            assert_eq!(old_access(&first), "repo_exists");
+            assert!(
+                get_backup_config(&restored)
+                    .unwrap()
+                    .contains_key("deferred_key_revocation")
+            );
+            edit(&first);
+            finish(&first);
+            save("back");
+            restore(&first, "back");
+        }
     }
 }

@@ -77,13 +77,48 @@ impl InitRestore<'_> {
         if out.returncode != 0 {
             return Err(RestoreStop::said(&out, "restore_settings_unavailable"));
         }
-        let cfg = reader.settings.into_inner().ok_or("restore_key_invalid")?;
+        let mut cfg = reader.settings.into_inner().ok_or("restore_key_invalid")?;
         let backup = cfg
-            .get("backup")
-            .and_then(Value::as_object)
+            .get_mut("backup")
+            .and_then(Value::as_object_mut)
             .ok_or("restore_key_missing")?;
-        if backup.contains_key("pending_key_revocation") {
-            return Err(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING.into());
+        if let Some(note) = backup.remove("pending_key_revocation") {
+            let pending = solstone_core_backup::PendingKeyRevocation::parse(&note)
+                .filter(|p| crate::repo::full_key_id(&p.original_key_id))
+                .ok_or(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING)?;
+            // The snapshot predates the final settings write. Check storage
+            // itself, with the same admission and read-only policy as dump.
+            let mut args = vec!["list".into(), "keys".into()];
+            if self.read_only {
+                args.push("--no-lock".into());
+            }
+            let keys = restic(
+                self.services,
+                self.admitted,
+                args,
+                self.destination,
+                self.key,
+                self.env,
+                false,
+                RESTORE_LIST_TIMEOUT_SECONDS,
+                self.other_lock,
+                RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING,
+            )?;
+            let ids = crate::repo::listed_ids(&keys.stdout)
+                .ok_or(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING)?;
+            if keys.returncode != 0
+                || ids.is_empty()
+                || ids
+                    .iter()
+                    .any(|id| !crate::repo::full_key_id(id) || id == &pending.original_key_id)
+                || backup.contains_key("deferred_key_revocation")
+            {
+                return Err(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING.into());
+            }
+            let mode = backup.get("mode").and_then(Value::as_str).unwrap_or("byo");
+            if !pending.at(mode, self.destination) {
+                backup.insert("deferred_key_revocation".into(), note);
+            }
         }
         let key = backup
             .get("recovery_key")
@@ -139,6 +174,22 @@ impl InitRestore<'_> {
             bound.extend(recovery_bindings(prior["backup"].as_object()));
             priors.push(prior);
         }
+        let mut deferred = None;
+        for cfg in std::iter::once(&selected)
+            .chain(donor.iter())
+            .chain(priors.iter())
+        {
+            if let Some(note) = cfg["backup"].get("deferred_key_revocation") {
+                if cfg["backup"]["recovery_key"] != self.key
+                    || solstone_core_backup::PendingKeyRevocation::parse(note)
+                        .is_none_or(|p| !crate::repo::full_key_id(&p.original_key_id))
+                    || deferred.as_ref().is_some_and(|prior| prior != note)
+                {
+                    return Err(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING.into());
+                }
+                deferred = Some(note.clone());
+            }
+        }
         let backup = selected
             .get_mut("backup")
             .and_then(Value::as_object_mut)
@@ -151,6 +202,9 @@ impl InitRestore<'_> {
         for prior in priors.iter().filter_map(|doc| doc["backup"].as_object()) {
             solstone_core_backup::keep_earlier_bundle_secrets(backup, prior)
                 .map_err(|_| "restore_key_invalid")?;
+        }
+        if let Some(note) = deferred {
+            backup.insert("deferred_key_revocation".into(), note);
         }
         for binding in bound {
             backup.entry(binding).or_insert(Value::Bool(true));
@@ -172,6 +226,9 @@ impl InitRestore<'_> {
                 let backup = existing.get("backup").and_then(Value::as_object);
                 let allowed = backup.is_none_or(|b| {
                     !b.contains_key("pending_key_revocation")
+                        && b.get("deferred_key_revocation").is_none_or(|note| {
+                            settings["backup"].get("deferred_key_revocation") == Some(note)
+                        })
                         && b.get("recovery_key")
                             .is_none_or(|v| v.is_null() || v == self.key)
                         && recovery_bindings(Some(b))

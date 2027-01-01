@@ -302,6 +302,26 @@ pub fn init_own_repository<'invocation>(
         recovery: Some(recovery),
     };
     let found = own_repository(runner, destination, keys, restic).map_err(RepoError::from)?;
+    prepare_found(
+        runner,
+        destination,
+        daily,
+        recovery,
+        restic,
+        use_existing,
+        found,
+    )
+}
+
+pub(super) fn prepare_found(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    daily: &str,
+    recovery: &str,
+    restic: ResticInvocation<'_>,
+    use_existing: bool,
+    found: OwnRepository,
+) -> Result<OwnRepository, OwnSetupRefusal> {
     match &found {
         OwnRepository::Missing(_) => {
             create_repository(runner, destination, daily, recovery, restic)?

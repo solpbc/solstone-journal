@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -78,6 +79,60 @@ func keepEarlierSecrets(backup, newer journalSettings, known []journalSettings, 
 	return err
 }
 
+type rotationNote struct {
+	ID        string `json:"original_key_id"`
+	Candidate string `json:"candidate_binding"`
+	Setup     string `json:"setup_fingerprint"`
+	Execution struct {
+		Mode       string `json:"mode"`
+		Repository string `json:"repository"`
+		Backend    string `json:"backend"`
+		Credential string `json:"credential_binding"`
+	} `json:"execution"`
+}
+
+func parseRotationNote(raw json.RawMessage) (rotationNote, bool) {
+	var note rotationNote
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(&note) != nil {
+		return note, false
+	}
+	e := note.Execution
+	return note, lowerHexID(note.ID) && lowerHexID(note.Candidate) && lowerHexID(note.Setup) &&
+		lowerHexID(e.Credential) && (e.Mode == "byo" || e.Mode == "operated") &&
+		strings.TrimSpace(e.Repository) != "" && strings.TrimSpace(e.Backend) != ""
+}
+
+// A snapshot taken during replacement can outlive removal of the old key.
+// Read storage under the restore lock. Never remove a key during restore.
+func settleSnapshotKey(ctx context.Context, repo *repository.Repository, location string, backup journalSettings) error {
+	raw := backup["pending_key_revocation"]
+	if raw == nil {
+		return nil
+	}
+	note, ok := parseRotationNote(raw)
+	if !ok || backup["deferred_key_revocation"] != nil {
+		return errRestoreSettings
+	}
+	count := 0
+	err := repo.List(ctx, restic.KeyFile, func(id restic.ID, _ int64) error {
+		count++
+		if id.String() == note.ID || count > maxKeyFiles {
+			return errRestoreSettings
+		}
+		return nil
+	})
+	if err != nil || count == 0 {
+		return errRestoreSettings
+	}
+	if note.Execution.Backend != "s3" || note.Execution.Repository != location {
+		backup["deferred_key_revocation"] = raw
+	}
+	delete(backup, "pending_key_revocation")
+	return nil
+}
+
 // A retry can outlive the snapshot that supplied the binding. A matching
 // password alone does not prove that the journal was never bound.
 func retainedSettings(root *os.Root) (journalSettings, error) {
@@ -104,7 +159,7 @@ func retainedSettings(root *os.Root) (journalSettings, error) {
 
 type journalSettings map[string]json.RawMessage
 
-func readSettings(ctx context.Context, repo *repository.Repository, id restic.ID, s *data.Snapshot) (journalSettings, journalSettings, string, error) {
+func readSettings(ctx context.Context, repo *repository.Repository, location string, id restic.ID, s *data.Snapshot) (journalSettings, journalSettings, string, error) {
 	if len(s.Paths) == 0 || !validateRootedSelector(s.Paths[0]) {
 		return nil, nil, "", errRestoreSettings
 	}
@@ -115,8 +170,11 @@ func readSettings(ctx context.Context, repo *repository.Repository, id restic.ID
 	if raw == nil {
 		return nil, nil, "", errSettingsUnavailable
 	}
-	if json.Unmarshal(raw, &doc) != nil || json.Unmarshal(doc["backup"], &backup) != nil || backup["pending_key_revocation"] != nil {
+	if json.Unmarshal(raw, &doc) != nil || json.Unmarshal(doc["backup"], &backup) != nil {
 		return nil, nil, "", errRestoreSettings
+	}
+	if err := settleSnapshotKey(ctx, repo, location, backup); err != nil {
+		return nil, nil, "", err
 	}
 	if backup["recovery_key"] == nil {
 		return nil, nil, "", errMissingKey
@@ -159,8 +217,8 @@ func lineage(id restic.ID, s *data.Snapshot) string {
 
 // The password authenticates the repository and checks the current snapshot.
 // Only data from the two authenticated journal trees can reach the target.
-func restoreSettings(ctx context.Context, repo *repository.Repository, id restic.ID, selected *data.Snapshot, password []byte, root *os.Root, admitted bool) ([]byte, error) {
-	doc, backup, key, err := readSettings(ctx, repo, id, selected)
+func restoreSettings(ctx context.Context, repo *repository.Repository, location string, id restic.ID, selected *data.Snapshot, password []byte, root *os.Root, admitted bool) ([]byte, error) {
+	doc, backup, key, err := readSettings(ctx, repo, location, id, selected)
 	if err != nil {
 		return nil, err
 	}
@@ -243,10 +301,13 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, id restic
 	if err != nil {
 		return nil, err
 	}
+	if retained["pending_key_revocation"] != nil {
+		return nil, errRestoreSettings
+	}
 	known := []journalSettings{retained}
 	newer, current := backup, key
 	if latestID != id {
-		_, newer, current, err = readSettings(ctx, repo, latestID, latest)
+		_, newer, current, err = readSettings(ctx, repo, location, latestID, latest)
 		if err != nil {
 			return nil, err
 		}
@@ -258,7 +319,7 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, id restic
 		if seen.id == id || seen.id == latestID {
 			continue
 		}
-		_, prior, priorKey, err := readSettings(ctx, repo, seen.id, seen.snapshot)
+		_, prior, priorKey, err := readSettings(ctx, repo, location, seen.id, seen.snapshot)
 		if err != nil {
 			return nil, err
 		}
@@ -271,6 +332,28 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, id restic
 	// must leave either a readable prior binding or the entire new config.
 	if err := keepEarlierSecrets(backup, newer, known, key, current, time.Now()); err != nil {
 		return nil, err
+	}
+	var deferred *rotationNote
+	var agreed json.RawMessage
+	for _, settings := range append(known[1:], newer, backup) {
+		if raw := settings["deferred_key_revocation"]; raw != nil {
+			note, ok := parseRotationNote(raw)
+			var held string
+			if !ok || (deferred != nil && *deferred != note) || json.Unmarshal(settings["recovery_key"], &held) != nil || held != current {
+				return nil, errRestoreSettings
+			}
+			deferred = &note
+			agreed = raw
+		}
+	}
+	if raw := retained["deferred_key_revocation"]; raw != nil {
+		note, ok := parseRotationNote(raw)
+		if !ok || deferred == nil || *deferred != note {
+			return nil, errRestoreSettings
+		}
+	}
+	if agreed != nil {
+		backup["deferred_key_revocation"] = agreed
 	}
 	backup["recovery_key"] = newer["recovery_key"]
 	for _, settings := range append(known, newer, backup) {

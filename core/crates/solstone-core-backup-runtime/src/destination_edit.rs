@@ -17,7 +17,9 @@ use solstone_core_backup::{
 };
 
 use crate::destination::{DestinationStatus, validate_destination};
-use crate::own_repository::{LOOK_LIMIT, OwnSetupRefusal, init_own_repository};
+use crate::own_repository::{
+    LOOK_LIMIT, OwnKeys, OwnRepository, OwnSetupRefusal, own_repository, prepare_found,
+};
 use crate::runner::{ResticInvocation, ToolRunner};
 
 /// What an edit changes.
@@ -118,22 +120,84 @@ pub fn edit_destination<'invocation>(
             }
             status
         }
-        DestinationChange::Repository => init_own_repository(
-            runner,
-            next,
-            &keys.daily_key,
-            &keys.recovery_key,
-            restic,
-            confirmed.existing_backup,
-        )
-        .map_err(|refusal| match refusal {
-            OwnSetupRefusal::Found(status) => DestinationEditRefusal::Unusable(status),
-            refusal => DestinationEditRefusal::SetupFailed {
-                reason: refusal.reason_code(),
-                error_text: refusal.error_text().map(str::to_owned),
-            },
-        })?
-        .status(),
+        DestinationChange::Repository => {
+            let found = own_repository(
+                runner,
+                next,
+                OwnKeys {
+                    daily: Some(&keys.daily_key),
+                    recovery: Some(&keys.recovery_key),
+                },
+                restic,
+            )
+            .map_err(DestinationEditRefusal::Config)?;
+            if let Some(note) = config
+                .get("pending_key_revocation")
+                .or_else(|| config.get("deferred_key_revocation"))
+            {
+                // Joining with the daily key can silently add the new recovery key
+                // beside an old one with a different ID. Check before adding anything.
+                let refused = || DestinationEditRefusal::SetupFailed {
+                    reason: "backup_setup_changed",
+                    error_text: None,
+                };
+                let pending = solstone_core_backup::PendingKeyRevocation::parse(note)
+                    .filter(|p| crate::repo::full_key_id(&p.original_key_id))
+                    .ok_or_else(refused)?;
+                if !pending.at("byo", next) {
+                    let list = |password| {
+                        crate::repo::strict_key_list(
+                            runner,
+                            next,
+                            password,
+                            restic,
+                            Some(LOOK_LIMIT),
+                        )
+                        .map_err(|_| refused())
+                    };
+                    let has_original = |rows: &[(String, bool)]| {
+                        rows.iter()
+                            .any(|(id, current)| id == &pending.original_key_id && !current)
+                    };
+                    match &found {
+                        OwnRepository::Open(_) => {
+                            let daily = list(&keys.daily_key)?;
+                            if !has_original(&daily)
+                                && (daily.len() != 2
+                                    || crate::rotation::retry_inventory(
+                                        &daily,
+                                        &list(&keys.recovery_key)?,
+                                        &pending.original_key_id,
+                                    ) != Some(false))
+                            {
+                                return Err(refused());
+                            }
+                        }
+                        OwnRepository::Ours { .. } if !has_original(&list(&keys.recovery_key)?) => {
+                            return Err(refused());
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            prepare_found(
+                runner,
+                next,
+                &keys.daily_key,
+                &keys.recovery_key,
+                restic,
+                confirmed.existing_backup,
+                found,
+            )
+            .map_err(|refusal| match refusal {
+                OwnSetupRefusal::Found(status) => DestinationEditRefusal::Unusable(status),
+                refusal => DestinationEditRefusal::SetupFailed {
+                    reason: refusal.reason_code(),
+                    error_text: refusal.error_text().map(str::to_owned),
+                },
+            })?
+            .status()
+        }
     };
     set_destination(journal, next).map_err(DestinationEditRefusal::Config)?;
     if change == DestinationChange::Repository {
