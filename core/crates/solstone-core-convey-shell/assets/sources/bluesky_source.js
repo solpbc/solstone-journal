@@ -1032,7 +1032,9 @@
           : t(job.recovering ? 'journal.window.sources.bluesky.likes.back' : 'journal.window.sources.bluesky.likes.moved', counted(job.done));
         const detail = job.stalled ? '' : job.left ? t('journal.window.sources.bluesky.likes.retry')
           : job.skipped ? t('journal.window.sources.bluesky.likes.skipped', counted(job.skipped)) : '';
-        card.appendChild(frame.text(doc, 'p', 'ss-helper-note', [line, detail].join(' ').trim(), { role: 'status' }));
+        // The progress count has no full stop, so the help that goes with it takes its own line.
+        card.appendChild(frame.text(doc, 'p', 'ss-helper-note', job.left ? line : [line, detail].join(' ').trim(), { role: 'status' }));
+        if (job.left && detail) card.appendChild(frame.text(doc, 'p', 'ss-helper-note', detail));
         if (job.stalled) {
           card.appendChild(frame.renderNotice(doc, { tone: 'err', text: t('journal.window.sources.bluesky.err.storage') }));
           const retry = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.try.again'), { type: 'button' });

@@ -1062,6 +1062,9 @@ module.exports = async function blueskySourceCases(manifestDir) {
     env.root.querySelector('[data-modal-confirm]').click();
     await env.settle();
     assert.deepStrictEqual(posts, [{ token: 'review', choice: { start: 0, end: 2, all: true, exceptions: [1] } }]);
+    const help = env.t('journal.window.sources.bluesky.likes.retry');
+    assert.strictEqual(env.root.querySelectorAll('.ss-helper-note').filter((note) => note.textContent === help).length, 1,
+      'the help sits on its own line, apart from the progress count');
     j.accounts[0].likes_job = { operation: 'receipt', done: 1, left: 0, total: 1 };
     await env.flushOneTimer();
     await press(env, 'likes-undo');
