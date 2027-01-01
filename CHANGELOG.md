@@ -44,6 +44,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - after your first import, the today view could still lead with a paired device that hadn't added anything yet, and not mention the import. now it says "what you imported is in your journal", and "getting started" links to the import.
 - a link to your devices could open the network view with the heading cut off at the top. now it doesn't.
 - if you brought in a very long history from Bluesky, such as tens of thousands of likes, views could be slow to open or say "couldn't load this section". now they open faster.
+- in history you brought in, such as old chats or notes, a person or tool could matter day after day and still never be saved to your entities. on days that also had your own recordings, names from that history often didn't count. now your journal saves the ones that matter. it stops adding a company or project that only came up in passing, and ones already saved stay. after this update your journal goes back through that history once, so you may see new names in the entities view.
 - in the memories view, if a day had items from more than one of your Bluesky accounts, the sources list showed them all as one "Bluesky". now each account has its own line.
 - on linux and windows, some recordings could end up without a transcript. your journal now keeps the words it recognized.
 - on windows, if a status check takes too long after setup, the journal window now keeps trying on its own. you can also see when it's waiting for your browser to open your journal.

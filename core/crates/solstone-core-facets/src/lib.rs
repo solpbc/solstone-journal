@@ -93,7 +93,7 @@ pub use store::{
     ActivityCoord, ActivityMediaStoreError, ActivityRecord, ActivityRecordStoreError,
     AppendOutcome, ApplyActivityMediaReport, AwarenessStoreError, BODY_RECORD_SOURCE,
     BackfillReport, BodyAccountRefresh, BulkBlockReport, BulkJournalError, BulkUnblockReport,
-    ConnectionsHorizon, DEFAULT_FACET, DESCRIBED_BY, DeclaredFacetInventory,
+    ConnectionsHorizon, DEFAULT_FACET, DESCRIBED_BY, DESCRIBED_BY_OWNER, DeclaredFacetInventory,
     DestinationObservation, DetectedEntityInput, DetectedLinkRef, DetectedRecent,
     DetectionUpsertReport, EDIT_BEFORE, EDIT_LINES, EDIT_REMOVED, EDIT_SET, EDIT_SPEAKER,
     EditRefusal, EntityBlockReport, EntityDeleteGuardOutcome, EntityDeleteReport,

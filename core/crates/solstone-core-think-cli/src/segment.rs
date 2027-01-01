@@ -4033,6 +4033,7 @@ fn backfill_span_fingerprint(
         }
     }
     serde_json::json!({
+        "reading": SPAN_READING,
         "day_count": backfill_days.len(),
         "first_day": backfill_days.first(),
         "last_day": backfill_days.last(),
@@ -4061,6 +4062,9 @@ const SPAN_TOOL_MIN_EPISODES: usize = 5;
 const SPAN_TOOL_MIN_DAYS: usize = 3;
 /// The most dated notes one consolidation gives an entity: its latest days.
 const SPAN_NOTES_PER_ENTITY: usize = 24;
+/// Raised when the same files are read to a different result, so that each
+/// journal's history is read once more.
+const SPAN_READING: u32 = 2;
 
 /// Whether a refused entity write is the store saying no (the name or its
 /// place is taken, or the entity is blocked, hidden, merged or deleted), which
@@ -4179,6 +4183,106 @@ fn correspondent_address(addresses: &[(String, String)], name: &str) -> Option<S
         (1, Some(address)) => Some((*address).clone()),
         _ => None,
     }
+}
+
+/// The recording a detection row's origin names: its stream, when it sits in a
+/// stream folder, and its folder under the day. A row holds
+/// `day/stream/segment`, or `day/segment` with no stream folder. The older
+/// `stream/segment` and a bare segment name no day.
+fn row_recording<'a>(day: &str, origin: &'a str) -> (Option<&'a str>, &'a str) {
+    let folder = origin
+        .strip_prefix(day)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .unwrap_or(origin);
+    (folder.split_once('/').map(|(stream, _)| stream), folder)
+}
+
+/// One entity a recording's sense named, and how central it was there.
+struct SenseNamed {
+    kind: String,
+    written: String,
+    id: String,
+    level: &'static str,
+}
+
+/// Whom and what a recording's sense named. One that can't be read says nothing.
+fn sense_named(journal: &std::path::Path, day: &str, folder: &str) -> Vec<SenseNamed> {
+    let sense = solstone_core_journal_io::contained_path(
+        journal,
+        &format!("chronicle/{day}/{folder}/talents/sense.json"),
+    )
+    .ok()
+    .and_then(|path| std::fs::read(path).ok())
+    .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    sense
+        .as_ref()
+        .and_then(|sense| sense.get("entities"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|row| {
+            let name = row.get("name")?.as_str()?.trim();
+            let said = row.get("level")?.as_str()?;
+            let level = ["high", "medium", "low"]
+                .into_iter()
+                .find(|level| *level == said)?;
+            Some(SenseNamed {
+                kind: row
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                written: solstone_core_entity_matching::normalize_resolution_query(name),
+                id: solstone_core_entity_matching::entity_slug(name),
+                level,
+            })
+        })
+        .collect()
+}
+
+/// How central a row's recordings found what it names: the highest level any of
+/// them gives it. As detection takes a name's type, each recording answers for
+/// the name as written before a name sharing its id, and for the row's type
+/// before another that isn't apart from it.
+fn most_central(
+    journal: &std::path::Path,
+    day: &str,
+    folders: &[&str],
+    name: &str,
+    entity_type: &str,
+    read: &mut BTreeMap<String, Vec<SenseNamed>>,
+) -> Option<&'static str> {
+    let written = solstone_core_entity_matching::normalize_resolution_query(name);
+    let id = solstone_core_entity_matching::entity_slug(name);
+    let closeness = |named: &SenseNamed| {
+        let by_id = named.written != written;
+        if by_id && named.id != id {
+            return None;
+        }
+        let distance = solstone_core_entity_matching::type_distance(
+            Some(entity_type),
+            Some(named.kind.as_str()),
+        )?;
+        Some((by_id, distance))
+    };
+    let mut levels = Vec::new();
+    for folder in folders {
+        let named = read
+            .entry(format!("{day}/{folder}"))
+            .or_insert_with(|| sense_named(journal, day, folder));
+        let Some(closest) = named.iter().filter_map(closeness).min() else {
+            continue;
+        };
+        levels.extend(
+            named
+                .iter()
+                .filter(|named| closeness(named) == Some(closest))
+                .map(|named| named.level),
+        );
+    }
+    ["high", "medium", "low"]
+        .into_iter()
+        .find(|level| levels.contains(level))
 }
 
 /// Deterministic span-aware entity promotion, dated observation seeding, and
@@ -4429,6 +4533,7 @@ fn consolidate_span_days(
     let today_str = today_str.as_str();
     let mut failures: Vec<String> = Vec::new();
     let mut read_addresses = BTreeMap::new();
+    let mut read_named = BTreeMap::new();
     match solstone_core_facets::aggregate_speculative_facets_with_backfill_until(
         journal,
         today_date,
@@ -5007,6 +5112,9 @@ fn consolidate_span_days(
         let mut groups: BTreeMap<(String, String), SpanCandidate> = BTreeMap::new();
 
         for (day, backfill_only) in backfill_days {
+            if stopped() {
+                return failures;
+            }
             let activities = match solstone_core_facets::load_activity_records_strict(
                 journal, facet, day, false,
             ) {
@@ -5155,22 +5263,27 @@ fn consolidate_span_days(
                     }
                 };
             for (idx, det) in detections.iter().enumerate() {
-                if !*backfill_only {
-                    let historical =
-                        det.get("segments")
-                            .and_then(Value::as_array)
-                            .is_some_and(|segs| {
-                                segs.iter().filter_map(Value::as_str).any(|origin| {
-                                    origin.split_once('/').is_some_and(|(stream, _)| {
-                                        solstone_core_segment::stream_arrived_as_history_on_day(
-                                            journal, stream, day,
-                                        )
-                                    })
-                                })
-                            });
-                    if !historical {
-                        continue;
-                    }
+                // The recordings behind the row. On a day that is only partly
+                // history, only those that arrived as history count.
+                let folders: Vec<&str> = det
+                    .get("segments")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(|origin| row_recording(day, origin))
+                    .filter(|(stream, _)| {
+                        *backfill_only
+                            || stream.is_some_and(|stream| {
+                                solstone_core_segment::stream_arrived_as_history_on_day(
+                                    journal, stream, day,
+                                )
+                            })
+                    })
+                    .map(|(_, folder)| folder)
+                    .collect();
+                if !*backfill_only && folders.is_empty() {
+                    continue;
                 }
                 let Some(name) = det
                     .get("name")
@@ -5184,19 +5297,6 @@ fn consolidate_span_days(
                 if !solstone_core_entity::is_saved_type(etype) {
                     continue;
                 }
-                let centrality = det
-                    .get("centrality")
-                    .or_else(|| det.get("level"))
-                    .and_then(Value::as_str)
-                    .unwrap_or("medium");
-                let qualifies_episode = match etype {
-                    "Person" => centrality == "high",
-                    "Company" | "Project" => matches!(centrality, "high" | "medium"),
-                    "Tool" => centrality == "high",
-                    // Older rows carry none, and a place needs none.
-                    "Place" => true,
-                    _ => false,
-                };
                 let asked = solstone_core_entity_matching::NameOf::typed(Some(etype));
                 if owner_or_blocked.cover(name, asked)
                     || hides.is_hidden_typed(name, Some(etype))
@@ -5217,6 +5317,23 @@ fn consolidate_span_days(
                 {
                     continue;
                 }
+                // How central it was is in each recording's sense, not on the
+                // row. A place needs none.
+                let qualifies_episode = etype == "Place" || {
+                    let centrality = det
+                        .get("centrality")
+                        .or_else(|| det.get("level"))
+                        .and_then(Value::as_str)
+                        .or_else(|| {
+                            most_central(journal, day, &folders, name, etype, &mut read_named)
+                        })
+                        .unwrap_or("medium");
+                    match etype {
+                        "Person" | "Tool" => centrality == "high",
+                        "Company" | "Project" => matches!(centrality, "high" | "medium"),
+                        _ => false,
+                    }
+                };
                 let entry = groups
                     .entry((etype.to_ascii_lowercase(), name_key))
                     .or_insert_with(|| SpanCandidate {
@@ -5231,11 +5348,22 @@ fn consolidate_span_days(
                         .insert((day.clone(), format!("det_{idx}")));
                     entry.days.insert(day.clone());
                 }
-                if let Some(desc) = det
-                    .get("description")
-                    .and_then(Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
+                // On a partly history day, a live recording may have written
+                // the row's description. That is no note on the history.
+                let noted = *backfill_only
+                    || det
+                        .get(solstone_core_facets::DESCRIBED_BY)
+                        .and_then(Value::as_str)
+                        .is_none_or(|by| {
+                            by == solstone_core_facets::DESCRIBED_BY_OWNER
+                                || folders.contains(&row_recording(day, by).1)
+                        });
+                if noted
+                    && let Some(desc) = det
+                        .get("description")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
                 {
                     entry.day_notes.insert(day.clone(), desc.to_owned());
                 }
@@ -5243,8 +5371,8 @@ fn consolidate_span_days(
         }
 
         // A business with an address is read as a company on some days and as
-        // a place on others. The days count together, toward whichever has
-        // more, and a tie is a place's.
+        // a place on others. The days count together, toward whichever it was
+        // read as on more of them, and a tie is a place's.
         let read_both_ways: Vec<String> = groups
             .keys()
             .filter(|(kind, name)| {
@@ -5258,12 +5386,17 @@ fn consolidate_span_days(
             let (Some(company), Some(place)) = (company, place) else {
                 continue;
             };
-            let (mut most, other) = if company.days.len() > place.days.len() {
+            let (mut most, other) = if company.read_on.len() > place.read_on.len() {
                 (company, place)
             } else {
                 (place, company)
             };
             most.absorb(other);
+            // A place counts however central it was, so one counts the days it
+            // was read as a company too.
+            if solstone_core_entity::entity_type_is_place(Some(&most.entity_type)) {
+                most.days = most.read_on.clone();
+            }
             groups.insert((most.entity_type.to_ascii_lowercase(), name), most);
         }
 
@@ -9565,6 +9698,267 @@ fn backfill_span_fingerprint_tracks_detected_entities_jsonl_and_consolidate_repo
     assert_eq!(
         solstone_core_system::backfill_span_state::read_failure(journal),
         Ok(None)
+    );
+}
+
+/// One recording on `day`: what its sense named, as `(type, name, level)`, and
+/// the detections filed from it. Static sense gives each entity a facet and its
+/// detections carry the level; live sense and the model's answer do neither.
+#[cfg(test)]
+fn span_detect(
+    journal: &std::path::Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    static_shape: bool,
+    named: &[(&str, &str, &str)],
+) {
+    let directory = journal
+        .join("chronicle")
+        .join(day)
+        .join(stream)
+        .join(segment);
+    std::fs::create_dir_all(directory.join("talents")).unwrap();
+    let entities: Vec<Value> = named
+        .iter()
+        .map(|(kind, name, level)| {
+            let mut entity = serde_json::json!({
+                "type": kind, "name": name, "level": level, "context": "Came up in notes."
+            });
+            if static_shape {
+                entity["facet"] = "work".into();
+            }
+            entity
+        })
+        .collect();
+    let sense = serde_json::json!({
+        "facets": [{"facet": "work", "level": "high", "activity": "Notes."}],
+        "entities": entities,
+    });
+    std::fs::write(directory.join("talents/sense.json"), sense.to_string()).unwrap();
+    let detections: Vec<Value> = named
+        .iter()
+        .map(|(_, name, level)| {
+            let mut detection = serde_json::json!({
+                "name": name, "facet": "work", "description": format!("About {name}.")
+            });
+            if static_shape {
+                detection["centrality"] = (*level).into();
+            }
+            detection
+        })
+        .collect();
+    solstone_core_talent_runtime::entities::detection::apply_result(
+        journal,
+        &serde_json::json!({ "detections": detections }).to_string(),
+        day,
+        segment,
+        Some(stream),
+    )
+    .unwrap();
+}
+
+/// The `(type, name)` of each entity the facet holds.
+#[cfg(test)]
+fn span_saved(journal: &std::path::Path) -> BTreeSet<(String, String)> {
+    span_people(journal)
+        .into_iter()
+        .map(|(name, kind, _)| (kind, name))
+        .collect()
+}
+
+#[cfg(test)]
+fn span_kinds(named: &[(&str, &str)]) -> BTreeSet<(String, String)> {
+    named
+        .iter()
+        .map(|(kind, name)| ((*kind).to_owned(), (*name).to_owned()))
+        .collect()
+}
+
+#[cfg(test)]
+#[test]
+fn history_saves_the_named_only_person_and_tool_its_recordings_marked_central() {
+    for static_shape in [true, false] {
+        let root = span_journal();
+        let journal = root.path();
+        for (index, day) in ["20210510", "20210511", "20210512", "20210513", "20210514"]
+            .into_iter()
+            .enumerate()
+        {
+            let mut named = vec![
+                ("Tool", "Obsidian", "high"),
+                ("Tool", "Trello", "medium"),
+                ("Company", "Fabrikam", "low"),
+                ("Project", "Lighthouse", "medium"),
+            ];
+            if index < 2 {
+                named.push(("Person", "Priya Raman", "high"));
+                named.push(("Person", "Lee Park", "medium"));
+                named.push(("Person", "Noor Haddad", "low"));
+            }
+            span_detect(
+                journal,
+                day,
+                "import.chatgpt",
+                "100000_0",
+                static_shape,
+                &named,
+            );
+        }
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+        assert_eq!(
+            span_saved(journal),
+            span_kinds(&[
+                ("Person", "Priya Raman"),
+                ("Project", "Lighthouse"),
+                ("Tool", "Obsidian"),
+            ]),
+            "static_shape={static_shape}"
+        );
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_level_is_read_for_the_rows_own_name_and_type() {
+    let root = span_journal();
+    let journal = root.path();
+    for day in ["20210510", "20210511"] {
+        // A friend who only came up, and a city of their name that mattered.
+        span_detect(
+            journal,
+            day,
+            "import.chatgpt",
+            "100000_0",
+            true,
+            &[("Person", "Austin", "low"), ("Place", "Austin", "high")],
+        );
+        // The model's answer respells a name sense gave.
+        span_detect(
+            journal,
+            day,
+            "import.chatgpt",
+            "110000_0",
+            false,
+            &[("Person", "Priya Raman", "low")],
+        );
+        std::fs::write(
+            journal.join(format!(
+                "chronicle/{day}/import.chatgpt/110000_0/talents/sense.json"
+            )),
+            serde_json::json!({
+                "facets": [{"facet": "work", "level": "high", "activity": "Notes."}],
+                "entities": [{"type": "Person", "name": "Pri\u{00fd}a Raman", "level": "high",
+                    "context": "Came up in notes."}],
+            })
+            .to_string(),
+        )
+        .unwrap();
+    }
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+    assert_eq!(
+        span_saved(journal),
+        span_kinds(&[("Person", "Priya Raman"), ("Place", "Austin")])
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn a_partly_history_day_counts_its_imported_recordings_and_only_them() {
+    let root = span_journal();
+    let journal = root.path();
+    for day in ["20210601", "20210602"] {
+        // A live recording makes the day only partly history.
+        std::fs::create_dir_all(journal.join(format!("chronicle/{day}/default/090000_300")))
+            .unwrap();
+        std::fs::write(
+            journal.join(format!("chronicle/{day}/default/090000_300/audio.jsonl")),
+            "{}\n",
+        )
+        .unwrap();
+        span_detect(
+            journal,
+            day,
+            "default",
+            "090000_300",
+            false,
+            &[
+                ("Person", "Live Only", "high"),
+                ("Person", "Noor Haddad", "high"),
+            ],
+        );
+        span_detect(
+            journal,
+            day,
+            "import.chatgpt",
+            "140000_0",
+            true,
+            &[
+                ("Person", "Morgan Patel", "high"),
+                ("Person", "Noor Haddad", "low"),
+            ],
+        );
+    }
+    // A later live reading rewrites the first day's description.
+    solstone_core_talent_runtime::entities::detection::apply_result(
+        journal,
+        &serde_json::json!({"detections": [
+            {"name": "Morgan Patel", "facet": "work", "description": "Said while live."}
+        ]})
+        .to_string(),
+        "20210601",
+        "090000_300",
+        Some("default"),
+    )
+    .unwrap();
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+    assert_eq!(
+        span_saved(journal),
+        span_kinds(&[("Person", "Morgan Patel")])
+    );
+    let notes = span_notes(journal);
+    assert!(notes.contains("About Morgan Patel."), "{notes}");
+    assert!(!notes.contains("Said while live."), "{notes}");
+}
+
+#[cfg(test)]
+#[test]
+fn a_company_only_named_in_passing_still_counts_its_days_toward_a_place() {
+    let root = span_journal();
+    let journal = root.path();
+    let read = |day: &str, kind: &str, name: &str, level: &str| {
+        span_detect(
+            journal,
+            day,
+            "import.chatgpt",
+            "100000_0",
+            true,
+            &[(kind, name, level)],
+        );
+    };
+    // One day each way: a place, on both days.
+    read("20210501", "Company", "Blue Door", "low");
+    read("20210520", "Place", "Blue Door", "medium");
+    // Read as a company more often than as a place, mostly in passing: still a
+    // company, saved on the days that count toward one.
+    for day in ["20210502", "20210503", "20210504"] {
+        read(day, "Company", "Corner Press", "low");
+    }
+    read("20210505", "Company", "Corner Press", "high");
+    read("20210511", "Place", "Corner Press", "medium");
+    read("20210512", "Place", "Corner Press", "medium");
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+    assert_eq!(
+        span_saved(journal),
+        span_kinds(&[("Company", "Corner Press"), ("Place", "Blue Door")])
     );
 }
 
