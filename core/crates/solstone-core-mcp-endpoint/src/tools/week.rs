@@ -891,9 +891,12 @@ fn project_week(
         .filter_map(|memory| memory["day"].as_str())
         .collect::<BTreeSet<_>>()
         .len();
-    let intro = format_week_intro(memory_days, said.len())
-        .map(Value::String)
-        .unwrap_or(Value::Null);
+    // A saved selection can be visible without a live activity row to count.
+    let intro = if memory_days == 0 && days.iter().any(|cell| cell["state"] == "memory") {
+        None
+    } else {
+        format_week_intro(memory_days, said.len())
+    };
 
     body.sort_by(|left, right| (&left.0, &left.1).cmp(&(&right.0, &right.1)));
     let mut body_items = Vec::new();
@@ -3635,6 +3638,45 @@ mod tests {
         let middle = probe(root.path(), json!({"week": "20260315"})).unwrap();
         assert_eq!(middle["previous"], "20260308");
         assert!(middle["next"].is_null());
+    }
+
+    #[test]
+    fn saved_days_without_activity_do_not_get_an_empty_intro() {
+        let root = journal("solstone-week-intro-");
+        let root = root.path();
+        whole(root);
+        write_raw(
+            root,
+            "reflections/weekly/20260308.json",
+            &document("20260308", &[one_memory("saved", "sol://saved")], "[]"),
+        );
+        for (country, start) in [("US", "20260308"), ("ES", "20260302")] {
+            region(root, country);
+            let week = probe(root, json!({"week": "20260308"})).unwrap();
+            assert_eq!(week["week"]["start"], start);
+            assert_eq!(week["days"][0]["day"], "20260308");
+            assert_eq!(week["days"][0]["state"], "memory");
+            assert_eq!(week["memories"], json!([]));
+            assert_eq!(week["said"], json!([]));
+            assert_eq!(week.get("intro"), Some(&Value::Null));
+        }
+
+        region(root, "US");
+        write_raw(
+            root,
+            "facets/work/facet.json",
+            r#"{"id":"123e4567-e89b-42d3-a456-426614174000","title":"Work","description":"Work"}"#,
+        );
+        write_raw(
+            root,
+            "facets/work/activities/20260309.jsonl",
+            r#"{"id":"review","activity":"meeting","title":"Review","created_at":100,"segments":["090000_300"]}"#,
+        );
+        let mixed = probe(root, json!({"week": "20260308"})).unwrap();
+        assert_eq!(mixed["days"][0]["state"], "memory");
+        assert_eq!(mixed["memories"].as_array().unwrap().len(), 1);
+        assert_eq!(mixed["memories"][0]["day"], "20260309");
+        assert_eq!(mixed["intro"], json!(super::format_week_intro(1, 0)));
     }
 
     #[test]

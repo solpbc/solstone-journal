@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when a saved week shows your agent a day with a memory, your journal no longer tells your agent the page is empty.
 - an activity made from one photo or screenshot didn't show it. now it's at the top, and you can tap it to see it larger.
 - on a phone, the entities view squeezed the names your journal found into narrow columns. now each has its description below it. in a facet's own list, "select" now sits beside the search box.
 - after your first import, the today view could still lead with a paired device that hadn't added anything yet, and not mention the import. now it says "what you imported is in your journal", and "getting started" links to the import.
