@@ -144,7 +144,7 @@ journal.window.atmosphere.confirm.card4.details.p4 = 개인 데이터 서버는 
 
 journal.window.atmosphere.confirm.card4.details.summary = 보호 방식
 
-journal.window.atmosphere.confirm.card4.surface.sme = 내 저널은 자체 TLS 키를 갖고 있으며 서버를 로컬에서 실행합니다. solstone.me 릴레이는 암호화된 바이트를 전달하며 그 내용은 읽을 수 없습니다. sol pbc는 암호화된 연결이 있었다는 사실을 볼 수 있으며, 내 로그인 정보와 이 서버 주소, 그리고 solstone.me 핸들이 있으면 그 핸들 사이의 연결 정보를 보유합니다.
+journal.window.atmosphere.confirm.card4.surface.sme = 내 저널은 자체 TLS 키를 갖고 있으며 서버를 로컬에서 실행합니다. solstone.me 릴레이는 암호화된 바이트를 전달하며 그 내용은 읽을 수 없습니다. sol pbc는 암호화된 연결이 있었다는 사실을 볼 수 있으며, 내 로그인 등록과 이 서버 주소, 그리고 solstone.me 핸들이 있으면 그 핸들 사이의 연결 정보를 보유합니다.
 
 journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbc는 경로에 없습니다. https://{ $tunnel_host } 주소로 오는 Atmosphere 트래픽은 내 터널이 내 저널로 전달하며, 내 저널은 그 수신기에서 Atmosphere 요청에만 응답합니다.
 

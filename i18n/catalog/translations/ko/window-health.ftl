@@ -3899,7 +3899,7 @@ journal.window.home.health.imported.headline = 가져온 내용이 내 저널에
 
 journal.window.home.week.calendar.empty = 그 주에 표시할 기억이 없습니다.
 
-journal.window.home.week.navigation.calendar = 달력 주 단위로 보기
+journal.window.home.week.navigation.calendar = 달력 기준으로 한 주씩 보기
 
 journal.window.home.week.navigation.saved = { $week }의 저장된 페이지 열기
 

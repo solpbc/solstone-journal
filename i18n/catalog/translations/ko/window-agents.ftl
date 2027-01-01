@@ -2396,7 +2396,7 @@ journal.window.backup.copy.restore.hosted.state.b = 서비스 포털에서 복�
 
 journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired = 암호화 백업이 중지되고 30일이 지나 { $slot1 }가 그 사본을 삭제했습니다.
 
-journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 }가 보유한 암호화된 사본 중 사용한 로그인 정보에 해당하는 것이 없습니다.
+journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup = { $slot1 }는 이번에 사용한 로그인 등록에 해당하는 암호화된 사본을 보유하고 있지 않습니다.
 
 journal.window.backup.copy.restore.hosted.status.retryable = 문제가 발생했습니다. 다시 시도할 수 있습니다.
 

@@ -1985,7 +1985,7 @@ journal.window.thinking.copy.confidential.processing = 기밀 컴퓨팅
 
 journal.window.thinking.copy.confidential.processing.is.available = 기밀 컴퓨팅을 사용할 수 있습니다.
 
-journal.window.thinking.copy.confidential.processing.isn.t.active.for = 내 로그인 정보에서 기밀 컴퓨팅이 더 이상 활성 상태가 아니므로, 내 저널은 생각을 그쪽으로 보내지 않고 있습니다. 다시 이용하는 방법은 서비스 포털에 나와 있으며, 그러면 내 저널이 저절로 다시 이어받습니다.
+journal.window.thinking.copy.confidential.processing.isn.t.active.for = 내 로그인 등록에서 기밀 컴퓨팅이 더 이상 활성 상태가 아니므로 내 저널은 기밀 컴퓨팅으로 생각 작업을 보내지 않습니다. 다시 이용하는 방법은 서비스 포털에 나와 있습니다. 이용 권한이 복구되면 내 저널이 자동으로 사용을 재개합니다.
 
 journal.window.thinking.copy.confidential.processing.isn.t.on.yet = 기밀 컴퓨팅이 아직 켜지지 않았습니다. 서비스 포털에서 켜기를 마치면, 내 저널이 아직 기다리는 동안에는 저절로 완료합니다.
 
@@ -2365,9 +2365,9 @@ journal.window.thinking.copy.your.own.endpoint = 내 엔드포인트
 
 journal.window.thinking.copy.your.own.model = 내 모델
 
-journal.window.thinking.copy.your.sign.in.doesn.t.have = 내 로그인 정보에는 기밀 컴퓨팅이 없습니다. 이용하는 방법은 서비스 포털에 나와 있습니다.
+journal.window.thinking.copy.your.sign.in.doesn.t.have = 내 로그인 등록에는 기밀 컴퓨팅이 포함되어 있지 않습니다. 이용하는 방법은 서비스 포털에 나와 있습니다.
 
-journal.window.thinking.copy.your.sign.in.s.confidential.processing = 내 로그인 정보의 기밀 컴퓨팅은 이미 다른 저널에서 이용 중이며, 저널 하나에서만 이용할 수 있습니다. 여기에서 사용하려면 서비스 포털에서 다른 저널을 분리한 다음, 여기에서 다시 켜세요.
+journal.window.thinking.copy.your.sign.in.s.confidential.processing = 내 로그인 등록의 기밀 컴퓨팅은 이미 다른 저널에서 이용 중이며, 저널 하나에서만 이용할 수 있습니다. 여기에서 사용하려면 서비스 포털에서 다른 저널을 분리한 다음, 여기에서 다시 켜세요.
 
 journal.window.thinking.disclosure.label.current.template = 현재 템플릿
 
@@ -3061,7 +3061,7 @@ journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.process
 
 journal.window.thinking.thinking.brain.headline.checking.on.thinking = 생각 상태를 확인하는 중
 
-journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for = 이 로그인 정보에서는 기밀 컴퓨팅이 활성 상태가 아닙니다
+journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for = 이 로그인 등록에서는 기밀 컴퓨팅이 활성 상태가 아닙니다
 
 journal.window.thinking.thinking.brain.headline.local.thinking.isn.t.running = 로컬 생각이 실행 중이 아닙니다
 
@@ -3081,7 +3081,7 @@ journal.window.thinking.thinking.brain.reason.chatgpt.usage.limit.reached = Chat
 
 journal.window.thinking.thinking.brain.reason.checking.now = 지금 확인 중
 
-journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for = 이 로그인 정보에서는 기밀 컴퓨팅이 활성 상태가 아닙니다
+journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for = 이 로그인 등록에서는 기밀 컴퓨팅이 활성 상태가 아닙니다
 
 journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.model = 모델에 연결하지 못했습니다
 

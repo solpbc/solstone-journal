@@ -3316,14 +3316,14 @@ journal.window.sources.bluesky.activity.article.untitled = { $account } 계정�
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } 계정에서 제목 없는 글을 게시했습니다. 작성자: { $writer }.
 
 journal.window.sources.bluesky.likes.all = { $quantity ->
-   *[other] 모든 페이지의 좋아요 { $count }개 선택
+   *[other] 이 기간의 좋아요 { $count }개 모두 선택(전체 페이지)
 }
 
 journal.window.sources.bluesky.likes.back = { $quantity ->
    *[other] 좋아요 { $count }개를 복원했습니다.
 }
 
-journal.window.sources.bluesky.likes.clear = 선택 해제
+journal.window.sources.bluesky.likes.clear = 선택 지우기
 
 journal.window.sources.bluesky.likes.dates = 종료 날짜와 같거나 그보다 이른 시작 날짜를 선택하세요.
 
