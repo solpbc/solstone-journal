@@ -10,6 +10,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
 
@@ -2739,15 +2740,19 @@ class VendoredPathDependencyTree(unittest.TestCase):
 class VendoredCrateOutsideWindows(unittest.TestCase):
     """Our changed copy of a PDF parser joins the lock, and isn't built for Windows."""
 
-    def refresh(self, root, *, name="hayro-syntax", reached=False, source="// ours\n"):
+    def lay_out(self, root, *, name="hayro-syntax", reached=False, source="// ours\n",
+                manifest_name=None, manifest_version="0.10.0", origin=True):
         base = VendoredPathDependencyTree()
         archive, meta, _ = base.fixture(root, base.tree())
         vendor = root / "core/vendor" / name
         (vendor / "src").mkdir(parents=True)
-        (vendor / "Cargo.toml").write_text(f'[package]\nname = "{name}"\nversion = "0.10.0"\n')
+        (vendor / "Cargo.toml").write_text(
+            f'[package]\nname = "{manifest_name or name}"\nversion = "{manifest_version}"\n')
         (vendor / "src/lib.rs").write_text("// ours\n")
-        tree = refresh.vendored_tree_sha256(refresh.vendored_tree_files(vendor))
-        (vendor / "ORIGIN.toml").write_text(f'patched_tree_sha256 = "{tree}"\n')
+        # Recorded after the manifest, so a wrong name or version still has a matching digest.
+        if origin:
+            tree = refresh.vendored_tree_sha256(refresh.vendored_tree_files(vendor))
+            (vendor / "ORIGIN.toml").write_text(f'patched_tree_sha256 = "{tree}"\n')
         (vendor / "src/lib.rs").write_text(source)
         lock = root / refresh.LOCK_RELATIVE_PATH
         lock.write_text(
@@ -2761,6 +2766,10 @@ class VendoredCrateOutsideWindows(unittest.TestCase):
             meta["resolve"]["nodes"][0]["deps"] = [
                 {"name": name, "pkg": name, "dep_kinds": [{"kind": None, "target": None}]}
             ]
+        return base, archive, meta
+
+    def refresh(self, root, **options):
+        base, archive, meta = self.lay_out(root, **options)
         return base.run_refresh(root, archive, meta)
 
     def test_it_changes_no_windows_notice(self):
@@ -2773,11 +2782,28 @@ class VendoredCrateOutsideWindows(unittest.TestCase):
         for options, message in (
             ({"reached": True}, "reaches vendored crate"),
             ({"source": "// somebody's\n"}, "is not the 0.10.0 tree"),
+            ({"manifest_name": "hayro-syntax-fork"}, "is not the 0.10.0 tree"),
+            ({"manifest_version": "0.10.1"}, "is not the 0.10.0 tree"),
+            ({"origin": False}, "is not the 0.10.0 tree"),
             ({"name": "somebody-elses"}, "crate was added"),
         ):
             with self.subTest(options), tempfile.TemporaryDirectory() as temporary:
                 with self.assertRaisesRegex(refresh.RefreshError, message):
                     self.refresh(Path(temporary), **options)
+
+    def test_check_closure_refuses_it_only_once_windows_reaches_it(self):
+        for reached, status, message in (
+            (False, 0, "Windows notice closure covered"),
+            (True, 1, "reaches vendored crate(s) ['hayro-syntax']"),
+        ):
+            with self.subTest(reached=reached), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                _, _, meta = self.lay_out(root, reached=reached)
+                output = io.StringIO()
+                with patch.object(refresh, "query_cargo_metadata", return_value=meta), \
+                     redirect_stdout(output), redirect_stderr(output):
+                    self.assertEqual(refresh.main(["--repo", str(root), "--check-closure"]), status)
+                self.assertIn(message, output.getvalue())
 
 
 if __name__ == "__main__":
