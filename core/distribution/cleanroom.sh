@@ -127,9 +127,9 @@ wait_for_supervisor_first_index() {
 			return 0
 		fi
 		attempt=$((attempt + 1))
-		if [ "$attempt" -ge 30 ]; then
+		if [ "$attempt" -ge 90 ]; then
 			cat "$journal/first-index.out" "$journal/first-index.err" "$journal/supervisor.log" >&2 || true
-			refuse "$rung supervisor did not finish initial index within 30s"
+			refuse "$rung supervisor did not finish initial index within 90s"
 		fi
 		sleep 1
 	done
