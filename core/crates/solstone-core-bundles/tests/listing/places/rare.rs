@@ -124,7 +124,7 @@ fn a_source_that_goes_away_takes_nothing_with_it() {
         let gone = Cell::new(false);
         let acting = drives.at_each(|step, path| {
             if step == Step::Source && path.ends_with("film.mov") && !gone.replace(true) {
-                fs::rename(root, &away).unwrap();
+                pull_out(root, &away);
                 if remembered {
                     fs::rename(&away, root).unwrap();
                 }
@@ -496,7 +496,7 @@ fn at_no_moment_is_a_file_missing() {
                 assert!(desk.has_all_of(&id, &source), "{}", removed.get());
                 removed.set(removed.get() + 1);
                 if removed.get() == 1 {
-                    fs::rename(desk.source.path(), &away).unwrap();
+                    pull_out(desk.source.path(), &away);
                 }
             }
             loose(step, path)
@@ -672,7 +672,9 @@ impl TenInOne {
         let tenth = root.join("ten/9.db");
         fs::set_permissions(&tenth, fs::Permissions::from_mode(0o640)).unwrap();
         dated(&tenth, 1_000_000_000, 123_456_789);
-        symlink("9.db", root.join("ten/link")).unwrap();
+        if cfg!(not(windows)) {
+            symlink("9.db", root.join("ten/link")).unwrap();
+        }
         fs::create_dir(root.join("ten/none")).unwrap();
         dated(&root.join("ten/none"), -86_400, 5);
         let place = desk.place(&drives);
@@ -963,7 +965,9 @@ fn replacing_can_stop_anywhere() {
         desk.put("a.txt", "a");
         desk.put("b/film.mov", noise(3, 300 * KIB));
         desk.put("c.bin", noise(4, 10 * KIB));
-        symlink("a.txt", desk.source.path().join("link")).unwrap();
+        if cfg!(not(windows)) {
+            symlink("a.txt", desk.source.path().join("link")).unwrap();
+        }
         let place = desk.place(&drives);
         let id = desk.all_but_done(&drives, &place);
         let (source, before) = (tree(desk.source.path()), desk.pieces());
@@ -1171,7 +1175,9 @@ fn one_that_is_away_holds_up_nothing_else() {
         fs::create_dir(&one).unwrap();
         fs::write(one.join("a.bin"), noise(1, 20 * KIB)).unwrap();
         fs::write(one.join("film.mov"), noise(3, 500 * KIB)).unwrap();
-        symlink("a.bin", one.join("z link")).unwrap();
+        if cfg!(not(windows)) {
+            symlink("a.bin", one.join("z link")).unwrap();
+        }
         for n in 0..40 {
             desk.put(&format!("{n:02}.txt"), "here");
         }
@@ -1217,7 +1223,7 @@ fn one_that_is_away_holds_up_nothing_else() {
             assert!(done.files >= 40 && done.not_saved == 0, "{n}");
             // The film, the link and the single one, `a.bin` when none of it
             // was saved before, and the folder too when it's gone.
-            let left = [5, 4, 3, 3][n];
+            let left = [5, 4, 3, 3][n] - u64::from(cfg!(windows));
             assert_eq!(desk.left(&drives, &id).0, left, "{n}");
             assert!(before.iter().all(|piece| piece.exists()), "{n}");
         }
@@ -1284,7 +1290,7 @@ fn a_folder_waits_for_its_drive_too() {
     let first = Cell::new(true);
     let acting = drives.at_each(|step, _| {
         if step == Step::Confirmed && first.replace(false) {
-            fs::rename(root, &away).unwrap();
+            pull_out(root, &away);
         }
         Ok(())
     });
@@ -1378,7 +1384,7 @@ fn what_fails_once_is_tried_again_at_the_end() {
         let settle = || {
             waited.set(true);
             if !back {
-                fs::rename(desk.source.path(), &away).unwrap();
+                pull_out(desk.source.path(), &away);
             }
         };
         let rest = desk.save(&acting.settling(&settle), &id, &place);
@@ -1518,7 +1524,7 @@ fn nothing_counts_as_removed_from_a_drive_that_is_gone() {
         let away = desk.drive.path().join("away");
         let acting = drives.at_each(|step, _| {
             if step == at && !away.exists() {
-                fs::rename(desk.ours(), &away).unwrap();
+                pull_out(desk.ours(), &away);
             }
             Ok(())
         });
@@ -1675,7 +1681,7 @@ fn nothing_is_written_where_a_drive_was() {
         let away = away.path().join("away");
         let acting = drives.at_each(|step, _| {
             if step == at && !desk.pieces().is_empty() && !away.exists() {
-                fs::rename(desk.ours(), &away).unwrap();
+                pull_out(desk.ours(), &away);
             }
             Ok(())
         });
@@ -2248,6 +2254,10 @@ fn a_drive_keeps_its_own_steps() {
         desk.check(&drives, &place);
         assert_eq!(fs::read(&readme).unwrap(), own);
     }
+    if cfg!(windows) {
+        // Only an administrator can make a link to a file.
+        return;
+    }
     // One that can't be read doesn't make it seem that the drive is gone.
     let notes = desk.drive.path().join("notes.txt");
     fs::write(&notes, "my own notes").unwrap();
@@ -2268,7 +2278,7 @@ fn our_folder_is_never_made_where_a_drive_was() {
     impl Disks for Pulled<'_> {
         fn share(&self, one: &Path, other: &Path) -> Option<bool> {
             if other == self.1.source.path() && self.1.ours().exists() {
-                fs::rename(self.1.ours(), &self.2).unwrap();
+                pull_out(self.1.ours(), &self.2);
             }
             self.0.share(one, other)
         }

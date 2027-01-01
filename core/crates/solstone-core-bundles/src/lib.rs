@@ -63,7 +63,7 @@ pub use batch::{Nothing, Saved, SavedBundles, Years};
 pub use by_hand::by_hand;
 pub use check::Checked;
 pub use command::{answer, give_way, run_command, stop_when_asked};
-pub use disk::{Disks, Step, ThisComputer, no_answer_for};
+pub use disk::{Disks, Step, ThisComputer, no_answer_for, usual, whole};
 pub use doing::KEPT_FAILING;
 pub use drives::{Looked, Looks, NoPlace, ShownDrive};
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};

@@ -4,8 +4,6 @@
 //! What a page asks for, from the first drive to taking a bundle out again. The
 //! work in the background is done in between, where a test says so.
 
-#![cfg(unix)]
-
 use std::fs;
 use std::sync::atomic::Ordering;
 

@@ -330,6 +330,38 @@ async fn another_drive_in_the_same_place() {
     desk.bring("OLD").await;
 }
 
+/// Two cards from one camera, or copies of one disk. They have their own
+/// numbers, and each is brought in.
+#[tokio::test]
+async fn two_that_say_the_same_of_themselves() {
+    let desk = Desk::new();
+    desk.plug_in("BLUE", &[]);
+    let one = desk.plug_in("ONE", &[("a.txt", "a")]);
+    let two = desk.plug_in("TWO", &[("b.txt", "b")]);
+    desk.calls(&one, "a card");
+    desk.calls(&two, "a card");
+    desk.turn_on("BLUE").await;
+    let (first, second) = (desk.number_of("ONE").await, desk.number_of("TWO").await);
+    assert_ne!(first, second);
+    assert_eq!(desk.number_of("ONE").await, first);
+    let a = desk.bring("ONE").await;
+    let look = desk.read_with("look", json!({"drive": second})).await;
+    assert!(look.get("already").is_none(), "{look}");
+    let b = desk.bring("TWO").await;
+    assert_ne!(a, b);
+    // Asked twice, each is still the same bundle.
+    assert_eq!(desk.bring("ONE").await, a);
+    assert_eq!(desk.bring("TWO").await, b);
+    desk.work();
+    let all = desk.read("bundles").await;
+    assert_eq!(all["found"], 2, "{all}");
+    // With the other one out, there's nothing to mix it up with.
+    desk.pull_out(&one);
+    assert_eq!(desk.number_of("TWO").await, second);
+    let gone = json!({"drive": first});
+    desk.refuses("look", gone, 409, "drive_gone").await;
+}
+
 /// However many windows ask at once, it's brought in once.
 #[tokio::test]
 async fn ten_at_once_are_one() {

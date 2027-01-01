@@ -27,6 +27,111 @@ pub(crate) fn read_fixture(name: &str) -> Vec<u8> {
     std::fs::read(fixture(name)).unwrap()
 }
 
+/// What tests use of Linux and Macs, as far as Windows has it: a file that
+/// can't be written, and links to folders. There are no modes, so everything
+/// has the one that it gets on a drive.
+#[cfg(windows)]
+pub(crate) mod windows {
+    use std::fs::{File, Metadata, OpenOptions, Permissions};
+    use std::io;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::path::Path;
+    use std::process::Command;
+
+    pub(crate) trait PermissionsExt {
+        fn from_mode(mode: u32) -> Permissions;
+    }
+
+    impl PermissionsExt for Permissions {
+        fn from_mode(mode: u32) -> Self {
+            let any = std::env::current_exe().and_then(std::fs::metadata);
+            let mut permissions = any.unwrap().permissions();
+            permissions.set_readonly(mode & 0o200 == 0);
+            permissions
+        }
+    }
+
+    pub(crate) trait MetadataExt {
+        fn mode(&self) -> u32;
+    }
+
+    impl MetadataExt for Metadata {
+        fn mode(&self) -> u32 {
+            if self.is_dir() { 0o755 } else { 0o644 }
+        }
+    }
+
+    /// A junction. Only an administrator can make a link to a file.
+    pub(crate) fn symlink(to: impl AsRef<Path>, at: impl AsRef<Path>) -> io::Result<()> {
+        // It's a program that doesn't know this form.
+        let plain = |path: &Path| {
+            path.to_str()
+                .unwrap()
+                .trim_start_matches(r"\\?\")
+                .to_owned()
+        };
+        let (to, at) = (to.as_ref(), at.as_ref());
+        assert!(to.is_absolute() && to.is_dir(), "{}", to.display());
+        let mut link = Command::new("cmd");
+        link.args(["/d", "/c", "mklink", "/J"]);
+        let made = link.args([plain(at), plain(to)]).output()?;
+        assert!(made.status.success(), "{made:?}");
+        Ok(())
+    }
+
+    /// A folder can't be renamed while something in it is open. All that's in it
+    /// can, one after the other.
+    pub(super) fn pull_out_open(from: &Path, to: &Path) {
+        let date = from.metadata().and_then(|from| from.modified()).unwrap();
+        std::fs::create_dir(to).unwrap();
+        let all = std::fs::read_dir(from).unwrap();
+        let mut all: Vec<_> = all.map(Result::unwrap).collect();
+        // What says whose it is goes first.
+        all.sort_by_key(|one| (one.file_type().unwrap().is_dir(), one.file_name()));
+        for one in all {
+            super::pull_out(one.path(), to.join(one.file_name()));
+        }
+        std::fs::remove_dir(from).unwrap();
+        super::to_date(to).set_modified(date).unwrap();
+    }
+
+    /// Nobody else can read or write it for as long as this is there.
+    pub(crate) fn held(path: &Path) -> File {
+        let mut options = OpenOptions::new();
+        options.read(true).share_mode(0).open(path).unwrap()
+    }
+}
+
+/// Somebody pulls a drive out, whatever is open on it.
+pub(crate) fn pull_out(from: impl AsRef<Path>, to: impl AsRef<Path>) {
+    let (from, to) = (from.as_ref(), to.as_ref());
+    let gone = std::fs::rename(from, to);
+    #[cfg(windows)]
+    if from.is_dir()
+        && gone
+            .as_ref()
+            .is_err_and(|no| no.kind() == io::ErrorKind::PermissionDenied)
+    {
+        return windows::pull_out_open(from, to);
+    }
+    gone.unwrap();
+}
+
+/// Opens a file or a folder to give it a date.
+pub(crate) fn to_date(path: &Path) -> std::fs::File {
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const WRITE_ATTRIBUTES: u32 = 0x0100;
+        const BACKUP_SEMANTICS: u32 = 0x0200_0000;
+        options.access_mode(WRITE_ATTRIBUTES);
+        options.custom_flags(BACKUP_SEMANTICS);
+    }
+    options.open(path).unwrap()
+}
+
 pub(crate) fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()

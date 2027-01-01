@@ -229,7 +229,7 @@ fn a_bundle_comes_out_as_it_went_in() {
     assert_eq!(out.renamed, 0);
     // Its owner can do what they like with every folder.
     let locked = fs::metadata(photos.join("locked")).unwrap();
-    assert_eq!(locked.mode() & 0o777, 0o755);
+    assert!(cfg!(windows) || locked.mode() & 0o777 == 0o755);
     same(&before, &tree(outside.desk.drive.path()));
     unlock(&outside.desk);
     // Once more, it gets another name, and nothing else is touched.
@@ -304,8 +304,11 @@ fn two_things_with_one_name() {
 /// name isn't text.
 #[test]
 fn one_file() {
-    use std::os::unix::ffi::OsStrExt;
-    let odd = std::ffi::OsStr::from_bytes(b"caf\xe9.txt");
+    #[cfg(unix)]
+    let odd = <std::ffi::OsStr as std::os::unix::ffi::OsStrExt>::from_bytes(b"caf\xe9.txt");
+    // Nothing has this name.
+    #[cfg(windows)]
+    let odd = std::ffi::OsStr::new("a:b?");
     let (outside, id) = Outside::with(|desk| {
         a_bit_of_everything(desk);
         let inner = zip_of(&[("deep/last.txt", b"right at the end")]);
@@ -420,7 +423,10 @@ fn nothing_of_the_owners_is_touched() {
     fs::create_dir(at("photos")).unwrap();
     fs::write(at("photos/mine.txt"), "mine").unwrap();
     fs::write(at("photos (2)"), "").unwrap();
-    symlink("photos", at("photos (3)")).unwrap();
+    match cfg!(windows) {
+        true => fs::create_dir(at("photos (3)")).unwrap(),
+        false => symlink("photos", at("photos (3)")).unwrap(),
+    }
     fs::create_dir(at("photos (4)")).unwrap();
     fs::write(at("photos.part"), "").unwrap();
     fs::create_dir(at("photos (2).part")).unwrap();
@@ -442,7 +448,10 @@ fn the_name_is_taken_just_then() {
     let taken: [fn(&Path); 5] = [
         |path| fs::write(path, "mine").unwrap(),
         |path| fs::create_dir(path).unwrap(),
-        |path| symlink("nowhere", path).unwrap(),
+        |path| match cfg!(windows) {
+            true => fs::write(path, "not a link").unwrap(),
+            false => symlink("nowhere", path).unwrap(),
+        },
         |path| fs::write(path, "").unwrap(),
         |path| {
             fs::create_dir(path).unwrap();
@@ -624,7 +633,7 @@ fn what_it_needs_goes_away() {
             let acting = outside.drives.at_each(|_, _| {
                 steps.set(steps.get() + 1);
                 if steps.get() == at {
-                    fs::rename(&gone, &away).unwrap();
+                    pull_out(&gone, &away);
                 }
                 Ok(())
             });
@@ -664,7 +673,7 @@ fn a_drive_that_dies_in_the_middle() {
         let acting = outside.drives.at_each(|_, _| {
             steps.set(steps.get() + 1);
             if steps.get() == at {
-                fs::rename(&drive, outside.away()).unwrap();
+                pull_out(&drive, outside.away());
                 if at % 2 == 0 {
                     resume_unwind(Box::new(Killed));
                 }
@@ -726,7 +735,7 @@ fn a_bundle_that_was_removed_meanwhile() {
     let acting = outside.drives.at_each(|step, _| {
         steps.set(steps.get() + usize::from(step == Step::Noted));
         if steps.get() == 2 && drive.exists() {
-            fs::rename(&drive, outside.away()).unwrap();
+            pull_out(&drive, outside.away());
         }
         Ok(())
     });
@@ -756,7 +765,7 @@ fn somebody_takes_what_came_out() {
         let acting = outside.drives.at_each(|step, _| {
             notes.set(notes.get() + usize::from(step == Step::Noted));
             if notes.get() == at && drive.exists() {
-                fs::rename(&drive, outside.away()).unwrap();
+                pull_out(&drive, outside.away());
             }
             Ok(())
         });
@@ -834,8 +843,8 @@ fn a_disk_with_other_names() {
             desk.put(&format!("{name}/b.txt"), format!("{at}"));
         }
     };
-    // A Mac's own disk has only one of each.
-    if cfg!(target_os = "macos") {
+    // The disk of a Mac or a Windows computer has only one of each.
+    if cfg!(not(target_os = "linux")) {
         return;
     }
     everywhere(|at| {
@@ -1139,7 +1148,7 @@ fn gone_with_a_piece_open() {
             let mut piece = fs::read(path).unwrap();
             // That's as far as it was read.
             piece.truncate(70 << 10);
-            fs::rename(&ours, &away).unwrap();
+            pull_out(&ours, &away);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, piece).unwrap();
         }
@@ -1214,7 +1223,7 @@ fn whole_ones_behind_a_damaged_one() {
             if step == Step::Make && is_file {
                 made.set(made.get() + 1);
                 if made.get() == 10 {
-                    fs::rename(&ours, &away).unwrap();
+                    pull_out(&ours, &away);
                 }
             }
             Ok(())
@@ -1273,7 +1282,7 @@ fn away_while_its_looked_at() {
             if is_early {
                 let dies = outside.drives.at_each(|step, _| {
                     if step == Step::Noted && !outside.away().exists() && outside.so_far() > 5 {
-                        fs::rename(drive, outside.away()).unwrap();
+                        pull_out(drive, outside.away());
                     }
                     Ok(())
                 });
@@ -1289,7 +1298,7 @@ fn away_while_its_looked_at() {
                 if step == Step::Look && !away.exists() && is_all() {
                     looked.set(looked.get() + 1);
                     if looked.get() == at {
-                        fs::rename(&to, &away).unwrap();
+                        pull_out(&to, &away);
                     }
                 }
                 Ok(())
@@ -1383,7 +1392,7 @@ fn a_file_in_a_zip_and_its_disk_goes() {
         let goes = AtFree(&outside.drives, || {
             asks.set(asks.get() + 1);
             if asks.get() == at {
-                fs::rename(&to, &away).unwrap();
+                pull_out(&to, &away);
             }
         });
         let out = outside.takes_with(&goes, &asked);
@@ -1554,9 +1563,9 @@ fn one_bundle_of_three() {
     });
     let out = outside.takes(&asked);
     let all = outside.is_done(&out, &["all"]);
-    let names: BTreeMap<_, _> = tree(&all);
-    let names: Vec<_> = names.keys().map(|path| path.to_str().unwrap()).collect();
-    assert_eq!(names, ["missing.txt", "two", "two/b.txt"]);
+    let names: Vec<_> = tree(&all).into_keys().collect();
+    let wanted = ["missing.txt", "two", "two/b.txt"];
+    assert_eq!(names, wanted.map(PathBuf::from));
     assert_eq!(out.came, [second]);
     let said = fs::read_to_string(all.join("missing.txt")).unwrap();
     assert!(said.starts_with("all 1 of "), "{said}");
@@ -1699,6 +1708,42 @@ fn a_file_too_large_for_that_disk() {
     });
 }
 
+/// Some systems only say that such a disk is full. It isn't, and whatever is
+/// short enough still goes there.
+#[test]
+fn a_disk_that_has_only_short_files() {
+    let (outside, id) = Outside::with(|desk| {
+        small_bundle(desk);
+        desk.put("small.zip", zip_of(&[("long.txt", &[b'a'; 200 * KIB])]));
+    });
+    let size = 300 * KIB as u64;
+    outside.drives.longest.set(Some(size));
+    let out = outside.takes(&outside.whole(&id));
+    assert_eq!(out.missing, Missing::default());
+    fs::remove_dir_all(outside.is_done(&out, &["photos"])).unwrap();
+
+    outside.drives.longest.set(Some(size - 1));
+    let out = outside.takes(&outside.whole(&id));
+    let photos = outside.is_done(&out, &["photos"]);
+    let too_large = |name: &str| [(name.to_owned(), NotOut::TooLargeThere)];
+    assert_eq!(outside.missing(&out), too_large("film.mov"));
+    let mut source = tree(outside.desk.source.path());
+    source.remove(Path::new("film.mov"));
+    let mut there = tree(&photos);
+    assert!(there.remove(Path::new("missing.txt")).is_some());
+    same(&source, &there);
+    fs::remove_dir_all(photos).unwrap();
+
+    // One that's taken by itself, and one that's only long once it's unpacked.
+    outside.drives.longest.set(Some(200 * KIB as u64 - 1));
+    for name in ["film.mov", "long.txt"] {
+        let out = outside.takes(&outside.one(&id, name));
+        assert_eq!(out.rest, OutRest::Done, "{name}");
+        assert_eq!(outside.missing(&out), too_large(name));
+        assert!(outside.there().is_empty(), "{name}");
+    }
+}
+
 /// The owner doesn't want it any more, whenever that is.
 #[test]
 fn stopped_at_any_step() {
@@ -1766,7 +1811,7 @@ fn stopped_before_it_has_its_name() {
                 return Ok(());
             }
             if is_pulled {
-                fs::rename(outside.to.path(), &away).unwrap();
+                pull_out(outside.to.path(), &away);
                 return Ok(());
             }
             Err(io::ErrorKind::PermissionDenied.into())
@@ -1863,4 +1908,19 @@ fn where_it_may_not_go() {
     }
     // The rest of that drive is fine.
     assert!(workspace.can_go_to(outside.desk.drive.path()).is_ok());
+    // However somebody gets there.
+    #[cfg(unix)]
+    {
+        let drive = outside.desk.drive.path().canonicalize().unwrap();
+        outside.drives.volumes.replace(vec!["/".into(), drive]);
+        let through = |name: &str, to: &Path| {
+            let link = outside.to.path().join(name);
+            std::os::unix::fs::symlink(to, &link).unwrap();
+            link
+        };
+        let folder = through("one", &ours).join("pieces");
+        assert_eq!(workspace.can_go_to(&folder), Err(NoGoal::InArchive));
+        let folder = through("two", &journal).join("bundles");
+        assert_eq!(workspace.can_go_to(&folder), Err(NoGoal::InJournal));
+    }
 }

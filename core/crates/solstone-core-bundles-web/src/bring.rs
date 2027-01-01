@@ -16,11 +16,11 @@ use axum::response::Response;
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use solstone_core_bundles::{Ask, Handed, Looked, Looks, new_id, opens};
+use solstone_core_bundles::{Ask, Handed, Looked, Looks, new_id, opens, usual, whole};
 
 use crate::Archive;
 use crate::answer::{Answer, Asked, No, act, body, read};
-use crate::bundles::{Page, Records, with_next};
+use crate::bundles::{Page, Records, in_list, last, with_next};
 use crate::owner::{OwnBundle, name};
 use crate::setup::{DRIVE, Seen};
 
@@ -86,7 +86,7 @@ pub(crate) async fn browse(State(archive): State<Arc<Archive>>, Asked(at): Asked
 }
 
 fn text(path: &Path) -> Option<String> {
-    path.to_str().map(str::to_owned)
+    usual(path).to_str().map(str::to_owned)
 }
 
 pub(crate) fn left(until: Instant) -> Duration {
@@ -98,7 +98,7 @@ pub(crate) fn left(until: Instant) -> Duration {
 pub(crate) fn absolute(said: &str) -> Answer<PathBuf> {
     let path = PathBuf::from(said);
     match path.is_absolute() && !said.contains('\0') {
-        true => Ok(path),
+        true => Ok(whole(&path)),
         false => Err(No::wrong()),
     }
 }
@@ -152,7 +152,8 @@ fn names_in(folder: &Path, real: &Path, volumes: &[PathBuf]) -> std::io::Result<
 fn volume_of(volumes: &[PathBuf], path: &Path) -> PathBuf {
     let around = volumes.iter().filter(|volume| path.starts_with(volume));
     let nearest = around.max_by_key(|volume| volume.components().count());
-    nearest.cloned().unwrap_or_else(|| PathBuf::from("/"))
+    let top = || path.ancestors().last().unwrap_or(path).to_path_buf();
+    nearest.cloned().unwrap_or_else(top)
 }
 
 /// The way to something, link by link. It's known what the next step asks
@@ -194,7 +195,7 @@ impl Way {
             }
             self.at = next;
             self.left.pop();
-            if let Ok(to) = fs::read_link(&self.at) {
+            if let Some(to) = leads_to(&self.at) {
                 self.links += 1;
                 self.at.pop();
                 self.left.extend(Self::steps(&to));
@@ -202,6 +203,13 @@ impl Way {
         }
         true
     }
+}
+
+fn leads_to(link: &Path) -> Option<PathBuf> {
+    let to = fs::read_link(link).ok()?;
+    // On Windows, a folder that a volume is mounted on is a link to its name.
+    let is_mounted = cfg!(windows) && to.to_string_lossy().contains("Volume{");
+    (!is_mounted).then(|| whole(&to))
 }
 
 /// Whether a link leads to something on this same volume. No other one is asked
@@ -232,19 +240,31 @@ fn entry(found: Found) -> Value {
 }
 
 impl Archive {
+    /// What its owner calls a drive. None when nothing is there, as with the
+    /// letter of a slot for cards.
+    fn called(self: &Arc<Self>, drive: &Path) -> Option<String> {
+        if cfg!(not(windows)) {
+            return Some(last(drive));
+        }
+        let of = drive.to_path_buf();
+        let told = self.of_drive(drive, DRIVE, move |workspace| {
+            of.is_dir().then(|| workspace.name_of(&of))
+        });
+        told.unwrap_or_else(|| Some(last(drive)))
+    }
+
     /// The drives, the owner's own folder and what was downloaded.
     fn starts(self: &Arc<Self>) -> Value {
-        let start = |path: &Path, is: &str| {
-            let name = path
-                .file_name()
-                .unwrap_or(path.as_os_str())
-                .to_string_lossy();
-            json!({"name": name, "path": text(path), "what": "folder", "is": is})
-        };
+        let named = |name: String, path: &Path, is: &str| json!({"name": name, "path": text(path), "what": "folder", "is": is});
+        let start = |path: &Path, is: &str| named(last(path), path, is);
         let drives = self.workspace().drives();
-        let mut all: Vec<_> = drives.iter().map(|drive| start(drive, "drive")).collect();
+        let drives = drives
+            .iter()
+            .filter_map(|drive| Some(named(in_list(&self.called(drive)?, drive), drive, "drive")));
+        let mut all: Vec<_> = drives.collect();
         if let Some(home) = &self.tools.home {
-            all.push(start(home, "home"));
+            let home = whole(home);
+            all.push(start(&home, "home"));
             let downloads = home.join(DOWNLOADS);
             let until = Instant::now() + DRIVE;
             let is_there = self
@@ -613,5 +633,31 @@ mod tests {
         assert!(absolute("/a\0b").is_err());
         #[cfg(unix)]
         assert!(absolute("/home/sam").is_ok());
+    }
+
+    /// However it's typed, it's compared and shown in one way.
+    #[cfg(windows)]
+    #[test]
+    fn a_path_on_windows() {
+        for (said, is, shown) in [
+            (r"E:\", r"\\?\E:\", r"E:\"),
+            (r"E:\a/b", r"\\?\E:\a\b", r"E:\a\b"),
+            (r"\\?\E:\a.", r"\\?\E:\a.", r"E:\a."),
+            (r"\\home\all\a", r"\\?\UNC\home\all\a", r"\\home\all\a"),
+        ] {
+            let path = absolute(said).unwrap();
+            assert_eq!(path.as_os_str(), is);
+            assert_eq!(text(&path).unwrap(), shown);
+        }
+        assert!(absolute("E:a").is_err());
+        assert!(absolute(r"\a").is_err());
+        let volumes = [whole(Path::new(r"E:\")), whole(Path::new(r"E:\in\it"))];
+        for (path, on) in [
+            (r"E:\a", r"\\?\E:\"),
+            (r"E:\in\it\a", r"\\?\E:\in\it\"),
+            (r"Z:\a", r"\\?\Z:\"),
+        ] {
+            assert_eq!(volume_of(&volumes, &whole(Path::new(path))), Path::new(on));
+        }
     }
 }

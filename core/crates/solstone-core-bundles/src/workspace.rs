@@ -587,6 +587,8 @@ pub struct Workspace<'a> {
 
 impl<'a> Workspace<'a> {
     pub fn new(journal: &Path, room: &'a dyn Room, stop: Arc<AtomicBool>) -> Self {
+        #[cfg(windows)]
+        solstone_core_journal_io::windows_asks_nobody();
         Self {
             journal: journal.to_path_buf(),
             folder: journal.join(FOLDER),
@@ -769,7 +771,7 @@ impl<'a> Workspace<'a> {
             Source::Folder(folder) => (std::slice::from_ref(folder), true),
             Source::Files(files) => (&files[..], false),
         };
-        let name = name.unwrap_or_else(|| intake.name());
+        let name = name.unwrap_or_else(|| self.name_of(&paths[0]));
         let rest = if !as_is && !intake.missing.is_empty() {
             let names = intake.missing.clone();
             Rest::Waiting(Wait::MissingPart { names })

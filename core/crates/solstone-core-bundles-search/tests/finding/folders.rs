@@ -6,7 +6,9 @@
 use std::{fs, io};
 
 use serde_json::json;
-use solstone_core_bundles::{Problem, What};
+#[cfg(unix)]
+use solstone_core_bundles::Problem;
+use solstone_core_bundles::What;
 use solstone_core_bundles_search::{Inside, Open, Row, SearchError};
 
 use crate::{Desk, zip_of};
@@ -142,6 +144,7 @@ fn a_folder_that_was_found() {
 }
 
 /// It looks empty, or has less in it than there was.
+#[cfg(unix)]
 #[test]
 fn one_that_could_not_be_opened_says_so() {
     use std::os::unix::fs::PermissionsExt;

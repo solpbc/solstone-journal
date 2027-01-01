@@ -34,6 +34,7 @@ use crate::entry::{Entry, What};
 use crate::next::OnWayOut;
 use crate::place::nearest;
 use crate::saved::{Held, Piece, lines};
+use crate::walk::Identity;
 use crate::workspace::{
     Done, Since, StoredPath, WorkError, Workspace, create_private, is_folder, is_id, read_if_there,
     stored, write_private_json,
@@ -381,14 +382,22 @@ impl Workspace<'_> {
         if !folder.is_absolute() || !is_folder(folder) {
             return Err(NoGoal::NotThere);
         }
-        let journal = fs::canonicalize(&self.journal);
-        if folder.starts_with(journal.as_deref().unwrap_or(&self.journal)) {
+        // A name can be written in more than one way, and a link leads elsewhere.
+        let real = fs::canonicalize(folder).map_err(|_| NoGoal::NotThere)?;
+        let is_in = |around: &Path| Identity::of(around).is_ok_and(|it| it.holds(&real));
+        if is_in(&self.journal) {
             return Err(NoGoal::InJournal);
         }
         let places = self.places_on_record().unwrap_or_default();
+        let mounts = self.disks.mounts();
+        let is_in_place = |ours: &Path| {
+            // No other drive is asked. One that's failing doesn't answer.
+            let is_on_it = nearest(&mounts, ours) == nearest(&mounts, &real);
+            real.starts_with(ours) || is_on_it && is_in(ours)
+        };
         if places
             .iter()
-            .any(|place| folder.starts_with(place.folder.path().join(crate::place::FOLDER)))
+            .any(|place| is_in_place(&place.folder.path().join(crate::place::FOLDER)))
         {
             return Err(NoGoal::InArchive);
         }
@@ -398,6 +407,10 @@ impl Workspace<'_> {
             if access(folder, Access::WRITE_OK | Access::EXEC_OK).is_err() {
                 return Err(NoGoal::CannotWrite);
             }
+        }
+        #[cfg(windows)]
+        if !crate::disk::can_write(folder) {
+            return Err(NoGoal::CannotWrite);
         }
         Ok(self.goal(folder))
     }

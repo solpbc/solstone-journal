@@ -263,6 +263,12 @@ pub(crate) fn open(file: &Path) -> io::Result<(File, Metadata)> {
         options.custom_flags(flags.bits().cast_signed());
     }
     let _asking = asking();
+    // Opened as what they are, files that only look like a link to Windows
+    // can't be read, as with the ones that are still in a cloud.
+    #[cfg(windows)]
+    if fs::symlink_metadata(file)?.is_symlink() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
     let file = options.open(file)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
@@ -271,7 +277,7 @@ pub(crate) fn open(file: &Path) -> io::Result<(File, Metadata)> {
     Ok((file, metadata))
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -282,9 +288,25 @@ mod tests {
         let file = folder.path().join("file");
         fs::write(&file, "file").unwrap();
         assert!(open(&file).is_ok());
-        let link = folder.path().join("link");
-        std::os::unix::fs::symlink(&file, &link).unwrap();
-        assert!(open(&link).is_err());
+        #[cfg(unix)]
+        {
+            let link = folder.path().join("link");
+            std::os::unix::fs::symlink(&file, &link).unwrap();
+            assert!(open(&link).is_err());
+        }
+        #[cfg(windows)]
+        {
+            const NOT_ALLOWED: i32 = 1314;
+            let link = folder.path().join("link");
+            match std::os::windows::fs::symlink_file(&file, &link) {
+                // Only an administrator can make one.
+                Err(error) if error.raw_os_error() == Some(NOT_ALLOWED) => {}
+                made => {
+                    made.unwrap();
+                    assert!(open(&link).is_err());
+                }
+            }
+        }
         assert!(open(folder.path()).is_err());
         #[cfg(target_os = "linux")]
         {

@@ -3,7 +3,9 @@
 
 //! What a drive says about itself, and what it really gave back.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
+#[cfg(not(windows))]
+use std::collections::BTreeSet;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -12,8 +14,75 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use solstone_core_journal_io::atomic::sync_file;
+use solstone_core_journal_io::{PathError, remove_contained_tree};
+#[cfg(windows)]
+use solstone_core_journal_io::{
+    WindowsDisk, WindowsDiskKind, windows_disks, windows_volume, windows_volume_name,
+    windows_volume_paths,
+};
 
 use crate::place::DriveKind;
+
+/// What Windows wants to hear before it opens a folder.
+#[cfg(windows)]
+pub(crate) const BACKUP_SEMANTICS: u32 = 0x0200_0000;
+/// Opens a link there, and not what it leads to.
+#[cfg(windows)]
+pub(crate) const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+
+/// A path the way that Windows itself writes it when nothing is left out, as
+/// in `\\?\C:\`. Only this way can a name end with a dot, or be longer than it
+/// once could. Everything that's compared is written like this.
+pub fn whole(path: &Path) -> PathBuf {
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        let mut parts = path.components();
+        if let Some(Component::Prefix(prefix)) = parts.next() {
+            let start = match prefix.kind() {
+                Prefix::Disk(letter) => format!(r"\\?\{}:\", char::from(letter)),
+                Prefix::UNC(computer, share) => {
+                    let (computer, share) = (computer.to_string_lossy(), share.to_string_lossy());
+                    format!(r"\\?\UNC\{computer}\{share}\")
+                }
+                _ => return path.to_path_buf(),
+            };
+            let mut all = PathBuf::from(start).into_os_string();
+            let parts = parts.filter(|part| !matches!(part, Component::RootDir));
+            for (n, part) in parts.enumerate() {
+                if n > 0 {
+                    all.push("\\");
+                }
+                all.push(part);
+            }
+            return all.into();
+        }
+    }
+    path.to_path_buf()
+}
+
+/// The same path the way that people write it.
+pub fn usual(path: &Path) -> PathBuf {
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        let mut parts = path.components();
+        if let Some(Component::Prefix(prefix)) = parts.next() {
+            let start = match prefix.kind() {
+                Prefix::VerbatimDisk(letter) => format!("{}:", char::from(letter)),
+                Prefix::VerbatimUNC(computer, share) => {
+                    let (computer, share) = (computer.to_string_lossy(), share.to_string_lossy());
+                    format!(r"\\{computer}\{share}")
+                }
+                _ => return path.to_path_buf(),
+            };
+            let mut all = std::ffi::OsString::from(start);
+            all.push(parts.as_path());
+            return all.into();
+        }
+    }
+    path.to_path_buf()
+}
 
 /// What a read past the cache has to start at, and be a multiple of.
 const BLOCK: usize = 4096;
@@ -166,7 +235,16 @@ fn open(path: &Path) -> io::Result<File> {
     Ok(file)
 }
 
-#[cfg(not(any(target_os = "linux", target_vendor = "apple")))]
+#[cfg(windows)]
+fn open(path: &Path) -> io::Result<File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    const NO_BUFFERING: u32 = 0x2000_0000;
+    let mut options = OpenOptions::new();
+    let flags = NO_BUFFERING | OPEN_REPARSE_POINT;
+    options.read(true).custom_flags(flags).open(path)
+}
+
+#[cfg(not(any(target_os = "linux", target_vendor = "apple", windows)))]
 fn open(_: &Path) -> io::Result<File> {
     Err(io::ErrorKind::Unsupported.into())
 }
@@ -187,21 +265,83 @@ pub(crate) fn write(path: &Path, contents: impl Read) -> io::Result<()> {
     let coming = coming(path);
     // An older one can only be ours, and half done.
     remove(&coming)?;
-    if let Err(error) = fill(&coming, contents) {
+    if let Err(error) = patiently(|| make(&coming)).and_then(|file| fill(file, contents)) {
         // On a full drive that's worth a lot.
         let _ = remove(&coming);
         return Err(error);
     }
-    fs::rename(&coming, path)?;
+    if let Err(error) = patiently(|| fs::rename(&coming, path)) {
+        let _ = remove(&coming);
+        return Err(error);
+    }
+    // FAT only writes a name down together with its file.
+    #[cfg(windows)]
+    patiently(|| OpenOptions::new().write(true).open(path)?.sync_all())?;
     sync_folder(folder)
+}
+
+/// On Windows, nothing can be renamed or removed while another program has it
+/// open, and some look into every new file for a moment.
+pub(crate) fn patiently<T>(does: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+    let is_in_use = |error: &io::Error| {
+        const IN_USE: [i32; 2] = [32, 33];
+        error.kind() == io::ErrorKind::PermissionDenied
+            || error
+                .raw_os_error()
+                .is_some_and(|code| IN_USE.contains(&code))
+    };
+    while_it_is(is_in_use, does)
+}
+
+fn while_it_is<T>(
+    _so: impl Fn(&io::Error) -> bool,
+    mut does: impl FnMut() -> io::Result<T>,
+) -> io::Result<T> {
+    #[cfg(windows)]
+    for wait in [10, 50, 200, 500, 1000] {
+        match does() {
+            Err(error) if _so(&error) => std::thread::sleep(Duration::from_millis(wait)),
+            done => return done,
+        }
+    }
+    does()
+}
+
+/// Removes a folder when everything in it was removed already. Some of that can
+/// still have its name then.
+pub(crate) fn remove_folder(folder: &Path) -> io::Result<()> {
+    let has_something = |error: &io::Error| error.kind() == io::ErrorKind::DirectoryNotEmpty;
+    while_it_is(has_something, || patiently(|| fs::remove_dir(folder)))
+}
+
+/// Removes one of our own folders in what was taken out, and everything in it.
+/// No link leads out of `around`.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "system-internal: our own folder, and Archive still has what's in it"
+)]
+pub(crate) fn remove_tree(around: &Path, folder: &Path) -> io::Result<()> {
+    let has_something = |error: &io::Error| error.kind() == io::ErrorKind::DirectoryNotEmpty;
+    let remove = || {
+        remove_contained_tree(around, folder).map_err(|error| match error {
+            PathError::Io { source, .. } => source,
+            other => io::Error::other(other.to_string()),
+        })
+    };
+    while_it_is(has_something, || patiently(remove))
 }
 
 /// The computer takes a lot in one go and the drive needs its time for it, and
 /// nobody can stop while they wait for that. So it's never more than this.
 const UNTIL_SAFE: usize = 16 << 20;
 
-fn fill(path: &Path, mut contents: impl Read) -> io::Result<()> {
-    let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+/// On some Windows drives, what was removed there keeps its name for as long as
+/// another program has it open.
+fn make(path: &Path) -> io::Result<File> {
+    OpenOptions::new().write(true).create_new(true).open(path)
+}
+
+fn fill(mut file: File, mut contents: impl Read) -> io::Result<()> {
     let_anyone_read(&file, 0o644);
     // On a Mac, reading past the cache still finds what writing left in it.
     #[cfg(target_vendor = "apple")]
@@ -259,7 +399,7 @@ pub(crate) fn coming(path: &Path) -> PathBuf {
 
 /// Whether it was there. It's fine when it wasn't.
 pub(crate) fn remove(path: &Path) -> io::Result<bool> {
-    match fs::remove_file(path) {
+    match patiently(|| fs::remove_file(path)) {
         Ok(()) => Ok(true),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
         Err(error) => Err(error),
@@ -307,7 +447,60 @@ pub(crate) fn flush_around(folder: &File) -> io::Result<()> {
     sync_open(folder)
 }
 
-#[cfg(not(unix))]
+/// On Windows a file takes along its name, and the folders that it's in. What
+/// was only renamed or removed is another thing. NTFS writes that down by
+/// itself, in the right order. FAT and exFAT don't, and there only the folder
+/// at the top of a drive can be asked for it, for the whole drive.
+#[cfg(windows)]
+pub(crate) fn sync_folder(folder: &Path) -> io::Result<()> {
+    let _asking = asking();
+    let volume = match windows_volume(folder) {
+        // Another computer's folder can't be asked. Each file there was.
+        Err(_) if is_on_another_computer(folder) => return Ok(()),
+        volume => volume?,
+    };
+    if volume.file_system.contains("FAT") {
+        return open_to_sync(Path::new(&windows_volume_name(folder)?))?.sync_all();
+    }
+    match open_to_sync(folder).and_then(|folder| folder.sync_all()) {
+        // Not everybody may ask for this, and it isn't needed.
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => Ok(()),
+        done => done,
+    }
+}
+
+#[cfg(windows)]
+fn is_on_another_computer(folder: &Path) -> bool {
+    use std::path::{Component, Prefix};
+    let Ok(folder) = fs::canonicalize(folder) else {
+        return false;
+    };
+    let Some(Component::Prefix(on)) = folder.components().next() else {
+        return false;
+    };
+    matches!(on.kind(), Prefix::VerbatimUNC(..) | Prefix::UNC(..))
+}
+
+/// Whether somebody may put something in a folder. Nothing is written for this.
+#[cfg(windows)]
+pub(crate) fn can_write(folder: &Path) -> bool {
+    use std::os::windows::fs::OpenOptionsExt;
+    const ADD_FILES_AND_FOLDERS: u32 = 2 | 4;
+    let mut options = OpenOptions::new();
+    options.access_mode(ADD_FILES_AND_FOLDERS);
+    options.custom_flags(BACKUP_SEMANTICS);
+    options.open(folder).is_ok()
+}
+
+#[cfg(windows)]
+fn open_to_sync(folder: &Path) -> io::Result<File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let mut options = OpenOptions::new();
+    options.write(true).custom_flags(BACKUP_SEMANTICS);
+    options.open(folder)
+}
+
+#[cfg(not(any(unix, windows)))]
 pub(crate) fn sync_folder(_: &Path) -> io::Result<()> {
     Ok(())
 }
@@ -347,6 +540,18 @@ pub trait Disks {
 
     /// The folders that drives are mounted on.
     fn volumes(&self) -> Vec<PathBuf>;
+
+    /// What its owner calls a drive, when that isn't the name of the folder that
+    /// it's mounted on.
+    fn name(&self, _: &Path) -> Option<String> {
+        None
+    }
+
+    /// The longest file that fits there, when a disk that gets a longer one only
+    /// says that it's full.
+    fn longest(&self, _: &Path) -> Option<u64> {
+        None
+    }
 
     /// The same, and everything else that's mounted, like a folder that's on
     /// some other computer.
@@ -411,8 +616,14 @@ impl Disks for ThisComputer {
         std::thread::sleep(std::time::Duration::from_secs(5));
     }
 
+    #[cfg(not(windows))]
     fn share(&self, one: &Path, other: &Path) -> Option<bool> {
         in_common(&disks_under(one)?, &disks_under(other)?)
+    }
+
+    #[cfg(windows)]
+    fn share(&self, one: &Path, other: &Path) -> Option<bool> {
+        windows::share(&windows_disks(one).ok()?, &windows_disks(other).ok()?)
     }
 
     fn free(&self, folder: &Path) -> io::Result<u64> {
@@ -431,7 +642,39 @@ impl Disks for ThisComputer {
         linux::mounts(&mounts).map(|(over, _)| over).collect()
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    fn volumes(&self) -> Vec<PathBuf> {
+        let volumes = windows_volume_paths().unwrap_or_default();
+        volumes.iter().map(|volume| whole(volume)).collect()
+    }
+
+    #[cfg(windows)]
+    fn name(&self, folder: &Path) -> Option<String> {
+        windows::name(folder, &windows_volume(folder).ok()?.label)
+    }
+
+    #[cfg(windows)]
+    fn kind(&self, folder: &Path) -> Option<DriveKind> {
+        windows::kind(&windows_disks(folder).ok()?)
+    }
+
+    /// All of this is from the drive itself. What Windows calls it is another
+    /// name in every port.
+    #[cfg(windows)]
+    fn volume(&self, folder: &Path) -> Option<String> {
+        let volume = windows_volume(folder).ok()?;
+        let size = self.size(folder).ok()?;
+        let (kind, serial) = (volume.file_system, volume.serial);
+        (serial != 0).then(|| format!("{kind} {serial:08x} {size}"))
+    }
+
+    #[cfg(windows)]
+    fn longest(&self, folder: &Path) -> Option<u64> {
+        let kind = windows_volume(folder).ok()?.file_system;
+        matches!(&*kind, "FAT" | "FAT32").then_some(u32::MAX.into())
+    }
+
+    #[cfg(not(any(target_os = "linux", windows)))]
     fn volumes(&self) -> Vec<PathBuf> {
         let volumes = fs::read_dir("/Volumes").into_iter().flatten().flatten();
         volumes.map(|volume| volume.path()).collect()
@@ -471,6 +714,7 @@ impl Disks for ThisComputer {
 }
 
 /// One that was pulled out doesn't say any more what it was on.
+#[cfg(not(windows))]
 fn in_common(one: &BTreeSet<String>, other: &BTreeSet<String>) -> Option<bool> {
     let known = !one.is_empty() && !other.is_empty();
     known.then(|| !one.is_disjoint(other))
@@ -705,12 +949,66 @@ fn about(device: &str) -> Option<plist::Dictionary> {
     said.into_dictionary()
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(windows)]
+mod windows {
+    use super::*;
+    use WindowsDiskKind::{Behind, External, Internal, Virtual};
+    use std::path::{Component, Prefix};
+
+    /// It's plugged in when any of its disks is.
+    pub(super) fn kind(disks: &[WindowsDisk]) -> Option<DriveKind> {
+        if disks.iter().any(|disk| disk.kind == External) {
+            return Some(DriveKind::External);
+        }
+        let is_built_in = |disk: &WindowsDisk| matches!(disk.kind, Internal | Behind);
+        let all = !disks.is_empty() && disks.iter().all(is_built_in);
+        all.then_some(DriveKind::Internal)
+    }
+
+    /// An image can be a file on any disk, and a pool can be on all of them. Two
+    /// disks behind something can be parts of the same ones, and one can be a
+    /// file on any that's built in.
+    pub(super) fn share(one: &[WindowsDisk], other: &[WindowsDisk]) -> Option<bool> {
+        if one.is_empty() || other.is_empty() {
+            return None;
+        }
+        let is_in_both = |disk: &WindowsDisk| other.iter().any(|same| same.number == disk.number);
+        if one.iter().any(is_in_both) {
+            return Some(true);
+        }
+        let has = |kind| one.iter().chain(other).any(|disk| disk.kind == kind);
+        let all_plugged_in = |disks: &[WindowsDisk]| disks.iter().all(|disk| disk.kind == External);
+        let is_apart = all_plugged_in(one) || all_plugged_in(other) || !has(Behind);
+        (is_apart && !has(Virtual)).then_some(false)
+    }
+
+    /// Without one of its own, it's the letter.
+    pub(super) fn name(folder: &Path, label: &str) -> Option<String> {
+        let mut parts = folder.components();
+        let letter = match parts.next()? {
+            Component::Prefix(prefix) => match prefix.kind() {
+                Prefix::Disk(letter) | Prefix::VerbatimDisk(letter) => char::from(letter),
+                _ => return None,
+            },
+            _ => return None,
+        };
+        // It's mounted on a folder, which has a name.
+        if parts.any(|part| matches!(part, Component::Normal(_))) {
+            return None;
+        }
+        Some(match label.trim() {
+            "" => format!("{letter}:"),
+            label => label.to_owned(),
+        })
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 fn disks_under(_: &Path) -> Option<BTreeSet<String>> {
     None
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -732,6 +1030,49 @@ mod tests {
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
     }
 
+    /// Some programs look into every new file for a moment.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_that_somebody_has_open() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("a.age");
+        let held = || {
+            fs::write(&path, "old").unwrap();
+            let mut options = OpenOptions::new();
+            options.read(true).share_mode(0).open(&path).unwrap()
+        };
+        let file = held();
+        let lets_go = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            drop(file);
+        });
+        write(&path, &b"new"[..]).unwrap();
+        lets_go.join().unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"new");
+
+        // It gives up in the end, and then nothing has changed.
+        let file = held();
+        write(&path, &b"new"[..]).unwrap_err();
+        remove(&path).unwrap_err();
+        drop(file);
+        assert_eq!(fs::read(&path).unwrap(), b"old");
+        assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+        assert!(remove(&path).unwrap() && !path.exists());
+    }
+
+    /// Whoever picks it would have their only copy next to the original.
+    #[cfg(windows)]
+    #[test]
+    fn the_systems_own_disk_isnt_called_external() {
+        let system = std::env::var("SystemDrive").unwrap();
+        let top = PathBuf::from(format!(r"{system}\"));
+        assert_ne!(ThisComputer.kind(&top), Some(DriveKind::External));
+        let windows = std::env::var_os("SystemRoot").unwrap();
+        assert_eq!(ThisComputer.share(&top, Path::new(&windows)), Some(true));
+    }
+
+    #[cfg(unix)]
     #[test]
     fn a_link_doesnt_open_what_it_leads_to() {
         use std::os::unix::fs::PermissionsExt;
@@ -779,6 +1120,43 @@ mod tests {
         assert_eq!(under(&sealed), Some(vec![]));
     }
 
+    /// What's wrong here is a drive that isn't one, and never the other way
+    /// around.
+    #[cfg(windows)]
+    #[test]
+    fn two_disks_of_a_windows_computer() {
+        use WindowsDiskKind::{Behind, Either, External, Internal, Virtual};
+        let disk = |(number, kind)| WindowsDisk { number, kind };
+        for (one, other, wants) in [
+            ((0, Internal), (0, Internal), Some(true)),
+            ((0, Internal), (1, External), Some(false)),
+            ((0, Internal), (1, Internal), Some(false)),
+            ((0, Internal), (1, Either), Some(false)),
+            // Two that a controller made of the same disks.
+            ((0, Behind), (1, Behind), None),
+            ((0, Internal), (1, Behind), None),
+            ((0, Behind), (1, External), Some(false)),
+            ((0, Internal), (1, Virtual), None),
+            ((0, External), (1, Virtual), None),
+        ] {
+            let (one, other) = ([disk(one)], [disk(other)]);
+            assert_eq!(windows::share(&one, &other), wants, "{one:?} {other:?}");
+            assert_eq!(windows::share(&other, &one), wants, "{other:?} {one:?}");
+        }
+        assert_eq!(windows::share(&[], &[disk((0, Internal))]), None);
+
+        let kind = |kinds: &[WindowsDiskKind]| {
+            let disks = (0..).zip(kinds.iter().copied()).map(disk);
+            windows::kind(&disks.collect::<Vec<_>>())
+        };
+        assert_eq!(kind(&[Internal, External]), Some(DriveKind::External));
+        assert_eq!(kind(&[Internal, Behind]), Some(DriveKind::Internal));
+        for not_known in [&[][..], &[Either], &[Virtual], &[Internal, Either]] {
+            assert_eq!(kind(not_known), None, "{not_known:?}");
+        }
+    }
+
+    #[cfg(not(windows))]
     #[test]
     fn a_disk_that_isnt_known_says_nothing() {
         let disks = |names: &[&str]| names.iter().map(|name| (*name).to_owned()).collect();
@@ -815,16 +1193,20 @@ mod tests {
         write(&path, &b"whole"[..]).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"whole");
         assert!(!coming(&path).exists());
+        remove(&path).unwrap();
+        remove(&path).unwrap();
         // A link in its place isn't written through.
-        let other = folder.path().join("other");
-        fs::write(&other, "other").unwrap();
-        std::os::unix::fs::symlink(&other, coming(&path)).unwrap();
-        write(&path, &b"again"[..]).unwrap();
-        assert_eq!(fs::read(&other).unwrap(), b"other");
-        remove(&path).unwrap();
-        remove(&path).unwrap();
-        std::os::unix::fs::symlink(&other, &path).unwrap();
-        assert!(PastCache::open(&path).is_err());
+        #[cfg(unix)]
+        {
+            let other = folder.path().join("other");
+            fs::write(&other, "other").unwrap();
+            std::os::unix::fs::symlink(&other, coming(&path)).unwrap();
+            write(&path, &b"again"[..]).unwrap();
+            assert_eq!(fs::read(&other).unwrap(), b"other");
+            remove(&path).unwrap();
+            std::os::unix::fs::symlink(&other, &path).unwrap();
+            assert!(PastCache::open(&path).is_err());
+        }
     }
 
     /// Only that it's the same for one folder. Which disks a computer has is

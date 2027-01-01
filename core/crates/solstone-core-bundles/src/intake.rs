@@ -266,8 +266,16 @@ pub(crate) fn is_drive(folder: &Path) -> bool {
     around.is_some_and(|around| volume(folder).is_some_and(|own| own != around))
 }
 
-/// A drive has a letter here, which goes when the drive does.
-#[cfg(not(unix))]
+/// Whether another volume begins here. One with a letter of its own isn't in
+/// any folder.
+#[cfg(windows)]
+pub(crate) fn is_drive(folder: &Path) -> bool {
+    let volume = |path| solstone_core_journal_io::windows_volume_name(path).ok();
+    let around = folder.parent().map(volume);
+    volume(folder).is_some_and(|own| around != Some(Some(own)))
+}
+
+#[cfg(not(any(unix, windows)))]
 pub(crate) fn is_drive(_: &Path) -> bool {
     false
 }
@@ -279,6 +287,10 @@ struct Place {
     path: PathBuf,
     #[cfg(unix)]
     volume: u64,
+    /// What Windows calls it, and what it's called by itself. None on another
+    /// computer.
+    #[cfg(windows)]
+    volume: Option<(String, u32)>,
     /// The disks it was on when the run began. Files can still open from
     /// memory once one is pulled out, and the system doesn't list it any more.
     /// Empty when that had happened before. None for a network drive, and
@@ -370,11 +382,17 @@ impl Place {
         }
         #[cfg(unix)]
         let volume = std::os::unix::fs::MetadataExt::dev(&metadata);
+        #[cfg(windows)]
+        let volume = {
+            use solstone_core_journal_io::{windows_volume, windows_volume_name};
+            let name = windows_volume_name(&path).ok();
+            name.zip(windows_volume(&path).ok().map(|volume| volume.serial))
+        };
         Ok(Self {
             #[cfg(target_os = "linux")]
             disks: crate::disk::disks_under(&path),
             path,
-            #[cfg(unix)]
+            #[cfg(any(unix, windows))]
             volume,
         })
     }
@@ -383,7 +401,7 @@ impl Place {
         let Ok(now) = Self::of(self.path.clone()) else {
             return false;
         };
-        #[cfg(unix)]
+        #[cfg(any(unix, windows))]
         if now.volume != self.volume {
             return false;
         }

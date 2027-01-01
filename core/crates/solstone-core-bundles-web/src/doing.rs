@@ -4,7 +4,7 @@
 //! What the owner can do with one bundle.
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -23,7 +23,7 @@ use solstone_core_removals::{OperationId, Page, Surface};
 use crate::Archive;
 use crate::answer::{Answer, Named, No, act, body, done, read};
 use crate::bring::{Source, file_name};
-use crate::bundles::{Records, importer_names, is_locked, kept_parts, locale, whole};
+use crate::bundles::{Records, importer_names, is_locked, kept_parts, last, locale, whole};
 use crate::places::said;
 
 impl Records {
@@ -199,9 +199,9 @@ fn instead(
     }
     // Without a name from its owner, it's called what's in the new one.
     let own = records.owner.bundles.get(id).cloned().unwrap_or_default();
-    let is_given = bundle.paths.first().map(|path| called(path)) != Some(bundle.name.clone());
+    let is_given = bundle.paths.first().map(|path| last(path)) != Some(bundle.name.clone());
     let name = own.name.or_else(|| is_given.then(|| bundle.name.clone()));
-    let looked = paths.first().map(|path| called(path)).unwrap_or_default();
+    let looked = paths.first().map(|path| last(path)).unwrap_or_default();
     let mut lost = own.instead_of;
     lost.extend(records.to_come_again_from(&paths, &volumes, bundle.from));
     let handed = Handed {
@@ -213,11 +213,6 @@ fn instead(
         volumes,
     };
     archive.hands(handed, looked, bundle.from, lost)
-}
-
-pub(crate) fn called(path: &Path) -> String {
-    let name = path.file_name().unwrap_or(path.as_os_str());
-    name.to_string_lossy().into_owned()
 }
 
 pub(crate) async fn start_over(
@@ -276,7 +271,7 @@ pub(crate) async fn apart(
             rest.push(others.remove(0));
         }
         for (path, volume) in others {
-            let looked = called(&path);
+            let looked = last(&path);
             let (paths, volumes) = (vec![path], vec![volume]);
             let lost = records.to_come_again_from(&paths, &volumes, Looks::Files);
             let zip = Handed {

@@ -21,6 +21,7 @@ use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use crate::by_hand::by_hand;
 use crate::check::is_an_answer;
 use crate::disk::{self, Disks, PastCache, Step};
+use crate::drives::keeps_what_it_says;
 use crate::keys::{self, Keys};
 use crate::meter::{hex, sha256};
 use crate::next::OnRecord;
@@ -495,7 +496,7 @@ impl<'a> Drive<'a> {
         if let Err(error) = back {
             if is_new {
                 disk::remove(&folder.join("label.json"))?;
-                fs::remove_dir(&folder)?;
+                disk::remove_folder(&folder)?;
             }
             return Err(error);
         }
@@ -874,7 +875,7 @@ enum Own {
 /// A folder with something in it stays.
 fn remove_empty(folder: &Path) -> io::Result<()> {
     use io::ErrorKind::{DirectoryNotEmpty, NotADirectory, NotFound};
-    match fs::remove_dir(folder) {
+    match disk::patiently(|| fs::remove_dir(folder)) {
         Err(error) if !matches!(error.kind(), DirectoryNotEmpty | NotADirectory | NotFound) => {
             Err(error)
         }
@@ -1320,9 +1321,9 @@ impl<'a> Workspace<'a> {
     /// Not on the journal's own disk, and not when that can't be told.
     fn on_its_own_disk(&self, folder: &Path) -> Done<()> {
         match self.disks.share(folder, &self.journal) {
-            Some(false) => Ok(()),
             Some(true) => Err(WorkError::PlaceOnJournalDisk),
-            None => Err(WorkError::PlaceDiskUnknown),
+            Some(false) if keeps_what_it_says(folder) => Ok(()),
+            _ => Err(WorkError::PlaceDiskUnknown),
         }
     }
 

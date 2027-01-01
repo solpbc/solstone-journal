@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_bundles::{
     Ask, Bundle, Counts, DriveKind, Ended, Handed, Held, Kind, KnownPlace, Left, Looks, Out, Pause,
-    Problem, Rest, Saved, Saving, Tone, Wait, WhichKey, WorkError, Years, stars, tone,
+    Problem, Rest, Saved, Saving, Tone, Wait, WhichKey, WorkError, Years, stars, tone, usual,
 };
 use solstone_core_bundles_journal::{Bundles, Parts};
 use solstone_core_bundles_search::is_in_name;
@@ -26,7 +26,6 @@ use solstone_core_window_catalog::packaged_locale;
 use crate::Archive;
 use crate::answer::{Answer, Asked, Named, No, code_of, read};
 use crate::bring::file_name;
-use crate::doing::called;
 use crate::key::Key;
 use crate::owner::Owner;
 
@@ -52,6 +51,8 @@ pub(crate) struct Records {
     pub(crate) owner: Owner,
     pub(crate) key: Key,
     pub(crate) now: Timestamp,
+    /// See [`Archive::twins`].
+    pub(crate) twins: Vec<String>,
     /// A drive hasn't answered the work in the background for a while.
     pub(crate) quiet: bool,
     pub(crate) zone: TimeZone,
@@ -86,9 +87,10 @@ struct From<'a> {
 }
 
 impl From<'_> {
-    fn is(&self, other: &From<'_>) -> bool {
-        // A drive can be somewhere else the next time.
-        if self.drive().is_some() && self.drive() == other.drive() {
+    fn is(&self, other: &From<'_>, has_twin: bool) -> bool {
+        // A drive can be somewhere else the next time. With two that say the
+        // same of themselves, it's the one that's in the same place.
+        if !has_twin && self.drive().is_some() && self.drive() == other.drive() {
             return true;
         }
         let (one, other) = (self.sorted(), other.sorted());
@@ -153,6 +155,7 @@ impl Records {
             owner: Owner::of(&workspace)?,
             key: Key::of(archive, now, &zone)?,
             now,
+            twins: archive.twins(),
             quiet: workspace.waits_for_a_drive(),
             zone,
         })
@@ -245,7 +248,7 @@ impl Records {
         is_one: impl Fn(&str) -> bool,
     ) -> Option<String> {
         let is_one = |id: &str| is_one(id) && !self.is_to_come_again(id);
-        let mut all = self.made_from(paths, volumes, looks);
+        let mut all = self.made_from(paths, volumes, looks).into_iter();
         all.find(|id| is_one(id)).map(str::to_owned)
     }
 
@@ -257,7 +260,7 @@ impl Records {
         volumes: &[Option<String>],
         looks: Looks,
     ) -> Vec<String> {
-        let all = self.made_from(paths, volumes, looks);
+        let all = self.made_from(paths, volumes, looks).into_iter();
         let all = all.filter(|id| self.is_to_come_again(id) && self.brought_again(id).is_none());
         all.map(str::to_owned).collect()
     }
@@ -270,21 +273,33 @@ impl Records {
         saved.is_none_or(|saved| at(&saved.saved) >= at(&bundle.added))
     }
 
-    /// Everything that came from just there, newest first.
-    pub(crate) fn made_from<'a>(
-        &'a self,
-        paths: &'a [PathBuf],
-        volumes: &'a [Option<String>],
+    /// Everything that came from just there, newest first. Only when nothing
+    /// did, it's what came from that drive when it was somewhere else. Any of
+    /// those can be from another one that says the same of itself.
+    pub(crate) fn made_from(
+        &self,
+        paths: &[PathBuf],
+        volumes: &[Option<String>],
         looks: Looks,
-    ) -> impl Iterator<Item = &'a str> {
+    ) -> Vec<&str> {
         let is_drive = looks == Looks::Drive;
         let this = From {
             paths,
             volumes,
             is_drive,
         };
-        self.all_from()
-            .filter_map(move |(id, from)| from.is(&this).then_some(id))
+        let drive = this.drive();
+        let is_twin = |drive| self.twins.iter().any(|twin| twin == drive);
+        let all = |only_there: bool| -> Vec<&str> {
+            let all = self.all_from();
+            all.filter_map(|(id, from)| from.is(&this, only_there).then_some(id))
+                .collect()
+        };
+        let there = all(true);
+        match there.is_empty() && !drive.is_some_and(is_twin) {
+            true => all(false),
+            false => there,
+        }
     }
 
     /// The lost drive that it was on, when it's on no other one.
@@ -526,7 +541,7 @@ fn waits(bundle: &Bundle) -> Option<Waits> {
         Wait::UnknownLock => ("unknown_lock", vec!["stop"]),
         Wait::LockedWithOthers { at } => {
             let paths = at.iter().filter_map(|&at| bundle.paths.get(at));
-            waits.names = paths.map(|path| called(path)).collect();
+            waits.names = paths.map(|path| last(path)).collect();
             ("locked_with_others", vec!["apart"])
         }
         Wait::UnreadZips { names } => {
@@ -1359,8 +1374,20 @@ fn in_folder(all: &[String], folder: &str) -> (BTreeMap<String, u64>, Vec<String
 
 /// The last part of a path.
 pub(crate) fn last(path: &Path) -> String {
-    let name = path.file_name().unwrap_or(path.as_os_str());
+    let whole = usual(path);
+    let name = path.file_name().unwrap_or(whole.as_os_str());
     name.to_string_lossy().into_owned()
+}
+
+/// A drive among others. On Windows it has a letter too, and that's how people
+/// tell two with one name apart.
+pub(crate) fn in_list(name: &str, drive: &Path) -> String {
+    let top = usual(drive);
+    let letter = top.to_str().and_then(|top| top.strip_suffix(r":\"));
+    match letter.filter(|letter| cfg!(windows) && !name.starts_with(&format!("{letter}:"))) {
+        Some(letter) => format!("{name} ({letter}:)"),
+        None => name.to_owned(),
+    }
 }
 
 #[cfg(test)]
@@ -1416,23 +1443,75 @@ mod tests {
                 is_drive,
             }
         }
-        assert!(from(&one, &none, false).is(&from(&one, &none, false)));
-        assert!(from(&one, &x, false).is(&from(&one, &none, false)));
+        assert!(from(&one, &none, false).is(&from(&one, &none, false), false));
+        assert!(from(&one, &x, false).is(&from(&one, &none, false), false));
         // Another stick is in the same place now.
-        assert!(!from(&one, &x, true).is(&from(&one, &y, true)));
+        assert!(!from(&one, &x, true).is(&from(&one, &y, true), false));
         // The same one is somewhere else now.
-        assert!(from(&one, &x, true).is(&from(&other, &x, true)));
-        assert!(!from(&one, &x, true).is(&from(&other, &x, false)));
-        assert!(!from(&one, &none, true).is(&from(&other, &none, true)));
+        assert!(from(&one, &x, true).is(&from(&other, &x, true), false));
+        assert!(!from(&one, &x, true).is(&from(&other, &x, false), false));
+        assert!(!from(&one, &none, true).is(&from(&other, &none, true), false));
+        // With two that say the same, it's only the one that's where it was.
+        assert!(!from(&one, &x, true).is(&from(&other, &x, true), true));
+        assert!(from(&one, &x, true).is(&from(&one, &x, true), true));
         let (ab, ba) = (
             ["/a", "/b"].map(PathBuf::from),
             ["/b", "/a"].map(PathBuf::from),
         );
-        assert!(from(&ab, &[], false).is(&from(&ba, &[], false)));
-        assert!(!from(&ab, &[], false).is(&from(&one, &[], false)));
+        assert!(from(&ab, &[], false).is(&from(&ba, &[], false), false));
+        assert!(!from(&ab, &[], false).is(&from(&one, &[], false), false));
         // Each of them has to be on the one it was on.
         let on = |a: &str, b: &str| [Some(a.to_owned()), Some(b.to_owned())];
-        assert!(from(&ab, &on("x", "y"), false).is(&from(&ba, &on("y", "x"), false)));
-        assert!(!from(&ab, &on("x", "y"), false).is(&from(&ab, &on("x", "z"), false)));
+        assert!(from(&ab, &on("x", "y"), false).is(&from(&ba, &on("y", "x"), false), false));
+        assert!(!from(&ab, &on("x", "y"), false).is(&from(&ab, &on("x", "z"), false), false));
+    }
+
+    /// Two cards from one camera. Each was brought in, and then the drive that
+    /// both bundles were on is fine.
+    #[test]
+    fn two_that_say_the_same() {
+        let from = |id: &str, top: &str| Saved {
+            from: Looks::Drive,
+            paths: vec![top.into()],
+            volumes: vec![Some("a card".into())],
+            ..crate::strip::tests::bundle(id, 100)
+        };
+        let mut all = crate::strip::tests::records(&[], Vec::new());
+        all.saved = vec![from("one", "/one"), from("two", "/two")];
+        let from = |all: &Records, top: &str| {
+            let card = Some("a card".to_owned());
+            all.brought_from(Path::new(top), card)
+        };
+        // Alone, each is still the one that was there, and anywhere else it can
+        // be either.
+        for there in [Vec::new(), vec!["a card".to_owned()]] {
+            all.twins = there;
+            assert_eq!(from(&all, "/one").as_deref(), Some("one"));
+            assert_eq!(from(&all, "/two").as_deref(), Some("two"));
+            let is_known = all.twins.is_empty();
+            let other = from(&all, "/other");
+            assert_eq!(other.as_deref(), is_known.then_some("two"));
+        }
+        // A damaged one isn't the other card's. That one has nothing to do with
+        // what's brought in for it.
+        all.twins.clear();
+        let kind = solstone_core_bundles::DriveKind::External;
+        let mut place = crate::strip::tests::drive("p", kind, 1, &["one", "two"]);
+        let again = |all: &Records, top: &str| {
+            let card = [Some("a card".to_owned())];
+            all.to_come_again_from(&[top.into()], &card, Looks::Drive)
+        };
+        for damaged in [&["two"][..], &["one", "two"]] {
+            for id in damaged {
+                let held = place.holds.get_mut(*id).unwrap();
+                (held.full, held.unreadable) = (false, 10);
+            }
+            all.places = vec![place.clone()];
+            assert_eq!(from(&all, "/two"), None);
+            assert_eq!(again(&all, "/two"), ["two"]);
+            let is_one = damaged.contains(&"one");
+            assert_eq!(from(&all, "/one").is_none(), is_one);
+            assert_eq!(again(&all, "/one").len(), usize::from(is_one));
+        }
     }
 }

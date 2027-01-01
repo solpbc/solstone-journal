@@ -106,7 +106,8 @@ impl Desk {
                 let mut parts = bytes.windows(PASSWORD.len());
                 let has = parts.any(|part| part == PASSWORD.as_bytes());
                 assert!(!has, "{} at {at}", path.display());
-                assert!(!path.ends_with("password.age") || mode == 0o600);
+                let is_private = mode == 0o600 || cfg!(windows);
+                assert!(is_private || !path.ends_with("password.age"));
             }
         }
     }
@@ -396,10 +397,12 @@ fn a_check_mends_it() {
         checks(&drives);
         assert!(is_whole());
     }
-    // The journal's own can't be read.
-    fs::set_permissions(&own, fs::Permissions::from_mode(0o000)).unwrap();
-    checks(&drives);
-    assert!(is_whole());
+    if cfg!(not(windows)) {
+        // The journal's own can't be read.
+        fs::set_permissions(&own, fs::Permissions::from_mode(0o000)).unwrap();
+        checks(&drives);
+        assert!(is_whole());
+    }
     // It isn't the drive's fault, and it isn't worth anything else going wrong.
     hurt(&there);
     let full = drives.at_each(|step, path| {
@@ -510,13 +513,11 @@ fn a_file_that_isnt_ours() {
     let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1);
     chosen.unwrap();
     let left = tree(desk.drive.path());
-    let left: Vec<_> = left.keys().map(|path| path.to_str().unwrap()).collect();
-    let ours = "solstone-archive";
-    let (passwords, notes) = (
-        format!("{ours}/passwords"),
-        format!("{ours}/passwords/notes.txt"),
-    );
-    assert_eq!(left, [ours, &passwords, &notes]);
+    let left: Vec<_> = left.into_keys().collect();
+    let ours = PathBuf::from("solstone-archive");
+    let passwords = ours.join("passwords");
+    let notes = passwords.join("notes.txt");
+    assert_eq!(left, [ours, passwords, notes]);
 }
 
 /// A name can be in a zip twice, and only one of the two locked.
@@ -672,9 +673,17 @@ fn a_zip_that_cant_be_read() {
         (&parts[1], Some("passwords/zip-e.zip")),
         (&parts[2], Some("plain.zip")),
     ]);
+    #[cfg(unix)]
     let can_be_read = |can: bool| {
         let mode = fs::Permissions::from_mode(if can { 0o644 } else { 0o000 });
         fs::set_permissions(&pick[1], mode).unwrap();
+    };
+    #[cfg(windows)]
+    let held = RefCell::default();
+    #[cfg(windows)]
+    let can_be_read = |can: bool| {
+        held.take();
+        held.replace((!can).then(|| crate::kit::windows::held(&pick[1])));
     };
     can_be_read(false);
     if fs::read(&pick[1]).is_ok() {

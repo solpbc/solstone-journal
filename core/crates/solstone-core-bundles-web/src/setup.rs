@@ -19,7 +19,7 @@ use solstone_core_bundles::{
 
 use crate::Archive;
 use crate::answer::{Answer, No, act, body, code_of, done, failed, read};
-use crate::bundles::Records;
+use crate::bundles::{Records, in_list, last};
 use crate::owner::{Picked, name};
 
 /// How long a drive has to say something about itself.
@@ -48,15 +48,19 @@ impl Archive {
     /// the same drive, also when it's somewhere else now. One that didn't say
     /// what it is goes by where it is.
     fn drive_number(&self, folder: &Path, volume: Option<String>) -> String {
-        let mut seen = self
-            .seen
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let is_it = |drive: &Seen| match (&volume, &drive.volume) {
+        let there = self.workspace().drives();
+        let mut seen = self.seen();
+        let is_same = |drive: &Seen| match (&volume, &drive.volume) {
             (Some(volume), Some(was)) => volume == was,
             _ => drive.folder == folder,
         };
-        let n = seen.iter().rposition(is_it).unwrap_or_else(|| {
+        let is_here = |drive: &Seen| drive.folder == folder && is_same(drive);
+        // Two can say the same of themselves, like cards from one camera. One
+        // that's still where it was is another one.
+        let was_moved = |drive: &Seen| is_same(drive) && !there.contains(&drive.folder);
+        let n = seen.iter().rposition(is_here);
+        let n = n.or_else(|| seen.iter().rposition(was_moved));
+        let n = n.unwrap_or_else(|| {
             let folder = folder.to_path_buf();
             seen.push(Seen {
                 folder,
@@ -71,15 +75,47 @@ impl Archive {
         format!("d{}-{}", n + 1, self.run)
     }
 
+    fn seen(&self) -> std::sync::MutexGuard<'_, Vec<Seen>> {
+        let seen = self.seen.lock();
+        seen.unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// What isn't where it was any more is nowhere, until it's seen again.
+    fn forget_moved(&self, now: &[(PathBuf, Option<Option<ShownDrive>>)]) {
+        for drive in &mut *self.seen() {
+            let here = now.iter().find(|(folder, _)| *folder == drive.folder);
+            let is_gone = match here {
+                Some((_, Some(None))) => true,
+                Some((_, Some(Some(here)))) => {
+                    let both = here.volume.as_ref().zip(drive.volume.as_ref());
+                    both.is_some_and(|(now, was)| now != was)
+                }
+                Some((_, None)) | None => false,
+            };
+            if is_gone {
+                drive.folder = PathBuf::new();
+            }
+        }
+    }
+
+    /// What more than one of the drives that are plugged in say of themselves.
+    /// It doesn't tell them apart.
+    pub(crate) fn twins(&self) -> Vec<String> {
+        let there = self.workspace().drives();
+        let seen = self.seen();
+        let here = seen.iter().filter(|drive| there.contains(&drive.folder));
+        let mut all: Vec<_> = here.filter_map(|drive| drive.volume.as_ref()).collect();
+        all.sort();
+        let twins = all.windows(2).filter(|two| two[0] == two[1]);
+        twins.map(|two| two[0].clone()).collect()
+    }
+
     /// The drive that had this id, if something is still mounted there.
     pub(crate) fn drive(&self, id: &str) -> Answer<Seen> {
         let number = id.strip_prefix('d').and_then(|id| id.split_once('-'));
         let number = number.filter(|(_, run)| *run == self.run);
         let n: Option<usize> = number.and_then(|(n, _)| n.parse().ok());
-        let seen = self
-            .seen
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let seen = self.seen();
         let drive = n.and_then(|n| seen.get(n.checked_sub(1)?)).cloned();
         let drive = drive.ok_or_else(|| No::now("drive_gone"))?;
         drop(seen);
@@ -122,38 +158,37 @@ fn no_place(why: NoPlace) -> &'static str {
     }
 }
 
-fn name_of(folder: &Path) -> String {
-    let name = folder.file_name().unwrap_or(folder.as_os_str());
-    name.to_string_lossy().into_owned()
-}
-
 pub(crate) async fn drives(State(archive): State<Arc<Archive>>) -> Response {
     read(archive, |archive| {
-        if cfg!(windows) {
-            return Ok(json!({"drives": [], "refused": "windows"}));
-        }
-        let records = Records::of(archive)?;
+        let plugged_in = archive.plugged_in();
+        archive.forget_moved(&plugged_in);
         let mut drives = Vec::new();
-        for (folder, told) in archive.plugged_in() {
+        for (folder, told) in plugged_in {
             let Some(drive) = told else {
                 let number = archive.drive_number(&folder, None);
-                drives.push(json!({"drive": number, "name": name_of(&folder), "quiet": true}));
+                drives.push((number, Err(last(&folder))));
                 continue;
             };
             // There's nothing to say about it, or it went in the meantime.
             let Some(drive) = drive else { continue };
-            drives.push(shown(archive, &records, drive));
+            let number = archive.drive_number(&drive.folder, drive.volume.clone());
+            drives.push((number, Ok(drive)));
         }
-        Ok(json!({"drives": drives}))
+        // Only now it's known which of them say the same.
+        let records = Records::of(archive)?;
+        let drives = drives.into_iter().map(|(number, drive)| match drive {
+            Ok(drive) => shown(number, &records, drive),
+            Err(name) => json!({"drive": number, "name": name, "quiet": true}),
+        });
+        Ok(json!({"drives": drives.collect::<Vec<_>>()}))
     })
     .await
 }
 
-fn shown(archive: &Archive, records: &Records, drive: ShownDrive) -> Value {
+fn shown(number: String, records: &Records, drive: ShownDrive) -> Value {
     let mut out = Map::new();
-    let number = archive.drive_number(&drive.folder, drive.volume.clone());
     out.insert("drive".into(), number.into());
-    out.insert("name".into(), drive.name.into());
+    out.insert("name".into(), in_list(&drive.name, &drive.folder).into());
     out.insert("size".into(), drive.size.into());
     out.insert("free".into(), drive.free.into());
     out.insert("used".into(), drive.size.saturating_sub(drive.free).into());
@@ -211,9 +246,11 @@ pub(crate) async fn add(State(archive): State<Arc<Archive>>, bytes: Bytes) -> Re
         });
         // One that says nothing right now gets its time in the background.
         let (mut kind, mut volume) = (pick.kind, seen.volume.clone());
+        let mut name = last(&of);
         if let Some(told) = told {
             let drive = told.ok_or_else(|| No::now("drive_gone"))?;
             volume = seen.still(drive.volume)?;
+            name = drive.name;
             if let Some(why) = drive.refused {
                 return Err(No::now(no_place(why)));
             }
@@ -228,7 +265,7 @@ pub(crate) async fn add(State(archive): State<Arc<Archive>>, bytes: Bytes) -> Re
             let number = owner.picked.as_ref().map_or(1, |picked| picked.number + 1);
             owner.picked = Some(Picked {
                 number,
-                name: own.unwrap_or_else(|| name_of(&of)),
+                name: own.unwrap_or(name),
                 kind,
                 folder: of.clone(),
                 volume: volume.clone(),

@@ -19,7 +19,9 @@ use age::secrecy::ExposeSecret;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-use crate::disk::ThisComputer;
+#[cfg(windows)]
+use crate::disk;
+use crate::disk::{Disks, ThisComputer};
 use crate::entry::What;
 use crate::keys::Keys;
 use crate::meter::{hex, sha256};
@@ -142,6 +144,8 @@ struct Split {
 
 struct Target {
     to: PathBuf,
+    /// The longest file that the disk takes, when it wouldn't say so itself.
+    longest: Option<u64>,
     back: Recovered,
     /// The fingerprint of everything that was written, by its path in there.
     written: HashMap<Key, Vec<Print>>,
@@ -157,6 +161,7 @@ struct Target {
 impl Target {
     fn new(to: PathBuf) -> Self {
         Self {
+            longest: ThisComputer.longest(&to),
             to,
             back: Recovered::default(),
             written: HashMap::new(),
@@ -165,6 +170,10 @@ impl Target {
             folders: Vec::new(),
             links: Vec::new(),
         }
+    }
+
+    fn takes(&self, size: u64) -> bool {
+        self.longest.is_none_or(|longest| size <= longest)
     }
 
     fn piece(
@@ -219,6 +228,7 @@ impl Target {
                 self.make_room(&path);
                 self.links.push((path, member.link.clone()));
             }
+            Type::File if !self.takes(member.size) => self.back.not_written += 1,
             Type::File => {
                 self.make_room(&path);
                 let key = Key::of(&member.path);
@@ -293,10 +303,13 @@ impl Target {
         let mut options = private_options();
         // The first part makes the file, and only we did when it's there.
         options.create_new(!self.splits.get(&split).is_some_and(|split| split.of > 0));
-        let file = options.open(&path).and_then(|mut file| {
-            file.seek(SeekFrom::Start(start))?;
-            Ok(file)
-        });
+        let file = match self.takes(of) {
+            true => options.open(&path).and_then(|mut file| {
+                file.seek(SeekFrom::Start(start))?;
+                Ok(file)
+            }),
+            false => Err(io::ErrorKind::FileTooLarge.into()),
+        };
         let copied = match file {
             Ok(mut file) => {
                 self.splits.entry(split.clone()).or_default().of = of;
@@ -602,6 +615,14 @@ pub(crate) fn open_folder(path: &Path) -> io::Result<File> {
         let flags = OFlags::NOFOLLOW | OFlags::DIRECTORY;
         options.custom_flags(flags.bits().cast_signed());
     }
+    // Whoever gives it a date has to say so when it's opened.
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const LOOK_AND_DATE: u32 = 0x0080 | 0x0100;
+        options.access_mode(LOOK_AND_DATE);
+        options.custom_flags(disk::BACKUP_SEMANTICS | disk::OPEN_REPARSE_POINT);
+    }
     options.open(path)
 }
 
@@ -813,6 +834,29 @@ mod tests {
         target.join_parts();
         let back = target.finish();
         assert_eq!((back.files, back.not_written), (1, 1));
+    }
+
+    /// Some disks would only say that they're full, and the next one fits.
+    #[test]
+    fn a_file_that_is_too_long_here() {
+        let to = tempfile::tempdir().unwrap();
+        let mut target = Target::new(to.path().to_path_buf());
+        target.longest = Some(3);
+        assert!(put(&mut target, "files/long.txt", "long"));
+        assert!(put(&mut target, "parts/1/path", "files/split.txt"));
+        for part in [
+            "000000000000000-of-000000000000004",
+            "000000000000002-of-000000000000004",
+        ] {
+            assert!(put(&mut target, &format!("parts/1/{part}"), "ab"));
+        }
+        assert!(put(&mut target, "files/fits.txt", "abc"));
+        target.join_parts();
+        let there = |name: &str| to.path().join(ID).join(name).exists();
+        assert!(there("files/fits.txt"));
+        assert!(!there("files/long.txt") && !there("files/split.txt") && !there("parts"));
+        let back = target.finish();
+        assert_eq!((back.files, back.not_written), (1, 2));
     }
 
     #[test]

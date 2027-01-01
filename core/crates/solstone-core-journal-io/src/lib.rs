@@ -95,6 +95,8 @@ pub mod zip2_name;
 mod windows_publication_path;
 #[cfg(windows)]
 pub mod windows_sync_dir;
+#[cfg(windows)]
+mod windows_volumes;
 
 #[cfg(test)]
 pub(crate) mod test_support;
@@ -346,6 +348,11 @@ pub use windows_sync_dir::{
     list_windows_flat_directory_checked, list_windows_flat_directory_matching,
     open_windows_flat_directory_bound, open_windows_regular_file_from_bound_parent,
     read_windows_observed_file_bounded, remove_windows_observed_file_bounded,
+};
+#[cfg(windows)]
+pub use windows_volumes::{
+    WindowsDisk, WindowsDiskKind, WindowsVolume, windows_asks_nobody, windows_disks,
+    windows_rename_new, windows_volume, windows_volume_name, windows_volume_paths,
 };
 
 /// Digest of the Markdown being published, held until its matching weekly

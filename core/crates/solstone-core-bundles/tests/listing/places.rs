@@ -8,6 +8,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashSet};
 use std::fs::{self, File, FileTimes};
 use std::io;
+#[cfg(unix)]
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf};
@@ -22,7 +23,9 @@ use solstone_core_bundles::{
 };
 use tempfile::TempDir;
 
-use crate::kit::read_fixture;
+#[cfg(windows)]
+use crate::kit::windows::{MetadataExt, PermissionsExt, symlink};
+use crate::kit::{pull_out, read_fixture, to_date};
 
 mod ending;
 mod erased;
@@ -84,6 +87,8 @@ struct Drives {
     volumes: RefCell<Vec<PathBuf>>,
     /// What every volume calls itself.
     called: RefCell<Option<String>>,
+    /// The longest file that one takes, when it's known.
+    longest: Cell<Option<u64>>,
 }
 
 impl Disks for Drives {
@@ -102,6 +107,10 @@ impl Disks for Drives {
     fn volume(&self, path: &Path) -> Option<String> {
         // What isn't there isn't on any.
         path.exists().then(|| self.called.borrow().clone())?
+    }
+
+    fn longest(&self, _: &Path) -> Option<u64> {
+        self.longest.get()
     }
 }
 
@@ -123,6 +132,10 @@ impl<F: Fn(Step, &Path) -> io::Result<()>> Disks for Acting<'_, F> {
 
     fn volume(&self, path: &Path) -> Option<String> {
         self.0.volume(path)
+    }
+
+    fn longest(&self, folder: &Path) -> Option<u64> {
+        self.0.longest(folder)
     }
 
     fn settle(&self) {
@@ -148,6 +161,7 @@ impl Drives {
             free: Cell::new(1 << 40),
             volumes: RefCell::default(),
             called: RefCell::new(Some("one".to_owned())),
+            longest: Cell::default(),
         }
     }
 
@@ -390,7 +404,7 @@ fn dated(path: &Path, seconds: i64, nanos: u32) {
         false => SystemTime::UNIX_EPOCH + from,
     };
     let times = FileTimes::new().set_modified(at + Duration::from_nanos(nanos.into()));
-    File::open(path).unwrap().set_times(times).unwrap();
+    to_date(path).set_times(times).unwrap();
 }
 
 /// One of everything.
@@ -401,7 +415,9 @@ fn a_bit_of_everything(desk: &Desk) {
         &format!("{}/{}.txt", "d".repeat(120), "n".repeat(200)),
         "long",
     );
-    desk.put("line\nbreak/tab\there", "odd");
+    if cfg!(not(windows)) {
+        desk.put("line\nbreak/tab\there", "odd");
+    }
     desk.put("-rf", "a name like an option");
     desk.put("empty.txt", "");
     desk.put("just alone.bin", noise(1, 16 * KIB + 1));
@@ -413,9 +429,11 @@ fn a_bit_of_everything(desk: &Desk) {
     }
     let root = desk.source.path();
     fs::create_dir_all(root.join("nothing/in here")).unwrap();
-    symlink("letters/Dear Ada.txt", root.join("shortcut")).unwrap();
-    symlink("../nowhere/../at all", root.join("many/broken")).unwrap();
-    symlink("x".repeat(180), root.join("long link")).unwrap();
+    if cfg!(not(windows)) {
+        symlink("letters/Dear Ada.txt", root.join("shortcut")).unwrap();
+        symlink("../nowhere/../at all", root.join("many/broken")).unwrap();
+        symlink("x".repeat(180), root.join("long link")).unwrap();
+    }
     fs::set_permissions(root.join("-rf"), fs::Permissions::from_mode(0o444)).unwrap();
     fs::set_permissions(root.join("film.mov"), fs::Permissions::from_mode(0o755)).unwrap();
     dated(
@@ -439,7 +457,8 @@ fn everything_comes_back() {
     assert_eq!(desk.save(&drives, &id, &place), None);
     desk.assert_saved(&drives, &id, &place);
     let saved = desk.saved(&drives, &id);
-    assert_eq!((saved.files, saved.changed, saved.not_saved), (80, 0, 0));
+    let files = if cfg!(windows) { 79 } else { 80 };
+    assert_eq!((saved.files, saved.changed, saved.not_saved), (files, 0, 0));
     let sizes = tree(desk.source.path()).into_values().map(|is| match is {
         Is::File(contents, ..) => contents.len() as u64,
         _ => 0,
@@ -487,6 +506,8 @@ fn everything_comes_back() {
 
 /// Whole drives have no names, and this is what two of them look like on
 /// Windows.
+// On Windows these are the drives of whoever runs this.
+#[cfg(unix)]
 #[test]
 fn two_whole_drives() {
     let (desk, drives) = (Desk::new(), Drives::new());
@@ -1128,7 +1149,7 @@ fn a_source_that_goes_away() {
     let first = Cell::new(true);
     let acting = drives.at_each(|step, _| {
         if step == Step::Confirmed && first.replace(false) {
-            fs::rename(root, &away).unwrap();
+            pull_out(root, &away);
         }
         Ok(())
     });
@@ -1566,7 +1587,7 @@ fn a_check_carries_on_where_it_was() {
     let acting = drives.at_each(|step, _| {
         reads.set(reads.get() + usize::from(step == Step::Read));
         if step == Step::Read && reads.get() == 3 {
-            fs::rename(&ours, &away).unwrap();
+            pull_out(&ours, &away);
         }
         Ok(())
     });
@@ -1719,6 +1740,29 @@ fn a_place_has_to_be_another_disk() {
     assert_eq!(desk.workspace(&drives).places().unwrap().len(), 1);
 }
 
+/// Windows takes no more than 260 characters, unless a path says otherwise.
+#[test]
+fn a_place_that_is_deep_down() {
+    let around = tempfile::tempdir().unwrap();
+    let within = around.path().canonicalize().unwrap();
+    let within = within.join("d".repeat(150)).join("e".repeat(150));
+    fs::create_dir_all(&within).unwrap();
+    let drives = Drives::new();
+    let desk = Desk {
+        drive: tempfile::tempdir_in(&within).unwrap(),
+        ..Desk::new()
+    };
+    a_bit_of_everything(&desk);
+    let place = desk.place(&drives);
+    let id = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    assert!(desk.check(&drives, &place).done);
+    let (out, back) = desk.back();
+    assert_eq!((back.missing, back.not_written), (0, 0));
+    let files = tree(&out.path().join(&id).join("files"));
+    same(&tree(desk.source.path()), &files);
+}
+
 /// What's on the drive itself: links don't lead us anywhere.
 #[test]
 fn links_on_a_drive_arent_followed() {
@@ -1754,7 +1798,9 @@ fn a_drive_made_by_somebody_else() {
     let ours = desk.drive.path().join("solstone-archive");
     fs::create_dir_all(ours.join("keys")).unwrap();
     fs::create_dir_all(ours.join("pieces/00")).unwrap();
-    let huge = |path: PathBuf| File::create(path).unwrap().set_len(1 << 34).unwrap();
+    // Windows sets aside all of it.
+    let size = if cfg!(windows) { 1 << 24 } else { 1 << 34 };
+    let huge = |path: PathBuf| File::create(path).unwrap().set_len(size).unwrap();
     huge(ours.join("label.json"));
     for n in 0..40 {
         huge(ours.join(format!("keys/{n:032x}.age")));

@@ -913,7 +913,7 @@ impl<'r> Run<'r> {
         let (mut made, mut own) = (None, None);
         let given = source.give(at as usize, &mut |member, from| {
             if held.what == What::File {
-                let (path, mut file) = target.file(&mut opened.into(), &path)?;
+                let (path, mut file) = target.file(&mut opened.into(), &path, held.size)?;
                 made = Some(path);
                 if !pour(workspace, from, &mut file, held).map_err(|error| target.wrong(error))? {
                     return Ok(false);
@@ -975,7 +975,7 @@ impl<'r> Run<'r> {
                 Err(error) => return Err(self.halt(self.target.wrong(error))),
             }
         } else {
-            match self.target.file(&mut opened.into(), &path) {
+            match self.target.file(&mut opened.into(), &path, part.of) {
                 Ok(made) => made,
                 Err(Wrong::Not(why)) => return self.give_up(opened, part.number, why, &path),
                 Err(wrong) => return Err(self.halt(wrong)),
@@ -1444,7 +1444,7 @@ impl<'r> Run<'r> {
         }
         let top = opened.top.clone();
         self.target.begin(&top).map_err(|wrong| self.halt(wrong))?;
-        let made = self.target.file(&mut opened.into(), TEXT);
+        let made = self.target.file(&mut opened.into(), TEXT, 0);
         let (_, file) = match made {
             Ok(made) => made,
             // It's on record all the same.
@@ -1526,6 +1526,9 @@ impl<'r> Run<'r> {
         let found = self.target.beside(FOUND);
         let (_, file) = found.map_err(|wrong| self.halt(wrong))?;
         let size = entry.size.unwrap_or(0);
+        if !self.target.takes(size) {
+            return Ok(Some(NotOut::TooLargeThere));
+        }
         self.has_room(size)?;
         let goal = &self.goal().folder;
         let room = |bytes: u64| {
@@ -1783,7 +1786,13 @@ fn open_again(path: &Path) -> io::Result<File> {
         let no_link = rustix::fs::OFlags::NOFOLLOW.bits().cast_signed();
         private_options().custom_flags(no_link).open(path)
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        let no_link = disk::OPEN_REPARSE_POINT;
+        private_options().custom_flags(no_link).open(path)
+    }
+    #[cfg(not(any(unix, windows)))]
     private_options().open(path)
 }
 
@@ -1798,6 +1807,11 @@ fn rename(from: &Path, to: &Path) -> io::Result<()> {
             renamed => return Ok(renamed?),
         }
     }
+    #[cfg(windows)]
+    return disk::patiently(|| {
+        solstone_core_journal_io::windows_rename_new(&disk::whole(from), &disk::whole(to))
+    });
+    #[cfg(not(windows))]
     rename_after_a_look(from, to)
 }
 

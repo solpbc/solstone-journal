@@ -13,6 +13,7 @@ use solstone_core_bundles::{DriveKind, Ended, KnownPlace, Looks, Workspace};
 
 use crate::Archive;
 use crate::answer::{Answer, No};
+use crate::bundles::last;
 
 /// Longer than anybody wants to read, and it keeps a list from being flooded.
 const LONGEST: usize = 200;
@@ -104,8 +105,8 @@ impl Owner {
         let own = self.places.get(&place.id);
         let own = own.and_then(|own| own.name.clone());
         own.unwrap_or_else(|| {
-            let top = place.top.as_ref().and_then(|top| top.file_name());
-            top.map_or_else(String::new, |name| name.to_string_lossy().into_owned())
+            let top = place.top.as_deref();
+            top.map_or_else(String::new, last)
         })
     }
 

@@ -12,9 +12,9 @@ use std::os::windows::io::{AsHandle, AsRawHandle, BorrowedHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
 
 use windows_sys::Wdk::Storage::FileSystem::{
-    FILE_DIRECTORY_FILE, FILE_OPEN, FILE_OPEN_FOR_BACKUP_INTENT, FILE_OPEN_IF,
-    FILE_OPEN_REPARSE_POINT, FILE_SYNCHRONOUS_IO_NONALERT, FileIdExtdDirectoryInformation,
-    NtQueryDirectoryFile,
+    FILE_DIRECTORY_FILE, FILE_INFORMATION_CLASS, FILE_OPEN, FILE_OPEN_FOR_BACKUP_INTENT,
+    FILE_OPEN_IF, FILE_OPEN_REPARSE_POINT, FILE_SYNCHRONOUS_IO_NONALERT,
+    FileFullDirectoryInformation, FileIdExtdDirectoryInformation, NtQueryDirectoryFile,
 };
 use windows_sys::Win32::Foundation::{
     ERROR_DIRECTORY, ERROR_FILE_NOT_FOUND, ERROR_NO_MORE_FILES, ERROR_PATH_NOT_FOUND, GENERIC_READ,
@@ -22,10 +22,10 @@ use windows_sys::Win32::Foundation::{
 };
 use windows_sys::Win32::Storage::FileSystem::{
     BY_HANDLE_FILE_INFORMATION, DELETE, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT,
-    FILE_ATTRIBUTE_TAG_INFO, FILE_DISPOSITION_INFO, FILE_ID_EXTD_DIR_INFO, FILE_LIST_DIRECTORY,
-    FILE_READ_ATTRIBUTES, FILE_READ_DATA, FILE_TRAVERSE, FILE_TYPE_DISK, FileAttributeTagInfo,
-    FileDispositionInfo, GetFileInformationByHandle, GetFileInformationByHandleEx, GetFileType,
-    SYNCHRONIZE, SetFileInformationByHandle,
+    FILE_ATTRIBUTE_TAG_INFO, FILE_DISPOSITION_INFO, FILE_FULL_DIR_INFO, FILE_ID_EXTD_DIR_INFO,
+    FILE_LIST_DIRECTORY, FILE_READ_ATTRIBUTES, FILE_READ_DATA, FILE_TRAVERSE, FILE_TYPE_DISK,
+    FileAttributeTagInfo, FileDispositionInfo, GetFileInformationByHandle,
+    GetFileInformationByHandleEx, GetFileType, SYNCHRONIZE, SetFileInformationByHandle,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     FILE_DISPOSITION_FLAG_DELETE, FILE_DISPOSITION_FLAG_POSIX_SEMANTICS, FILE_DISPOSITION_INFO_EX,
@@ -1128,68 +1128,118 @@ pub(crate) fn list_directory_bounded(
     list_directory_bounded_with_encoding(directory, path, maximum, true)
 }
 
+/// The names and attributes of what's in a folder. Every file system lists
+/// these. FAT has no file IDs to list.
+pub(crate) fn list_directory_names(
+    directory: std::os::windows::io::RawHandle,
+    path: &Path,
+) -> Result<Vec<(OsString, u32)>, FlatDirectoryError> {
+    let mut buffer = vec![0u8; DIRECTORY_BUFFER_BYTES];
+    let mut entries = Vec::new();
+    let mut restart = true;
+    let class = FileFullDirectoryInformation;
+    while let Some(used) = query_directory(directory, class, &mut buffer, restart)
+        .map_err(|source| listing_failed("list native directory names", path, source))?
+    {
+        restart = false;
+        let used = buffer.get(..used).ok_or_else(|| invalid_listing(path))?;
+        parse_directory_names(used, path, &mut entries)?;
+    }
+    Ok(entries)
+}
+
+fn parse_directory_names(
+    buffer: &[u8],
+    path: &Path,
+    entries: &mut Vec<(OsString, u32)>,
+) -> Result<(), FlatDirectoryError> {
+    let header_bytes = offset_of!(FILE_FULL_DIR_INFO, FileName);
+    parse_directory_records(buffer, path, header_bytes, |_, units, attributes| {
+        entries.push((OsString::from_wide(units), attributes));
+        Ok(true)
+    })
+    .map(|_| ())
+}
+
+fn listing_failed(operation: &'static str, path: &Path, source: io::Error) -> FlatDirectoryError {
+    FlatDirectoryError::Io {
+        operation,
+        path: path.to_path_buf(),
+        source,
+    }
+}
+
+/// How much of the buffer has the next entries. None after the last ones.
+fn query_directory(
+    directory: std::os::windows::io::RawHandle,
+    class: FILE_INFORMATION_CLASS,
+    buffer: &mut [u8],
+    restart: bool,
+) -> io::Result<Option<usize>> {
+    // What's put into it begins on 8 bytes. A vector of bytes doesn't promise
+    // that, and Windows gives it all the same.
+    if !buffer.as_ptr().cast::<u64>().is_aligned() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let mut status = IO_STATUS_BLOCK::default();
+    // SAFETY: private retained synchronous directory and exact live output
+    // buffer, aligned for its records; returned byte count is validated before
+    // decoding.
+    #[allow(unsafe_code)]
+    let result = unsafe {
+        NtQueryDirectoryFile(
+            directory,
+            std::ptr::null_mut(),
+            None,
+            std::ptr::null(),
+            &mut status,
+            buffer.as_mut_ptr().cast(),
+            buffer.len() as u32,
+            class,
+            false,
+            std::ptr::null(),
+            restart,
+        )
+    };
+    if result == STATUS_SUCCESS {
+        return Ok(Some(status.Information));
+    }
+    // SAFETY: translates only the status returned by the preceding call.
+    #[allow(unsafe_code)]
+    let error = unsafe { RtlNtStatusToDosError(result) };
+    match error {
+        ERROR_NO_MORE_FILES => Ok(None),
+        error => Err(io::Error::from_raw_os_error(error as i32)),
+    }
+}
+
 fn list_directory_bounded_with_encoding(
     directory: std::os::windows::io::RawHandle,
     path: &Path,
     maximum: usize,
     native: bool,
 ) -> Result<Option<Vec<ListedEntry>>, FlatDirectoryError> {
+    let operation = if native {
+        "list bounded native directory"
+    } else {
+        "list flat directory"
+    };
     let mut buffer = vec![0u8; DIRECTORY_BUFFER_BYTES];
     let mut entries = Vec::new();
     let mut restart = true;
-    loop {
-        let mut status = IO_STATUS_BLOCK::default();
-        // SAFETY: private retained synchronous directory and exact live output
-        // buffer; returned byte count is validated before decoding.
-        #[allow(unsafe_code)]
-        let result = unsafe {
-            NtQueryDirectoryFile(
-                directory,
-                std::ptr::null_mut(),
-                None,
-                std::ptr::null(),
-                &mut status,
-                buffer.as_mut_ptr().cast(),
-                buffer.len() as u32,
-                FileIdExtdDirectoryInformation,
-                false,
-                std::ptr::null(),
-                restart,
-            )
-        };
-        if result == STATUS_SUCCESS {
-            restart = false;
-            let used = status.Information;
-            if used == 0 || used > buffer.len() {
-                return Err(invalid_listing(path));
-            }
-            if !parse_directory_buffer_bounded(
-                &buffer[..used],
-                path,
-                &mut entries,
-                native,
-                maximum,
-            )? {
-                return Ok(None);
-            }
-            continue;
+    let class = FileIdExtdDirectoryInformation;
+    while let Some(used) = query_directory(directory, class, &mut buffer, restart)
+        .map_err(|source| listing_failed(operation, path, source))?
+    {
+        restart = false;
+        if used == 0 || used > buffer.len() {
+            return Err(invalid_listing(path));
         }
-        // SAFETY: translates only the status returned by the preceding call.
-        #[allow(unsafe_code)]
-        let error = unsafe { RtlNtStatusToDosError(result) };
-        if error == ERROR_NO_MORE_FILES {
-            return Ok(Some(entries));
+        if !parse_directory_buffer_bounded(&buffer[..used], path, &mut entries, native, maximum)? {
+            return Ok(None);
         }
-        return Err(FlatDirectoryError::Io {
-            operation: if native {
-                "list bounded native directory"
-            } else {
-                "list flat directory"
-            },
-            path: path.to_path_buf(),
-            source: io::Error::from_raw_os_error(error as i32),
-        });
     }
+    Ok(Some(entries))
 }
 
 fn list_directory(
@@ -1278,6 +1328,44 @@ fn parse_directory_buffer_bounded(
     maximum: usize,
 ) -> Result<bool, FlatDirectoryError> {
     let header_bytes = offset_of!(FILE_ID_EXTD_DIR_INFO, FileName);
+    parse_directory_records(
+        buffer,
+        path,
+        header_bytes,
+        |header, units, file_attributes| {
+            let name = if native {
+                OsString::from_wide(units)
+            } else {
+                OsString::from(String::from_utf16(units).map_err(|_| invalid_listing(path))?)
+            };
+            let file_id_start = offset_of!(FILE_ID_EXTD_DIR_INFO, FileId);
+            let file_id = header
+                .get(file_id_start..file_id_start + 16)
+                .ok_or_else(|| invalid_listing(path))?
+                .try_into()
+                .map_err(|_| invalid_listing(path))?;
+            if entries.len() == maximum {
+                return Ok(false);
+            }
+            entries.push(ListedEntry {
+                name,
+                file_id,
+                file_attributes,
+            });
+            Ok(true)
+        },
+    )
+}
+
+/// Hands over the header, name and attributes of each record but the folder's
+/// own two. Every class starts the same way, and only has more in its header.
+/// It's false when `take` wanted no more.
+fn parse_directory_records(
+    buffer: &[u8],
+    path: &Path,
+    header_bytes: usize,
+    mut take: impl FnMut(&[u8], &[u16], u32) -> Result<bool, FlatDirectoryError>,
+) -> Result<bool, FlatDirectoryError> {
     let mut offset = 0usize;
     loop {
         let remaining = buffer.get(offset..).ok_or_else(|| invalid_listing(path))?;
@@ -1286,7 +1374,7 @@ fn parse_directory_buffer_bounded(
             .ok_or_else(|| invalid_listing(path))?;
         let name_bytes = usize::try_from(directory_u32(
             header,
-            offset_of!(FILE_ID_EXTD_DIR_INFO, FileNameLength),
+            offset_of!(FILE_FULL_DIR_INFO, FileNameLength),
             path,
         )?)
         .map_err(|_| invalid_listing(path))?;
@@ -1303,38 +1391,15 @@ fn parse_directory_buffer_bounded(
             .chunks_exact(size_of::<u16>())
             .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
             .collect::<Vec<_>>();
-        let name = if native {
-            OsString::from_wide(&units)
-        } else {
-            OsString::from(String::from_utf16(&units).map_err(|_| invalid_listing(path))?)
-        };
-        let file_id_start = offset_of!(FILE_ID_EXTD_DIR_INFO, FileId);
-        let file_id_end = file_id_start
-            .checked_add(16)
-            .ok_or_else(|| invalid_listing(path))?;
-        let file_id = record
-            .get(file_id_start..file_id_end)
-            .ok_or_else(|| invalid_listing(path))?
-            .try_into()
-            .map_err(|_| invalid_listing(path))?;
-        let file_attributes = directory_u32(
-            header,
-            offset_of!(FILE_ID_EXTD_DIR_INFO, FileAttributes),
-            path,
-        )?;
-        if name != "." && name != ".." {
-            if entries.len() == maximum {
-                return Ok(false);
-            }
-            entries.push(ListedEntry {
-                name,
-                file_id,
-                file_attributes,
-            });
+        let file_attributes =
+            directory_u32(header, offset_of!(FILE_FULL_DIR_INFO, FileAttributes), path)?;
+        let dot = u16::from(b'.');
+        if units != [dot] && units != [dot, dot] && !take(header, &units, file_attributes)? {
+            return Ok(false);
         }
         let next = directory_u32(
             header,
-            offset_of!(FILE_ID_EXTD_DIR_INFO, NextEntryOffset),
+            offset_of!(FILE_FULL_DIR_INFO, NextEntryOffset),
             path,
         )?;
         if next == 0 {
@@ -1349,6 +1414,21 @@ fn parse_directory_buffer_bounded(
             .ok_or_else(|| invalid_listing(path))?;
     }
 }
+
+const _: () = {
+    assert!(
+        offset_of!(FILE_FULL_DIR_INFO, NextEntryOffset)
+            == offset_of!(FILE_ID_EXTD_DIR_INFO, NextEntryOffset)
+    );
+    assert!(
+        offset_of!(FILE_FULL_DIR_INFO, FileAttributes)
+            == offset_of!(FILE_ID_EXTD_DIR_INFO, FileAttributes)
+    );
+    assert!(
+        offset_of!(FILE_FULL_DIR_INFO, FileNameLength)
+            == offset_of!(FILE_ID_EXTD_DIR_INFO, FileNameLength)
+    );
+};
 
 fn directory_u32(
     header: &[u8],
@@ -1595,6 +1675,39 @@ mod bounded_listing_tests {
             decoded[2].file_attributes,
             FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY
         );
+    }
+
+    /// FAT has only this listing.
+    #[test]
+    fn a_listing_without_ids_has_every_name_and_what_it_is() {
+        let folder = crate::test_support::TempDir::new();
+        let names = ["a.txt", "b", "\u{e9}\u{4f60}.bin"];
+        for name in names {
+            std::fs::write(folder.path().join(name), name).unwrap();
+        }
+        std::fs::create_dir(folder.path().join("in")).unwrap();
+        // More than one answer's worth.
+        for n in 0..600 {
+            let name = format!("{n:03}{}", "x".repeat(120));
+            std::fs::write(folder.path().join(name), b"").unwrap();
+        }
+        let open = || {
+            use std::os::windows::fs::OpenOptionsExt;
+            let mut options = std::fs::OpenOptions::new();
+            options.read(true).custom_flags(0x0200_0000);
+            options.open(folder.path()).unwrap()
+        };
+        let (one, other) = (open(), open());
+        let mut names = list_directory_names(one.as_raw_handle(), folder.path()).unwrap();
+        names.sort();
+        let with_ids = list_directory_bounded(other.as_raw_handle(), folder.path(), usize::MAX);
+        let with_ids = with_ids.unwrap().unwrap().into_iter();
+        let mut with_ids: Vec<_> = with_ids
+            .map(|entry| (entry.name, entry.file_attributes))
+            .collect();
+        with_ids.sort();
+        assert_eq!(names.len(), 604);
+        assert_eq!(names, with_ids);
     }
 
     #[test]

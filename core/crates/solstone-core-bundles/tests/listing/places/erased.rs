@@ -349,7 +349,10 @@ fn only_what_isnt_there_is_gone() {
     let there = shelf.there();
     shelf.move_to_the_trash(id);
     shelf.mark(id);
-    symlink("nowhere", shelf.folder(id)).unwrap();
+    match cfg!(windows) {
+        true => fs::write(shelf.folder(id), "").unwrap(),
+        false => symlink("nowhere", shelf.folder(id)).unwrap(),
+    }
     shelf.desk.check(&shelf.drives, &shelf.place);
     assert_eq!(shelf.there(), there);
     fs::remove_file(shelf.folder(id)).unwrap();

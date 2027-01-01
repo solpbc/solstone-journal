@@ -436,7 +436,6 @@ fn a_zip_that_was_moved_while_it_waited() {
 }
 
 /// The empty folder that a drive was mounted over isn't the drive.
-#[cfg(unix)]
 #[test]
 fn a_drive_that_isnt_mounted_any_more() {
     let (journal, bundle) = (tempfile::tempdir().unwrap(), mixed());

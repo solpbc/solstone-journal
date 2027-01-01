@@ -617,7 +617,7 @@ impl Reason<'_> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::collections::BTreeMap;
 
@@ -640,7 +640,7 @@ mod tests {
     }
 
     /// A drive that read everything back this many days ago.
-    fn drive(id: &str, kind: DriveKind, days: i64, bundles: &[&str]) -> KnownPlace {
+    pub(crate) fn drive(id: &str, kind: DriveKind, days: i64, bundles: &[&str]) -> KnownPlace {
         let held = Held {
             full: true,
             checked: ago(days),
@@ -672,7 +672,7 @@ mod tests {
         }
     }
 
-    fn bundle(id: &str, days: i64) -> Saved {
+    pub(crate) fn bundle(id: &str, days: i64) -> Saved {
         Saved {
             id: id.to_owned(),
             name: format!("bundle {id}"),
@@ -703,7 +703,7 @@ mod tests {
         }
     }
 
-    fn records(bundles: &[&str], places: Vec<KnownPlace>) -> Records {
+    pub(crate) fn records(bundles: &[&str], places: Vec<KnownPlace>) -> Records {
         Records {
             asks: Vec::new(),
             on_way: Vec::new(),
@@ -717,6 +717,7 @@ mod tests {
             owner: Owner::default(),
             key: tested(),
             now: now(),
+            twins: Vec::new(),
             quiet: false,
             zone: TimeZone::UTC,
         }

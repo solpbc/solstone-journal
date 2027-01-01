@@ -111,10 +111,10 @@ impl Workspace<'_> {
         if share == Some(true) && !is_around(&folder, &self.journal) {
             return None;
         }
-        let name = folder.file_name().unwrap_or(folder.as_os_str());
         let (refused, place) = match share {
             Some(true) => (Some(NoPlace::JournalsOwn), None),
             None => (Some(NoPlace::CantTell), None),
+            Some(false) if !keeps_what_it_says(&folder) => (Some(NoPlace::CantTell), None),
             Some(false) => match self.place_on(&folder) {
                 Ok(Some(place)) => (None, Some(place)),
                 Ok(None) if is_read_only(&folder) => (Some(NoPlace::CantWrite), None),
@@ -124,7 +124,7 @@ impl Workspace<'_> {
             },
         };
         Some(ShownDrive {
-            name: name.to_string_lossy().into_owned(),
+            name: self.name_of(&folder),
             size: self.disks.size(&folder).ok()?,
             free: self.disks.free(&folder).ok()?,
             kind: self.disks.kind(&folder),
@@ -133,6 +133,14 @@ impl Workspace<'_> {
             opens: fs::read_dir(&folder).is_ok(),
             place,
             folder,
+        })
+    }
+
+    /// What something is called, and that isn't always in the path of a drive.
+    pub fn name_of(&self, path: &Path) -> String {
+        self.disks.name(path).unwrap_or_else(|| {
+            let name = path.file_name().unwrap_or(path.as_os_str());
+            name.to_string_lossy().into_owned()
         })
     }
 
@@ -186,8 +194,8 @@ impl Workspace<'_> {
         let paths = given(&intake.source).to_vec();
         let mut looked = Looked {
             volumes: self.volumes_of(&paths),
+            name: self.name_of(&paths[0]),
             paths,
-            name: intake.name(),
             what: intake.looks(),
             files: 0,
             bytes: 0,
@@ -219,21 +227,23 @@ impl Intake {
             Source::Files(_) => Looks::Files,
         }
     }
-
-    pub(crate) fn name(&self) -> String {
-        let path = match &self.source {
-            Source::Folder(folder) => folder,
-            Source::Files(files) => &files[0],
-        };
-        let name = path.file_name().unwrap_or(path.as_os_str());
-        name.to_string_lossy().into_owned()
-    }
 }
 
 /// Whether something is on the very volume that's mounted here.
 fn is_around(folder: &Path, journal: &Path) -> bool {
     let same = solstone_core_journal_io::disk_space::same_filesystem_volume;
     same(folder, journal).unwrap_or(false)
+}
+
+/// Whether it's known what makes a file safe there.
+pub(crate) fn keeps_what_it_says(_folder: &Path) -> bool {
+    #[cfg(windows)]
+    return solstone_core_journal_io::windows_volume(_folder).is_ok_and(|on| {
+        let known = ["NTFS", "exFAT", "FAT32", "FAT"];
+        known.contains(&&*on.file_system)
+    });
+    #[cfg(not(windows))]
+    true
 }
 
 fn is_read_only(folder: &Path) -> bool {
@@ -244,6 +254,10 @@ fn is_read_only(folder: &Path) -> bool {
             statvfs(folder).is_ok_and(|on| on.f_flag.contains(StatVfsMountFlags::RDONLY));
         is_mounted_so || access(folder, Access::WRITE_OK).is_err()
     }
-    #[cfg(not(unix))]
+    // A folder can be marked so, and that means something else there.
+    #[cfg(windows)]
+    return !crate::disk::can_write(folder)
+        || solstone_core_journal_io::windows_volume(folder).is_ok_and(|on| on.is_read_only);
+    #[cfg(not(any(unix, windows)))]
     fs::metadata(folder).is_ok_and(|metadata| metadata.permissions().readonly())
 }

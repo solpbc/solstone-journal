@@ -10,8 +10,6 @@ use std::fs::{self, DirBuilder, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-use solstone_core_journal_io::remove_contained_tree;
-
 use super::log::{Line, Log, NotOut, State};
 use super::names::{Names, Node, Takes, nodes};
 use crate::disk::{self, Disks, Step, from_drive};
@@ -55,6 +53,8 @@ pub(crate) struct Target<'a> {
     known: HashSet<PathBuf>,
     /// The names in them, as the disk has them, for as long as a piece takes.
     listed: HashMap<PathBuf, HashSet<Vec<u8>>>,
+    /// The longest file that the disk takes, when it wouldn't say so itself.
+    longest: Option<u64>,
     written: Written,
 }
 
@@ -75,6 +75,7 @@ impl<'a> Target<'a> {
             id: id.to_owned(),
             known: HashSet::new(),
             listed: HashMap::new(),
+            longest: None,
             written: Written::default(),
         }
     }
@@ -168,14 +169,9 @@ impl<'a> Target<'a> {
         })
     }
 
-    #[expect(
-        clippy::disallowed_methods,
-        reason = "system-internal: our own folder, and Archive still has what's in it"
-    )]
     fn remove_all(&self, path: &Path) -> io::Result<()> {
         self.disks.step(Step::Make, path)?;
-        let removed = remove_contained_tree(&self.around, path);
-        removed.map_err(|error| io::Error::other(error.to_string()))
+        disk::remove_tree(&self.around, path)
     }
 
     /// Removes our folder. What we know it by goes last.
@@ -204,7 +200,7 @@ impl<'a> Target<'a> {
             self.disks.step(Step::Make, &id)?;
             disk::remove(&id)?;
             self.disks.step(Step::Make, &self.folder)?;
-            fs::remove_dir(&self.folder)?;
+            disk::remove_folder(&self.folder)?;
             disk::sync_folder(&self.around)
         };
         clear().map_err(|error| self.wrong(error))
@@ -243,6 +239,7 @@ impl<'a> Target<'a> {
     /// into `top`.
     pub(crate) fn begin(&mut self, top: &Path) -> Result<(), Wrong> {
         self.listed.clear();
+        self.longest = self.disks.longest(&self.folder);
         if let Err(error) = self.written.begin(&self.folder) {
             return Err(self.wrong(error));
         }
@@ -304,7 +301,12 @@ impl<'a> Target<'a> {
         loop {
             let path = into.top.join(into.names.place(node.path));
             let made = self.disks.step(Step::Make, &path);
-            let error = match made.and_then(|()| make(&path)) {
+            // What was just removed there can still have its name.
+            let make = || match again {
+                true => disk::patiently(|| make(&path)),
+                false => make(&path),
+            };
+            let error = match made.and_then(|()| make()) {
                 Ok(made) => {
                     self.is_there_now(&path, takes);
                     return Ok((path, made));
@@ -403,15 +405,26 @@ impl<'a> Target<'a> {
         }
     }
 
-    /// An empty file. What an earlier try left in its place goes.
+    /// Whether a file can be this long there.
+    pub(crate) fn takes(&self, size: u64) -> bool {
+        self.longest.is_none_or(|longest| size <= longest)
+    }
+
+    /// An empty file, for something of this size. What an earlier try left in
+    /// its place goes.
     pub(crate) fn file(
         &mut self,
         into: &mut Into<'_>,
         path: &[u8],
+        size: u64,
     ) -> Result<(PathBuf, File), Wrong> {
         self.folders(into, path)?;
         let node = nodes(path).last().ok_or(Wrong::Failed)?;
-        let make = |path: &Path| private_options().create_new(true).open(path);
+        let fits = self.takes(size);
+        let make = |path: &Path| match fits {
+            true => private_options().create_new(true).open(path),
+            false => Err(io::ErrorKind::FileTooLarge.into()),
+        };
         self.place(into, node, false, make, |path| {
             disk::remove(path).map(|_| None)
         })
@@ -609,6 +622,11 @@ impl Written {
 
     fn sync(&mut self, folder: &Path) -> io::Result<()> {
         let _asking = disk::asking();
+        // The one around is all that Windows can be asked for.
+        #[cfg(windows)]
+        self.0.clear();
+        #[cfg(windows)]
+        disk::sync_folder(folder)?;
         for folder in self.0.drain() {
             match File::open(folder).and_then(|folder| to_the_disk(&folder)) {
                 // It went with what was in it, or the disk has no way to ask.
@@ -622,7 +640,7 @@ impl Written {
                 done => done?,
             }
         }
-        File::open(folder.join(ID))?.sync_all()
+        private_options().open(folder.join(ID))?.sync_all()
     }
 }
 

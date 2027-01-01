@@ -15,7 +15,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_bundles::{
     Ask, Behind, Ended, Goal, NoGoal, NotIn, Out, OutAsked, OutRest, OutWait, Saved, TakeOut,
-    new_id,
+    new_id, usual,
 };
 
 use crate::Archive;
@@ -398,7 +398,7 @@ fn asked_for(asked: &OutAsked) -> Value {
     let folder = &asked.to.folder;
     let mut shown = json!({
         "id": asked.id, "name": asked.name, "state": "queued", "since": asked.at,
-        "to": {"path": folder.to_string_lossy(), "folder": last(folder)},
+        "to": {"path": usual(folder).to_string_lossy(), "folder": last(folder)},
         "bundles": asked.bundles.len(), "not_in": not_in(&asked.not_in),
     });
     let what = json!(asked.what);

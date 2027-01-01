@@ -4,8 +4,6 @@
 //! Finding files in bundles that were saved to a drive. The drive is a folder,
 //! and it isn't needed for any of this.
 
-#![cfg(unix)]
-
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::fs;

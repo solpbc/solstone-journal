@@ -185,6 +185,7 @@ fn what_its_owner_went_on_without() {
     assert_eq!(some(3, 2), [""; 0]);
 }
 
+#[cfg(unix)]
 #[test]
 fn only_what_somebody_would_call_a_drive() {
     let (desk, drives) = (Desk::new(), Drives::new());

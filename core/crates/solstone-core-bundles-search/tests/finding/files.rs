@@ -3,7 +3,6 @@
 
 //! The search files: they can go or go bad at any time.
 
-use std::os::unix::fs::PermissionsExt;
 use std::time::{Duration, SystemTime};
 
 use solstone_core_bundles::{Parts, is_gone};
@@ -29,10 +28,13 @@ fn they_are_made_again() {
         files,
         ids.iter().map(|id| format!("{id}-1.sqlite")).collect()
     );
-    let mode = |path: &Path| fs::metadata(path).unwrap().permissions().mode() & 0o777;
-    assert_eq!(mode(&desk.folder()), 0o700);
     let file = desk.search_file(&ids[1]);
-    assert_eq!(mode(&file), 0o600);
+    #[cfg(unix)]
+    for (path, only_us) in [(desk.folder(), 0o700), (file.clone(), 0o600)] {
+        use std::os::unix::fs::PermissionsExt;
+        let permissions = fs::metadata(path).unwrap().permissions();
+        assert_eq!(permissions.mode() & 0o777, only_us);
+    }
     let whole = fs::read(&file).unwrap();
     let with = |change: &dyn Fn(&mut Vec<u8>)| {
         let mut bytes = whole.clone();
