@@ -1700,6 +1700,7 @@ a.notification-card:active {
 
 .notification-card--whole .notification-message {
   -webkit-line-clamp: none;
+  white-space: pre-line;
 }
 
 .notification-badge {

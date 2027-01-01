@@ -3032,6 +3032,489 @@ window.ConveyFacetMark = Object.freeze({
   },
 });
 
+function installHostDropController() {
+  const contract = window.solstoneImportContract;
+  if (!contract || !contract.drop || !contract.event || !contract.pick || !contract.capability) return;
+  if (typeof window.addEventListener !== 'function') return;
+
+  const HANDOFF_VALID_ID = /^[0-9]{8}_[0-9]{6}$/;
+  const HANDOFF_DEVICE_NOUNS = new Set(['iphone', 'ipad', 'phone', 'mac', 'PC', 'computer']);
+  const MAX_REFUSED_LINES = 6;
+  const DELIVERED_DISMISS_MS = 8000;
+  const trackedItems = new Map();
+  const batches = new Map();
+
+  function t(id, args) {
+    if (!window.JournalI18n || typeof window.JournalI18n.render !== 'function') return id;
+    return window.JournalI18n.render(id, args || []);
+  }
+
+  function cardinal(count) {
+    if (window.JournalI18n && typeof window.JournalI18n.cardinalQuantity === 'function') {
+      return window.JournalI18n.cardinalQuantity(count);
+    }
+    return count === 1 ? 'one' : 'other';
+  }
+
+  function importHost() {
+    const host = window[contract.capability];
+    if (!host || typeof host.send !== 'function') return null;
+    if (host.version !== contract.version) return null;
+    if (!Array.isArray(host.types) || !host.types.includes(contract.pick)) return null;
+    return host;
+  }
+
+  function navigateTo(path) {
+    const safe = window.AppServices.sameOriginPath(path) || '/app/import/';
+    if (!window.solRouter || typeof window.solRouter.navigate !== 'function' || !window.solRouter.navigate(safe)) {
+      window.location.href = safe;
+    }
+  }
+
+  function importsAppName() {
+    return t('journal.window.import.strings.imports.imports');
+  }
+
+  function fileCountLabel(count) {
+    return t('journal.window.import.detail.count.files', [
+      ['quantity', cardinal(count)],
+      ['count', String(count)],
+    ]);
+  }
+
+  function validImportId(value) {
+    return typeof value === 'string' && HANDOFF_VALID_ID.test(value) ? value : null;
+  }
+
+  function isReviewRequired(detail, importId) {
+    return detail.state === 'attention' && Boolean(importId) && (
+      detail.review_required === true
+      || (detail.reason_code === 'import_preview_required'
+        && typeof detail.kind === 'string'
+        && (detail.kind === 'body_confirmation_required'
+          || detail.kind === 'confirmation_required'
+          || detail.kind.endsWith('_confirmation_required')))
+    );
+  }
+
+  function sendingMessage(deviceNoun) {
+    if (typeof deviceNoun === 'string' && HANDOFF_DEVICE_NOUNS.has(deviceNoun)) {
+      return t('journal.window.import.ox.tray.sending.device', [['device', deviceNoun]]);
+    }
+    return t('journal.window.import.ox.tray.sending.generic');
+  }
+
+  function importViewActive() {
+    const tray = document.getElementById('handoffStatus');
+    if (!tray) return false;
+    const listView = document.getElementById('importListView');
+    if (listView && (listView.hidden || listView.style?.display === 'none')) return false;
+    return true;
+  }
+
+  function addTileModalActive() {
+    return Boolean(document.querySelector('[data-modal-kind="add"]'));
+  }
+
+  function newRequestId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return `drop-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  function dismissNotif(id) {
+    if (id != null && window.AppServices?.notifications?.dismiss) {
+      window.AppServices.notifications.dismiss(id);
+    }
+  }
+
+  function isNotifOpen(id) {
+    return id != null && Boolean(window.AppServices?.notifications?.isOpen?.(id));
+  }
+
+  function showItemCard(entry, forceOpen) {
+    const notifications = window.AppServices && window.AppServices.notifications;
+    if (!notifications || typeof notifications.show !== 'function') return;
+    if (!forceOpen && entry.notifId != null && !isNotifOpen(entry.notifId)) return;
+
+    const app = importsAppName();
+    const key = `host-drop-item:${entry.item}`;
+    const name = entry.name ? String(entry.name) : '';
+
+    if (entry.state === 'attention' && entry.reviewRequired && entry.importId) {
+      const target = `/app/import/${encodeURIComponent(entry.importId)}`;
+      const detail = t('journal.window.import.ox.tray.review.detail');
+      entry.notifId = notifications.show({
+        app,
+        key,
+        icon: 'mailbox',
+        title: t('journal.window.import.ox.tray.review.heading'),
+        message: name ? `${name}\n${detail}` : detail,
+        action: target,
+        buttons: [{ label: t('journal.window.import.ox.tray.review.action'), onClick: () => navigateTo(target) }],
+        dismissible: true,
+        autoDismiss: null,
+        whole: true,
+      });
+      return;
+    }
+
+    if (entry.state === 'attention') {
+      const reason = (entry.reason && String(entry.reason).trim()) || t('journal.window.import.handoff.refused');
+      const hint = t(
+        entry.retryable === false
+          ? 'journal.window.import.ox.tray.attention.remove'
+          : 'journal.window.import.ox.tray.attention.retryable'
+      );
+      entry.notifId = notifications.show({
+        app,
+        key,
+        icon: 'triangle-alert',
+        title: name || t('journal.window.import.ox.tray.attention.badge'),
+        message: `${reason}\n${hint}`,
+        action: '/app/import/',
+        buttons: [{ label: t('journal.window.import.ox.tray.view.import'), onClick: () => navigateTo('/app/import/') }],
+        dismissible: true,
+        autoDismiss: null,
+        whole: true,
+      });
+      return;
+    }
+
+    if (entry.state === 'delivered') {
+      const target = entry.importId ? `/app/import/${encodeURIComponent(entry.importId)}` : '/app/import/';
+      entry.notifId = notifications.show({
+        app,
+        key,
+        icon: 'circle-check',
+        title: name
+          ? t('journal.window.import.handoff.delivered', [['name', name]])
+          : t('journal.window.import.ox.tray.in.journal'),
+        message: t('journal.window.import.ox.tray.in.journal'),
+        action: target,
+        buttons: [{ label: t('journal.window.import.ox.tray.view.import'), onClick: () => navigateTo(target) }],
+        dismissible: true,
+        autoDismiss: DELIVERED_DISMISS_MS,
+        whole: true,
+      });
+      return;
+    }
+
+    const isSending = entry.state === 'uploading';
+    entry.notifId = notifications.show({
+      app,
+      key,
+      icon: isSending ? 'refresh-cw' : 'mailbox',
+      title: name
+        ? t(isSending ? 'journal.window.import.handoff.sending' : 'journal.window.import.handoff.waiting', [['name', name]])
+        : t('journal.window.import.ox.tray.heading'),
+      message: isSending ? sendingMessage(entry.deviceNoun) : t('journal.window.import.ox.tray.waiting'),
+      action: '/app/import/',
+      buttons: [{ label: t('journal.window.import.ox.tray.view.import'), onClick: () => navigateTo('/app/import/') }],
+      dismissible: true,
+      autoDismiss: null,
+      whole: true,
+    });
+  }
+
+  function finishBatchIfSettled(batch) {
+    const entries = batch.itemIds.map((id) => trackedItems.get(id)).filter(Boolean);
+    const hasInFlight = entries.some((entry) => entry.state === 'waiting' || entry.state === 'uploading');
+    if (hasInFlight) return;
+    for (const entry of entries) {
+      if (entry.state === 'delivered' || (entry.state === 'attention' && !entry.reviewRequired)) {
+        trackedItems.delete(entry.item);
+      }
+    }
+    batches.delete(batch.id);
+  }
+
+  function showBatchCard(batch, forceOpen) {
+    const notifications = window.AppServices && window.AppServices.notifications;
+    if (!notifications || typeof notifications.show !== 'function') return;
+
+    const entries = batch.itemIds.map((id) => trackedItems.get(id)).filter(Boolean);
+    const inFlight = entries.filter((entry) => entry.state === 'waiting' || entry.state === 'uploading');
+    const delivered = entries.filter((entry) => entry.state === 'delivered');
+    const app = importsAppName();
+    const key = `host-drop-batch:${batch.id}`;
+
+    if (inFlight.length > 0) {
+      if (!forceOpen && batch.notifId != null && !isNotifOpen(batch.notifId)) return;
+      const uploading = inFlight.find((entry) => entry.state === 'uploading');
+      batch.notifId = notifications.show({
+        app,
+        key,
+        icon: uploading ? 'refresh-cw' : 'mailbox',
+        title: fileCountLabel(entries.length),
+        message: uploading ? sendingMessage(uploading.deviceNoun) : t('journal.window.import.ox.tray.waiting'),
+        action: '/app/import/',
+        buttons: [{ label: t('journal.window.import.ox.tray.view.import'), onClick: () => navigateTo('/app/import/') }],
+        dismissible: true,
+        autoDismiss: null,
+        whole: true,
+      });
+      return;
+    }
+
+    if (delivered.length > 0) {
+      const target = delivered.length === 1 && delivered[0].importId
+        ? `/app/import/${encodeURIComponent(delivered[0].importId)}`
+        : '/app/import/';
+      batch.notifId = notifications.show({
+        app,
+        key,
+        icon: 'circle-check',
+        title: fileCountLabel(delivered.length),
+        message: t('journal.window.import.ox.tray.in.journal'),
+        action: target,
+        buttons: [{ label: t('journal.window.import.ox.tray.view.import'), onClick: () => navigateTo(target) }],
+        dismissible: true,
+        autoDismiss: DELIVERED_DISMISS_MS,
+        whole: true,
+      });
+      finishBatchIfSettled(batch);
+      return;
+    }
+
+    dismissNotif(batch.notifId);
+    batch.notifId = null;
+    finishBatchIfSettled(batch);
+  }
+
+  function showRefusedCard(refusedList) {
+    const notifications = window.AppServices && window.AppServices.notifications;
+    if (!notifications || typeof notifications.show !== 'function' || !refusedList.length) return;
+
+    const app = importsAppName();
+    if (refusedList.length === 1) {
+      const one = refusedList[0] || {};
+      const name = typeof one.name === 'string' ? one.name.trim() : '';
+      const reason = typeof one.reason === 'string' && one.reason.trim()
+        ? one.reason.trim()
+        : t('journal.window.import.handoff.refused');
+      notifications.show({
+        app,
+        icon: 'triangle-alert',
+        title: name || t('journal.window.import.ox.tray.attention.badge'),
+        message: reason,
+        dismissible: true,
+        autoDismiss: null,
+        whole: true,
+      });
+      return;
+    }
+
+    const shown = refusedList.slice(0, MAX_REFUSED_LINES);
+    const lines = shown.map((item) => {
+      const name = typeof item?.name === 'string' ? item.name.trim() : '';
+      const reason = typeof item?.reason === 'string' && item.reason.trim()
+        ? item.reason.trim()
+        : t('journal.window.import.handoff.refused');
+      return name ? `${name}: ${reason}` : reason;
+    });
+    const extra = refusedList.length - shown.length;
+    if (extra > 0) {
+      lines.push(t('journal.window.home.status.import.more.count', [
+        ['quantity', cardinal(extra)],
+        ['count', String(extra)],
+      ]));
+    }
+    notifications.show({
+      app,
+      icon: 'triangle-alert',
+      title: `${t('journal.window.import.ox.tray.attention.badge')} · ${fileCountLabel(refusedList.length)}`,
+      message: lines.join('\n'),
+      dismissible: true,
+      autoDismiss: null,
+      whole: true,
+    });
+  }
+
+  function showOutcomeNotice(outcome, reasonText) {
+    const notifications = window.AppServices && window.AppServices.notifications;
+    if (!notifications || typeof notifications.show !== 'function') return;
+
+    let fallbackId = 'journal.window.import.handoff.refused';
+    if (outcome === 'busy') fallbackId = 'journal.window.import.handoff.busy';
+    else if (outcome === 'cancelled') fallbackId = 'journal.window.import.handoff.cancelled';
+    const message = (typeof reasonText === 'string' && reasonText.trim()) || t(fallbackId);
+    notifications.show({
+      app: importsAppName(),
+      icon: 'triangle-alert',
+      title: t('journal.window.import.ox.tray.attention.badge'),
+      message,
+      dismissible: true,
+      autoDismiss: null,
+      whole: true,
+    });
+  }
+
+  function handlePickReply(id, reply) {
+    if (!reply || reply.id !== id) {
+      showOutcomeNotice('refused', '');
+      return;
+    }
+    const items = Array.isArray(reply.items) ? reply.items.filter((item) => item && item.item) : [];
+    const refused = Array.isArray(reply.refused) ? reply.refused : [];
+
+    if (items.length === 1) {
+      const raw = items[0];
+      const key = String(raw.item);
+      const entry = {
+        item: key,
+        name: typeof raw.name === 'string' ? raw.name : '',
+        state: 'waiting',
+        importId: null,
+        reviewRequired: false,
+        reason: '',
+        retryable: true,
+        deviceNoun: null,
+        batchId: null,
+        notifId: null,
+      };
+      trackedItems.set(key, entry);
+      if (!importViewActive()) showItemCard(entry, true);
+    } else if (items.length > 1) {
+      const batch = { id, itemIds: [], notifId: null };
+      for (const raw of items) {
+        const key = String(raw.item);
+        batch.itemIds.push(key);
+        trackedItems.set(key, {
+          item: key,
+          name: typeof raw.name === 'string' ? raw.name : '',
+          state: 'waiting',
+          importId: null,
+          reviewRequired: false,
+          reason: '',
+          retryable: true,
+          deviceNoun: null,
+          batchId: id,
+          notifId: null,
+        });
+      }
+      batches.set(id, batch);
+      if (!importViewActive()) showBatchCard(batch, true);
+    }
+
+    // Refusals are posted after accepted items so they stay on top in small viewports.
+    if (refused.length > 0) showRefusedCard(refused);
+
+    if (reply.outcome !== 'queued') {
+      const hasReason = typeof reply.reason === 'string' && reply.reason.trim().length > 0;
+      if (reply.outcome === 'busy' || refused.length === 0 || hasReason) {
+        showOutcomeNotice(reply.outcome, reply.reason);
+      }
+    }
+  }
+
+  window.addEventListener(contract.drop, (event) => {
+    if (!event || event.defaultPrevented) return;
+    if (isDashboardCovered(document, window)) {
+      if (typeof event.preventDefault === 'function') event.preventDefault();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      return;
+    }
+    if (importViewActive() || addTileModalActive()) return;
+    const host = importHost();
+    if (!host) return;
+    const token = event.detail && typeof event.detail.token === 'string' ? event.detail.token : '';
+    if (!token) return;
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+    if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+
+    const id = newRequestId();
+    (async () => {
+      let reply;
+      try {
+        reply = await host.send({
+          type: contract.pick,
+          id,
+          area: 'quick',
+          accept: [],
+          multiple: true,
+          context: {},
+          drop: token,
+        });
+      } catch (error) {
+        showOutcomeNotice('refused', error && error.message);
+        return;
+      }
+      handlePickReply(id, reply);
+    })();
+  });
+
+  window.addEventListener(contract.event, (event) => {
+    const detail = event && event.detail;
+    if (!detail || !detail.item) return;
+    const key = String(detail.item);
+    const entry = trackedItems.get(key);
+    if (!entry) return;
+
+    const batch = entry.batchId ? batches.get(entry.batchId) : null;
+    if (detail.state === 'gone') {
+      trackedItems.delete(key);
+      dismissNotif(entry.notifId);
+      entry.notifId = null;
+      if (batch) {
+        if (importViewActive()) {
+          dismissNotif(batch.notifId);
+          batch.notifId = null;
+          finishBatchIfSettled(batch);
+        } else {
+          showBatchCard(batch, false);
+        }
+      }
+      return;
+    }
+
+    const importId = validImportId(detail.import_id) || entry.importId || null;
+    const reviewRequired = isReviewRequired(detail, importId);
+    entry.state = detail.state || entry.state || 'waiting';
+    if (typeof detail.name === 'string' && detail.name) entry.name = detail.name;
+    if (typeof detail.device_noun === 'string') entry.deviceNoun = detail.device_noun;
+    entry.importId = importId;
+    entry.reviewRequired = reviewRequired;
+    entry.reason = entry.state === 'attention' ? (detail.reason || '') : '';
+    if (typeof detail.retryable === 'boolean') entry.retryable = detail.retryable;
+
+    if (importViewActive()) {
+      dismissNotif(entry.notifId);
+      entry.notifId = null;
+      if (batch) {
+        dismissNotif(batch.notifId);
+        batch.notifId = null;
+        finishBatchIfSettled(batch);
+      } else if (entry.state === 'delivered' || (entry.state === 'attention' && !entry.reviewRequired)) {
+        trackedItems.delete(key);
+      }
+      return;
+    }
+
+    if (batch) {
+      if (entry.state === 'attention') {
+        showItemCard(entry, true);
+      } else if (entry.notifId != null) {
+        dismissNotif(entry.notifId);
+        entry.notifId = null;
+      }
+      showBatchCard(batch, false);
+      return;
+    }
+
+    const forceOpen = entry.state === 'delivered' || entry.state === 'attention';
+    showItemCard(entry, forceOpen);
+    if (entry.state === 'delivered' || (entry.state === 'attention' && !entry.reviewRequired)) {
+      trackedItems.delete(key);
+    }
+  });
+}
+
 try {
   if (typeof Notification === 'function') installNoticeController();
+} catch (_) {}
+
+try {
+  installHostDropController();
 } catch (_) {}

@@ -1401,6 +1401,15 @@
       if (otherLock) refresh();
     }
   };
+  const hostDropEvent = window.solstoneImportContract && window.solstoneImportContract.drop;
+  if (hostDropEvent) {
+    window.addEventListener(hostDropEvent, event => {
+      if (!covered() && (policy?.enabled || deviceEnabled)) assess();
+      if (!covered()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    });
+  }
   if (continuityHost()) {
     hostState = readHostState(continuityHost()[hostWords.property]);
     window.addEventListener(hostWords.event, event => hostSays(readHostState(event.detail)));

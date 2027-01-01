@@ -2047,6 +2047,92 @@ test('the look for one change is overtaken by a newer read, and then fails: what
   env.leave();
 });
 
+test('add-tile modal hides the drop hint inside a native import host, keeps it in browsers, and blocks host-drop hijacking while open', async () => {
+  // 1. Plain browser keeps the drop hint.
+  const browser = await tilePage();
+  browser.env.root.querySelector('[data-action="open-add"]').click();
+  await flush();
+  assert.ok(
+    browser.env.modalRoot.querySelector('.tiles-dropzone-drop'),
+    'browser add-tile modal should keep the drop hint'
+  );
+  browser.env.leave();
+
+  // 2. Native host advertising import.pick omits the drop hint and cancels host drops while open.
+  let hostSends = 0;
+  const hosted = makeEnv({
+    fetchImpl: () => jsonResp(200, { tiles: [], suggested: [], offers: [], read_only: false, authoring: false }),
+    hostImpl: {
+      version: 2,
+      types: ['import.pick', 'tile.open'],
+      async send() { hostSends += 1; return { outcome: 'queued', items: [] }; },
+    },
+  });
+  await hosted.mount();
+
+  // Modal closed: host drop event is NOT cancelled by tiles.js so shell can handle it.
+  let preventedClosed = false;
+  hosted.win.fire('solstone-journal-host-drop', {
+    detail: { token: 'drop-closed' },
+    preventDefault() { preventedClosed = true; },
+  });
+  assert.strictEqual(preventedClosed, false, 'tiles.js should not cancel host drops when add modal is closed');
+
+  // Open add modal: drop hint must be absent.
+  hosted.root.querySelector('[data-action="open-add"]').click();
+  await flush();
+  assert.strictEqual(
+    hosted.modalRoot.querySelector('.tiles-dropzone-drop'),
+    null,
+    'hosted add-tile modal should not promise drag-and-drop when native host intercepts drops'
+  );
+  assert.ok(hosted.modalRoot.querySelector('[data-action="pick-file"]'), 'choose file button stays present');
+
+  // Switch to address tab, then drop a file onto the open modal: must preventDefault,
+  // switch back to file tab, show status hint, and never invoke host.send.
+  hosted.modalRoot.querySelector('[data-add-tab="address"]').click();
+  await flush();
+  let preventedOpen = false;
+  hosted.win.fire('solstone-journal-host-drop', {
+    detail: { token: 'drop-open' },
+    preventDefault() { preventedOpen = true; },
+  });
+  await flush();
+  assert.strictEqual(preventedOpen, true, 'add-tile modal must prevent native fallback from hijacking dropped .tile file');
+  assert.strictEqual(hostSends, 0, 'blocked tile modal drop must not call host.send');
+  assert.ok(hosted.modalRoot.querySelector('[data-tile-dropzone]'), 'should switch back to file tab');
+  assert.ok(hosted.modalRoot.querySelector('[data-add-drop-blocked="true"]'), 'should show calm guidance inside modal');
+
+  // Re-locked dashboard or already-prevented drop must not mutate modal state behind the lock.
+  hosted.modalRoot.querySelector('[data-add-tab="address"]').click();
+  await flush();
+  hosted.win.solDashboardLock = { covered: true };
+  hosted.win.fire('solstone-journal-host-drop', {
+    detail: { token: 'drop-locked' },
+    preventDefault() {},
+  });
+  await flush();
+  assert.strictEqual(hosted.modalRoot.querySelector('[data-tile-dropzone]'), null, 'locked drop must not switch tabs behind the lock');
+  hosted.leave();
+
+  // 3. A host object without an array `types` fails closed: browser drop hint remains.
+  const noTypes = makeEnv({
+    fetchImpl: () => jsonResp(200, { tiles: [], suggested: [], offers: [], read_only: false, authoring: false }),
+    hostImpl: {
+      version: 2,
+      async send() { return { outcome: 'queued', items: [] }; },
+    },
+  });
+  await noTypes.mount();
+  noTypes.root.querySelector('[data-action="open-add"]').click();
+  await flush();
+  assert.ok(
+    noTypes.modalRoot.querySelector('.tiles-dropzone-drop'),
+    'host lacking array types must fail closed as non-import host'
+  );
+  noTypes.leave();
+});
+
 (async () => {
   let passed = 0;
   for (const tc of cases) {

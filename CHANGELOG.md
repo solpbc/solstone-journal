@@ -32,6 +32,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the solstone apps, files dropped onto a locked journal could still go to imports. they're now ignored while dashboard lock covers the view.
+- in the solstone apps, dropping files onto any journal view outside imports used to add or refuse them with no message. you now see when they're waiting, sending, in your journal or waiting for review, with a link to imports, and when a file is refused.
+- on the tiles view in the solstone apps, "add a tile" no longer says you can drop a .tile file, and dropping one while it's open won't send it to imports.
 - on windows, an interrupted journal update could leave a large file on your computer. when you open the journal app or start another update, it now tries to remove the leftover file.
 - in memories and search, Arabic transcript lines now read from right to left, so English names and numbers stay in place.
 - when the status view takes a while to load, you'll see one warning. a slow reply no longer makes it look like your journal couldn't read the last integrity check.

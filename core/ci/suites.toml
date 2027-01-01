@@ -3192,6 +3192,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-convey-shell::host_drop_dom"
+package = "solstone-core-convey-shell"
+target = "host_drop_dom"
+set = "component"
+areas = ["services"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-convey-shell::markdown_form_policy_dom"
 package = "solstone-core-convey-shell"
 target = "markdown_form_policy_dom"

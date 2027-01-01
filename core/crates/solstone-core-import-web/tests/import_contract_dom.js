@@ -2602,6 +2602,30 @@ module.exports = async function importContractCases(crateDir) {
     await settle();
     assert.strictEqual(picks.at(-1).drop, 'drop-token');
     assert.strictEqual(tray.querySelectorAll('.is-attention').length, 3);
+
+    // An already-prevented drop (e.g., locked dashboard or shell handling hidden detail view) is ignored.
+    const countBeforePrevented = picks.length;
+    p.window.fire({ type: 'solstone:drop', detail: { token: 'drop-locked' }, defaultPrevented: true, preventDefault() {} });
+    await settle();
+    assert.strictEqual(picks.length, countBeforePrevented, 'prevented drop must not invoke host.send');
+
+    // A drop while a guide with no live file dropzone is open still prevents the native microtask fallback
+    // and surfaces refusals in #handoffStatus.
+    p.window.location.hash = '#guide/audio_archive';
+    p.window.fire({ type: 'hashchange' });
+    await settle();
+    answer = { outcome: 'busy' };
+    let guideDropPrevented = false;
+    p.window.fire({
+      type: 'solstone:drop',
+      detail: { token: 'drop-guide-busy' },
+      get defaultPrevented() { return guideDropPrevented; },
+      preventDefault() { guideDropPrevented = true; },
+    });
+    await settle();
+    assert.strictEqual(guideDropPrevented, true, 'non-file guide drop must still preventDefault');
+    assert.strictEqual(picks.at(-1).drop, 'drop-guide-busy');
+    assert.strictEqual(tray.querySelectorAll('.is-attention').length, 4);
     p.leave();
   });
 

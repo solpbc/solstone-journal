@@ -7327,7 +7327,9 @@ function enableHandoff(area, input, control) {
     if (control.isConnected && !ctx.disposed && control.offsetParent !== null) {
       event.preventDefault();
       pick(event.detail.token);
+      return true;
     }
+    return false;
   };
 
 }
@@ -7348,12 +7350,12 @@ if (importHost()) {
   region.appendChild(list);
   document.getElementById('importGuide')?.before(region);
   ctx.on(window, window.solstoneImportContract.drop, event => {
-    if (currentGuideSource && typeof dropOnCurrentCard === 'function') {
-      dropOnCurrentCard(event);
-    } else if (!currentGuideSource && !ctx.disposed) {
-      event.preventDefault();
-      handleHostDropPick(event.detail?.token);
+    if (event.defaultPrevented || ctx.disposed) return;
+    if (currentGuideSource && typeof dropOnCurrentCard === 'function' && dropOnCurrentCard(event)) {
+      return;
     }
+    event.preventDefault();
+    handleHostDropPick(event.detail?.token);
   });
   ctx.on(window, window.solstoneImportContract.event, event => updateHandoffEvent(event.detail));
 }

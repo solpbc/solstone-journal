@@ -226,6 +226,18 @@
     return host && typeof host.send === 'function' ? host : null;
   }
 
+  // Native Solstone apps intercept file drops over the whole journal view for
+  // general import, so the page's own .tile dropzone can't receive drops there.
+  function importDropHost() {
+    const contract = global.solstoneImportContract || null;
+    if (!contract || !contract.capability || !contract.drop || !contract.pick) return null;
+    const host = global[contract.capability];
+    if (!host || typeof host.send !== 'function') return null;
+    if (host.version !== contract.version) return null;
+    if (!Array.isArray(host.types) || !host.types.includes(contract.pick)) return null;
+    return { contract, host };
+  }
+
   function originDisplay(origin) {
     if (!origin || typeof origin !== 'object') {
       return { key: 'journal.window.tiles.origin.file', text: t('journal.window.tiles.origin.file') };
@@ -1559,6 +1571,7 @@
           tabBtn.addEventListener('click', () => {
             if (m.busy) return;
             m.tab = tabId;
+            m.dropBlocked = false;
             m.error = '';
             m.errorCode = '';
             m.duplicateId = null;
@@ -1580,6 +1593,7 @@
             const chosen = fileInput.files && fileInput.files[0];
             if (!chosen || m.busy) return;
             m.file = chosen;
+            m.dropBlocked = false;
             m.duplicateId = null;
             if (Number(chosen.size) > MAX_CAR_UPLOAD_BYTES) {
               m.error = t('journal.window.tiles.add.file.too.large');
@@ -1603,6 +1617,7 @@
             const chosen = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
             if (!chosen || m.busy) return;
             m.file = chosen;
+            m.dropBlocked = false;
             m.duplicateId = null;
             if (Number(chosen.size) > MAX_CAR_UPLOAD_BYTES) {
               m.error = t('journal.window.tiles.add.file.too.large');
@@ -1624,7 +1639,7 @@
               if (typeof fileInput.click === 'function') fileInput.click();
             },
           }));
-          if (!m.file) {
+          if (!m.file && !importDropHost()) {
             const dropEl = el(doc, 'p', 'tiles-dropzone-hint tiles-dropzone-drop', t('journal.window.tiles.add.file.drop'));
             dropEl.setAttribute('data-i18n-key', 'journal.window.tiles.add.file.drop');
             drop.appendChild(dropEl);
@@ -1685,6 +1700,16 @@
         checkSpan.setAttribute('data-i18n-key', 'journal.window.tiles.add.pin.checkbox');
         checkLbl.appendChild(checkSpan);
         card.appendChild(checkLbl);
+
+        if (m.dropBlocked && !m.file && !m.error) {
+          const dropBand = el(doc, 'div', 'tiles-band');
+          dropBand.setAttribute('role', 'status');
+          dropBand.setAttribute('data-add-drop-blocked', 'true');
+          const msg = el(doc, 'span', null, t('journal.window.tiles.add.file.missing'));
+          msg.setAttribute('data-i18n-key', 'journal.window.tiles.add.file.missing');
+          dropBand.appendChild(msg);
+          card.appendChild(dropBand);
+        }
 
         if (m.error) {
           const errBand = el(doc, 'div', 'tiles-band is-err is-stack');
@@ -1958,6 +1983,26 @@
     });
 
     if (typeof global.addEventListener === 'function') {
+      const dropEvent = global.solstoneImportContract && global.solstoneImportContract.drop;
+      if (dropEvent) {
+        ctx.on(global, dropEvent, (event) => {
+          if (!event || event.defaultPrevented) return;
+          if (global.solDashboardLock?.covered === true || doc.documentElement?.hasAttribute?.('data-dashboard-covered')) return;
+          if (!state.modal || state.modal.kind !== 'add') return;
+          if (typeof event.preventDefault === 'function') event.preventDefault();
+          if (state.modal.busy) return;
+          if (state.modal.tab !== 'file') state.modal.tab = 'file';
+          if (!state.modal.file) {
+            state.modal.dropBlocked = true;
+            state.modal.error = '';
+            state.modal.errorCode = '';
+            state.modal.duplicateId = null;
+          }
+          renderModal();
+          const pickBtn = modalRoot.querySelector('[data-action="pick-file"]');
+          if (pickBtn && typeof pickBtn.focus === 'function') pickBtn.focus();
+        });
+      }
       // From another window beside this one. The return reads by itself.
       ctx.on(global, 'focus', () => {
         if (!away) refreshIfIdle();
