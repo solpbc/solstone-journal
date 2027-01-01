@@ -85,7 +85,7 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
   });
 
   await test('each way it can be refused is said, and another try takes that away', async () => {
-    const said = { place_gone: 'parts.refused.place', no_room: 'parts.refused.room', getting_ready: 'parts.refused.ready', source_gone: 'bundle.last.source', file_changed: 'bundle.last.changed', something_new: 'bundle.refused.now' };
+    const said = { place_gone: 'parts.refused.place', no_room: 'parts.refused.room', getting_ready: 'parts.refused.ready', source_gone: 'bundle.last.source', file_changed: 'bundle.last.changed', needs_password: 'parts.why.password', something_new: 'bundle.refused.now' };
     for (const [code, sentence] of Object.entries(said)) {
       const at = await choose(PARTS, { 'POST bundles/b3/import': refuse(code) });
       await at.press('button[data-part]');
@@ -144,6 +144,24 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
     assert.ok(at.says('parts.done', [['done', '1'], ['all', '3']]));
     const none = await on('?bundle=b3', { 'bundles/b3/parts': { ...PARTS, parts: [] } });
     assert.deepStrictEqual(way(none), []);
+    // The password wasn't saved, so the journal can't open it again.
+    const shut = await on('?bundle=b3&page=import', { 'bundles/b3/parts': { ...PARTS, parts: [{ ...TAKEOUT, needs_password: true }, { ...TAKEOUT, file: 4 }], not_asked: { count: 1, first: [{ file: 9, name: 'in.zip', why: 'needs_password' }] } } });
+    const unsaved = shut.words('parts.why.password');
+    assert.ok(shut.text('[data-zone="rows"]').includes(unsaved) && shut.text('.archive-left').includes(unsaved));
+    assert.deepStrictEqual(shut.all('button').map((one) => one.getAttribute('data-part')).filter(Boolean), ['4']);
+    // Only what can still be imported counts, and when that's nothing it says why.
+    const LOCKED = { ...TAKEOUT, needs_password: true };
+    const some = await on('?bundle=b3', { 'bundles/b3/parts': { ...PARTS, parts: [LOCKED, { ...TAKEOUT, file: 4 }] } });
+    assert.ok(some.says('parts.count', [['count_quantity', 1], ['count', '1']]) && way(some).includes(some.words('parts.go')));
+    const two = [['count_quantity', 2], ['count', '2']];
+    const nothing = { ...PARTS, parts: [LOCKED, { ...LOCKED, file: 4 }], from: { is: 'place', place: 'p1', there: false } };
+    const dead = await on('?bundle=b3', { 'bundles/b3/parts': nothing });
+    assert.ok(dead.says('parts.locked', two));
+    assert.deepStrictEqual(way(dead), []);
+    const begun = await on('?bundle=b3', { 'bundles/b3/parts': { ...PARTS, parts: [{ ...LOCKED, import: '20270101_101010' }, { ...LOCKED, file: 4 }, { ...LOCKED, file: 5 }] } });
+    assert.ok(begun.says('parts.done', [['done', '1'], ['all', '3']]));
+    const none_of = await on('?bundle=b3&page=import', { 'bundles/b3/parts': nothing });
+    assert.ok(none_of.says('parts.locked', two) && !none_of.says('parts.none') && !none_of.says('parts.what') && !none_of.all('button[data-part]').length);
     const left = await on('?bundle=b3', { 'bundles/b3/parts': { ...PARTS, parts: [], not_asked: { count: 3, first: [{ file: 9, name: 'huge.zip', why: 'too_big' }, { file: 10, name: 'odd.zip', why: 'sunspots' }] } } });
     assert.deepStrictEqual(way(left), [left.words('parts.go.left')]);
     await left.press(left.all('a').find((one) => one.getAttribute('href') === '/app/archive/?bundle=b3&page=import'));
@@ -185,7 +203,7 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
   await test('being imported is never told as being in the journal', async () => {
     const bundle = (imported) => on('?bundle=b3', { 'bundles/b3': { ...B3, parts: { count: 3, imported } } });
     assert.strictEqual((await bundle(0)).text(), (await bundle(3)).text());
-    for (const file of ['parts.js', 'bundle.js', 'list.js', 'inside.js', 'look.js']) {
+    for (const file of ['parts.js', 'lock.js', 'bundle.js', 'list.js', 'inside.js', 'look.js']) {
       const lines = fs.readFileSync(path.join(OWN, file), 'utf8').split('\n').filter((one) => /\bimported\b/.test(one.replace(/\/\/.*$/, '')));
       assert.ok(lines.every((one) => /already_imported|JSON\.stringify/.test(one)), `${file}: ${lines.join(' ')}`);
     }

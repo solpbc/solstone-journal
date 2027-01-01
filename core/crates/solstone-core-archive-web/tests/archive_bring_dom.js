@@ -77,7 +77,7 @@ function panel(which, { now = NOW, bundle = '', answer }) {
   vm.runInContext(writesSource, context, { filename: 'writes.js' });
   const history = { entries: [{ id: 'e0' }], at: 0 };
   window.history = { get state() { return { solRoute: { id: history.entries[history.at].id } }; } };
-  for (const file of ['stars.js', 'look.js', 'key.js', 'inside.js', 'parts.js', 'drive.js', 'archive.js', 'bring.js', 'bundle.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'inside.js', 'parts.js', 'drive.js', 'archive.js', 'bring.js', 'lock.js', 'bundle.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
 
@@ -99,6 +99,12 @@ function panel(which, { now = NOW, bundle = '', answer }) {
           focus() { doc.activeElement = this; }, setSelectionRange(from, to) { this.selectionStart = from; this.selectionEnd = to; },
         };
       }
+      // A checkbox and a button have no caret, and a browser says so loudly.
+      for (const [, id] of next.matchAll(/<(?:input type="checkbox"|button type="\w+") id="([\w-]+)"/g)) {
+        made[`#${id}`] = { id, selectionStart: null, selectionEnd: null, getAttribute: () => null, focus() { doc.activeElement = this; }, setSelectionRange() { throw new Error('no caret here'); } };
+      }
+      // What a page puts somewhere itself is never in its markup.
+      if (next.includes('data-lock-shown')) made['[data-lock-shown]'] = { textContent: '' };
       doc.activeElement = null;
     },
     contains: (node) => Boolean(node && Object.values(made).includes(node)),
@@ -111,6 +117,7 @@ function panel(which, { now = NOW, bundle = '', answer }) {
   };
 
   const events = {};
+  const outside = {}; // what the page hears from the window
   const asked = [];
   const sent = [];
   const opened = [];
@@ -125,7 +132,7 @@ function panel(which, { now = NOW, bundle = '', answer }) {
     return got === undefined ? got : structuredClone(got);
   };
   const ctx = {
-    on(target, type, fn) { assert.strictEqual(target, box); events[type] = fn; },
+    on(target, type, fn) { if (target === box) { events[type] = fn; return; } assert.ok(target && target.JournalI18n, 'neither the box nor the window'); outside[type] = fn; },
     async read(url, options) { asked.push(url.replace(API, '')); return reply(url, undefined, options); },
     async write(url, options) { const body = JSON.parse(options.body); sent.push([url.replace(API, ''), body]); return reply(url, body, options); },
     view: 'archive',
@@ -164,6 +171,12 @@ function panel(which, { now = NOW, bundle = '', answer }) {
       await settle();
     },
     on(type) { events[type]({}); },
+    async cover(type) { outside[type]({}); await settle(); },
+    async tick(name, checked = true) {
+      assert.ok(html.includes(`data-lock="${name}"`));
+      events.change({ target: { checked, getAttribute: (attribute) => (attribute === 'data-lock' ? name : null) } });
+      await settle();
+    },
     async retry() {
       assert.ok(html.includes('surface-state-retry'));
       events.click({ target: { closest: (selector) => (selector === '.surface-state-retry' ? {} : null) } });
@@ -895,6 +908,9 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     failed: [saving, ['try_again'], { code: 'odd_thing' }],
     make_room: [saving, ['try_again'], { free_up: 63 * GB }],
     password: [reading, ['stop'], {}],
+    unknown_lock: [reading, ['stop'], {}],
+    unread_zips: [reading, ['try_again'], { names: ['a.zip', 'b.zip'] }],
+    locked_with_others: [reading, ['apart'], { names: ['a.zip', 'b.zip'] }],
     missing_part: [reading, ['add_part', 'go_on_without'], { names: ['takeout-003.zip'] }],
     source_changed: [reading, ['try_again', 'start_over'], {}],
     brand_new: [reading, ['try_again'], {}],
@@ -930,6 +946,302 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
   await test('without the list it would leave out, there is no way to finish without it', async () => {
     const at = await open(saving({ why: 'plug_in_source', left: { count: 4 }, can: ['try_again', 'finish_without'] }));
     assert.ok(!at.acts().includes('finish_without'));
+  });
+
+  // ── a zip that is locked ──
+  const ZIP = { ...B7, name: 'taxes-2016.zip', from: 'file' };
+  const locked = () => ({ ...ZIP, state: 'reading', reading: { done: {}, waits: { why: 'password', can: ['stop'] } } });
+  const listing = () => ({ ...ZIP, state: 'reading', reading: { done: { files: 3 } } });
+  const PASSWORD = '#archive-lock-password';
+  const type = (at, value) => { const field = at.field(PASSWORD.slice(1)); field.value = value; field.focus(); field.setSelectionRange(2, 2); return field; };
+  const typed = (at) => at.field(PASSWORD.slice(1)).value;
+
+  await test('a locked zip takes its password just as it was typed, and then goes on', async () => {
+    const at = await open(locked(), { post: (_act, _body, journal) => { journal.b7 = listing(); return { right: true }; } });
+    assert.ok(at.says('bundle.wait.password.title') && at.says('bundle.wait.password') && at.acts().includes('stop'));
+    assert.ok(!at.says('lock.save.what') && /class="is-hidden"/.test(at.shows()));
+    type(at, ' Steuer 2016 ');
+    await at.submit();
+    assert.deepStrictEqual(at.sent, [['bundles/b7/password', { password: ' Steuer 2016 ', save: false }]]);
+    assert.ok(at.says('lock.right') && at.says('bundle.reading.title') && !at.field(PASSWORD.slice(1)));
+  });
+
+  await test('saving the password is the owner\'s choice, and says what it means', async () => {
+    const at = await open(locked(), { post: (_act, _body, journal) => { journal.b7 = listing(); return { right: true }; } });
+    type(at, 'abc');
+    await at.tick('save');
+    assert.ok(at.says('lock.save.what') && typed(at) === 'abc');
+    await at.tick('show');
+    assert.ok(!/class="is-hidden"/.test(at.shows()) && typed(at) === 'abc');
+    await at.submit();
+    assert.deepStrictEqual(at.sent[0][1], { password: 'abc', save: true });
+    assert.ok(at.says('lock.right.saved'));
+  });
+
+  await test('a password that isn\'t right stays in the field and nowhere else', async () => {
+    const at = await open(locked(), { post: () => ({ right: false }) });
+    await at.submit();
+    assert.ok(at.says('key.empty') && !at.sent.length);
+    type(at, 'hunter2');
+    at.doc.activeElement = null; // on the button, which a page that is drawn again doesn't keep
+    await at.submit();
+    assert.ok(at.says('lock.wrong') && typed(at) === 'hunter2' && !at.shows().includes('hunter2'));
+    assert.strictEqual(at.doc.activeElement, at.field(PASSWORD.slice(1)));
+    // The journal says something new about the bundle while somebody types.
+    const field = type(at, 'hunter3');
+    at.journal.b7 = { ...locked(), name: 'taxes.zip' };
+    await at.pass(60_000);
+    assert.ok(at.text().includes('taxes.zip') && at.field(PASSWORD.slice(1)) !== field);
+    assert.deepStrictEqual([typed(at), at.doc.activeElement === at.field(PASSWORD.slice(1)), at.doc.activeElement.selectionStart], ['hunter3', true, 2]);
+    await at.submit();
+    assert.strictEqual(at.sent.length, 2);
+  });
+
+  await test('what stands in the way of a password has its own words, and the journal decides what nobody knows', async () => {
+    for (const [code, id] of [['source_gone', 'lock.gone'], ['source_changed', 'lock.changed'], ['quiet', 'lock.quiet'], ['brand_new', 'bundle.refused.now']]) {
+      const at = await open(locked(), { post: () => refuse(code) });
+      type(at, 'abc');
+      await at.submit();
+      assert.ok(at.says(id) && typed(at) === 'abc', code);
+    }
+    const lost = await open(locked(), { post: () => new Error('the link went away') });
+    type(lost, 'abc');
+    await lost.submit();
+    assert.ok(lost.says('key.answer') && typed(lost) === 'abc');
+    // Somebody gave it in another window.
+    const other = await open(locked(), { post: (_act, _body, journal) => { journal.b7 = listing(); return refuse('not_waiting'); } });
+    type(other, 'abc');
+    await other.submit();
+    assert.ok(other.says('bundle.reading.title') && !/role="alert">[^<]/.test(other.shows()) && !other.says('lock.right'));
+    other.journal.b7 = locked();
+    await other.pass(30_000);
+    assert.ok(other.field(PASSWORD.slice(1)) && !/role="alert">[^<]/.test(other.shows()));
+  });
+
+  await test('a zip that waits for its password again asks for it again', async () => {
+    const at = await open(locked(), { post: () => ({ right: true }) });
+    type(at, 'abc');
+    await at.submit();
+    // The journal needs a moment to go on.
+    assert.ok(at.says('lock.right') && !at.field(PASSWORD.slice(1)));
+    at.journal.b7 = listing();
+    await at.pass(30_000);
+    assert.ok(at.says('lock.right'));
+    at.journal.b7 = locked();
+    await at.pass(30_000);
+    assert.ok(at.field(PASSWORD.slice(1)) && typed(at) === '' && !at.says('lock.right'));
+    const stuck = await open(locked(), { post: () => ({ right: true }) });
+    type(stuck, 'abc');
+    await stuck.submit();
+    await stuck.pass(300_000);
+    assert.ok(stuck.field(PASSWORD.slice(1)) && !stuck.says('lock.right'));
+  });
+
+  await test('covering the page empties the field and hides a password that is shown', async () => {
+    const at = await open(locked());
+    type(at, 'abc');
+    await at.cover('sol-dashboard-pin-needed');
+    assert.strictEqual(typed(at), '');
+    type(at, 'abc');
+    await at.cover('pagehide');
+    assert.strictEqual(typed(at), '');
+    type(at, 'abc');
+    at.own.go();
+    assert.strictEqual(typed(at), '');
+    const saved = await open({ ...IN, password: { saved: true, backup: false } }, { post: () => ({ password: 's3 cret' }) });
+    await saved.press('lock_show');
+    await saved.cover('pagehide');
+    assert.ok(!saved.shows().includes('data-lock-shown') && saved.acts().includes('lock_show'));
+  });
+
+  await test('a password that arrives after the page was covered, left or told to hide it is not shown', async () => {
+    const SAVED = { ...IN, password: { saved: true, backup: false } };
+    const answers = [];
+    const late = () => open(SAVED, { post: () => new Promise((done, lost) => { answers.push([() => done({ password: 's3 cret' }), () => lost(refuse('unreadable'))]); }) });
+    const hidden = (at) => !at.shows().includes('data-lock-shown') && !at.says('lock.show.damaged');
+    for (const type of ['pagehide', 'sol-dashboard-pin-needed']) {
+      for (const how of [0, 1]) {
+        const at = await late();
+        await at.press('lock_show');
+        await at.cover(type);
+        answers.pop()[how]();
+        await at.settle();
+        assert.ok(hidden(at) && at.acts().includes('lock_show'), `${type} ${how}`);
+        // The next press is a new one.
+        await at.press('lock_show');
+        answers.pop()[0]();
+        await at.settle();
+        assert.strictEqual(at.box.querySelector('[data-lock-shown]').textContent, 's3 cret');
+      }
+    }
+    const covered = await late();
+    await covered.press('lock_show');
+    covered.window.solDashboardLock = { covered: true };
+    answers.pop()[0]();
+    await covered.settle();
+    assert.ok(hidden(covered) && !covered.shows().includes('aria-busy'));
+    covered.window.solDashboardLock = { covered: false };
+    await covered.press('lock_show');
+    answers.pop()[0]();
+    await covered.settle();
+    assert.strictEqual(covered.box.querySelector('[data-lock-shown]').textContent, 's3 cret');
+    const left = await late();
+    await left.press('lock_show');
+    const { draws } = left.box;
+    left.own.go();
+    answers.pop()[0]();
+    await left.settle();
+    assert.ok(hidden(left) && left.box.draws === draws);
+    // A second press while the first is out asks nothing more.
+    const twice = await late();
+    await twice.press('lock_show');
+    await twice.press('lock_show');
+    assert.ok(twice.sent.length === 1 && /id="archive-lock-see" aria-busy="true"/.test(twice.shows()));
+    answers.pop()[0]();
+    await twice.settle();
+    await twice.press('lock_hide');
+    assert.ok(hidden(twice) && twice.acts().includes('lock_show'));
+    // It was removed from another window meanwhile.
+    const removed = await late();
+    await removed.press('lock_show');
+    removed.journal.b7 = IN;
+    await removed.pass(60_000);
+    removed.journal.b7 = SAVED;
+    await removed.pass(60_000);
+    answers.pop()[0]();
+    await removed.settle();
+    assert.ok(hidden(removed) && removed.acts().includes('lock_show'));
+  });
+
+  await test('after another question, the password is hidden again and can be shown again', async () => {
+    const answers = [];
+    const at = await open({ ...IN, password: { saved: true, backup: false } }, { post: () => new Promise((done) => { answers.push(() => done({ password: 's3 cret' })); }) });
+    const show = async () => { await at.press('lock_show'); answers.pop()(); await at.settle(); };
+    await show();
+    await at.press('lock_remove');
+    await at.press('no');
+    assert.ok(!at.shows().includes('data-lock-shown') && at.acts().includes('lock_show'));
+    // The answer comes while the question is on the page.
+    await at.press('lock_show');
+    await at.press('lock_remove');
+    answers.pop()();
+    await at.settle();
+    await at.press('no');
+    assert.ok(!at.shows().includes('data-lock-shown') && at.acts().includes('lock_show'));
+    await show();
+    assert.strictEqual(at.box.querySelector('[data-lock-shown]').textContent, 's3 cret');
+  });
+
+  await test('whoever is on a box or a button for the password stays there', async () => {
+    const at = await open(locked());
+    const on = (id) => at.doc.activeElement === at.field(id);
+    const { titled } = at.box; // once, when the page came
+    for (const name of ['show', 'save']) {
+      at.field(`archive-lock-${name}`).focus();
+      await at.tick(name);
+      assert.ok(on(`archive-lock-${name}`) && at.box.titled === titled, name);
+    }
+    const saved = await open({ ...IN, password: { saved: true, backup: false } }, { post: () => ({ password: 's3 cret' }) });
+    for (const act of ['lock_show', 'lock_hide', 'lock_show']) {
+      saved.field('archive-lock-see').focus();
+      await saved.press(act);
+      assert.ok(saved.doc.activeElement === saved.field('archive-lock-see') && saved.box.titled === titled, act);
+    }
+  });
+
+  await test('what can be imported is read again once the password is gone', async () => {
+    const at = await open({ ...IN, password: { saved: true, backup: false } });
+    const reads = () => at.asked.filter((url) => url === 'bundles/b7/parts').length;
+    const before = reads();
+    await at.pass(60_000);
+    assert.strictEqual(reads(), before);
+    at.journal.b7 = IN;
+    await at.pass(60_000);
+    assert.strictEqual(reads(), before + 1);
+  });
+
+  await test('a saved password is only asked for when the owner presses, and is never in the markup', async () => {
+    const at = await open({ ...IN, password: { saved: true, backup: false } }, { post: () => ({ password: 's3 <b>cret' }) });
+    assert.ok(at.says('lock.saved.title') && at.says('lock.saved') && !at.sent.length);
+    await at.press('lock_show');
+    assert.deepStrictEqual(at.sent, [['bundles/b7/password/show', {}]]);
+    const pane = () => at.box.querySelector('[data-lock-shown]');
+    assert.ok(pane().textContent === 's3 <b>cret' && !/s3/.test(at.shows()));
+    at.journal.b7 = { ...IN, name: 'taxes', password: { saved: true, backup: false } };
+    await at.pass(60_000);
+    assert.ok(at.text().includes('taxes') && pane().textContent === 's3 <b>cret');
+    await at.press('lock_hide');
+    assert.ok(!at.shows().includes('data-lock-shown') && at.acts().includes('lock_show'));
+    for (const [code, id] of [['unreadable', 'lock.show.damaged'], ['no_password', 'lock.show.failed']]) {
+      const bad = await open({ ...IN, password: { saved: true, backup: false } }, { post: () => refuse(code) });
+      await bad.press('lock_show');
+      assert.ok(bad.says(id) && !bad.shows().includes('data-lock-shown') && !bad.shows().includes('aria-busy'), code);
+      // Said anew, so that a screen reader says it again too.
+      const { draws } = bad.box;
+      await bad.press('lock_show');
+      assert.ok(bad.says(id) && bad.box.draws === draws + 2, code);
+    }
+    assert.ok(!(await open(IN)).says('lock.saved.title'));
+  });
+
+  await test('removing a saved password asks first, and says where it still is', async () => {
+    const place = (at, name) => at.says('lock.place', [['place', name]]);
+    const away = { saved: false, backup: true, still_on: [{ place: 'p1', name: 'blue drive', there: false, lost: false }, { place: 'p2', name: 'red drive', there: false, lost: true }] };
+    const at = await open({ ...IN, password: { saved: true, backup: true } }, { post: (_act, _body, journal) => { journal.b7 = { ...IN, password: away }; return {}; } });
+    await at.press('lock_remove');
+    assert.ok(at.says('lock.remove.title') && at.says('lock.remove.what') && at.says('lock.remove.now') && place(at, 'blue drive') && at.says('lock.backup') && !at.sent.length);
+    await at.press('no');
+    assert.ok(at.says('lock.saved.title') && !at.sent.length);
+    // A drive that doesn't have the zip yet doesn't have its password either.
+    const two = await open({ ...IN, places: [...IN.places, { place: 'p2', name: 'green drive', there: true, state: 'waiting' }], password: { saved: true, backup: false } });
+    await two.press('lock_remove');
+    assert.ok(place(two, 'blue drive') && !two.text().includes('green drive'));
+    await at.press('lock_remove');
+    await at.press('lock_remove_yes');
+    assert.deepStrictEqual(at.sent, [['bundles/b7/password/remove', {}]]);
+    assert.ok(at.says('lock.removed') && at.says('lock.gone.journal') && place(at, 'blue drive') && at.says('lock.place.lost', [['place', 'red drive']]) && at.says('lock.backup') && !at.says('lock.gone.all'));
+    // The drive was there, and so was everything else.
+    at.journal.b7 = { ...IN };
+    await at.pass(60_000);
+    assert.ok(at.says('lock.gone.all') && !place(at, 'blue drive') && at.says('lock.backup'));
+    // Without Backup nothing is said about one.
+    const none = await open({ ...IN, password: { saved: true, backup: false } });
+    await none.press('lock_remove');
+    assert.ok(!none.says('lock.backup'));
+    assert.ok((await open({ ...IN, password: { saved: true, removing: true } })).says('lock.removing'));
+    const refused = await open({ ...IN, password: { saved: true, backup: false } }, { post: () => refuse('not_now') });
+    await refused.press('lock_remove');
+    await refused.press('lock_remove_yes');
+    assert.ok(refused.says('bundle.refused.now') && refused.says('lock.saved.title') && !refused.says('lock.removed'));
+  });
+
+  await test('locked zips picked with others come in by themselves when the owner says so', async () => {
+    const one = await open(reading({ why: 'locked_with_others', names: ['a.zip'], can: ['apart'] }), { post: () => ({ id: 'b9' }) });
+    const names = (at, all) => [counts(at, all.length)[0], ['names', all.join(' and ')]];
+    assert.ok(one.says('bundle.wait.among.title', names(one, ['a.zip']).slice(0, 1)) && one.says('bundle.wait.among', names(one, ['a.zip'])));
+    await one.press('apart');
+    assert.deepStrictEqual([one.sent, one.opened], [[['bundles/b7/apart', {}]], [['b9', true]]]);
+    const two = await open(reading({ why: 'locked_with_others', names: ['a.zip', 'b.zip'], can: ['apart'] }));
+    assert.ok(two.says('bundle.wait.among', names(two, ['a.zip', 'b.zip'])) && !two.says('bundle.wait.among.title', names(two, ['a.zip']).slice(0, 1)));
+    // "and" is the page's own: what the browser speaks only counts for dates.
+    for (const words of [{ formatLocale: undefined, locale: 'de' }, { formatLocale: 'de', locale: 'my' }]) {
+      const other = await open(reading({ why: 'locked_with_others', names: ['a.zip', 'b.zip'], can: ['apart'] }));
+      other.window.JournalI18n = { ...other.window.JournalI18n, ...words };
+      other.journal.b7 = reading({ why: 'locked_with_others', names: ['a.zip', 'c.zip'], can: ['apart'] });
+      await other.pass(60_000);
+      assert.ok(other.text().includes('a.zip und c.zip'), other.text());
+    }
+    // All of it was there by itself already, and another window asked first.
+    const ended = await open(reading({ why: 'locked_with_others', names: ['a.zip'], can: ['apart'] }), { post: (_act, _body, journal) => { journal.b7 = refuse('no_such_bundle', 404); return refuse('not_now'); } });
+    await ended.press('apart');
+    assert.ok(ended.says('bundle.gone.title') && !ended.acts().includes('apart') && !ended.opened.length);
+    // Another file of the pick is gone: the zips came in, and the rest asks again.
+    const part = reading({ why: 'locked_with_others', names: ['a.zip'], can: ['apart'] });
+    const rest = await open(part, { post: (_act, _body, journal) => { journal.b7 = { ...part, last: { ask: 'apart', code: 'source_gone', at: '2027-01-02T08:00:00Z' } }; return { id: 'b7' }; } });
+    await rest.press('apart');
+    assert.ok(rest.says('bundle.last.source') && rest.acts().includes('apart') && !rest.opened.length, rest.text());
+    const unread = await open(reading({ why: 'unread_zips', names: ['a.zip'], can: ['try_again'] }));
+    assert.ok(unread.says('bundle.wait.zips', names(unread, ['a.zip'])) && !unread.says('bundle.hold.drive'));
   });
 
   await test('a missing part is picked on a page of its own', async () => {

@@ -1,0 +1,21 @@
+{
+  "description": "One line under the archive's stars, about a bundle that waits for the owner. Several files were picked together, and some are zips with a password. It can be one zip or several.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $bundle } is the name of a bundle. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "bundle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5af9dd74d754c4fee885b34a5de2d308e6bffdd0424075f719937b40e3c5fa99",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

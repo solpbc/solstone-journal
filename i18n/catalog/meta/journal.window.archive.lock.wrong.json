@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle that is a zip locked with a password. What was typed didn't open it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65a69bee1d4e6ca29eab9a2765c4adc07913ebd0e58e2dcde2c546e6ccfc0ac8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

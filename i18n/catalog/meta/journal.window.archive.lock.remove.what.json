@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle that is a zip locked with a password. Under the question whether to remove its saved password. In \"open it\", \"it\" is the zip.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e6fd3a1aa150161b6ec56c12c64c75832d70f76d0ff65d96492b2e46c3c3633d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

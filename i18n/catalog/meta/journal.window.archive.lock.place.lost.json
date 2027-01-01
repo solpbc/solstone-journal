@@ -1,0 +1,21 @@
+{
+  "description": "On the page of one bundle that is a zip locked with a password. Where its saved password still is, before and after it's removed. The owner said that this drive is lost or broken. In \"erase it\", \"it\" is the drive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name of a drive. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "819a364fb34729483ffbd2bc25defbcb917f2ae36229055d30400b9a59127dba",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

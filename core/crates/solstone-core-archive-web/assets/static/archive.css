@@ -93,16 +93,19 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 .archive-key-field { flex: 1 1 220px; min-width: 0; }
 .archive-key-field label { display: block; margin: 0 0 6px; font-weight: 600; }
 .archive-key-field textarea { box-sizing: border-box; display: block; width: 100%; min-height: 48px; padding: 11px 12px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--font-mono, ui-monospace, monospace); resize: none; overflow-wrap: anywhere; }
-.archive-key-field textarea.is-hidden { -webkit-text-security: disc; }
+.archive-key-field textarea.is-hidden, .archive-field input.is-hidden { -webkit-text-security: disc; }
 .archive-key-field textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 .archive-key-show { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.archive-key-show input { width: 20px; height: 20px; margin: 0; accent-color: var(--orange-ink); }
+.archive-key-show input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--orange-ink); }
 .archive-card .archive-key-say, .archive-key-say { margin: 0 0 12px; color: var(--ink); font-weight: 600; }
 .archive-key-say:empty { margin: 0; }
 .archive-card .archive-actions:last-child { margin-bottom: 0; }
 /* Four groups to a line, read from left to right, and fewer when large text leaves no room. */
 .archive-key-shown { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(4.2ch, (100% - 54px) / 4), 1fr)); gap: 10px 18px; max-width: 460px; font: 1.125rem/1.5 var(--font-mono, ui-monospace, monospace); }
 .archive-key-shown code { font: inherit; }
+[data-lock-form] .archive-key-show { padding: 4px 0; }
+[data-lock-form] .archive-actions { margin-top: 12px; }
+.archive-lock-shown { font: 1.125rem/1.5 var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 
 /* What can be brought in, and what is on its way. */
 .archive-link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
@@ -145,8 +148,8 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 
 /* One bundle. */
 .archive-card--needs { background: var(--orange-wash); }
-.archive-card--needs h2 { display: flex; gap: 10px; align-items: flex-start; overflow-wrap: anywhere; }
-.archive-card--needs h2 span { min-width: 0; }
+.archive-card--needs h2, .archive-lock h2 { display: flex; gap: 10px; align-items: flex-start; overflow-wrap: anywhere; }
+.archive-card--needs h2 span, .archive-lock h2 span { min-width: 0; }
 .archive-card--needs p, .archive-card.archive-card--note { color: var(--ink); }
 .archive-code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.875rem; overflow-wrap: anywhere; }
 .archive-path { overflow-wrap: anywhere; }

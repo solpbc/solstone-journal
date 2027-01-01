@@ -151,7 +151,7 @@ function page({ search = '', answers = [], journal = null } = {}) {
       }
     },
   };
-  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
   // The front page has its own test. Here it's a heading and its buttons.
@@ -266,11 +266,23 @@ function words(now) {
     }
   });
 
+  await test('a bundle that waits says what for under the stars, each in its own words', () => {
+    const { stars } = page();
+    const said = new Map();
+    for (const why of ['password', 'unknown_lock', 'unread_zips', 'locked_with_others', 'missing_part', 'closed_folders', 'failed']) {
+      const line = stars.way(on({ waiting: waiting({ count: 1, needs_you: 1 }, { why, name: 'taxes-2016.zip' }) }));
+      assert.ok(line.words[0].startsWith('journal.window.archive.way.') && line.words[0] !== 'journal.window.archive.way.needs', why);
+      assert.strictEqual(line.words[1].bundle, 'taxes-2016.zip');
+      said.set(line.words[0], why);
+    }
+    assert.strictEqual(said.size, 7);
+  });
+
   await test('every reason with each step it can have names what it is about', () => {
     const pairs = {
       key_untested: ['test_key'],
       key_overdue: ['test_key'],
-      nowhere: ['wait', 'unread_files', 'plug_in_source', 'plug_in_place', 'make_room', 'missing_part', 'password', 'closed_folders', 'place_failing', 'source_changed', 'nothing_saved', 'failed'],
+      nowhere: ['wait', 'unread_files', 'plug_in_source', 'plug_in_place', 'make_room', 'missing_part', 'password', 'unknown_lock', 'unread_zips', 'locked_with_others', 'closed_folders', 'place_failing', 'source_changed', 'nothing_saved', 'failed'],
       place_locked: ['check_place', 'plug_in'],
       unreadable: ['see_files'],
       not_checked: ['check_place', 'plug_in'],

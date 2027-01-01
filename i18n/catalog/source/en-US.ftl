@@ -35220,13 +35220,108 @@ journal.window.archive.bundle.wait.room.own.title = make room on your journal's 
 
 journal.window.archive.bundle.wait.room.own = it needs { $size } more there.
 
-journal.window.archive.bundle.wait.password.title = it's locked with a password
+journal.window.archive.bundle.wait.password.title = it needs its password
 
-journal.window.archive.bundle.wait.password = your journal can't open a locked zip yet. you can stop it and bring in a copy without a password.
+journal.window.archive.bundle.wait.password = your journal has to open this zip before it can go in the archive. the zip itself stays locked, but your journal then lists what's inside, and you can search it and see small previews of photos without the password. nothing is on the archive's drive yet.
 
 journal.window.archive.bundle.wait.part.title = part of the export is missing
 
 journal.window.archive.bundle.wait.part = still to come: { $names }. your journal starts once you've added what's missing, because photos and their dates can be in different parts. it can't tell if there are later ones, so check.
+
+journal.window.archive.bundle.wait.unknown.title = it's locked in a way your journal can't open
+
+journal.window.archive.bundle.wait.unknown = a password wouldn't help, so it can't come in like this. nothing is on the archive's drive, and the original hasn't changed. you can stop this and bring in a copy that isn't locked.
+
+journal.window.archive.bundle.wait.zips.title = { $count_quantity ->
+        [one] one zip can't be read right now
+       *[other] some zips can't be read right now
+    }
+
+journal.window.archive.bundle.wait.zips = { $count_quantity ->
+        [one] your journal can't tell if { $names } is locked, so nothing you picked goes in yet. check that the original is still there, then try again. or stop this, and pick the rest without it.
+       *[other] your journal can't tell if { $names } are locked, so nothing you picked goes in yet. check that the originals are still there, then try again. or stop this, and pick the rest without them.
+    }
+
+journal.window.archive.bundle.wait.among.title = { $count_quantity ->
+        [one] one zip is locked
+       *[other] some zips are locked
+    }
+
+journal.window.archive.bundle.wait.among = { $count_quantity ->
+        [one] { $names } is locked, so it can't go in with the rest. your journal can bring it in separately, and the rest without it.
+       *[other] { $names } are locked, so they can't go in together. your journal can bring each one in separately, and anything else without them.
+    }
+
+journal.window.archive.lock.apart = bring locked zips in separately
+
+journal.window.archive.lock.field = password for this zip
+
+journal.window.archive.lock.save = save the password in the archive too
+
+journal.window.archive.lock.save.what = it's locked with your recovery key, and kept out of search and away from your agents. you can remove it later, but a drive that's put away keeps it until the archive uses that drive again.
+
+journal.window.archive.lock.open = open it
+
+journal.window.archive.lock.wrong = that isn't this zip's password. check for a typo, a capital letter or a space.
+
+journal.window.archive.lock.gone = the zip isn't where it was. put it back, or plug its drive in again, then try again.
+
+journal.window.archive.lock.changed = the zip isn't the one you picked anymore. stop this, and bring it in again.
+
+journal.window.archive.lock.quiet = the drive it's on isn't answering. check the cable, then try again.
+
+journal.window.archive.lock.right = it's open. your journal is listing what's inside.
+
+journal.window.archive.lock.right.saved = it's open. your journal is listing what's inside. the password goes into the archive with it.
+
+journal.window.archive.lock.saved.title = its password is saved with it
+
+journal.window.archive.lock.saved = your journal shows it only when you ask.
+
+journal.window.archive.lock.show = show the password
+
+journal.window.archive.lock.hide = hide it
+
+journal.window.archive.lock.show.failed = your journal couldn't show it. try again.
+
+journal.window.archive.lock.show.damaged = your journal's copy of it is damaged. checking the drive can bring it back.
+
+journal.window.archive.lock.remove = remove the password…
+
+journal.window.archive.lock.remove.title = remove the saved password?
+
+journal.window.archive.lock.remove.what = the zip stays in the archive, still locked. if you don't have the password anywhere else, you may not be able to open it again.
+
+journal.window.archive.lock.remove.now = the password goes from your journal right away.
+
+journal.window.archive.lock.remove.yes = remove the password
+
+journal.window.archive.lock.removing = removing the password
+
+journal.window.archive.lock.removed = the password is removed
+
+journal.window.archive.lock.gone.journal = it's gone from your journal.
+
+journal.window.archive.lock.gone.all = it's gone from your journal and from the drive.
+
+journal.window.archive.lock.place = "{ $place }" has it until the next time the archive uses the drive.
+
+journal.window.archive.lock.place.lost = "{ $place }" is lost or broken, so it still has the password, locked with your recovery key. if you find the drive and don't use it for the archive again, erase it.
+
+journal.window.archive.lock.backup = older backups can have it until they're cleaned up.
+
+journal.window.archive.way.lock = "{ $bundle }" is locked in a way your journal can't open.
+
+journal.window.archive.way.zips = "{ $bundle }" is waiting for you. a zip in it can't be read right now.
+
+journal.window.archive.way.among = "{ $bundle }" is waiting for you. a zip in it is locked.
+
+journal.window.archive.parts.locked = { $count_quantity ->
+        [one] { $count } export in it can't be imported, because the zip is locked and its password isn't saved here.
+       *[other] { $count } exports in it can't be imported, because the zip is locked and its password isn't saved here.
+    }
+
+journal.window.archive.parts.why.password = it's in a locked zip, and the password isn't saved here.
 
 journal.window.archive.bundle.wait.other.title = something stopped it
 

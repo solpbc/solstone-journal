@@ -20,6 +20,9 @@
   const look = global.SolArchiveLook;
   const { esc, text, plain, icon, size, number, counted, codeOf, list, many, head } = look;
   const day = (value) => global.SolArchiveStars.day(value);
+  const lockOf = () => global.SolArchiveLock;
+  // Names that a sentence is about, with the language's own "and".
+  const both = (names) => (typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(global.JournalI18n.formatLocale || global.JournalI18n.locale, { type: 'conjunction' }).format(names) : global.JournalI18n.list(names));
 
   // What it waits for, as a heading and a sentence, each with what it names.
   const WAITS = {
@@ -33,6 +36,9 @@
     make_room: [['journal.window.archive.bundle.wait.room.title', 'place'], ['journal.window.archive.bundle.wait.room', 'size']],
     password: [['journal.window.archive.bundle.wait.password.title'], ['journal.window.archive.bundle.wait.password']],
     missing_part: [['journal.window.archive.bundle.wait.part.title'], ['journal.window.archive.bundle.wait.part', 'names']],
+    unknown_lock: [['journal.window.archive.bundle.wait.unknown.title'], ['journal.window.archive.bundle.wait.unknown']],
+    unread_zips: [['journal.window.archive.bundle.wait.zips.title', 'zips'], ['journal.window.archive.bundle.wait.zips', 'zipNames']],
+    locked_with_others: [['journal.window.archive.bundle.wait.among.title', 'zips'], ['journal.window.archive.bundle.wait.among', 'zipNames']],
   };
   // The journal's own disk is full, not the drive.
   const OWN_ROOM = [['journal.window.archive.bundle.wait.room.own.title'], ['journal.window.archive.bundle.wait.room.own', 'size']];
@@ -40,6 +46,7 @@
   const STEPS = [
     ['try_again', 'journal.window.archive.setup.again'],
     ['add_part', 'journal.window.archive.bring.part'],
+    ['apart', 'journal.window.archive.lock.apart'],
     ['go_on_without', 'journal.window.archive.bring.as.is'],
     ['finish_without', 'journal.window.archive.bundle.finish'],
     ['start_over', 'journal.window.archive.bundle.over'],
@@ -72,6 +79,7 @@
     place_gone: 'journal.window.archive.bundle.last.place',
     place_failing: 'journal.window.archive.bundle.last.failing',
     no_recovery_key: 'journal.window.archive.bundle.last.key',
+    needs_password: 'journal.window.archive.parts.why.password',
     key_changing: 'journal.window.archive.setup.bad.key',
     keys_need_another_recovery_key: 'journal.window.archive.bundle.last.locked',
     file_changed: 'journal.window.archive.bundle.last.changed',
@@ -99,9 +107,10 @@
   const waitOf = (bundle) => (bundle.state === 'saving' && bundle.saving && bundle.saving.waits)
     || (bundle.state === 'reading' && bundle.reading && bundle.reading.waits) || null;
   const REFUSED = 'journal.window.archive.bundle.refused.now';
+  const UNLOCK = 'password/remove';
   const fromDrive = (bundle) => bundle.from === 'drive';
   // These are about the original itself. In every other wait it is still needed.
-  const ORIGINAL = ['plug_in_source', 'source_changed', 'nothing_saved'];
+  const ORIGINAL = ['plug_in_source', 'source_changed', 'nothing_saved', 'unknown_lock', 'unread_zips'];
   const hold = (bundle) => `<p>${text(fromDrive(bundle) ? 'journal.window.archive.bundle.hold.drive' : 'journal.window.archive.bundle.hold')}</p>`;
   // Damaged on its way, it can only be stopped. One that is in has nothing but
   // its name left, and is still on the drive.
@@ -110,7 +119,7 @@
   // What an answer to the owner changes. How far it is moves on by itself.
   const standing = (bundle) => {
     const it = bundle && waitOf(bundle);
-    return JSON.stringify(bundle && [bundle.state, it && it.why, it && it.left && it.left.id, bundle.last, bundle.removing]);
+    return JSON.stringify(bundle && [bundle.state, it && it.why, it && it.left && it.left.id, bundle.last, bundle.removing, bundle.password]);
   };
   const finishes = (bundle) => {
     const it = bundle && waitOf(bundle);
@@ -124,6 +133,7 @@
     if (state.asking === 'stop' && onItsWay(state.bundle)) return 'stop';
     if (state.asked === 'remove') return 'removing';
     if (state.leaving && ['remove', 'remove_yes'].includes(state.asking)) return state.asking;
+    if (state.asking === 'unlock' && state.bundle.password && state.bundle.password.saved) return 'unlock';
     return 'bundle';
   }
 
@@ -171,11 +181,14 @@
     const left = it.left || {};
     const changed = many(left.changed);
     const own = why === 'make_room' && it.on === 'journal';
+    if (why === 'password' && state.lock.opened) return lockOf().opened(state.lock);
     const [title, line] = own ? OWN_ROOM : WAITS[why] || OTHER_WAIT;
     const given = {
       count: () => counted(many(left.count)),
       size: () => [['size', size(many(it.free_up))]],
       names: () => [['names', list(it.names).join(', ')]],
+      zips: () => counted(list(it.names).length).slice(0, 1),
+      zipNames: () => [...given.zips(), ['names', both(list(it.names))]],
       place: () => [['place', placeName(bundle, now, bundle.saving && bundle.saving.place)]],
     };
     const words = ([id, names]) => text(id, names ? given[names]() : undefined);
@@ -187,6 +200,7 @@
       ${why === 'plug_in_source' && many(left.count) ? `<p>${text('journal.window.archive.bundle.wait.source.left', counted(many(left.count)))}</p>` : ''}
       ${code ? `<p class="archive-code">${esc(code)}</p>` : ''}
       ${left.id ? `<div class="archive-actions">${button('which', text(state.left ? 'journal.window.archive.bundle.left.hide' : 'journal.window.archive.bundle.left.show'))}</div>${files(state)}` : ''}
+      ${why === 'password' ? lockOf().form(state.lock) : ''}
       ${actions(state, it)}</div>`;
   }
 
@@ -228,12 +242,13 @@
     const bundle = state.bundle;
     const it = waitOf(bundle);
     if (it) return wait(state, now);
+    const opened = state.lock.opened && bundle.state === 'reading' ? lockOf().opened(state.lock) : '';
     const stay = `<p>${text(fromDrive(bundle) ? 'journal.window.archive.bundle.stay.drive' : 'journal.window.archive.bundle.stay')}</p>`;
     switch (bundle.state) {
       case 'queued': return `<div class="archive-card"><h2>${text('journal.window.archive.bundle.queued.title')}</h2><p>${text('journal.window.archive.bundle.queued')}</p>${stay}</div>`;
       case 'reading': {
         const at = far(bundle.reading);
-        return `<div class="archive-card"><h2>${text('journal.window.archive.bundle.reading.title')}</h2>${at ? `<p>${at}</p>` : ''}${stay}</div>`;
+        return `${opened}<div class="archive-card"><h2>${text('journal.window.archive.bundle.reading.title')}</h2>${at ? `<p>${at}</p>` : ''}${stay}</div>`;
       }
       case 'saving': {
         const at = far(bundle.saving);
@@ -334,9 +349,9 @@
     const saved = bundle.state === 'in_archive';
     return `${title(state)}${last(bundle, state)}${stands(state, now)}
       ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
-      ${!waitOf(bundle) && state.asked ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : ''}
+      ${!waitOf(bundle) && state.asked && state.asked !== UNLOCK ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : ''}
       ${keep ? `<p class="archive-card archive-card--note">${text(keep)}</p>` : ''}
-      ${bundle.state === 'in_archive' ? missing(state) : ''}
+      ${saved ? missing(state) + lockOf().card(bundle, state.lock, state.asked === UNLOCK) : ''}
       ${groups.length ? `<h2 class="archive-section">${text('journal.window.archive.bundle.inside')}</h2>
         <ul class="archive-groups">${groups.map((one) => `<li>${saved ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}
       ${global.SolArchiveParts.way(bundle.id, state.sorted)}
@@ -398,6 +413,7 @@
       case 'missing': return head(text('journal.window.archive.bundle.gone.title'), text('journal.window.archive.bundle.gone'));
       case 'finish': return finish(state);
       case 'remove': case 'remove_yes': return remove(state);
+      case 'unlock': return lockOf().removing(state.bundle);
       case 'removing': return `${head(`<span class="archive-path">${esc(nameOf(state.bundle))}</span>`)}<div class="archive-card" role="status"><h2>${text('journal.window.archive.remove.moving')}</h2><p>${text('journal.window.archive.remove.moving.line')}</p></div>`;
       case 'removed': return removed(state);
       case 'stop': return `${head(named('journal.window.archive.bundle.stop.title', nameOf(state.bundle)))}
@@ -414,7 +430,7 @@
     const state = {
       bundle: null, missing: false, error: null, asking: '', finish: null, folders: false, away: false, changed: false,
       asked: '', askedAt: 0, unsent: '', seen: false, left: null, naming: false, name: '', saving: false, unnamed: false, shared: null,
-      sorted: null, leaving: null, removed: false,
+      sorted: null, leaving: null, removed: false, lock: lockOf().fresh(),
     };
     let gone = false;
     let drawn = '';
@@ -428,6 +444,7 @@
     let composing = false; // a word is being put together in the name, which a new field would cut off
 
     const field = () => box.querySelector('#archive-bundle-name');
+    const lock = lockOf().mount(box, ctx, { url, lock: state.lock, bundle: () => state.bundle, draw: () => draw(), readAnew: () => readAnew() });
 
     // Asked once for each visit: the journal goes through every file for it.
     async function share() {
@@ -443,9 +460,9 @@
     // What can be imported from it. The journal finds that out once the list is
     // whole, which is before it's saved.
     async function sort() {
-      const { state: stands, parts = {} } = state.bundle || {};
+      const { state: stands, parts = {}, password } = state.bundle || {};
       if (!['saving', 'in_archive'].includes(stands)) { sorting.done = true; return; }
-      const of = JSON.stringify([stands, parts.count, parts.imported]);
+      const of = JSON.stringify([stands, parts.count, parts.imported, Boolean(password && password.saved)]);
       if (sorting.of === of && !(sorting.at && Date.now() >= sorting.at)) return;
       Object.assign(sorting, { of, at: 0 });
       try {
@@ -474,13 +491,16 @@
       const active = box.ownerDocument.activeElement;
       const inside = Boolean(active && box.contains(active));
       const act = inside ? active.getAttribute('data-bundle') : '';
-      const caret = inside && active === field() ? [active.selectionStart, active.selectionEnd] : null;
+      const held = inside && active.id ? [active.id, active.selectionStart, active.selectionEnd] : null;
+      const carried = lock.carry();
       drawn = same;
       box.innerHTML = next;
       if (field()) field().value = state.name;
+      carried();
+      const again = held && box.querySelector(`#${held[0]}`);
       // Somebody who is on the line above, or further off, stays there.
       if (shown && shown !== at && (inside || !active || active === box.ownerDocument.body)) (field() || box.querySelector('.page-title'))?.focus({ preventScroll: true });
-      else if (caret && field()) { field().focus({ preventScroll: true }); field().setSelectionRange?.(...caret); }
+      else if (again) { again.focus({ preventScroll: true }); if (Number.isFinite(held[1])) again.setSelectionRange(held[1], held[2]); }
       else if (inside) (box.querySelector(`[data-bundle="${act}"]`) || box.querySelector('.page-title'))?.focus({ preventScroll: true });
       shown = at;
       host.drawn();
@@ -505,7 +525,8 @@
       // Asked for and not begun, also from another page or before a reload.
       if (bundle.stopping) Object.assign(state, { asked: 'stop', askedAt: Date.now(), asking: '', unsent: '' });
       if (bundle.removing) Object.assign(state, { asked: 'remove', askedAt: Date.now(), asking: '', unsent: '' });
-      if (bundle.state !== 'in_archive' && ['remove', 'remove_yes'].includes(state.asking)) state.asking = '';
+      if (bundle.state !== 'in_archive' && ['remove', 'remove_yes', 'unlock'].includes(state.asking)) state.asking = '';
+      lock.heard(bundle, ASKED_MS);
       if (!bundle.last) state.seen = false;
       host.names.set(id, bundle.name || '');
       if (bundle.state === 'in_archive') share();
@@ -672,7 +693,10 @@
       else if (act === 'finish_without' && finishes(state.bundle)) { askFinish(); draw(); }
       else if (act === 'finish_yes') ask('finish_without', { left: state.finish.id });
       else if (act === 'add_part') host.addPart(id);
-      else if (['try_again', 'start_over', 'go_on_without'].includes(act)) ask(act);
+      else if (act === 'lock_remove') { state.asking = 'unlock'; draw(); }
+      else if (act === 'lock_remove_yes') { state.lock.removed = { backup: state.bundle.password.backup }; ask(UNLOCK); }
+      else if (act.startsWith('lock_')) lock.press(act);
+      else if (['try_again', 'start_over', 'go_on_without', 'apart'].includes(act)) ask(act);
     }
 
     ctx.on(box, 'click', (event) => {
@@ -680,7 +704,12 @@
       if (act) press(act.getAttribute('data-bundle'));
       else if (event.target.closest('.surface-state-retry')) { state.error = null; draw(); read(); }
     });
+    ctx.on(box, 'change', (event) => {
+      const name = event.target.getAttribute('data-lock');
+      if (name) lock.check(name, event.target.checked);
+    });
     ctx.on(box, 'submit', (event) => {
+      if (event.target.closest('[data-lock-form]')) { event.preventDefault(); lock.give(); return; }
       if (!event.target.closest('[data-bundle-name]')) return;
       event.preventDefault();
       rename();
@@ -707,7 +736,7 @@
       },
       title: () => (state.bundle ? nameOf(state.bundle) : ''),
       finished: () => false,
-      go() { gone = true; },
+      go() { lock.go(); gone = true; },
     };
   }
 

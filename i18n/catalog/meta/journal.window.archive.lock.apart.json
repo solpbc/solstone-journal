@@ -1,0 +1,16 @@
+{
+  "description": "A button, under the text that names the locked zips among the files that were picked. Each of them becomes a bundle of its own.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84761f53f20b526455f207b8d2f113d5f09a824299654045ce69f738b27e8789",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

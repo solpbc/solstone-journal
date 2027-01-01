@@ -21,6 +21,7 @@
     no_room: 'journal.window.archive.parts.why.room',
     file_changed: 'journal.window.archive.parts.why.changed',
     kept_failing: 'journal.window.archive.parts.why.failing',
+    needs_password: 'journal.window.archive.parts.why.password',
   };
   const REFUSED = {
     place_gone: 'journal.window.archive.parts.refused.place',
@@ -28,26 +29,29 @@
     getting_ready: 'journal.window.archive.parts.refused.ready',
     busy: 'journal.window.archive.parts.refused.ready',
     not_now: 'journal.window.archive.parts.refused.ready',
+    needs_password: 'journal.window.archive.parts.why.password',
     source_gone: 'journal.window.archive.bundle.last.source',
     file_changed: 'journal.window.archive.bundle.last.changed',
   };
 
   const addressOf = (bundle) => look.at(bundle, { page: 'import' });
 
-  // How many there are, and how many of them are on the import page by now.
+  // How many can be imported, and how many of them are on the import page by now.
+  // One in a locked zip can't be once its password isn't here.
   function tally(answer) {
     const all = list(answer && answer.parts);
-    return { all: all.length, done: all.filter((one) => one.import).length, skipped: many(answer && answer.not_asked && answer.not_asked.count) };
+    const can = all.filter((one) => one.import || one.bringing || !one.needs_password);
+    return { all: can.length, locked: all.length - can.length, done: all.filter((one) => one.import).length, skipped: many(answer && answer.not_asked && answer.not_asked.count) };
   }
 
   // The way here from the bundle's page, or nothing when there is nothing to do.
   function way(bundle, answer) {
-    const { all, done, skipped } = tally(answer);
-    if (!all && !skipped) return '';
-    const line = !all ? text('journal.window.archive.parts.skipped', counted(skipped))
-      : done ? text('journal.window.archive.parts.done', [['done', look.number(done)], ['all', look.number(all)]])
+    const { all, locked, done, skipped } = tally(answer);
+    if (!all && !locked && !skipped) return '';
+    const line = !all ? text(locked ? 'journal.window.archive.parts.locked' : 'journal.window.archive.parts.skipped', counted(locked || skipped))
+      : done ? text('journal.window.archive.parts.done', [['done', look.number(done)], ['all', look.number(all + locked)]])
         : text('journal.window.archive.parts.count', counted(all));
-    return `<div class="archive-card"><p>${line}</p><div class="archive-actions"><a class="archive-button" href="${esc(addressOf(bundle))}" data-archive-look>${text(all ? 'journal.window.archive.parts.go' : 'journal.window.archive.parts.go.left')}</a></div></div>`;
+    return `<div class="archive-card"><p>${line}</p>${all || skipped ? `<div class="archive-actions"><a class="archive-button" href="${esc(addressOf(bundle))}" data-archive-look>${text(all ? 'journal.window.archive.parts.go' : 'journal.window.archive.parts.go.left')}</a></div>` : ''}</div>`;
   }
 
   // The button, what comes in its place and the link have one id, so whoever is
@@ -57,6 +61,7 @@
     const named = [['name', one.name]];
     if (one.import) return `<a ${id} class="archive-button" href="/app/import/${encodeURIComponent(one.import)}" aria-label="${text('journal.window.archive.parts.open.it', named)}">${text('journal.window.archive.parts.open')}</a>`;
     if (one.bringing || asked.has(one.file)) return `<span ${id} class="archive-row-facts" tabindex="-1" role="status">${text('journal.window.archive.parts.coming')}</span>`;
+    if (one.needs_password) return `<span ${id} class="archive-row-facts" tabindex="-1">${text('journal.window.archive.parts.why.password')}</span>`;
     return can ? `<button ${id} type="button" class="archive-button" data-part="${Number(one.file)}" aria-label="${text('journal.window.archive.parts.import.it', named)}">${text('journal.window.archive.parts.import')}</button>` : '';
   }
 
@@ -114,8 +119,8 @@
         return state.failed ? `<p class="archive-card" role="alert">${text('journal.window.archive.parts.failed')}</p><div class="archive-actions"><button type="button" class="archive-button" data-part="again">${text('journal.window.archive.setup.again')}</button></div>`
           : global.SurfaceState.loading({ text: plain('journal.window.archive.parts.loading'), busy: false });
       }
-      const { all, done } = tally(state.answer);
-      if (!all) return `<p class="archive-note">${text('journal.window.archive.parts.none')}</p>`;
+      const { all, locked, done } = tally(state.answer);
+      if (!all) return `<p class="archive-note">${locked ? text('journal.window.archive.parts.locked', counted(locked)) : text('journal.window.archive.parts.none')}</p>`;
       const where = done < all ? source(from(), placeName()) : '';
       return `<p class="archive-lede">${text(from().is === 'source' ? 'journal.window.archive.parts.what.coming' : 'journal.window.archive.parts.what')}</p>
         ${where ? `<p class="archive-card archive-card--note" role="status">${where}</p>` : ''}

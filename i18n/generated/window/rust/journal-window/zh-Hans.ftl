@@ -2618,6 +2618,16 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e756e7265616461626c6
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e756e73656e74 = that may not have gone through. this is how it stands now.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e616d6f6e67 = { $i18nCategory ->
+    [one] { $names } is locked, so it can't go in with the rest. your journal can bring it in separately, and the rest without it.
+   *[other] { $names } are locked, so they can't go in together. your journal can bring each one in separately, and anything else without them.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e616d6f6e672e7469746c65 = { $i18nCategory ->
+    [one] one zip is locked
+   *[other] some zips are locked
+}
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6368616e676564 = it isn't the same as when your journal listed it. put it back as it was and try again, or start over with what's there now.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6368616e6765642e7469746c65 = the original has changed
@@ -2650,9 +2660,9 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e70617274 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e706172742e7469746c65 = part of the export is missing
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e70617373776f7264 = your journal can't open a locked zip yet. you can stop it and bring in a copy without a password.
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e70617373776f7264 = your journal has to open this zip before it can go in the archive. the zip itself stays locked, but your journal then lists what's inside, and you can search it and see small previews of photos without the password. nothing is on the archive's drive yet.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e70617373776f72642e7469746c65 = it's locked with a password
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e70617373776f72642e7469746c65 = it needs its password
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e706c616365 = it goes on by itself once that drive is there.
 
@@ -2675,11 +2685,25 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e736f75726
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e736f757263652e7469746c65 = some of the original isn't there
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e756e6b6e6f776e = a password wouldn't help, so it can't come in like this. nothing is on the archive's drive, and the original hasn't changed. you can stop this and bring in a copy that isn't locked.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e756e6b6e6f776e2e7469746c65 = it's locked in a way your journal can't open
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e756e72656164 = the rest is saved. trying again reads only what's left.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e756e726561642e7469746c65 = { $i18nCategory ->
     [one] { $count } file didn't come through
    *[other] { $count } files didn't come through
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e7a697073 = { $i18nCategory ->
+    [one] your journal can't tell if { $names } is locked, so nothing you picked goes in yet. check that the original is still there, then try again. or stop this, and pick the rest without it.
+   *[other] your journal can't tell if { $names } are locked, so nothing you picked goes in yet. check that the originals are still there, then try again. or stop this, and pick the rest without them.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e7a6970732e7469746c65 = { $i18nCategory ->
+    [one] one zip can't be read right now
+   *[other] some zips can't be read right now
 }
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6269672e66696c6573 = put the big files together. this can take a while too, and shows nothing.
@@ -3183,6 +3207,64 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e7965617273 = { $from } 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6f6164696e67 = loading the archive…
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e6170617274 = bring locked zips in separately
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e6261636b7570 = older backups can have it until they're cleaned up.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e6368616e676564 = the zip isn't the one you picked anymore. stop this, and bring it in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e6669656c64 = password for this zip
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e676f6e65 = the zip isn't where it was. put it back, or plug its drive in again, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e676f6e652e616c6c = it's gone from your journal and from the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e676f6e652e6a6f75726e616c = it's gone from your journal.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e68696465 = hide it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e6f70656e = open it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e706c616365 = "{ $place }" has it until the next time the archive uses the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e706c6163652e6c6f7374 = "{ $place }" is lost or broken, so it still has the password, locked with your recovery key. if you find the drive and don't use it for the archive again, erase it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e7175696574 = the drive it's on isn't answering. check the cable, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f7665 = remove the password…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f76652e6e6f77 = the password goes from your journal right away.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f76652e7469746c65 = remove the saved password?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f76652e77686174 = the zip stays in the archive, still locked. if you don't have the password anywhere else, you may not be able to open it again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f76652e796573 = remove the password
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f766564 = the password is removed
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72656d6f76696e67 = removing the password
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e7269676874 = it's open. your journal is listing what's inside.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e72696768742e7361766564 = it's open. your journal is listing what's inside. the password goes into the archive with it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e73617665 = save the password in the archive too
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e736176652e77686174 = it's locked with your recovery key, and kept out of search and away from your agents. you can remove it later, but a drive that's put away keeps it until the archive uses that drive again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e7361766564 = your journal shows it only when you ask.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e73617665642e7469746c65 = its password is saved with it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e73686f77 = show the password
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e73686f772e64616d61676564 = your journal's copy of it is damaged. checking the drive can bring it back.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e73686f772e6661696c6564 = your journal couldn't show it. try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6f636b2e77726f6e67 = that isn't this zip's password. check for a typo, a capital letter or a space.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6f6f6b2e616273656e74 = not in the archive
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6f6f6b2e64616d61676564 = your journal's record of this bundle is damaged, so it can't be looked through.
@@ -3264,6 +3346,11 @@ m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e696d706f72742e6974 = 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e6c6f6164696e67 = looking for exports…
 
+m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e6c6f636b6564 = { $i18nCategory ->
+    [one] { $count } export in it can't be imported, because the zip is locked and its password isn't saved here.
+   *[other] { $count } exports in it can't be imported, because the zip is locked and its password isn't saved here.
+}
+
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e6e6f6e65 = your journal found nothing in it to import.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e6f70656e = open the import
@@ -3307,6 +3394,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e6661696c696e6
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e6d616e79 = there were too many to look at all of them.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e6f74686572 = your journal couldn't look at it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e70617373776f7264 = it's in a locked zip, and the password isn't saved here.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e726f6f6d = your journal's computer didn't have enough free space to look at it.
 
@@ -3609,6 +3698,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e74776963652e6e6f6e652e68657265 = 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e74776963652e7469746c65 = in the archive more than once
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e616d6f6e67 = "{ $bundle }" is waiting for you. a zip in it is locked.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6368616e676564 = "{ $bundle }" changed while it was coming in.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e636f6d696e67 = "{ $bundle }" is on its way in.
@@ -3631,6 +3722,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6661696c696e67 = "{ $bund
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e666f6c64657273 = "{ $bundle }" is waiting for you. some folders didn't open.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6c6f636b = "{ $bundle }" is locked in a way your journal can't open.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e6e65656473 = { $i18nCategory ->
     [one] { $count } bundle is waiting for you.
    *[other] { $count } bundles are waiting for you.
@@ -3651,6 +3744,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7761792e736f75726365 = "{ $bundle
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e736f757263652e676f6e65 = "{ $bundle }" is waiting. your journal can't find what it comes from.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7761792e756e72656164 = "{ $bundle }" is waiting for you. some files didn't come through.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7761792e7a697073 = "{ $bundle }" is waiting for you. a zip in it can't be read right now.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e656d707479 = nothing here yet.
 

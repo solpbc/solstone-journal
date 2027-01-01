@@ -160,7 +160,7 @@ function open(search, journal) {
     READ_BOUNDS: { read: {} },
     SolViews: { register: (_, view_) => { window.view = view_; } },
   });
-  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
+  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
 
   const handlers = [];
   const timers = new Map();
