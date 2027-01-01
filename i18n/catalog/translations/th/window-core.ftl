@@ -2286,9 +2286,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = จากอุป
 
 journal.window.home.visible.text.it.appears.here.as.text = ข้อมูลจะแสดงเป็นข้อความที่นี่
 
-journal.window.home.visible.text.leave.out.of.this.week = เว้นจากหน้ารายสัปดาห์
+journal.window.home.visible.text.leave.out.of.this.week = เว้นไว้จากหน้ารายสัปดาห์
 
-journal.window.home.visible.text.left.out.of.this.week = เว้นจากหน้ารายสัปดาห์แล้ว ·
+journal.window.home.visible.text.left.out.of.this.week = เว้นไว้จากหน้ารายสัปดาห์แล้ว ·
 
 journal.window.home.visible.text.loading.your.week = กำลังโหลดสัปดาห์ของคุณ…
 
@@ -4919,7 +4919,7 @@ journal.window.home.languages.waits.body = เราใส่ใจภาษา{
 
 journal.window.home.originals.row.preview = ดูช่วงเวลานี้
 
-journal.window.more.dock.pins = แถบด้านล่างแสดง 2 มุมมองที่ปักหมุดไว้ก่อน
+journal.window.more.dock.pins = แถบด้านล่างแสดง 2 มุมมองแรกที่ปักหมุดไว้
 
 journal.window.more.unfinished.heading = ทำต่อจากที่ค้างไว้
 

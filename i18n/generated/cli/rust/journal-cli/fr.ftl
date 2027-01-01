@@ -13812,7 +13812,7 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day }
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = ton journal n’a pas pu vérifier la semaine enregistrée pour { $day }. vérifie les fichiers dans reflections/weekly avant de réessayer.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = ton journal n’a pas pu mettre à jour la semaine qui commence par { $day }. vérifie la page enregistrée et toute correction en attente avant de réessayer.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = ton journal n’a pas pu mettre à jour la semaine qui commence le { $day }. vérifie la page enregistrée et toute correction en attente avant de réessayer.
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = il y a { $age }
 

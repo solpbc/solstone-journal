@@ -2169,7 +2169,7 @@ journal.window.facets.activities.evidence.segments.unknown = { $quantity ->
 journal.window.facets.activities.evidence.show.all.count = { $quantity ->
     [one] mostra { $count } segmento
     [many] mostra tutti i segmenti ({ $count })
-   *[other] mostra tutti i { $count } segmenti
+   *[other] mostra tutti i segmenti ({ $count })
     }
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
@@ -3572,8 +3572,8 @@ journal.window.map.month.area.days.ratio = { $days_with_stops } di { $days_in_mo
 journal.window.map.month.area.days.show.all =
     { $quantity ->
     [one] mostra { $count } giorno
-    [many] mostra tutti i { $count } giorni
-   *[other] mostra tutti i { $count } giorni
+    [many] mostra tutti i giorni ({ $count })
+   *[other] mostra tutti i giorni ({ $count })
     }
 
 journal.window.map.month.area.distance.first = { $direction ->
@@ -4767,8 +4767,8 @@ journal.window.facets.experiences.sheet.act.goes.heading = il titolo, "{ $title 
 
 journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
     [one] quando è iniziato e finito il segmento
-    [many] gli orari di inizio e fine di ogni segmento ({ $count } in totale)
-   *[other] quando sono iniziati e finiti ciascuno dei { $count } segmenti
+    [many] quando è iniziato e finito ogni segmento ({ $count } in totale)
+   *[other] quando è iniziato e finito ogni segmento ({ $count } in totale)
     }
 
 journal.window.facets.experiences.sheet.act.goes.times = quando si è svolta, { $time }

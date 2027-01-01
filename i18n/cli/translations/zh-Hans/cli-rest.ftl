@@ -3074,7 +3074,7 @@ journal.cli.talent.hook.week.changed = 每周的第一天已更改。再次运�
 
 journal.cli.talent.hook.week.repair = 这项每周更正已不再等待处理。再次请求更正前，先检查已保存的页面。
 
-journal.cli.talent.hook.week.start = { $day } 位于一周的中间。使用 { $start } 作为第一天，或在设置中检查国家/地区。
+journal.cli.talent.hook.week.start = { $day } 不是一周的第一天。使用 { $start } 作为第一天，或在设置中检查国家/地区。
 
 journal.cli.talent.hook.week.unreadable = 你的 journal 无法检查 { $day } 对应的已保存周页面。重试前，先检查 reflections/weekly 中的文件。
 

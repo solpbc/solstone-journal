@@ -3570,7 +3570,7 @@ journal.window.sources.bluesky.likes.previous = mais novas
 
 journal.window.sources.bluesky.likes.recovering = recuperando curtidas · { $done } de { $total }
 
-journal.window.sources.bluesky.likes.retry = você pode sair desta página. se seu diário estiver verificando o Bluesky, ele vai terminar a verificação primeiro.
+journal.window.sources.bluesky.likes.retry = você pode sair desta visualização. se seu diário estiver verificando o Bluesky, ele vai terminar a verificação primeiro.
 
 journal.window.sources.bluesky.likes.review = revisar curtidas salvas
 

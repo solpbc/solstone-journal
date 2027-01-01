@@ -698,8 +698,8 @@ journal.window.backup.offload.capacity.suggested = suggerito: { $suggested_size 
 
 journal.window.backup.offload.days.show.all = { $days_quantity ->
     [one] mostra { $days } giorno
-    [many] mostra tutti i { $days } di giorni
-   *[other] mostra tutti i { $days } giorni
+    [many] mostra tutti i giorni ({ $days })
+   *[other] mostra tutti i giorni ({ $days })
 }
 
 journal.window.backup.offload.restore.capacity.expectation = ripristino di { $restore_size } dal tuo backup. un ripristino grande può richiedere un po'.

@@ -13808,7 +13808,7 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = questa correzione settimanale non è più in sospeso. controlla la pagina salvata prima di richiederne un'altra.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } cade a metà di una settimana. usa { $start } come primo giorno o controlla il paese nelle impostazioni.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } cade a settimana già iniziata. usa { $start } come primo giorno o controlla il paese nelle impostazioni.
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = il tuo diario non ha potuto controllare la settimana salvata per { $day }. controlla i file in reflections/weekly prima di riprovare.
 

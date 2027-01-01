@@ -7093,7 +7093,7 @@ journal.window.settings.speech.packs.intro = i pacchetti del parlato trasformano
 
 journal.window.settings.speech.packs.policy.auto.label = scarica automaticamente i pacchetti del parlato
 
-journal.window.settings.speech.packs.policy.auto.help = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato quando il tuo diario ne ha bisogno. quando è disattivato, installi tu i pacchetti qui. finché non lo fai, Parakeet trascrive le lingue europee (i suoi file vengono scaricati prima se non sono presenti) e le registrazioni in altre lingue restano in attesa. i pacchetti installati continuano a funzionare offline.
+journal.window.settings.speech.packs.policy.auto.help = se l'opzione è attiva, il computer del tuo diario scarica un pacchetto del parlato quando il tuo diario ne ha bisogno. se è disattivata, installi tu i pacchetti qui. finché non lo fai, Parakeet trascrive le lingue europee (i suoi file vengono scaricati prima se non sono presenti) e le registrazioni in altre lingue restano in attesa. i pacchetti installati continuano a funzionare offline.
 
 journal.window.settings.speech.packs.policy.auto.paused.active = i download automatici sono disattivati. il download automatico attivo si è messo in pausa con { $saved } salvati.
 
@@ -8916,8 +8916,8 @@ journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } 
 
 journal.window.sources.bluesky.likes.all = { $quantity ->
     [one] seleziona il mi piace in questo intervallo di date
-    [many] seleziona tutti i { $count } mi piace in tutte le pagine
-   *[other] seleziona tutti i { $count } mi piace in tutte le pagine
+    [many] seleziona tutti i mi piace ({ $count }) in tutte le pagine
+   *[other] seleziona tutti i mi piace ({ $count }) in tutte le pagine
 }
 
 journal.window.sources.bluesky.likes.back = { $quantity ->

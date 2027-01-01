@@ -4567,9 +4567,9 @@ journal.window.settings.region.unknown = ऑटोमॅटिक (देश अ
 
 journal.window.settings.speech.packs.remove.confirm.parakeet = त्याऐवजी Parakeet { $language } ट्रान्सक्राइब करेल. त्याच्या स्पीच फाइल तुमच्या जर्नलच्या कॉम्प्युटरवर नसल्यास, त्या आधी डाउनलोड होतात.
 
-journal.window.settings.spoken.language.found.computer = तुमच्या जर्नलने { $language } भाषा निवडली, कारण ती तुमच्या जर्नलच्या कॉम्प्युटरवर किंवा सेटअपसाठी वापरलेल्या ब्राउझरमध्ये सेट केलेल्या भाषांमध्ये आहे. Parakeet { $language } आणि इंग्रजीसह इतर 24 युरोपियन भाषा ट्रान्सक्राइब करते. तुम्ही { $language } बोलत नसल्यास, तुमची भाषा येथे निवडा.
+journal.window.settings.spoken.language.found.computer = तुमच्या जर्नलने { $language } भाषा निवडली, कारण ती तुमच्या जर्नलच्या कॉम्प्युटरवर किंवा सेटअपसाठी वापरलेल्या ब्राउझरमध्ये सेट केलेल्या भाषांमध्ये आहे. Parakeet { $language } आणि इतर 24 युरोपियन भाषा ट्रान्सक्राइब करते, त्यांमध्ये इंग्रजीही आहे. तुम्ही { $language } बोलत नसल्यास, तुमची भाषा येथे निवडा.
 
-journal.window.settings.spoken.language.found.recordings = तुमच्या जर्नलने { $language } भाषा निवडली, कारण तुमची काही अलीकडची रेकॉर्डिंग या भाषेत आहेत. Parakeet { $language } आणि इंग्रजीसह इतर 24 युरोपियन भाषा ट्रान्सक्राइब करते. तुम्ही { $language } बोलत नसल्यास, तुमची भाषा येथे निवडा.
+journal.window.settings.spoken.language.found.recordings = तुमच्या जर्नलने { $language } भाषा निवडली, कारण तुमची काही अलीकडची रेकॉर्डिंग या भाषेत आहेत. Parakeet { $language } आणि इतर 24 युरोपियन भाषा ट्रान्सक्राइब करते, त्यांमध्ये इंग्रजीही आहे. तुम्ही { $language } बोलत नसल्यास, तुमची भाषा येथे निवडा.
 
 journal.window.settings.spoken.readiness.manual.optional = तुमच्या जर्नलसाठी आपोआप स्पीच पॅक डाउनलोड बंद आहेत. { $language } स्पीच पॅक वापरण्यासाठी, तो खालील "स्पीच पॅक" मध्ये इंस्टॉल करा.
 

@@ -5953,7 +5953,7 @@ journal.window.settings.speech.packs.intro = แพ็กเสียงพู�
 
 journal.window.settings.speech.packs.policy.auto.label = ดาวน์โหลดแพ็กเสียงพูดอัตโนมัติ
 
-journal.window.settings.speech.packs.policy.auto.help = เมื่อเปิดไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดแพ็กเสียงพูดเมื่อ journal ต้องการใช้ เมื่อปิดไว้ คุณติดตั้งแพ็กที่นี่ได้ด้วยตัวเอง จนกว่าคุณจะติดตั้ง Parakeet จะถอดเสียงภาษายุโรป (ไฟล์ของ Parakeet จะดาวน์โหลดมาก่อน หากยังไม่มี) และไฟล์บันทึกเสียงในภาษาอื่นจะรออยู่ แพ็กที่ติดตั้งแล้วใช้งานแบบออฟไลน์ได้ต่อไป
+journal.window.settings.speech.packs.policy.auto.help = เมื่อเปิดไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดแพ็กเสียงพูดเมื่อ journal ต้องการใช้ เมื่อปิดไว้ คุณติดตั้งแพ็กที่นี่ได้ด้วยตัวเอง จนกว่าคุณจะทำเช่นนั้น Parakeet จะถอดเสียงภาษายุโรป (ไฟล์ของ Parakeet จะดาวน์โหลดมาก่อน หากยังไม่มี) และไฟล์บันทึกเสียงในภาษาอื่นจะรออยู่ แพ็กที่ติดตั้งแล้วใช้งานแบบออฟไลน์ได้ต่อไป
 
 journal.window.settings.speech.packs.policy.auto.paused.active = ปิดการดาวน์โหลดอัตโนมัติแล้ว การดาวน์โหลดอัตโนมัติที่กำลังทำอยู่ถูกพักไว้ โดยบันทึกไว้แล้ว { $saved }
 
@@ -7588,7 +7588,7 @@ journal.window.settings.spoken.language.found.recordings = journal เลือ�
 
 journal.window.settings.spoken.readiness.manual.optional = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติสำหรับ journal ของคุณแล้ว หากต้องการใช้แพ็กเสียงพูดภาษา{ $language } ติดตั้งได้ในส่วน "แพ็กเสียงพูด" ด้านล่าง
 
-journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet ถอดเสียงภาษา{ $language } ไฟล์เสียงพูดของ Parakeet (ประมาณ { $size }) จะดาวน์โหลดมายังคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ก่อน และไฟล์บันทึกเสียงจะรอจนกว่าไฟล์จะพร้อม
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet ถอดเสียงภาษา{ $language } โดยก่อนอื่น ไฟล์เสียงพูดของ Parakeet (ประมาณ { $size }) จะดาวน์โหลดมายังคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ และไฟล์บันทึกเสียงจะรอจนกว่าไฟล์เสียงพูดจะพร้อม
 
 journal.window.settings.spoken.readiness.parakeet.stands.in = ตอนนี้ Parakeet ถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
 

@@ -4860,8 +4860,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e636f756e74696e672e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e646179732e73686f772e616c6c = { $i18nCategory ->
     [one] mostra { $days } giorno
-    [many] mostra tutti i { $days } di giorni
-   *[other] mostra tutti i { $days } giorni
+    [many] mostra tutti i giorni ({ $days })
+   *[other] mostra tutti i giorni ({ $days })
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e63617061636974792e6578706563746174696f6e = ripristino di { $restore_size } dal tuo backup. un ripristino grande può richiedere un po'.
@@ -10015,7 +10015,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e65766964656e6
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e65766964656e63652e73686f772e616c6c2e636f756e74 = { $i18nCategory ->
     [one] mostra { $count } segmento
     [many] mostra tutti i segmenti ({ $count })
-   *[other] mostra tutti i { $count } segmenti
+   *[other] mostra tutti i segmenti ({ $count })
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e657870657269656e6365732e6f70656e = apri l'esperienza
@@ -11864,8 +11864,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6163742e676f65732e7061727473 = { $i18nCategory ->
     [one] quando è iniziato e finito il segmento
-    [many] gli orari di inizio e fine di ogni segmento ({ $count } in totale)
-   *[other] quando sono iniziati e finiti ciascuno dei { $count } segmenti
+    [many] quando è iniziato e finito ogni segmento ({ $count } in totale)
+   *[other] quando è iniziato e finito ogni segmento ({ $count } in totale)
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6163742e676f65732e74696d6573 = quando si è svolta, { $time }
@@ -19788,8 +19788,8 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e646179732e726174696
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e646179732e73686f772e616c6c = { $i18nCategory ->
     [one] mostra { $count } giorno
-    [many] mostra tutti i { $count } giorni
-   *[other] mostra tutti i { $count } giorni
+    [many] mostra tutti i giorni ({ $count })
+   *[other] mostra tutti i giorni ({ $count })
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v65617374 = { $distance } a est della prima area elencata
@@ -26329,7 +26329,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d657
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = il computer del tuo diario non riesce a stabilire se la connessione è a consumo. disattiva i download automatici se quella connessione ha un limite di dati.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato quando il tuo diario ne ha bisogno. quando è disattivato, installi tu i pacchetti qui. finché non lo fai, Parakeet trascrive le lingue europee (i suoi file vengono scaricati prima se non sono presenti) e le registrazioni in altre lingue restano in attesa. i pacchetti installati continuano a funzionare offline.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = se l'opzione è attiva, il computer del tuo diario scarica un pacchetto del parlato quando il tuo diario ne ha bisogno. se è disattivata, installi tu i pacchetti qui. finché non lo fai, Parakeet trascrive le lingue europee (i suoi file vengono scaricati prima se non sono presenti) e le registrazioni in altre lingue restano in attesa. i pacchetti installati continuano a funzionare offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = scarica automaticamente i pacchetti del parlato
 
@@ -28907,8 +28907,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e7265706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e616c6c = { $i18nCategory ->
     [one] seleziona il mi piace in questo intervallo di date
-    [many] seleziona tutti i { $count } mi piace in tutte le pagine
-   *[other] seleziona tutti i { $count } mi piace in tutte le pagine
+    [many] seleziona tutti i mi piace ({ $count }) in tutte le pagine
+   *[other] seleziona tutti i mi piace ({ $count }) in tutte le pagine
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6261636b = { $i18nCategory ->

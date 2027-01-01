@@ -2460,7 +2460,7 @@ journal.window.home.vitals.last.known = 上次已知：{ $slot1 }{ $issue }
 
 journal.window.home.vitals.last.reached.timestamp = 上次于 { $last_reached_at } 送到你的 journal
 
-journal.window.home.week.card.empty = 本周没有内容在显示。
+journal.window.home.week.card.empty = 这一周没有内容在显示。
 
 journal.window.home.week.card.first.choose = 你选定思考发生的位置之后，你的第一份每周回顾才会到来。
 
@@ -2556,7 +2556,7 @@ journal.window.home.week.days.unready = { $quantity ->
 
 journal.window.home.week.end = 这一周就是这样。
 
-journal.window.home.week.intro.empty = 这一页上没有本周的内容。
+journal.window.home.week.intro.empty = 这一页上没有这一周的内容。
 
 journal.window.home.week.intro.memories = { $quantity ->
    *[other] 你的这一周，{ $count } 天各有一条记忆。
@@ -2567,7 +2567,7 @@ journal.window.home.week.leave.out.apply.failed = 无法排除这项。没有任
 
 journal.window.home.week.leave.out.undo.failed = 无法恢复这项。没有任何改动。
 
-journal.window.home.week.left.out.unreadable = 你的 journal 无法检查你排除的内容。已保存的记忆和引用暂时隐藏。
+journal.window.home.week.left.out.unreadable = 你的 journal 无法检查你排除的内容。已保存的记忆和引语暂时隐藏。
 
 journal.window.home.week.load.failed = 无法加载这一周。重新加载后再试。
 
@@ -5173,7 +5173,7 @@ journal.window.shared.app.trash.days = { $quantity ->
 
 journal.window.home.health.imported.headline = 你导入的内容已在你的 journal 里。
 
-journal.window.home.week.calendar.empty = 本周没有可显示的记忆。
+journal.window.home.week.calendar.empty = 这一周没有可显示的记忆。
 
 journal.window.home.week.navigation.calendar = 按日历周浏览
 
@@ -5181,4 +5181,4 @@ journal.window.home.week.navigation.saved = 打开 { $week }的已保存页面
 
 journal.window.home.week.search.pending = 你的更改已保存，但搜索仍可能显示旧结果。重试或获取帮助。
 
-journal.window.home.week.trash.pending = 在你的 journal 能够检查回收站里的更改之前，部分已保存的记忆和引用会暂时隐藏。
+journal.window.home.week.trash.pending = 在你的 journal 能够检查回收站里的更改之前，部分已保存的记忆和引语会暂时隐藏。

@@ -3167,7 +3167,7 @@ journal.cli.talent.hook.week.changed = వారం మొదటి రోజు
 
 journal.cli.talent.hook.week.repair = ఈ వారపు సవరణ ఇక పెండింగ్‌లో లేదు. మరో సవరణను అభ్యర్థించే ముందు సేవ్ చేసిన పేజీని సరిచూడండి.
 
-journal.cli.talent.hook.week.start = { $day } వారం మధ్యలో వస్తోంది. మొదటి రోజుగా { $start } తేదీని ఉపయోగించండి లేదా సెట్టింగ్‌లలో దేశాన్ని సరిచూడండి.
+journal.cli.talent.hook.week.start = { $day } తేదీ ఒక వారం మధ్యలో వస్తుంది. మొదటి రోజుగా { $start } తేదీని ఉపయోగించండి లేదా సెట్టింగ్‌లలో దేశాన్ని సరిచూడండి.
 
 journal.cli.talent.hook.week.unreadable = { $day } తేదీకి సేవ్ చేసిన వారాన్ని మీ జర్నల్ తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు reflections/weekly లోని ఫైళ్లను సరిచూడండి.
 

@@ -8678,9 +8678,9 @@ journal.window.settings.region.unknown = ఆటోమేటిక్ (దేశ�
 
 journal.window.settings.speech.packs.remove.confirm.parakeet = బదులుగా Parakeet { $language } భాషను ట్రాన్స్క్రిప్ట్ చేస్తుంది. దాని మాటల ఫైళ్లు మీ జర్నల్ కంప్యూటర్‌లో లేకపోతే, అవి ముందు డౌన్‌లోడ్ అవుతాయి.
 
-journal.window.settings.spoken.language.found.computer = మీ జర్నల్ కంప్యూటర్‌లో లేదా సెటప్ కోసం మీరు ఉపయోగించిన బ్రౌజర్‌లో సెట్ చేసిన భాషలలో ఇది ఉన్నందున మీ జర్నల్ { $language } భాషను ఎంచుకుంది. Parakeet { $language }, ఇంగ్లీష్ సహా మరో 24 యూరోపియన్ భాషలను ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు { $language } మాట్లాడకపోతే, మీ భాషను ఇక్కడ ఎంచుకోండి.
+journal.window.settings.spoken.language.found.computer = మీ జర్నల్ కంప్యూటర్‌లో లేదా సెటప్ కోసం మీరు ఉపయోగించిన బ్రౌజర్‌లో సెట్ చేసిన భాషలలో ఇది ఉన్నందున మీ జర్నల్ { $language } భాషను ఎంచుకుంది. Parakeet { $language } భాషనూ, ఇంగ్లీష్ సహా మరో 24 యూరోపియన్ భాషలనూ ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు { $language } మాట్లాడకపోతే, మీ భాషను ఇక్కడ ఎంచుకోండి.
 
-journal.window.settings.spoken.language.found.recordings = మీ ఇటీవలి రికార్డింగ్‌లలో కొన్ని ఈ భాషలో ఉన్నందున మీ జర్నల్ { $language } భాషను ఎంచుకుంది. Parakeet { $language }, ఇంగ్లీష్ సహా మరో 24 యూరోపియన్ భాషలను ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు { $language } మాట్లాడకపోతే, మీ భాషను ఇక్కడ ఎంచుకోండి.
+journal.window.settings.spoken.language.found.recordings = మీ ఇటీవలి రికార్డింగ్‌లలో కొన్ని ఈ భాషలో ఉన్నందున మీ జర్నల్ { $language } భాషను ఎంచుకుంది. Parakeet { $language } భాషనూ, ఇంగ్లీష్ సహా మరో 24 యూరోపియన్ భాషలనూ ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు { $language } మాట్లాడకపోతే, మీ భాషను ఇక్కడ ఎంచుకోండి.
 
 journal.window.settings.spoken.readiness.manual.optional = మీ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. { $language } మాటల ప్యాక్‌ను ఉపయోగించడానికి, కింద మాటల ప్యాక్‌లలో దాన్ని ఇన్‌స్టాల్ చేయండి.
 
@@ -8706,7 +8706,7 @@ journal.window.sources.bluesky.likes.back = { $quantity ->
 
 journal.window.sources.bluesky.likes.clear = ఎంపికను క్లియర్ చేయండి
 
-journal.window.sources.bluesky.likes.dates = ముగింపు తేదీ లేదా అంతకంటే ముందటి ప్రారంభ తేదీని ఎంచుకోండి.
+journal.window.sources.bluesky.likes.dates = ప్రారంభ తేదీ, ముగింపు తేదీ రోజున లేదా అంతకు ముందే ఉండేలా ఎంచుకోండి.
 
 journal.window.sources.bluesky.likes.days = { $quantity ->
     [one] మీరు ఈ లైక్‌లను ట్రాష్ నుండి { $count } రోజు వరకు రీస్టోర్ చేయవచ్చు.

@@ -3308,4 +3308,4 @@ journal.cli.talent.hook.week.start = { $day } tombe en cours de semaine. utilise
 
 journal.cli.talent.hook.week.unreadable = ton journal n’a pas pu vérifier la semaine enregistrée pour { $day }. vérifie les fichiers dans reflections/weekly avant de réessayer.
 
-journal.cli.talent.hook.week.wait = ton journal n’a pas pu mettre à jour la semaine qui commence par { $day }. vérifie la page enregistrée et toute correction en attente avant de réessayer.
+journal.cli.talent.hook.week.wait = ton journal n’a pas pu mettre à jour la semaine qui commence le { $day }. vérifie la page enregistrée et toute correction en attente avant de réessayer.
