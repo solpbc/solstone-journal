@@ -1,0 +1,16 @@
+{
+  "description": "About one file inside a bundle. Says why neither a picture nor words are shown. The file is a zip.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b861c2fd85a50470d8e82465df91ce88f8e3c572c2d4e451ab1f3f05aa071aa",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

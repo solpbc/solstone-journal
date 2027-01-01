@@ -1,0 +1,21 @@
+{
+  "description": "The same file can be in several bundles.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the other bundle and the folders the same file is in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f745d4cc0b3bef61f15767b099231dd4ec5c1339c9a14de377112c32d47cb773",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

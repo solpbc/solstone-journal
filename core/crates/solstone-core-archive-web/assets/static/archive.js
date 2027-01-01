@@ -6,7 +6,6 @@
 
   const OWN_PATH = '/app/archive/';
   const NOW = '/app/archive/api/now';
-  const COMING = '/app/archive/api/bundles?state=queued,reading,saving,refused,damaged';
   const STRIP_CLASS = 'archive-strip-shown';
   // Something is being written or is on its way in, or nothing is.
   const TICK_MS = 2000;
@@ -15,6 +14,9 @@
   // this long without an answer, is.
   const AGAIN_MS = 10000;
   const OLD_AFTER_MS = 20000;
+  // The way back to a place on a page waits this long for what the page reads.
+  const ARRIVES_MS = 5000;
+  const REMEMBERED = 40;
   const STAR = 'M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z';
 
   const stars = () => global.SolArchiveStars;
@@ -27,10 +29,12 @@
   const PAGES = ['kept', 'setup', 'key', 'bring'];
   const ID = /^[\w-]{1,64}$/;
 
-  // One bundle has an address too, and so does the part that one is missing.
+  // One bundle has an address too, and so do the pages inside it and the part
+  // that it's missing.
   function pageFrom(search) {
     const given = new URLSearchParams(search);
     const page = given.get('page');
+    if (global.SolArchiveInside.pageOf(search)) return 'inside';
     if (ID.test(given.get('bundle') || '')) return 'bundle';
     return PAGES.includes(page) ? page : '';
   }
@@ -131,46 +135,8 @@
   const keyButton = (now) => (global.SolArchiveKey.wanted(now)
     ? `<div class="archive-actions"><a class="archive-button archive-button--main" href="${urlFor('key')}" data-archive-page="key">${text(now.key.state === 'untested' ? 'journal.window.archive.key.go' : 'journal.window.archive.key.go.again')}</a></div>` : '');
 
-  const STATES = {
-    queued: 'journal.window.archive.front.way.queued',
-    reading: 'journal.window.archive.front.way.reading',
-    saving: 'journal.window.archive.front.way.saving',
-  };
-
-  // What is on its way in, each with how far it is and the way to its page. One
-  // that couldn't come in says why on its own page, and goes once that is read.
-  function onItsWay(rows) {
-    const line = (one) => (one.needs_you ? text('journal.window.archive.front.way.needs')
-      : one.state === 'saving' && Number.isFinite(one.percent) ? text('journal.window.archive.front.way.percent', [['percent', String(one.percent)]])
-        : text(STATES[one.state] || STATES.queued));
-    const row = (one, mark, said) => `<li class="archive-source">${mark}<div>${bundleLink(one.id, esc(one.name || global.JournalI18n.render('journal.window.archive.bundle.nameless')))}${said ? `<span>${said}</span>` : ''}</div></li>`;
-    const list = (title, all, draw) => (all.length ? `<h2 class="archive-section">${text(title)}</h2><ul class="archive-sources">${all.map(draw).join('')}</ul>` : '');
-    const [off, on] = [true, false].map((refused) => (rows || []).filter((one) => (one.state === 'refused') === refused));
-    return `${list('journal.window.archive.front.way', on, (one) => row(one, one.needs_you ? icon('triangle-alert') : icon('hard-drive'), line(one)))}
-      ${list('journal.window.archive.front.way.refused', off, (one) => row(one, icon('triangle-alert'), ''))}`;
-  }
-
   // The way in is the main button once nothing about the key is asked first.
   const bringButton = (now) => `<div class="archive-actions"><a class="archive-button${global.SolArchiveKey.wanted(now) ? '' : ' archive-button--main'}" href="${urlFor('bring')}" data-archive-page="bring">${text('journal.window.archive.bring.go')}</a></div>`;
-
-  function front(now, rows) {
-    const s = stars();
-    const { mine, coming } = s.waits(now);
-    // What the journal counts includes what is still on its way in.
-    const held = (now.bundles || 0) - mine - coming;
-    const names = s.parts(now).map((part) => part.name);
-    const head = `<h1 class="page-title" tabindex="-1">${text('journal.window.view.archive.label')}</h1>
-      <p class="archive-lede">${text('journal.window.archive.front.lede')}</p>${keyButton(now)}${bringButton(now)}${onItsWay(rows)}`;
-    if (held > 0) {
-      return `${head}<p class="archive-card">${esc(s.say(['journal.window.archive.front.bundles', { count: held }]))}</p>`;
-    }
-    return `${head}<div class="archive-card">
-      ${coming > 1 ? '' : `<h2>${text(coming ? 'journal.window.archive.front.first.title' : 'journal.window.archive.front.empty.title')}</h2>`}
-      <p>${text('journal.window.archive.front.empty.what')}</p>
-      <p>${text('journal.window.archive.front.empty.list')}</p>
-      ${names.length === 1 ? `<p>${esc(s.say(['journal.window.archive.front.empty.where', { place: names[0] }], { whole: true }))}</p>` : ''}
-    </div>`;
-  }
 
   function place(now, part) {
     const s = stars();
@@ -215,7 +181,6 @@
     let now = null;
     let page = pageFrom(global.location.search);
     let bundle = bundleFrom(global.location.search);
-    let coming = null; // the bundles on their way in, for the front page
     let open = false;
     let reading = false;
     let readAt = 0;
@@ -225,6 +190,11 @@
     let panel = null; // what the owner is answering, and the page it is on
     let reported = '';
     let gone = false;
+    // What each entry of the history has open and where it stands, so that the
+    // way back finds it as it was.
+    const entries = new Map();
+    let at = entryOf();
+    let arriving = null; // where a page goes once what it reads is here
 
     const say = (state) => {
       if (state === reported) return;
@@ -254,11 +224,14 @@
     // page that says it worked stays until the owner goes on.
     function asking(on) {
       const done = panel?.page === page && panel.finished();
-      if (page === 'setup') return !on || untouched(now) || done ? 'setup' : '';
-      if (page === 'key') return on && (global.SolArchiveKey.known(now) || done) ? 'key' : '';
-      return on && (page === 'bring' || page === 'bundle') ? page : '';
+      if (page === 'setup' && (!on || untouched(now) || done)) return 'setup';
+      if (!on || page === 'kept') return '';
+      if (page === 'key') return global.SolArchiveKey.known(now) || done ? 'key' : 'front';
+      return ['bring', 'bundle', 'inside'].includes(page) ? page : 'front';
     }
     const PANELS = {
+      front: { title: 'journal.window.view.archive.label', mount: (...all) => global.SolArchiveList.mount(...all) },
+      inside: { title: 'journal.window.archive.bundle.title', mount: (...all) => global.SolArchiveInside.mount(...all) },
       setup: { title: 'journal.window.archive.setup.title', mount: (...all) => global.SolArchiveSetup.mount(...all) },
       key: { title: 'journal.window.archive.key.title', mount: (...all) => global.SolArchiveKey.mount(...all) },
       bring: { title: 'journal.window.archive.bring.title', mount: (...all) => global.SolArchiveBring.mount(...all) },
@@ -268,37 +241,98 @@
     const HOST = {
       now: () => now,
       refresh: () => read({ fresh: true }),
+      names: new Map(), // what bundles are called, as far as the pages have read
+      kept: () => at,
+      move,
+      drawn: arrive,
+      buttons: (state) => `${keyButton(state)}${bringButton(state)}`,
       open(id, { replace = false } = {}) {
         if (gone) return;
-        if (replace) ctx.history.replace(urlFor('bundle', id));
-        else ctx.history.push(urlFor('bundle', id), { link: true });
+        if (replace) move(urlFor('bundle', id));
+        else move(urlFor('bundle', id), { push: true, way: { link: true } });
         show('bundle', id);
         read({ fresh: true });
       },
       addPart(id) {
-        ctx.history.push(urlFor('bring', id), { link: true });
+        move(urlFor('bring', id), { push: true, way: { link: true } });
         show('bring', id);
       },
       leave() {
         if (gone) return;
-        ctx.history.push(urlFor(''), { back: true });
-        show('');
+        up(urlFor(''));
         read({ fresh: true });
       },
     };
+    // The next page gets a box of its own, so nothing of this one answers in it.
     function close() {
+      if (panel) drawn.body = '';
       panel?.go();
       panel = null;
     }
 
+    // The newest entry with this address, for a way up that goes back to it. The
+    // front page is the list as the owner left it, with its filter and words.
+    const isFront = (url) => pageFrom(new URL(url, global.location.origin).search) === '';
+    const last = (url) => [...entries.values()].findLast((one) => (url === urlFor('') ? isFront(one.url) : one.url === url));
+    function entryId() { return global.history.state?.solRoute?.id || global.location.href; }
+    function entryOf() {
+      const id = entryId();
+      const one = entries.get(id) || { url: global.location.pathname + global.location.search };
+      // Last in line is where the owner was last, not what was opened last.
+      entries.delete(id);
+      entries.set(id, one);
+      if (entries.size > REMEMBERED) entries.delete(entries.keys().next().value);
+      return one;
+    }
+    // On a page that was opened by its address, the shell names the entry only
+    // after this view is there. While a way back is held, the browser is on
+    // another entry already, and that one isn't this page's.
+    function settle() {
+      if (global.location.pathname + global.location.search !== at.url || entries.get(entryId()) === at) return;
+      for (const [id, one] of entries) if (one === at) entries.delete(id);
+      entries.set(entryId(), at);
+    }
+    // A page on its way to where it stood isn't there yet, and keeps that place.
+    const stand = () => { if (!arriving) at.y = global.scrollY; };
+    function move(url, { push = false, way = {} } = {}) {
+      settle();
+      stand();
+      if (push) ctx.history.push(url, way);
+      else ctx.history.replace(url);
+      at = entryOf();
+      at.url = url;
+    }
+    function up(url) {
+      const before = last(url);
+      const to = before ? before.url : url;
+      move(to, { push: true, way: { back: true } });
+      Object.assign(at, before, { url: to });
+      const { search } = new URL(to, global.location.origin);
+      show(pageFrom(search), bundleFrom(search), { back: true });
+    }
+    // To where the page stood, on the link it was left by, once its rows are here.
+    function arrive() {
+      if (!arriving) return;
+      // By now the owner is somewhere on the page already.
+      if (Date.now() >= arriving.until) { arriving = null; return; }
+      const { y, on } = arriving;
+      const link = on && `a[href="${global.CSS.escape(on)}"]`;
+      // The line under the stars can lead to the same place as a row.
+      const row = link && zone('body').querySelector(link);
+      if (panel?.ready && !panel.ready(Boolean(row))) return;
+      arriving = null;
+      if (link) (row || root.querySelector(link))?.focus({ preventScroll: true });
+      global.scrollTo(0, y || 0);
+    }
+
     function draw() {
+      settle();
       if (!zone('body')) {
         root.innerHTML = `<div class="archive-zone" data-archive-zone="top"></div><div class="archive-zone" data-archive-zone="lines"></div><div class="page-frame archive-page" data-archive-zone="body"></div>`;
         drawn = { top: '', lines: '', body: '' };
       }
       const on = now.archive === 'on';
       const asks = asking(on);
-      const at = on && page === 'kept' ? 'kept' : '';
       ctx.bodyClass(STRIP_CLASS, on);
       say('content');
       put('top', on ? strip(now, { open }) : '');
@@ -306,11 +340,12 @@
       if (panel && panel.page !== asks) close();
       if (panel) panel.draw();
       else if (asks) {
-        put('body', `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a><div data-archive-panel="${asks}"></div>`);
+        put('body', `${['front', 'inside'].includes(asks) ? '' : `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>`}<div data-archive-panel="${asks}"></div>`);
         panel = { page: asks, ...PANELS[asks].mount(root.querySelector('[data-archive-panel]'), ctx, { ...HOST, bundle }) };
-      } else put('body', !on ? about() : at === 'kept' ? kept(now) : front(now, coming));
-      ctx.title(panel?.title?.() || global.JournalI18n.render(asks ? PANELS[asks].title : at ? 'journal.window.archive.kept.title' : 'journal.window.view.archive.label'));
+      } else put('body', on ? kept(now) : about());
+      ctx.title(panel?.title?.() || global.JournalI18n.render(asks ? PANELS[asks].title : on ? 'journal.window.archive.kept.title' : 'journal.window.view.archive.label'));
       measure();
+      arrive();
     }
 
     // What the keyboard reaches stops below the strip, not under it.
@@ -346,7 +381,6 @@
         goodAt = Date.now();
         missed = 0;
         draw();
-        if (page === '' && now.archive === 'on') await list();
       } catch (error) {
         if (gone) return;
         missed += 1;
@@ -357,25 +391,20 @@
       }
     }
 
-    // The front page's own list. Without it the page still stands.
-    async function list() {
-      try {
-        const answer = await ctx.read(COMING, { fresh: true });
-        if (gone || page !== '') return;
-        coming = Array.isArray(answer && answer.bundles) ? answer.bundles : [];
-        draw();
-      } catch { /* The line under the stars still says what is on its way. */ }
-    }
-
-    function show(next, id = '') {
-      if (next !== page || id !== bundle) close();
+    function show(next, id = '', { back = false } = {}) {
+      if (next !== page || id !== bundle || next === 'inside') close();
       page = next;
       bundle = id;
       open = false;
+      arriving = null;
       if (!now) return;
       draw();
       global.scrollTo(0, 0);
       (root.querySelector('.page-title') || root).focus?.({ preventScroll: true });
+      if (back && (at.y || at.on)) {
+        arriving = { y: at.y, on: at.on, until: Date.now() + ARRIVES_MS };
+        arrive();
+      }
       // What was on its way can have gone on since.
       if (page === '') read({ fresh: true });
     }
@@ -388,10 +417,17 @@
 
     ctx.on(root, 'click', (event) => {
       const own = event.target.closest('a[data-archive-bundle]');
-      const link = own || event.target.closest('a[data-archive-page]');
+      const link = own || event.target.closest('a[data-archive-page], a[data-archive-look]');
       if (link) {
         if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        at.on = link.getAttribute('href');
+        if (link.hasAttribute('data-archive-up')) { up(at.on); return; }
+        if (link.hasAttribute('data-archive-look')) {
+          move(at.on, { push: true, way: { link: true } });
+          show(pageFrom(global.location.search), bundleFrom(global.location.search));
+          return;
+        }
         if (own) {
           const id = own.getAttribute('data-archive-bundle');
           if (page !== 'bundle' || id !== bundle) HOST.open(id);
@@ -400,7 +436,8 @@
         const to = link.getAttribute('data-archive-page');
         if (to === page) return;
         // The way up goes back over the entry that opened the page.
-        ctx.history.push(urlFor(to), to ? { link: true } : { back: true });
+        if (!to) { up(urlFor('')); return; }
+        move(urlFor(to), { push: true, way: { link: true } });
         show(to);
         return;
       }
@@ -411,11 +448,18 @@
     ctx.on(doc, 'keydown', (event) => {
       if (event.key === 'Escape' && open) setInfo(false);
     });
+    // Whoever scrolls or presses something is where they want to be.
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) ctx.on(doc, type, () => { arriving = null; }, { passive: true });
     ctx.on(global, 'popstate', () => {
+      // Nothing has moved yet, so this is where the page that's left stood.
+      stand();
+      at = entryOf();
       const [to, id] = [pageFrom(global.location.search), bundleFrom(global.location.search)];
-      // Folders in the picker share one address.
-      if (to === page && id === bundle && panel?.popped) panel.popped();
-      else show(to, id);
+      // Folders in the picker share one address, and the list has many.
+      if (to === page && id === bundle && panel?.popped) {
+        panel.popped();
+        if (to === '') { arriving = { ...at, until: Date.now() + ARRIVES_MS }; arrive(); }
+      } else show(to, id, { back: true });
     });
     ctx.on(global, 'resize', measure);
     ctx.onDispose(() => {
@@ -433,7 +477,7 @@
     }, TICK_MS);
   }
 
-  const api = { mount, pageFrom, bundleFrom, urlFor, starRow, strip, lines, about, front, kept, TICK_MS, AGAIN_MS, QUIET_MS, OLD_AFTER_MS };
+  const api = { mount, pageFrom, bundleFrom, urlFor, starRow, strip, lines, about, kept, TICK_MS, AGAIN_MS, QUIET_MS, OLD_AFTER_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchivePage = api;
   // It opens from "more" even when its one read fails, so it can say so itself.

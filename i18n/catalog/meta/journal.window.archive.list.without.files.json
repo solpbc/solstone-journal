@@ -1,0 +1,30 @@
+{
+  "description": "The archive's front page lists everything in it. Each row is a bundle: a whole old drive, folder or export. On a row. That many of its files didn't come through when it came in, so they aren't in it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "ffd3f2a6019da2b2dd341744951e8e3f65375a1487e119354f0eac55e92a8979",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "About one file inside a bundle. Label. The day the file was last changed follows.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "61e8b73503fc2317676217c7782b7859d6e269267839241933c592675e4548d7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

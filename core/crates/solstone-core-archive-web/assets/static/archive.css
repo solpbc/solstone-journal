@@ -162,6 +162,97 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 .archive-bundle-stars { display: flex; align-items: center; gap: 10px; margin: 0; }
 .archive-place .archive-place-bad { color: var(--ink); font-weight: 600; }
 
+/* Everything in the archive: what to show beside the rows, or above them when
+   there's no room. A row's name takes what the other columns leave. */
+.archive-main { min-width: 0; }
+.archive-side { display: none; }
+.archive-filter { box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; text-align: start; text-decoration: none; overflow-wrap: anywhere; cursor: pointer; }
+.archive-filter span:first-child { min-width: 0; }
+.archive-filter span + span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.archive-filter[aria-pressed="true"] { background: var(--orange-wash); font-weight: 600; }
+.archive-filter:hover { text-decoration: underline; text-underline-offset: 3px; }
+.archive-filter:focus-visible, .archive-row-link:focus-visible, .archive-wall a:focus-visible, .archive-pick select:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.archive-side-title { margin: 14px 10px 4px; color: var(--ink-soft); font-size: 0.875rem; }
+.archive-tools { display: grid; gap: 10px; margin: 0 0 8px; }
+.archive-search { position: relative; }
+.archive-search .archive-icon { position: absolute; inset-block-start: 13px; inset-inline-start: 13px; color: var(--ink-soft); pointer-events: none; }
+.archive-search input { box-sizing: border-box; display: block; width: 100%; min-height: 48px; padding-block: 10px; padding-inline: 44px 12px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; }
+.archive-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.archive-picks { display: flex; flex-wrap: wrap; gap: 10px; }
+/* As wide as its longest choice: two that don't fit beside each other stack. */
+.archive-pick { flex: 1 1 auto; max-width: 100%; }
+.archive-pick select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font: inherit; text-overflow: ellipsis; }
+.archive-pick-twice { flex: 1 1 100%; margin: 0; }
+.archive-pick-twice .archive-filter { width: auto; display: inline-flex; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+.archive-rows-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 6px 0; color: var(--ink-soft); font-size: 0.875rem; }
+.archive-rows { margin: 0 0 16px; padding: 0; border-top: 1px solid var(--hairline); list-style: none; }
+.archive-rows:empty { border: 0; margin: 0; }
+.archive-rows.is-old { opacity: 0.55; }
+.archive-rows li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; min-height: 62px; box-sizing: border-box; padding: 9px 0; border-bottom: 1px solid var(--hairline); }
+.archive-rows > li > .archive-icon { color: var(--ink-soft); }
+.archive-row-name { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.archive-row-name b { font-weight: 600; overflow-wrap: anywhere; }
+/* The whole row opens it, and the name alone is the link that's read aloud. */
+.archive-row-link { min-width: 0; color: inherit; text-decoration: none; }
+.archive-row-link::after { content: ''; position: absolute; inset: 0; }
+.archive-row-link:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.archive-row-facts { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.archive-row-line { flex: 1 1 100%; color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+.archive-rows mark { background: var(--orange-wash); color: var(--ink); font-weight: 600; }
+.archive-row-where { flex: 1 1 100%; grid-column: 2 / -1; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.35; }
+.archive-row-size, .archive-row-date, .archive-row-count { color: var(--ink-soft); font-size: 0.875rem; text-align: end; white-space: nowrap; }
+.archive-row-date { display: none; }
+.archive-row-count { grid-column: 3 / -1; }
+.archive-step { margin-inline: 6px; color: var(--ink-soft); }
+.archive-chip { padding: 1px 9px; border: 1px solid var(--hairline-2); border-radius: 999px; font-size: 0.8125rem; line-height: 1.5; }
+.archive-chip--needs { border-color: transparent; background: var(--orange-wash); font-weight: 600; }
+.archive-row-years { display: none; }
+.archive-axis { display: none; }
+.archive-count { margin-inline-start: 6px; color: var(--ink-soft); font-weight: 400; }
+.archive-note--told { margin-top: 10px; }
+
+/* Small pictures, in a row or as a wall. */
+.archive-thumb { display: grid; place-items: center; overflow: hidden; width: 24px; height: 24px; border-radius: 4px; background: var(--cream); color: var(--ink-soft); }
+.archive-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.archive-rows--files li, .archive-rows--hits li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.archive-rows--files .archive-thumb, .archive-rows--hits .archive-thumb { width: 40px; height: 40px; }
+.archive-rows--files > li > .archive-icon, .archive-rows--hits > li > .archive-icon { justify-self: center; }
+.archive-rows--pairs li { grid-template-columns: minmax(0, 1fr); }
+.archive-rows--pairs .archive-row-facts { flex: 0 0 auto; }
+.archive-rows--pairs .archive-link { display: inline-flex; align-items: center; min-height: 44px; }
+.archive-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 0 0 16px; padding: 0; list-style: none; }
+.archive-wall a { display: block; color: inherit; }
+.archive-wall .archive-thumb { width: 100%; height: auto; aspect-ratio: 1; }
+.archive-wall a > .archive-icon { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; background: var(--cream); color: var(--ink-soft); }
+.archive-crumbs { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 10px; font-size: 0.9375rem; }
+.archive-crumbs .archive-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 400; }
+.archive-crumbs b { min-width: 0; }
+.archive-note .archive-icon { vertical-align: -4px; }
+.archive-shot { margin: 0 0 8px; }
+.archive-shot img { display: block; max-width: 100%; height: auto; border-radius: 9px; }
+.archive-card.archive-words p[dir] { max-height: 420px; overflow-y: auto; white-space: pre-wrap; color: var(--ink); overflow-wrap: anywhere; }
+.archive-file-facts { max-width: 720px; margin: 0 0 16px; }
+.archive-file-facts div { justify-content: flex-start; padding: 7px 0; border-bottom: 1px solid var(--hairline); }
+.archive-file-facts dt { flex: 0 0 110px; }
+.archive-file-facts dd { flex: 1 1 200px; min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+.archive-file-facts ul { margin: 0; padding: 0; list-style: none; }
+.archive-file-facts li span { margin-inline-start: 8px; color: var(--ink-soft); }
+.archive-file-facts .archive-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; font-weight: 400; }
+.archive-file-facts li { padding: 6px 0; }
+.archive-groups:has(.archive-link) li { padding: 0; }
+.archive-groups .archive-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; }
+.archive-shared { margin: 0 0 16px; padding: 0; list-style: none; }
+.archive-shared li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 52px; border-bottom: 1px solid var(--hairline); }
+.archive-shared span { color: var(--ink-soft); }
+.archive-shared .archive-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* On a narrow page a date has no column of its own beside what was found. */
+@container archive-view (max-width: 639.98px) {
+  .archive-rows--hits .archive-row-size { grid-column: 2; text-align: start; }
+  .archive-rows--hits li > :first-child { align-self: start; margin-block-start: 2px; }
+}
+
 @container archive-view (min-width: 640px) {
   .archive-strip-link { grid-template-columns: 246px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 26px; align-items: center; padding: 12px 20px; }
   .archive-strip-words { grid-column: 2; grid-row: 1 / 3; display: block; align-content: center; min-height: 2.7em; font-size: 0.9375rem; }
@@ -172,6 +263,28 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
   .archive-source { grid-template-columns: auto minmax(0, 1fr) auto; }
   .archive-source > .archive-button { grid-column: auto; }
   .archive-place-checked { grid-column: auto; text-align: end; }
+  .archive-rows:not(.archive-rows--files, .archive-rows--hits, .archive-rows--pairs) li { grid-template-columns: 24px minmax(0, 1fr) 168px 62px; }
+  .archive-rows--files li { grid-template-columns: 40px minmax(0, 1fr) 120px 62px; }
+  .archive-row-date { display: block; }
+  .archive-rows--pairs li { grid-template-columns: minmax(0, 1fr) auto; }
+  .archive-wall { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .archive-pick { flex: 0 1 auto; }
+  .archive-pick-twice { flex: 0 1 auto; }
+  .archive-row-years { display: grid; gap: 4px; color: var(--ink-soft); font-size: 0.8125rem; }
+  .archive-years, .archive-axis { position: relative; display: block; height: 6px; }
+  .archive-years { border-radius: 3px; background: var(--cream); }
+  .archive-years i { position: absolute; inset-block: 0; min-width: 2px; border-radius: 3px; background: var(--orange-ink); }
+  .archive-axis { flex: 0 0 168px; height: 1.2em; margin-inline-end: 74px; font-size: 0.75rem; }
+  .archive-axis i { position: absolute; font-style: normal; }
+}
+
+/* Room for the filters beside the list. */
+@container archive-view (min-width: 860px) {
+  .archive-cols:has(.archive-side) { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 0 26px; align-items: start; }
+  .archive-side { display: block; }
+  .archive-pick--show, .archive-pick-twice { display: none; }
+  .archive-tools { grid-template-columns: minmax(0, 1fr) auto; }
+  .archive-pick { flex: none; }
 }
 
 /* Narrower than that, the longest sentences take a third line. */

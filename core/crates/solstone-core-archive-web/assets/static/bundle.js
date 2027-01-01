@@ -17,27 +17,10 @@
   // A refusal is an answer like any other, not a lost sign-in.
   const sends = (value = {}) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value), bounds: global.READ_BOUNDS.read, noAuthRedirect: true });
 
-  const esc = (value) => global.AppServices.escapeHtml(value);
-  const text = (id, args) => global.JournalI18n.renderHtml(id, args);
-  const plain = (id, args) => global.JournalI18n.render(id, args);
-  const icon = (name) => `<span class="archive-icon" aria-hidden="true">${global.ConveyIcons.svg(name)}</span>`;
-  const size = (bytes) => global.SolArchiveStars.size(bytes);
+  const look = global.SolArchiveLook;
+  const { esc, text, plain, icon, size, number, counted, codeOf, list, many, head } = look;
   const day = (value) => global.SolArchiveStars.day(value);
-  const number = (value) => value.toLocaleString(global.JournalI18n.formatLocale);
-  const counted = (value, more = []) => [['count_quantity', global.JournalI18n.cardinalQuantity(value)], ['count', number(value)], ...more];
-  const codeOf = (error) => (error && ((error.payload && error.payload.reason_code) || error.reasonCode)) || '';
-  const list = (value) => (Array.isArray(value) ? value : []);
-  const many = (value) => Number(value) || 0;
 
-  const GROUPS = {
-    photo: 'journal.window.archive.bundle.group.photo',
-    video: 'journal.window.archive.bundle.group.video',
-    audio: 'journal.window.archive.bundle.group.audio',
-    document: 'journal.window.archive.bundle.group.document',
-    mail: 'journal.window.archive.bundle.group.mail',
-    bundle: 'journal.window.archive.bundle.group.bundle',
-    other: 'journal.window.archive.bundle.group.other',
-  };
   // What it waits for, as a heading and a sentence, each with what it names.
   const WAITS = {
     unread_files: [['journal.window.archive.bundle.wait.unread.title', 'count'], ['journal.window.archive.bundle.wait.unread']],
@@ -99,10 +82,9 @@
     changed: 'journal.window.archive.bundle.left.changed',
   };
 
-  const head = (title, line = '') => `<h1 class="page-title" tabindex="-1">${title}</h1>${line ? `<p class="archive-lede">${line}</p>` : ''}`;
   const button = (act, label, main = false) => `<button type="button" class="archive-button${main ? ' archive-button--main' : ''}" data-bundle="${act}">${label}</button>`;
   const named = (id, name, more = []) => text(id, [['bundle', name], ...more]);
-  const nameOf = (bundle) => bundle.name || plain('journal.window.archive.bundle.nameless');
+  const nameOf = (bundle) => bundle.name || look.nameless();
 
   const waitOf = (bundle) => (bundle.state === 'saving' && bundle.saving && bundle.saving.waits)
     || (bundle.state === 'reading' && bundle.reading && bundle.reading.waits) || null;
@@ -287,19 +269,32 @@
       <div class="archive-actions">${stars}${['damaged', 'refused'].includes(bundle.state) ? '' : button('name', text('journal.window.archive.bundle.name'))}</div>`;
   }
 
+  // The other bundles that have some of the same files. Nothing to do about it.
+  function shared(state) {
+    const { pairs, names } = state.shared || {};
+    if (!list(pairs).length) return '';
+    const row = (one) => {
+      const called = (id) => (names && names[id]) || look.nameless();
+      return `<li><b class="archive-path">${esc(called(one.first === state.bundle.id ? one.later : one.first))}</b><span>${look.shares(one)}</span>${look.linkTo(look.at(one.later, { twice: '1' }), text('journal.window.archive.bundle.shared.which'), ` aria-label="${text('journal.window.archive.bundle.shared.which.with', [['bundle', called(one.later)]])}"`)}</li>`;
+    };
+    return `<h2 class="archive-section">${text('journal.window.archive.bundle.shared')}</h2><ul class="archive-shared">${pairs.map(row).join('')}</ul>`;
+  }
+
   function whole(state, now) {
     const bundle = state.bundle;
     const groups = list(bundle.groups).filter((one) => many(one.files));
     const keep = bundle.original && bundle.original.is === 'keep' && bundle.state === 'in_archive'
       ? KEEP[bundle.original.why] || 'journal.window.archive.bundle.keep.other' : '';
     const stop = onItsWay(bundle) && !state.asked;
+    const saved = bundle.state === 'in_archive';
     return `${title(state)}${last(bundle, state)}${stands(state, now)}
       ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
       ${!waitOf(bundle) && state.asked ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : ''}
       ${keep ? `<p class="archive-card archive-card--note">${text(keep)}</p>` : ''}
       ${bundle.state === 'in_archive' ? missing(state) : ''}
       ${groups.length ? `<h2 class="archive-section">${text('journal.window.archive.bundle.inside')}</h2>
-        <ul class="archive-groups">${groups.map((one) => `<li>${text(GROUPS[one.kind] || GROUPS.other, counted(many(one.files)))}</li>`).join('')}</ul>` : ''}
+        <ul class="archive-groups">${groups.map((one) => `<li>${saved ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}
+      ${saved ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle.id))}" data-archive-look>${text('journal.window.archive.bundle.look')}</a></div>${shared(state)}` : ''}
       ${stop ? (bundle.quiet ? `<p class="archive-note">${text('journal.window.archive.bundle.quiet')}</p>` : `<div class="archive-actions">${button('stop', text('journal.window.archive.bundle.stop'))}</div>`) : ''}`;
   }
 
@@ -339,7 +334,7 @@
     const url = `${API}${encodeURIComponent(id)}`;
     const state = {
       bundle: null, missing: false, error: null, asking: '', finish: null, folders: false, away: false, changed: false,
-      asked: '', askedAt: 0, unsent: '', seen: false, left: null, naming: false, name: '', saving: false, unnamed: false,
+      asked: '', askedAt: 0, unsent: '', seen: false, left: null, naming: false, name: '', saving: false, unnamed: false, shared: null,
     };
     let gone = false;
     let drawn = '';
@@ -350,6 +345,17 @@
     let composing = false; // a word is being put together in the name, which a new field would cut off
 
     const field = () => box.querySelector('#archive-bundle-name');
+
+    // Asked once for each visit: the journal goes through every file for it.
+    async function share() {
+      if (state.shared) return;
+      state.shared = {};
+      try { state.shared = (await ctx.read(`/app/archive/api/shared?${new URLSearchParams({ bundle: id, limit: '3' })}`)) || {}; } catch { /* Nothing is said about it then. */ }
+      if (gone) return;
+      state.sharing = false;
+      draw();
+      host.drawn();
+    }
 
     function draw() {
       if (gone || composing) return;
@@ -368,10 +374,12 @@
       drawn = same;
       box.innerHTML = next;
       if (field()) field().value = state.name;
-      if (shown && shown !== at) (field() || box.querySelector('.page-title'))?.focus({ preventScroll: true });
+      // Somebody who is on the line above, or further off, stays there.
+      if (shown && shown !== at && (inside || !active || active === box.ownerDocument.body)) (field() || box.querySelector('.page-title'))?.focus({ preventScroll: true });
       else if (caret && field()) { field().focus({ preventScroll: true }); field().setSelectionRange?.(...caret); }
       else if (inside) (box.querySelector(`[data-bundle="${act}"]`) || box.querySelector('.page-title'))?.focus({ preventScroll: true });
       shown = at;
+      host.drawn();
     }
 
     const leftId = () => {
@@ -390,6 +398,8 @@
       // Asked for and not begun, also from another page or before a reload.
       if (bundle.stopping) Object.assign(state, { asked: 'stop', askedAt: Date.now(), asking: '', unsent: '' });
       if (!bundle.last) state.seen = false;
+      host.names.set(id, bundle.name || '');
+      if (bundle.state === 'in_archive') share();
       // The list on the page is of something else now.
       if (state.left && state.left.of !== leftId()) { state.left = null; turn += 1; }
       if (state.asking === 'finish' && !finishes(bundle)) state.asking = '';
@@ -541,6 +551,9 @@
 
     return {
       draw,
+      // What it shares with others takes long, and is only waited for when the
+      // link that was left by is in there.
+      ready: (here) => Boolean(state.missing || state.error || (state.bundle && (here || state.bundle.state !== 'in_archive' || state.sharing === false))),
       tick() {
         if (state.missing) return;
         const moves = state.asked || (state.bundle && onItsWay(state.bundle) && !waitOf(state.bundle) && !stuck(state.bundle));

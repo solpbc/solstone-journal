@@ -1,0 +1,16 @@
+{
+  "description": "About one file inside a bundle. The heading before says that it isn't in the archive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bed34502fbab5d629ddc2180ab9b2d35ea2af58b092fb2149d9cbb15751e7bbc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

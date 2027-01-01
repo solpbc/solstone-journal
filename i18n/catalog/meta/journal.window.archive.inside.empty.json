@@ -1,0 +1,16 @@
+{
+  "description": "Inside a bundle: its folders and files, as they were on the old drive or in the export. A folder with nothing in it, as far as the journal knows.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bca45bfac459aba1fc8fefdf5ff0b1d224487344f75d60463305f36b65f2cc38",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "The same file can be in several bundles. Read aloud for the link. It starts like the words that show.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $bundle } is the name the owner gave the bundle. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "bundle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2efeb949f29919b1b3e82e6d949963e6dd2831733e5e4be8b6feb6dd985a14bf",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

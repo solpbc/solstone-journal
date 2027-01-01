@@ -1,0 +1,16 @@
+{
+  "description": "Where an owner looks for what's inside a bundle, when that can't be shown yet.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2066b00ea15ab3b4c5d8a9a315efe24804c04c3eb99b94a8e0bc4b2a1c6feb5c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

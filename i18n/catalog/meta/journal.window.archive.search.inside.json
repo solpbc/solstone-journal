@@ -1,0 +1,16 @@
+{
+  "description": "The archive's search looks in the names of bundles and in what's inside them. Heading over the files and folders that match. A number follows.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aed747feaf3ed2a263da5de59aed4cca4d8e39f3b5d08a49c09da09c811dbb78",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

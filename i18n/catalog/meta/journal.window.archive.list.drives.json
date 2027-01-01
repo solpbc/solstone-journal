@@ -1,0 +1,16 @@
+{
+  "description": "The archive's front page lists everything in it. Each row is a bundle: a whole old drive, folder or export. Filter: bundles that came from a whole drive. A number follows.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26678d878ee0730078bec54e7ac556383cf4188d33e04a1f806a137ff19533be",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

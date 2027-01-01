@@ -1,0 +1,16 @@
+{
+  "description": "The same file can be in several bundles. Heading of a page with one bundle's files that are also in an earlier bundle, or twice in this one.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "66402d31fe3ac1ad11eda1a3bb30632978af7007ff317a96f80ef035d0447014",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

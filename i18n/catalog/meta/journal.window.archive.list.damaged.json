@@ -1,0 +1,16 @@
+{
+  "description": "The archive's front page lists everything in it. Each row is a bundle: a whole old drive, folder or export. On a row. The journal's record of this bundle is damaged, not the files in it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f6b8783fd3f158a355dbae3652e02d142f3179d891185506e0e9348e8d017c1e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

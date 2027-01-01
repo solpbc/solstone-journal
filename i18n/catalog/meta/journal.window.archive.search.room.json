@@ -1,0 +1,25 @@
+{
+  "description": "The archive's search looks in the names of bundles and in what's inside them. Names the bundles that weren't searched, and why.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $names } is one or more names of bundles. { $size } is a size, such as 900 MB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "807b4634f8592a1240b5f2241a22df676428d8c7a32013770bc6a2d4e363519e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "About one file inside a bundle. Title of the page while it loads.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "99365b79c66b90e7c4e3d87801a67928c22e881c96b73f315b419d6fcee7eff3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

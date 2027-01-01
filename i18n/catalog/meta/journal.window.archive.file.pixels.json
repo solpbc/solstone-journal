@@ -1,0 +1,16 @@
+{
+  "description": "About one file inside a bundle. Label. The width and height of a picture follow, such as 4,032 × 3,024.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e024e3dd90e68aea6921f30440671a99c7a38951e941cf4b60bd2862981072c1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

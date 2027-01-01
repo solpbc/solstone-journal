@@ -1,0 +1,16 @@
+{
+  "description": "The archive's search looks in the names of bundles and in what's inside them. Some files can't be searched, so this doesn't say that no file has the words.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5f881ed2186e204379b32fa95c93d38a5d967379c54e11d2acaae9ee81c817b0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

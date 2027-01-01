@@ -112,9 +112,9 @@ function page({ search = '', answers = [], journal = null } = {}) {
     ownerDocument: { documentElement: { style: { setProperty() {}, removeProperty() {} } } },
   };
   const document = { addEventListener() {}, getElementById: (id) => (id === 'archive-root' ? root : null), activeElement: null };
-  const location = { search };
+  const location = { search, origin: 'http://journal.test', pathname: '/app/archive/' };
   const sandbox = {
-    document, location, URLSearchParams, scrollTo() {},
+    document, location, URL, URLSearchParams, scrollTo() {},
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : [clock.now])); }
       static now() { return clock.now; }
@@ -151,9 +151,16 @@ function page({ search = '', answers = [], journal = null } = {}) {
       }
     },
   };
-  for (const file of ['stars.js', 'key.js', 'setup.js', 'bring.js', 'bundle.js', 'archive.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'bundle.js', 'list.js', 'inside.js', 'archive.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
+  // The front page has its own test. Here it's a heading and its buttons.
+  context.window.SolArchiveList.mount = (into, _ctx, host) => {
+    const draw = () => { into.innerHTML = `<h1 class="page-title" tabindex="-1"></h1>${host.buttons(host.now())}`; };
+    draw();
+    return { draw, tick() {}, popped() {}, finished: () => false, go() {} };
+  };
+  context.window.history = { state: null };
   const wrote = [];
   const asked = [];
   const said = [];
@@ -230,7 +237,7 @@ function page({ search = '', answers = [], journal = null } = {}) {
       }
     },
     async click(matches) {
-      const target = { closest: (selector) => (Object.keys(matches).some((one) => selector.includes(one)) ? { getAttribute: () => Object.values(matches)[0] } : null) };
+      const target = { closest: (selector) => (Object.keys(matches).some((one) => selector.includes(one)) ? { getAttribute: () => Object.values(matches)[0], hasAttribute: () => false } : null) };
       events.root.click({ target, preventDefault() {} });
       await settle();
     },
@@ -366,19 +373,6 @@ function words(now) {
     assert.strictEqual(line({ do: 'test_key' }), line({ do: 'plug_in_source', bundle: 'b7' }));
   });
 
-  await test('the front page counts what is in, not what is on its way', async () => {
-    const shown = async (now) => {
-      const at = page({ answers: [now] });
-      await at.open();
-      return at.root.innerHTML.split('archive-lede')[1];
-    };
-    const first = (needs) => on({ stars: undefined, bundles: 1, reason: undefined, next: { do: 'wait' }, waiting: waiting({ needs_you: needs }, { why: needs ? 'password' : 'on_its_way' }) });
-    assert.strictEqual(await shown(on({ bundles: 3 })), await shown(on({ bundles: 4, waiting: waiting() })));
-    assert.ok(/<h2>/.test(await shown(first(0))));
-    assert.notStrictEqual(await shown(first(0)), await shown(first(1)));
-    assert.strictEqual(await shown(first(1)), await shown({ ...EMPTY, key: { state: 'tested' } }));
-  });
-
   await test('the empty archive never says to test "it" before naming the key', () => {
     const named = words(EMPTY)[1];
     assert.ok(/recovery key/.test(named), named);
@@ -461,40 +455,6 @@ function words(now) {
     assert.strictEqual(at.root.innerHTML, good);
   });
 
-  const COMING = 'bundles?state=queued,reading,saving,refused,damaged';
-  await test('the front page lists what is on its way, each with its own page', async () => {
-    const rows = [
-      { id: 'b7', name: 'thinkpad, <old>', state: 'saving', percent: 71, needs_you: 'unread_files' },
-      { id: 'b8', name: 'takeout', state: 'saving', percent: 12 }, { id: 'b9', name: 'stick', state: 'reading' }, { id: 'b10', state: 'queued' },
-      { id: 'b11', name: 'zip disk', state: 'damaged', from: 'drive', needs_you: 'failed' },
-    ];
-    const now = on({ waiting: waiting({ count: 4 }) });
-    const at = page({ journal: { now, [COMING]: { bundles: rows } } });
-    await at.open();
-    const html = at.boxes.body.innerHTML;
-    assert.deepStrictEqual([...html.matchAll(/data-archive-bundle="(\w+)"/g)].map(([, id]) => id), ['b7', 'b8', 'b9', 'b10', 'b11']);
-    assert.ok(!html.includes('<old>') && /12%/.test(html) && !/71%/.test(html) && !/undefined/.test(html));
-    assert.ok(/data-archive-page="bring"/.test(html));
-    await at.click({ 'a[data-archive-bundle]': 'b8' });
-    assert.deepStrictEqual(at.history.at(-1).map((one) => JSON.stringify(one)), ['"/app/archive/?bundle=b8"', '{"link":true}']);
-    assert.ok(/data-archive-panel="bundle"/.test(at.boxes.body.innerHTML));
-    // Going up reads them again.
-    at.journal[COMING] = { bundles: [{ id: 'b9', name: 'stick', state: 'refused' }] };
-    await at.back('');
-    const after = at.boxes.body.innerHTML;
-    assert.ok(/data-archive-bundle="b9"/.test(after) && !/data-archive-bundle="b[78]"/.test(after), after);
-    const says = (id) => after.includes(at.window.JournalI18n.renderHtml(`journal.window.archive.front.${id}`));
-    assert.ok(says('way.refused') && !says('way'));
-    // One that couldn't come in is told also when nothing else is on its way.
-    const only = page({ journal: { now: on(), [COMING]: { bundles: [{ id: 'b9', name: 'stick', state: 'refused' }] } } });
-    await only.open();
-    assert.ok(/data-archive-bundle="b9"/.test(only.boxes.body.innerHTML));
-    // The list can fail and the page still stands.
-    const without = page({ journal: { now, [COMING]: new Error('no') } });
-    await without.open();
-    assert.ok(/data-archive-page="bring"/.test(without.boxes.body.innerHTML));
-  });
-
   await test('the line under the stars leads to the one it names, and to none when there are more', async () => {
     const line = async (now) => { const at = page({ answers: [now] }); await at.open(); return at.boxes.lines.innerHTML; };
     assert.ok(/data-archive-bundle="b7"/.test(await line(on({ waiting: waiting() }))));
@@ -507,12 +467,12 @@ function words(now) {
 
   await test('a bundle\'s address opens it, back leaves it, and a made-up one is the front page', async () => {
     const IT = { id: 'b7', name: 'thinkpad', state: 'queued' };
-    const at = page({ search: '?bundle=b7', journal: { now: on(), 'bundles/b7': IT, [COMING]: { bundles: [] } } });
+    const at = page({ search: '?bundle=b7', journal: { now: on(), 'bundles/b7': IT } });
     await at.open();
     assert.ok(/thinkpad/.test(at.root.innerHTML) && /archive-strip/.test(at.boxes.top.innerHTML));
     await at.pass(2_000);
     await at.back('');
-    assert.ok(!/data-archive-panel/.test(at.boxes.body.innerHTML));
+    assert.ok(!/data-archive-panel="(?!front)/.test(at.boxes.body.innerHTML));
     await at.back('?bundle=b7');
     at.journal['bundles/b8'] = { id: 'b8', name: 'stick', state: 'queued' };
     await at.back('?bundle=b8');
@@ -522,12 +482,12 @@ function words(now) {
     for (const search of ['?bundle=', '?bundle=../now', `?bundle=${'x'.repeat(65)}`, '?bundle=%3Cb%3E']) {
       const odd = page({ search, answers: [on()] });
       await odd.open();
-      assert.ok(!/data-archive-panel/.test(odd.boxes.body.innerHTML), search);
+      assert.ok(!/data-archive-panel="(?!front)/.test(odd.boxes.body.innerHTML), search);
     }
     for (const search of ['?bundle=b7', '?page=bring']) {
       const off = page({ search, answers: [OFF] });
       await off.open();
-      assert.ok(!/data-archive-panel/.test(off.boxes.body.innerHTML) && /data-archive-page="setup"/.test(off.boxes.body.innerHTML));
+      assert.ok(!/data-archive-panel="(?!front)/.test(off.boxes.body.innerHTML) && /data-archive-page="setup"/.test(off.boxes.body.innerHTML));
     }
   });
 
@@ -734,7 +694,7 @@ function words(now) {
     // Opened again, this address is the archive, not a question that's answered.
     assert.deepStrictEqual(at.history.at(-1), ['/app/archive/', 'in place']);
     await at.click({ 'a[data-archive-page]': '' });
-    assert.ok(!/data-archive-panel/.test(at.boxes.body.innerHTML));
+    assert.ok(!/data-archive-panel="(?!front)/.test(at.boxes.body.innerHTML));
   });
 
   await test('each way it can fail has a sentence, a next try and another drive', async () => {
@@ -943,7 +903,7 @@ function words(now) {
     for (const kind of ['fresh', 'writing', 'red', 'unreadable']) {
       assert.strictEqual(await link({ ...EMPTY, bar: { of: GB, parts: [part({ fresh: 0, [kind]: 1 })] } }), false, kind);
     }
-    assert.ok(!/data-archive-panel/.test((await setup({ now: on() })).boxes.body.innerHTML));
+    assert.ok(!/data-archive-panel="(?!front)/.test((await setup({ now: on() })).boxes.body.innerHTML));
   });
 
   await test('a drive\'s name can be anything, missing or the same as another', async () => {
@@ -1029,7 +989,7 @@ function words(now) {
     for (const search of ['', '?page=kept']) {
       for (const [state, there] of [['untested', true], ['due', true], ['overdue', true], ['tested', false]]) {
         const at = await keyed({ search, now: { ...UNTESTED, key: { state } } });
-        assert.strictEqual(/data-archive-page="key"/.test(at.boxes.body.innerHTML), there, `${search} ${state}`);
+        assert.strictEqual(/data-archive-page="key"/.test(at.root.innerHTML), there, `${search} ${state}`);
       }
     }
   });

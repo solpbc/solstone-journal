@@ -34597,12 +34597,7 @@ journal.window.archive.about.need = an external drive you can unplug and keep. i
 
 journal.window.archive.about.out = for now, getting anything back out means typing commands, with your recovery key, a free tool and the instructions you keep with the key.
 
-journal.window.archive.front.lede = cold storage. things go in whole, to the drive you chose, and you can always see what's here.
-
-journal.window.archive.front.bundles = { $count_quantity ->
-        [one] { $count } bundle in the archive.
-       *[other] { $count } bundles in the archive.
-    }
+journal.window.archive.front.lede = cold storage. things go in whole, to the drive you chose, and you can see what's here.
 
 journal.window.archive.front.first.title = your first bundle is on its way in
 
@@ -34610,7 +34605,7 @@ journal.window.archive.front.empty.title = this is cold storage.
 
 journal.window.archive.front.empty.what = put in an old drive, or a whole export. each one is a bundle, kept just as it came.
 
-journal.window.archive.front.empty.list = your journal lists what's inside and makes it searchable, so you can always see what's here.
+journal.window.archive.front.empty.list = your journal lists what's inside and makes it searchable, so you can see what's here.
 
 journal.window.archive.front.empty.where = the files go to "{ $place }". your journal holds the list.
 
@@ -35391,3 +35386,233 @@ journal.window.archive.bundle.last.place = the archive's drive isn't there. plug
 journal.window.archive.bundle.last.changed = a file has changed since your journal listed it.
 
 journal.window.archive.bundle.last.other = this page doesn't know why. if it keeps happening, give support this code.
+
+journal.window.archive.list.loading = loading the list…
+
+journal.window.archive.list.failed = couldn't load the list.
+
+journal.window.archive.list.count = { $count_quantity ->
+        [one] { $count } bundle
+       *[other] { $count } bundles
+    }
+
+journal.window.archive.list.none = nothing here right now.
+
+journal.window.archive.list.show = what to show
+
+journal.window.archive.list.all = all
+
+journal.window.archive.list.drives = drives
+
+journal.window.archive.list.folders = folders
+
+journal.window.archive.list.files = files
+
+journal.window.archive.list.numbered = { $name } ({ $count })
+
+journal.window.archive.list.sort = sort by
+
+journal.window.archive.list.sort.added = added last
+
+journal.window.archive.list.sort.years = oldest files
+
+journal.window.archive.list.sort.size = largest
+
+journal.window.archive.list.sort.name = by name
+
+journal.window.archive.list.worth = worth a look
+
+journal.window.archive.list.twice = in more than one bundle
+
+journal.window.archive.list.without.files = { $count_quantity ->
+        [one] { $count } file missing
+       *[other] { $count } files missing
+    }
+
+journal.window.archive.list.without.parts = missing: { $names }
+
+journal.window.archive.list.damaged = record damaged
+
+journal.window.archive.list.years = { $from } – { $to }
+
+journal.window.archive.search.label = search names and what's inside
+
+journal.window.archive.search.names = in the names
+
+journal.window.archive.search.names.none = no bundle has that in its name.
+
+journal.window.archive.search.inside = inside bundles
+
+journal.window.archive.search.inside.none = nothing found inside bundles.
+
+journal.window.archive.search.looking = looking…
+
+journal.window.archive.search.yet = nothing so far.
+
+journal.window.archive.search.failed = couldn't search inside bundles.
+
+journal.window.archive.search.said = names that match: { $names }. found inside bundles: { $files }.
+
+journal.window.archive.search.waiting = { $count_quantity ->
+        [one] { $count } bundle is still on its way in, so it isn't searched yet.
+       *[other] { $count } bundles are still on their way in, so they aren't searched yet.
+    }
+
+journal.window.archive.search.ready = getting ready: { $names }. what's found there shows up here by itself.
+
+journal.window.archive.search.room = not searched: { $names }. your journal's computer needs at least { $size } more free space for that.
+
+journal.window.archive.search.damaged = not searched, because your journal's record is damaged: { $names }.
+
+journal.window.archive.search.now = not searched right now: { $names }.
+
+journal.window.archive.search.others = { $count_quantity ->
+        [one] { $count } more
+       *[other] { $count } more
+    }
+
+journal.window.archive.look.ready = your journal is getting this ready to look through. for a big bundle that can take a few minutes.
+
+journal.window.archive.look.room = your journal's computer needs { $size } more free space before you can look through this.
+
+journal.window.archive.look.now = this can't be looked through right now. try again in a while.
+
+journal.window.archive.look.damaged = your journal's record of this bundle is damaged, so it can't be looked through.
+
+journal.window.archive.look.yet = you can look through this once the archive has all of it.
+
+journal.window.archive.look.absent = not in the archive
+
+journal.window.archive.look.unnamed = no name
+
+journal.window.archive.inside.folders = folders
+
+journal.window.archive.inside.where = where you are
+
+journal.window.archive.inside.loading = loading what's inside…
+
+journal.window.archive.inside.failed = couldn't load what's inside.
+
+journal.window.archive.inside.gone.title = this isn't here
+
+journal.window.archive.inside.gone = the bundle was removed, or the address isn't right.
+
+journal.window.archive.inside.list = this comes from your journal's own list, so the archive's drive doesn't have to be plugged in.
+
+journal.window.archive.inside.zip = this is inside "{ $file }", part of "{ $bundle }".
+
+journal.window.archive.inside.files = { $count_quantity ->
+        [one] { $count } file
+       *[other] { $count } files
+    }
+
+journal.window.archive.inside.closed = this folder couldn't be opened
+
+journal.window.archive.inside.system = a folder the system keeps for itself. it couldn't be opened.
+
+journal.window.archive.inside.locked = locked
+
+journal.window.archive.inside.empty = nothing is listed in here.
+
+journal.window.archive.inside.none = nothing of this kind in here.
+
+journal.window.archive.inside.photo = photos
+
+journal.window.archive.inside.video = videos
+
+journal.window.archive.inside.audio = audio
+
+journal.window.archive.inside.document = documents
+
+journal.window.archive.inside.mail = mail
+
+journal.window.archive.inside.bundle = zips and other packed files
+
+journal.window.archive.inside.other = other files
+
+journal.window.archive.file.title = file
+
+journal.window.archive.file.absent = it didn't come through when the bundle came in, so the archive doesn't have it. keep the original.
+
+journal.window.archive.file.preview = a small preview. the full file is in the archive.
+
+journal.window.archive.file.words = the words inside
+
+journal.window.archive.file.words.more = only the first part is shown.
+
+journal.window.archive.file.open = look inside
+
+journal.window.archive.file.taken = date taken
+
+journal.window.archive.file.dated = last changed
+
+journal.window.archive.file.size = size
+
+journal.window.archive.file.pixels = pixels
+
+journal.window.archive.file.was = found in
+
+journal.window.archive.file.also = also in
+
+journal.window.archive.file.also.more = { $count_quantity ->
+        [one] and { $count } more place
+       *[other] and { $count } more places
+    }
+
+journal.window.archive.file.none = there's no preview for this kind of file.
+
+journal.window.archive.file.locked = it's locked with a password, so your journal couldn't look inside.
+
+journal.window.archive.file.damaged = it's damaged, so your journal couldn't look inside.
+
+journal.window.archive.file.format = your journal can't open this kind of file yet.
+
+journal.window.archive.file.deep = it's under too many layers of packed files, so your journal didn't open it.
+
+journal.window.archive.file.expands = unpacked, it would take up far too much space, so your journal didn't open it.
+
+journal.window.archive.file.opened = the same file is somewhere else in this bundle, and your journal opened that one.
+
+journal.window.archive.file.room = it was too big to unpack in the space there was, so your journal didn't open it.
+
+journal.window.archive.file.changed = it changed while your journal read it, so it wasn't opened.
+
+journal.window.archive.file.unread = your journal couldn't read what's in it.
+
+journal.window.archive.file.held = this looks like it holds passwords or keys, so your journal kept its name and nothing from inside it.
+
+journal.window.archive.file.empty = this file is empty.
+
+journal.window.archive.file.big = it's too big for your journal to read.
+
+journal.window.archive.file.link = this points to another file. it has nothing of its own in it.
+
+journal.window.archive.file.special = this is something a computer uses to run. it has nothing in it to show.
+
+journal.window.archive.bundle.shared = in other bundles too
+
+journal.window.archive.bundle.shared.which = see which files
+
+journal.window.archive.bundle.shared.which.with = see which files of "{ $bundle }" are in the archive more than once
+
+journal.window.archive.bundle.look = look through its folders
+
+journal.window.archive.twice.title = in the archive more than once
+
+journal.window.archive.twice.keeps = every bundle stays whole, so the same file can be here more than once. there's nothing to do.
+
+journal.window.archive.twice.files = { $count_quantity ->
+        [one] { $count } file, { $size }
+       *[other] { $count } files, { $size }
+    }
+
+journal.window.archive.twice.files.most = { $count_quantity ->
+        [one] { $count } file, up to { $size }
+       *[other] { $count } files, up to { $size }
+    }
+
+journal.window.archive.twice.first = also in: { $place }
+
+journal.window.archive.twice.none = no file is in more than one bundle.
+
+journal.window.archive.twice.none.here = no file in this bundle is in the archive more than once.
