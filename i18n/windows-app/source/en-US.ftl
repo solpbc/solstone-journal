@@ -354,3 +354,5 @@ journal.windows.page.pending = waiting for your browser to open the page…
 journal.windows.page.failed = couldn't open your journal in your browser.
 
 journal.windows.status.retrying = couldn't check your journal's status. this window will keep trying.
+journal.windows.stop.failed = couldn't confirm that your journal stopped. check its status here before you try again.
+journal.windows.updates.restore.failed = your journal's run state may have changed. check run state before trying again.

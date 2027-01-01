@@ -1,0 +1,16 @@
+{
+  "description": "Windows journal app updates restore failed.",
+  "context": "Shown above expandable error details. Run state is the name of a tab.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 230,
+  "source_revision": "0fc12de7dd5ba49da49b2a9a3ebbe566adc95d08e6447a74e953af81380fa652",
+  "risk": "routine",
+  "auto_merge": true
+}

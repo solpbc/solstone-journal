@@ -500,6 +500,8 @@ m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365 = đang khởi độ
 
 m6a6f75726e616c2e77696e646f77732e73746f70 = dừng
 
+m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564 = couldn't confirm that your journal stopped. check its status here before you try again.
+
 m6a6f75726e616c2e77696e646f77732e7469746c65 = journal
 
 m6a6f75726e616c2e77696e646f77732e7472792e616761696e = thử lại
@@ -589,6 +591,8 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e70726566732e736176652e6661696c6
 m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379 = không gửi dữ liệu sử dụng. mỗi lần kiểm tra lấy danh sách phiên bản. chỉ tải xuống trong nền khi kết nối không giới hạn dữ liệu.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65 = đã tải xuống phiên bản { $downloaded }. nhật ký sẽ cài bản đó khi ứng dụng journal khởi động lần tới.
+
+m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564 = your journal's run state may have changed. check run state before trying again.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b = thử kiểm tra lại
 

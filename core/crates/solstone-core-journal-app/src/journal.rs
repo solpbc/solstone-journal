@@ -66,6 +66,17 @@ pub fn run(args: &[&str]) -> Result<String, String> {
         return Ok(stdout);
     }
     let stderr = String::from_utf8_lossy(&output.stderr);
+    if matches!(
+        args,
+        [
+            "service",
+            "stop" | "__stop-for-update" | "__restore-update-intent"
+        ]
+    ) && !stderr.trim().is_empty()
+    {
+        // Preserve the original failure alongside any failed recovery.
+        return Err(stderr.trim().to_owned());
+    }
     let reason = stderr
         .lines()
         .rev()

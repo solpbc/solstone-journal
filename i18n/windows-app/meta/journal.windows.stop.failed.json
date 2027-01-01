@@ -1,0 +1,16 @@
+{
+  "description": "Windows journal app stop failed.",
+  "context": "Shown above expandable error details. Run state is the name of a tab.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 230,
+  "source_revision": "89dea6348e9cddf13f9cb2f0d47d4e5d34d700a3cf8c2c1a4777982507192990",
+  "risk": "routine",
+  "auto_merge": true
+}

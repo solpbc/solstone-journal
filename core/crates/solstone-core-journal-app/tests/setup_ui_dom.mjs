@@ -10,11 +10,15 @@ import { fileURLToPath } from 'node:url';
 // page up when that reply is a refusal; Node would stop the process.
 process.on('unhandledRejection', () => {});
 
+const preflight = process.argv.includes('--preflight');
+const plain = preflight || process.argv.includes('--plain') || process.argv.includes('--deferred');
+const deferred = process.argv.includes('--deferred');
 const darkResume = process.argv.includes('--dark-resume');
 const otherAccount = process.argv.includes('--other-account');
-const dark = process.argv.includes('--dark') || darkResume || otherAccount;
-let darkProbe = otherAccount ? 'complete' : 'incomplete';
+const dark = plain || process.argv.includes('--dark') || darkResume || otherAccount;
+let darkProbe = plain || otherAccount ? 'complete' : 'incomplete';
 let darkStatus = darkResume ? { ...statusBody('running', true), set_up: true, service: { ...statusBody('running', true).service, starts_at_sign_in: false } } : null;
+if (plain) darkStatus = { ...statusBody('stopped', true), set_up: true };
 if (otherAccount) darkStatus = { ...statusBody('other-account', true), set_up: true };
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -462,6 +466,7 @@ const calls = [];
 const inbox = [];
 let pairingStatusAnswer = { used: false };
 const statusPlan = [];
+const stopPlan = [];
 const startPlan = [];
 const syncPlan = [];
 const identityPlan = [];
@@ -600,7 +605,9 @@ window.chrome = {
       if (cmd === 'init') {
         send(id, true, {
           value: {
-            launch: 'sign-in',
+            launch: plain ? 'plain' : 'sign-in',
+            interrupted_update: deferred,
+            update: preflight ? { phase: 'failed', failure: 'install', detail: 'cache busy' } : deferred ? { phase: 'failed', failure: 'stop', detail: 'stop timed out' } : null,
             app_version: '0',
             about: 'about',
             default_location: 'C:\\journal',
@@ -680,6 +687,10 @@ window.chrome = {
         } else {
           send(id, true, { value: {} });
         }
+        return;
+      }
+      if ((cmd === 'quit' || cmd === 'stop') && stopPlan.length) {
+        send(id, false, { error: stopPlan.shift() });
         return;
       }
       if (cmd === 'ping' || cmd === 'holdsJournal' || cmd === 'quit' || cmd === 'adminTerminal') {
@@ -847,6 +858,20 @@ if (calls.some(c => c.cmd === 'flow' && c.args?.intent === 'start-setup') || cal
 }
 pass('initial status failure then retry');
 
+if (plain) {
+  await flush(); await flush();
+  const starts = calls.filter(c => c.cmd === 'start').length;
+  if (starts !== (deferred ? 0 : 1) || calls.some(c => c.args?.action === 'install')) {
+    throw new Error('plain launch lost the distinction between opening and update recovery');
+  }
+  if (deferred && !$('pane').querySelector('[data-notice="update"]')?.textContent.includes('stop timed out')) {
+    throw new Error('interrupted update was hidden on opening');
+  }
+  pass('plain opening respects an interrupted update');
+  console.log(`DOM CASES: ${passed} passed`);
+  process.exit(0);
+}
+
 if (otherAccount) {
   await flush(); await flush();
   const shown = $('pane').textContent;
@@ -888,6 +913,19 @@ if (darkResume) {
   if ($('pane').textContent.includes('Run removal failed')) throw new Error('registration retry did not clear recovered error');
   if (calls.some(c => c.cmd === 'flow')) throw new Error('dark resume admitted new flow');
   pass('dark sign-in waits for owner shown');
+  stopPlan.push('lost stop reply', 'task busy');
+  statusPlan.push({ fail: 'readback refused' });
+  $('quit').click();
+  await flush();
+  if (visible($('overlay')) || !visible($('main')) ||
+      !$('pane').querySelector('[data-notice="stop"]')?.querySelector('details')?.textContent.includes('lost stop reply') ||
+      !$('pane').querySelector('[data-notice="status"]')) throw new Error('quit failure hid the window or diagnostics');
+  statusPlan.push(darkStatus);
+  click('stop');
+  await flush();
+  if (!$('pane').querySelector('[data-notice="stop"]')?.textContent.includes('task busy') ||
+      $('pane').querySelector('[data-notice="status"]')) throw new Error('stop did not refresh the task state');
+  pass('failed quit restores controls and stop checks the service again');
   pass('dark OFF registration error and retry');
   if (query(document.body, '.setup-band') || query(document.body, '.setup-progress')) {
     throw new Error('dark resume left setup band or progress');

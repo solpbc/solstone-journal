@@ -3358,6 +3358,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.stop.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564",
+      "namespace": "journal.windows.stop",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.title",
       "resource": "m6a6f75726e616c2e77696e646f77732e7469746c65",
       "namespace": "journal.windows",
@@ -3966,6 +3978,18 @@
           "max": null
         }
       ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.updates.restore.failed",
+      "resource": "m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564",
+      "namespace": "journal.windows.updates.restore",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
       "protected_slots": [],
       "selector": null
     },

@@ -19,6 +19,9 @@ fn setup_ui_dom_contract() {
     }
     for mode in [
         None,
+        Some("--plain"),
+        Some("--preflight"),
+        Some("--deferred"),
         Some("--dark"),
         Some("--dark-resume"),
         Some("--other-account"),

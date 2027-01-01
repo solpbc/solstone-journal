@@ -997,7 +997,12 @@ pub fn production_apply_hooks(feed: Option<&str>) -> ApplyHooks {
 pub enum StartApply {
     NotCandidate,
     AppliedExiting,
-    Deferred { failure: &'static str },
+    Deferred {
+        failure: &'static str,
+        detail: String,
+        stop_attempted: bool,
+        restore_error: Option<String>,
+    },
 }
 
 pub fn is_newer_version(candidate: &str, baseline: &str) -> bool {
@@ -1638,7 +1643,12 @@ fn apply_on_start_packages(
         Ok(guard) => guard,
         Err(error) => {
             app_warn!("update cache unavailable: {error}");
-            return StartApply::Deferred { failure: "install" };
+            return StartApply::Deferred {
+                failure: "install",
+                detail: error.to_string(),
+                stop_attempted: false,
+                restore_error: None,
+            };
         }
     };
     if let Err(err) = seed_installed_floor(state_dir, pin, current_version) {
@@ -1705,7 +1715,12 @@ fn apply_on_start_packages(
 
     if let Err(e) = (hooks.stop_journal)() {
         app_warn!("stop_journal failed: {e}");
-        return StartApply::Deferred { failure: "stop" };
+        return StartApply::Deferred {
+            failure: "stop",
+            detail: e,
+            stop_attempted: true,
+            restore_error: (hooks.resume_journal)().err(),
+        };
     }
 
     let asset = VelopackAsset {
@@ -1726,8 +1741,12 @@ fn apply_on_start_packages(
         }
         Err(e) => {
             app_warn!("spawn_helper failed: {e}");
-            let _ = (hooks.resume_journal)();
-            StartApply::Deferred { failure: "install" }
+            StartApply::Deferred {
+                failure: "install",
+                detail: e,
+                stop_attempted: true,
+                restore_error: (hooks.resume_journal)().err(),
+            }
         }
     }
 }
@@ -1831,6 +1850,7 @@ struct Inner {
     prefs: Prefs,
     downloaded_version: Option<String>,
     failure: Option<&'static str>,
+    restore_error: Option<String>,
     deferral: Option<&'static str>,
     last_download_failure_at: Option<u64>,
     clock: Arc<dyn Fn() -> u64 + Send + Sync>,
@@ -1965,6 +1985,7 @@ impl Updater {
                 prefs: prefs::load(),
                 downloaded_version,
                 failure: None,
+                restore_error: None,
                 deferral: None,
                 last_download_failure_at: None,
                 clock: Arc::new(now),
@@ -2042,6 +2063,7 @@ impl Updater {
                 prefs: prefs::load(),
                 downloaded_version,
                 failure: None,
+                restore_error: None,
                 deferral: None,
                 last_download_failure_at: None,
                 clock: Arc::new(now),
@@ -2117,6 +2139,11 @@ impl Updater {
             "target_version": target_version,
             "deferral": if inner.prefs.auto_download { inner.deferral } else { None },
             "failure": inner.failure,
+            "detail": match &inner.phase {
+                Phase::Failed(detail) if matches!(inner.failure, Some("stop" | "install")) => Some(detail),
+                _ => None,
+            },
+            "restore_error": inner.restore_error,
             "next_start": next_start,
             "up_to_date": up_to_date,
         })
@@ -2682,6 +2709,7 @@ impl Updater {
             if phase_is_busy(&inner.phase) || inner.downloaded_version.is_none() {
                 return;
             }
+            inner.restore_error = None;
             inner.phase = Phase::Installing;
             let dir = inner.packages_dir.clone();
             let upd = inner.update_path.clone();
@@ -2749,6 +2777,7 @@ impl Updater {
             if phase_is_busy(&inner.phase) || inner.downloaded_version.is_none() {
                 return;
             }
+            inner.restore_error = None;
             inner.phase = Phase::Installing;
             let dir = inner.packages_dir.clone();
             let sdir = inner.state_dir.clone();
@@ -2783,11 +2812,17 @@ impl Updater {
 
     pub fn note_start(&self, outcome: StartApply) {
         match outcome {
-            StartApply::Deferred { failure } => {
+            StartApply::Deferred {
+                failure,
+                detail,
+                restore_error,
+                ..
+            } => {
                 let mut inner = self.inner.lock().expect("update state");
                 inner.failure = Some(failure);
                 app_warn!("the update did not finish");
-                inner.phase = Phase::Failed("the update did not finish".into());
+                inner.restore_error = restore_error;
+                inner.phase = Phase::Failed(detail);
                 drop(inner);
                 self.push();
             }
@@ -5804,7 +5839,7 @@ fn main() {
                 assert_eq!(stop_called.load(std::sync::atomic::Ordering::SeqCst), 1);
                 assert!(exited.load(std::sync::atomic::Ordering::SeqCst));
 
-                // 3. Stop failure: spawn 0, resume 0, failure "stop"
+                // 3. Stop failure: spawn 0, resume 1, failure "stop"
                 let stop_called2 = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
                 let sc2 = stop_called2.clone();
                 let resume_called = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -5833,10 +5868,18 @@ fn main() {
                     "1.0.0",
                     hooks_stop_fail,
                 );
-                assert_eq!(res_stop_fail, StartApply::Deferred { failure: "stop" });
+                assert_eq!(
+                    res_stop_fail,
+                    StartApply::Deferred {
+                        failure: "stop",
+                        detail: "stop err".into(),
+                        stop_attempted: true,
+                        restore_error: None
+                    }
+                );
                 assert_eq!(stop_called2.load(std::sync::atomic::Ordering::SeqCst), 1);
                 assert_eq!(spawn_called2.load(std::sync::atomic::Ordering::SeqCst), 0);
-                assert_eq!(resume_called.load(std::sync::atomic::Ordering::SeqCst), 0);
+                assert_eq!(resume_called.load(std::sync::atomic::Ordering::SeqCst), 1);
 
                 // 4. Helper failure: resume (restore) is called once whether or not journal was running
                 let resume_called2 = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -5857,7 +5900,13 @@ fn main() {
                     "1.0.0",
                     hooks_helper_fail_running,
                 );
-                assert_eq!(res_hf, StartApply::Deferred { failure: "install" });
+                assert!(matches!(
+                    res_hf,
+                    StartApply::Deferred {
+                        failure: "install",
+                        ..
+                    }
+                ));
                 assert_eq!(resume_called2.load(std::sync::atomic::Ordering::SeqCst), 1);
 
                 // 5. Helper failure without journal running still calls resume once
@@ -5879,7 +5928,13 @@ fn main() {
                     "1.0.0",
                     hooks_helper_fail_not_running,
                 );
-                assert_eq!(res_hf_nr, StartApply::Deferred { failure: "install" });
+                assert!(matches!(
+                    res_hf_nr,
+                    StartApply::Deferred {
+                        failure: "install",
+                        ..
+                    }
+                ));
                 assert_eq!(resume_called3.load(std::sync::atomic::Ordering::SeqCst), 1);
 
                 // 6. install_with_hooks hits those same fakes
@@ -5895,7 +5950,20 @@ fn main() {
                     exit_process: Box::new(|_| {}),
                 };
                 let updater = Updater::new_with_locator(None, locator.clone(), |_| {});
+                updater.install_with_hooks(ApplyHooks {
+                    stop_journal: Box::new(|| Err("scheduler unavailable".into())),
+                    resume_journal: Box::new(|| Err("restore refused".into())),
+                    spawn_helper: Box::new(|_, _| panic!("must stop first")),
+                    exit_process: Box::new(|_| panic!("must stay open")),
+                });
+                let failed = updater.view();
+                assert_eq!(failed["failure"], "stop");
+                assert_eq!(failed["detail"], "scheduler unavailable");
+                assert_eq!(failed["restore_error"], "restore refused");
+                assert_eq!(failed["next_start"], true);
                 updater.install_with_hooks(hooks_for_install);
+                assert_eq!(updater.view()["detail"], "helper failed");
+                assert!(updater.view()["restore_error"].is_null());
                 assert_eq!(updater.view()["phase"], "failed");
                 assert_eq!(updater.view()["failure"], "install");
                 assert_eq!(resume_called4.load(std::sync::atomic::Ordering::SeqCst), 1);

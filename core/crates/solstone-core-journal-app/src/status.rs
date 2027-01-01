@@ -30,6 +30,11 @@ pub struct ServiceStatus {
 }
 
 impl ServiceStatus {
+    /// Even a disabled task can have a run that status cannot currently see.
+    pub fn stop_before_quit(&self) -> bool {
+        self.installed || self.running || self.ready || self.wants_running
+    }
+
     /// Parse the last JSON line the command printed.
     pub fn parse(stdout: &str) -> Result<Self, String> {
         let line = stdout
@@ -85,11 +90,11 @@ pub fn run_display(status: &ServiceStatus, answering: bool) -> RunDisplay {
         RunDisplay::OtherAccount
     } else if answering && status.ready {
         RunDisplay::Running
-    } else if !status.wants_running {
-        RunDisplay::Stopped
-    } else if status.running {
+    } else if status.running || status.ready {
         // The task runs and the journal has not answered yet: it is coming up.
         RunDisplay::Starting
+    } else if !status.wants_running {
+        RunDisplay::Stopped
     } else {
         RunDisplay::NotRunning
     }
@@ -127,6 +132,17 @@ mod tests {
             r#"{{"schema":"{APP_STATUS_SCHEMA}","journal":null,"installed":false,"wants_running":false,"running":false,"ready":false,"starts_at_sign_in":false,"port":null}}"#
         );
         assert!(!ServiceStatus::parse(&line).unwrap().other_account_journal);
+    }
+
+    #[test]
+    fn quit_checks_both_live_work_and_restart_intent() {
+        let live = status(false, true, false);
+        assert!(live.stop_before_quit());
+        assert_eq!(run_display(&live, false), RunDisplay::Starting);
+        assert!(status(true, false, false).stop_before_quit());
+        assert!(status(false, false, true).stop_before_quit());
+        assert!(status(false, false, false).stop_before_quit());
+        assert!(!ServiceStatus::default().stop_before_quit());
     }
 
     #[test]

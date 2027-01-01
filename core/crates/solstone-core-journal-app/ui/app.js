@@ -787,7 +787,38 @@ async function retrySyncSignIn() {
   render();
 }
 
+async function stopFailed(error) {
+  state.pending = null;
+  statusRead = null;
+  state.statusError = new Error(COPY.statusFailed);
+  state.stopNotice = el('div', { class: 'notice', 'data-notice': 'stop', tabindex: '-1' },
+    failure(t('stop.failed'), error.message));
+  $('overlay').hidden = true;
+  $('main').hidden = false;
+  $('pane').focus();
+  openPane('run');
+  state.stopNotice.focus();
+  await refreshStatus();
+}
+
+async function quitJournal() {
+  if (state.pending) return;
+  state.pending = 'stopping';
+  statusRead = null;
+  $('overlay-text').textContent = COPY.quitting;
+  $('announcer').textContent = COPY.quitting;
+  $('overlay').hidden = false;
+  $('main').hidden = true;
+  try {
+    await call('quit');
+  } catch (error) {
+    $('announcer').textContent = '';
+    await stopFailed(error);
+  }
+}
+
 async function serviceAction(action) {
+  state.stopNotice = null;
   statusRead = null;
   state.pending = action === 'stop' ? 'stopping' : 'starting';
   state.message = null;
@@ -795,6 +826,7 @@ async function serviceAction(action) {
   try {
     applyStatus(await call(action));
   } catch (error) {
+    if (action === 'stop') return stopFailed(error);
     state.message = error.message;
     state.pending = null;
     render();
@@ -2132,6 +2164,7 @@ function renderSidebar() {
     }, title))));
   $('admin-terminal').textContent = COPY.adminTerminal;
   $('quit').textContent = COPY.quit;
+  $('quit').disabled = Boolean(state.pending);
 }
 
 function openPane(key) {
@@ -2562,6 +2595,7 @@ const panes = {
     return [
       el('h1', {}, COPY.panes.run),
       statusLine(),
+      state.stopNotice,
       message(),
       flowError(),
       el('div', { class: 'actions spaced' },
@@ -3167,6 +3201,7 @@ function renderUpdates() {
     type: 'button', class: primary ? 'primary' : null,
     on: {
       click: () => {
+        state.startupFailure = null;
         const hadError = Boolean(state.updateActionError);
         state.updateActionError = null;
         if (hadError && state.pane === 'updates') render();
@@ -3182,6 +3217,12 @@ function renderUpdates() {
   body.push(el('h2', {}, u.header(view.current ?? state.init?.app_version ?? '')));
   if (state.updateActionError) {
     body.push(el('p', { class: 'error', role: 'alert' }, state.updateActionError));
+  }
+
+  if (view.restore_error) {
+    body.push(el('div', { class: 'notice' },
+      failure(t('updates.restore.failed'), view.restore_error),
+      el('button', { type: 'button', on: { click: () => openPane('run') } }, COPY.panes.run)));
   }
 
   // 2. Last completed check line in every phase including unavailable when last_checked_at is set
@@ -3263,12 +3304,12 @@ function renderUpdates() {
       break;
 
     case 'failed': {
-      if (view.failure === 'stop') {
-        body.push(el('h2', {}, u.failureStopTitle), el('p', { class: 'muted' }, u.failureStopBody));
-        body.push(el('div', { class: 'actions' }, action(u.install, 'install', true)));
-      } else if (view.failure === 'install') {
+      if (view.failure === 'stop' || view.failure === 'install') {
         const retained = view.downloaded_version && view.next_start;
-        body.push(el('h2', {}, u.failureInstallTitle), el('p', { class: 'muted' }, retained ? u.failureInstallBody : u.failureInstallMissing));
+        const stopped = view.failure === 'stop';
+        const verdict = stopped ? u.failureStopBody : u.failureInstallBody;
+        body.push(el('h2', {}, stopped ? u.failureStopTitle : u.failureInstallTitle),
+          ...failure(retained ? verdict : u.failureInstallMissing, view.detail).filter(Boolean));
         body.push(el('div', { class: 'actions' }, retained ? action(u.install, 'install', true) : action(u.checkAgain, 'check', true)));
       } else if (view.failure === 'download') {
         body.push(el('h2', {}, u.failureDownloadTitle));
@@ -3340,6 +3381,10 @@ listeners.update.push(({ view }) => {
   state.update = view;
   state.updateActionError = null;
   if (state.pane === 'updates') render();
+  if (view.phase === 'failed' && view.detail) {
+    statusRead = null;
+    refreshStatus();
+  }
 });
 
 listeners.shown.push(async () => {
@@ -3385,7 +3430,7 @@ function render(force = false) {
     pane.replaceChildren(
       el('h2', {}, document.createTextNode(COPY.otherAccountTitle)),
       el('p', {}, document.createTextNode(COPY.otherAccountBody)),
-      ...[message()].filter(Boolean),
+      ...[state.stopNotice, message()].filter(Boolean),
       ...(state.statusError ? [] : [el('div', { class: 'actions spaced' },
         el('button', {
           type: 'button',
@@ -3394,7 +3439,20 @@ function render(force = false) {
     );
     return;
   }
-  pane.replaceChildren(...[panes[state.pane]()].flat().filter(Boolean));
+  const content = [panes[state.pane]()].flat().filter(Boolean);
+  const interrupted = state.startupFailure;
+  if (interrupted && (state.pane !== 'updates' || state.update?.detail !== interrupted.detail)) {
+    const title = interrupted.failure === 'stop' ? COPY.updates.failureStopTitle : COPY.updates.failureInstallTitle;
+    content.unshift(el('div', { class: 'notice', 'data-notice': 'update' },
+      failure(title, interrupted.detail),
+      state.pane !== 'updates' && el('button', { type: 'button', on: { click: () => openPane('updates') } }, COPY.panes.updates)));
+  }
+  if (state.pane !== 'updates' && state.update?.restore_error) {
+    content.unshift(el('div', { class: 'notice' },
+      failure(t('updates.restore.failed'), state.update.restore_error),
+      el('button', { type: 'button', on: { click: () => openPane('updates') } }, COPY.panes.updates)));
+  }
+  pane.replaceChildren(...content);
   if (paneFocus) {
     const candidate = [...pane.querySelectorAll(paneFocus.tag.toLowerCase())].find(
       el => el.textContent.trim() === paneFocus.text && !el.disabled
@@ -3431,7 +3489,7 @@ async function continueStartup() {
   // Opening the app starts the journal, as opening the Mac app does. A
   // sign-in start leaves that to the journal's own task, and an update puts
   // it back only if the owner had it running.
-  if (state.init.launch === 'plain' && !['running', 'starting'].includes(display()) && state.status?.set_up) {
+  if (state.init.launch === 'plain' && !state.init.interrupted_update && !['running', 'starting'].includes(display()) && state.status?.set_up) {
     await serviceAction('start');
   }
 
@@ -3469,15 +3527,11 @@ async function main() {
     state.message = error.message;
     render();
   }));
-  $('quit').addEventListener('click', async () => {
-    const running = ['running', 'starting'].includes(display()) || state.status?.service?.running;
-    $('overlay-text').textContent = COPY.quitting;
-    $('overlay').hidden = !running;
-    $('main').hidden = running;
-    await call('quit', { stop: Boolean(running) }).catch(() => {});
-  });
+  $('quit').addEventListener('click', quitJournal);
 
   state.init = await call('init');
+  if (state.init.update) state.update = state.init.update;
+  if (state.init.interrupted_update) state.startupFailure = state.init.update;
   if (state.init?.folders !== undefined) state.folders = state.init.folders;
   // The locked mark the app last drew, until the running journal says.
   if (validMark(state.init?.mark)) state.mark = state.init.mark;

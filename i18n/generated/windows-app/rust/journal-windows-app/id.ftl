@@ -500,6 +500,8 @@ m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365 = memulai jurnal And
 
 m6a6f75726e616c2e77696e646f77732e73746f70 = hentikan
 
+m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564 = couldn't confirm that your journal stopped. check its status here before you try again.
+
 m6a6f75726e616c2e77696e646f77732e7469746c65 = journal
 
 m6a6f75726e616c2e77696e646f77732e7472792e616761696e = coba lagi
@@ -589,6 +591,8 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e70726566732e736176652e6661696c6
 m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379 = tidak ada data penggunaan yang dikirim. pemeriksaan mengambil daftar versi. unduhan latar belakang hanya berjalan di koneksi tanpa batasan.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65 = versi { $downloaded } sudah diunduh. jurnal menginstalnya saat aplikasi jurnal dimulai berikutnya.
+
+m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564 = your journal's run state may have changed. check run state before trying again.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b = coba periksa lagi
 

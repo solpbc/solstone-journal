@@ -158,6 +158,7 @@ fn disk_usage(root: &Path) -> u64 {
 struct Context {
     hwnd: isize,
     launch: Launch,
+    interrupted_update: bool,
     proxy: Proxy,
     updater: Updater,
     session: std::rc::Rc<std::cell::RefCell<crate::setup_flow::Session>>,
@@ -890,6 +891,8 @@ fn handle(context: &Context, window: &Window, message: &str) {
                     Launch::SignIn => "sign-in",
                     Launch::AfterUpdate => "after-update",
                 },
+                "update": context.updater.view(),
+                "interrupted_update": context.interrupted_update,
                 "app_version": env!("CARGO_PKG_VERSION"),
                 "about": solstone_core_about::host_about(env!("CARGO_PKG_VERSION")).about,
                 "default_location": home_dir().join("journal"),
@@ -1283,10 +1286,17 @@ fn handle(context: &Context, window: &Window, message: &str) {
                     updater.download();
                     Ok(updater.view())
                 }),
-                Some("install") => context.spawn(id, move || {
-                    updater.install();
-                    Ok(updater.view())
-                }),
+                Some("install") => {
+                    let Some(guard) = context.op_gate.try_acquire() else {
+                        context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                        return;
+                    };
+                    context.spawn(id, move || {
+                        let _guard = guard;
+                        updater.install();
+                        Ok(updater.view())
+                    });
+                }
                 Some("prefs") => {
                     let (auto_check, auto_download, interval) = prefs::parse_prefs_args(&args);
                     let reply = updater
@@ -1302,19 +1312,19 @@ fn handle(context: &Context, window: &Window, message: &str) {
             context.reply(&id, Ok(Value::Null));
         }
         "quit" => {
-            // Quitting stops the journal, as it does on the Mac. The window
-            // stays up saying so until the stop has finished.
-            let stop = args.get("stop").and_then(Value::as_bool).unwrap_or(true);
-            if stop {
-                let proxy = context.proxy.clone();
-                context.spawn(id, move || {
-                    let result = journal::stop();
-                    proxy.send_event(UserEvent::Exit);
-                    result.map(|()| Value::Null)
-                });
-            } else {
-                context.proxy.send_event(UserEvent::Exit);
-            }
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
+            let proxy = context.proxy.clone();
+            context.spawn(id, move || {
+                let _guard = guard;
+                if journal::status()?.stop_before_quit() {
+                    journal::stop()?;
+                }
+                proxy.send_event(UserEvent::Exit);
+                Ok(Value::Null)
+            });
         }
         _ => context.reply(
             &id,
@@ -1389,6 +1399,13 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
     let Some(instance) = instance else {
         return;
     };
+    let interrupted_update = matches!(
+        outcome,
+        crate::update::StartApply::Deferred {
+            stop_attempted: true,
+            ..
+        }
+    );
     if outcome == crate::update::StartApply::NotCandidate
         && matches!(launch, Launch::Plain | Launch::SignIn)
     {
@@ -1457,6 +1474,7 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
     let context = Context {
         hwnd: window.hwnd(),
         launch,
+        interrupted_update,
         proxy,
         updater,
         session: session.clone(),

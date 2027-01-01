@@ -90,7 +90,7 @@ pub(crate) fn run(action: ServiceAction) -> ExitCode {
         ServiceAction::Restart { if_installed } => run_restart_action(if_installed),
         ServiceAction::Status => run_status(),
         ServiceAction::Up => run_up(),
-        ServiceAction::Down => run_down(),
+        ServiceAction::Down => run_stop_action(),
         ServiceAction::ResumeAfterUpdate => run_resume_after_update(),
         ServiceAction::BeforeUninstall => run_before_uninstall(),
         ServiceAction::AppStatus => run_app_status(),
@@ -944,7 +944,7 @@ fn retain_task_run(
     before: &Snapshot,
     selected_guid: &str,
     marker: &ReadinessMarker,
-    deadline: Instant,
+    inspect: impl Fn() -> Result<Snapshot, ExitCode>,
 ) -> Result<RetainedTaskRun, ExitCode> {
     let supervisor_instance: solstone_core_system::process::ProcessInstance =
         serde_json::from_value(
@@ -980,7 +980,7 @@ fn retain_task_run(
             "journal.cli.host.windows.service.service.forwarder.admission.is.invalid",
         )));
     }
-    let current = inspect_task(ctx, deadline)?;
+    let current = inspect()?;
     validate_task(ctx, &current)?;
     if !same_task_profile(before, &current) || current.instances.len() != 1 {
         return Err(task_error(crate::host_text(
@@ -1006,7 +1006,7 @@ fn retain_task_run(
             "journal.cli.host.windows.service.service.run.exited.during.admission",
         )));
     }
-    let after = inspect_task(ctx, deadline)?;
+    let after = inspect()?;
     validate_task(ctx, &after)?;
     if !same_task_profile(&current, &after) || after.instances != [selected.clone()] {
         return Err(task_error(crate::host_text(
@@ -1068,7 +1068,9 @@ fn start_task(ctx: &ServiceContext) -> Result<(), ExitCode> {
     let WindowsRunWait::Ready(marker) = wait_ready_or_ended(ctx, false, deadline) else {
         return Err(not_ready_error());
     };
-    let _run = retain_task_run(ctx, &before, &selected_guid, &marker, deadline)?;
+    let _run = retain_task_run(ctx, &before, &selected_guid, &marker, || {
+        inspect_task(ctx, deadline)
+    })?;
     sign_in_resume::clear(&ctx.owner.path(), &ctx.guard.id.as_hex()).map_err(task_error)?;
     println!(
         "{}",
@@ -1077,9 +1079,75 @@ fn start_task(ctx: &ServiceContext) -> Result<(), ExitCode> {
     Ok(())
 }
 
+// A stalled exchange discards the worker. Give its replacement one bounded
+// read, never a second mutation. Only report a failure if that read fails too.
+fn inspect_for_stop(ctx: &ServiceContext) -> Result<Snapshot, ExitCode> {
+    read_stop_snapshot(|| {
+        task_scheduler::execute_until(
+            &ctx.scheduler,
+            &ctx.sid,
+            &ctx.guard.id.as_hex(),
+            Operation::Inspect,
+            Instant::now() + STOP_TIMEOUT,
+        )
+    })
+}
+
+fn read_stop_snapshot(
+    mut read: impl FnMut() -> Result<Snapshot, String>,
+) -> Result<Snapshot, ExitCode> {
+    read().or_else(|first| read().map_err(|second| task_error(format!("{first} / {second}"))))
+}
+
+fn check_registration(
+    before: &Snapshot,
+    after: &Snapshot,
+    mut expected: WindowsTaskDefinition,
+    actual: &WindowsTaskDefinition,
+) -> Result<(), ExitCode> {
+    expected.enabled = actual.enabled;
+    if !same_task_security(before, after) || expected != *actual {
+        return Err(task_error(crate::host_text(
+            "journal.cli.host.windows.service.service.task.changed.during.stop",
+        )));
+    }
+    Ok(())
+}
+
+fn confirmed_stopped(before: &Snapshot, after: &Snapshot) -> bool {
+    same_task_profile(before, after)
+        && after.state == Some(TASK_STATE_DISABLED)
+        && after.instances.is_empty()
+}
+
+fn public_stop(ctx: &ServiceContext) -> Result<(), ExitCode> {
+    let before = inspect_for_stop(ctx)?;
+    let definition = validate_task(ctx, &before)?;
+    set_sign_in_resume(ctx, definition.starts_at_sign_in)?;
+    let result = stop_from_snapshot(ctx, &before, true);
+    if result.is_err() && definition.enabled {
+        // A lost disable reply may hide a successful write. Only put back
+        // the registration we saw, without launching another instance.
+        let after = inspect_for_stop(ctx)?;
+        let actual = validate_task(ctx, &after)?;
+        check_registration(&before, &after, definition, &actual)?;
+        if !actual.enabled {
+            set_task_enabled(ctx, &after, true, Instant::now() + STOP_TIMEOUT)?;
+        }
+        sign_in_resume::clear(&ctx.owner.path(), &ctx.guard.id.as_hex()).map_err(task_error)?;
+    }
+    result
+}
+
 fn stop_task(ctx: &ServiceContext, disable: bool) -> Result<(), ExitCode> {
-    let deadline = Instant::now() + STOP_TIMEOUT;
-    let before = inspect_task(ctx, deadline)?;
+    stop_from_snapshot(ctx, &inspect_for_stop(ctx)?, disable)
+}
+
+fn stop_from_snapshot(
+    ctx: &ServiceContext,
+    before: &Snapshot,
+    disable: bool,
+) -> Result<(), ExitCode> {
     if !before.present {
         return Err(task_error(crate::host_text(
             "journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanup.cannot.be",
@@ -1088,14 +1156,37 @@ fn stop_task(ctx: &ServiceContext, disable: bool) -> Result<(), ExitCode> {
     // Disable first when requested, so the five-minute recovery trigger cannot
     // race the stop. A public stop arms a separate hidden sign-in resume before
     // reaching here.
-    let before = if disable && validate_task(ctx, &before)?.enabled {
-        set_task_enabled(ctx, &before, false, deadline)?
+    let definition = validate_task(ctx, before)?;
+    let disabled;
+    let before = if disable && definition.enabled {
+        disabled = task_scheduler::execute_until(
+            &ctx.scheduler,
+            &ctx.sid,
+            &ctx.guard.id.as_hex(),
+            Operation::SetEnabled {
+                before,
+                enabled: false,
+            },
+            Instant::now() + STOP_TIMEOUT,
+        )
+        .or_else(|error| {
+            log::warn!("checking the registration after disable failed: {error}");
+            inspect_for_stop(ctx)
+        })?;
+        let actual = validate_task(ctx, &disabled)?;
+        check_registration(before, &disabled, definition, &actual)?;
+        if actual.enabled {
+            return Err(task_error(crate::host_text(
+                "journal.cli.host.windows.service.service.task.changed.while.recording.its.state",
+            )));
+        }
+        &disabled
     } else {
         before
     };
     let selected = match before.instances.as_slice() {
         [instance] => instance,
-        [] => {
+        [] if !disable || before.state == Some(TASK_STATE_DISABLED) => {
             println!(
                 "{}",
                 crate::host_text("journal.cli.host.windows.service.background.service.stopped")
@@ -1113,10 +1204,9 @@ fn stop_task(ctx: &ServiceContext, disable: bool) -> Result<(), ExitCode> {
     let marker = match wait_ready_or_ended(ctx, false, Instant::now() + READY_TIMEOUT) {
         WindowsRunWait::Ready(marker) => marker,
         WindowsRunWait::Ended => {
-            let after = inspect_task(ctx, Instant::now() + STOP_TIMEOUT)?;
+            let after = inspect_for_stop(ctx)?;
             validate_task(ctx, &after)?;
-            if !after.instances.is_empty() || (disable && after.state != Some(TASK_STATE_DISABLED))
-            {
+            if !confirmed_stopped(before, &after) {
                 return Err(task_error(crate::host_text(
                     "journal.cli.host.windows.service.service.task.changed.during.stop",
                 )));
@@ -1129,8 +1219,10 @@ fn stop_task(ctx: &ServiceContext, disable: bool) -> Result<(), ExitCode> {
         }
         WindowsRunWait::TimedOut => return Err(not_ready_error()),
     };
+    let run = retain_task_run(ctx, before, &selected.guid, &marker, || {
+        inspect_for_stop(ctx)
+    })?;
     let deadline = Instant::now() + STOP_TIMEOUT;
-    let run = retain_task_run(ctx, &before, &selected.guid, &marker, deadline)?;
     let frame = serde_json::json!({"tract":"supervisor", "event":"service_stop", "target":run.supervisor_instance,
         "guard":solstone_core_installation_identity::service_guard_environment(&ctx.guard)});
     let mut line = serde_json::to_string(&frame).map_err(task_error)?;
@@ -1178,14 +1270,14 @@ fn stop_task(ctx: &ServiceContext, disable: bool) -> Result<(), ExitCode> {
             )));
         }
         if supervisor_exit == Some(0) && forwarder_exit == Some(0) {
-            let after = inspect_task(ctx, deadline)?;
+            let after = inspect_for_stop(ctx)?;
             validate_task(ctx, &after)?;
-            if !same_task_profile(&before, &after) {
+            if !same_task_profile(before, &after) {
                 return Err(task_error(crate::host_text(
                     "journal.cli.host.windows.service.service.task.changed.during.stop",
                 )));
             }
-            if after.instances.is_empty() && after.state == Some(1) {
+            if confirmed_stopped(before, &after) {
                 println!(
                     "{}",
                     crate::host_text("journal.cli.host.windows.service.background.service.stopped")
@@ -2386,10 +2478,7 @@ fn run_stop_action() -> ExitCode {
     if let Err(code) = clear_update_intent(&ctx) {
         return code;
     }
-    if let Err(code) = prepare_sign_in_resume(&ctx) {
-        return code;
-    }
-    match stop_task(&ctx, true) {
+    match public_stop(&ctx) {
         Ok(()) => ExitCode::SUCCESS,
         Err(code) => code,
     }
@@ -2472,7 +2561,11 @@ fn run_stop_for_update_action() -> ExitCode {
         }
     }
 
-    match stop_task(&ctx, windows_update_quiesce().disable_before_stop) {
+    match stop_from_snapshot(
+        &ctx,
+        &snapshot,
+        windows_update_quiesce().disable_before_stop,
+    ) {
         Ok(()) => ExitCode::SUCCESS,
         Err(code) => {
             if windows_update_stop_failure_restore(intent.was_enabled).enable_without_start
@@ -2551,7 +2644,14 @@ fn run_restart_action(if_installed: bool) -> ExitCode {
 /// task.
 fn prepare_sign_in_resume(ctx: &ServiceContext) -> Result<(), ExitCode> {
     let before = inspect_task(ctx, Instant::now() + STOP_TIMEOUT)?;
-    if before.present && !validate_task(ctx, &before)?.starts_at_sign_in {
+    set_sign_in_resume(
+        ctx,
+        !before.present || validate_task(ctx, &before)?.starts_at_sign_in,
+    )
+}
+
+fn set_sign_in_resume(ctx: &ServiceContext, starts_at_sign_in: bool) -> Result<(), ExitCode> {
+    if !starts_at_sign_in {
         return sign_in_resume::clear(&ctx.owner.path(), &ctx.guard.id.as_hex())
             .map_err(task_error);
     }
@@ -2579,23 +2679,6 @@ fn run_up() -> ExitCode {
         return code;
     }
     match start_task(&ctx) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(code) => code,
-    }
-}
-
-fn run_down() -> ExitCode {
-    let ctx = match resolve_context() {
-        Ok(ctx) => ctx,
-        Err(code) => return code,
-    };
-    if let Err(code) = clear_update_intent(&ctx) {
-        return code;
-    }
-    if let Err(code) = prepare_sign_in_resume(&ctx) {
-        return code;
-    }
-    match stop_task(&ctx, true) {
         Ok(()) => ExitCode::SUCCESS,
         Err(code) => code,
     }
@@ -3172,8 +3255,9 @@ fn run_resume_after_update() -> ExitCode {
 }
 
 fn run_restore_update_intent_action() -> ExitCode {
-    let Ok(ctx) = resolve_context() else {
-        return ExitCode::SUCCESS;
+    let ctx = match resolve_context() {
+        Ok(ctx) => ctx,
+        Err(code) => return code,
     };
     match consume_saved_intent(&ctx) {
         Ok(_) => ExitCode::SUCCESS,
@@ -3333,6 +3417,58 @@ pub(crate) fn admit_task_action(args: &[OsString]) -> Result<Option<AdmittedTask
             acknowledgement_timeout: Duration::from_secs(3),
         },
     }))
+}
+
+#[cfg(test)]
+mod stop_tests {
+    use super::*;
+
+    fn idle() -> Snapshot {
+        serde_json::from_value(serde_json::json!({
+            "schema": "solstone-windows-task-operation-v1", "present": true,
+            "task_sddl": "task", "folder_sddl": "folder", "xml": "disabled",
+            "state": TASK_STATE_DISABLED, "instances": []
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_lost_read_needs_fresh_evidence_and_stops_after_one_retry() {
+        let mut replies = [Err("timeout".to_owned()), Ok(idle())].into_iter();
+        let result = read_stop_snapshot(|| replies.next().unwrap()).unwrap();
+        assert_eq!(result.state, Some(TASK_STATE_DISABLED));
+        let mut attempts = 0;
+        assert!(
+            read_stop_snapshot(|| {
+                attempts += 1;
+                Err("offline".to_owned())
+            })
+            .is_err()
+        );
+        assert_eq!(attempts, 2);
+    }
+
+    #[test]
+    fn stop_rejects_security_profile_or_instance_drift() {
+        let before = idle();
+        let mut after = idle();
+        assert!(confirmed_stopped(&before, &after));
+        after.task_sddl = Some("other".into());
+        assert!(!confirmed_stopped(&before, &after));
+        let mut after = idle();
+        after.xml = Some("other".into());
+        assert!(!confirmed_stopped(&before, &after));
+        let mut after = idle();
+        after.instances.push(TaskInstance {
+            guid: "live".into(),
+            engine_pid: 123,
+            current_action: "journal-supervisor".into(),
+        });
+        assert!(!confirmed_stopped(&before, &after));
+        after.instances.clear();
+        after.state = Some(TASK_STATE_READY);
+        assert!(!confirmed_stopped(&before, &after));
+    }
 }
 
 #[cfg(test)]
