@@ -2373,6 +2373,10 @@ mod tests {
             )
         };
         for language in ["en-US", "te", "ja", "vi"] {
+            // An Apple silicon Mac runs Vietnamese in a helper that only the package carries.
+            if language == "vi" && cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+                continue;
+            }
             assert_eq!(
                 card(language),
                 (json!("waiting"), json!(false)),
