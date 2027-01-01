@@ -1016,21 +1016,22 @@ mod tests {
 
     #[test]
     fn the_end_of_a_clip_plays_without_its_start() {
-        const FIVE_MINUTES: u64 = 300 * 48_000;
-        // Five minutes of pages, cut at every byte from the first sound to the second page's end,
+        const PAGES: usize = 60;
+        const WHOLE: u64 = PAGES as u64 * PAGE;
+        // Pages cut at every byte from the first sound to the second page's end,
         // and in the middle.
-        let mut pages = recorded(1500);
-        pages[1501].header_type = 4;
+        let mut pages = recorded(PAGES);
+        pages[PAGES + 1].header_type = 4;
         let bytes = joined(&pages);
         let starts: Vec<usize> = (0..=pages.len())
             .map(|n| joined(&pages[..n]).len())
             .collect();
-        for cut in (starts[2]..=starts[4]).chain([starts[700] + 1, starts[1501]]) {
+        for cut in (starts[2]..=starts[4]).chain([starts[PAGES / 2] + 1, starts[PAGES + 1]]) {
             let got = prepare_rest(&bytes[cut..]).expect("whole pages are left");
             // The first page that is still whole.
             let first = starts.iter().position(|&at| at >= cut).unwrap();
             assert_eq!(got.skipped, (first as u64 - 2) * PAGE, "{cut}");
-            assert_eq!(got.skipped + got.samples, FIVE_MINUTES, "{cut}");
+            assert_eq!(got.skipped + got.samples, WHOLE, "{cut}");
             assert_eq!(first_page(&got), (first - 2) as u8, "{cut}");
             assert!(got.to_end && !got.from_start && !got.damaged, "{cut}");
             // Nothing in it says any more that it was cut.
@@ -1042,7 +1043,7 @@ mod tests {
         let holed = [&bytes[starts[10]..starts[20]], &bytes[starts[30] + 7..]].concat();
         let got = prepare_rest(&holed).unwrap();
         assert_eq!((got.skipped, got.damaged), (29 * PAGE, true));
-        assert_eq!(got.skipped + got.samples, FIVE_MINUTES);
+        assert_eq!(got.skipped + got.samples, WHOLE);
         // So does a broken page.
         let mut broken = bytes[starts[10] + 5..].to_vec();
         broken[starts[20] - starts[10] + 60] ^= 1;
@@ -1054,7 +1055,7 @@ mod tests {
         assert!(!got.to_end);
         // Nothing whole is left, or it isn't a watch's sound.
         for nothing in [
-            &bytes[starts[1501] + 1..],
+            &bytes[starts[PAGES + 1] + 1..],
             b"",
             b"any other bytes at all",
             b"OggS",

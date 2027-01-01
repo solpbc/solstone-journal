@@ -738,7 +738,12 @@ fn a_log_with_a_damaged_line_still_starts_resumes_and_answers() {
             json!("attempt_é"),
         ),
     ] {
+        // A new job reads the log the same way, so one shape stands for it.
+        let starts_new = what == "cut inside a character";
         for (operation, is_resume) in [(OPERATION, true), ("repair_2", false)] {
+            if !is_resume && !starts_new {
+                continue;
+            }
             let temp = journal();
             let root = temp.path();
             fs::create_dir_all(root.join("speakers")).unwrap();

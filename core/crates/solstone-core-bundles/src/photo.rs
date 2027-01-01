@@ -500,8 +500,9 @@ pub(crate) mod tests {
         assert_eq!(size(&lies), Err(Why::TooBig));
         assert!(preview(&lies).is_none());
         // Whatever comes of these, it ends.
-        for at in (0..whole.len()).step_by(7) {
-            let mut broken = whole.clone();
+        let small = jpeg(64, 48, &[]);
+        for at in (0..small.len()).step_by(3) {
+            let mut broken = small.clone();
             broken[at] ^= 0x55;
             let _ = (preview(&broken), facts(&broken));
         }

@@ -10135,6 +10135,8 @@ mod tests {
         }
     }
 
+    // It reads files of 2 to 4 MiB many times over, 9 seconds in a test build.
+    #[cfg(feature = "full-tests")]
     #[tokio::test]
     async fn documents_and_notes_detail_matches_4mib_list_split_with_2mib_utf8_bound() {
         let tmp = tempfile::tempdir().unwrap();

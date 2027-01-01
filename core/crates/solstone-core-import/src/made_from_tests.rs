@@ -5862,6 +5862,7 @@ fn with_an_old_summary(rp: &Path) -> solstone_core_facets::ExperienceRecord {
 
 /// An erase that can't take the old words out yet keeps the copies that say where they
 /// are, and the next sweep takes them out. `said` is what the erase answers.
+#[cfg(any(unix, feature = "full-tests"))]
 fn an_erase_waits_for(in_the_way: impl FnOnce(&Path) -> Box<dyn FnOnce()>, said: &str) {
     let root = separate_activities();
     let rp = root.path();
@@ -5900,8 +5901,10 @@ fn an_erase_waits_for(in_the_way: impl FnOnce(&Path) -> Box<dyn FnOnce()>, said:
     assert_forgotten(rp);
 }
 
+#[cfg(any(unix, feature = "full-tests"))]
 const BUSY: &str = solstone_core_retention::let_go::RECORDING_BUSY;
 
+#[cfg(feature = "full-tests")]
 #[test]
 fn an_erase_waits_for_the_facets() {
     an_erase_waits_for(
@@ -5926,7 +5929,9 @@ fn erasing_an_import_takes_the_old_words_of_what_it_made() {
     assert_forgotten(rp);
 }
 
-/// The facets are free, and one file they hold is not.
+/// The facets are free, and one file they hold is not. What waits for it waits out the
+/// whole lock, 10 seconds, so those tests run in `make ci-full`.
+#[cfg(feature = "full-tests")]
 fn hold_the_file(rp: &Path, kind: &str) -> Box<dyn FnOnce()> {
     let held = solstone_core_journal_io::hold_lock(
         rp.join(format!("facets/work/{kind}/{DAY}.jsonl")),
@@ -5936,11 +5941,13 @@ fn hold_the_file(rp: &Path, kind: &str) -> Box<dyn FnOnce()> {
     Box::new(move || drop(held))
 }
 
+#[cfg(feature = "full-tests")]
 #[test]
 fn an_erase_waits_for_a_day_of_experiences() {
     an_erase_waits_for(|rp| hold_the_file(rp, "experiences"), BUSY);
 }
 
+#[cfg(feature = "full-tests")]
 #[test]
 fn an_erase_waits_for_a_day_of_activities() {
     an_erase_waits_for(|rp| hold_the_file(rp, "activities"), BUSY);
@@ -6101,6 +6108,7 @@ fn an_email_delete_isnt_held_up_by_a_damaged_facet() {
 
 /// Nor is one that another job is only using now a failure, which would stop the mailbox.
 /// Another job has the day's activities, so nothing of the day is done until the next sync.
+#[cfg(feature = "full-tests")]
 #[test]
 fn an_email_delete_waits_for_a_day_of_activities() {
     let (root, was) = with_a_letter();
@@ -6119,6 +6127,7 @@ fn an_email_delete_waits_for_a_day_of_activities() {
     assert_eq!(links(&experience(rp, &was.id).unwrap()), ["alpha", "bravo"]);
 }
 
+#[cfg(feature = "full-tests")]
 #[test]
 fn an_email_delete_waits_for_a_day_of_experiences() {
     let (root, was) = with_a_letter();

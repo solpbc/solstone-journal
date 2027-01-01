@@ -2189,12 +2189,11 @@ mod tests {
         let facet = root.path().join("facets/work");
         fs::create_dir_all(facet.join("activities")).unwrap();
         fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
-        let long_title = "a long activity title ".repeat(30);
-        let records = (0..300)
+        let records = (0..200)
             .map(|i| {
                 json!({
                     "id": format!("20261019_activity_{i:04}"),
-                    "title": format!("Activity {i} {long_title}"),
+                    "title": format!("Activity {i}, a long activity title"),
                     "segments": [format!("{:02}{:02}00_60", (i / 60) % 24, i % 60)],
                 })
                 .to_string()
@@ -2206,12 +2205,17 @@ mod tests {
         let context = ExecutionContext {
             journal: root.path().to_owned(),
         };
+        // Every cut counts the text again, so the schema takes up most of the floor.
+        let most_of_the_floor = " word".repeat(25_000);
         let mut prepared = PreparedTalent::new(
             "morning_briefing".into(),
             Map::from_iter([
                 ("day".into(), json!("20261019")),
                 ("max_output_tokens".into(), json!(2560)),
-                ("json_schema".into(), json!({"type": "object"})),
+                (
+                    "json_schema".into(),
+                    json!({"type": "object", "description": most_of_the_floor}),
+                ),
                 ("prompt".into(), json!("Prompt with $activity_digest")),
             ]),
         );
