@@ -120,6 +120,29 @@ ignore = [
     # AVX-512 target feature or a curve25519_dalek_backend cfg.
     # Upstream: https://rustsec.org/advisories/RUSTSEC-2026-0620
     { id = "RUSTSEC-2026-0620", reason = "sol pbc product engineering: curve25519-dalek 5.0.0 AVX-512 backend is not compiled (no build sets the avx512 backend cfg or avx512ifma/avx512vl target features); serial/simd backends unaffected; bump to patched 5.1.0 needs a Windows notice text refresh" },
+    # VPE exception, 2027-01-01: RUSTSEC-2026-0192 marks ttf-parser 0.25.1
+    # unmaintained (informational, no vulnerability, no patched release). In
+    # this graph it is reached only through solstone-core-pdf-text, which reads
+    # glyph names and the character map of fonts embedded in a PDF the owner
+    # saved to the archive, so the input is untrusted. The crate forbids unsafe
+    # code, and a panic on a malformed font is caught for that one file
+    # (solstone-core-bundles/src/insides.rs) and reported as damaged. Only the
+    # hidden archive command reaches it (`__bundles`, off unless
+    # `bundles.released` is set). The advisory's alternative, skrifa, means
+    # rewriting the font reading. Revisit before the archive is shown to people,
+    # on a vulnerability advisory, or if ttf-parser gains another call site.
+    # Upstream: https://rustsec.org/advisories/RUSTSEC-2026-0192
+    { id = "RUSTSEC-2026-0192", reason = "VPE exception: ttf-parser 0.25.1 is unmaintained, not vulnerable; safe Rust, reached only by the hidden archive's PDF font reading, with panics caught per file; revisit before the archive is shown" },
+    # VPE exception, 2027-01-01: RUSTSEC-2026-0374 marks basic-toml 0.1.10
+    # unmaintained (informational, no vulnerability, no patched release). It is
+    # reached only at build time: i18n-config 0.4.8 (the latest) under the
+    # i18n-embed-fl and i18n-embed-impl procedural macros that `age` uses, which
+    # read age's own i18n.toml while compiling. `cargo tree -e
+    # normal,no-proc-macro` shows it in no shipped binary. Revisit on an age or
+    # i18n-config upgrade, on a vulnerability advisory, or if anything reads a
+    # file with it at run time.
+    # Upstream: https://rustsec.org/advisories/RUSTSEC-2026-0374
+    { id = "RUSTSEC-2026-0374", reason = "VPE exception: basic-toml 0.1.10 is unmaintained, not vulnerable; build-time only, under age's i18n procedural macros, and in no shipped binary" },
 ]
 
 [licenses]
