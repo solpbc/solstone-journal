@@ -270,7 +270,12 @@ pub(crate) fn remove(path: &Path) -> io::Result<bool> {
 /// that, and then it's the reading back that tells.
 #[cfg(unix)]
 pub(crate) fn sync_folder(folder: &Path) -> io::Result<()> {
-    match File::open(folder)?.sync_all() {
+    sync_open(&File::open(folder)?)
+}
+
+#[cfg(unix)]
+fn sync_open(folder: &File) -> io::Result<()> {
+    match folder.sync_all() {
         Err(error)
             if matches!(
                 error.kind(),
@@ -287,10 +292,19 @@ pub(crate) fn sync_folder(folder: &Path) -> io::Result<()> {
 pub(crate) fn flush(folder: &Path) -> io::Result<()> {
     let _asking = asking();
     #[cfg(target_os = "linux")]
-    rustix::fs::syncfs(File::open(folder)?)?;
+    return flush_around(&File::open(folder)?);
     #[cfg(not(target_os = "linux"))]
-    sync_folder(folder)?;
-    Ok(())
+    sync_folder(folder)
+}
+
+/// The same for the drive that an open folder is on. With FAT and exFAT, the
+/// first of these gives the drive everything, and doesn't tell it to write it
+/// down. Only the second does.
+#[cfg(target_os = "linux")]
+pub(crate) fn flush_around(folder: &File) -> io::Result<()> {
+    let _asking = asking();
+    rustix::fs::syncfs(folder)?;
+    sync_open(folder)
 }
 
 #[cfg(not(unix))]

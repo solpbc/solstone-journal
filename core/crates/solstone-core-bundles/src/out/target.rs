@@ -14,7 +14,7 @@ use solstone_core_journal_io::remove_contained_tree;
 
 use super::log::{Line, Log, NotOut, State};
 use super::names::{Names, Node, Takes, nodes};
-use crate::disk::{self, Disks, Step, asking, from_drive};
+use crate::disk::{self, Disks, Step, from_drive};
 use crate::meter::hex;
 use crate::recover::private_options;
 use crate::workspace::{is_folder, is_for_now, isnt_there};
@@ -574,12 +574,12 @@ impl Written {
     fn folder(&mut self, _: &Path) {}
 
     fn sync(&mut self, folder: &Path) -> io::Result<()> {
-        let _asking = asking();
+        let _asking = disk::asking();
         let all = match self.0.take() {
             Some(all) => all,
             None => File::open(folder)?,
         };
-        Ok(rustix::fs::syncfs(all)?)
+        disk::flush_around(&all)
     }
 }
 
@@ -597,7 +597,7 @@ impl Written {
     }
 
     fn file(&mut self, file: &File) -> io::Result<()> {
-        let _asking = asking();
+        let _asking = disk::asking();
         to_the_disk(file)
     }
 
@@ -608,7 +608,7 @@ impl Written {
     }
 
     fn sync(&mut self, folder: &Path) -> io::Result<()> {
-        let _asking = asking();
+        let _asking = disk::asking();
         for folder in self.0.drain() {
             match File::open(folder).and_then(|folder| to_the_disk(&folder)) {
                 // It went with what was in it, or the disk has no way to ask.
