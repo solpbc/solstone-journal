@@ -36,8 +36,8 @@ use crate::saved::{
 use crate::seal::{self, Secret};
 use crate::walk::{open, rfc3339};
 use crate::workspace::{
-    Done, Job, LEFT, Left, Lines, Named, Pause, Progress, Rest, Saving, Wait, WorkError, Workspace,
-    new_id, no_room, signed,
+    Done, Job, LEFT, Left, Lines, Named, Pause, Progress, Rest, Saving, WORKING, Wait, WorkError,
+    Workspace, new_id, no_room, signed,
 };
 
 const MIB: u64 = 1 << 20;
@@ -457,7 +457,7 @@ impl Workspace<'_> {
             agreed: without.map(str::to_owned).or(agreed.flatten()),
         });
         self.write(id, "job.json", &job)?;
-        fs::write(self.folder.join("working"), id)?;
+        fs::write(self.folder.join(WORKING), id)?;
         let (rest, done) = match self.saved(id, &job, &mut place) {
             Ok(()) => (None, Ok(())),
             Err(Halt::Rest(rest)) => (Some(rest), Ok(())),

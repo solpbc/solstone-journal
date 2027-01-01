@@ -377,6 +377,16 @@ pub enum Step {
     Recorded,
     /// The batch is in the journal.
     Moved,
+    /// It's looked what's there, where things are taken out to.
+    Look,
+    /// Something is made, renamed or removed there.
+    Make,
+    /// What's there is about to be made safe.
+    Sync,
+    /// It is now.
+    Synced,
+    /// What came out goes on record.
+    Noted,
 }
 
 /// The disks of this computer.

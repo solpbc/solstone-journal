@@ -70,7 +70,7 @@ impl Scratch {
         if (head.len() as u64) < self.in_memory {
             return Ok(Rc::new(head));
         }
-        let no_room = |_| meter.raise(Signal::NoRoom);
+        let no_room = |error| meter.failed(Signal::NoRoom, error);
         let mut taken = Taken {
             size: 0,
             used: Rc::clone(&self.used),

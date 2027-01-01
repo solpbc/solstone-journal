@@ -1,0 +1,21 @@
+{
+  "description": "A text file that lies in a folder the owner took out of their archive, when something is missing from it. One line in the list of bundles that didn't come out. { $name } is the name of the bundle. Keep the quotation marks your language uses around a name.",
+  "context": "It is called missing.txt and is read years later, maybe on a computer without the app, so every sentence stands alone. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "edc32e72e69668ce01662981f2b7e3e04c07bca4a367478e9b0c1a7f950379c5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

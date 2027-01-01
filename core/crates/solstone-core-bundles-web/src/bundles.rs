@@ -14,7 +14,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_bundles::{
-    Ask, Bundle, Counts, DriveKind, Ended, Handed, Held, Kind, KnownPlace, Left, Looks, Pause,
+    Ask, Bundle, Counts, DriveKind, Ended, Handed, Held, Kind, KnownPlace, Left, Looks, Out, Pause,
     Problem, Rest, Saved, Saving, Tone, Wait, WorkError, Years, stars, tone,
 };
 use solstone_core_bundles_journal::{Bundles, Parts};
@@ -46,6 +46,8 @@ pub(crate) struct Records {
     /// All the others that are on record: the ones that are off, and lost ones
     /// with nothing on them.
     pub(crate) unused: Vec<KnownPlace>,
+    /// What's being taken out, oldest first.
+    pub(crate) outs: Vec<Out>,
     pub(crate) owner: Owner,
     pub(crate) key: Key,
     pub(crate) now: Timestamp,
@@ -138,6 +140,7 @@ impl Records {
             places,
             lost,
             unused,
+            outs: workspace.outs()?,
             owner: Owner::of(&workspace)?,
             key: Key::of(archive, now, &zone)?,
             now,

@@ -17,6 +17,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::disk;
+use crate::out::OutAsked;
 use crate::place::DriveKind;
 use crate::workspace::{
     Done, Handed, WorkError, Workspace, create_private, is_for_now, is_id, new_id, read_if_there,
@@ -79,6 +80,24 @@ pub enum Ask {
         #[serde(default)]
         from: serde_json::Value,
     },
+    /// See [`Workspace::take_out`].
+    TakeOut(OutAsked),
+    /// See [`Workspace::stop_out`].
+    StopOut {
+        id: String,
+    },
+    /// See [`Workspace::finish_out`].
+    FinishOut {
+        id: String,
+    },
+    /// See [`Workspace::try_out_again`].
+    TryOutAgain {
+        id: String,
+    },
+    /// See [`Workspace::forget_out`].
+    ForgetOut {
+        id: String,
+    },
 }
 
 /// One that's written down.
@@ -109,6 +128,9 @@ pub struct Ended {
     /// The bundle that's still there, when this was to take its place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instead: Option<String>,
+    /// What was to be taken out. Nothing else has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub out: Option<Box<OutAsked>>,
 }
 
 impl Asked {
@@ -131,6 +153,11 @@ impl Ask {
             Self::Off => "off",
             Self::Import { .. } => "import",
             Self::Remove { .. } => "remove",
+            Self::TakeOut(_) => "take_out",
+            Self::StopOut { .. } => "stop_out",
+            Self::FinishOut { .. } => "finish_out",
+            Self::TryOutAgain { .. } => "try_out_again",
+            Self::ForgetOut { .. } => "forget_out",
         }
     }
 
@@ -142,6 +169,11 @@ impl Ask {
             | Self::Stop { bundle }
             | Self::Import { bundle, .. }
             | Self::Remove { bundle, .. } => bundle,
+            Self::TakeOut(asked) => &asked.id,
+            Self::StopOut { id }
+            | Self::FinishOut { id }
+            | Self::TryOutAgain { id }
+            | Self::ForgetOut { id } => id,
             Self::Check { place } | Self::StopCheck { place } | Self::Lost { place, .. } => place,
             Self::Place { .. } | Self::Off => PLACE,
         }
@@ -246,6 +278,10 @@ impl Workspace<'_> {
                 _ => None,
             },
             instead: None,
+            out: match ask {
+                Ask::TakeOut(asked) => Some(Box::new(asked.clone())),
+                _ => None,
+            },
         };
         if let Ask::TakeOn(Handed {
             replaces: Some(old),

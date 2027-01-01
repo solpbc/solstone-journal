@@ -36,7 +36,7 @@ pub(crate) const PLACES: &str = "bundles/places";
 /// The same list of keys that every place has.
 pub(crate) const OWN_KEYS: &str = "bundles/keys.age";
 /// Our folder on a drive.
-const FOLDER: &str = "solstone-archive";
+pub(crate) const FOLDER: &str = "solstone-archive";
 const WHAT: &str = "solstone archive";
 /// What's on every drive for whoever gets things back by hand.
 pub const README: &str = include_str!("README.txt");

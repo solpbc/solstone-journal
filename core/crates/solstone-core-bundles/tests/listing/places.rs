@@ -29,6 +29,7 @@ mod erased;
 mod killed;
 mod knowing;
 mod lost;
+mod out;
 mod rare;
 mod stubborn;
 mod taking;

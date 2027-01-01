@@ -17,6 +17,7 @@ mod doing;
 mod inside;
 mod key;
 mod lines;
+mod out;
 mod owner;
 mod places;
 mod setup;
@@ -192,6 +193,14 @@ pub fn routes_with(journal: impl Into<PathBuf>, tools: Tools) -> Router {
             "/bundles/{bundle}/remove",
             get(doing::before_removing).post(doing::remove),
         )
+        .route("/out", get(out::all).post(out::take_out))
+        .route("/out/look", post(out::look))
+        .route("/out/{out}/missing", get(out::missing))
+        .route("/out/{out}/renamed", get(out::renamed))
+        .route("/out/{out}/stop", post(out::stop))
+        .route("/out/{out}/finish", post(out::finish))
+        .route("/out/{out}/try_again", post(out::try_again))
+        .route("/out/{out}/seen", post(out::seen))
         .route("/search", get(inside::search))
         .route("/shared", get(inside::shared))
         .with_state(archive);

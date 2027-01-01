@@ -98,6 +98,7 @@ impl Workspace<'_> {
                     .and_then(|place: &Place| place.check.as_ref());
                 check.map(crate::check::Progress::far).hash(&mut far);
             }
+            Todo::Out(id) => self.how_far_out(id).hash(&mut far),
             Todo::Clear(_)
             | Todo::Import { .. }
             | Todo::Sort(_)
@@ -256,12 +257,15 @@ impl Workspace<'_> {
         let code = || KEPT_FAILING.to_owned();
         let rest = || Rest::Waiting(Wait::Failed { code: code() });
         let (Todo::List(id) | Todo::Save { bundle: id, .. }) = todo else {
-            if let Todo::Check(place) = todo {
-                let _lease = self.lease()?;
-                self.no_check(place, Some(code()))?;
-                return Ok(true);
+            match todo {
+                Todo::Check(place) => {
+                    let _lease = self.lease()?;
+                    self.no_check(place, Some(code()))?;
+                }
+                Todo::Out(id) => self.give_up_out(id, code())?,
+                _ => return Ok(false),
             }
-            return Ok(false);
+            return Ok(true);
         };
         let _lease = self.lease()?;
         if self.is_finished(id) {

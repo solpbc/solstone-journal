@@ -13,6 +13,7 @@ publish = false
 workspace = true
 
 [dependencies]
+jiff.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 solstone-core-bundles.workspace = true
@@ -22,10 +23,10 @@ solstone-core-import-web.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-trash.workspace = true
+solstone-core-window-catalog.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-jiff.workspace = true
 flate2.workspace = true
 sha2 = "0.11.0"
 tar.workspace = true

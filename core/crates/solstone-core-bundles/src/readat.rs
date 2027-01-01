@@ -141,7 +141,7 @@ impl Read for Cursor {
         let n = match self.bytes.read_at(buf, self.at) {
             Ok(n) => n,
             Err(error) if error.kind() == io::ErrorKind::Interrupted => return Err(error),
-            Err(_) => return Err(self.meter.raise(Signal::Unreadable)),
+            Err(error) => return Err(self.meter.failed(Signal::Unreadable, error)),
         };
         self.at = self.at.saturating_add(n as u64);
         self.meter.tick(n as u64)?;

@@ -10,7 +10,7 @@ use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::Digest;
 use solstone_core_journal_io::lease::{FileLease, LeaseOptions, acquire_file_lease};
@@ -23,7 +23,7 @@ use crate::intake::Whereabouts;
 use crate::keys::Keys;
 use crate::limits::Limits;
 use crate::meter::{Meter, Signal, hex};
-use crate::place::Drive;
+use crate::place::{Drive, Place};
 use crate::read::Content;
 use crate::readat::{Bytes, Cursor, FileBytes, part};
 use crate::save::{Hashed, Names};
@@ -54,6 +54,11 @@ pub struct Sought {
 impl Sought {
     pub fn file(&self) -> Option<&Entry> {
         self.chain.last()
+    }
+
+    /// From the outside in, with the file itself at the end.
+    pub(crate) fn into_chain(self) -> Vec<Entry> {
+        self.chain
     }
 
     /// The names of what it's in, outermost first.
@@ -285,6 +290,11 @@ impl Workspace<'_> {
         taken: &mut dyn FnMut(&Entry, Done<File>),
     ) -> Done<()> {
         create_private(&self.folder)?;
+        let here = Here {
+            folder: &self.folder,
+            room: &|bytes| self.has_room_for(bytes),
+            stop: &self.stop,
+        };
         let mut sources = HashMap::new();
         let mut outermost = Vec::new();
         // In the order they're read in. When a stream has two with one name,
@@ -300,32 +310,43 @@ impl Workspace<'_> {
         for wanted in outermost {
             self.goes_on()?;
             let source = sources.remove(&wanted.entry.id).flatten();
-            let mut way = Way {
-                workspace: self,
-                meter: Meter::new(&Limits::with_scratch(0), Arc::clone(&self.stop)),
-                limits: Limits::with_scratch(0),
-                scratch: Scratch::new(self.folder.clone(), &Limits::with_scratch(0)),
-                open,
-                taken,
-                got: HashSet::new(),
-            };
-            if let Err(error) = way.begin(bundle, &wanted, source.as_deref()) {
+            let mut way = Way::new(&here, open, taken);
+            let gone_in = self.outside(&mut way, bundle, &wanted, source.as_deref());
+            let gone_in = gone_in.and_then(|outside| match outside {
+                Some(outside) => way.begin(outside, &wanted),
+                None => Ok(()),
+            });
+            if let Err(error) = gone_in {
                 self.goes_on()?;
-                way.give_up(&wanted, &|| match &error {
-                    WorkError::NoRoom(needs) => WorkError::NoRoom(*needs),
-                    WorkError::PlaceGone => WorkError::PlaceGone,
-                    WorkError::PlaceIsAnother => WorkError::PlaceIsAnother,
-                    WorkError::SourceGone => WorkError::SourceGone,
-                    WorkError::KeyNotConfirmed => WorkError::KeyNotConfirmed,
-                    WorkError::KeysNeedAnotherKey => WorkError::KeysNeedAnotherKey,
-                    WorkError::Damaged => WorkError::Damaged,
-                    WorkError::Workspace(error) => WorkError::Workspace(error.kind().into()),
-                    // Either it reads as something else now, or it doesn't read.
-                    _ => WorkError::FileChanged,
-                });
+                way.give_up(&wanted, &|| again(&error));
             }
         }
         Ok(())
+    }
+
+    /// The outermost file. None when that was all that's looked for.
+    fn outside(
+        &self,
+        way: &mut Way<'_>,
+        bundle: &str,
+        wanted: &Wanted,
+        source: Option<&Path>,
+    ) -> Done<Option<File>> {
+        if let Some(source) = source {
+            return self.open_source(bundle, source).map(Some);
+        }
+        self.has_room_for(wanted.entry.size.unwrap_or(0))?;
+        let is_all = wanted.inside.is_empty();
+        let mut to = match is_all {
+            true => (way.open)(&wanted.entry)?,
+            false => tempfile::tempfile_in(&self.folder)?,
+        };
+        self.read_from_a_place(bundle, &wanted.entry, &mut to)?;
+        if is_all {
+            way.hand_over(&wanted.entry, Ok(to));
+            return Ok(None);
+        }
+        Ok(Some(to))
     }
 
     /// Whether this much can be written, and still leave the journal its own.
@@ -355,7 +376,7 @@ impl Workspace<'_> {
         Ok((list, Some(Names::new(&source))))
     }
 
-    fn goes_on(&self) -> Done<()> {
+    pub(crate) fn goes_on(&self) -> Done<()> {
         match self.stop.load(Ordering::Relaxed) {
             true => Err(stopped().into()),
             false => Ok(()),
@@ -372,6 +393,19 @@ impl Workspace<'_> {
             _ if !is_there() => Err(WorkError::SourceGone),
             _ => Err(WorkError::FileChanged),
         }
+    }
+
+    /// The places that have something of a bundle, and the ones that are likely
+    /// to have all of it first. One that's known to lack something can still
+    /// have what's looked for, and so can one that was lost.
+    pub(crate) fn places_with(&self, bundle: &str) -> Done<Vec<Place>> {
+        let mut places = self.places_on_record()?;
+        places.retain(|place| place.holds.contains_key(bundle));
+        places.sort_by_key(|place| {
+            let is_full = place.holds[bundle].values().all(|hold| hold.full);
+            (place.lost.is_some(), !is_full)
+        });
+        Ok(places)
     }
 
     /// Reads a file that was at the top of a source from whatever place has it.
@@ -404,17 +438,8 @@ impl Workspace<'_> {
         });
         let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
         let secret = Secret::new(&key);
-        let mut places = self.places_on_record()?;
-        places.retain(|place| place.holds.contains_key(bundle));
-        // One that's known to lack something can still have this, and so can one
-        // that was lost.
-        let is_full = |hold: &crate::place::Hold| hold.full;
-        places.sort_by_key(|place| {
-            let is_full = place.holds[bundle].values().all(is_full);
-            (place.lost.is_some(), !is_full)
-        });
         let mut why = WorkError::PlaceGone;
-        for mut place in places {
+        for mut place in self.places_with(bundle)? {
             let drive = match self.find(&mut place, &secret) {
                 Ok(drive) => drive,
                 Err(WorkError::PlaceGone) => continue,
@@ -513,9 +538,17 @@ enum Inner<'r> {
     Comes(&'r mut dyn Read),
 }
 
+/// Where what's unpacked on the way goes.
+struct Here<'w> {
+    folder: &'w Path,
+    /// Whether this many bytes fit, and how many more would.
+    room: &'w dyn Fn(u64) -> Done<u64>,
+    stop: &'w Arc<AtomicBool>,
+}
+
 /// The way in, from one container to the next.
 struct Way<'w> {
-    workspace: &'w Workspace<'w>,
+    here: &'w Here<'w>,
     meter: Rc<Meter>,
     limits: Limits,
     scratch: Scratch,
@@ -525,31 +558,80 @@ struct Way<'w> {
     got: HashSet<u64>,
 }
 
-impl Way<'_> {
-    /// Gets hold of the outermost file, and goes in from there.
-    fn begin(&mut self, bundle: &str, wanted: &Wanted, source: Option<&Path>) -> Done<()> {
-        let size = wanted.entry.size.unwrap_or(0);
-        let outside = match source {
-            Some(source) => self.workspace.open_source(bundle, source)?,
-            None => {
-                self.workspace.has_room_for(size)?;
-                let mut to = match wanted.inside.is_empty() {
-                    true => (self.open)(&wanted.entry)?,
-                    false => tempfile::tempfile_in(&self.workspace.folder)?,
-                };
-                self.workspace
-                    .read_from_a_place(bundle, &wanted.entry, &mut to)?;
-                if wanted.inside.is_empty() {
-                    self.hand_over(&wanted.entry, Ok(to));
-                    return Ok(());
-                }
-                to
+/// Takes the last of these out of the first one, which is in this file, and
+/// writes it into `to`. `room` says how much more fits into the folder, where
+/// some of what's in between is unpacked. An error of a disk is one of the
+/// workspace here, because all of it is ours.
+pub(crate) fn out_of(
+    outside: File,
+    chain: &[Entry],
+    to: &File,
+    folder: &Path,
+    room: &dyn Fn(u64) -> Done<u64>,
+    stop: &Arc<AtomicBool>,
+) -> Done<()> {
+    let mut wanted = Vec::new();
+    Wanted::add(&mut wanted, chain.to_vec());
+    let wanted = wanted.pop().ok_or(WorkError::NoSuchFile)?;
+    let mut done = Err(WorkError::NotReadable);
+    let open = &mut |_: &Entry| to.try_clone();
+    let taken = &mut |_: &Entry, file: Done<File>| done = file.map(drop);
+    let here = Here { folder, room, stop };
+    let mut way = Way::new(&here, open, taken);
+    way.begin(outside, &wanted)?;
+    let unreadable = way.meter.take_error();
+    match (done, unreadable) {
+        (Err(WorkError::FileChanged), Some(error)) => Err(error.into()),
+        (done, _) => done,
+    }
+}
+
+/// Keeps its own error apart from those of what's read.
+struct Writes<W> {
+    to: W,
+    failed: Option<io::Error>,
+}
+
+impl<W: Write> Write for Writes<W> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.to.write(bytes).map_err(|error| {
+            let kind = error.kind();
+            if kind != io::ErrorKind::Interrupted {
+                self.failed = Some(error);
             }
-        };
-        let left = self.workspace.has_room_for(0)?;
+            kind.into()
+        })
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.to.flush()
+    }
+}
+
+impl<'w> Way<'w> {
+    fn new(
+        here: &'w Here<'w>,
+        open: &'w mut dyn FnMut(&Entry) -> io::Result<File>,
+        taken: &'w mut dyn FnMut(&Entry, Done<File>),
+    ) -> Self {
+        let limits = Limits::with_scratch(0);
+        Self {
+            here,
+            meter: Meter::new(&limits, Arc::clone(here.stop)),
+            scratch: Scratch::new(here.folder.to_path_buf(), &limits),
+            limits,
+            open,
+            taken,
+            got: HashSet::new(),
+        }
+    }
+
+    /// Goes in from the outermost file.
+    fn begin(&mut self, outside: File, wanted: &Wanted) -> Done<()> {
+        let left = (self.here.room)(0)?;
         self.limits = Limits::with_scratch(left / 4 * 3 + SPARE / 2);
-        self.meter = Meter::new(&self.limits, Arc::clone(&self.workspace.stop));
-        self.scratch = Scratch::new(self.workspace.folder.clone(), &self.limits);
+        self.meter = Meter::new(&self.limits, Arc::clone(self.here.stop));
+        self.scratch = Scratch::new(self.here.folder.to_path_buf(), &self.limits);
         let length = outside.metadata()?.len();
         let bytes: Bytes = Rc::new(FileBytes::new(outside, length));
         let gone_in = self.member(Inner::Lies(bytes), wanted);
@@ -628,19 +710,47 @@ impl Way<'_> {
             return Ok(());
         }
         let size = entry.size.unwrap_or(0);
-        if let Err(error) = self.workspace.has_room_for(size) {
+        if let Err(error) = (self.here.room)(size) {
             self.hand_over(entry, Err(error));
             return Ok(());
         }
-        let mut file = (self.open)(entry)?;
-        let mut to = Hashed::new(empty(&mut file)?);
+        let file = (self.open)(entry).and_then(|mut file| {
+            empty(&mut file)?;
+            Ok(file)
+        });
+        let file = match file {
+            Ok(file) => file,
+            Err(error) => {
+                self.hand_over(entry, Err(error.into()));
+                return Ok(());
+            }
+        };
+        let mut to = Writes {
+            to: Hashed::new(&file),
+            failed: None,
+        };
         // One byte more is enough to know that it isn't it.
-        io::copy(&mut from.take(size.saturating_add(1)), &mut to)?;
-        let is = Some(hex(&to.sha256.finalize()));
-        if to.length == size && is == entry.sha256 {
+        let copied = io::copy(&mut from.take(size.saturating_add(1)), &mut to);
+        // That says nothing of this file.
+        if let Some(error) = to.failed {
+            self.hand_over(entry, Err(error.into()));
+            return Ok(());
+        }
+        copied?;
+        let Hashed { sha256, length, .. } = to.to;
+        if length == size && Some(hex(&sha256.finalize())) == entry.sha256 {
             self.hand_over(entry, Ok(file));
         }
         Ok(())
+    }
+
+    /// How much has to be free right now to unpack this much on the way, going
+    /// by what it's allowed in [`Way::begin`]. Some of it is used already.
+    fn needs(&self, size: u64) -> u64 {
+        let used = self.scratch.used();
+        let all = used.saturating_add(size).saturating_sub(SPARE / 2);
+        let all = (all / 3).saturating_add(1).saturating_mul(4);
+        all.saturating_sub(used).max(size)
     }
 
     /// Goes on after one that couldn't be read, unless nothing can be.
@@ -653,8 +763,22 @@ impl Way<'_> {
             return Err(error);
         }
         if signal == Some(Signal::NoRoom) {
-            let size = wanted.entry.size.unwrap_or(0);
-            self.give_up(wanted, &|| WorkError::NoRoom(size.saturating_add(SPARE)));
+            // None when it was our own limit.
+            let error = self.meter.take_error();
+            let is_full = error.as_ref().is_none_or(|error| {
+                let kind = error.kind();
+                matches!(
+                    kind,
+                    io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded
+                )
+            });
+            let needs = self.needs(wanted.entry.size.unwrap_or(0));
+            let why = match (self.here.room)(needs) {
+                Err(why) if is_full => why,
+                // There is, but not for us.
+                _ => error.unwrap_or(io::ErrorKind::StorageFull.into()).into(),
+            };
+            self.give_up(wanted, &|| again(&why));
         }
         Ok(())
     }
@@ -732,7 +856,10 @@ impl Way<'_> {
         }
         // There's only the one.
         match wanted.inside.first() {
-            Some(inside) => self.member(Inner::Comes(&mut stream), inside),
+            Some(inside) => {
+                let tried = self.member(Inner::Comes(&mut stream), inside);
+                self.tried(tried, inside)
+            }
             None => Ok(()),
         }
     }
@@ -763,6 +890,25 @@ fn empty(file: &mut File) -> io::Result<&mut File> {
     Ok(file)
 }
 
+/// The same error for the next one.
+fn again(error: &WorkError) -> WorkError {
+    match error {
+        WorkError::NoRoom(needs) => WorkError::NoRoom(*needs),
+        WorkError::PlaceGone => WorkError::PlaceGone,
+        WorkError::PlaceIsAnother => WorkError::PlaceIsAnother,
+        WorkError::SourceGone => WorkError::SourceGone,
+        WorkError::KeyNotConfirmed => WorkError::KeyNotConfirmed,
+        WorkError::KeysNeedAnotherKey => WorkError::KeysNeedAnotherKey,
+        WorkError::Damaged => WorkError::Damaged,
+        WorkError::Workspace(error) => WorkError::Workspace(match error.raw_os_error() {
+            Some(code) => io::Error::from_raw_os_error(code),
+            None => error.kind().into(),
+        }),
+        // Either it reads as something else now, or it doesn't read.
+        _ => WorkError::FileChanged,
+    }
+}
+
 fn stopped() -> io::Error {
     io::ErrorKind::Interrupted.into()
 }
@@ -771,4 +917,138 @@ fn contents(list: &Path) -> io::Result<impl Iterator<Item = io::Result<Content>>
     let list = BufReader::with_capacity(1 << 20, File::open(list)?);
     let content = |line: io::Result<Vec<u8>>| Ok(serde_json::from_slice(&line?)?);
     Ok(list.split(b'\n').map(content))
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use rustix::fs::{MemfdFlags, SealFlags, fcntl_add_seals, memfd_create};
+
+    use super::*;
+    use crate::entry::Kind;
+
+    const ZIP: &[u8] = include_bytes!("../tests/listing/fixtures/plain.zip");
+
+    fn entry(id: u64, path: &str, size: u64, sha256: &str) -> Entry {
+        Entry {
+            id,
+            parent: id.checked_sub(1).filter(|parent| *parent > 0),
+            path: path.to_owned(),
+            raw_path: None,
+            what: What::File,
+            size: Some(size),
+            stored: None,
+            modified: None,
+            kind: Kind::Bundle,
+            sha256: Some(sha256.to_owned()),
+            offset: None,
+            link: None,
+            format: (id == 1).then_some(Format::Zip),
+            opened: None,
+            same_as: None,
+            problem: None,
+            cut: false,
+        }
+    }
+
+    /// An error of the disk that it goes to isn't one of the file. What's
+    /// around the file is read from there too.
+    #[test]
+    fn a_disk_that_takes_or_gives_nothing() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("plain.zip");
+        std::fs::write(&path, ZIP).unwrap();
+        let mut beach = entry(
+            2,
+            "tree/beach.jpg",
+            19,
+            "f1867d0392f9ef59863680a617463f9821e0e206731d79b3241f74d15671221d",
+        );
+        let take_from = |outside: File, to: &File, beach: &Entry| {
+            let chain = [entry(1, "plain.zip", ZIP.len() as u64, ""), beach.clone()];
+            let room = |bytes: u64| Ok((1 << 40) - bytes);
+            out_of(
+                outside,
+                &chain,
+                to,
+                folder.path(),
+                &room,
+                &Arc::new(AtomicBool::new(false)),
+            )
+        };
+        let take = |to: &File, beach: &Entry| take_from(File::open(&path).unwrap(), to, beach);
+        take(&tempfile::tempfile().unwrap(), &beach).unwrap();
+
+        let only_written = File::options().append(true).open(&path).unwrap();
+        let taken = take_from(only_written, &tempfile::tempfile().unwrap(), &beach);
+        assert!(matches!(taken, Err(WorkError::Workspace(_))), "{taken:?}");
+        let only_read = File::open(&path).unwrap();
+        let sealed = File::from(memfd_create("full", MemfdFlags::ALLOW_SEALING).unwrap());
+        fcntl_add_seals(&sealed, SealFlags::GROW).unwrap();
+        for to in [only_read, sealed] {
+            let taken = take(&to, &beach);
+            assert!(matches!(taken, Err(WorkError::Workspace(_))), "{taken:?}");
+        }
+        beach.sha256 = Some("another".to_owned());
+        let taken = take(&tempfile::tempfile().unwrap(), &beach);
+        assert!(matches!(taken, Err(WorkError::FileChanged)), "{taken:?}");
+    }
+
+    /// It's what has to be unpacked that needs the room, not what it's in.
+    #[test]
+    fn room_for_what_is_in_a_compressed_file() {
+        let size = 9 << 20;
+        let level = flate2::Compression::fast();
+        let mut packed = flate2::write::GzEncoder::new(Vec::new(), level);
+        packed.write_all(&vec![0; size]).unwrap();
+        let packed = packed.finish().unwrap();
+        let mut chain = vec![
+            entry(1, "inner.zip.gz", packed.len() as u64, ""),
+            entry(2, "inner.zip", size as u64, ""),
+            entry(3, "last.txt", 1, ""),
+        ];
+        chain[0].format = Some(Format::Gzip);
+        chain[1].format = Some(Format::Zip);
+        let mut wanted = Vec::new();
+        Wanted::add(&mut wanted, chain);
+        let (stop, folder) = (Arc::new(AtomicBool::new(false)), std::env::temp_dir());
+        let here = Here {
+            folder: &folder,
+            room: &|bytes| Err(WorkError::NoRoom(bytes)),
+            stop: &stop,
+        };
+        let mut why = None;
+        let (open, taken) = (&mut |_: &Entry| unreachable!(), &mut |_: &Entry, file| {
+            why = Some(file);
+        });
+        let mut way = Way::new(&here, open, taken);
+        // The one before it couldn't be read, and that's no reason here.
+        let another = io::Error::other("another");
+        let _ = way.meter.failed(Signal::Unreadable, another);
+        let packed: Bytes = Rc::new(packed);
+        way.member(Inner::Lies(packed), &wanted[0]).unwrap();
+        let enough = |needs: u64| needs >= size as u64;
+        assert!(
+            matches!(why, Some(Err(WorkError::NoRoom(needs))) if enough(needs)),
+            "{why:?}"
+        );
+    }
+
+    /// What it says it needs is enough, however much of it is used by then.
+    #[test]
+    fn room_for_what_is_unpacked_on_the_way() {
+        let (stop, folder) = (Arc::new(AtomicBool::new(false)), std::env::temp_dir());
+        let here = Here {
+            folder: &folder,
+            room: &|_| Ok(0),
+            stop: &stop,
+        };
+        let (open, taken) = (&mut |_: &Entry| unreachable!(), &mut |_: &Entry, _| {});
+        let way = Way::new(&here, open, taken);
+        for size in [1, SPARE / 2, SPARE, 5 * SPARE, 300 * SPARE] {
+            let needs = way.needs(size);
+            let limit = Limits::with_scratch(needs / 4 * 3 + SPARE / 2).scratch;
+            assert!(limit >= size && needs >= size, "{size}: {needs}");
+            assert!(needs <= size / 3 * 4 + 8, "{size}: {needs}");
+        }
+    }
 }

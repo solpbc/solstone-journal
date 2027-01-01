@@ -235,6 +235,9 @@ impl Records {
         if let Some(waiting) = self.waiting(&items) {
             out["waiting"] = waiting;
         }
+        if let Some(waits) = self.out_for_owner() {
+            out["out"] = waits;
+        }
         out
     }
 
@@ -608,6 +611,7 @@ mod tests {
             places,
             lost: Vec::new(),
             unused: Vec::new(),
+            outs: Vec::new(),
             owner: Owner::default(),
             key: tested(),
             now: now(),

@@ -11,6 +11,7 @@ use std::collections::HashSet;
 
 use jiff::{SignedDuration, Timestamp};
 
+use crate::out::{OutRest, OutWait};
 use crate::place::Checks;
 use crate::workspace::{Pause, Rest, Saving, Since, Wait};
 
@@ -40,6 +41,18 @@ pub struct Records {
     pub unsorted: Vec<String>,
     /// Saved bundles without a search file that could have one.
     pub unsearched: Vec<String>,
+    /// What's being taken out, oldest first.
+    pub outs: Vec<OnWayOut>,
+}
+
+/// Something that's being taken out.
+#[derive(Debug, Clone)]
+pub struct OnWayOut {
+    pub id: String,
+    /// It's about many bundles, and can take days.
+    pub is_many: bool,
+    pub rest: OutRest,
+    pub since: Option<Since>,
 }
 
 /// A bundle that isn't saved yet.
@@ -91,6 +104,8 @@ pub enum Todo {
     /// Makes its search file.
     Index(String),
     Check(String),
+    /// Goes on with something that's being taken out.
+    Out(String),
 }
 
 impl Records {
@@ -107,6 +122,11 @@ impl Records {
         let clear = self.bundles.iter().filter(|old| replaced.contains(&old.id));
         let imports = self.imports.iter().cloned();
         let imports = imports.map(|(bundle, file)| Todo::Import { bundle, file });
+        let out = |is_many: bool| {
+            let outs = self.outs.iter().filter(move |out| out.is_many == is_many);
+            let outs = outs.filter(|out| out_goes_on(&out.rest, out.since.as_ref(), facts));
+            outs.map(|out| Todo::Out(out.id.clone()))
+        };
         let list = bundles().filter(|bundle| goes_on(&bundle.rest, bundle.since.as_ref(), facts));
         let sort = self.unsorted.iter().filter(|id| !replaced.contains(id));
         let is_lost = |saving: &Saving| {
@@ -138,11 +158,14 @@ impl Records {
         clear
             .map(|old| Todo::Clear(old.id.clone()))
             .chain(imports)
+            // Somebody waits for these.
+            .chain(out(false))
             .chain(list.map(|bundle| Todo::List(bundle.id.clone())))
             .chain(sort.cloned().map(Todo::Sort))
             // That takes minutes, and a save can take days.
             .chain(self.unsearched.iter().cloned().map(Todo::Index))
             .chain(save)
+            .chain(out(true))
             .chain(tidy.map(|place| Todo::Tidy(place.id.clone())))
             .chain(check.map(|place| Todo::Check(place.id.clone())))
             .collect()
@@ -174,6 +197,25 @@ fn goes_on(rest: &Rest, then: Option<&Since>, facts: &Facts) -> bool {
             | Wait::Failed { .. } => false,
         },
         Rest::Listed | Rest::Damaged => false,
+    }
+}
+
+/// The same for what's being taken out.
+fn out_goes_on(rest: &OutRest, then: Option<&Since>, facts: &Facts) -> bool {
+    let something_was_mounted = || then.is_some_and(|then| then.mounts != facts.since.mounts);
+    match rest {
+        OutRest::GoesOn => true,
+        OutRest::Waits(wait) => match wait {
+            OutWait::NoRoom { free_up } => then.is_some_and(|then| {
+                let more = i64::try_from(*free_up).unwrap_or(i64::MAX);
+                facts.since.room >= then.room.saturating_add(more)
+            }),
+            OutWait::PlaceGone { .. } | OutWait::TargetGone | OutWait::TargetFull { .. } => {
+                something_was_mounted()
+            }
+            OutWait::PlaceLocked | OutWait::Failed { .. } => false,
+        },
+        OutRest::Done | OutRest::Stopped => false,
     }
 }
 
@@ -449,6 +491,7 @@ mod tests {
             imports: vec![("i".into(), 4)],
             unsorted: vec!["old".into(), "s".into()],
             unsearched: vec!["s".into()],
+            outs: Vec::new(),
         };
         let all = [
             Todo::Clear("old".into()),
@@ -464,6 +507,41 @@ mod tests {
             Todo::Check("p".into()),
         ];
         assert_eq!(records.next(&facts(MOUNTS, ROOM)), all);
+    }
+
+    /// One file or bundle comes before anything that's brought in, and all of
+    /// it after. What waits goes on by itself when it can, and what's over
+    /// never does.
+    #[test]
+    fn what_is_taken_out() {
+        let out = |id: &str, is_many, rest| OnWayOut {
+            id: id.into(),
+            is_many,
+            rest,
+            since: Some(Since {
+                mounts: MOUNTS,
+                room: ROOM,
+            }),
+        };
+        let gone = || OutRest::Waits(OutWait::TargetGone);
+        let records = Records {
+            bundles: vec![on_way("new", Rest::Paused(Pause::Stopped))],
+            places: vec![place()],
+            outs: vec![
+                out("all", true, OutRest::GoesOn),
+                out("one", false, OutRest::GoesOn),
+                out("waits", false, gone()),
+                out("over", false, OutRest::Done),
+                out("stopped", true, OutRest::Stopped),
+            ],
+            ..Records::default()
+        };
+        let todo = |id: &str| Todo::Out(id.into());
+        let list = Todo::List("new".into());
+        let now = records.next(&facts(MOUNTS, ROOM));
+        assert_eq!(now, [todo("one"), list.clone(), todo("all")]);
+        let mounted = records.next(&facts(MOUNTS + 1, ROOM));
+        assert_eq!(mounted, [todo("one"), todo("waits"), list, todo("all")]);
     }
 
     #[test]

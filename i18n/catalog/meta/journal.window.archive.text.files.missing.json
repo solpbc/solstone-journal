@@ -1,0 +1,21 @@
+{
+  "description": "A text file that lies in a folder the owner took out of their archive, when something is missing from it. { $count } is a number.",
+  "context": "It is called missing.txt and is read years later, maybe on a computer without the app, so every sentence stands alone. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d32fbaed6338c5ee7231dfe039720418ec02f50ae0bc4966952c0851727fd9c1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -46,6 +46,8 @@ const FOLDER: &str = "bundles/.workspace";
 const REMOVING: &str = ".removing_";
 /// The lease of whoever waits for the other one.
 const WANTED: &str = "wanted";
+/// Says which one is being worked on.
+pub(crate) const WORKING: &str = "working";
 /// What the owner calls their bundles and places.
 const OWNERS_WORDS: &str = "bundles/owner.json";
 /// When a drive was last known to say nothing.
@@ -1077,6 +1079,7 @@ impl<'a> Workspace<'a> {
         Ok(Records {
             bundles: bundles.collect(),
             places: places.collect(),
+            outs: self.on_way_out()?,
             ..Records::default()
         })
     }
@@ -1320,18 +1323,18 @@ impl<'a> Workspace<'a> {
     }
 
     pub(crate) fn works_on_nothing(&self) -> io::Result<()> {
-        match fs::remove_file(self.folder.join("working")) {
+        match fs::remove_file(self.folder.join(WORKING)) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
             _ => Ok(()),
         }
     }
 
-    fn working_on(&self) -> Option<String> {
+    pub(crate) fn working_on(&self) -> Option<String> {
         let lease = File::open(self.folder.join("lease")).ok()?;
         if probe_file_lease(&lease) != LeaseProbe::Active {
             return None;
         }
-        fs::read_to_string(self.folder.join("working")).ok()
+        fs::read_to_string(self.folder.join(WORKING)).ok()
     }
 
     pub(crate) fn write(&self, id: &str, name: &str, value: &impl Serialize) -> Done<()> {
@@ -1377,7 +1380,7 @@ impl<'a> Workspace<'a> {
         // Whatever happens from here, this is how it's found if it's cut off.
         job.rest = Rest::Paused(Pause::Stopped);
         self.write(id, "job.json", &job)?;
-        fs::write(self.folder.join("working"), id)?;
+        fs::write(self.folder.join(WORKING), id)?;
         let read = self.patiently(|| self.read(id, &job));
         job.rest = match &read {
             Ok(rest) => rest.clone(),

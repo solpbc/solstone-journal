@@ -15,6 +15,7 @@ use serde_json::{Value, json};
 mod key;
 mod kit;
 mod lost;
+mod out;
 mod picking;
 mod waiting;
 

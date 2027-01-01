@@ -9,6 +9,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use solstone_core_journal_io::atomic::sync_file;
 
@@ -151,32 +152,38 @@ pub(crate) struct Log {
     file: File,
 }
 
+/// Opens a file of lines for adding to it.
+pub(crate) fn to_add(path: &Path) -> io::Result<File> {
+    let mut options = OpenOptions::new();
+    options.read(true).append(true).create(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    let mut file = options.open(path)?;
+    // A crash can leave half a line.
+    let length = file.metadata()?.len();
+    let mut end = length;
+    let mut bytes = Vec::new();
+    while end > 0 {
+        let start = end.saturating_sub(1 << 16);
+        file.seek(SeekFrom::Start(start))?;
+        bytes.clear();
+        (&mut file).take(end - start).read_to_end(&mut bytes)?;
+        if let Some(at) = bytes.iter().rposition(|byte| *byte == b'\n') {
+            end = start + at as u64 + 1;
+            break;
+        }
+        end = start;
+    }
+    if end < length {
+        // On Windows, one that's open for adding to it can't be cut.
+        OpenOptions::new().write(true).open(path)?.set_len(end)?;
+    }
+    Ok(file)
+}
+
 impl Log {
     pub(crate) fn open(path: PathBuf) -> io::Result<Self> {
-        let mut options = OpenOptions::new();
-        options.read(true).append(true).create(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        let mut file = options.open(&path)?;
-        // A crash can leave half a line.
-        let length = file.metadata()?.len();
-        let mut end = length;
-        let mut bytes = Vec::new();
-        while end > 0 {
-            let start = end.saturating_sub(1 << 16);
-            file.seek(SeekFrom::Start(start))?;
-            bytes.clear();
-            (&mut file).take(end - start).read_to_end(&mut bytes)?;
-            if let Some(at) = bytes.iter().rposition(|byte| *byte == b'\n') {
-                end = start + at as u64 + 1;
-                break;
-            }
-            end = start;
-        }
-        if end < length {
-            // On Windows, one that's open for adding to it can't be cut.
-            OpenOptions::new().write(true).open(&path)?.set_len(end)?;
-        }
+        let file = to_add(&path)?;
         Ok(Self { path, file })
     }
 
@@ -245,7 +252,10 @@ impl Log {
     }
 }
 
-fn lines(path: &Path) -> io::Result<impl Iterator<Item = io::Result<Line>> + use<>> {
+/// The lines of a file, each on its own.
+pub(crate) fn lines<T: DeserializeOwned>(
+    path: &Path,
+) -> io::Result<impl Iterator<Item = io::Result<T>> + use<T>> {
     let mut from = BufReader::with_capacity(1 << 20, File::open(path)?);
     let (mut line, mut failed) = (Vec::new(), false);
     Ok(std::iter::from_fn(move || {
@@ -686,7 +696,7 @@ mod tests {
     fn a_file_that_cant_be_read_has_an_end() {
         let folder = tempfile::tempdir().unwrap();
         assert!(names(folder.path()).unwrap().is_empty());
-        assert_eq!(lines(folder.path()).unwrap().count(), 1);
+        assert_eq!(lines::<Line>(folder.path()).unwrap().count(), 1);
     }
 
     /// A piece can be on the drive from its line on. It only counts once it was

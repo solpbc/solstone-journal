@@ -55,6 +55,8 @@ pub(crate) struct Meter {
     decoders: Cell<usize>,
     since_check: Cell<u64>,
     signal: Cell<Option<Signal>>,
+    /// What a disk last said, when it was one that gave the reason.
+    error: Cell<Option<io::Error>>,
     stop: Arc<AtomicBool>,
 }
 
@@ -68,6 +70,7 @@ impl Meter {
             decoders: Cell::new(0),
             since_check: Cell::new(0),
             signal: Cell::new(None),
+            error: Cell::new(None),
             stop,
         })
     }
@@ -152,11 +155,24 @@ impl Meter {
 
     pub(crate) fn raise(&self, signal: Signal) -> io::Error {
         self.signal.set(Some(signal));
+        // That was about something else.
+        self.error.set(None);
         io::Error::other("reading was cut short")
+    }
+
+    /// The same, for an error of a disk.
+    pub(crate) fn failed(&self, signal: Signal, error: io::Error) -> io::Error {
+        let raised = self.raise(signal);
+        self.error.set(Some(error));
+        raised
     }
 
     pub(crate) fn take_signal(&self) -> Option<Signal> {
         self.signal.take()
+    }
+
+    pub(crate) fn take_error(&self) -> Option<io::Error> {
+        self.error.take()
     }
 
     pub(crate) fn stopped(&self) -> bool {

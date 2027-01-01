@@ -40,6 +40,8 @@ pub struct Drives {
     pub bad: Mutex<Vec<PathBuf>>,
     /// What's mounted there calls itself this.
     pub called: Mutex<BTreeMap<PathBuf, String>>,
+    /// This much is free on all of them, when it's said.
+    pub free: Mutex<Option<u64>>,
     /// The computer can't tell what any of them is.
     pub unknown: AtomicBool,
 }
@@ -63,7 +65,7 @@ impl Disks for Drives {
 
     fn free(&self, _: &Path) -> io::Result<u64> {
         self.answers();
-        Ok(700 << 30)
+        Ok(self.free.lock().unwrap().unwrap_or(700 << 30))
     }
 
     fn size(&self, _: &Path) -> io::Result<u64> {

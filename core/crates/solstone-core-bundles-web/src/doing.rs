@@ -41,7 +41,7 @@ impl Records {
         }
     }
 
-    fn saved_called(&self, id: &str) -> Answer<&Saved> {
+    pub(crate) fn saved_called(&self, id: &str) -> Answer<&Saved> {
         let saved = self.saved.iter().find(|saved| saved.id == id);
         saved.ok_or_else(|| match self.is_there(id) {
             true => No::now(if self.is_saved(id) {

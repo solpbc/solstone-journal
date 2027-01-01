@@ -22,6 +22,7 @@ use solstone_core_bundles_search::Search;
 use solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks;
 use solstone_core_removals::Surface;
 
+use crate::words::Catalog;
 use crate::{Bundles, Done, JournalError};
 
 /// So that a journal that changed doesn't keep an old one of these forever.
@@ -51,7 +52,7 @@ struct Ends {
     asked: Arc<AtomicBool>,
     now: Arc<AtomicBool>,
     soon: Arc<AtomicBool>,
-    /// The bundle that's worked on. Stopping that one doesn't wait.
+    /// What's worked on, by its id. Stopping that one doesn't wait.
     on: Mutex<Option<String>>,
     over: (Mutex<bool>, Condvar),
     began: Instant,
@@ -73,6 +74,7 @@ impl Ends {
         let on = match todo {
             Todo::List(bundle) | Todo::Save { bundle, .. } | Todo::Sort(bundle) => Some(bundle),
             Todo::Import { bundle, .. } | Todo::Index(bundle) => Some(bundle),
+            Todo::Out(id) => Some(id),
             Todo::Clear(_) | Todo::Tidy(_) | Todo::Check(_) => None,
         };
         *self.on.lock().unwrap_or_else(PoisonError::into_inner) = on.cloned();
@@ -108,7 +110,7 @@ impl Ends {
             let asks = workspace.asks().unwrap_or_default();
             let on = self.on.lock().unwrap_or_else(PoisonError::into_inner);
             let goes = |asked: &Asked| match &asked.ask {
-                Ask::Stop { bundle } => on.as_ref() == Some(bundle),
+                Ask::Stop { bundle: id } | Ask::StopOut { id } => on.as_ref() == Some(id),
                 Ask::TakeOn(handed) => on.is_some() && handed.replaces == *on,
                 // To end in order would take that drive.
                 Ask::Lost { .. } => true,
@@ -284,6 +286,7 @@ impl Work<'_> {
             Todo::Tidy(place) => self.workspace.tidy_place(place)?,
             Todo::Index(bundle) => drop(self.search().prepare(bundle)),
             Todo::Check(place) => drop(self.workspace.check_place(place)?),
+            Todo::Out(id) => self.workspace.go_on_out(id, &Catalog)?,
         }
         Ok(())
     }
@@ -343,8 +346,21 @@ impl Work<'_> {
                 let from = serde_json::from_value(from.clone()).unwrap_or(Surface::Cli);
                 self.bundles.remove_as(bundle, item, from)?;
             }
+            Ask::TakeOut(asked) => self.workspace.take_out(asked)?,
+            Ask::StopOut { id } => is_there(self.workspace.stop_out(id))?,
+            Ask::FinishOut { id } => is_there(self.workspace.finish_out(id))?,
+            Ask::TryOutAgain { id } => is_there(self.workspace.try_out_again(id))?,
+            Ask::ForgetOut { id } => is_there(self.workspace.forget_out(id))?,
         }
         Ok(None)
+    }
+}
+
+/// One that was seen already is gone, and nobody wants anything of it.
+fn is_there(done: Result<(), WorkError>) -> Result<(), WorkError> {
+    match done {
+        Err(WorkError::NoSuchBundle) => Ok(()),
+        done => done,
     }
 }
 

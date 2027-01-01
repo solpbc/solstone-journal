@@ -11,6 +11,7 @@ mod bring;
 mod command;
 mod parts;
 mod remove;
+mod words;
 mod work;
 
 use std::path::PathBuf;

@@ -27,7 +27,7 @@ use crate::setup::{DRIVE, Seen};
 /// How long the names and sizes are gone through, and how long that can take
 /// with a drive that has to spin up first.
 const LOOK: Duration = Duration::from_secs(7);
-const LOOK_MOST: Duration = Duration::from_secs(10);
+pub(crate) const LOOK_MOST: Duration = Duration::from_secs(10);
 const DOWNLOADS: &str = "Downloads";
 /// One link after the other, as many as the system follows.
 const MOST_LINKS: usize = 40;
@@ -89,13 +89,13 @@ fn text(path: &Path) -> Option<String> {
     path.to_str().map(str::to_owned)
 }
 
-fn left(until: Instant) -> Duration {
+pub(crate) fn left(until: Instant) -> Duration {
     until.saturating_duration_since(Instant::now())
 }
 
 /// A path as it was typed or picked. One that isn't from the top means nothing
 /// here.
-fn absolute(said: &str) -> Answer<PathBuf> {
+pub(crate) fn absolute(said: &str) -> Answer<PathBuf> {
     let path = PathBuf::from(said);
     match path.is_absolute() && !said.contains('\0') {
         true => Ok(path),
@@ -265,7 +265,11 @@ impl Archive {
 
     /// Where something really is, and the volume that's on. Each volume on the
     /// way is asked in its own line. None when one of them says nothing.
-    fn really(self: &Arc<Self>, path: &Path, until: Instant) -> Option<(PathBuf, PathBuf)> {
+    pub(crate) fn really(
+        self: &Arc<Self>,
+        path: &Path,
+        until: Instant,
+    ) -> Option<(PathBuf, PathBuf)> {
         let volumes = self.tools.disks.mounts();
         let mut way = Way::to(path);
         while let Some(next) = way.next() {

@@ -33,6 +33,7 @@ mod limits;
 mod list;
 mod meter;
 mod next;
+mod out;
 mod pdf;
 mod photo;
 mod piece;
@@ -69,7 +70,11 @@ pub use list::{
     Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary, list,
     locks,
 };
-pub use next::{Facts, OnRecord, OnWay, Records, Todo};
+pub use next::{Facts, OnRecord, OnWay, OnWayOut, Records, Todo};
+pub use out::{
+    Behind, Goal, Missing, MissingOne, NoGoal, NotIn, NotOut, Out, OutAsked, OutRest, OutWait,
+    RenamedOne, TakeOut, Tally, ToTakeOut, Told, Words,
+};
 pub use place::{
     Checks, DriveKind, JournalKey, LeftThere, NotBound, README, Recovery, ShownPlace, Tried,
 };

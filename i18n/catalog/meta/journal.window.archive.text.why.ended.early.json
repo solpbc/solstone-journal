@@ -1,0 +1,16 @@
+{
+  "description": "A text file that lies in a folder the owner took out of their archive, when something is missing from it. The line above a list of file names.",
+  "context": "It is called missing.txt and is read years later, maybe on a computer without the app, so every sentence stands alone. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6dd643c0edf4d11b7a8dfdc3e8bf775f8b4e7b73fa8d30873e161268146fe408",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

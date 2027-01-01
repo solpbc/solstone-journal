@@ -1091,7 +1091,14 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
     ] {
         let journal = journal_with(settings);
         let app = served(journal.path());
-        for rest in ["", "/", "/workspace", "/static/archive.js", "/api/now"] {
+        for rest in [
+            "",
+            "/",
+            "/workspace",
+            "/static/archive.js",
+            "/api/now",
+            "/api/out",
+        ] {
             let (status, _, body) = get(&app, &format!("/app/archive{rest}"), &[]).await;
             let unknown = get(&app, &format!("/app/nothing{rest}"), &[]).await;
             let settings = String::from_utf8_lossy(settings);
@@ -1137,7 +1144,7 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
     // One that only shows itself asks no drive anything.
     let shown = released_journal();
     let demo = crate::read_only_router(shown.path().to_owned(), None, vec![]);
-    for route in ["now", "drives", "browse", "key/test"] {
+    for route in ["now", "drives", "browse", "key/test", "out"] {
         let path = format!("/app/archive/api/{route}");
         let (status, _, body) = get(&demo, &path, &[("host", "localhost")]).await;
         assert_ne!(status, StatusCode::OK, "{route}");
@@ -1163,7 +1170,13 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
     // A journal that only reads can't do anything it asks for.
     let reads = crate::read_only_router(journal.path().to_owned(), None, vec![]);
     assert!(!shell(&reads).await.contains("archive"));
-    for rest in ["/", "/workspace", "/static/archive.js", "/api/now"] {
+    for rest in [
+        "/",
+        "/workspace",
+        "/static/archive.js",
+        "/api/now",
+        "/api/out",
+    ] {
         let hidden = get(&reads, &format!("/app/archive{rest}"), &[]).await;
         let unknown = get(&reads, &format!("/app/nothing{rest}"), &[]).await;
         assert_eq!((hidden.0, hidden.2), (unknown.0, unknown.2), "{rest}");

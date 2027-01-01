@@ -166,6 +166,7 @@ mod tests {
             place: Some("p".to_owned()),
             file: None,
             instead: None,
+            out: None,
         };
         let mut owner = Owner {
             picked: pick(1, "blue"),

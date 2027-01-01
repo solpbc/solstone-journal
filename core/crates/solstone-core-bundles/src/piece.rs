@@ -84,7 +84,7 @@ impl Member {
 }
 
 /// With its last block filled up.
-fn filled(size: u64) -> u64 {
+pub(crate) fn filled(size: u64) -> u64 {
     size.next_multiple_of(BLOCK as u64)
 }
 

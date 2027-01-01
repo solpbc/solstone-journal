@@ -420,7 +420,8 @@ impl Target {
 
     /// Its own path, made safe for this computer.
     fn path(&self, path: &[u8]) -> PathBuf {
-        let parts = path.split(|byte| *byte == b'/').map(safe);
+        let parts = path.split(|byte| *byte == b'/');
+        let parts = parts.map(|part| safe(part, true));
         self.to.join(parts.collect::<PathBuf>())
     }
 
@@ -451,7 +452,7 @@ impl Target {
     }
 }
 
-fn private_options() -> OpenOptions {
+pub(crate) fn private_options() -> OpenOptions {
     let mut options = OpenOptions::new();
     options.write(true);
     #[cfg(unix)]
@@ -490,57 +491,57 @@ fn copy(from: &mut impl Read, to: &mut impl Write, size: u64) -> Result<Option<S
 }
 
 /// One part of a path. It can't be empty, lead up, or mean something else.
-fn safe(part: &[u8]) -> OsString {
+/// Without `any_name`, it's for a disk that only takes what Windows does.
+pub(crate) fn safe(part: &[u8], any_name: bool) -> OsString {
     let part = match part {
         b"" | b"." => &b"_"[..],
         b".." => b"__",
         part => part,
     };
+    if cfg!(windows) || !any_name {
+        return for_windows(&String::from_utf8_lossy(part)).into();
+    }
     #[cfg(all(unix, not(target_vendor = "apple")))]
-    let safe = |part: &[u8]| -> OsString {
+    {
         let kept: Vec<u8> = part.iter().map(|byte| (*byte).max(1)).collect();
         std::os::unix::ffi::OsStringExt::from_vec(kept)
-    };
+    }
     // A Mac only takes text.
-    #[cfg(target_vendor = "apple")]
-    let safe =
-        |part: &[u8]| -> OsString { String::from_utf8_lossy(part).replace('\0', "_").into() };
-    #[cfg(windows)]
-    let safe = |part: &[u8]| -> OsString {
-        let text = String::from_utf8_lossy(part);
-        let kept = |c: char| {
-            if c < ' ' || "<>:\"\\|?*".contains(c) {
-                '_'
-            } else {
-                c
-            }
-        };
-        let mut text: String = text.chars().map(kept).collect();
-        if text.ends_with(['.', ' ']) {
-            text.push('_');
+    #[cfg(not(all(unix, not(target_vendor = "apple"))))]
+    String::from_utf8_lossy(part).replace('\0', "_").into()
+}
+
+fn for_windows(part: &str) -> String {
+    let kept = |c: char| {
+        if c < ' ' || "<>:\"\\|?*".contains(c) {
+            '_'
+        } else {
+            c
         }
-        // Whatever comes after the first dot, these are devices.
-        let name = text
-            .split('.')
-            .next()
-            .unwrap_or_default()
-            .trim_end()
-            .to_uppercase();
-        let numbered = |start: &str| {
-            let number = name.strip_prefix(start);
-            number.is_some_and(|number| number.chars().count() == 1)
-        };
-        if matches!(&name[..], "CON" | "PRN" | "AUX" | "NUL") || numbered("COM") || numbered("LPT")
-        {
-            text.insert(0, '_');
-        }
-        text.into()
     };
-    safe(part)
+    let mut text: String = part.chars().map(kept).collect();
+    if text.ends_with(['.', ' ']) {
+        text.push('_');
+    }
+    // Whatever comes after the first dot, these are devices.
+    let name = text
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end()
+        .to_uppercase();
+    let numbered = |start: &str| {
+        let number = name.strip_prefix(start);
+        number.is_some_and(|number| number.chars().count() == 1)
+    };
+    if matches!(&name[..], "CON" | "PRN" | "AUX" | "NUL") || numbered("COM") || numbered("LPT") {
+        text.insert(0, '_');
+    }
+    text
 }
 
 /// Its own date and permissions.
-fn dress(file: &File, modified: Moment, mode: u32) -> io::Result<()> {
+pub(crate) fn dress(file: &File, modified: Moment, mode: u32) -> io::Result<()> {
     let (seconds, over) = modified;
     let from = Duration::from_secs(seconds.unsigned_abs());
     let at = match seconds < 0 {
@@ -559,7 +560,7 @@ fn dress(file: &File, modified: Moment, mode: u32) -> io::Result<()> {
     Ok(())
 }
 
-fn open_folder(path: &Path) -> io::Result<File> {
+pub(crate) fn open_folder(path: &Path) -> io::Result<File> {
     let mut options = OpenOptions::new();
     options.read(true);
     #[cfg(unix)]
@@ -573,13 +574,13 @@ fn open_folder(path: &Path) -> io::Result<File> {
 }
 
 #[cfg(unix)]
-fn make_link(to: &[u8], path: &Path) -> io::Result<()> {
+pub(crate) fn make_link(to: &[u8], path: &Path) -> io::Result<()> {
     let to = <std::ffi::OsStr as std::os::unix::ffi::OsStrExt>::from_bytes(to);
     std::os::unix::fs::symlink(to, path)
 }
 
 #[cfg(not(unix))]
-fn make_link(_: &[u8], _: &Path) -> io::Result<()> {
+pub(crate) fn make_link(_: &[u8], _: &Path) -> io::Result<()> {
     Err(io::ErrorKind::Unsupported.into())
 }
 
@@ -785,7 +786,7 @@ mod tests {
     #[test]
     fn names_that_mean_something_else_here() {
         for name in ["", ".", "..", "a\0b", "\0"] {
-            let safe = safe(name.as_bytes());
+            let safe = safe(name.as_bytes(), true);
             let safe = safe.to_str().unwrap();
             assert!(
                 !["", ".", ".."].contains(&safe) && !safe.contains('\0'),
@@ -793,7 +794,7 @@ mod tests {
             );
         }
         assert_eq!(
-            safe(b"a: \\ b.txt ").to_str().unwrap().len(),
+            safe(b"a: \\ b.txt ", true).to_str().unwrap().len(),
             11 + usize::from(cfg!(windows))
         );
         if cfg!(windows) {
@@ -807,7 +808,7 @@ mod tests {
                 ("a:b?", "a_b_"),
                 ("console", "console"),
             ] {
-                assert_eq!(safe(name.as_bytes()), wanted);
+                assert_eq!(safe(name.as_bytes(), true), wanted);
             }
         }
     }

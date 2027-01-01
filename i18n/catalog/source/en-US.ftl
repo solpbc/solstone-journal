@@ -35869,3 +35869,53 @@ journal.window.archive.bundle.last.key = your recovery key isn't set up all the 
 journal.window.archive.bundle.last.locked = the archive was locked with another recovery key. keep the drive, and every recovery key you've saved.
 
 journal.window.archive.drive.found.again = if you still have the originals, bring them in again. each comes in as a new bundle, and once that one is in the archive and has everything the old one has, you can remove the old one.
+
+journal.window.archive.text.title = what's missing from "{ $name }"
+
+journal.window.archive.text.copy = this folder is a copy, taken out of a solstone archive on { $date }.
+
+journal.window.archive.text.files = files that came out: { $out } of { $all }
+
+journal.window.archive.text.files.missing = files missing: { $count }
+
+journal.window.archive.text.folders.missing = folders that couldn't be opened: { $count }
+
+journal.window.archive.text.links.missing = links left out: { $count }
+
+journal.window.archive.text.bundles = bundles that came out, each in its own folder: { $out } of { $all }
+
+journal.window.archive.text.bundles.files = files missing from the bundles that came out: { $count }
+
+journal.window.archive.text.behind = bundles that didn't come out:
+
+journal.window.archive.text.behind.on.its.way = "{ $name }": it wasn't all in the archive yet.
+
+journal.window.archive.text.behind.only.on.lost = "{ $name }": it was only on one drive, "{ $drive }", and that drive was marked lost.
+
+journal.window.archive.text.behind.damaged = "{ $name }": the archive's record of it was damaged.
+
+journal.window.archive.text.behind.in.trash = "{ $name }": it was removed from the archive before it could come out.
+
+journal.window.archive.text.why.damaged = files that couldn't be read whole, because they were damaged in the archive:
+
+journal.window.archive.text.why.not.saved = files that couldn't be read when the rest was brought in, so they were never in the archive:
+
+journal.window.archive.text.why.never.opened = folders that couldn't be opened when the rest was brought in, so nothing in them was ever in the archive:
+
+journal.window.archive.text.why.place.gone = files that weren't read, because the archive's drive wasn't connected any more:
+
+journal.window.archive.text.why.in.trash = files removed from the archive before they came out:
+
+journal.window.archive.text.why.too.large = files too big for the format of the disk this folder was made on. take them out again to a disk with another format:
+
+journal.window.archive.text.why.cannot.write = files that couldn't be written to the disk this folder was made on:
+
+journal.window.archive.text.why.no.links = links to other files or folders. the disk this folder was made on can't keep links:
+
+journal.window.archive.text.why.ended.early = files that hadn't come out yet, because the copying was ended early:
+
+journal.window.archive.text.from = what's missing may still be where it first came from, such as an old drive, a folder or an export.
+
+journal.window.archive.text.renamed = files and folders that came out under another name:
+
+journal.window.archive.text.renamed.one = "{ $path }" → "{ $now }"

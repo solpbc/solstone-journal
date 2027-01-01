@@ -6392,6 +6392,7 @@ dependencies = [
 name = "solstone-core-bundles-journal"
 version = "2.0.128"
 dependencies = [
+ "jiff 1.0.0",
  "serde",
  "serde_json",
  "solstone-core-bundles",
@@ -6401,6 +6402,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-removals",
  "solstone-core-trash",
+ "solstone-core-window-catalog",
  "thiserror 2.0.20",
 ]
 
