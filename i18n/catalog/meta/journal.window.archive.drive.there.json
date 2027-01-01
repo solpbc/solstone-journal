@@ -1,0 +1,16 @@
+{
+  "description": "A drive that the archive is kept on. Its page says how it stands and checks it: the journal reads back everything on it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d5227210f0e84c7bb81a4f0f1def5d2606a171ee7403e78358899517cc1d18ba",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

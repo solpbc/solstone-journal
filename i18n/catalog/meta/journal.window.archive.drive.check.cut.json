@@ -1,0 +1,25 @@
+{
+  "description": "A drive that the archive is kept on. Its page says how it stands and checks it: the journal reads back everything on it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $done } is a size, such as 212 GB. { $size } is a size, such as 700 GB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9aabad186e73d576253469cf02f05b18f66e7a7dd8ee80e0e3fb3d6cf3711393",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

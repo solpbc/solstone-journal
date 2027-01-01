@@ -1,0 +1,16 @@
+{
+  "description": "On one bundle's page. The archive has no copy that could be read back whole.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "755302490b3e0e16f54b9aeb7f8364e78b2a3d805465939fe571e64ea4b63654",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

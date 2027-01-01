@@ -247,6 +247,18 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 .archive-shared span { color: var(--ink-soft); }
 .archive-shared .archive-link { display: inline-flex; align-items: center; min-height: 44px; }
 
+.archive-link--own { display: inline-flex; align-items: center; min-height: 44px; }
+.archive-place h2 .archive-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+.archive-place-held .archive-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+/* What can be imported: a name that can be long, and what to do with it. */
+.archive-rows--parts li { grid-template-columns: 24px minmax(0, 1fr); gap: 8px 12px; padding: 12px 0; }
+.archive-part-act { grid-column: 2; display: flex; }
+.archive-part-act:empty { display: none; }
+.archive-name { margin: 0 0 18px; }
+.archive-card .archive-shared { margin-top: 8px; }
+.archive-place .archive-facts { max-width: 460px; }
+.archive-facts + .archive-place-bad { margin-top: 10px; }
+
 /* On a narrow page a date has no column of its own beside what was found. */
 @container archive-view (max-width: 639.98px) {
   .archive-rows--hits .archive-row-size { grid-column: 2; text-align: start; }
@@ -263,10 +275,12 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
   .archive-source { grid-template-columns: auto minmax(0, 1fr) auto; }
   .archive-source > .archive-button { grid-column: auto; }
   .archive-place-checked { grid-column: auto; text-align: end; }
-  .archive-rows:not(.archive-rows--files, .archive-rows--hits, .archive-rows--pairs) li { grid-template-columns: 24px minmax(0, 1fr) 168px 62px; }
+  .archive-rows:not(.archive-rows--files, .archive-rows--hits, .archive-rows--pairs, .archive-rows--parts) li { grid-template-columns: 24px minmax(0, 1fr) 168px 62px; }
   .archive-rows--files li { grid-template-columns: 40px minmax(0, 1fr) 120px 62px; }
   .archive-row-date { display: block; }
   .archive-rows--pairs li { grid-template-columns: minmax(0, 1fr) auto; }
+  .archive-rows--parts li { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .archive-part-act { grid-column: 3; max-width: 240px; justify-content: flex-end; text-align: end; }
   .archive-wall { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .archive-pick { flex: 0 1 auto; }
   .archive-pick-twice { flex: 0 1 auto; }

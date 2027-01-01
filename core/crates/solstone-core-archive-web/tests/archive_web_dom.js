@@ -151,7 +151,7 @@ function page({ search = '', answers = [], journal = null } = {}) {
       }
     },
   };
-  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'bundle.js', 'list.js', 'inside.js', 'archive.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'bundle.js', 'parts.js', 'drive.js', 'list.js', 'inside.js', 'archive.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
   // The front page has its own test. Here it's a heading and its buttons.

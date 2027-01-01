@@ -1,0 +1,16 @@
+{
+  "description": "On a drive's page, under the names of bundles the drive doesn't have all of, or that the recovery key doesn't open.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "479d5453d8624ef8bc698ee08107adc46e53e35a13bbde30f26b86e824e00a61",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

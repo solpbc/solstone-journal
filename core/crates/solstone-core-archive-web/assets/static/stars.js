@@ -166,6 +166,20 @@
     return Object.hasOwn(NEXT, step.do) ? NEXT[step.do](now, step) : ['journal.window.archive.next.look'];
   }
 
+  // Where that step is done: a page, and the drive or bundle it's about. What
+  // nobody has told about leads to where it's all kept.
+  function to(now) {
+    const step = now.next || {};
+    const reason = now.reason || {};
+    if (step.do === 'test_key') return { page: 'key' };
+    if (step.do === 'bring_in') return { page: 'bring' };
+    if (step.do === 'see_files' && (step.bundle || reason.bundle)) return { page: 'bundle', id: step.bundle || reason.bundle };
+    const place = ['check_place', 'plug_in', 'plug_in_place'].includes(step.do) && placeOf(now, step.place);
+    if (place && !step.bundle) return { page: 'drive', id: place.place };
+    if (step.bundle && Object.hasOwn(NEXT, step.do)) return { page: 'bundle', id: step.bundle };
+    return { page: 'kept' };
+  }
+
   const WAITS = {
     unread_files: 'journal.window.archive.way.unread',
     plug_in_source: 'journal.window.archive.way.source.gone',
@@ -250,7 +264,7 @@
     return global.JournalI18n.render('journal.window.archive.stars.of', [['count', String(now.stars)]]);
   }
 
-  const api = { STARS, KINDS, short, size, day, parts, waits, why, next, way, bar, moving, say, spoken };
+  const api = { STARS, KINDS, short, size, day, dayKey, parts, waits, why, next, to, way, bar, moving, say, spoken };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchiveStars = api;
 })(typeof window !== 'undefined' ? window : globalThis);

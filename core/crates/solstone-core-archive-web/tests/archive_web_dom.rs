@@ -50,3 +50,8 @@ fn archive_bring_dom_contract() {
 fn archive_look_dom_contract() {
     run("archive_look_dom.js");
 }
+
+#[test]
+fn archive_last_dom_contract() {
+    run("archive_last_dom.js");
+}

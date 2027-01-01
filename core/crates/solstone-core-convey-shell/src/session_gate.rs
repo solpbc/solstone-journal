@@ -19,6 +19,9 @@ use solstone_core_journal_io::whole_journal_restore::TargetUseOwner;
 pub struct SessionGateState {
     pub journal_root: PathBuf,
     pub include_agents: bool,
+    /// The archive's page asks for work that a journal like this never does, so
+    /// its addresses are answered as if it hadn't been released.
+    pub read_only: bool,
     pub target_use: TargetUseOwner,
 }
 
@@ -49,13 +52,14 @@ pub fn apply_layer_with_agents(
     include_agents: bool,
 ) -> axum::Router {
     let target_use = TargetUseOwner::new(&journal_root);
-    apply_layer_with_owner(router, journal_root, include_agents, target_use)
+    apply_layer_with_owner(router, journal_root, include_agents, false, target_use)
 }
 
 pub(crate) fn apply_layer_with_owner(
     router: axum::Router,
     journal_root: PathBuf,
     include_agents: bool,
+    read_only: bool,
     target_use: TargetUseOwner,
 ) -> axum::Router {
     crate::last_change::apply(router).route_layer(middleware::from_fn_with_state(
@@ -63,6 +67,7 @@ pub(crate) fn apply_layer_with_owner(
             target_use,
             journal_root,
             include_agents,
+            read_only,
         },
         require_session,
     ))
@@ -137,7 +142,9 @@ async fn require_session(
         return next.run(request).await;
     }
     // Before setup, a restore or a damaged settings file can answer for it.
-    if app_name(path).is_some_and(|name| hidden_app(name, &state.journal_root)) {
+    if app_name(path).is_some_and(|name| {
+        state.read_only && name == ARCHIVE || hidden_app(name, &state.journal_root)
+    }) {
         return crate::not_found_response();
     }
     if solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(

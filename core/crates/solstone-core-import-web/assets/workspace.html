@@ -1532,6 +1532,11 @@
   margin-bottom: 24px;
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
+.import-archive { margin: -8px 0 24px; padding: 0 22px; color: var(--ink-soft); line-height: 1.5; }
+.import-archive[hidden] { display: none; }
+.import-archive p { max-width: 70ch; margin: 0; }
+.import-archive-title { margin: 0 0 2px; color: var(--ink); font-size: 1rem; }
+.import-archive a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .import-dropzone.dragover {
   border-color: var(--orange);
   background: var(--orange-wash);
@@ -1946,6 +1951,7 @@
 }
 @media (max-width: 720px) {
   .import-dropzone { padding: 16px; }
+  .import-archive { padding: 0 16px; }
   .import-catalog-search-wrap { max-width: none; width: 100%; }
   .import-catalog-facets[data-search-active="true"] { display: none; }
   .import-facet-pill:focus-visible { outline-offset: -3px; }
@@ -1981,6 +1987,11 @@
     <div id="importDropStatus" class="import-drop-status" role="status" aria-live="polite"></div>
     <div id="importDropResult" class="import-drop-result" hidden></div>
   </section>
+  <section id="importArchiveOffer" class="import-archive" hidden>
+    <h2 class="import-archive-title">{{journal.window.import.archive.title}}</h2>
+    <p>{{journal.window.import.archive.what}} <a href="/app/archive/" aria-label="{{journal.window.import.archive.more.about}}">{{journal.window.import.archive.more}}</a></p>
+  </section>
+  <p id="importArchiveOn" class="import-archive" hidden>{{journal.window.import.archive.on}} <a href="/app/archive/?page=bring">{{journal.window.import.archive.go}}</a></p>
   <section id="importCatalogControls" class="import-catalog-controls">
     <div class="import-catalog-top">
       <h2 class="import-catalog-heading">{{journal.window.import.catalog.heading}}</h2>
@@ -10043,6 +10054,16 @@ function initImportWorkspace() {
     });
 }
 
+// The archive keeps whole copies of originals. The page only asks about it when
+// the shell lists it, and says nothing when there's no answer.
+async function offerArchive() {
+  const shell = await window.solShellReady;
+  if (ctx.disposed || !shell?.app_names?.includes('archive')) return;
+  const now = await ctx.read('/app/archive/api/now').catch(() => null);
+  const shown = { can_turn_on: 'importArchiveOffer', on: 'importArchiveOn' }[now?.archive];
+  if (shown && !ctx.disposed) document.getElementById(shown).hidden = false;
+}
+
 // ========== IMPORT DETAIL ==========
 // One import's own page, at /app/import/<id>.
 function mountImportDetail() {
@@ -10628,7 +10649,10 @@ function disposeImport() {
 }
 
 if (importSegment) mountImportDetail();
-else initImportWorkspace();
+else {
+  initImportWorkspace();
+  offerArchive();
+}
   }
 })();
 </script>

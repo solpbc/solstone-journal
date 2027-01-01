@@ -1,0 +1,16 @@
+{
+  "description": "On one bundle's page. Link to the drive's page, after the sentence that not all of it could be read back.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6105ebe4383c0ec7f6b264641dfc179d2ef0c4ee6e903e2688b229a0aefdd6d4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "On the import page, under the place for dropping files. The archive keeps whole copies of originals on a drive the owner picks. The archive is not turned on yet.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e240cec1332ef6fed676bcbe3eec7995f82742d12bb73515c0e553f2c81dcca0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

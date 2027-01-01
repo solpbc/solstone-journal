@@ -33,6 +33,7 @@
     no_place: 'journal.window.archive.bring.refused.none',
     no_room: 'journal.window.archive.bring.refused.room',
     quiet: 'journal.window.archive.bring.refused.quiet',
+    on_two_drives: 'journal.window.archive.bring.refused.two',
   };
   const refusal = (code) => REFUSED[code] || 'journal.window.archive.bring.refused.other';
 

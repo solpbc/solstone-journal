@@ -1,0 +1,21 @@
+{
+  "description": "Removing a bundle from the archive. It goes to the journal's Trash, and can be brought back from there for a month.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $day } is a date, such as January 4.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "feb4be8eed81d994076cc2cff53de2217b945500bf842af1097c64f6ea96e402",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

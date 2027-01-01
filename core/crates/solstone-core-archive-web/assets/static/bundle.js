@@ -70,6 +70,10 @@
     source_gone: 'journal.window.archive.bundle.last.source',
     source_not_there: 'journal.window.archive.bundle.last.source',
     place_gone: 'journal.window.archive.bundle.last.place',
+    place_failing: 'journal.window.archive.bundle.last.failing',
+    no_recovery_key: 'journal.window.archive.bundle.last.key',
+    key_changing: 'journal.window.archive.setup.bad.key',
+    keys_need_another_recovery_key: 'journal.window.archive.bundle.last.locked',
     file_changed: 'journal.window.archive.bundle.last.changed',
     cannot_open: 'journal.window.archive.bring.refused.open',
     source_in_journal: 'journal.window.archive.bring.refused.journal',
@@ -77,6 +81,12 @@
     no_place: 'journal.window.archive.bring.refused.none',
     no_room: 'journal.window.archive.bring.refused.room',
   };
+  function lastTitle(bundle) {
+    const { ask, name } = bundle.last;
+    if (bundle.state === 'refused') return text('journal.window.archive.bundle.refused');
+    if (ask === 'import') return name ? text('journal.window.archive.bundle.last.import.named', [['name', name]]) : text('journal.window.archive.bundle.last.import');
+    return text(ask === 'remove' ? 'journal.window.archive.bundle.last.remove' : 'journal.window.archive.bundle.last.title');
+  }
   const WHY = {
     could_not_read: 'journal.window.archive.bundle.left.unread',
     changed: 'journal.window.archive.bundle.left.changed',
@@ -100,7 +110,7 @@
   // What an answer to the owner changes. How far it is moves on by itself.
   const standing = (bundle) => {
     const it = bundle && waitOf(bundle);
-    return JSON.stringify(bundle && [bundle.state, it && it.why, it && it.left && it.left.id, bundle.last]);
+    return JSON.stringify(bundle && [bundle.state, it && it.why, it && it.left && it.left.id, bundle.last, bundle.removing]);
   };
   const finishes = (bundle) => {
     const it = bundle && waitOf(bundle);
@@ -108,10 +118,12 @@
   };
 
   function stage(state) {
-    if (state.missing) return 'missing';
+    if (state.missing) return state.removed ? 'removed' : 'missing';
     if (!state.bundle) return state.error ? 'failed' : 'loading';
     if (state.asking === 'finish' && state.finish) return 'finish';
     if (state.asking === 'stop' && onItsWay(state.bundle)) return 'stop';
+    if (state.asked === 'remove') return 'removing';
+    if (state.leaving && ['remove', 'remove_yes'].includes(state.asking)) return state.asking;
     return 'bundle';
   }
 
@@ -230,26 +242,45 @@
       // Why is said above it, in how the asking ended.
       case 'refused': return bundle.last && bundle.last.code ? '' : `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.bundle.refused')}</span></h2></div>`;
       case 'damaged': return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.bundle.damaged.title')}</span></h2><p>${text(stuck(bundle) ? 'journal.window.archive.bundle.stuck' : 'journal.window.archive.bundle.damaged')}</p></div>`;
-      case 'in_archive': return list(bundle.places).map((one) => place(one)).join('');
+      case 'in_archive': return list(bundle.places).map((one) => place(one, bundle.id)).join('');
       default: return `<div class="archive-card"><p>${text('journal.window.archive.bundle.unknown')}</p></div>`;
     }
   }
 
-  function place(one) {
-    const unread = many(one.unreadable);
+  // A copy the journal couldn't read all of. Without a number nobody can say
+  // which files, as when the drive was emptied.
+  const hurt = (one) => one.unreadable !== undefined && one.unreadable !== null;
+  function held(one) {
+    if (one.state === 'lost') return text('journal.window.archive.drive.lost');
+    if (one.state !== 'saved') return text('journal.window.archive.bundle.place.waiting');
+    if (hurt(one) && !many(one.unreadable)) return '';
+    return one.since ? text('journal.window.archive.bundle.since', [['day', day(one.since)]]) : text('journal.window.archive.bundle.there');
+  }
+  function unread(one, id) {
+    if (one.state !== 'saved' || !hurt(one)) return '';
+    const count = many(one.unreadable);
+    const [said, to, go] = count
+      ? [text('journal.window.archive.bundle.unreadable', counted(count)), global.SolArchiveDrive.unreadAt(one.place, id), 'journal.window.archive.bundle.shared.which']
+      : [text('journal.window.archive.bundle.place.part'), global.SolArchiveDrive.at(one.place), 'journal.window.archive.bundle.place.why'];
+    return `<p class="archive-place-held archive-place-bad">${said} ${look.linkTo(to, text(go))}</p>`;
+  }
+
+  function place(one, id) {
+    const how = held(one);
     return `<div class="archive-card archive-place">${icon('hard-drive')}
       <div class="archive-place-name"><h2>${esc(one.name || plain('journal.window.archive.setup.nameless'))}</h2>
-        <p>${one.since ? text('journal.window.archive.bundle.since', [['day', day(one.since)]]) : text('journal.window.archive.bundle.there')}</p></div>
+        ${how ? `<p>${how}</p>` : ''}</div>
       ${one.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', day(one.checked)]])}</p>` : ''}
-      ${unread ? `<p class="archive-place-held archive-place-bad">${text('journal.window.archive.bundle.unreadable', counted(unread))}</p>` : ''}
+      ${unread(one, id)}
       ${one.there === false ? `<p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>` : ''}</div>`;
   }
 
   function last(bundle, state) {
     const it = bundle.last;
     if (!it || !it.code) return '';
-    const known = LAST[it.code];
-    return `<div class="archive-card archive-card--needs" role="status"><h2>${icon('triangle-alert')}<span>${text(bundle.state === 'refused' ? 'journal.window.archive.bundle.refused' : 'journal.window.archive.bundle.last.title')}</span></h2>
+    // Saved or not, the file that was listed isn't what is read now.
+    const known = it.ask === 'import' && it.code === 'file_changed' ? 'journal.window.archive.bundle.last.import.changed' : LAST[it.code];
+    return `<div class="archive-card archive-card--needs" role="status"><h2>${icon('triangle-alert')}<span>${lastTitle(bundle)}</span></h2>
       <p>${text(known || 'journal.window.archive.bundle.last.other')}</p>${known ? '' : `<p class="archive-code">${esc(it.code)}</p>`}
       <div class="archive-actions">${state.seen ? '' : button('seen', text('journal.window.archive.bundle.ok'))}</div></div>`;
   }
@@ -280,11 +311,18 @@
     return `<h2 class="archive-section">${text('journal.window.archive.bundle.shared')}</h2><ul class="archive-shared">${pairs.map(row).join('')}</ul>`;
   }
 
+  // Why the original has to stay. A copy that isn't whole doesn't count as one.
+  function why(bundle) {
+    const saved = list(bundle.places).filter((one) => one.state === 'saved');
+    if (bundle.original.why === 'not_checked' && saved.length && saved.every(hurt)) return 'journal.window.archive.bundle.keep.unread';
+    return KEEP[bundle.original.why] || 'journal.window.archive.bundle.keep.other';
+  }
+
   function whole(state, now) {
     const bundle = state.bundle;
     const groups = list(bundle.groups).filter((one) => many(one.files));
     const keep = bundle.original && bundle.original.is === 'keep' && bundle.state === 'in_archive'
-      ? KEEP[bundle.original.why] || 'journal.window.archive.bundle.keep.other' : '';
+      ? why(bundle) : '';
     const stop = onItsWay(bundle) && !state.asked;
     const saved = bundle.state === 'in_archive';
     return `${title(state)}${last(bundle, state)}${stands(state, now)}
@@ -294,7 +332,9 @@
       ${bundle.state === 'in_archive' ? missing(state) : ''}
       ${groups.length ? `<h2 class="archive-section">${text('journal.window.archive.bundle.inside')}</h2>
         <ul class="archive-groups">${groups.map((one) => `<li>${saved ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}
-      ${saved ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle.id))}" data-archive-look>${text('journal.window.archive.bundle.look')}</a></div>${shared(state)}` : ''}
+      ${global.SolArchiveParts.way(bundle.id, state.sorted)}
+      ${saved ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle.id))}" data-archive-look>${text('journal.window.archive.bundle.look')}</a></div>${shared(state)}
+        <div class="archive-actions">${button('remove', text('journal.window.archive.remove.go'))}</div>` : ''}
       ${stop ? (bundle.quiet ? `<p class="archive-note">${text('journal.window.archive.bundle.quiet')}</p>` : `<div class="archive-actions">${button('stop', text('journal.window.archive.bundle.stop'))}</div>`) : ''}`;
   }
 
@@ -315,12 +355,42 @@
       <div class="archive-actions">${button('finish_yes', text(yes))}${button('no', text('journal.window.archive.bundle.not.now'), true)}</div>`;
   }
 
+  // Two questions, and then it's moved. What it says about a drive is for after
+  // the Trash: until then nothing on one changes.
+  function remove(state) {
+    const { bundle, leaving } = state;
+    const names = list(leaving.places).map((id) => (list(bundle.places).find((one) => one.place === id) || {}).name || plain('journal.window.archive.setup.nameless'));
+    const until = [['day', day(leaving.erased_at)]];
+    if (state.asking === 'remove_yes') {
+      return `${head(named('journal.window.archive.remove.sure.title', nameOf(bundle)))}
+        <div class="archive-card"><p>${text('journal.window.archive.remove.sure', until)}</p></div>
+        <div class="archive-actions">${button('remove_sure', text('journal.window.archive.remove.yes'))}${button('no', text('journal.window.archive.remove.keep'), true)}</div>`;
+    }
+    return `${head(named('journal.window.archive.remove.title', nameOf(bundle)))}
+      <div class="archive-card"><p>${text('journal.window.archive.remove.trash', until)}</p>
+        ${names.length ? `<p>${text('journal.window.archive.remove.drives', [['places', global.JournalI18n.list(names)], ['size', size(many(leaving.frees))]])}</p>` : ''}
+        ${many(leaving.imports_stay) ? `<p>${text('journal.window.archive.remove.stay', counted(many(leaving.imports_stay)))}</p>` : ''}
+        ${leaving.bringing ? `<p>${text('journal.window.archive.remove.coming')}</p>` : ''}
+        <p>${text('journal.window.archive.remove.last')}</p></div>
+      <div class="archive-actions">${button('remove_next', text('journal.window.archive.remove.next'))}${button('no', text('journal.window.archive.remove.keep'), true)}</div>`;
+  }
+
+  function removed(state) {
+    const until = state.leaving && state.leaving.erased_at;
+    return `${head(named('journal.window.archive.remove.done.title', nameOf(state.bundle)))}
+      <div class="archive-card"><p>${until ? text('journal.window.archive.remove.done', [['day', day(until)]]) : text('journal.window.archive.remove.done.undated')}</p></div>
+      <div class="archive-actions"><a class="archive-button" href="/app/settings/#trash">${text('journal.window.archive.remove.trash.go')}</a></div>`;
+  }
+
   function html(state, now) {
     switch (stage(state)) {
       case 'loading': return `${head(text('journal.window.archive.bundle.title'))}${global.SurfaceState.loading({ text: plain('journal.window.archive.bundle.loading'), busy: false })}`;
       case 'failed': return `${head(text('journal.window.archive.bundle.title'))}${global.SurfaceState.error({ heading: plain('journal.window.archive.bundle.failed'), serverMessage: '', detail: state.error, retry: true })}`;
       case 'missing': return head(text('journal.window.archive.bundle.gone.title'), text('journal.window.archive.bundle.gone'));
       case 'finish': return finish(state);
+      case 'remove': case 'remove_yes': return remove(state);
+      case 'removing': return `${head(`<span class="archive-path">${esc(nameOf(state.bundle))}</span>`)}<div class="archive-card" role="status"><h2>${text('journal.window.archive.remove.moving')}</h2><p>${text('journal.window.archive.remove.moving.line')}</p></div>`;
+      case 'removed': return removed(state);
       case 'stop': return `${head(named('journal.window.archive.bundle.stop.title', nameOf(state.bundle)))}
         <div class="archive-card"><p>${text('journal.window.archive.bundle.stop.what')}</p>${placeAway(state.bundle, now) ? `<p>${text('journal.window.archive.bundle.stop.away', [['place', placeName(state.bundle, now, state.bundle.saving.place)]])}</p>` : ''}</div>
         ${state.bundle.quiet ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.quiet')}</p>` : ''}
@@ -335,13 +405,17 @@
     const state = {
       bundle: null, missing: false, error: null, asking: '', finish: null, folders: false, away: false, changed: false,
       asked: '', askedAt: 0, unsent: '', seen: false, left: null, naming: false, name: '', saving: false, unnamed: false, shared: null,
+      sorted: null, leaving: null, removed: false,
     };
     let gone = false;
     let drawn = '';
     let shown = '';
     let reading = null; // the read that is out
     let readAt = 0;
+    let renamed = 0;
+    let sent = false; // a removal nobody heard back about
     let turn = 0; // the newest list of files asked for
+    const sorting = { of: '', at: 0, pause: look.SOON_MS, done: false };
     let composing = false; // a word is being put together in the name, which a new field would cut off
 
     const field = () => box.querySelector('#archive-bundle-name');
@@ -353,6 +427,27 @@
       try { state.shared = (await ctx.read(`/app/archive/api/shared?${new URLSearchParams({ bundle: id, limit: '3' })}`)) || {}; } catch { /* Nothing is said about it then. */ }
       if (gone) return;
       state.sharing = false;
+      draw();
+      host.drawn();
+    }
+
+    // What can be imported from it. The journal finds that out once the list is
+    // whole, which is before it's saved.
+    async function sort() {
+      const { state: stands, parts = {} } = state.bundle || {};
+      if (!['saving', 'in_archive'].includes(stands)) { sorting.done = true; return; }
+      const of = JSON.stringify([stands, parts.count, parts.imported]);
+      if (sorting.of === of && !(sorting.at && Date.now() >= sorting.at)) return;
+      Object.assign(sorting, { of, at: 0 });
+      try {
+        state.sorted = await ctx.read(`${url}/parts`, { fresh: true });
+        sorting.pause = look.SOON_MS;
+      } catch {
+        sorting.at = Date.now() + sorting.pause;
+        sorting.pause = Math.min(look.LATER_MS, sorting.pause * 2);
+      }
+      if (gone) return;
+      sorting.done = true;
       draw();
       host.drawn();
     }
@@ -397,9 +492,12 @@
       if (moved) state.unsent = '';
       // Asked for and not begun, also from another page or before a reload.
       if (bundle.stopping) Object.assign(state, { asked: 'stop', askedAt: Date.now(), asking: '', unsent: '' });
+      if (bundle.removing) Object.assign(state, { asked: 'remove', askedAt: Date.now(), asking: '', unsent: '' });
+      if (bundle.state !== 'in_archive' && ['remove', 'remove_yes'].includes(state.asking)) state.asking = '';
       if (!bundle.last) state.seen = false;
       host.names.set(id, bundle.name || '');
       if (bundle.state === 'in_archive') share();
+      sort();
       // The list on the page is of something else now.
       if (state.left && state.left.of !== leftId()) { state.left = null; turn += 1; }
       if (state.asking === 'finish' && !finishes(bundle)) state.asking = '';
@@ -417,18 +515,21 @@
     }
 
     async function pull() {
-      readAt = Date.now();
+      const began = Date.now();
+      readAt = began;
       try {
         const bundle = await ctx.read(url, { fresh: true });
         if (gone) return;
         if (!bundle || !bundle.state) throw new Error('a bundle answered without a state');
-        take(bundle);
+        // What was read before it got its new name doesn't know of it.
+        take(began <= renamed ? { ...bundle, name: state.bundle.name } : bundle);
       } catch (error) {
         if (gone) return;
         if (error && error.status === 404) {
           const instead = error.payload && error.payload.instead;
           if (instead && instead !== id) { host.open(instead, { replace: true }); return; }
           state.missing = true;
+          state.removed = (state.asked === 'remove' || sent) && codeOf(error) === 'no_such_bundle';
         } else if (!state.bundle) state.error = error;
       }
       draw();
@@ -482,10 +583,32 @@
         }
         // Without an answer nobody can say if it arrived, so the page reads and
         // the owner decides.
-        state.unsent = [400, 403, 404, 409].includes(error && error.status) ? REFUSED : 'journal.window.archive.bundle.unsent';
+        const refused = [400, 403, 404, 409].includes(error && error.status);
+        state.unsent = refused ? REFUSED : 'journal.window.archive.bundle.unsent';
+        if (act === 'remove' && !refused) sent = true;
       }
       draw();
       await readAnew();
+    }
+
+    async function leave() {
+      if (state.busy) return;
+      state.busy = true;
+      state.unsent = '';
+      try {
+        const [leaving, parts] = await Promise.all([ctx.read(`${url}/remove`, { fresh: true }), ctx.read(`${url}/parts`, { fresh: true }).catch((error) => error)]);
+        if (gone) return;
+        if (!leaving || !leaving.erased_at) throw new Error('no answer about removing it');
+        // Nothing is on its way before the exports were found. In any other
+        // case that it isn't known, the owner is told that one would end.
+        const bringing = parts && parts.parts ? list(parts.parts).some((one) => one.bringing) : codeOf(parts) !== 'getting_ready';
+        Object.assign(state, { asking: 'remove', leaving: { ...leaving, bringing } });
+      } catch {
+        if (gone) return;
+        state.unsent = REFUSED;
+      }
+      state.busy = false;
+      draw();
     }
 
     async function seen() {
@@ -509,6 +632,7 @@
       try {
         await ctx.write(`${url}/name`, sends({ name }));
         if (gone) return;
+        renamed = Date.now();
         Object.assign(state, { saving: false, naming: false, bundle: { ...state.bundle, name } });
       } catch {
         if (gone) return;
@@ -526,6 +650,9 @@
       else if (act === 'stop') { state.asking = 'stop'; draw(); }
       else if (act === 'no') { Object.assign(state, { asking: '', finish: null, changed: false }); draw(); }
       else if (act === 'stop_yes') ask('stop');
+      else if (act === 'remove') leave();
+      else if (act === 'remove_next') { state.asking = 'remove_yes'; draw(); }
+      else if (act === 'remove_sure') ask('remove');
       else if (act === 'finish_without' && finishes(state.bundle)) { askFinish(); draw(); }
       else if (act === 'finish_yes') ask('finish_without', { left: state.finish.id });
       else if (act === 'add_part') host.addPart(id);
@@ -551,14 +678,15 @@
 
     return {
       draw,
-      // What it shares with others takes long, and is only waited for when the
-      // link that was left by is in there.
-      ready: (here) => Boolean(state.missing || state.error || (state.bundle && (here || state.bundle.state !== 'in_archive' || state.sharing === false))),
+      // What it shares with others takes long. That and what can be imported are
+      // only waited for when the link that was left by isn't there yet.
+      ready: (here) => Boolean(state.missing || state.error || (state.bundle && (here || ((state.bundle.state !== 'in_archive' || state.sharing === false) && sorting.done)))),
       tick() {
         if (state.missing) return;
         const moves = state.asked || (state.bundle && onItsWay(state.bundle) && !waitOf(state.bundle) && !stuck(state.bundle));
         const every = moves || !state.bundle ? MOVES_MS : waitOf(state.bundle) ? WAITS_MS : STILL_MS;
         if (state.left && state.left.again && Date.now() >= state.left.again) which();
+        if (sorting.at && Date.now() >= sorting.at) sort();
         if (Date.now() - readAt >= every) read();
       },
       title: () => (state.bundle ? nameOf(state.bundle) : ''),
@@ -567,7 +695,7 @@
     };
   }
 
-  const api = { stage, html, mount, waitOf, MOVES_MS, WAITS_MS, STILL_MS, ASKED_MS };
+  const api = { stage, html, mount, waitOf, last, LAST, MOVES_MS, WAITS_MS, STILL_MS, ASKED_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchiveBundle = api;
 })(typeof window !== 'undefined' ? window : globalThis);

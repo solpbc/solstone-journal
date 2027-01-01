@@ -34466,7 +34466,7 @@ journal.window.archive.why.unreadable = some files in "{ $bundle }" couldn't be 
 
 journal.window.archive.why.unreadable.unnamed = some files couldn't be read back, and the archive has no other copy.
 
-journal.window.archive.why.unchecked = "{ $place }" hasn't been checked for over a year.
+journal.window.archive.why.unchecked = "{ $place }" is overdue for a check.
 
 journal.window.archive.why.only = "{ $place }" has the archive's only copy.
 
@@ -34559,9 +34559,9 @@ journal.window.archive.bar.fresh = written, and read back to check
 
 journal.window.archive.bar.writing = being written now
 
-journal.window.archive.bar.amber = written, and due a check
+journal.window.archive.bar.amber = written, and due for a check
 
-journal.window.archive.bar.red = not checked for over a year
+journal.window.archive.bar.red = overdue for a check
 
 journal.window.archive.bar.unreadable = written, but some files couldn't be read back
 
@@ -35371,7 +35371,7 @@ journal.window.archive.bundle.keep.key = keep the original. your recovery key ha
 
 journal.window.archive.bundle.keep.key.again = keep the original. your recovery key was on screen just before its test, so your journal asks for a small part of it again, to make sure it's saved somewhere.
 
-journal.window.archive.bundle.keep.unchecked = keep the original. the archive's drive hasn't been checked for over a year.
+journal.window.archive.bundle.keep.unchecked = keep the original. the archive's drive is overdue for a check.
 
 journal.window.archive.bundle.keep.only = keep the original. the archive's drive is the only other place that has it.
 
@@ -35616,3 +35616,248 @@ journal.window.archive.twice.first = also in: { $place }
 journal.window.archive.twice.none = no file is in more than one bundle.
 
 journal.window.archive.twice.none.here = no file in this bundle is in the archive more than once.
+
+journal.window.archive.parts.go = choose what to import
+
+journal.window.archive.parts.go.left = see what wasn't checked
+
+journal.window.archive.parts.count = { $count_quantity ->
+        [one] { $count } export in it can be imported.
+       *[other] { $count } exports in it can be imported.
+    }
+
+journal.window.archive.parts.done = in the imports view so far: { $done } of { $all } exports in it.
+
+journal.window.archive.parts.title = choose what to import
+
+journal.window.archive.parts.what = each export becomes an import of its own, and nothing goes into your journal until you review it in the imports view. all of it stays in the archive.
+
+journal.window.archive.parts.what.coming = each export becomes an import of its own, and nothing goes into your journal until you review it in the imports view. all of it still goes into the archive.
+
+journal.window.archive.parts.source = it's read from the original, so leave that where it is, and plugged in if it's on a drive, until the archive's drive has all of it. keep it after that too.
+
+journal.window.archive.parts.away = plug in "{ $place }" to import from it.
+
+journal.window.archive.parts.part = your journal can't get to this bundle's files right now, so nothing can be imported from it.
+
+journal.window.archive.parts.import = import
+
+journal.window.archive.parts.import.it = import { $name }
+
+journal.window.archive.parts.coming = on its way to the imports view
+
+journal.window.archive.parts.open = open the import
+
+journal.window.archive.parts.open.it = open the import of { $name }
+
+journal.window.archive.parts.loading = looking for exports…
+
+journal.window.archive.parts.failed = couldn't find out what can be imported.
+
+journal.window.archive.parts.ready = your journal is still finding out what can be imported. it shows up here by itself.
+
+journal.window.archive.parts.none = your journal found nothing in it to import.
+
+journal.window.archive.parts.skipped = { $count_quantity ->
+        [one] { $count } file wasn't checked for anything to import.
+       *[other] { $count } files weren't checked for anything to import.
+    }
+
+journal.window.archive.parts.skipped.more = { $count_quantity ->
+        [one] and { $count } more.
+       *[other] and { $count } more.
+    }
+
+journal.window.archive.parts.why.many = there were too many to look at all of them.
+
+journal.window.archive.parts.why.big = it's too big for your journal to look at.
+
+journal.window.archive.parts.why.room = your journal's computer didn't have enough free space to look at it.
+
+journal.window.archive.parts.why.changed = it changed or couldn't be read.
+
+journal.window.archive.parts.why.failing = looking at it failed twice.
+
+journal.window.archive.parts.why.other = your journal couldn't look at it.
+
+journal.window.archive.parts.refused.place = the drive isn't there anymore. plug it in, then try again.
+
+journal.window.archive.parts.refused.room = your journal's computer doesn't have enough free space for it. make some room, then try again.
+
+journal.window.archive.parts.refused.ready = your journal isn't ready for that yet. try again in a moment.
+
+journal.window.archive.bundle.last.import = an import from it couldn't be made ready
+
+journal.window.archive.bundle.last.import.named = { $name } couldn't be made ready to import
+
+journal.window.archive.bundle.last.import.changed = it doesn't read the same as when your journal listed it.
+
+journal.window.archive.bring.refused.two = those aren't all on one drive. bring them in one drive at a time.
+
+journal.window.archive.drive.title = drive
+
+journal.window.archive.drive.loading = looking up this drive…
+
+journal.window.archive.drive.failed = couldn't look up this drive.
+
+journal.window.archive.drive.gone.title = this drive isn't here
+
+journal.window.archive.drive.gone = the archive isn't kept on it, or the address isn't right.
+
+journal.window.archive.drive.there = plugged in
+
+journal.window.archive.drive.seen = not plugged in. last seen { $day }
+
+journal.window.archive.drive.free = free space
+
+journal.window.archive.drive.free.of = { $free } of { $size }
+
+journal.window.archive.drive.holds = bundles it has all of
+
+journal.window.archive.drive.lacks = bundles it doesn't have all of
+
+journal.window.archive.drive.checked = last checked
+
+journal.window.archive.drive.by = check it by
+
+journal.window.archive.drive.due = it's due for a check.
+
+journal.window.archive.drive.over = it's overdue for a check, and earns fewer stars until it's had one.
+
+journal.window.archive.drive.over.inside = it's overdue for a check.
+
+journal.window.archive.drive.check.title = check this drive
+
+journal.window.archive.drive.check.what = your journal reads back everything the archive has on it, to find anything that went bad. that can take hours. you can go on using the computer.
+
+journal.window.archive.drive.check.go = check it now
+
+journal.window.archive.drive.check.on = go on with the check
+
+journal.window.archive.drive.check.stop = stop the check
+
+journal.window.archive.drive.check.running = checking it now
+
+journal.window.archive.drive.check.far = { $done } of { $size } read back.
+
+journal.window.archive.drive.check.turn = it waits its turn. your journal finishes what it's doing first.
+
+journal.window.archive.drive.check.away = the drive isn't plugged in. the check goes on when it is.
+
+journal.window.archive.drive.check.cut = the last check stopped at { $done } of { $size }.
+
+journal.window.archive.drive.check.cut.short = the last check didn't get to the end.
+
+journal.window.archive.drive.check.plug = plug it in to check it.
+
+journal.window.archive.drive.check.plug.on = plug it in to go on with the check.
+
+journal.window.archive.drive.check.asked = your journal has been asked.
+
+journal.window.archive.drive.check.failed = the last check couldn't be done
+
+journal.window.archive.drive.found.title = what checks have found
+
+journal.window.archive.drive.found.title.now = what couldn't be read back
+
+journal.window.archive.drive.found.all = everything the archive keeps on it now could be read back. the last full check was { $day }.
+
+journal.window.archive.drive.found.files = { $count_quantity ->
+        [one] { $count } file couldn't be read back
+       *[other] { $count } files couldn't be read back
+    }
+
+journal.window.archive.drive.found.files.of = { $count_quantity ->
+        [one] { $count } file couldn't be read back in "{ $bundle }"
+       *[other] { $count } files couldn't be read back in "{ $bundle }"
+    }
+
+journal.window.archive.drive.found.key = your recovery key doesn't open: { $names }.
+
+journal.window.archive.drive.found.record = your journal's record of these is damaged, so it can't tell what should be there: { $names }.
+
+journal.window.archive.drive.found.part = not all of it is on the drive anymore: { $names }.
+
+journal.window.archive.drive.still = { $count_quantity ->
+        [one] { $count } removed or stopped bundle is still on it. it's deleted the next time the archive uses the drive.
+       *[other] { $count } removed or stopped bundles are still on it. they're deleted the next time the archive uses the drive.
+    }
+
+journal.window.archive.drive.lost = this drive is marked as lost.
+
+journal.window.archive.drive.files.title = files that couldn't be read back
+
+journal.window.archive.drive.files.what = these are in "{ $bundle }". if you still have the original, bring it in again. it comes in as a new bundle, and once that one is in the archive and has everything this one has, you can remove this one.
+
+journal.window.archive.drive.files.what.unnamed = if you still have the original, bring it in again. it comes in as a new bundle, and once that one is in the archive and has everything this one has, you can remove this one.
+
+journal.window.archive.drive.files.none = no files are listed here.
+
+journal.window.archive.remove.go = remove it from the archive…
+
+journal.window.archive.remove.title = remove "{ $bundle }" from the archive?
+
+journal.window.archive.remove.trash = it goes to the trash, and you can recover it from there until { $day }. until then, nothing on a drive changes.
+
+journal.window.archive.remove.drives = after that, the bundle is deleted from { $places } the next time the archive uses the drive. that frees { $size }.
+
+journal.window.archive.remove.stay = { $count_quantity ->
+        [one] { $count } import from it stays.
+       *[other] { $count } imports from it stay.
+    }
+
+journal.window.archive.remove.coming = any import from it that isn't ready yet ends if you remove the bundle now.
+
+journal.window.archive.remove.last = if you don't have the original anymore, this is your last copy.
+
+journal.window.archive.remove.next = go on
+
+journal.window.archive.remove.keep = keep it
+
+journal.window.archive.remove.sure.title = move "{ $bundle }" to the trash?
+
+journal.window.archive.remove.sure = you can recover it until { $day }.
+
+journal.window.archive.remove.yes = move it to the trash
+
+journal.window.archive.remove.moving = moving it to the trash
+
+journal.window.archive.remove.moving.line = your journal finishes what it's doing first. you can close this page.
+
+journal.window.archive.remove.done.title = "{ $bundle }" is in the trash
+
+journal.window.archive.remove.done = you can recover it from there until { $day }.
+
+journal.window.archive.remove.done.undated = you can recover it from there.
+
+journal.window.archive.remove.trash.go = open the trash
+
+journal.window.archive.bundle.last.remove = it couldn't be removed, so it's still in the archive
+
+journal.window.import.archive.title = archive the originals, too
+
+journal.window.import.archive.what = your journal stores memories from what you import. the archive can keep a whole copy of an original as well, on a drive of yours.
+
+journal.window.import.archive.more = learn more
+
+journal.window.import.archive.more.about = learn more about the archive
+
+journal.window.import.archive.on = to keep a whole copy of an original, bring it into the archive.
+
+journal.window.import.archive.go = bring something in
+
+journal.window.archive.bundle.place.part = not all of it could be read back.
+
+journal.window.archive.bundle.place.why = see why
+
+journal.window.archive.bundle.place.waiting = this bundle isn't on it yet.
+
+journal.window.archive.bundle.keep.unread = keep the original. not all of the archive's copy could be read back.
+
+journal.window.archive.bundle.last.failing = the archive's drive had trouble reading or saving. check the drive and its cable, then try again.
+
+journal.window.archive.bundle.last.key = your recovery key isn't set up all the way. finish that in backup, then try again.
+
+journal.window.archive.bundle.last.locked = the archive was locked with another recovery key. keep the drive, and every recovery key you've saved.
+
+journal.window.archive.drive.found.again = if you still have the originals, bring them in again. each comes in as a new bundle, and once that one is in the archive and has everything the old one has, you can remove the old one.

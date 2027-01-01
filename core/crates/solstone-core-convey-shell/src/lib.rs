@@ -3120,11 +3120,15 @@ fn router_with_roots_and_options(
         .as_ref()
         .map(|views| solstone_core_facets_web::AgentReviewCount(views.pending));
     let dashboard_lock_changed = Arc::new(tokio::sync::Notify::new());
-    let shell = Arc::new(if include_agents {
+    let mut shell = if include_agents {
         shell_payload_with_agents(true)
     } else {
         shell_payload()
-    });
+    };
+    if read_only {
+        shell.apps.retain(|app| app.name != registry::ARCHIVE);
+    }
+    let shell = Arc::new(shell);
     let route_journal_root = Arc::new(JournalRoot(journal_root.clone()));
     let operation_registry = Arc::new(OperationRegistry::default());
     let agents_consent_cancel = {
@@ -3751,8 +3755,13 @@ fn router_with_roots_and_options(
         .route_layer(axum::middleware::from_fn(asset_cache::refuse_unknown_hash));
     let track_journal_root = journal_root.clone();
     let document_root = journal_root.clone();
-    let routes =
-        session_gate::apply_layer_with_owner(routes, journal_root, include_agents, target_use);
+    let routes = session_gate::apply_layer_with_owner(
+        routes,
+        journal_root,
+        include_agents,
+        read_only,
+        target_use,
+    );
     shared_sources::track_requests(form_body_guard::apply_layer(routes), track_journal_root)
         .fallback(not_found)
         .layer(axum::middleware::from_fn(timing::measure))
@@ -3874,7 +3883,14 @@ async fn shell_api(
     }
     payload.insert("clock".to_string(), Value::Object(clock));
     match pinned::read_shell_pin_state(&journal.0) {
-        Ok(state) => {
+        Ok(mut state) => {
+            // Left out of a journal that only reads, whatever was pinned before.
+            if !shell.apps.iter().any(|app| app.name == registry::ARCHIVE) {
+                state.pinned.retain(|view| view != registry::ARCHIVE);
+                state
+                    .pin_offers_seen
+                    .retain(|view| view != registry::ARCHIVE);
+            }
             payload.insert(
                 "pinned".to_string(),
                 Value::Array(state.pinned.into_iter().map(Value::String).collect()),

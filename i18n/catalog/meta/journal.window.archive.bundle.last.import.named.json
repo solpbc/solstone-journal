@@ -1,0 +1,21 @@
+{
+  "description": "A bundle can have exports in it that solstone can import. Each becomes an import of its own, which the owner reviews on the import page. Heading of a card. Why follows.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $name } is the export's file name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a2d02f25a4f9889466f02c24f1cd38708e0ea93681206f84e5ceb432b17f1bb5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

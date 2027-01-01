@@ -271,7 +271,7 @@
   // ── drawing ──
   // Each part of a page is drawn apart, and only when it changed. A control that
   // is drawn again keeps the focus. From one that's gone it goes to the title.
-  const HOLDS = ['data-archive-row', 'data-archive-more', 'data-list-show', 'data-list-pick', 'data-list-again', 'data-inside', 'href', 'id', 'tabindex'];
+  const HOLDS = ['data-archive-row', 'data-archive-more', 'data-list-show', 'data-list-pick', 'data-list-again', 'data-inside', 'data-drive', 'data-bundle', 'href', 'id', 'tabindex'];
   function canvas(box) {
     const drawn = new Map();
     const zone = (name) => box.querySelector(`[data-zone="${name}"]`);
@@ -326,6 +326,6 @@
 
   global.SolArchiveLook = {
     API, SOON_MS, LATER_MS, esc, text, plain, icon, size, number, counted, list, many, codeOf, nameless, head, day, group, shares,
-    at, linkTo, STANDS, around, folderAt, fileAt, steps, nameIn, where, picture, isWait, waits, unsearched, shut, readies, feed, moreButton, mark, canvas,
+    at, linkTo, STANDS, around, folderAt, fileAt, steps, nameIn, where, picture, isWait, waits, named, unsearched, shut, readies, feed, moreButton, mark, canvas,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

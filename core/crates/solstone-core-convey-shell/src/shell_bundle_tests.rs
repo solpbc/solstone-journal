@@ -1146,6 +1146,15 @@ async fn the_archive_answers_like_an_unknown_view_until_it_is_released() {
     );
     assert_eq!(shell(&app).await.matches("\"archive\"").count(), 3);
 
+    // A journal that only reads can't do anything it asks for.
+    let reads = crate::read_only_router(journal.path().to_owned(), None, vec![]);
+    assert!(!shell(&reads).await.contains("archive"));
+    for rest in ["/", "/workspace", "/static/archive.js", "/api/now"] {
+        let hidden = get(&reads, &format!("/app/archive{rest}"), &[]).await;
+        let unknown = get(&reads, &format!("/app/nothing{rest}"), &[]).await;
+        assert_eq!((hidden.0, hidden.2), (unknown.0, unknown.2), "{rest}");
+    }
+
     // Hidden again, in the same running journal.
     let file = journal.path().join("config/journal.json");
     let released = std::fs::read_to_string(&file).unwrap();

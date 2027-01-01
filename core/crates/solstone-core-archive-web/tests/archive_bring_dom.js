@@ -77,7 +77,7 @@ function panel(which, { now = NOW, bundle = '', answer }) {
   vm.runInContext(writesSource, context, { filename: 'writes.js' });
   const history = { entries: [{ id: 'e0' }], at: 0 };
   window.history = { get state() { return { solRoute: { id: history.entries[history.at].id } }; } };
-  for (const file of ['stars.js', 'look.js', 'key.js', 'inside.js', 'archive.js', 'bring.js', 'bundle.js']) {
+  for (const file of ['stars.js', 'look.js', 'key.js', 'inside.js', 'parts.js', 'drive.js', 'archive.js', 'bring.js', 'bundle.js']) {
     vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
   }
 

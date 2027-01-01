@@ -1,0 +1,16 @@
+{
+  "description": "On one bundle's page. Under the name of the archive's drive. The journal can't say which files. A link follows.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1af94538b7ef1f6b1fd9fd413eaae658210997346fdad4b6e4142269f95ef63d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

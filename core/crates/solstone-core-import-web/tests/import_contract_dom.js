@@ -8594,5 +8594,27 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(heard[0][1].aborted, true);
   });
 
+  await test("the archive is offered only where the dashboard has it, and by how it stands", async () => {
+    const offered = async (apps, now, address) => {
+      const p = listPage(address, { 'GET /app/archive/api/now': () => now });
+      p.window.solShellReady = Promise.resolve({ app_names: apps });
+      p.loadScripts();
+      p.place();
+      await p.mount();
+      await settle();
+      const shown = ['importArchiveOffer', 'importArchiveOn'].filter((id) => !p.byId(id).hidden);
+      return [p.calls.filter((call) => call.url.startsWith('/app/archive/')).length, shown];
+    };
+    const ALL = ['import', 'archive'];
+    assert.deepStrictEqual(await offered(['import'], { archive: 'on' }), [0, []]);
+    assert.deepStrictEqual(await offered(ALL, { archive: 'can_turn_on' }), [1, ['importArchiveOffer']]);
+    assert.deepStrictEqual(await offered(ALL, { archive: 'on' }), [1, ['importArchiveOn']]);
+    for (const now of [{ archive: 'broken' }, {}, new Answered(500, { error: 'unavailable' })]) assert.deepStrictEqual(await offered(ALL, now), [1, []]);
+    // An import's own page says nothing about it.
+    assert.deepStrictEqual(await offered(ALL, { archive: 'on' }, `/app/import/${DONE}`), [0, []]);
+    const p = await bootList();
+    assert.deepStrictEqual(['importArchiveOffer', 'importArchiveOn'].map((id) => p.byId(id).querySelector('a').getAttribute('href')), ['/app/archive/', '/app/archive/?page=bring']);
+  });
+
   return cases;
 };

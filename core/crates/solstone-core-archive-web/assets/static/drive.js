@@ -1,0 +1,334 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// One drive that the archive is kept on: how it stands, the check that reads
+// everything on it back, and which files couldn't be read.
+(function (global) {
+  'use strict';
+
+  const look = global.SolArchiveLook;
+  const { API, esc, text, plain, icon, size, counted, list, many, head } = look;
+  const day = (value) => global.SolArchiveStars.day(value);
+  const keyOf = (value) => global.SolArchiveStars.dayKey(value);
+
+  const RUNS_MS = 2000;
+  const AWAY_MS = 10000;
+  const STILL_MS = 30000;
+  const ASKED_MS = 60000;
+  const PAGE = 200;
+  const ID = /^[\w-]{1,64}$/;
+  const sends = (value = {}) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value), bounds: global.READ_BOUNDS.read, noAuthRedirect: true });
+
+  const KEPT = '/app/archive/?page=kept';
+  const at = (place, more = {}) => `/app/archive/?${new URLSearchParams({ place, ...more })}`;
+  const unreadAt = (place, bundle, open = '') => at(place, { unread: bundle, ...(open ? { in: open } : {}) });
+
+  // The drive, or the files on it that couldn't be read back, or null.
+  function pageOf(search) {
+    const given = new URLSearchParams(search);
+    const place = given.get('place') || '';
+    if (!ID.test(place)) return null;
+    const unread = given.get('unread') || '';
+    return ID.test(unread) ? { place, unread, open: given.get('in') || '' } : { place };
+  }
+
+  const nameOf = (drive) => (drive && drive.name) || plain('journal.window.archive.setup.nameless');
+  const button = (act, label, main = false) => `<button type="button" class="archive-button${main ? ' archive-button--main' : ''}" data-drive="${act}">${text(label)}</button>`;
+  const card = (title, ...lines) => `<div class="archive-card"><h2>${text(title)}</h2>${lines.filter(Boolean).join('')}</div>`;
+  const line = (id, args) => `<p>${text(id, args)}</p>`;
+  const acts = (...buttons) => (buttons.filter(Boolean).length ? `<div class="archive-actions">${buttons.filter(Boolean).join('')}</div>` : '');
+
+  const found = (drive) => drive.found || {};
+  // Both keep a bundle from counting as checked, however often the drive is.
+  const held = (drive) => list(found(drive).no_key).length + list(found(drive).no_record).length > 0;
+
+  // When it's to be checked again. By its day the stars take the copies for old.
+  function due(drive, today) {
+    if (!drive.amber || held(drive)) return {};
+    if (today <= keyOf(drive.amber)) return { by: drive.amber };
+    if (!drive.red || today <= keyOf(drive.red)) return { late: 'journal.window.archive.drive.due' };
+    return { late: drive.kind === 'internal' ? 'journal.window.archive.drive.over.inside' : 'journal.window.archive.drive.over' };
+  }
+
+  function facts(drive, today) {
+    const fact = (label, value) => (value ? `<div><dt>${text(label)}</dt><dd>${value}</dd></div>` : '');
+    const { by, late } = due(drive, today);
+    const checked = found(drive).at || drive.checked;
+    const lost = drive.state === 'lost';
+    const there = drive.there ? line('journal.window.archive.drive.there')
+      : drive.seen ? line('journal.window.archive.drive.seen', [['day', day(drive.seen)]]) : line('journal.window.archive.kept.away');
+    return `<div class="archive-card archive-place">${icon('hard-drive')}<div class="archive-place-name">
+        ${line(drive.kind === 'internal' ? 'journal.window.archive.kept.inside' : 'journal.window.archive.kept.external')}
+        ${lost ? line('journal.window.archive.drive.lost') : there}</div>
+      ${lost ? '' : `<dl class="archive-facts archive-place-held">
+        ${fact('journal.window.archive.drive.free', Number.isFinite(drive.free) && Number.isFinite(drive.size) ? text('journal.window.archive.drive.free.of', [['free', size(drive.free)], ['size', size(drive.size)]]) : '')}
+        ${fact('journal.window.archive.drive.holds', look.number(many(drive.holds)))}
+        ${fact('journal.window.archive.drive.lacks', many(drive.lacks) ? look.number(many(drive.lacks)) : '')}
+        ${fact('journal.window.archive.drive.checked', checked ? day(checked) : '')}
+        ${fact('journal.window.archive.drive.by', by ? day(by) : '')}</dl>`}
+      ${late ? `<p class="archive-place-held archive-place-bad">${text(late)}</p>` : ''}</div>`;
+  }
+
+  function check(drive, asked) {
+    const it = drive.check;
+    // One that was lost and is back has to be read whole, and has no day yet.
+    if (drive.state === 'lost' || (!it && !drive.checked && !many(drive.holds) && !many(drive.lacks))) return '';
+    const asks = (...buttons) => (asked ? `<p role="status">${text('journal.window.archive.drive.check.asked')}</p>` : acts(...buttons));
+    const far = it && Number.isFinite(it.done) && many(it.of) ? [['done', size(it.done)], ['size', size(it.of)]] : null;
+    const title = 'journal.window.archive.drive.check.title';
+    if (it && it.state === 'running') {
+      const how = !drive.there ? line('journal.window.archive.drive.check.away') : far ? line('journal.window.archive.drive.check.far', far) : line('journal.window.archive.drive.check.turn');
+      return card('journal.window.archive.drive.check.running', how, drive.quiet ? line('journal.window.archive.bundle.quiet') : asks(button('stop', 'journal.window.archive.drive.check.stop')));
+    }
+    if (it) {
+      return card(title, line(far ? 'journal.window.archive.drive.check.cut' : 'journal.window.archive.drive.check.cut.short', far || undefined),
+        drive.there ? asks(button('check', 'journal.window.archive.drive.check.on', true)) : line('journal.window.archive.drive.check.plug.on'));
+    }
+    return card(title, line('journal.window.archive.drive.check.what'),
+      drive.there ? asks(button('check', 'journal.window.archive.drive.check.go', true)) : line('journal.window.archive.drive.check.plug'));
+  }
+
+  // How the last check ended, when it couldn't be done. A new one clears it.
+  function last(drive) {
+    const it = drive.last;
+    if (!it || !it.code || it.ask !== 'check' || drive.check?.state === 'running') return '';
+    const known = global.SolArchiveBundle.LAST[it.code];
+    return `<div class="archive-card archive-card--needs" role="status"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.drive.check.failed')}</span></h2>
+      <p>${text(known || 'journal.window.archive.bundle.last.other')}</p>${known ? '' : `<p class="archive-code">${esc(it.code)}</p>`}</div>`;
+  }
+
+  // What couldn't be read back, each bundle under its own reason. Where nobody
+  // can say which files, there is no number and nothing to open.
+  function bad(drive) {
+    const { unreadable, no_key: noKey, no_record: noRecord, names } = found(drive);
+    const [keyless, recordless] = [list(noKey), list(noRecord)];
+    const other = list(unreadable).filter((one) => !keyless.includes(one.bundle) && !recordless.includes(one.bundle));
+    const files = other.filter((one) => many(one.files));
+    const part = other.filter((one) => !many(one.files)).map((one) => one.bundle);
+    const called = (id) => (names && names[id]) || look.nameless();
+    const group = (id, ids) => (ids.length ? line(id, [['names', look.named(ids, names)]]) : '');
+    const rows = files.map(({ bundle, files: count }) => `<li><b class="archive-path">${esc(called(bundle))}</b>${look.linkTo(unreadAt(drive.id, bundle), text('journal.window.archive.drive.found.files', counted(many(count))), ` aria-label="${text('journal.window.archive.drive.found.files.of', counted(many(count), [['bundle', called(bundle)]]))}"`)}</li>`);
+    const all = [
+      rows.length ? `<ul class="archive-shared">${rows.join('')}</ul>` : '',
+      group('journal.window.archive.drive.found.part', part),
+      group('journal.window.archive.drive.found.key', keyless),
+      // With a number, the page with the files says it. One with a
+      // damaged record can't be removed, so this doesn't stand under those.
+      drive.there && (part.length || keyless.length) ? line('journal.window.archive.drive.found.again') : '',
+      group('journal.window.archive.drive.found.record', recordless),
+    ].filter(Boolean);
+    return all.length ? card('journal.window.archive.drive.found.title.now', ...all) : '';
+  }
+  // What an earlier check found says nothing next to one that couldn't be done.
+  const good = (drive) => (found(drive).at && drive.state !== 'lost' && !last(drive) ? card('journal.window.archive.drive.found.title', line('journal.window.archive.drive.found.all', [['day', day(found(drive).at)]])) : '');
+
+  function still(drive) {
+    const left = drive.still_there && many(drive.still_there.bundles);
+    return left ? `<p class="archive-note">${text('journal.window.archive.drive.still', counted(left))}</p>` : '';
+  }
+
+  const up = (url, label) => `<a class="sol-parent" href="${esc(url)}" data-archive-look data-archive-up>${label}</a>`;
+  const again = () => acts(button('again', 'journal.window.archive.setup.again'));
+
+  function mountDrive(box, ctx, host, { place }) {
+    box.innerHTML = ['head', 'last', 'bad', 'facts', 'check', 'end'].map((name) => `<div data-zone="${name}"></div>`).join('');
+    const canvas = look.canvas(box);
+    const url = `${API}places/${encodeURIComponent(place)}`;
+    const state = { drive: null, missing: false, failed: false, naming: false, saving: false, unnamed: false, asked: false, askedAt: 0, unsent: '' };
+    let gone = false;
+    let reading = null;
+    let readAt = 0;
+    let renamed = 0;
+
+    const field = () => box.querySelector('#archive-drive-name');
+
+    function title() {
+      const { drive } = state;
+      const to = up(KEPT, text('journal.window.archive.kept.title'));
+      if (state.missing) return `${to}${head(text('journal.window.archive.drive.gone.title'), text('journal.window.archive.drive.gone'))}`;
+      if (!drive) return `${to}${head(text('journal.window.archive.drive.title'))}`;
+      if (!state.naming) return `${to}${head(`<span class="archive-path">${esc(nameOf(drive))}</span>`)}${acts(button('name', 'journal.window.archive.bundle.name'))}`;
+      return `${to}<h1 class="page-title visually-hidden" tabindex="-1">${esc(nameOf(drive))}</h1>
+        <form class="archive-name" data-drive-name><div class="archive-field"><label for="archive-drive-name">${text('journal.window.archive.bring.name')}</label>
+        <input id="archive-drive-name" type="text" maxlength="200" autocomplete="off"></div>
+        <div class="archive-actions"><button type="submit" class="archive-button archive-button--main"${state.saving ? ' disabled' : ''}>${text('journal.window.archive.bundle.name.save')}</button>${button('unname', 'journal.window.archive.bundle.not.now')}</div>
+        ${state.unnamed ? `<p class="archive-note" role="alert">${text('journal.window.archive.bundle.name.failed')}</p>` : ''}</form>`;
+    }
+
+    function draw() {
+      if (gone) return;
+      const { drive } = state;
+      const typed = field() ? field().value : null;
+      if (canvas.put('head', title()) && field()) field().value = typed ?? nameOf(drive);
+      const here = drive && !state.missing ? drive : null;
+      canvas.put('last', here ? last(here) : '');
+      canvas.put('facts', here ? facts(here, keyOf(new Date().toISOString()))
+        : state.missing ? '' : state.failed ? `<p class="archive-card" role="alert">${text('journal.window.archive.drive.failed')}</p>${again()}`
+          : global.SurfaceState.loading({ text: plain('journal.window.archive.drive.loading'), busy: false }));
+      canvas.put('check', here ? `${check(here, state.asked)}${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}` : '');
+      const wrong = here ? bad(here) : '';
+      canvas.put('bad', wrong);
+      canvas.put('end', here ? `${wrong ? '' : good(here)}${still(here)}` : '');
+      host.drawn();
+    }
+
+    const stands = (drive) => JSON.stringify(drive && [drive.check && drive.check.state, drive.last]);
+    async function pull() {
+      const began = Date.now();
+      readAt = began;
+      try {
+        const drive = await ctx.read(url, { fresh: true });
+        if (gone) return;
+        if (!drive || !drive.id) throw new Error('a drive answered without an id');
+        // What was read before it got its new name doesn't know of it.
+        if (began <= renamed) drive.name = state.drive.name;
+        if (stands(drive) !== stands(state.drive)) Object.assign(state, { asked: false, unsent: '' });
+        else if (Date.now() - state.askedAt >= ASKED_MS) state.asked = false;
+        Object.assign(state, { drive, missing: false, failed: false });
+      } catch (error) {
+        if (gone) return;
+        if (error && error.status === 404) state.missing = true;
+        else if (!state.drive) state.failed = true;
+      }
+      draw();
+    }
+    function read() {
+      if (!reading && !gone) reading = pull().finally(() => { reading = null; });
+      return reading;
+    }
+
+    async function ask(act) {
+      Object.assign(state, { asked: true, askedAt: Date.now(), unsent: '' });
+      draw();
+      try {
+        await ctx.write(`${url}/${act}`, sends());
+        host.refresh();
+      } catch (error) {
+        if (gone) return;
+        Object.assign(state, { asked: false, unsent: [400, 403, 404, 409].includes(error && error.status) ? 'journal.window.archive.bundle.refused.now' : 'journal.window.archive.bundle.unsent' });
+      }
+      draw();
+      await reading;
+      await read();
+    }
+
+    async function rename() {
+      const name = field() ? field().value.trim() : '';
+      if (state.saving) return;
+      if (!name || name === nameOf(state.drive)) { state.naming = false; draw(); return; }
+      Object.assign(state, { saving: true, unnamed: false });
+      draw();
+      try {
+        await ctx.write(`${url}/name`, sends({ name }));
+        if (gone) return;
+        renamed = Date.now();
+        Object.assign(state, { saving: false, naming: false, drive: { ...state.drive, name } });
+        host.refresh();
+      } catch {
+        if (gone) return;
+        Object.assign(state, { saving: false, unnamed: true });
+      }
+      draw();
+    }
+
+    ctx.on(box, 'click', (event) => {
+      const on = event.target.closest('[data-drive]');
+      const act = on && on.getAttribute('data-drive');
+      if (act === 'name') { Object.assign(state, { naming: true, unnamed: false }); draw(); field()?.focus({ preventScroll: true }); } else if (act === 'unname') { state.naming = false; draw(); } else if (act === 'again') { state.failed = false; draw(); read(); } else if (act) ask(act);
+    });
+    ctx.on(box, 'submit', (event) => {
+      if (!event.target.closest('[data-drive-name]')) return;
+      event.preventDefault();
+      rename();
+    });
+
+    draw();
+    read();
+
+    return {
+      draw,
+      ready: () => Boolean(state.drive || state.missing || state.failed),
+      tick() {
+        if (state.missing) return;
+        const { drive } = state;
+        const runs = state.asked || (drive && drive.there && drive.check && drive.check.state === 'running');
+        const every = runs || !drive ? RUNS_MS : drive.there && !drive.quiet ? STILL_MS : AWAY_MS;
+        if (Date.now() - readAt >= every) read();
+      },
+      title: () => (state.drive ? nameOf(state.drive) : ''),
+      finished: () => false,
+      go() { gone = true; },
+    };
+  }
+
+  // The files of one bundle that this drive couldn't give back. They're folders
+  // first, each with how many are in it, and then the files right there.
+  function mountFiles(box, ctx, host, { place, unread, open }) {
+    box.innerHTML = '<div data-zone="head"></div><div data-zone="top"></div><ul class="archive-rows archive-rows--files" data-zone="rows"></ul><div data-zone="end"></div>';
+    const canvas = look.canvas(box);
+    const kept = host.kept();
+    const nameIn = (path) => String(path).split('/').at(-1);
+    let gone = false;
+    const own = kept.feed || (kept.feed = look.feed(ctx, {
+      url: (after, limit) => `${API}bundles/${encodeURIComponent(unread)}/unreadable?${new URLSearchParams({ place, ...(open ? { in: open } : {}), ...(after ? { after: String(after) } : {}), limit: String(limit) })}`,
+      rows: (answer) => [...list(answer && answer.folders), ...list(answer && answer.files)],
+      key: (one) => (typeof one === 'string' ? one : `${one.in}/`),
+      page: PAGE,
+    }));
+    own.changed = draw;
+
+    async function name() {
+      if (host.names.has(unread)) return;
+      try {
+        const bundle = await ctx.read(`${API}bundles/${encodeURIComponent(unread)}`);
+        host.names.set(unread, (bundle && bundle.name) || '');
+      } catch { return; }
+      draw();
+    }
+
+    const row = (one) => (typeof one === 'string' ? `${icon('file')}<div class="archive-row-name"><b>${esc(nameIn(one))}</b></div>`
+      : `${icon('folder')}<div class="archive-row-name"><a class="archive-row-link" href="${esc(unreadAt(place, unread, one.in))}" data-archive-look><b>${esc(nameIn(one.in))}</b></a></div><span class="archive-row-count">${text('journal.window.archive.inside.files', counted(many(one.files)))}</span>`);
+
+    const title = () => (open ? esc(nameIn(open)) : text('journal.window.archive.drive.files.title'));
+    function draw() {
+      if (gone) return;
+      const above = open.includes('/') ? open.slice(0, open.lastIndexOf('/')) : '';
+      const drive = global.SolArchiveStars.parts(host.now()).find((one) => one.place === place);
+      const back = !open ? up(at(place), esc((drive && drive.name) || plain('journal.window.archive.drive.title')))
+        : up(unreadAt(place, unread, above), above ? esc(nameIn(above)) : text('journal.window.archive.drive.files.title'));
+      canvas.put('head', `${back}${own.missing ? head(text('journal.window.archive.bundle.gone.title'), text('journal.window.archive.inside.gone')) : head(`<span class="archive-path">${title()}</span>`)}`);
+      const called = host.names.get(unread);
+      const what = called ? text('journal.window.archive.drive.files.what', [['bundle', called]]) : text('journal.window.archive.drive.files.what.unnamed');
+      canvas.put('top', own.missing ? '' : own.answer ? (own.rows.length ? `<p class="archive-card archive-card--note">${what}</p>` : '')
+        : own.error || own.wait ? `<p class="archive-card" role="alert">${text('journal.window.archive.bundle.left.failed')}</p>${again()}`
+          : global.SurfaceState.loading({ text: plain('journal.window.archive.bundle.left.loading'), busy: false }));
+      canvas.rows('rows', own.missing ? [] : own.rows.map((one) => ({ key: typeof one === 'string' ? one : `${one.in}/`, html: row(one) })));
+      canvas.put('end', own.answer && !own.missing ? `${look.moreButton(own, 'rows')}${own.rows.length ? '' : `<p class="archive-note">${text('journal.window.archive.drive.files.none')}</p>`}` : '');
+      host.drawn();
+    }
+
+    ctx.on(box, 'click', (event) => {
+      if (event.target.closest('[data-archive-more]')) own.grow();
+      else if (event.target.closest('[data-drive="again"]')) own.again();
+    });
+
+    draw();
+    name();
+
+    return {
+      draw,
+      ready: () => Boolean(own.answer || own.missing || own.error || own.wait),
+      tick() { own.tick(); },
+      title: () => (open ? nameIn(open) : plain('journal.window.archive.drive.files.title')),
+      finished: () => false,
+      go() { gone = true; own.changed = () => {}; },
+    };
+  }
+
+  function mount(box, ctx, host) {
+    const page = pageOf(global.location.search) || { place: '' };
+    return page.unread ? mountFiles(box, ctx, host, page) : mountDrive(box, ctx, host, page);
+  }
+
+  global.SolArchiveDrive = { mount, pageOf, at, unreadAt };
+})(typeof window !== 'undefined' ? window : globalThis);

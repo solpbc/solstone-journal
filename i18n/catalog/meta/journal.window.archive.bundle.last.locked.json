@@ -1,0 +1,16 @@
+{
+  "description": "Why a check of the archive's drive couldn't be done.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "309550876bd23d1d09684b78db62b241945a22306d788df3ebfb512b15bbd073",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

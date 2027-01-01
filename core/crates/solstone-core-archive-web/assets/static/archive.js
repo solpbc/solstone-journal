@@ -34,6 +34,8 @@
   function pageFrom(search) {
     const given = new URLSearchParams(search);
     const page = given.get('page');
+    if (global.SolArchiveDrive.pageOf(search)) return 'drive';
+    if (ID.test(given.get('bundle') || '') && page === 'import') return 'parts';
     if (global.SolArchiveInside.pageOf(search)) return 'inside';
     if (ID.test(given.get('bundle') || '')) return 'bundle';
     return PAGES.includes(page) ? page : '';
@@ -46,6 +48,9 @@
 
   const urlFor = (page, bundle = '') => (page === 'bundle' ? `${OWN_PATH}?bundle=${encodeURIComponent(bundle)}`
     : page ? `${OWN_PATH}?page=${page}${bundle ? `&part=${encodeURIComponent(bundle)}` : ''}` : OWN_PATH);
+
+  const addressOf = ({ page, id }) => (page === 'drive' ? global.SolArchiveDrive.at(id) : urlFor(page, id));
+  const keptLink = () => `<a class="archive-link archive-link--own" href="${urlFor('kept')}" data-archive-page="kept">${text('journal.window.archive.kept.title')}</a>`;
 
   const bundleLink = (id, label) => `<a class="archive-link" href="${urlFor('bundle', id)}" data-archive-bundle="${esc(id)}">${label}</a>`;
 
@@ -70,9 +75,10 @@
     const why = s.why(now);
     const next = s.next(now);
     const whole = [s.spoken(now), s.say(why, { whole: true }), s.say(next, { whole: true })].join(' ');
-    const see = next[0] === 'journal.window.archive.next.look' ? '' : ` ${global.JournalI18n.render('journal.window.archive.strip.open')}`;
+    const to = s.to(now);
+    const see = next[0] === 'journal.window.archive.next.look' || to.page !== 'kept' ? '' : ` ${global.JournalI18n.render('journal.window.archive.strip.open')}`;
     return `<div class="archive-strip" data-archive-strip>
-        <a class="archive-strip-link" href="${urlFor('kept')}" data-archive-page="kept" aria-label="${esc(`${whole}${see}`)}">
+        <a class="archive-strip-link" href="${esc(addressOf(to))}" data-archive-to data-archive-look aria-label="${esc(`${whole}${see}`)}">
           ${starRow(now.stars || 0)}
           ${barRow(now)}
           <span class="archive-strip-words"><span>${esc(s.say(why))}</span> <b>${esc(s.say(next))}</b></span>
@@ -108,6 +114,7 @@
       <p>${text('journal.window.archive.bar.how')}</p>
       <ul>${rows.map((kind) => `<li><i class="archive-swatch archive-bar-${kind}" aria-hidden="true"></i><span>${text(LEGEND[kind])}</span></li>`).join('')}</ul>
       <p>${text('journal.window.archive.bar.lowest')}</p>
+      <p>${keptLink()}</p>
       <button type="button" class="archive-button" data-archive-info-close>${text('journal.window.archive.bar.close')}</button>
     </div>`;
   }
@@ -148,7 +155,7 @@
     const kind = part.kind === 'internal' ? 'journal.window.archive.kept.inside' : 'journal.window.archive.kept.external';
     return `<div class="archive-card archive-place">
       ${icon('hard-drive')}
-      <div class="archive-place-name"><h2>${esc(part.name)}</h2><p>${text(kind)}</p></div>
+      <div class="archive-place-name"><h2>${global.SolArchiveLook.linkTo(global.SolArchiveDrive.at(part.place), esc(part.name))}</h2><p>${text(kind)}</p></div>
       ${part.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', s.day(part.checked)]])}</p>` : ''}
       ${barRow({ bar: { of: all, parts: [part] } })}
       <p class="archive-place-held">${held}</p>${part.there ? '' : `
@@ -203,7 +210,7 @@
     };
 
     const zone = (name) => root.querySelector(`[data-archive-zone="${name}"]`);
-    const HOLDS = ['data-archive-info', 'data-archive-info-close', 'data-archive-again', 'data-archive-page', 'data-archive-bundle'];
+    const HOLDS = ['data-archive-to', 'data-archive-info', 'data-archive-info-close', 'data-archive-again', 'data-archive-page', 'data-archive-bundle', 'href'];
 
     // The strip, the lines under it and the page are drawn apart, each only when
     // it changed. So a read every two seconds takes nobody's focus or place, and
@@ -227,11 +234,13 @@
       if (page === 'setup' && (!on || untouched(now) || done)) return 'setup';
       if (!on || page === 'kept') return '';
       if (page === 'key') return global.SolArchiveKey.known(now) || done ? 'key' : 'front';
-      return ['bring', 'bundle', 'inside'].includes(page) ? page : 'front';
+      return ['bring', 'bundle', 'parts', 'inside', 'drive'].includes(page) ? page : 'front';
     }
     const PANELS = {
       front: { title: 'journal.window.view.archive.label', mount: (...all) => global.SolArchiveList.mount(...all) },
       inside: { title: 'journal.window.archive.bundle.title', mount: (...all) => global.SolArchiveInside.mount(...all) },
+      parts: { title: 'journal.window.archive.parts.title', mount: (...all) => global.SolArchiveParts.mount(...all) },
+      drive: { title: 'journal.window.archive.drive.title', mount: (...all) => global.SolArchiveDrive.mount(...all) },
       setup: { title: 'journal.window.archive.setup.title', mount: (...all) => global.SolArchiveSetup.mount(...all) },
       key: { title: 'journal.window.archive.key.title', mount: (...all) => global.SolArchiveKey.mount(...all) },
       bring: { title: 'journal.window.archive.bring.title', mount: (...all) => global.SolArchiveBring.mount(...all) },
@@ -244,8 +253,11 @@
       names: new Map(), // what bundles are called, as far as the pages have read
       kept: () => at,
       move,
-      drawn: arrive,
-      buttons: (state) => `${keyButton(state)}${bringButton(state)}`,
+      drawn() {
+        if (panel) entitle();
+        arrive();
+      },
+      buttons: (state) => `${keyButton(state)}${bringButton(state)}<div class="archive-actions">${keptLink()}</div>`,
       open(id, { replace = false } = {}) {
         if (gone) return;
         if (replace) move(urlFor('bundle', id));
@@ -340,12 +352,17 @@
       if (panel && panel.page !== asks) close();
       if (panel) panel.draw();
       else if (asks) {
-        put('body', `${['front', 'inside'].includes(asks) ? '' : `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>`}<div data-archive-panel="${asks}"></div>`);
+        put('body', `${['front', 'inside', 'parts', 'drive'].includes(asks) ? '' : `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>`}<div data-archive-panel="${asks}"></div>`);
         panel = { page: asks, ...PANELS[asks].mount(root.querySelector('[data-archive-panel]'), ctx, { ...HOST, bundle }) };
       } else put('body', on ? kept(now) : about());
-      ctx.title(panel?.title?.() || global.JournalI18n.render(asks ? PANELS[asks].title : on ? 'journal.window.archive.kept.title' : 'journal.window.view.archive.label'));
+      entitle();
       measure();
       arrive();
+    }
+
+    // What the page is about is often only known once it has been read.
+    function entitle() {
+      ctx.title(panel?.title?.() || global.JournalI18n.render(panel ? PANELS[panel.page].title : now.archive === 'on' ? 'journal.window.archive.kept.title' : 'journal.window.view.archive.label'));
     }
 
     // What the keyboard reaches stops below the strip, not under it.
@@ -392,7 +409,7 @@
     }
 
     function show(next, id = '', { back = false } = {}) {
-      if (next !== page || id !== bundle || next === 'inside') close();
+      if (next !== page || id !== bundle || ['inside', 'drive'].includes(next)) close();
       page = next;
       bundle = id;
       open = false;
@@ -421,6 +438,8 @@
       if (link) {
         if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        // The stars can lead to the page that's open.
+        if (link.hasAttribute('data-archive-to') && link.getAttribute('href') === global.location.pathname + global.location.search) return;
         at.on = link.getAttribute('href');
         if (link.hasAttribute('data-archive-up')) { up(at.on); return; }
         if (link.hasAttribute('data-archive-look')) {
