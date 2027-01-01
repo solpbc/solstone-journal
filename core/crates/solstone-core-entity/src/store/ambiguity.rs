@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::fmt;
 use std::path::Path;
@@ -544,6 +545,58 @@ pub fn read_ambiguities(
     }
 
     Ok(rows)
+}
+
+/// What the journal holds about a name the owner answered "no" about.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DismissedName {
+    /// Whom the "no" was about.
+    pub candidate_ids: BTreeSet<String>,
+    /// Who imports have brought in under it since, as `(id where it came
+    /// from, id here)`.
+    pub brought_in: Vec<(String, String)>,
+}
+
+pub(super) fn is_dismissed_journal_name(row: &Value) -> bool {
+    row.get("status").and_then(Value::as_str) == Some("dismissed")
+        && row.get("scope").and_then(scope_key).as_deref() == Some("journal")
+}
+
+/// The journal-wide names the owner has answered "no" about, by normalized
+/// name.
+pub fn dismissed_journal_names(
+    journal_root: &Path,
+) -> Result<BTreeMap<String, DismissedName>, EntityStoreError> {
+    let mut names = BTreeMap::new();
+    for row in read_ambiguities(journal_root, MalformedPolicy::Raise)? {
+        if !is_dismissed_journal_name(&row) {
+            continue;
+        }
+        let Some(query) = row.get("normalized_query").and_then(Value::as_str) else {
+            continue;
+        };
+        let items = |field: &str| {
+            row.get(field)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+        };
+        let text = |item: &Value, field: &str| item[field].as_str().map(str::to_owned);
+        names.insert(
+            query.to_owned(),
+            DismissedName {
+                candidate_ids: items("ranked_candidates")
+                    .filter_map(|item| text(item, "id"))
+                    .collect(),
+                brought_in: items("brought_in")
+                    .filter_map(|item| {
+                        Some((text(item, "source_entity_id")?, text(item, "entity_id")?))
+                    })
+                    .collect(),
+            },
+        );
+    }
+    Ok(names)
 }
 
 /// Strictly load one matching resolved ambiguity choice.

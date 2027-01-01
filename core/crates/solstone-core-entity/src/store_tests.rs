@@ -2094,6 +2094,29 @@ fn re_observing_a_dismissed_ambiguity_does_not_reopen_it() {
     assert_eq!(stored[0]["status"], "dismissed");
 }
 
+// An answer is about whom it was asked: seeing the name again can't move the
+// owner's no onto somebody else.
+#[test]
+fn re_observing_a_dismissed_ambiguity_keeps_whom_the_no_was_about() {
+    let temporary = TempDir::new();
+    let row = record_ambiguity_observation(temporary.path(), &valid_observation()).unwrap();
+    let ambiguity_id = row["ambiguity_id"].as_str().unwrap().to_owned();
+    dismiss_ambiguity(temporary.path(), &ambiguity_id)
+        .unwrap()
+        .expect("row exists");
+
+    let mut again = valid_observation();
+    again.observed_tier = 8;
+    again.ranked_candidates =
+        vec![json!({"id": "someone_else", "name": "Someone Else", "tier": 8, "score": 80.0})];
+    again.origin = json!({"lane": "segment", "day": "20260806", "segment_id": "s9"});
+    let observed = record_ambiguity_observation(temporary.path(), &again).unwrap();
+
+    assert_eq!(observed["ranked_candidates"], row["ranked_candidates"]);
+    assert_eq!(observed["observed_tier"], row["observed_tier"]);
+    assert_eq!(observed["occurrence_count"], 2);
+}
+
 #[test]
 fn ambiguity_dismissal_is_idempotent_and_leaves_a_resolved_row_alone() {
     let temporary = TempDir::new();

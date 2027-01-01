@@ -42,8 +42,9 @@ pub(crate) mod voiceprints;
 mod write;
 
 pub use ambiguity::{
-    EntityAmbiguityRemovalReport, EntityAmbiguityRescopeError, EntityAmbiguityRescopeReport,
-    load_resolved_ambiguity_choice, read_ambiguities, remove_entity_ambiguity_references,
+    DismissedName, EntityAmbiguityRemovalReport, EntityAmbiguityRescopeError,
+    EntityAmbiguityRescopeReport, dismissed_journal_names, load_resolved_ambiguity_choice,
+    read_ambiguities, remove_entity_ambiguity_references,
     remove_entity_ambiguity_references_keeping, rescope_facet_ambiguities,
     restore_entity_ambiguity_references,
 };
@@ -155,14 +156,14 @@ pub use voiceprints::{
     try_load_entity_voiceprints_in_dir, unresolved_encoder, voiceprint_key_from_metadata,
 };
 pub use write::{
-    AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityObservation, EntityOperationContext,
-    EntityOperationKind, EntitySaveError, EntitySaveResult, EntityWriteError,
-    PreparedIdentityChange, PreparedReconcileFailure, dismiss_ambiguity, notify_entity_change,
-    prepare_identity_changes, publish_identity_change, reconcile_prepared_history,
-    reconcile_prepared_history_reporting, record_ambiguity_choice, record_ambiguity_observation,
-    record_ambiguity_observation_checked, record_ambiguity_observations,
-    retire_obsolete_identity_map_cache, save_entity_identity, save_entity_identity_in_folder,
-    save_entity_identity_with_map,
+    AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityObservation, BroughtIn,
+    EntityOperationContext, EntityOperationKind, EntitySaveError, EntitySaveResult,
+    EntityWriteError, PreparedIdentityChange, PreparedReconcileFailure, dismiss_ambiguity,
+    notify_entity_change, prepare_identity_changes, publish_identity_change,
+    reconcile_prepared_history, reconcile_prepared_history_reporting, record_ambiguity_choice,
+    record_ambiguity_observation, record_ambiguity_observation_checked,
+    record_ambiguity_observations, record_brought_in, retire_obsolete_identity_map_cache,
+    save_entity_identity, save_entity_identity_in_folder, save_entity_identity_with_map,
 };
 
 #[cfg(test)]

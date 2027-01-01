@@ -15,7 +15,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use jiff::Timestamp;
 use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use solstone_core_journal_io::AtomicWriteError;
 use solstone_core_journal_io::AtomicWriteOptions;
 use solstone_core_journal_io::JsonWriteOptions;
@@ -1081,14 +1081,18 @@ fn apply_ambiguity_observation(
             "latest_query".to_owned(),
             Value::String(observation.query.clone()),
         );
-        object.insert(
-            "observed_tier".to_owned(),
-            Value::from(observation.observed_tier),
-        );
-        object.insert(
-            "ranked_candidates".to_owned(),
-            Value::Array(observation.ranked_candidates.clone()),
-        );
+        // The owner's "no" was about these; seeing the name again can't
+        // move it onto anyone else.
+        if object.get("status").and_then(Value::as_str) != Some("dismissed") {
+            object.insert(
+                "observed_tier".to_owned(),
+                Value::from(observation.observed_tier),
+            );
+            object.insert(
+                "ranked_candidates".to_owned(),
+                Value::Array(observation.ranked_candidates.clone()),
+            );
+        }
         let origin_keys = object
             .get_mut("origin_keys")
             .and_then(Value::as_array_mut)
@@ -1346,6 +1350,51 @@ pub fn dismiss_ambiguity(
         Ok(row.clone())
     })?;
     Ok(dismissed)
+}
+
+/// Who an import brought in under a name the owner had said "no" about.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BroughtIn {
+    pub normalized_query: String,
+    /// The entity's id where it came from.
+    pub source_entity_id: String,
+    /// The entity it is here.
+    pub entity_id: String,
+}
+
+/// Write each entry on its name's dismissed journal-wide row, so that a later
+/// import of the same entity finds the one it became here.
+pub fn record_brought_in(
+    journal_root: &Path,
+    entries: &[BroughtIn],
+) -> Result<(), EntityWriteError> {
+    if entries.is_empty() {
+        return Ok(());
+    }
+    let _trust = hold_entity_trust_lock(journal_root)?;
+    mutate_ambiguities(journal_root, |rows| {
+        for entry in entries {
+            let Some(row) = rows.iter_mut().find(|row| {
+                super::ambiguity::is_dismissed_journal_name(row)
+                    && row["normalized_query"] == entry.normalized_query.as_str()
+            }) else {
+                continue;
+            };
+            let object = row.as_object_mut().expect("strict rows are objects");
+            let written =
+                json!({"source_entity_id": entry.source_entity_id, "entity_id": entry.entity_id});
+            let list = object
+                .entry("brought_in")
+                .or_insert_with(|| Value::Array(Vec::new()));
+            if let Some(list) = list.as_array_mut()
+                && !list.contains(&written)
+            {
+                list.push(written);
+            }
+        }
+        Ok(Value::Null)
+    })?;
+    Ok(())
 }
 
 fn classify_prepared_history_plan(

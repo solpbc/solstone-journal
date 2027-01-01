@@ -2648,3 +2648,435 @@ fn links_of_someone_who_may_be_a_person_here_wait_for_the_answer() {
     assert_eq!(result.merge_summary.entity_links_skipped, 0);
     assert_eq!(notes_at(&journals.target, "work", "sam_one").len(), 1);
 }
+
+/// The owner answers "no" to every question the journal is asking.
+fn say_no(root: &Path) {
+    let asked = solstone_core_entity::read_ambiguities(
+        root,
+        solstone_core_journal_io::MalformedPolicy::Raise,
+    )
+    .unwrap();
+    for row in asked {
+        solstone_core_entity::dismiss_ambiguity(root, row["ambiguity_id"].as_str().unwrap())
+            .unwrap();
+    }
+}
+
+/// Our José García, an archive's "Jose Garcia" under `id` with a note in two
+/// facets, and any `others` we hold.
+fn near_names(id: &str, others: &[(&str, &str)]) -> Journals {
+    let journals = Journals::new();
+    journals.here("jose_garcia", "José García", "Person");
+    for (id, name) in others {
+        journals.here(id, name, "Person");
+    }
+    journals.archived(id, "Jose Garcia", "Person");
+    for facet in ["work", "fresh"] {
+        linked_with_note(&journals.source, facet, id, id);
+    }
+    journals
+}
+
+/// The same, once the owner has said they are two people.
+fn told_apart(id: &str, others: &[(&str, &str)]) -> Journals {
+    let journals = near_names(id, others);
+    // Until the owner answers, every import waits.
+    for _ in 0..2 {
+        assert_eq!(
+            journals.outcomes(),
+            [(EntityDispositionKind::StagedAmbiguous, None)],
+            "{id}"
+        );
+    }
+    say_no(&journals.target);
+    journals
+}
+
+fn notes_if_any(journals: &Journals, id: &str) -> usize {
+    ["work", "fresh"]
+        .iter()
+        .map(|facet| {
+            let path = format!("facets/{facet}/entities/{id}/observations.jsonl");
+            fs::read_to_string(journals.target.join(path)).map_or(0, |notes| notes.lines().count())
+        })
+        .sum()
+}
+
+#[test]
+fn someone_the_owner_says_is_another_person_comes_in_on_their_own() {
+    // A looser name here as well doesn't hold them for a question nobody can ask.
+    let looser: &[(&str, &str)] = &[("jose", "Jose")];
+    for others in [&[][..], looser] {
+        for (id, came_in_as) in [("jose_garcia", "jose_garcia_2"), ("jose_g", "jose_g")] {
+            let case = format!("{id} {others:?}");
+            let journals = told_apart(id, others);
+            let ours = journals.entity("jose_garcia");
+            let moved_to = (id != came_in_as).then(|| came_in_as.to_owned());
+            assert_eq!(
+                journals.outcomes(),
+                [(EntityDispositionKind::Created, moved_to)],
+                "{case}"
+            );
+            for again in [false, true] {
+                if again {
+                    let result = journals.import().unwrap();
+                    assert_eq!(result.merge_summary.entities_created, 0, "{case}");
+                    assert_eq!(result.merge_summary.entities_staged, 0, "{case}");
+                    assert_eq!(result.merge_summary.entity_links_skipped, 0, "{case}");
+                }
+                assert_eq!(journals.ids().len(), 2 + others.len(), "{case}");
+                assert_eq!(journals.entity("jose_garcia"), ours, "{case}");
+                assert_eq!(journals.entity(came_in_as)["name"], "Jose Garcia");
+                assert_eq!(notes_if_any(&journals, came_in_as), 2, "{case}");
+                assert_eq!(notes_if_any(&journals, "jose_garcia"), 0, "{case}");
+                assert_eq!(notes_if_any(&journals, "jose"), 0, "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_no_outlasts_a_new_spelling_and_a_new_name() {
+    for (id, came_in_as) in [("jose_garcia", "jose_garcia_2"), ("jose_g", "jose_g")] {
+        // Ours is spelled like theirs before they've come in, and after.
+        for before in [true, false] {
+            let case = format!("{id} {before}");
+            let journals = told_apart(id, &[]);
+            if !before {
+                journals.import().unwrap();
+            }
+            journals.here("jose_garcia", "Jose Garcia", "Person");
+            journals.import().unwrap();
+            journals.import().unwrap();
+            assert_eq!(journals.ids().len(), 2, "{case}");
+            assert_eq!(notes_if_any(&journals, came_in_as), 2, "{case}");
+            assert_eq!(notes_if_any(&journals, "jose_garcia"), 0, "{case}");
+        }
+
+        // Theirs is renamed since.
+        let journals = told_apart(id, &[]);
+        journals.import().unwrap();
+        journals.here(came_in_as, "Pepe", "Person");
+        for respelled in [false, true] {
+            if respelled {
+                journals.here("jose_garcia", "Jose Garcia", "Person");
+            }
+            assert_eq!(
+                journals.outcomes(),
+                [(EntityDispositionKind::Skipped, Some(came_in_as.to_owned()))],
+                "{id} {respelled}"
+            );
+            assert_eq!(journals.ids().len(), 2, "{id}");
+            assert_eq!(notes_if_any(&journals, came_in_as), 2, "{id}");
+            assert_eq!(notes_if_any(&journals, "jose_garcia"), 0, "{id}");
+        }
+    }
+}
+
+#[test]
+fn someone_brought_in_after_a_no_is_never_made_again() {
+    let made = |id: &str| {
+        let journals = told_apart(id, &[]);
+        journals.import().unwrap();
+        journals
+    };
+    let merge = |journals: &Journals, from: &str, into: &str, keep_source_as_aka: bool| {
+        solstone_core_entity::commit_entity_merge(
+            &journals.target,
+            from,
+            into,
+            solstone_core_entity::EntityMergeOptions { keep_source_as_aka },
+            &solstone_core_entity::unresolved_encoder(),
+        )
+        .unwrap();
+    };
+
+    // Merged into ours since, whether or not ours kept the name.
+    for (id, came_in_as) in [("jose_garcia", "jose_garcia_2"), ("jose_g", "jose_g")] {
+        for (keep_name, renamed) in [(false, false), (true, false), (false, true)] {
+            let case = format!("{id} {keep_name} {renamed}");
+            let journals = made(id);
+            if renamed {
+                journals.here(came_in_as, "Pepe", "Person");
+            }
+            merge(&journals, came_in_as, "jose_garcia", keep_name);
+            for _ in 0..2 {
+                let result = journals.import().unwrap();
+                assert_eq!(result.merge_summary.entities_created, 0, "{case}");
+                assert_eq!(journals.ids(), ["jose_garcia"], "{case}");
+                assert_eq!(notes_if_any(&journals, "jose_garcia"), 2, "{case}");
+            }
+        }
+    }
+
+    // Ours merged into theirs, or theirs into someone else.
+    for (id, came_in_as) in [("jose_garcia", "jose_garcia_2"), ("jose_g", "jose_g")] {
+        for into_third in [false, true] {
+            let case = format!("{id} {into_third}");
+            let journals = made(id);
+            let survivor = if into_third {
+                journals.here("pepe", "Pepe", "Person");
+                merge(&journals, came_in_as, "pepe", false);
+                "pepe"
+            } else {
+                merge(&journals, "jose_garcia", came_in_as, false);
+                came_in_as
+            };
+            let ids = journals.ids();
+            for _ in 0..2 {
+                let result = journals.import().unwrap();
+                assert_eq!(result.merge_summary.entities_created, 0, "{case}");
+                assert_eq!(journals.ids(), ids, "{case}");
+                assert_eq!(notes_if_any(&journals, survivor), 2, "{case}");
+            }
+        }
+    }
+
+    // Deleted since.
+    for (id, came_in_as) in [("jose_garcia", "jose_garcia_2"), ("jose_g", "jose_g")] {
+        let journals = made(id);
+        fs::remove_dir_all(journals.target.join("entities").join(came_in_as)).unwrap();
+        for facet in ["work", "fresh"] {
+            let link = format!("facets/{facet}/entities/{came_in_as}");
+            fs::remove_dir_all(journals.target.join(link)).unwrap();
+        }
+        tombstone(&journals.target, came_in_as);
+        let again = journals.import().unwrap();
+        assert_eq!(
+            again.entity_dispositions[0].disposition,
+            EntityDispositionKind::StagedDeletedHere,
+            "{id}"
+        );
+        assert_eq!(again.merge_summary.entity_links_skipped, 2, "{id}");
+        assert_eq!(journals.ids(), ["jose_garcia"], "{id}");
+    }
+
+    // Matched to someone added by hand, under an id the archive never had, who
+    // is deleted since: their links are left out, not filed under the archive's.
+    let journals = told_apart("jose_g", &[]);
+    journals.here("pepe", "Jose Garcia", "Person");
+    journals.import().unwrap();
+    fs::remove_dir_all(journals.target.join("entities/pepe")).unwrap();
+    for facet in ["work", "fresh"] {
+        fs::remove_dir_all(
+            journals
+                .target
+                .join(format!("facets/{facet}/entities/pepe")),
+        )
+        .unwrap();
+    }
+    tombstone(&journals.target, "pepe");
+    let again = journals.import().unwrap();
+    assert_eq!(
+        again.entity_dispositions[0].disposition,
+        EntityDispositionKind::StagedDeletedHere
+    );
+    assert_eq!(again.merge_summary.entity_links_skipped, 2);
+
+    // Ours merged away before they ever came in: that one waits, and the rest
+    // of the import goes ahead.
+    let journals = told_apart("jose_garcia", &[("pepe", "Pepe")]);
+    merge(&journals, "jose_garcia", "pepe", false);
+    assert_eq!(
+        journals.outcomes(),
+        [(EntityDispositionKind::StagedIdCollision, None)]
+    );
+
+    // A thing of that name from another archive isn't the person who came in.
+    let journals = made("jose_garcia");
+    let person = journals.entity("jose_garcia_2");
+    journals.archived("jose_garcia", "Jose Garcia", "Tool");
+    assert_eq!(
+        journals.outcomes(),
+        [(
+            EntityDispositionKind::Created,
+            Some("jose_garcia_3".to_owned())
+        )]
+    );
+    assert_eq!(journals.entity("jose_garcia_2"), person);
+
+    // A second folder of that id in the archive doesn't come in beside them.
+    let journals = told_apart("jose_garcia", &[]);
+    let folder = journals.source.join("entities/jose_old");
+    fs::create_dir_all(&folder).unwrap();
+    let second = json!({"id": "jose_garcia", "name": "Jose Garcia", "type": "Person"});
+    fs::write(folder.join("entity.json"), second.to_string()).unwrap();
+    let both = journals.import().unwrap();
+    assert_eq!(both.entity_dispositions.len(), 2);
+    assert_eq!(both.merge_summary.entities_created, 1);
+    assert_eq!(journals.ids(), ["jose_garcia", "jose_garcia_2"]);
+
+    // A record that can't be read waits rather than making them twice.
+    let journals = made("jose_garcia");
+    fs::write(
+        journals.target.join("entities/jose_garcia_2/entity.json"),
+        "{",
+    )
+    .unwrap();
+    let again = journals.import().unwrap();
+    assert_eq!(again.merge_summary.entities_created, 0);
+    assert_eq!(again.merge_summary.entity_links_skipped, 2);
+    assert!(!journals.target.join("entities/jose_garcia_3").exists());
+    assert_eq!(notes_if_any(&journals, "jose_garcia"), 0);
+}
+
+/// A "no" speaks only of the people it was asked about, under that name.
+#[test]
+fn a_no_says_nothing_about_anyone_else() {
+    // Somebody never asked about has the archive's id: its links still wait.
+    let journals = Journals::new();
+    journals.here("jose_garcia", "Mom", "Person");
+    journals.here("pepe", "José García", "Person");
+    journals.archived("jose_garcia", "Jose Garcia", "Person");
+    for facet in ["work", "fresh"] {
+        linked_with_note(&journals.source, facet, "jose_garcia", "jose_garcia");
+    }
+    assert_eq!(
+        journals
+            .import()
+            .unwrap()
+            .merge_summary
+            .entity_links_skipped,
+        2
+    );
+    say_no(&journals.target);
+    for _ in 0..2 {
+        let result = journals.import().unwrap();
+        assert_eq!(result.merge_summary.entities_staged, 1);
+        assert_eq!(result.merge_summary.entity_links_skipped, 2);
+        assert_eq!(journals.ids(), ["jose_garcia", "pepe"]);
+        assert_eq!(notes_if_any(&journals, "jose_garcia"), 0);
+    }
+
+    // A "no" under another name leaves this question open.
+    let journals = near_names("jose_garcia", &[]);
+    let row = solstone_core_entity::record_ambiguity_observation(
+        &journals.target,
+        &solstone_core_entity::AmbiguityObservation {
+            scope: json!({"kind": "journal"}),
+            query: "J. Garcia".into(),
+            normalized_query: "j. garcia".into(),
+            observed_tier: 6,
+            ranked_candidates: vec![
+                json!({"id": "jose_garcia", "name": "José García", "tier": 6, "score": 90.0}),
+            ],
+            origin: json!({"lane": "test"}),
+        },
+    )
+    .unwrap();
+    solstone_core_entity::dismiss_ambiguity(
+        &journals.target,
+        row["ambiguity_id"].as_str().unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        journals.outcomes(),
+        [(EntityDispositionKind::StagedAmbiguous, None)]
+    );
+}
+
+/// What the import wrote down about whom it brought in is what later imports
+/// go by.
+#[test]
+fn an_import_after_a_no_remembers_who_they_became() {
+    let made = || {
+        let journals = told_apart("jose_garcia", &[]);
+        journals.import().unwrap();
+        journals
+    };
+    let found = |journals: &Journals, as_id: &str| {
+        let result = journals.import().unwrap();
+        assert_eq!(result.merge_summary.entities_created, 0, "{as_id}");
+        assert_eq!(notes_if_any(journals, as_id), 2);
+        assert_eq!(notes_if_any(journals, "jose_garcia"), 0);
+    };
+
+    // The owner keeps the two apart: that's about the pair, not the copy.
+    use solstone_core_entity::test_refusals::{REFUSAL_STORES, keep_separate_in};
+    for store in REFUSAL_STORES {
+        let journals = made();
+        keep_separate_in(&journals.target, store, "jose_garcia", "jose_garcia_2");
+        journals.here("jose_garcia_2", "Pepe", "Person");
+        found(&journals, "jose_garcia_2");
+    }
+
+    // The archive renames them: their notes still don't go to ours.
+    let journals = made();
+    journals.archived("jose_garcia", "Pepe Botella", "Person");
+    let renamed = journals.import().unwrap();
+    assert_eq!(renamed.merge_summary.entity_links_skipped, 2);
+    assert_eq!(notes_if_any(&journals, "jose_garcia"), 0);
+
+    // Someone added here by hand under the archive's spelling is them, and
+    // still is once renamed.
+    let journals = told_apart("jose_garcia", &[]);
+    journals.here("pepe", "Jose Garcia", "Person");
+    found(&journals, "pepe");
+    journals.here("pepe", "Pepe", "Person");
+    found(&journals, "pepe");
+    assert_eq!(journals.ids(), ["jose_garcia", "pepe"]);
+
+    // An import cut off before it wrote that down writes it the next time.
+    let journals = made();
+    let rows = journals.target.join("entities/ambiguities.jsonl");
+    let mut row: Value = serde_json::from_str(fs::read_to_string(&rows).unwrap().trim()).unwrap();
+    assert!(row.as_object_mut().unwrap().remove("brought_in").is_some());
+    fs::write(&rows, format!("{row}\n")).unwrap();
+    found(&journals, "jose_garcia_2");
+    journals.here("jose_garcia_2", "Pepe", "Person");
+    found(&journals, "jose_garcia_2");
+}
+
+/// A company has the archive's id, and the one the owner said "no" about was
+/// once saved under the archive's spelling.
+#[test]
+fn the_one_the_owner_said_no_about_is_never_an_earlier_copy() {
+    let journals = Journals::new();
+    journals.here("jose_garcia", "Acme", "Company");
+    journals.here("jose_garcia_2", "Jose Garcia", "Person");
+    journals.here("jose_garcia_2", "José García", "Person");
+    journals.archived("jose_garcia", "Jose Garcia", "Person");
+    for facet in ["work", "fresh"] {
+        linked_with_note(&journals.source, facet, "jose_garcia", "jose_garcia");
+    }
+    assert_eq!(
+        journals.outcomes(),
+        [(EntityDispositionKind::StagedAmbiguous, None)]
+    );
+    say_no(&journals.target);
+    assert_eq!(
+        journals.outcomes(),
+        [(
+            EntityDispositionKind::Created,
+            Some("jose_garcia_3".to_owned())
+        )]
+    );
+    assert_eq!(notes_if_any(&journals, "jose_garcia_3"), 2);
+    assert_eq!(notes_if_any(&journals, "jose_garcia_2"), 0);
+}
+
+/// While the journal is asking, the archive's notes go under nobody, however
+/// loose the match.
+#[test]
+fn notes_wait_for_every_question_the_journal_asks() {
+    let journals = Journals::new();
+    journals.here("sam", "Jon Smithson", "Person");
+    journals.archived("sam", "John Smithson", "Person");
+    for facet in ["work", "fresh"] {
+        linked_with_note(&journals.source, facet, "sam", "sam");
+    }
+    let asked = journals.import().unwrap();
+    assert_eq!(
+        asked.entity_dispositions[0].disposition,
+        EntityDispositionKind::StagedAmbiguous
+    );
+    assert_eq!(asked.merge_summary.entity_links_skipped, 2);
+    assert_eq!(notes_if_any(&journals, "sam"), 0);
+    say_no(&journals.target);
+    assert_eq!(
+        journals.outcomes(),
+        [(EntityDispositionKind::Created, Some("sam_2".to_owned()))]
+    );
+    assert_eq!(notes_if_any(&journals, "sam_2"), 2);
+    assert_eq!(notes_if_any(&journals, "sam"), 0);
+}
