@@ -24,17 +24,47 @@ state_path = root / "state.json"
 state = json.loads(state_path.read_text())
 s3 = Path(sys.argv[0]).name == "aws"
 if s3:
-    assert args[:2] == ["s3api", "put-object"]
+    assert args[0] == "s3api"
     assert value("--endpoint-url") == "https://test.r2.cloudflarestorage.com"
     key = value("--key")
-    action = "put"
+    action = args[1]
 else:
     assert args[:2] == ["r2", "object"]
     action = args[2]
     key = args[3].split("/", 1)[1]
 with (root / "calls.jsonl").open("a") as f:
     f.write(json.dumps({"s3": s3, "action": action, "key": key, "args": args}) + "\n")
-if action == "get":
+if s3:
+    if action == "create-multipart-upload":
+        print(json.dumps({"UploadId":"ours"}))
+        sys.exit(0)
+    assert value("--upload-id") == "ours"
+    if action == "abort-multipart-upload":
+        sys.exit(0)
+    if action == "upload-part":
+        n = value("--part-number")
+        if n == "2" and os.environ.get("FAKE_FAIL") == "error":
+            sys.exit(1)
+        path = Path(value("--body"))
+        with path.open("rb") as f:
+            (root / ("part" + n)).write_text(json.dumps({"head":f.read(32).hex(), "size":path.stat().st_size}))
+        print(json.dumps({"ETag":"tag" + n}))
+        sys.exit(0)
+    assert action == "complete-multipart-upload"
+    parts = json.loads(value("--multipart-upload"))["Parts"]
+    rows = []
+    for n, part in enumerate(parts, 1):
+        assert part == {"PartNumber":n, "ETag":"tag" + str(n)}
+        rows.append(json.loads((root / ("part" + str(n))).read_text()))
+    if os.environ.get("FAKE_FAIL") == "race":
+        state[key] = {"head": b"competitor".hex(), "size": CAP + 1}
+        state_path.write_text(json.dumps(state))
+    if "--if-none-match" in args and key in state:
+        sys.exit(1)
+    state[key] = {"head":rows[0]["head"],"size":sum(row["size"] for row in rows)}
+    state_path.write_text(json.dumps(state))
+    print(json.dumps({"ETag":"  " if os.environ.get("FAKE_FAIL") == "receipt" else "completed"}))
+elif action == "get":
     if key not in state:
         print("The specified key does not exist", file=sys.stderr)
         sys.exit(1)
@@ -43,14 +73,7 @@ if action == "get":
         f.write(bytes.fromhex(row["head"]))
         f.truncate(row["size"])
 else:
-    if s3 and os.environ.get("FAKE_FAIL"):
-        if os.environ["FAKE_FAIL"] == "race":
-            state[key] = {"head": b"competitor".hex(), "size": CAP + 1}
-            state_path.write_text(json.dumps(state))
-        sys.exit(1)
-    if s3 and "--if-none-match" in args and key in state:
-        sys.exit(1)
-    path = Path(value("--body" if s3 else "--file"))
+    path = Path(value("--file"))
     size = path.stat().st_size
     if not s3 and size > CAP:
         print("Wrangler upload limit exceeded", file=sys.stderr)
@@ -134,7 +157,7 @@ class Upload(unittest.TestCase):
                 (self.root / "calls.jsonl").unlink(missing_ok=True)
                 r = self.run_upload()
                 self.assertEqual(r.returncode, 0, r.stderr)
-                puts = [c for c in self.calls() if c["action"] == "put"]
+                puts = [c for c in self.calls() if c["action"] in ("put", "create-multipart-upload")]
                 payload = puts[0]
                 self.assertEqual(payload["s3"], s3)
                 args = payload["args"]
@@ -146,29 +169,30 @@ class Upload(unittest.TestCase):
                     "public, max-age=31536000, immutable",
                 )
                 if s3:
-                    self.assertEqual(args[args.index("--if-none-match") + 1], "*")
+                    complete = next(c["args"] for c in self.calls() if c["action"] == "complete-multipart-upload")
+                    self.assertEqual(complete[complete.index("--if-none-match") + 1], "*")
                     self.assertEqual(args[args.index("--bucket") + 1], "test-bucket")
                 self.assertEqual(puts[-1]["key"], "solstone-journal/release/latest")
 
     def test_identical_large_object_is_reused_and_mismatch_refuses(self):
         self.resize(CAP + 1)
         self.assertEqual(self.run_upload().returncode, 0)
-        count = len([c for c in self.calls() if c["action"] == "put"])
+        count = len([c for c in self.calls() if c["action"] in ("put", "create-multipart-upload")])
         r = self.run_upload()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(
-            len([c for c in self.calls() if c["action"] == "put"]), count + 1
+            len([c for c in self.calls() if c["action"] in ("put", "create-multipart-upload")]), count + 1
         )  # latest
         self.resize(CAP + 1, b"different")
         r = self.run_upload()
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("object-immutable", r.stderr)
         self.assertEqual(
-            len([c for c in self.calls() if c["action"] == "put"]), count + 1
+            len([c for c in self.calls() if c["action"] in ("put", "create-multipart-upload")]), count + 1
         )
 
     def test_failed_or_racing_s3_write_never_updates_mutable_objects(self):
-        for failure in ("error", "race"):
+        for failure in ("error", "race", "receipt"):
             with self.subTest(failure=failure):
                 self.resize(CAP + 1)
                 self.state.write_text("{}")
@@ -176,6 +200,7 @@ class Upload(unittest.TestCase):
                 r = self.run_upload()
                 self.assertNotEqual(r.returncode, 0)
                 self.assertIn("via S3", r.stderr)
+                self.assertEqual(self.calls()[-1]["action"], "abort-multipart-upload")
                 state = json.loads(self.state.read_text())
                 self.assertFalse(
                     any(
@@ -204,7 +229,16 @@ class Upload(unittest.TestCase):
                 r = self.run_upload()
                 self.assertNotEqual(r.returncode, 0)
                 self.assertIn(error, r.stderr)
-                self.assertFalse(any(c["action"] == "put" for c in self.calls()))
+                self.assertFalse(any(c["action"] in ("put", "create-multipart-upload") for c in self.calls()))
+
+    def test_oversized_mutable_document_cannot_multipart(self):
+        self.resize(8)
+        with self.changelog.open("wb") as f:
+            f.truncate(CAP + 1)
+        r = self.run_upload()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("object-too-large", r.stderr)
+        self.assertFalse(any(c["s3"] for c in self.calls()))
 
     def test_dry_run_needs_no_s3_credentials(self):
         self.resize(CAP + 1)
@@ -223,12 +257,12 @@ class Upload(unittest.TestCase):
         r = self.run_upload()
         self.assertEqual(r.returncode, 0, r.stderr)
         s3 = [c for c in self.calls() if c["s3"]]
-        self.assertEqual(len(s3), 2)
+        self.assertEqual(sum(c["action"] == "complete-multipart-upload" for c in s3), 2)
         self.assertTrue(all("--if-none-match" not in c["args"] for c in s3))
         self.assertTrue(
             all(
                 c["args"][c["args"].index("--cache-control") + 1] == "no-cache"
-                for c in s3
+                for c in s3 if c["action"] == "create-multipart-upload"
             )
         )
 
@@ -248,7 +282,7 @@ class Upload(unittest.TestCase):
         r = self.run_upload("--defer-latest")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("deferred  solstone-journal/release/latest (version=9.9.9)", r.stdout)
-        puts = [c["key"] for c in self.calls() if c["action"] == "put"]
+        puts = [c["key"] for c in self.calls() if c["action"] in ("put", "create-multipart-upload")]
         self.assertIn("solstone-journal/release/9.9.9/payload.tar.gz", puts)
         self.assertIn("solstone-journal/install.sh", puts)
         self.assertIn("solstone-journal/CHANGELOG.md", puts)
@@ -295,7 +329,7 @@ class Upload(unittest.TestCase):
         # Real --only-latest verifies payload, skips install.sh/changelog, advances ONLY latest.
         r2 = self.run_upload("--only-latest", with_changelog=False)
         self.assertEqual(r2.returncode, 0, r2.stderr)
-        puts = [c["key"] for c in self.calls() if c["action"] == "put"]
+        puts = [c["key"] for c in self.calls() if c["action"] in ("put", "create-multipart-upload")]
         self.assertEqual(puts, ["solstone-journal/release/latest"])
         gets = [c["key"] for c in self.calls() if c["action"] == "get"]
         self.assertIn("solstone-journal/release/9.9.9/payload.tar.gz", gets)
@@ -320,7 +354,7 @@ class Upload(unittest.TestCase):
                 r_miss = self.run_upload("--only-latest", with_changelog=False)
                 self.assertNotEqual(r_miss.returncode, 0)
                 self.assertIn("object-missing", r_miss.stderr)
-                self.assertFalse(any(c["action"] == "put" for c in self.calls()))
+                self.assertFalse(any(c["action"] in ("put", "create-multipart-upload") for c in self.calls()))
                 # Differing bytes on origin -> refuse unconditionally even for dev!
                 (self.root / "calls.jsonl").unlink(missing_ok=True)
                 self.state.write_text(
@@ -336,7 +370,7 @@ class Upload(unittest.TestCase):
                 r_diff = self.run_upload("--only-latest", with_changelog=False)
                 self.assertNotEqual(r_diff.returncode, 0)
                 self.assertIn("object-mismatch", r_diff.stderr)
-                self.assertFalse(any(c["action"] == "put" for c in self.calls()))
+                self.assertFalse(any(c["action"] in ("put", "create-multipart-upload") for c in self.calls()))
 
     def test_flag_conflicts_and_vacuous_only_latest_refuse(self):
         self.resize(128)
@@ -372,7 +406,7 @@ class Upload(unittest.TestCase):
         r = self.run_upload("--only-latest", with_changelog=False)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("held     solstone-journal/release/latest (already at version=10.0.0)", r.stdout)
-        self.assertFalse(any(c["action"] == "put" for c in self.calls()))
+        self.assertFalse(any(c["action"] in ("put", "create-multipart-upload") for c in self.calls()))
 
 
 if __name__ == "__main__":

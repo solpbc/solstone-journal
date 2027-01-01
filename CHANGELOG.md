@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on windows, an interrupted journal update could leave a large file on your computer. when you open the journal app or start another update, it now tries to remove the leftover file.
 - when the status view takes a while to load, you'll see one warning. a slow reply no longer makes it look like your journal couldn't read the last integrity check.
 - when you open a device from about in settings and go back, you return to that device in the list.
 - with larger text, the time a device last added something now wraps inside its card in the network and sources views.

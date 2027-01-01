@@ -205,7 +205,10 @@ remote_put() {
     local key="$1" file="$2" content_type="$3" cache_control="$4" size
     size="$(wc -c < "$file")"
     if ((size > 300 * 1024 * 1024)); then
-        # R2's single-PUT ceiling; larger objects require a multipart publisher.
+        case "$key" in
+            */latest | "$BOOTSTRAP_KEY" | "$PRODUCT/CHANGELOG.md") die "object-too-large: $key is not an artifact" ;;
+        esac
+        # Keep the existing release size bound.
         ((size <= 5363466240)) || die "object-too-large: $key exceeds the S3 single-PUT limit"
         command -v aws >/dev/null 2>&1 || die "required release tool is unavailable: aws"
         [[ -n "${SOLSTONE_R2_ENDPOINT:-}" && -n "${AWS_ACCESS_KEY_ID:-}" &&
@@ -216,11 +219,9 @@ remote_put() {
         case "$key" in
             "$PRODUCT/release/"* | "$PRODUCT/staging/"*) condition=(--if-none-match '*') ;;
         esac
-        AWS_EC2_METADATA_DISABLED=true AWS_PAGER='' aws s3api put-object \
-            --endpoint-url "$SOLSTONE_R2_ENDPOINT" --region auto \
-            --bucket "$BUCKET" --key "$key" --body "$file" \
-            --content-type "$content_type" --cache-control "$cache_control" \
-            "${condition[@]}" >/dev/null || die "origin-unreachable: could not write $key via S3"
+        AWS_EC2_METADATA_DISABLED=true AWS_PAGER='' python3 "$SCRIPT_DIR/origin_multipart.py" \
+            "$SOLSTONE_R2_ENDPOINT" "$BUCKET" "$key" "$file" "$content_type" "$cache_control" \
+            "${condition[@]}" || die "origin-unreachable: could not write $key via S3"
         return
     fi
     wrangler r2 object put "$BUCKET/$key" \

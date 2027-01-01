@@ -119,7 +119,7 @@ pub fn journal_change_block_from_flags(
         Ok(None) => {}
         Ok(Some(_)) => return Some(JournalChangeBlock::Continuation),
         Err(error) => {
-            log::warn!(
+            app_warn!(
                 "setup-continuation.json unreadable; failing closed on journal change: {error}"
             );
             return Some(JournalChangeBlock::ContinuationUnreadable);

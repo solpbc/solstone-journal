@@ -58,7 +58,7 @@ fn command(args: &[&str]) -> Command {
 /// line of explanation, which is written for the owner.
 pub fn run(args: &[&str]) -> Result<String, String> {
     let output = command(args).output().map_err(|error| {
-        log::warn!("running solstone journal command failed: {error}");
+        app_warn!("running solstone journal command failed: {error}");
         crate::i18n::text("error.cli.run.failed")
     })?;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
@@ -222,7 +222,7 @@ pub fn models_ready() -> Result<(), String> {
 pub fn setup_copy() -> Result<serde_json::Value, String> {
     let text = run(&["setup-copy", "--json"])?;
     serde_json::from_str(&text).map_err(|error| {
-        log::warn!("parsing setup-copy JSON failed: {error}");
+        app_warn!("parsing setup-copy JSON failed: {error}");
         crate::i18n::text("error.setup.state")
     })
 }
@@ -256,7 +256,7 @@ pub fn setup(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|error| {
-        log::warn!("spawning solstone journal setup failed: {error}");
+        app_warn!("spawning solstone journal setup failed: {error}");
         crate::i18n::text("error.setup.start.failed")
     })?;
     let stderr = child.stderr.take();
@@ -276,16 +276,26 @@ pub fn setup(
         }
     }
     let status = child.wait().map_err(|error| {
-        log::warn!("waiting for solstone journal setup failed: {error}");
+        app_warn!("waiting for solstone journal setup failed: {error}");
         crate::i18n::text("error.setup.unfinished")
     })?;
     let stderr = stderr_reader.join().unwrap_or_default();
-    if status.success() {
+    setup_result(status.code(), stream, stderr)
+}
+
+fn setup_result(
+    code: Option<i32>,
+    stream: SetupStreamState,
+    stderr: String,
+) -> Result<Option<String>, String> {
+    if code == Some(0) {
         return Ok(None);
     }
-    if status.code() == Some(MODELS_ONLY_FAILED) {
+    if code == Some(MODELS_ONLY_FAILED) {
+        app_warn!("setup completed without models");
         return Ok(Some(stream.models_failure.unwrap_or_default()));
     }
+    app_warn!("journal setup failed");
     Err(stream
         .failure
         .filter(|message| !message.is_empty())
@@ -394,4 +404,24 @@ mod tests {
             Some("en-XA")
         );
     }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[test]
+fn setup_failure_diagnostics_do_not_copy_the_cli_response() {
+    let temp = tempfile::tempdir().unwrap();
+    let log = crate::diagnostics::record_in(temp.path());
+    let failure = |code| {
+        setup_result(
+            Some(code),
+            SetupStreamState::default(),
+            "private-response".into(),
+        )
+    };
+    assert_eq!(failure(1), Err("private-response".into()));
+    assert_eq!(failure(MODELS_ONLY_FAILED), Ok(Some(String::new())));
+    assert_eq!(failure(0), Ok(None));
+    let text = std::fs::read_to_string(log).unwrap();
+    assert_eq!(text.lines().count(), 2);
+    assert!(!text.contains("private-response"));
 }

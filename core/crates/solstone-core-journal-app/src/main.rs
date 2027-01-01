@@ -16,6 +16,8 @@
 #[cfg(all(feature = "update-test-origin", not(debug_assertions)))]
 compile_error!("update-test-origin is for qualification rigs and never builds optimized");
 
+#[macro_use]
+mod diagnostics;
 mod i18n;
 mod ico;
 #[cfg(any(windows, test))]
@@ -49,12 +51,17 @@ mod window;
 
 #[cfg(windows)]
 fn main() {
+    diagnostics::install();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args
         .first()
         .is_some_and(|first| first.starts_with("--veloapp-"))
     {
-        std::process::exit(run_install_hook(&args));
+        let code = run_install_hook(&args);
+        if code != 0 {
+            app_warn!("installation hook failed");
+        }
+        std::process::exit(code);
     }
     velopack::VelopackApp::build()
         .set_auto_apply_on_startup(false)

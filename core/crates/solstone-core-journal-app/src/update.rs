@@ -765,11 +765,10 @@ impl UpdateSource for SignedFeed {
             Ok(())
         })();
         if let Err(err) = post_result {
-            let _ = std::fs::remove_file(local_file);
+            discard_transfer(local_file);
             if let Some(parent) = local_file.parent() {
-                let _ = std::fs::remove_file(parent.join(format!("{}.minisig", asset.FileName)));
+                discard_transfer(&parent.join(format!("{}.minisig", asset.FileName)));
             }
-            let _ = auth::remove_staged_offer(&self.state_dir, &asset.FileName);
             return Err(err);
         }
         Ok(())
@@ -1332,13 +1331,80 @@ fn retire_staged_file_set(packages_dir: &Path, state_dir: &Path, file_name: &str
         let _ = remove_if_present(&packages_dir.join(file_name));
         let _ = remove_if_present(&packages_dir.join(format!("{file_name}.minisig")));
     }
-    let _ = auth::remove_staged_offer(state_dir, file_name);
+    remove_offer(state_dir, file_name);
+}
+
+fn remove_offer(dir: &Path, name: &str) {
+    if auth::remove_staged_offer(dir, name).is_err() {
+        app_warn!("could not remove staged offer");
+    }
+}
+
+fn cleanup_failure(error: &std::io::Error) {
+    let code = error.raw_os_error();
+    log::warn!(target: &format!("journal-app:update cleanup failed ({:?}, os={code:?})", error.kind()), "");
+}
+
+// Only for files this worker created. Do not sleep in startup recovery.
+fn discard_transfer(path: &Path) {
+    #[cfg(windows)]
+    let remove = remove_abandoned_file;
+    #[cfg(not(windows))]
+    let remove = |path: &Path| std::fs::remove_file(path);
+    for attempt in 0..=3 {
+        match remove(path) {
+            Ok(()) => {
+                log::info!(target: "journal-app:cleanup_complete", "");
+                return;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
+            Err(e) => {
+                cleanup_failure(&e);
+                if !cfg!(windows) || attempt == 3 || !matches!(e.raw_os_error(), Some(32 | 33)) {
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50 << attempt));
+            }
+        }
+    }
 }
 
 fn remove_if_present(path: &Path) -> std::io::Result<()> {
     match std::fs::remove_file(path) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        result => result,
+        result => result.inspect_err(cleanup_failure),
+    }
+}
+
+// Only these two forms are written by download_impl. In particular,
+// accepting a filename for signature verification does not give us ownership.
+#[cfg(windows)]
+fn sweep_partials(directory: &Path) {
+    let entries = match std::fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(e) => return cleanup_failure(&e),
+    };
+    for entry in entries {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(e) => {
+                cleanup_failure(&e);
+                continue;
+            }
+        };
+        let name = entry.file_name();
+        let Some(stem) = name.to_str().and_then(|n| n.strip_suffix(".partial")) else {
+            continue;
+        };
+        let package = stem
+            .strip_suffix(".minisig")
+            .map_or_else(|| format!("{stem}.nupkg"), str::to_owned);
+        if owned_package_version(&package).is_some() {
+            match remove_abandoned_file(&entry.path()) {
+                Ok(()) => log::info!(target: "journal-app:abandoned transfer removed", ""),
+                Err(e) => cleanup_failure(&e),
+            }
+        }
     }
 }
 
@@ -1369,6 +1435,7 @@ fn retire_other_pending(
     }
     let keep_slice: Vec<&str> = keep.into_iter().collect();
     auth::prune_staged_offers_except(state_dir, &keep_slice)
+        .inspect_err(|_| app_warn!("could not prune staged offers"))
         .map_err(|e| std::io::Error::other(e.to_string()))?;
     Ok(())
 }
@@ -1385,6 +1452,8 @@ fn hydrate_pending(
 ) -> Option<String> {
     let result = (|| -> Result<Option<String>, Error> {
         let _guard = cache_operation_lock(directory)?;
+        #[cfg(windows)]
+        sweep_partials(directory);
         let current = manager.get_current_version_as_string();
         let record = read_pending_record_in(state_dir);
         let pending_path = pending_update_path_for(state_dir);
@@ -1422,7 +1491,7 @@ fn hydrate_pending(
                             keep_pending_record = true;
                         }
                         StagedAdmission::RetireInvalid(reason) => {
-                            log::warn!("retiring invalid staged update {}: {reason}", record.file);
+                            app_warn!("retiring invalid staged update {}: {reason}", record.file);
                         }
                     }
                 }
@@ -1442,7 +1511,7 @@ fn hydrate_pending(
     match result {
         Ok(version) => version,
         Err(error) => {
-            log::warn!("pending update recovery failed: {error}");
+            app_warn!("pending update recovery failed: {error}");
             None
         }
     }
@@ -1458,6 +1527,8 @@ fn reconcile_pending_state(
     let Ok(_guard) = cache_operation_lock(directory) else {
         return None;
     };
+    #[cfg(windows)]
+    sweep_partials(directory);
     let pending_path = pending_update_path_for(state_dir);
     let Some(record) = read_pending_record_in(state_dir) else {
         let _ = retire_other_pending(directory, state_dir, current, None);
@@ -1469,7 +1540,7 @@ fn reconcile_pending_state(
     };
     if !is_newer_version(&file_ver, current) {
         let _ = remove_if_present(&pending_path);
-        let _ = auth::remove_staged_offer(state_dir, &record.file);
+        remove_offer(state_dir, &record.file);
         return None;
     }
     let pkg = directory.join(&record.file);
@@ -1484,7 +1555,7 @@ fn reconcile_pending_state(
             None
         }
         StagedAdmission::RetireInvalid(reason) => {
-            log::warn!(
+            app_warn!(
                 "retiring staged update {} after check: {reason}",
                 record.file
             );
@@ -1525,7 +1596,7 @@ fn try_reuse_retained_package(
                 .is_err()
             && let Err(err) = extract_helper_to_path(helper_path, &pkg_path)
         {
-            log::warn!("could not refresh update helper for retained package: {err}");
+            app_warn!("could not refresh update helper for retained package: {err}");
             return None;
         }
         #[cfg(not(windows))]
@@ -1566,12 +1637,12 @@ fn apply_on_start_packages(
     let _guard = match cache_operation_lock(packages_dir) {
         Ok(guard) => guard,
         Err(error) => {
-            log::warn!("update cache unavailable: {error}");
+            app_warn!("update cache unavailable: {error}");
             return StartApply::Deferred { failure: "install" };
         }
     };
     if let Err(err) = seed_installed_floor(state_dir, pin, current_version) {
-        log::warn!("could not seed installed update floor: {err}");
+        app_warn!("could not seed installed update floor: {err}");
     }
     let pending_path = pending_update_path_for(state_dir);
     let Ok(content) = std::fs::read_to_string(&pending_path) else {
@@ -1589,7 +1660,7 @@ fn apply_on_start_packages(
     // so <= current_version installer cache entries (.nupkg/.minisig) remain intact.
     if !is_newer_version(&file_version, current_version) {
         let _ = remove_if_present(&pending_path);
-        let _ = auth::remove_staged_offer(state_dir, &record.file);
+        remove_offer(state_dir, &record.file);
         return StartApply::NotCandidate;
     }
     let package_path = packages_dir.join(&record.file);
@@ -1598,7 +1669,7 @@ fn apply_on_start_packages(
         || std::fs::symlink_metadata(&sidecar_path).is_err()
     {
         let _ = remove_if_present(&pending_path);
-        let _ = auth::remove_staged_offer(state_dir, &record.file);
+        remove_offer(state_dir, &record.file);
         return StartApply::NotCandidate;
     }
 
@@ -1619,21 +1690,21 @@ fn apply_on_start_packages(
             ..
         } => (file, version, length),
         StagedAdmission::DeferredExpired(reason) => {
-            log::warn!("cached package deferred due to expiry: {reason}");
+            app_warn!("cached package deferred due to expiry: {reason}");
             return StartApply::NotCandidate;
         }
         StagedAdmission::RetireInvalid(reason) => {
-            log::warn!("cached package failed admission: {reason}");
+            app_warn!("cached package failed admission: {reason}");
             let _ = remove_if_present(&pending_path);
             let _ = remove_if_present(&package_path);
             let _ = remove_if_present(&sidecar_path);
-            let _ = auth::remove_staged_offer(state_dir, &record.file);
+            remove_offer(state_dir, &record.file);
             return StartApply::NotCandidate;
         }
     };
 
     if let Err(e) = (hooks.stop_journal)() {
-        log::warn!("stop_journal failed: {e}");
+        app_warn!("stop_journal failed: {e}");
         return StartApply::Deferred { failure: "stop" };
     }
 
@@ -1654,7 +1725,7 @@ fn apply_on_start_packages(
             StartApply::AppliedExiting
         }
         Err(e) => {
-            log::warn!("spawn_helper failed: {e}");
+            app_warn!("spawn_helper failed: {e}");
             let _ = (hooks.resume_journal)();
             StartApply::Deferred { failure: "install" }
         }
@@ -1678,7 +1749,7 @@ pub fn apply_on_start(acquired: bool, launch: LaunchKind, hooks: ApplyHooks) -> 
     let pin = match resolve_root_pin(None) {
         Ok(pin) => pin,
         Err(err) => {
-            log::warn!("cannot resolve update root pin: {err}");
+            app_warn!("cannot resolve update root pin: {err}");
             return StartApply::NotCandidate;
         }
     };
@@ -1686,7 +1757,7 @@ pub fn apply_on_start(acquired: bool, launch: LaunchKind, hooks: ApplyHooks) -> 
     let pin = match resolve_root_pin() {
         Ok(pin) => pin,
         Err(err) => {
-            log::warn!("cannot resolve update root pin: {err}");
+            app_warn!("cannot resolve update root pin: {err}");
             return StartApply::NotCandidate;
         }
     };
@@ -1719,7 +1790,7 @@ pub fn apply_on_start_test(
     let pin = match resolve_root_pin(None) {
         Ok(pin) => pin,
         Err(err) => {
-            log::warn!("cannot resolve update root pin: {err}");
+            app_warn!("cannot resolve update root pin: {err}");
             return StartApply::NotCandidate;
         }
     };
@@ -1870,7 +1941,7 @@ impl Updater {
         {
             let current = manager.get_current_version_as_string();
             if let Err(err) = seed_installed_floor(&state_dir, &pin, &current) {
-                log::warn!("could not seed installed update floor: {err}");
+                app_warn!("could not seed installed update floor: {err}");
             }
             downloaded_version =
                 hydrate_pending(dir, manager, &state_dir, &pin, signed_feed.auth_now());
@@ -1942,7 +2013,7 @@ impl Updater {
         {
             let current = manager.get_current_version_as_string();
             if let Err(err) = seed_installed_floor(&state_dir, &pin, &current) {
-                log::warn!("could not seed installed update floor: {err}");
+                app_warn!("could not seed installed update floor: {err}");
             }
             downloaded_version = hydrate_pending(
                 &packages_dir,
@@ -2109,6 +2180,7 @@ impl Updater {
                         inner.info_offer = None;
                         inner.up_to_date = false;
                         inner.failure = Some("check");
+                        app_warn!("only full updates are supported");
                         inner.phase = Phase::Failed("only full updates are supported".to_owned());
                         false
                     } else {
@@ -2208,7 +2280,7 @@ impl Updater {
                 Some(Err(error)) => {
                     prefs::update_last_checked_at(now_ts);
                     inner.prefs.last_checked_at = Some(now_ts);
-                    log::warn!("update check failed: {error}");
+                    app_warn!("update check failed: {error}");
                     // Stage 1 may have already persisted a revoking or newer policy before Stage 2
                     // failed; immediately reconcile any currently displayed staged package.
                     if let (Some(dir), Some(cur), Some(pin)) = (&packages_dir, &current, &auth_pin)
@@ -2319,6 +2391,7 @@ impl Updater {
             let mut inner = self.inner.lock().expect("update state");
             inner.last_download_failure_at = Some(inner.now());
             inner.failure = Some("download");
+            app_warn!("target package name is not plain");
             inner.phase = Phase::Failed("target package name is not plain".into());
             drop(inner);
             self.push();
@@ -2343,6 +2416,7 @@ impl Updater {
             let mut inner = self.inner.lock().expect("update state");
             inner.last_download_failure_at = Some(inner.now());
             inner.failure = Some("download");
+            app_warn!("target package path is a directory");
             inner.phase = Phase::Failed("target package path is a directory".into());
             drop(inner);
             self.push();
@@ -2356,11 +2430,13 @@ impl Updater {
                 return;
             }
         };
-        // Only the locked updater owns these two names. A killed transfer
-        // cannot run its error cleanup, and the next create must stay exclusive.
+        #[cfg(windows)]
+        sweep_partials(&packages_dir);
+        // A busy name for this version must fail before starting the transfer.
         #[cfg(windows)]
         for path in [&temp_nupkg, &temp_sidecar] {
             if let Err(error) = remove_abandoned_file(path) {
+                cleanup_failure(&error);
                 self.fail_download(error.to_string());
                 return;
             }
@@ -2420,6 +2496,7 @@ impl Updater {
                 return;
             } else {
                 let mut inner = self.inner.lock().expect("update state");
+                app_warn!("package transfer or admission failed: {e}");
                 inner.deferral = None;
                 inner.last_download_failure_at = Some(inner.now());
                 inner.failure = Some("download");
@@ -2433,9 +2510,8 @@ impl Updater {
         // Re-verify the bound offer under current persisted trust before extracting
         // the helper so a revocation committed mid-download aborts cleanly.
         if let Err(error) = signed_feed.resolve_verified_bound_offer(&asset, Some(&bound_offer)) {
-            let _ = std::fs::remove_file(&temp_nupkg);
-            let _ = std::fs::remove_file(&temp_sidecar);
-            let _ = auth::remove_staged_offer(&state_dir, &asset.FileName);
+            discard_transfer(&temp_nupkg);
+            discard_transfer(&temp_sidecar);
             self.fail_download(error.to_string());
             return;
         }
@@ -2461,9 +2537,8 @@ impl Updater {
             },
         );
         if let Err(error) = prepare_result {
-            let _ = std::fs::remove_file(&temp_nupkg);
-            let _ = std::fs::remove_file(&temp_sidecar);
-            let _ = auth::remove_staged_offer(&state_dir, &asset.FileName);
+            discard_transfer(&temp_nupkg);
+            discard_transfer(&temp_sidecar);
             self.fail_download(error.to_string());
             return;
         }
@@ -2477,6 +2552,11 @@ impl Updater {
             .expect("installed update manager")
             .get_current_version_as_string();
 
+        // Each rename transfers ownership of exactly one name. A blocked
+        // destination can still belong to a previous download.
+        let mut package = &temp_nupkg;
+        let mut signature = &temp_sidecar;
+        let mut wrote_offer = false;
         let post_delete_step = (|| -> Result<String, velopack::Error> {
             let pin = signed_feed.root_pin()?;
             let now = signed_feed.auth_now();
@@ -2485,12 +2565,15 @@ impl Updater {
             // Refuse promotion if any older pending package cannot be retired.
             retire_other_pending(&packages_dir, &state_dir, &current, Some(&asset.FileName))
                 .map_err(|error| Error::Other(error.to_string()))?;
-            auth::write_staged_offer(&state_dir, &asset.FileName, &bound_offer.offer_bytes)
-                .map_err(|e| Error::Other(format!("could not persist staged offer: {e}")))?;
             std::fs::rename(&temp_nupkg, &final_nupkg)
                 .map_err(|e| velopack::Error::Other(e.to_string()))?;
+            package = &final_nupkg;
             std::fs::rename(&temp_sidecar, &final_sidecar)
                 .map_err(|e| velopack::Error::Other(e.to_string()))?;
+            signature = &final_sidecar;
+            auth::write_staged_offer(&state_dir, &asset.FileName, &bound_offer.offer_bytes)
+                .map_err(|e| Error::Other(format!("could not persist staged offer: {e}")))?;
+            wrote_offer = true;
             write_pending_record_in(
                 &state_dir,
                 &PendingRecord {
@@ -2530,17 +2613,19 @@ impl Updater {
                 self.push();
             }
             Err(e) => {
-                log::warn!("post-delete commit step failed: {e}");
-                let _ = std::fs::remove_file(&temp_nupkg);
-                let _ = std::fs::remove_file(&temp_sidecar);
-                let _ = std::fs::remove_file(&final_nupkg);
-                let _ = std::fs::remove_file(&final_sidecar);
-                let _ = auth::remove_staged_offer(&state_dir, &asset.FileName);
+                app_warn!("post-delete commit step failed: {e}");
+                discard_transfer(package);
+                discard_transfer(signature);
+                if wrote_offer {
+                    remove_offer(&state_dir, &asset.FileName);
+                }
 
                 let pending_path = pending_update_path_for(&state_dir);
                 let mut keep_pending_record = false;
                 let remaining_version = read_pending_record_in(&state_dir).and_then(|rec| {
-                    if !asset_name_is_plain(&rec.file) || rec.file == asset.FileName {
+                    if !asset_name_is_plain(&rec.file)
+                        || (wrote_offer && rec.file == asset.FileName)
+                    {
                         return None;
                     }
                     let pin = signed_feed.root_pin().ok()?;
@@ -2563,7 +2648,7 @@ impl Updater {
                 });
 
                 if !keep_pending_record {
-                    let _ = std::fs::remove_file(&pending_path);
+                    discard_transfer(&pending_path);
                 }
 
                 let mut inner = self.inner.lock().expect("update state");
@@ -2579,7 +2664,7 @@ impl Updater {
     }
 
     fn fail_download(&self, error: String) {
-        log::warn!("update download failed: {error}");
+        app_warn!("update download failed: {error}");
         let mut inner = self.inner.lock().expect("update state");
         inner.deferral = None;
         inner.last_download_failure_at = Some(inner.now());
@@ -2701,6 +2786,7 @@ impl Updater {
             StartApply::Deferred { failure } => {
                 let mut inner = self.inner.lock().expect("update state");
                 inner.failure = Some(failure);
+                app_warn!("the update did not finish");
                 inner.phase = Phase::Failed("the update did not finish".into());
                 drop(inner);
                 self.push();
@@ -2710,6 +2796,7 @@ impl Updater {
                 if inner.phase == Phase::Installing {
                     inner.downloaded_version = None;
                     inner.failure = Some("install");
+                    app_warn!("downloaded update unavailable");
                     inner.phase =
                         Phase::Failed("the downloaded update is no longer available".into());
                     drop(inner);
@@ -2908,7 +2995,7 @@ fn remove_abandoned_helpers(helper: &Path) -> std::io::Result<()> {
             && suffix == format!("{pid}.{nanos}.{attempt}")
             && let Err(error) = remove_abandoned_file(&entry.path())
         {
-            log::warn!("leaving update helper temporary file in place: {error}");
+            app_warn!("leaving update helper temporary file in place: {error}");
         }
     }
     Ok(())
@@ -2922,7 +3009,7 @@ fn extract_helper_to_path(
     let bundle = velopack::bundle::load_bundle_from_file(temp_nupkg)?;
     #[cfg(windows)]
     if let Err(error) = remove_abandoned_helpers(update_exe_path) {
-        log::warn!("could not check for interrupted helper extraction: {error}");
+        app_warn!("could not check for interrupted helper extraction: {error}");
     }
     bundle.extract_zip_predicate_to_path(
         velopack::bundle::is_squirrel_helper_entry,
@@ -4436,6 +4523,99 @@ fn main() {
                     assert_eq!(std::fs::read(&locator.UpdateExePath).unwrap(), helper);
                 });
             }
+        }
+
+        #[cfg(windows)]
+        #[test]
+        fn interrupted_transfers_are_recovered_across_versions() {
+            use std::fs;
+            use std::os::windows::fs::OpenOptionsExt;
+
+            let temp = tempfile::tempdir().unwrap();
+            with_test_env(temp.path(), || {
+                let log = crate::diagnostics::record_in(temp.path());
+                let loc = create_test_locator(temp.path());
+                let dir = &loc.PackagesDir;
+                let feed = temp.path().join("feed");
+                fs::create_dir(&feed).unwrap();
+                let pkg = make_valid_nupkg("SolstoneJournal", "2.0.28", "bin/journal-app.exe");
+                let asset = write_dir_release(&feed, get_test_keys(), 1, "2.0.28", &pkg);
+                let old = canon_name("2.0.17");
+                let partial = dir.join(&old).with_extension("partial");
+                let sig = dir.join(format!("{old}.minisig.partial"));
+                let linked = dir.join(canon_name("2.0.18")).with_extension("partial");
+                let folder = dir.join(canon_name("2.0.19")).with_extension("partial");
+                let foreign = if CHANNEL == "win" {
+                    "SolstoneJournal-2.0.17-win-arm64-full.partial"
+                } else {
+                    "SolstoneJournal-2.0.17-full.partial"
+                };
+                let keep = [
+                    dir.join(format!("{old}.partial")),
+                    dir.join(foreign),
+                    dir.join("other.partial"),
+                ];
+                for path in keep.iter().chain([&partial, &sig]) {
+                    fs::write(path, b"old").unwrap();
+                }
+                fs::hard_link(&keep[0], &linked).unwrap();
+                fs::create_dir(&folder).unwrap();
+                let busy = fs::OpenOptions::new()
+                    .read(true)
+                    .share_mode(1)
+                    .open(&partial)
+                    .unwrap();
+                let updater =
+                    Updater::new_with_locator(Some(feed.to_str().unwrap()), loc.clone(), |_| {});
+                assert!(partial.exists() && !sig.exists());
+                assert!(fs::read_to_string(&log).unwrap().contains("os=Some(32)"));
+                updater.set_prefs(true, false, CheckInterval::Day);
+                updater.check();
+                drop(busy);
+                fs::write(&sig, b"abandoned").unwrap();
+                let target = dir.join(&asset.FileName).with_extension("partial");
+                fs::write(&target, b"busy").unwrap();
+                let busy = fs::OpenOptions::new()
+                    .read(true)
+                    .share_mode(1)
+                    .open(&target)
+                    .unwrap();
+                updater.download();
+                assert_eq!(updater.view()["phase"], "failed");
+                assert!(!partial.exists() && !sig.exists());
+                assert_eq!(fs::read(&target).unwrap(), b"busy");
+                drop(busy);
+                let retained = dir.join(&asset.FileName);
+                fs::write(&retained, b"retained").unwrap();
+                auth::write_staged_offer(temp.path(), &asset.FileName, b"prior").unwrap();
+                let lock = fs::OpenOptions::new()
+                    .read(true)
+                    .share_mode(1)
+                    .open(&retained)
+                    .unwrap();
+                let prior_events = fs::read_to_string(&log).unwrap();
+                updater.download();
+                // The handle would mask a mistaken attempt to delete the old
+                // destination. Even a failed deletion would log a sharing error.
+                let events = fs::read_to_string(&log).unwrap();
+                assert!(!events[prior_events.len()..].contains("os=Some(32)"));
+                assert_eq!(updater.view()["phase"], "failed");
+                drop(lock);
+                assert_eq!(fs::read(&retained).unwrap(), b"retained");
+                assert_eq!(
+                    auth::read_staged_offer(temp.path(), &asset.FileName)
+                        .unwrap()
+                        .unwrap(),
+                    b"prior"
+                );
+                updater.download();
+                assert_eq!(updater.view()["phase"], "ready");
+                assert_eq!(fs::read(dir.join(&asset.FileName)).unwrap(), pkg);
+                assert!(!target.exists() && folder.is_dir());
+                for path in keep.iter().chain([&linked]) {
+                    assert_eq!(fs::read(path).unwrap(), b"old");
+                }
+            });
         }
 
         #[cfg(windows)]
@@ -8428,6 +8608,7 @@ fn main() {
                     with_test_env(temp.path(), || {
                         let locator = create_test_locator(temp.path());
                         let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                        let diagnostic = crate::diagnostics::record_in(temp.path());
                         let case_asset = make_asset("2.0.28", &asset_pkg);
                         let fj = serde_json::to_vec(&serde_json::json!({"Assets": [case_asset]}))
                             .unwrap();
@@ -8476,6 +8657,13 @@ fn main() {
                         updater.download();
                         assert_eq!(updater.view()["phase"], "failed", "case {label}");
                         assert_eq!(updater.view()["failure"], "download", "case {label}");
+                        if label == "flip" {
+                            let events = std::fs::read_to_string(diagnostic).unwrap();
+                            let (_, verifying) = events.split_once("verify_start").unwrap();
+                            let (_, refused) = verifying.split_once("digest_refused").unwrap();
+                            assert!(refused.contains("cleanup_complete"));
+                            assert!(!events.contains(&name));
+                        }
                         assert!(
                             !locator
                                 .PackagesDir

@@ -185,7 +185,7 @@ pub fn open_regular_file(path: &Path) -> Result<std::fs::File, velopack::Error> 
 /// Run the prehash and trusted-comment gate on sidecar bytes before any package read.
 pub fn check_sidecar_format(signature_path: &Path, bytes: &[u8]) -> Result<(), velopack::Error> {
     solstone_core_installed_payload::admit_prehashed_signature(signature_path, bytes).map_err(|e| {
-        log::warn!("invalid sidecar format: {e}");
+        app_warn!("invalid sidecar format: {e}");
         velopack::Error::Other(e.to_string())
     })
 }
@@ -238,7 +238,7 @@ pub fn check_sidecar_trusted_comment(
     }
     let expected = format!("trusted comment: package {canonical_file_name}");
     if lines[2] != expected {
-        log::warn!("unexpected minisign trusted comment for {canonical_file_name}");
+        app_warn!("unexpected minisign trusted comment for {canonical_file_name}");
         return Err(velopack::Error::Other(format!(
             "minisign trusted comment does not match package {canonical_file_name}"
         )));
@@ -257,7 +257,7 @@ pub fn single_squirrel_exe_sha256<R: Read + Seek>(
     mut reader: R,
 ) -> Result<[u8; 32], velopack::Error> {
     let mut archive = zip::ZipArchive::new(&mut reader).map_err(|e| {
-        log::warn!("could not read package zip archive for helper check: {e}");
+        app_warn!("could not read package zip archive for helper check: {e}");
         velopack::Error::Other(format!("could not read package zip archive: {e}"))
     })?;
     let mut helper_index: Option<usize> = None;
@@ -270,7 +270,7 @@ pub fn single_squirrel_exe_sha256<R: Read + Seek>(
             .map_err(|e| velopack::Error::Other(format!("could not get entry name {i}: {e}")))?;
         if is_squirrel_helper_entry(&entry_name) {
             if helper_index.is_some() {
-                log::warn!("multiple Squirrel.exe entries found in package zip");
+                app_warn!("multiple Squirrel.exe entries found in package zip");
                 return Err(velopack::Error::Other(
                     "multiple Squirrel.exe entries found in package zip".into(),
                 ));
@@ -279,7 +279,7 @@ pub fn single_squirrel_exe_sha256<R: Read + Seek>(
         }
     }
     let Some(index) = helper_index else {
-        log::warn!("no Squirrel.exe entry found in package zip");
+        app_warn!("no Squirrel.exe entry found in package zip");
         return Err(velopack::Error::Other(
             "no Squirrel.exe entry found in package zip".into(),
         ));
@@ -344,11 +344,11 @@ fn read_sidecar_bounded(sidecar_path: &Path) -> Result<Vec<u8>, velopack::Error>
         .take(MAX_SIDECAR_BYTES + 1)
         .read_to_end(&mut sidecar_bytes)
         .map_err(|e| {
-            log::warn!("could not read sidecar: {e}");
+            app_warn!("could not read sidecar: {e}");
             velopack::Error::Other(format!("could not read sidecar: {e}"))
         })?;
     if sidecar_bytes.len() as u64 > MAX_SIDECAR_BYTES {
-        log::warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
+        app_warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
         return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
     }
     Ok(sidecar_bytes)
@@ -377,23 +377,23 @@ fn parse_and_validate_nuspec_for_architecture<R: Read + Seek>(
 
     let identity = super::package_identity(architecture);
     let mut archive = zip::ZipArchive::new(&mut reader).map_err(|e| {
-        log::warn!("could not read package zip archive: {e}");
+        app_warn!("could not read package zip archive: {e}");
         velopack::Error::Other(format!("could not read package zip archive: {e}"))
     })?;
 
     let mut nuspec_index = None;
     for i in 0..archive.len() {
         let file = archive.by_index(i).map_err(|e| {
-            log::warn!("could not read zip entry {i}: {e}");
+            app_warn!("could not read zip entry {i}: {e}");
             velopack::Error::Other(format!("could not read zip entry: {e}"))
         })?;
         let entry_name = file.name().map_err(|e| {
-            log::warn!("could not get entry name {i}: {e}");
+            app_warn!("could not get entry name {i}: {e}");
             velopack::Error::Other(format!("could not get entry name: {e}"))
         })?;
         if entry_name.to_ascii_lowercase().ends_with(".nuspec") {
             if nuspec_index.is_some() {
-                log::warn!("multiple .nuspec entries found in package zip");
+                app_warn!("multiple .nuspec entries found in package zip");
                 return Err(velopack::Error::Other(
                     "multiple .nuspec entries found in package zip".into(),
                 ));
@@ -402,19 +402,19 @@ fn parse_and_validate_nuspec_for_architecture<R: Read + Seek>(
         }
     }
     let Some(index) = nuspec_index else {
-        log::warn!("no .nuspec entry found in package zip");
+        app_warn!("no .nuspec entry found in package zip");
         return Err(velopack::Error::Other(
             "no .nuspec entry found in package zip".into(),
         ));
     };
 
     let mut nuspec_file = archive.by_index(index).map_err(|e| {
-        log::warn!("could not access nuspec entry: {e}");
+        app_warn!("could not access nuspec entry: {e}");
         velopack::Error::Other(format!("could not access nuspec entry: {e}"))
     })?;
 
     if nuspec_file.size() > MAX_NUSPEC_BYTES {
-        log::warn!(
+        app_warn!(
             "nuspec uncompressed size {} exceeds limit",
             nuspec_file.size()
         );
@@ -429,12 +429,12 @@ fn parse_and_validate_nuspec_for_architecture<R: Read + Seek>(
         .take(MAX_NUSPEC_BYTES + 1)
         .read_to_string(&mut text)
         .map_err(|e| {
-            log::warn!("could not read nuspec content: {e}");
+            app_warn!("could not read nuspec content: {e}");
             velopack::Error::Other(format!("could not read nuspec content: {e}"))
         })?;
 
     if text.len() as u64 > MAX_NUSPEC_BYTES {
-        log::warn!("nuspec read bytes {} exceed limit", text.len());
+        app_warn!("nuspec read bytes {} exceed limit", text.len());
         return Err(velopack::Error::Other(
             "nuspec entry exceeds size limit".into(),
         ));
@@ -540,7 +540,7 @@ fn parse_and_validate_nuspec_for_architecture<R: Read + Seek>(
         || counts.machine_arch != 1
         || counts.main_exe != 1
     {
-        log::warn!("missing required nuspec identity element(s)");
+        app_warn!("missing required nuspec identity element(s)");
         return Err(velopack::Error::Other(
             "missing required nuspec identity element(s)".into(),
         ));
@@ -572,20 +572,20 @@ fn process_nuspec_tag(
         "id" => {
             counts.id += 1;
             if counts.id > 1 || val_trimmed != "SolstoneJournal" {
-                log::warn!("invalid or duplicate id: {val_trimmed}");
+                app_warn!("invalid or duplicate id: {val_trimmed}");
                 return Err(velopack::Error::Other("invalid or duplicate id".into()));
             }
         }
         "version" => {
             counts.version += 1;
             if counts.version > 1 {
-                log::warn!("invalid or duplicate version: {val_trimmed}");
+                app_warn!("invalid or duplicate version: {val_trimmed}");
                 return Err(velopack::Error::Other(
                     "invalid or duplicate version".into(),
                 ));
             }
             if expected_version.is_some_and(|expected| val_trimmed != expected) {
-                log::warn!(
+                app_warn!(
                     "invalid or duplicate version: {val_trimmed}, expected {expected_version:?}"
                 );
                 return Err(velopack::Error::Other(
@@ -600,7 +600,7 @@ fn process_nuspec_tag(
         "channel" => {
             counts.channel += 1;
             if counts.channel > 1 || val_trimmed != identity.channel {
-                log::warn!("invalid or duplicate channel: {val_trimmed}");
+                app_warn!("invalid or duplicate channel: {val_trimmed}");
                 return Err(velopack::Error::Other(
                     "invalid or duplicate channel".into(),
                 ));
@@ -609,21 +609,21 @@ fn process_nuspec_tag(
         "os" => {
             counts.os += 1;
             if counts.os > 1 || val_trimmed != "win" {
-                log::warn!("invalid or duplicate os: {val_trimmed}");
+                app_warn!("invalid or duplicate os: {val_trimmed}");
                 return Err(velopack::Error::Other("invalid or duplicate os".into()));
             }
         }
         "rid" => {
             counts.rid += 1;
             if counts.rid > 1 || val_trimmed != identity.rid {
-                log::warn!("invalid or duplicate rid: {val_trimmed}");
+                app_warn!("invalid or duplicate rid: {val_trimmed}");
                 return Err(velopack::Error::Other("invalid or duplicate rid".into()));
             }
         }
         "machineArchitecture" => {
             counts.machine_arch += 1;
             if counts.machine_arch > 1 || val_trimmed != identity.machine_architecture {
-                log::warn!("invalid or duplicate machineArchitecture: {val_trimmed}");
+                app_warn!("invalid or duplicate machineArchitecture: {val_trimmed}");
                 return Err(velopack::Error::Other(
                     "invalid or duplicate machineArchitecture".into(),
                 ));
@@ -632,7 +632,7 @@ fn process_nuspec_tag(
         "mainExe" => {
             counts.main_exe += 1;
             if counts.main_exe > 1 || val_trimmed != "bin/journal-app.exe" {
-                log::warn!("invalid or duplicate mainExe: {val_trimmed}");
+                app_warn!("invalid or duplicate mainExe: {val_trimmed}");
                 return Err(velopack::Error::Other(
                     "invalid or duplicate mainExe".into(),
                 ));
@@ -652,18 +652,18 @@ pub fn admit_existing_package(
     asset: &VelopackAsset,
 ) -> Result<Admitted, velopack::Error> {
     if !asset.Type.eq_ignore_ascii_case("Full") {
-        log::warn!("asset type {} is not Full", asset.Type);
+        app_warn!("asset type {} is not Full", asset.Type);
         return Err(velopack::Error::Other(
             "only full updates are supported".into(),
         ));
     }
     let sidecar_name = format!("{}.minisig", asset.FileName);
     if !asset_name_is_plain(&asset.FileName) || !asset_name_is_plain(&sidecar_name) {
-        log::warn!("asset filename is not plain: {}", asset.FileName);
+        app_warn!("asset filename is not plain: {}", asset.FileName);
         return Err(velopack::Error::Other("asset filename is not plain".into()));
     }
     if asset.Size == 0 {
-        log::warn!("asset size is zero");
+        app_warn!("asset size is zero");
         return Err(velopack::Error::Other("asset size is zero".into()));
     }
 
@@ -677,7 +677,7 @@ pub fn admit_existing_package(
                 velopack::Error::Other(format!("package size/digest check failed: {e}"))
             })?;
     if length != asset.Size {
-        log::warn!("package size mismatch: {length} vs {}", asset.Size);
+        app_warn!("package size mismatch: {length} vs {}", asset.Size);
         return Err(velopack::Error::Other("package size mismatch".into()));
     }
     package_file
@@ -690,7 +690,7 @@ pub fn admit_existing_package(
         &sidecar_bytes,
     )
     .map_err(|e| {
-        log::warn!("pinned signature verification failed: {e}");
+        app_warn!("pinned signature verification failed: {e}");
         velopack::Error::Other(format!("signature verification failed: {e}"))
     })?;
 
@@ -748,7 +748,7 @@ pub fn admit_cached_package(
         .and_then(|s| s.to_str())
         .ok_or_else(|| velopack::Error::Other("invalid sidecar filename".into()))?;
     if !asset_name_is_plain(package_name) || !asset_name_is_plain(sidecar_name) {
-        log::warn!("package or sidecar filename is not plain");
+        app_warn!("package or sidecar filename is not plain");
         return Err(velopack::Error::Other("filename is not plain".into()));
     }
     let canonical_name = canonical_package_filename_from_entry(package_name)?;
@@ -759,7 +759,7 @@ pub fn admit_cached_package(
             || sidecar_name == format!("{stem}.minisig.partial")
     });
     if !matches_final && !matches_temp {
-        log::warn!("sidecar filename does not match package filename");
+        app_warn!("sidecar filename does not match package filename");
         return Err(velopack::Error::Other(
             "sidecar filename does not match package filename".into(),
         ));
@@ -785,7 +785,7 @@ pub fn admit_cached_package(
         &sidecar_bytes,
     )
     .map_err(|e| {
-        log::warn!("pinned signature verification failed: {e}");
+        app_warn!("pinned signature verification failed: {e}");
         velopack::Error::Other(format!("signature verification failed: {e}"))
     })?;
 
@@ -833,7 +833,7 @@ fn write_sidecar(
         None => Ok(()),
     });
     if result.is_err() {
-        let _ = std::fs::remove_file(path);
+        super::discard_transfer(path);
     }
     Ok(result?)
 }
@@ -872,18 +872,18 @@ struct TransferRequest<'a> {
 
 fn validate_transfer_asset(asset: &VelopackAsset) -> Result<String, velopack::Error> {
     if !asset.Type.eq_ignore_ascii_case("Full") {
-        log::warn!("asset type {} is not Full", asset.Type);
+        app_warn!("asset type {} is not Full", asset.Type);
         return Err(velopack::Error::Other(
             "only full updates are supported".into(),
         ));
     }
     let sidecar_name = format!("{}.minisig", asset.FileName);
     if !asset_name_is_plain(&asset.FileName) || !asset_name_is_plain(&sidecar_name) {
-        log::warn!("asset filename is not plain: {}", asset.FileName);
+        app_warn!("asset filename is not plain: {}", asset.FileName);
         return Err(velopack::Error::Other("asset filename is not plain".into()));
     }
     if asset.Size == 0 {
-        log::warn!("asset size is zero");
+        app_warn!("asset size is zero");
         return Err(velopack::Error::Other("asset size is zero".into()));
     }
     Ok(sidecar_name)
@@ -896,7 +896,7 @@ fn transfer_and_admit_package(
     is_allowed: impl Fn() -> bool,
 ) -> Result<(), velopack::Error> {
     if req.asset.Size == 0 {
-        log::warn!("asset size is zero");
+        app_warn!("asset size is zero");
         return Err(velopack::Error::Other("asset size is zero".into()));
     }
     let total = req.asset.Size;
@@ -925,7 +925,7 @@ fn transfer_and_admit_package(
             received = received.saturating_add(size as u64);
             if received > total {
                 let verb = req.source.verb();
-                log::warn!("{verb} exceeded authorized size {total}");
+                app_warn!("package exceeded authorized size {total}");
                 return Err(velopack::Error::Other(format!("{verb} size exceeded")));
             }
             file.write_all(&buffer[..size])?;
@@ -937,13 +937,14 @@ fn transfer_and_admit_package(
         drop(reader);
         if received != total {
             let verb = req.source.verb();
-            log::warn!("{verb} size mismatch: received {received}, expected {total}");
+            app_warn!("package size mismatch: received {received}, expected {total}");
             return Err(velopack::Error::Other(format!("{verb} size mismatch")));
         }
         if let Some(sender) = &progress_sender {
             let _ = sender.send(100);
         }
 
+        log::info!(target: "journal-app:verify_start", "");
         // Windows admission opens with FILE_SHARE_READ, so close the writer first.
         file.sync_all()?;
         drop(file);
@@ -954,7 +955,7 @@ fn transfer_and_admit_package(
                 .map_err(|e| velopack::Error::Other(format!("package digest check failed: {e}")))?;
         if actual_len != total || &actual_sha != req.expected_sha256 {
             let past = req.source.past();
-            log::warn!("{past} package digest or length disagrees with authorized offer");
+            app_warn!("digest_refused package digest or length disagrees with authorized offer");
             return Err(velopack::Error::Other(format!(
                 "{past} package digest mismatch"
             )));
@@ -969,7 +970,7 @@ fn transfer_and_admit_package(
             req.sidecar_bytes,
         )
         .map_err(|e| {
-            log::warn!("pinned signature verification failed: {e}");
+            app_warn!("pinned signature verification failed: {e}");
             velopack::Error::Other(format!("signature verification failed: {e}"))
         })?;
 
@@ -995,7 +996,7 @@ fn transfer_and_admit_package(
     })();
 
     if transfer_result.is_err() {
-        let _ = std::fs::remove_file(req.local_file);
+        super::discard_transfer(req.local_file);
     }
     transfer_result
 }
@@ -1023,11 +1024,11 @@ pub fn download_http_package(
         .take(MAX_SIDECAR_BYTES + 1)
         .read_to_end(&mut sidecar_bytes)
         .map_err(|e| {
-            log::warn!("could not read http sidecar: {e}");
+            app_warn!("could not read http sidecar: {e}");
             velopack::Error::Other(format!("could not read http sidecar: {e}"))
         })?;
     if sidecar_bytes.len() as u64 > MAX_SIDECAR_BYTES {
-        log::warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
+        app_warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
         return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
     }
 
@@ -1077,7 +1078,7 @@ pub fn download_dir_package(
         velopack::Error::Other(format!("could not read source package metadata: {e}"))
     })?;
     if source_meta.len() != asset.Size {
-        log::warn!(
+        app_warn!(
             "source package size mismatch: {} vs {}",
             source_meta.len(),
             asset.Size
@@ -1773,6 +1774,52 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
                     }
                 }
             }
+        }
+
+        #[cfg(windows)]
+        #[test]
+        fn refused_package_locked_against_deletion_is_reported_and_recovered() {
+            use std::os::windows::fs::OpenOptionsExt;
+            let dir = tempfile::tempdir().unwrap();
+            let log = crate::diagnostics::record_in(dir.path());
+            let name = canonical_name("2.0.28");
+            let asset = make_asset(&name, "2.0.28", 3);
+            let path = dir.path().join(&name).with_extension("partial");
+            let held = std::cell::OnceCell::new();
+            let _guard = super::super::super::cache_operation_lock(dir.path()).unwrap();
+            let result = transfer_and_admit_package(
+                TransferRequest {
+                    source: TransferSource::Http,
+                    asset: &asset,
+                    sidecar_name: &format!("{name}.minisig"),
+                    sidecar_bytes: &[],
+                    expected_sha256: &[0; 32],
+                    local_file: &path,
+                    promote_sidecar: false,
+                },
+                Cursor::new(b"bad"),
+                None,
+                || {
+                    held.get_or_init(|| {
+                        std::fs::OpenOptions::new()
+                            .read(true)
+                            .share_mode(3)
+                            .open(&path)
+                            .unwrap()
+                    });
+                    true
+                },
+            );
+            assert!(result.unwrap_err().to_string().contains("digest mismatch"));
+            assert!(path.exists() && !dir.path().join(&name).exists());
+            assert!(
+                std::fs::read_to_string(log)
+                    .unwrap()
+                    .contains("os=Some(32)")
+            );
+            drop(held);
+            super::super::super::sweep_partials(dir.path());
+            assert!(!path.exists());
         }
 
         #[test]

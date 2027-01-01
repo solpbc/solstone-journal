@@ -505,7 +505,7 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
         }
         crate::setup_flow::Effect::OpenSolstoneDownload => {
             if let Err(err) = shell::open("https://solstone.app/download/windows") {
-                log::warn!("opening solstone download page failed: {err}");
+                app_warn!("opening solstone download page failed: {err}");
                 let expected_gen = context.session.borrow().generation;
                 context.proxy.send_event(UserEvent::Flow(
                     crate::setup_flow::Event::BrowserOpenFailed {

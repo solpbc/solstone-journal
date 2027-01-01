@@ -335,6 +335,6 @@ fn webview_runtime_missing() -> String {
 
 /// Any other reason the window could not be drawn. Details go to logs only.
 fn window_failed(reason: impl std::fmt::Debug) -> String {
-    log::error!("journal window could not open: {reason:?}");
+    log::error!(target: "journal-app:window open failed", "journal window could not open: {reason:?}");
     crate::i18n::text("error.window.open.generic")
 }

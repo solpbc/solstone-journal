@@ -107,7 +107,7 @@ pub fn alert(title: &str, text: &str) {
 /// The system folder picker, starting at `start` when it exists.
 pub fn pick_folder(owner: isize, start: Option<&Path>) -> Result<Option<PathBuf>, String> {
     let failed = |error: windows::core::Error| {
-        log::warn!("opening windows folder picker failed: {error:?}");
+        app_warn!("opening windows folder picker failed: {error:?}");
         crate::i18n::text("error.folder.picker.failed")
     };
     // SAFETY: COM is initialized on this (the window's) thread by the window
@@ -157,7 +157,7 @@ pub fn open_admin_terminal(bin: &Path, home: &Path) -> Result<(), String> {
         .spawn()
         .map(drop)
         .map_err(|error| {
-            log::warn!("opening admin terminal failed: {error}");
+            app_warn!("opening admin terminal failed: {error}");
             crate::i18n::text("error.terminal.open.failed")
         })
 }
@@ -187,12 +187,12 @@ pub fn set_sign_in_launch(on: bool) -> Result<(), String> {
         )
     };
     if opened != 0 {
-        log::warn!("opening sign-in registry key failed with windows error {opened}");
+        app_warn!("opening sign-in registry key failed with windows error {opened}");
         return Err(crate::i18n::text("error.signin.open.failed"));
     }
     let result = if on {
         let exe = std::env::current_exe().map_err(|error| {
-            log::warn!("resolving executable path for sign-in entry failed: {error}");
+            app_warn!("resolving executable path for sign-in entry failed: {error}");
             crate::i18n::text("error.signin.write.failed")
         })?;
         let command = wide(format!("\"{}\" --sign-in", exe.display()));
@@ -220,7 +220,7 @@ pub fn set_sign_in_launch(on: bool) -> Result<(), String> {
     if result == 0 {
         Ok(())
     } else {
-        log::warn!("updating sign-in registry entry failed with windows error {result}");
+        app_warn!("updating sign-in registry entry failed with windows error {result}");
         Err(crate::i18n::text("error.signin.write.failed"))
     }
 }

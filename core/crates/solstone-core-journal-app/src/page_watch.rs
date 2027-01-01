@@ -207,7 +207,7 @@ mod watcher {
                         Verdict::NeverOpened => {
                             waiting = false;
                             told = true;
-                            log::warn!("no browser asked for the journal page this window opened");
+                            app_warn!("no browser asked for the journal page this window opened");
                             tell(Event::JournalPageWatched {
                                 watch,
                                 never_opened: true,
