@@ -1902,6 +1902,7 @@ mod tests {
         };
         for readback in [false, true] {
             let journal = journal();
+            let supervisor = supervisor_of(journal.path());
             let old = solstone_core_backup::get_keys(journal.path())
                 .unwrap()
                 .unwrap()
@@ -1972,6 +1973,62 @@ mod tests {
             );
             // The old key is out of the backup, so nobody may be told to keep it.
             assert_eq!(result.keys, Some(KeysLeft::Replaced));
+            assert_eq!(asked(&supervisor), ["backup:run"]);
+        }
+    }
+
+    /// With backup on.
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
+    fn supervisor_of(journal: &Path) -> std::os::unix::net::UnixListener {
+        solstone_core_backup::set_enabled(journal, true).unwrap();
+        std::fs::create_dir_all(journal.join("health")).unwrap();
+        let socket = journal.join("health/callosum.sock");
+        let supervisor = std::os::unix::net::UnixListener::bind(socket).unwrap();
+        supervisor.set_nonblocking(true).unwrap();
+        supervisor
+    }
+
+    /// Which jobs it was asked to start.
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
+    fn asked(supervisor: &std::os::unix::net::UnixListener) -> Vec<String> {
+        let mut jobs = Vec::new();
+        while let Ok((mut asks, _)) = supervisor.accept() {
+            asks.set_nonblocking(false).unwrap();
+            let line = io::read_to_string(&mut asks).unwrap();
+            let line: Value = serde_json::from_str(&line).unwrap();
+            jobs.push(line["cmd"][4].as_str().unwrap().to_owned());
+        }
+        jobs
+    }
+
+    /// As long as the old key may open the backup, there's no hurry.
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn only_a_replaced_key_asks_for_a_backup() {
+        for is_replaced in [true, false] {
+            let journal = journal();
+            let supervisor = supervisor_of(journal.path());
+            let removed = output(if is_replaced { 0 } else { 1 }, "");
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, r#"[{"id":"old","current":true}]"#),
+                    output(0, ""),
+                    output(0, ""),
+                    removed,
+                ])),
+                commands: RefCell::new(vec![]),
+            };
+            let services = services(&runner, &Http, &TestClock, &Maintenance);
+            let result = rotate_recovery_key(journal.path(), &services);
+            let (status, keys, jobs): (_, _, &[&str]) = match is_replaced {
+                true => ("ok", None, &["backup:run"]),
+                false => ("error", Some(KeysLeft::Changing), &[]),
+            };
+            assert_eq!((result.status.as_str(), result.keys), (status, keys));
+            assert_eq!(asked(&supervisor), jobs);
         }
     }
 

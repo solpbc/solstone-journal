@@ -25,7 +25,6 @@ serde_json.workspace = true
 solstone-core-backup.workspace = true
 solstone-core-backup-runtime.workspace = true
 solstone-core-installed-payload.workspace = true
-solstone-core-callosum.workspace = true
 solstone-core-convey-http.workspace = true
 solstone-core-journal-config.workspace = true
 solstone-core-handoff-nonce.workspace = true

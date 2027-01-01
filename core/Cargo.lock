@@ -5554,7 +5554,6 @@ dependencies = [
  "sha2 0.10.9",
  "solstone-core-backup",
  "solstone-core-backup-runtime",
- "solstone-core-callosum",
  "solstone-core-convey-http",
  "solstone-core-convey-shell",
  "solstone-core-handoff-nonce",

@@ -227,5 +227,17 @@ pub fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) -> Rot
             .zip(SavedKey::read(journal))
             .map(|(before, after)| before.left(&after));
     }
+    if result.status == "ok" || result.keys == Some(KeysLeft::Replaced) {
+        back_up_with_the_new_key(journal);
+    }
     result
+}
+
+/// The old key opens nothing now, and the new one restores only from a backup
+/// that has it. So this doesn't wait for the one on the hour, which still comes
+/// if it can't be asked for.
+fn back_up_with_the_new_key(journal: &Path) {
+    if crate::backup_enabled(journal) && !crate::backup_paused(journal) {
+        crate::supervisor::request(journal, "backup:run");
+    }
 }

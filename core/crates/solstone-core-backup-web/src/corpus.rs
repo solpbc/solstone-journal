@@ -2199,6 +2199,47 @@ async fn rotate_does_not_echo_recovery_key() {
     hold_until_rotate_done(deps, runner).await;
 }
 
+/// Until a backup has the new key, no key restores.
+#[cfg(all(test, feature = "full-tests"))]
+// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_new_recovery_key_starts_a_backup() {
+    use std::io::Read;
+    for (change, starts) in [
+        (None, true),
+        (Some(("paused_at", json!(1_767_225_600_i64))), false),
+        (Some(("enabled", json!(false))), false),
+    ] {
+        let root = crate::test_support::root("healthy");
+        let path = root.path().join("config/journal.json");
+        let mut settings: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(settings["backup"]["enabled"], true);
+        if let Some((name, value)) = &change {
+            settings["backup"][*name] = value.clone();
+        }
+        std::fs::write(&path, settings.to_string()).unwrap();
+        std::fs::create_dir_all(root.path().join("health")).unwrap();
+        let socket = root.path().join("health/callosum.sock");
+        let supervisor = std::os::unix::net::UnixListener::bind(socket).unwrap();
+        supervisor.set_nonblocking(true).unwrap();
+        let runner = Arc::new(ScriptRunner::with_outputs(rotate_outputs()));
+        let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
+        let (status, _) = post_json(&deps, "/app/backup/recovery-key/rotate", None).await;
+        assert_eq!(status, 200, "{change:?}");
+        hold_until_rotate_done(deps, runner).await;
+        let mut asked = Vec::new();
+        while let Ok((mut request, _)) = supervisor.accept() {
+            let mut line = String::new();
+            request.set_nonblocking(false).unwrap();
+            request.read_to_string(&mut line).unwrap();
+            asked.push(serde_json::from_str::<Value>(&line).unwrap()["cmd"][4].clone());
+        }
+        let wanted: &[Value] = if starts { &[json!("backup:run")] } else { &[] };
+        assert_eq!(asked, wanted, "{change:?}");
+    }
+}
+
 /// The archive has bundles that the key opens, and Backup was never set up. Then
 /// nothing needs the backup's tools, which aren't there.
 #[cfg(feature = "full-tests")]

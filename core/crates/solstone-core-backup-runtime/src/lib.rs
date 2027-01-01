@@ -50,6 +50,7 @@ pub mod runner;
 pub(crate) mod s3_wipe;
 pub mod schedule;
 pub mod storage_use;
+pub mod supervisor;
 pub mod teardown;
 pub mod teardown_admission;
 pub use archive_support::check_archive_creator_support;

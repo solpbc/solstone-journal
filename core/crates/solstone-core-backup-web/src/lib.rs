@@ -33,7 +33,7 @@ use solstone_core_backup_runtime::{
     OwnKeys, OwnSetupRefusal, ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner,
     ToolRunner, UreqHttpTransport, destination_usable, init_own_repository, init_repository,
     log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
-    resolve_operational_tools, rotate_recovery_key, validate_destination,
+    resolve_operational_tools, rotate_recovery_key, supervisor, validate_destination,
 };
 
 pub mod archive_operation;
@@ -44,7 +44,6 @@ mod first_restore;
 mod hosted_transfer;
 pub mod init_restore;
 pub use first_restore::PausedRestore;
-mod callosum;
 #[cfg(windows)]
 mod cleanup;
 mod config;
@@ -763,7 +762,7 @@ async fn backup_now(deps: BackupWebDeps) -> axum::response::Response {
     if config::backup(&deps.journal_root).is_ok_and(|backup| pause::paused(&backup)) {
         return pause::paused_response();
     }
-    if !callosum::request(&deps.journal_root, "backup:run") {
+    if !supervisor::request(&deps.journal_root, "backup:run") {
         return response::error_said(
             axum::http::StatusCode::SERVICE_UNAVAILABLE,
             response::Wording::Catalog(

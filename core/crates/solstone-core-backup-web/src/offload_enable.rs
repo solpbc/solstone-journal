@@ -8,6 +8,7 @@ use std::{path::Path, sync::Arc};
 use axum::{http::StatusCode, response::Response};
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{BackupError, settings_error};
+use solstone_core_backup_runtime::supervisor;
 use solstone_core_journal_config::read_journal_config_in_directory;
 use solstone_core_journal_config_write::{
     BoundConfigOutcome, BoundConfigRefusal, JournalConfigMutation, LockOptions,
@@ -280,7 +281,7 @@ fn enable(
                 }
             },
             None if !cfg!(any(target_os = "ios", target_os = "android")) => {
-                if crate::callosum::request(&deps.journal_root, "backup:verify") {
+                if supervisor::request(&deps.journal_root, "backup:verify") {
                     json!({"state":"requested"})
                 } else {
                     // Preserve the legacy desktop best-effort request while
