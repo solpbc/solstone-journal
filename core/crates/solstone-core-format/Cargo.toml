@@ -29,5 +29,8 @@ solstone-core-processing-record.workspace = true
 solstone-core-time.workspace = true
 unicode-normalization.workspace = true
 
+[build-dependencies]
+solstone-core-window-catalog.workspace = true
+
 [dev-dependencies]
 tempfile = "3.24.0"

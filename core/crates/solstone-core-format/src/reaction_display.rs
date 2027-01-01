@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 
 use regex::Regex;
 use serde_json::{Map, Value};
-use solstone_core_window_catalog::{packaged_locales, strings, text as message};
+use solstone_core_window_catalog::{strings, text as message};
 
 use crate::content::{activity_field_held, segment_items::social_stream};
 
@@ -46,28 +46,25 @@ pub fn sentence(locale: &str, kind: &str, author: Option<&str>) -> Option<String
 /// sentence the journal wrote while it named both accounts, and the author only by
 /// code. It wrote that in the owner's language of the time.
 fn coded(text: &str) -> Option<(&'static str, &'static str)> {
+    if !text.contains("did:") {
+        return None;
+    }
     static WRITTEN: OnceLock<Vec<(&'static str, &'static str, Regex)>> = OnceLock::new();
-    const ACCOUNT: &str = "\u{f0000}";
-    const SUBJECT: &str = "\u{f0001}";
+    const SENTENCES: &[(&str, &str, &str)] = include!(concat!(env!("OUT_DIR"), "/reactions.rs"));
     WRITTEN
         .get_or_init(|| {
-            let kinds = [
-                ("like", "journal.window.sources.bluesky.activity.like"),
-                ("repost", "journal.window.sources.bluesky.activity.repost"),
-            ];
-            packaged_locales()
+            SENTENCES
                 .iter()
-                .flat_map(|locale| {
-                    kinds.map(|(kind, id)| {
-                        let written =
-                            strings(locale, id, [("account", ACCOUNT), ("subject", SUBJECT)]);
-                        let pattern = regex::escape(&written)
-                            .replace(ACCOUNT, r"\S+")
-                            .replace(SUBJECT, r"did:\S+");
-                        let pattern = Regex::new(&format!("^{pattern}$"));
-                        let pattern = pattern.expect("an escaped sentence is a pattern");
-                        (*locale, kind, pattern)
-                    })
+                .map(|&(locale, kind, written)| {
+                    let pattern = regex::escape(written)
+                        .replace('\u{f0000}', r"\S+")
+                        .replace('\u{f0001}', r"did:\S+");
+                    let pattern = Regex::new(&format!("^{pattern}$"));
+                    (
+                        locale,
+                        kind,
+                        pattern.expect("an escaped sentence is a pattern"),
+                    )
                 })
                 .collect()
         })
@@ -137,6 +134,7 @@ fn rewrite(record: &mut Map<String, Value>, shown: impl Fn(&str) -> Option<Strin
 mod tests {
     use super::*;
     use serde_json::json;
+    use solstone_core_window_catalog::packaged_locales;
 
     const CODE: &str = "did:plc:abc234";
 
@@ -203,6 +201,15 @@ mod tests {
     #[test]
     fn a_stored_reaction_keeps_the_owners_words_and_everyone_elses() {
         let text = coded("en-US", "like");
+        let mut mixed = activity(&text);
+        mixed.insert("title".into(), json!("I talked to did:plc:abc234"));
+        project(&mut mixed, "en-US");
+        assert_eq!(mixed["title"], "I talked to did:plc:abc234");
+        assert_eq!(
+            mixed["description"],
+            sentence("en-US", "like", None).unwrap()
+        );
+
         // What the owner changed stays, and the rest is still shown anew.
         let mut held = activity(&text);
         held.insert(
