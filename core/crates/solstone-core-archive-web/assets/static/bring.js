@@ -97,7 +97,7 @@
   function browse(state) {
     const at = state.at;
     const start = !at || !at.at;
-    const title = start ? text('journal.window.archive.bring.browse') : esc(nameOf({ name: String(at.name || at.at.split('/').filter(Boolean).pop() || at.at) }));
+    const title = start ? text('journal.window.archive.bring.browse') : esc(nameOf({ name: String(at.name || global.SolArchiveLook.lastOf(at.at) || at.at) }));
     const entries = list(at && at.entries);
     const picked = state.picks.size;
     return `${head(title, start ? text('journal.window.archive.bring.browse.start') : '')}
@@ -483,7 +483,7 @@
         if (gone || !one || !one.to || !one.to.path || !one.name) throw new Error('nothing to bring in');
         // Nothing in it is missing from the archive.
         if (Array.isArray(one.instead_of) && !one.instead_of.length) { state.taken = ''; draw(); look(); return; }
-        count({ paths: [`${String(one.to.path).replace(/\/$/, '')}/${one.name}`], name: one.name, for: list(one.instead_of) });
+        count({ paths: [`${global.SolArchiveLook.inFolder(one.to.path)}${one.name}`], name: one.name, for: list(one.instead_of) });
       } catch {
         if (gone) return;
         state.taken = '';

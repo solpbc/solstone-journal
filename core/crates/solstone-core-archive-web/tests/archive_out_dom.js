@@ -115,6 +115,26 @@ const GREY = { ...NOW, stars: 0, reason: { code: 'lost_drive', place: 'p1' }, ba
     assert.ok(at.one('#archive-out-to-0').hasAttribute('checked'));
   });
 
+  // On Windows a path has backslashes, and each drive has a letter.
+  const WINDOWS = { hidden: 0, entries: [
+    { name: 'Windows (C:)', path: 'C:\\', what: 'folder', is: 'drive' },
+    { name: 'BLUE (E:)', path: 'E:\\', what: 'folder', is: 'drive' },
+    { name: 'ada', path: 'C:\\Users\\ada', what: 'folder', is: 'home' },
+    { name: 'Downloads', path: 'C:\\Users\\ada\\Downloads', what: 'folder', is: 'downloads' },
+  ] };
+
+  await test('a folder on a drive is picked on windows too', async () => {
+    const at = await ask({ browse: (given) => (!given.at ? WINDOWS : given.at === 'E:\\' ? { at: 'E:\\', hidden: 0, entries: [{ name: 'photos', path: 'E:\\photos', what: 'folder' }] } : { at: given.at, up: 'E:\\', hidden: 0, entries: [] }) });
+    await at.press('button[data-take="browse"]');
+    await at.press('[data-take-open="1"]');
+    await at.press('[data-take-open="0"]');
+    has(at, 'photos');
+    hasnt(at, '\\');
+    await at.press('button[data-take="here"]');
+    has(at, 'on the drive "BLUE (E:)", with room for 412 GB.');
+    hasnt(at, '\\');
+  });
+
   await test('a folder that was picked stays picked, also when it has no room', async () => {
     const at = await ask({ browse: (given) => (given.at ? { at: DISK, name: 'studio disk', up: '', entries: [] } : STARTS), 'POST out/look': (given) => ({ ...LOOK, ...(given.path ? { room: given.path === DISK ? { free: GB, fits: false } : ROOM } : {}) }) });
     await at.press('button[data-take="browse"]');
@@ -542,6 +562,15 @@ const GREY = { ...NOW, stars: 0, reason: { code: 'lost_drive', place: 'p1' }, ba
     const away = await one({ ...file, to: { path: '/media/ada/old stick', folder: 'old stick' } });
     hasnt(away, "it's on");
     has(away, 'a copy is in "old stick"');
+    // A name can have a backslash in it, and start as another one does.
+    const slash = await one({ ...file, to: { path: `${DISK}\\old`, folder: 'studio disk\\old' } });
+    hasnt(slash, "it's on");
+    const windows = (path) => one({ ...file, to: { path, folder: 'taken out' } }, { browse: WINDOWS });
+    has(await windows('E:\\taken out'), 'it\'s on the drive "BLUE (E:)".');
+    has(await windows('E:\\'), 'it\'s on the drive "BLUE (E:)".');
+    // The computer's own drive can't be unplugged.
+    has(await windows('C:\\Users\\ada\\taken out'), "it's on your journal's computer.");
+    hasnt(await windows('C:\\Users\\adam\\taken out'), "it's on");
     const nameless = await one({ ...file, to: { path: `${DISK}/taken out`, folder: 'taken out' } }, { browse: { hidden: 0, entries: STARTS.entries.map((start) => (start.is === 'drive' ? { ...start, name: '' } : start)) } });
     hasnt(nameless, "it's on");
   });

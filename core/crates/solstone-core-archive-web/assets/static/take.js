@@ -290,7 +290,7 @@
         const answer = await ctx.read(`${API}browse${path ? `?at=${encodeURIComponent(path)}` : ''}`, { fresh: true });
         if (gone || mine !== turn) return;
         if (!answer || answer.quiet) throw Object.assign(new Error('quiet'), { reasonCode: 'quiet' });
-        state.at = { ...answer, name: answer.name || String(answer.at || '').split('/').filter(Boolean).pop() || answer.at || '', folders: foldersOf(answer) };
+        state.at = { ...answer, name: answer.name || look.lastOf(answer.at || '') || answer.at || '', folders: foldersOf(answer) };
         if (!path) state.starts = state.at.folders;
         if (push) step(path);
       } catch (error) {

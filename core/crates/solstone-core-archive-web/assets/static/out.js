@@ -392,7 +392,7 @@
       if (out.to && out.to.path && !learned) wants.push(ctx.read(`${API}browse`).then((answer) => { const starts = list(answer && answer.entries);
         state.target = driveAround(starts, out.to.path);
         // Somewhere else it can be a drive that isn't plugged in now.
-        state.isHere = !state.target && starts.some((one) => one.is !== 'drive' && one.path && String(out.to.path).startsWith(one.path));
+        state.isHere = !state.target && starts.some((one) => one.is !== 'drive' && one.path && look.isUnder(out.to.path, one.path));
       }));
       learned = 'asked';
       await Promise.all(wants.map((one) => one.catch(() => {})));
@@ -503,7 +503,10 @@
 
   // The drive that a folder is on, when it's one that can be unplugged.
   function driveAround(starts, path) {
-    const around = starts.filter((one) => one.is === 'drive' && one.path && one.path !== '/' && (path === one.path || String(path).startsWith(`${one.path}/`)));
+    const home = starts.find((one) => one.is === 'home' && one.path);
+    // The computer's own drive has the home folder on it.
+    const isOwn = (one) => one.path === '/' || Boolean(home) && look.isUnder(home.path, one.path);
+    const around = starts.filter((one) => one.is === 'drive' && one.path && !isOwn(one) && look.isUnder(path, one.path));
     return (around.sort((a, b) => b.path.length - a.path.length)[0] || {}).name || '';
   }
 

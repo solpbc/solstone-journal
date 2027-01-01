@@ -323,6 +323,16 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     assert.ok(at.pushed.length === 3 && at.pushed.every(([url]) => url === '/app/archive/?page=bring'));
   });
 
+  await test('a folder on windows is called by its name', async () => {
+    const at = await bring({ browse: { entries: [{ name: 'BLUE (E:)', path: 'E:\\', what: 'folder', is: 'drive' }] },
+      'E:\\': { at: 'E:\\', entries: [{ name: 'photos', path: 'E:\\photos', what: 'folder' }] }, 'E:\\photos': { at: 'E:\\photos', up: 'E:\\', entries: [] } });
+    await at.press('browse');
+    await at.press('0', 'data-bring-open');
+    assert.ok(/<h\d[^>]*>E:</.test(at.shows()), at.shows());
+    await at.press('0', 'data-bring-open');
+    assert.ok(/<h\d[^>]*>photos</.test(at.shows()) && !at.text().includes('\\'), at.shows());
+  });
+
   await test('several go in as themselves, and another folder lets go of them', async () => {
     const at = await bring({ '/home/sam/Downloads': DOWNLOADS, '/home/sam/Downloads/old laptop': { at: '/home/sam/Downloads/old laptop', up: '/home/sam/Downloads', entries: [] }, look: { ...LOOK, name: 'Downloads' } });
     await at.press('browse');

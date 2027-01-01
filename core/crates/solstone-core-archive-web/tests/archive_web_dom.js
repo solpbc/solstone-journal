@@ -601,15 +601,6 @@ function words(now) {
   };
   const refusal = (reason_code, status = 409) => Object.assign(new Error(reason_code), { status, payload: { reason_code } });
 
-  await test('the drives come before any question about a key, and windows has none', async () => {
-    const at = await setup({ now: OFF });
-    at.journal.drives = { drives: [], refused: 'windows' };
-    const other = page({ search: '?page=setup', answers: [OFF], journal: at.journal });
-    await other.open();
-    assert.ok(!/<input|<button|\/app\/backup/.test(other.boxes.setup.innerHTML));
-    assert.notStrictEqual(other.boxes.setup.innerHTML, at.shows());
-  });
-
   await test('with no key it opens backup', async () => {
     const none = { ...CAN, key: { state: 'none' } };
     assert.ok(/href="\/app\/backup\/"/.test((await setup({ now: none })).shows()));

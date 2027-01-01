@@ -56,6 +56,15 @@
   // Each step of a path is inside one container, and holds the folders in it.
   const steps = (path) => list(path).flatMap((part) => String(part).split('/')).filter(Boolean);
   const nameIn = (path) => steps(path).at(-1) || '';
+
+  // ── where a folder is on the computer ──
+  // Only on Windows does a path start with a letter or two backslashes.
+  // Anywhere else a backslash is part of a name.
+  const between = (path) => (/^([a-z]:|\\\\)/i.test(String(path)) ? '\\' : '/');
+  const lastOf = (path) => String(path).split(between(path)).filter(Boolean).at(-1) || '';
+  const inFolder = (folder) => { const end = between(folder); return String(folder).endsWith(end) ? String(folder) : `${folder}${end}`; };
+  const isUnder = (path, folder) => path === folder || String(path).startsWith(inFolder(folder));
+
   // Words with markup in them: each part goes where its stand-in is, in any language.
   const STANDS = ['\ue000', '\ue001'];
   const around = (words, parts) => parts.reduce((html, part, n) => html.replace(STANDS[n], () => part), words);
@@ -328,6 +337,6 @@
 
   global.SolArchiveLook = {
     API, SOON_MS, LATER_MS, esc, text, plain, icon, size, number, counted, list, many, codeOf, nameless, head, day, group, shares,
-    at, linkTo, STANDS, around, folderAt, fileAt, steps, nameIn, STEP, where, picture, isWait, waits, named, unsearched, shut, readies, feed, moreButton, mark, canvas,
+    at, linkTo, STANDS, around, folderAt, fileAt, steps, nameIn, lastOf, inFolder, isUnder, STEP, where, picture, isWait, waits, named, unsearched, shut, readies, feed, moreButton, mark, canvas,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

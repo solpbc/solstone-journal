@@ -75,7 +75,6 @@
     if (state.done) return 'done';
     if (state.sending || (job.state === 'working' && !state.leftTry)) return 'trying';
     if (!state.drives) return state.error ? 'failed' : 'loading';
-    if (state.drives.refused === 'windows') return 'windows';
     if ((now.key && now.key.state === 'none') || state.code === NO_KEY) return 'key';
     if (used(job) && !state.code && !state.leftTry) return state.asking === 'lost' ? 'lost' : 'used';
     if (state.code || (job.state === 'failed' && !state.leftTry)) return 'bad';
@@ -155,7 +154,6 @@
     switch (at) {
       case 'loading': return `${head(text('journal.window.archive.setup.title'))}${global.SurfaceState.loading({ text: plain('journal.window.archive.setup.looking'), busy: false })}`;
       case 'failed': return `${head(text('journal.window.archive.setup.title'))}${global.SurfaceState.error({ heading: plain('journal.window.archive.setup.failed'), serverMessage: '', detail: state.error, retry: true })}`;
-      case 'windows': return head(text('journal.window.view.archive.label'), text('journal.window.archive.setup.windows'));
       case 'key': return `${head(text('journal.window.archive.setup.key.title'), text('journal.window.archive.setup.key.what'))}
           <div class="archive-card"><p>${text('journal.window.archive.setup.key.how')}</p><p>${text('journal.window.archive.setup.key.then')}</p></div>
           <div class="archive-actions"><a class="archive-button archive-button--main" href="/app/backup/">${text('journal.window.archive.setup.key.go')}</a></div>`;

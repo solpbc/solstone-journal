@@ -524,6 +524,10 @@ const LIST = '/app/archive/?page=lost';
     const plain = await on('?page=bring&taken=o1', { out: { out: [bare] }, 'POST look': { ...FOUND, name: 'archive 2027-01-01', already: 'b9' } });
     assert.ok(!plain.all('[data-bring="same"]').length && plain.all('[data-bring="again"]').length === 1);
     assert.deepStrictEqual(plain.sent[0], ['POST look', { paths: ['/media/ada/studio/archive 2027-01-01'] }]);
+    for (const [path, whole] of [['E:\\', 'E:\\archive 2027-01-01'], ['E:\\out', 'E:\\out\\archive 2027-01-01'], ['/', '/archive 2027-01-01']]) {
+      const other = await on('?page=bring&taken=o1', { out: { out: [{ ...out.out[0], to: { path, folder: 'out' } }] }, 'POST look': FOUND });
+      assert.deepStrictEqual(other.sent[0][1], { paths: [whole] });
+    }
     // All of it is in the archive again.
     const none = await on('?page=bring&taken=o1', { out: { out: [{ ...out.out[0], instead_of: [] }] } });
     assert.ok(none.says('bring.title') && !none.says('bring.taken.gone') && !none.sent.length);
