@@ -17,7 +17,8 @@
   const text = (id, args) => global.JournalI18n.renderHtml(id, args);
   const plain = (id, args) => global.JournalI18n.render(id, args);
   const named = (id, drive) => text(id, [['place', nameOf(drive)]]);
-  const nameOf = (drive) => (drive && drive.name) || plain('journal.window.archive.setup.nameless');
+  // The disk a computer runs from can have no name but where it is.
+  const nameOf = (drive) => (drive && drive.name === '/' ? plain('journal.window.archive.setup.main') : (drive && drive.name) || plain('journal.window.archive.setup.nameless'));
   const icon = (name) => `<span class="archive-icon" aria-hidden="true">${global.ConveyIcons.svg(name)}</span>`;
   const size = (bytes) => global.SolArchiveStars.size(bytes);
 
@@ -280,7 +281,7 @@
       const kind = kindOf(drive, state.said);
       if (!kind) { state.asking = 'kind'; draw(); return; }
       if (kind === 'internal' && !state.yes) { state.asking = 'inside'; draw(); return; }
-      const value = { drive: drive.drive, kind, ...(kind === 'internal' ? { internal_ok: true } : {}) };
+      const value = { drive: drive.drive, kind, ...(kind === 'internal' ? { internal_ok: true } : {}), ...(drive.name === '/' ? { name: nameOf(drive) } : {}) };
       Object.assign(state, { sending: true, code: '', asking: '', name: nameOf(drive), long: false, lost: false });
       movedAt = Date.now();
       draw();

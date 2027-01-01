@@ -54,7 +54,7 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 .archive-lede { max-width: 62ch; margin: 0 0 16px; color: var(--ink-soft); }
 .archive-card { max-width: none; margin: 0 0 16px; padding: 16px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--paper); line-height: 1.45; }
 .archive-card p { max-width: 62ch; margin: 0 0 8px; color: var(--ink-soft); }
-.archive-card p:last-child { margin-bottom: 0; }
+.archive-card p:last-child, .archive-card > ul:last-child { margin-bottom: 0; }
 .archive-what { font-size: 1.0625rem; }
 .archive-points { display: grid; gap: 16px 26px; margin: 4px 0 20px; padding: 0; list-style: none; }
 .archive-points p { margin: 0; color: var(--ink-soft); line-height: 1.4; }

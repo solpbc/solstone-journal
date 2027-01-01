@@ -182,7 +182,9 @@
         if (!drive || !drive.id) throw new Error('a drive answered without an id');
         // What was read before it got its new name doesn't know of it.
         if (began <= renamed) drive.name = state.drive.name;
-        if (stands(drive) !== stands(state.drive)) Object.assign(state, { asked: false, unsent: '' });
+        const moved = stands(drive) !== stands(state.drive);
+        if (moved && state.drive) host.refresh();
+        if (moved) Object.assign(state, { asked: false, unsent: '' });
         else if (Date.now() - state.askedAt >= ASKED_MS) state.asked = false;
         Object.assign(state, { drive, missing: false, failed: false });
       } catch (error) {

@@ -592,5 +592,119 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
     assert.ok(at.text('h1') === 'blue drive' && !at.says('drive.found.title'));
   });
 
+  // ── what an owner just did ──
+  const ON_ITS_WAY = { id: 'b3', name: 'google, march 2024', from: 'files', state: 'queued', stars: 0, groups: [], places: [] };
+  const nows = (at) => at.reads('now').length;
+
+  await test('what was stopped ends on the list', async () => {
+    const at = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY, 'POST bundles/b3/stop': {}, bundles: listed(() => [row(4)]) });
+    await at.press('[data-bundle="stop"]');
+    await at.press('[data-bundle="stop_yes"]');
+    at.journal['bundles/b3'] = { ...ON_ITS_WAY, stopping: true };
+    await at.pass(2_100);
+    assert.ok(at.says('bundle.asked') && at.url.includes('bundle=b3'));
+    const before = nows(at);
+    at.journal['bundles/b3'] = refuse('no_such_bundle', 404);
+    await at.pass(2_100);
+    assert.ok(!at.url.includes('bundle=') && !at.says('bundle.gone.title') && at.text().includes('old drive 4'));
+    assert.ok(nows(at) > before);
+    // One that nobody stopped here still says that it's gone, and a journal
+    // that can't be asked says nothing about it.
+    const gone = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY });
+    gone.journal['bundles/b3'] = refuse('no_such_bundle', 404);
+    await gone.pass(2_100);
+    assert.ok(gone.says('bundle.gone.title') && gone.url.includes('bundle=b3'));
+    const quiet = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY, 'POST bundles/b3/stop': {} });
+    await quiet.press('[data-bundle="stop"]');
+    await quiet.press('[data-bundle="stop_yes"]');
+    quiet.journal['bundles/b3'] = new Error('offline');
+    await quiet.pass(4_100);
+    assert.ok(quiet.url.includes('bundle=b3') && !quiet.says('bundle.gone.title'));
+  });
+
+  await test('the stars don\'t wait when something happened on the page', async () => {
+    // Nothing moves, so by themselves they'd be asked for in half a minute.
+    const still = await on('?bundle=b3');
+    await still.pass(6_100);
+    assert.strictEqual(nows(still), 1);
+    // Read again and again, with nothing new in it.
+    const same = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY });
+    await same.pass(12_100);
+    assert.ok(same.reads('bundles/b3').length > 3);
+    assert.strictEqual(nows(same), 1);
+
+    const saved = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY });
+    await saved.pass(4_100);
+    const waits = nows(saved);
+    saved.journal['bundles/b3'] = B3;
+    await saved.pass(2_100);
+    assert.strictEqual(nows(saved), waits + 1);
+
+    const gone = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY });
+    const there = nows(gone);
+    gone.journal['bundles/b3'] = refuse('no_such_bundle', 404);
+    await gone.pass(6_100);
+    assert.strictEqual(nows(gone), there + 1);
+
+    const named = await on('?bundle=b3', { 'POST bundles/b3/name': {} });
+    const old = nows(named);
+    await named.press('[data-bundle="name"]');
+    named.one('[data-bundle-name] input').value = 'takeout';
+    named.fire('submit', named.one('[data-bundle-name]'));
+    await named.settle();
+    assert.strictEqual(nows(named), old + 1);
+
+    const checked = await drive({ check: RUNNING });
+    await checked.pass(6_100);
+    const runs = nows(checked);
+    assert.ok(checked.reads('places/p1').length > 2);
+    assert.strictEqual(runs, 1);
+    checked.journal['places/p1'] = P1;
+    await checked.pass(2_100);
+    assert.strictEqual(nows(checked), runs + 1);
+  });
+
+  await test('stars asked for while an older answer is out are asked for again', async () => {
+    const answers = [];
+    const at = await on('?bundle=b3', { 'bundles/b3': ON_ITS_WAY });
+    at.journal.now = () => new Promise((resolve) => { answers.push(resolve); });
+    await at.pass(30_100);
+    assert.strictEqual(answers.length, 1);
+    // It went while that one was out, and the owner went on to the list. Both
+    // ask, and one more answer is enough for both.
+    at.journal['bundles/b3'] = refuse('no_such_bundle', 404);
+    await at.pass(4_100);
+    at.journal.bundles = listed(() => [row(4)]);
+    await at.press('a.sol-parent');
+    assert.strictEqual(answers.length, 1);
+    answers[0]({ ...NOW, stars: 1 });
+    await at.settle();
+    assert.strictEqual(answers.length, 2);
+    answers[1]({ ...NOW, stars: 2 });
+    await at.pass(4_100);
+    assert.strictEqual(answers.length, 2);
+    assert.strictEqual(at.all('.archive-strip .is-lit').length, 2);
+
+    // Its own turn coming round meanwhile isn't asking for more.
+    const moves = [];
+    const busy = await on('?bundle=b3', { now: () => new Promise((resolve) => { moves.push(resolve); }) });
+    const MOVING = { ...NOW, waiting: { count: 1, bytes: GB, needs_you: 0, first: { id: 'b3', name: 'google, march 2024', why: 'on_its_way', place_has_it: false } } };
+    moves[0](MOVING);
+    await busy.pass(2_100);
+    assert.strictEqual(moves.length, 2);
+    await busy.pass(8_100);
+    moves[1](MOVING);
+    await busy.settle();
+    assert.strictEqual(moves.length, 2);
+  });
+
+  await test('what came in damaged isn\'t said to be missing', async () => {
+    const keeps = async (over) => { const at = await on('?bundle=b3', { 'bundles/b3': { ...B3, original: { is: 'keep', why: 'files_missing' }, ...over } }); return ['damaged', 'missing'].filter((one) => at.says(`bundle.keep.${one}`)); };
+    assert.deepStrictEqual(await keeps({ problems: { damaged: 1 } }), ['damaged']);
+    assert.deepStrictEqual(await keeps({ problems: { damaged: 1, locked: 3 } }), ['damaged']);
+    for (const over of [{ problems: {} }, { problems: {}, not_saved: 2 }, { problems: { damaged: 1 }, not_saved: 2 }, { problems: { damaged: 1 }, closed_folders: 1 }, { problems: { damaged: 1, could_not_read: 1 } }, { problems: { damaged: 1, changed: 1 } }]) assert.deepStrictEqual(await keeps(over), ['missing'], JSON.stringify(over));
+    assert.deepStrictEqual(await keeps({ problems: { damaged: 1 }, original: { is: 'keep', why: 'only_place' } }), []);
+  });
+
   passed();
 })().catch((error) => { console.error(error); process.exit(1); });

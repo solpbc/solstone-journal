@@ -311,8 +311,15 @@
     return `<h2 class="archive-section">${text('journal.window.archive.bundle.shared')}</h2><ul class="archive-shared">${pairs.map(row).join('')}</ul>`;
   }
 
+  // All of it came in, and something in it was damaged already.
+  function cameDamaged(bundle) {
+    const problems = bundle.problems || {};
+    return bundle.original.why === 'files_missing' && many(problems.damaged) && ![problems.could_not_read, problems.changed, bundle.not_saved, bundle.closed_folders].some(many);
+  }
+
   // Why the original has to stay. A copy that isn't whole doesn't count as one.
   function why(bundle) {
+    if (cameDamaged(bundle)) return 'journal.window.archive.bundle.keep.damaged';
     const saved = list(bundle.places).filter((one) => one.state === 'saved');
     if (bundle.original.why === 'not_checked' && saved.length && saved.every(hurt)) return 'journal.window.archive.bundle.keep.unread';
     return KEEP[bundle.original.why] || 'journal.window.archive.bundle.keep.other';
@@ -484,12 +491,15 @@
 
     function take(bundle) {
       const before = standing(state.bundle);
+      const known = Boolean(state.bundle);
       state.bundle = bundle;
       state.missing = false;
       state.error = null;
       const moved = standing(bundle) !== before;
       if (moved || Date.now() - state.askedAt >= ASKED_MS) state.asked = '';
       if (moved) state.unsent = '';
+      // The stars don't wait for their own turn when something happened here.
+      if (moved && known) host.refresh();
       // Asked for and not begun, also from another page or before a reload.
       if (bundle.stopping) Object.assign(state, { asked: 'stop', askedAt: Date.now(), asking: '', unsent: '' });
       if (bundle.removing) Object.assign(state, { asked: 'remove', askedAt: Date.now(), asking: '', unsent: '' });
@@ -528,6 +538,9 @@
         if (error && error.status === 404) {
           const instead = error.payload && error.payload.instead;
           if (instead && instead !== id) { host.open(instead, { replace: true }); return; }
+          // It was stopped, so there's no page for it anymore.
+          if (state.asked === 'stop' && codeOf(error) === 'no_such_bundle') { host.leave(); return; }
+          if (state.bundle && !state.missing) host.refresh();
           state.missing = true;
           state.removed = (state.asked === 'remove' || sent) && codeOf(error) === 'no_such_bundle';
         } else if (!state.bundle) state.error = error;
@@ -634,6 +647,7 @@
         if (gone) return;
         renamed = Date.now();
         Object.assign(state, { saving: false, naming: false, bundle: { ...state.bundle, name } });
+        host.refresh();
       } catch {
         if (gone) return;
         Object.assign(state, { saving: false, unnamed: true });

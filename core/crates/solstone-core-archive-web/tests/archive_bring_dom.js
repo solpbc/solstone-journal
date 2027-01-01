@@ -227,6 +227,16 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     assert.deepStrictEqual(at.opened, [['b8', false]]);
   });
 
+  await test('the disk a computer runs from comes in with a name', async () => {
+    const at = await bring({ drives: { drives: [{ ...OLD, name: '/' }] }, look: { ...LOOK, name: '/' } });
+    const main = at.window.JournalI18n.render('journal.window.archive.setup.main');
+    assert.ok(at.text().includes(main) && !at.text().split(' ').includes('/'));
+    await at.press('d2', 'data-bring-drive');
+    assert.ok(at.text().includes(`&quot;${main}&quot;`) && !at.text().includes('&quot;/&quot;'), at.text());
+    await at.press('send');
+    assert.deepStrictEqual(at.sent.at(-1), ['bundles', { drive: 'd2', name: main }]);
+  });
+
   await test('a drive that can only be read can come in, and one that can\'t be read can\'t', async () => {
     for (const refused of ['cant_write', 'cant_be_checked', 'not_ours']) {
       const at = await bring({ drives: { drives: [{ ...OLD, refused }] } });

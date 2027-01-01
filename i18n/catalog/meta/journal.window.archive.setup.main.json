@@ -1,0 +1,16 @@
+{
+  "description": "Stands in for the name of the disk the journal's computer runs from, on a computer that gives it none. It's shown in a list of drives, inside quotation marks in sentences, and as the suggested name of a bundle.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "63ae044996dec4c4c81446d1ff04a3e18f21e529bdc965d5aa59fcf95a227112",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

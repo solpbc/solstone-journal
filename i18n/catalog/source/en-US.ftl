@@ -909,6 +909,8 @@ journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantit
        *[other] your backup holds the only copy of { $days } days ({ $backup_size }) of older originals, so your journal won't delete it yet. restore them first, then come back to turn off and delete your backup. deleting this backup here changes nothing in the services portal.
     }
 
+journal.window.backup.copy.action.labels.confirm.key = confirm key
+
 journal.window.backup.copy.action.labels.confirm.rotated.key = confirm new key
 
 journal.window.backup.copy.destination.edit.refusals.setup.cut.short = an earlier setup there was cut short and can't be finished, so nothing was saved. use an empty folder in your bucket.
@@ -34450,7 +34452,7 @@ journal.window.archive.why.empty = nothing here yet.
 
 journal.window.archive.why.first = no stars until your first bundle is in.
 
-journal.window.archive.why.first.in = your first bundle is in. its stars start { $day }.
+journal.window.archive.why.first.in = your first bundle is in. the archive's stars start { $day }.
 
 journal.window.archive.why.key.untested = your recovery key hasn't been tested, so there are no stars yet.
 
@@ -34460,13 +34462,13 @@ journal.window.archive.why.nowhere = the archive doesn't have all of "{ $bundle 
 
 journal.window.archive.why.nowhere.unnamed = the archive doesn't have all of one bundle yet, so there are no stars.
 
-journal.window.archive.why.locked = your recovery key doesn't open the copies on "{ $place }", so there are no stars.
+journal.window.archive.why.locked = "{ $place }" has copies your recovery key doesn't open.
 
-journal.window.archive.why.unreadable = some files in "{ $bundle }" couldn't be read back, and the archive has no other copy.
+journal.window.archive.why.unreadable = some files in "{ $bundle }" couldn't be read back.
 
-journal.window.archive.why.unreadable.unnamed = some files couldn't be read back, and the archive has no other copy.
+journal.window.archive.why.unreadable.unnamed = some files couldn't be read back.
 
-journal.window.archive.why.unchecked = "{ $place }" is overdue for a check.
+journal.window.archive.why.unchecked = "{ $place }" needs a check.
 
 journal.window.archive.why.only = "{ $place }" has the archive's only copy.
 
@@ -34643,6 +34645,8 @@ journal.window.archive.setup.title = which drive should the archive use?
 
 journal.window.archive.setup.lede = the files go on the drive you pick. your journal holds the list of what's inside.
 
+journal.window.archive.setup.main = main disk
+
 journal.window.archive.setup.nameless = drive with no name
 
 journal.window.archive.setup.external = an external drive, { $size } free. you can unplug it and keep it anywhere safe. the archive uses one folder and leaves the rest alone.
@@ -34777,7 +34781,7 @@ journal.window.archive.setup.key.what = everything in the archive is locked with
 
 journal.window.archive.setup.key.how = your journal makes the key, and you save it somewhere safe. if you turn on backup later, it uses the same one.
 
-journal.window.archive.setup.key.then = in the backup view, you save the key and then type it in to confirm it. the button for that says "turn on backup", but nothing is backed up until you choose where. once the key is confirmed, come back here.
+journal.window.archive.setup.key.then = in the backup view, you save the key and then type it in to confirm it. nothing is backed up until you choose where. once the key is confirmed, come back here.
 
 journal.window.archive.setup.key.go = make your recovery key
 
@@ -35367,6 +35371,8 @@ journal.window.archive.bundle.keep.saving = keep the original. the archive doesn
 
 journal.window.archive.bundle.keep.missing = keep the original. this bundle doesn't have all of it.
 
+journal.window.archive.bundle.keep.damaged = keep the original. something in it was already damaged when it came in.
+
 journal.window.archive.bundle.keep.key = keep the original. your recovery key hasn't been tested yet.
 
 journal.window.archive.bundle.keep.key.again = keep the original. your recovery key was on screen just before its test, so your journal asks for a small part of it again, to make sure it's saved somewhere.
@@ -35808,7 +35814,7 @@ journal.window.archive.remove.stay = { $count_quantity ->
 
 journal.window.archive.remove.coming = any import from it that isn't ready yet ends if you remove the bundle now.
 
-journal.window.archive.remove.last = if you don't have the original anymore, this is your last copy.
+journal.window.archive.remove.last = if you don't have the original anymore, this could be your last copy.
 
 journal.window.archive.remove.next = go on
 

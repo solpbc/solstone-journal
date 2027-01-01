@@ -1,5 +1,5 @@
 {
-  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. Only what the archive keeps on that drive is meant. The owner's other files there aren't locked.",
+  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. Only what the archive keeps on that drive is meant. The owner's other files there aren't locked. It can also be said beside stars, when only a new bundle is affected. It can be one of the copies or all of them.",
   "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name the owner gave the drive. Keep the quotation marks your language uses around a name.",
   "bundles": [
     "journal-window"
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "698cb8fc0b23ac1801d220a9fda677ce245291b9265322a6f211a809e655ddba",
+  "source_revision": "dab2d4289852d70f998e90abd0f82faeda02050c3c3a92d2f811f0647f340dfe",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

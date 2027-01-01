@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle in the archive. Tells the owner not to throw away the old drive, folder or export it came from, and why. Everything came in, and a file was damaged before that.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7e86a8d52a492b98b5f8311ba6f8d275b532257138f043078bec91fc7921a4c0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

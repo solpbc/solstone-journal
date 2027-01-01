@@ -91,16 +91,19 @@
     },
   };
 
+  // The reasons that are about a bundle no drive has yet.
+  const ABSENT = ['journal.window.archive.why.first', 'journal.window.archive.why.nowhere', 'journal.window.archive.why.nowhere.unnamed'];
+
   function why(now) {
+    const code = now.reason && now.reason.code;
     // Nothing counts yet: nothing was put in, or the first is on its way, or it
-    // is in and too new to count.
-    if (now.stars === undefined) {
+    // is in and too new to count. Something that's wrong is said all the same.
+    if (now.stars === undefined && !Object.hasOwn(WHY, code)) {
       const { mine, inside, coming, first } = waits(now);
       if (!mine && !inside && !coming) return ['journal.window.archive.why.empty'];
       if (first.place_has_it === true && first.counts_from) return ['journal.window.archive.why.first.in', { day: day(first.counts_from) }];
       return ['journal.window.archive.why.first'];
     }
-    const code = now.reason && now.reason.code;
     return Object.hasOwn(WHY, code) ? WHY[code](now) : ['journal.window.archive.why.unknown'];
   }
 
@@ -135,9 +138,10 @@
       return place ? ['journal.window.archive.next.check', { place: place.name }] : ['journal.window.archive.next.look'];
     },
     see_files: () => ['journal.window.archive.next.files'],
-    // With nothing on its way, what's left is the two weeks. The original isn't
-    // to go meanwhile, nor after them with one drive.
-    wait: (now) => [waits(now).coming ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep'],
+    // "it" is what the reason before it was about, so that has to be what's on
+    // its way. Otherwise what's left is time, and the original isn't to go
+    // meanwhile, nor afterwards with one drive.
+    wait: (now) => [ABSENT.includes(why(now)[0]) ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep'],
     unread_files(now, step) {
       const bundle = bundleName(now, step.bundle);
       return bundle ? ['journal.window.archive.next.missing', { bundle }] : ['journal.window.archive.next.look'];

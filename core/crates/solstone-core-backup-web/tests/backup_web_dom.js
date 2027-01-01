@@ -3848,6 +3848,22 @@ asyncCase('a first key whose reply was lost opens all the same', async () => {
   assert.strictEqual(journal.sent('keys/generate'), 1);
 });
 
+for (const [name, over, label] of [
+  ['with nowhere to back up to', { destination: { repository: null, backend: null, credentials_set: false } }, 'confirm.key'],
+  ['with no destination at all', { destination: null }, 'confirm.key'],
+  ['with a saved destination', {}, 'enable'],
+  ['with backup on', { enabled: true }, 'confirm.rotated.key'],
+]) {
+  asyncCase('confirming the key says what it does ' + name, async () => {
+    const harness = await openBackup(backupJournal({ ...on(), enabled: false, recovery_key_confirmed: false, ...over }));
+    add(harness.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+    const submits = add(harness.confirmForm, 'button', { type: 'submit', 'data-confirm-submit': '' });
+    await harness.press('continue-confirm');
+    assert.strictEqual(harness.panelShown(), 'confirm');
+    assert.strictEqual(submits.textContent, messageOf(harness, 'journal.window.backup.copy.action.labels.' + label));
+  });
+}
+
 asyncCase('a confirmed key goes on after a lost reply, unless it was confirmed already', async () => {
   const waiting = { ...on(), mode: 'operated', recovery_key_confirmed: false };
   const journal = backupJournal(waiting, (url, body, it) => { it.saved = { ...it.saved, recovery_key_confirmed: true }; });

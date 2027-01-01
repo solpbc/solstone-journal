@@ -18,7 +18,8 @@
   const plain = (id, args) => global.JournalI18n.render(id, args);
   const icon = (name) => `<span class="archive-icon" aria-hidden="true">${global.ConveyIcons.svg(name)}</span>`;
   const size = (bytes) => global.SolArchiveStars.size(bytes);
-  const nameOf = (drive) => (drive && drive.name) || plain('journal.window.archive.setup.nameless');
+  // The disk a computer runs from can have no name but where it is.
+  const nameOf = (drive) => (drive && drive.name === '/' ? plain('journal.window.archive.setup.main') : (drive && drive.name) || plain('journal.window.archive.setup.nameless'));
   const counted = (value) => [['count_quantity', global.JournalI18n.cardinalQuantity(value)], ['count', value.toLocaleString(global.JournalI18n.formatLocale)]];
   const codeOf = (error) => (error && ((error.payload && error.payload.reason_code) || error.reasonCode)) || '';
   const list = (value) => (Array.isArray(value) ? value : []);
@@ -299,7 +300,7 @@
         // A drive that says nothing isn't an empty one.
         if (!answer || answer.quiet) throw refused(answer ? 'quiet' : 'other');
         state.look = answer;
-        state.name = source.name = state.look.name || source.name;
+        state.name = source.name = state.look.name ? nameOf(state.look) : source.name;
       } catch (error) {
         if (gone || mine !== turn) return;
         if (source.drive && codeOf(error) === 'drive_gone') { unknown(); return; }

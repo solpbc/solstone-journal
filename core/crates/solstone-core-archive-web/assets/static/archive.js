@@ -189,7 +189,8 @@
     let page = pageFrom(global.location.search);
     let bundle = bundleFrom(global.location.search);
     let open = false;
-    let reading = false;
+    let reading = null;
+    let again = null;
     let readAt = 0;
     let goodAt = 0;
     let missed = 0;
@@ -386,9 +387,19 @@
       say('error');
     }
 
-    async function read({ fresh = false } = {}) {
-      if (reading) return;
-      reading = true;
+    // What's asked for while an answer is out is asked again after it: that one
+    // can be from before whatever just happened.
+    function read({ fresh = false } = {}) {
+      if (!reading) {
+        reading = ask(fresh).finally(() => { reading = null; });
+        return reading;
+      }
+      const next = () => { again = null; return gone ? undefined : read({ fresh: true }); };
+      again = again || reading.then(next, next);
+      return again;
+    }
+
+    async function ask(fresh) {
       readAt = Date.now();
       try {
         const answer = await ctx.read(NOW, { fresh });
@@ -403,8 +414,6 @@
         missed += 1;
         if (now) draw();
         else failed(error);
-      } finally {
-        reading = false;
       }
     }
 
@@ -492,7 +501,7 @@
     ctx.visibleInterval(() => {
       panel?.tick();
       const due = stars().moving(now) ? 0 : missed ? AGAIN_MS : QUIET_MS;
-      if (Date.now() - readAt >= due) read({ fresh: true });
+      if (!reading && Date.now() - readAt >= due) read({ fresh: true });
     }, TICK_MS);
   }
 

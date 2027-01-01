@@ -19359,6 +19359,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.archive.bundle.keep.damaged",
+      "resource": "m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6b6565702e64616d61676564",
+      "namespace": "journal.window.archive.bundle.keep",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.archive.bundle.keep.key",
       "resource": "m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6b6565702e6b6579",
       "namespace": "journal.window.archive.bundle.keep",
@@ -25897,6 +25909,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.archive.setup.main",
+      "resource": "m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e6d61696e",
+      "namespace": "journal.window.archive.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.archive.setup.nameless",
       "resource": "m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e6e616d656c657373",
       "namespace": "journal.window.archive.setup",
@@ -31267,6 +31291,18 @@
       "id": "journal.window.backup.copy.action.labels.cleanup.waiting",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636c65616e75702e77616974696e67",
       "namespace": "journal.window.backup.copy.action.labels.cleanup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.action.labels.confirm.key",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e6b6579",
+      "namespace": "journal.window.backup.copy.action.labels.confirm",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

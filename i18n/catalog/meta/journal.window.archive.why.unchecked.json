@@ -1,5 +1,5 @@
 {
-  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. A check reads everything on the drive back.",
+  "description": "Reason for the number of stars, shown beside them. One next step follows it as its own sentence. A check reads everything on the drive back. The last check can be over a year ago, or the drive was away or emptied and nobody has read it since.",
   "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name the owner gave the drive. Keep the quotation marks your language uses around a name.",
   "bundles": [
     "journal-window"
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "d2ea00623d44b1f054252dd5e1ab258c9ab05e43a6059f6c245599947c8108a6",
+  "source_revision": "c3064f30ec6fb743eed93c68c08e35a68f8752d840f09136d2f8304ecd00b01b",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

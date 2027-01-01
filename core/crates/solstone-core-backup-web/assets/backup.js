@@ -386,6 +386,7 @@
       "pause": window.JournalI18n.render('journal.window.backup.copy.action.labels.pause'),
       "resume": window.JournalI18n.render('journal.window.backup.copy.action.labels.resume'),
       "enable": window.JournalI18n.render('journal.window.backup.copy.action.labels.enable'),
+      "confirm_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.confirm.key'),
       "confirm_rotated_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.confirm.rotated.key'),
       "backup_now": window.JournalI18n.render('journal.window.backup.copy.action.labels.backup.now'),
       "view_key": window.JournalI18n.render('journal.window.backup.copy.action.labels.view.key'),
@@ -594,9 +595,10 @@
     if (name === 'confirm') {
       const submitBtn = root.querySelector('[data-confirm-submit]');
       if (submitBtn) {
-        submitBtn.textContent = (state.enabled || state.mode === 'operated')
-          ? (actionLabels.confirm_rotated_key || actionLabels.enable || '')
-          : (actionLabels.enable || '');
+        const on = state.enabled || state.mode === 'operated';
+        // With nowhere to back up to yet, it confirms the key and turns nothing on.
+        submitBtn.textContent = on ? actionLabels.confirm_rotated_key
+          : state.destination?.credentials_set ? actionLabels.enable : actionLabels.confirm_key;
       }
     }
     if (name === 'intro') {

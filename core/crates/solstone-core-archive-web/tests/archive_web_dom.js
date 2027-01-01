@@ -357,6 +357,31 @@ function words(now) {
     assert.strictEqual(await shown(settled), await shown(on({ bundles: 9 })));
   });
 
+  await test('only what is on its way is called that', () => {
+    const IN = { place_has_it: true, counts_from: '2027-01-18' };
+    const next = (over) => words(on({ next: { do: 'wait' }, ...over }))[1];
+    const coming = next({ stars: undefined, reason: undefined, waiting: waiting() });
+    assert.ok(/on its way/.test(coming), coming);
+    assert.strictEqual(next({ stars: 0, reason: { code: 'nowhere', bundle: 'b7' }, waiting: waiting() }), coming);
+    // The first is in, and it's another one that isn't yet.
+    const keep = next({ stars: undefined, reason: undefined, waiting: waiting({ count: 2, bytes: 115 * GB, saved: { count: 1, bytes: 3 * GB } }, IN) });
+    assert.ok(/keep your originals/.test(keep), keep);
+    // The drive is being read again while something else comes in.
+    for (const code of ['unreadable', 'not_checked']) assert.strictEqual(next({ stars: 0, reason: { code, bundle: 'b3', name: 'google, march 2024', place: 'p1' }, waiting: waiting() }), keep);
+  });
+
+  await test('what is wrong is said before anything counts', async () => {
+    // Its two weeks aren't over, and the drive already gave some of it back wrong.
+    const hurt = on({ stars: undefined, reason: { code: 'unreadable', bundle: 'b3', name: 'google, march 2024', place: 'p1' }, next: { do: 'see_files', bundle: 'b3', place: 'p1' }, bundles: 2, waiting: waiting({ count: 1, saved: { count: 1, bytes: GB } }, { place_has_it: true, counts_from: '2027-01-18' }) });
+    assert.deepStrictEqual(words(hurt), words(on({ stars: 0, reason: hurt.reason, next: hurt.next })));
+    const at = page({ answers: [hurt] });
+    await at.open();
+    assert.ok(at.root.innerHTML.includes('google, march 2024') && !/on its way/.test(at.root.innerHTML) && !/is-lit/.test(at.root.innerHTML));
+    // A reason this page doesn't know isn't taken for one.
+    const odd = { ...hurt, reason: { code: 'something_new' } };
+    assert.ok(words(odd)[0].includes(page().stars.day('2027-01-18')));
+  });
+
   await test('making room names a place only when the journal says which', () => {
     const room = (next, first = {}) => words(on({ next: { do: 'make_room', ...next }, waiting: waiting({ needs_you: 1 }, { why: 'make_room', ...first }) }))[1];
     assert.ok(room({ on: 'p1' }).includes('blue drive'));
@@ -612,6 +637,16 @@ function words(now) {
     await at.press('use');
     await at.press('anyway');
     assert.deepStrictEqual(at.sent, [{ drive: 'd2', kind: 'internal', internal_ok: true }]);
+  });
+
+  await test('the disk a computer runs from has a name to go by', async () => {
+    const at = await setup({ drives: [{ ...ODD, kind: 'internal', name: '/' }] });
+    const main = page().window.JournalI18n.render('journal.window.archive.setup.main');
+    assert.ok(main && at.shows().includes(`<b>${main}</b>`) && !at.shows().includes('<b>/</b>'));
+    await at.choose('d3');
+    await at.press('use');
+    await at.press('anyway');
+    assert.deepStrictEqual(at.sent, [{ drive: 'd3', kind: 'internal', internal_ok: true, name: main }]);
   });
 
   await test('what the journal cannot tell is asked, and the owner\'s answer is what goes', async () => {
