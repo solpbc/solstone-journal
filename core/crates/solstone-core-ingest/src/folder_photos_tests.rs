@@ -1774,7 +1774,7 @@ async fn ac6_two_clocks_folder_event_linkage_capture_day_placement_and_undated_r
         StatusCode::OK
     );
 
-    // Configure with non-"all" range ("30d") plus explicit keep_candidate_ids for undated-1.
+    // Anchor the 30 days to DENVER_SPLIT_NOW_MS. The "30d" preset uses the system clock.
     let (st_cfg, b_cfg) = send_json(
         &app,
         Method::POST,
@@ -1783,7 +1783,7 @@ async fn ac6_two_clocks_folder_event_linkage_capture_day_placement_and_undated_r
         Some(json!({
             "folder_id": "two-clocks",
             "interpretation": "personal_photo_collection",
-            "range": "30d",
+            "range": { "since": "2026-11-08T03:00:00Z", "until": "2026-12-08T03:00:00Z" },
             "keep_candidate_ids": ["undated-1"],
         })),
     )
@@ -1803,7 +1803,7 @@ async fn ac6_two_clocks_folder_event_linkage_capture_day_placement_and_undated_r
     assert_eq!(
         wanted.len(),
         6,
-        "all 6 candidates must be leased under 30d + undated override"
+        "all 6 candidates must be leased in the fixed window with the undated override"
     );
 
     let expected_days = [
