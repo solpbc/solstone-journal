@@ -3192,7 +3192,7 @@ journal.window.settings.speech.packs.metered.active = ジャーナルのコン�
 
 journal.window.settings.speech.packs.metered.unknown = ジャーナルのコンピューターは、接続が従量制かどうか判別できません。データ容量に制限がある場合は自動ダウンロードをオフにしてください。
 
-journal.window.settings.speech.packs.policy.auto.help = オンのときは、ジャーナルで必要になったときに、ジャーナルのコンピューターが音声認識パックをダウンロードします。オフのときは、ここで自分でパックをインストールします。インストールするまで、ヨーロッパ言語はParakeetが文字起こしし（Parakeetのファイルがない場合は、先にダウンロードされます）、ほかの言語の録音は待機します。インストール済みのパックはオフラインでも動作し続けます。
+journal.window.settings.speech.packs.policy.auto.help = オンにすると、ジャーナルで必要になったときにジャーナルのコンピューターが音声認識パックをダウンロードします。オフのときは、ここで自分でパックをインストールします。インストールするまで、ヨーロッパ言語はParakeetが文字起こしします。Parakeetのファイルがない場合は、先にダウンロードされます。ほかの言語の録音は待機します。インストール済みのパックはオフラインでも動作し続けます。
 
 journal.window.settings.speech.packs.policy.auto.label = 音声認識パックを自動でダウンロード
 
@@ -3314,7 +3314,7 @@ journal.window.settings.spoken.language.found.computer = ジャーナルのコ�
 
 journal.window.settings.spoken.language.found.recordings = 最近の録音の一部が{ $language }のため、ジャーナルは{ $language }を選びました。Parakeetは{ $language }と、英語を含むほかの24のヨーロッパ言語を文字起こしします。{ $language }を話さない場合は、ここで自分の言語を選んでください。
 
-journal.window.settings.spoken.language.help = ほかのデバイスやインポート分も含め、ジャーナルに入る録音に適用されます。完了した文字起こしの言語は変わらず、音声認識パックを待っている録音も、ほとんどは今の言語のままです。これは文字起こしが想定する言語を指定するもので、翻訳はせず、聞こえたとおりの言葉を残します。英語と、スウェーデン語のように音声認識パックのないヨーロッパ言語を混ぜて話す場合は、英語ではないほうの言語を選んでください。音声認識モデルのParakeetが両方を文字起こしします。選んだ言語で音声認識パックを使うかどうかは、下のカードに表示されます。
+journal.window.settings.spoken.language.help = 録音がジャーナルに届いた時点で適用されます。ほかのデバイスから届いた録音とインポートした録音も対象です。完了した文字起こしの言語は変わらず、音声認識パックを待っている録音も、ほとんどは今の言語のままです。これは文字起こしが想定する言語を指定するもので、翻訳はせず、聞こえたとおりの言葉を残します。英語と、スウェーデン語のように音声認識パックのないヨーロッパ言語を混ぜて話す場合は、英語ではないほうの言語を選んでください。音声認識モデルのParakeetが両方を文字起こしします。選んだ言語で音声認識パックを使うかどうかは、下のカードに表示されます。
 
 journal.window.settings.spoken.language.option.follow = { $language }（ジャーナルの言語に合わせる）
 

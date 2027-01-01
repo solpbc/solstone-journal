@@ -3259,7 +3259,7 @@ journal.window.home.visible.text.from.your.devices.and.apps = デバイスとア
 
 journal.window.home.visible.text.it.appears.here.as.text = ここにテキストとして表示されます。
 
-journal.window.home.visible.text.leave.out.of.this.week = 週のページから外す
+journal.window.home.visible.text.leave.out.of.this.week = 週のページから除外
 
 journal.window.home.visible.text.left.out.of.this.week = 週のページから除外済み ·
 
@@ -3417,7 +3417,7 @@ journal.window.home.week.leave.out.apply.failed = 外せませんでした。何
 
 journal.window.home.week.leave.out.undo.failed = 元に戻せませんでした。何も変更されていません。
 
-journal.window.home.week.left.out.unreadable = 外したものをジャーナルが確認できません。保存済みの記憶と引用は、今のところ非表示になっています。
+journal.window.home.week.left.out.unreadable = 除外したものをジャーナルが確認できません。保存済みの記憶と引用は、今のところ非表示になっています。
 
 journal.window.home.week.load.failed = この週を読み込めませんでした。再読み込みしてもう一度お試しください。
 
@@ -3453,7 +3453,7 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
-journal.window.home.week.navigation.saved = { $week }の保存済みのページを開く
+journal.window.home.week.navigation.saved = 「{ $week }」の保存済みページを開く
 
 journal.window.home.week.navigation.today = 今日
 

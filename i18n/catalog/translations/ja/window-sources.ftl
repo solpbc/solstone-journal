@@ -397,7 +397,7 @@ journal.window.sources.bluesky.likes.all = { $quantity ->
 }
 
 journal.window.sources.bluesky.likes.back = { $quantity ->
-   *[other] いいね{ $count }件を復元しました。
+   *[other] いいねを{ $count }件復元しました。
 }
 
 journal.window.sources.bluesky.likes.clear = 選択を解除
@@ -405,7 +405,7 @@ journal.window.sources.bluesky.likes.clear = 選択を解除
 journal.window.sources.bluesky.likes.dates = 開始日には、終了日以前の日付を選んでください。
 
 journal.window.sources.bluesky.likes.days = { $quantity ->
-   *[other] これらのいいねは、{ $count }日間はゴミ箱から復元できます。
+   *[other] 選択したいいねは、{ $count }日間、ゴミ箱から復元できます。
 }
 
 journal.window.sources.bluesky.likes.empty = この期間に保存済みのいいねはありません。
@@ -414,18 +414,18 @@ journal.window.sources.bluesky.likes.error = これらのいいねを読み込�
 
 journal.window.sources.bluesky.likes.from = 開始日
 
-journal.window.sources.bluesky.likes.future = 新しいいいねは引き続きジャーナルに入ります。止めるには、このアカウントから取り込む内容を変更してください。
+journal.window.sources.bluesky.likes.future = 今後付けるいいねは引き続きジャーナルに入ります。止めるには、このアカウントから取り込む内容を変更してください。
 
 journal.window.sources.bluesky.likes.loading = 保存済みのいいねを読み込んでいます…
 
-journal.window.sources.bluesky.likes.local = 変更されるのはジャーナルだけです。Blueskyのいいねはそのまま残ります。ジャーナルの要約には、引き続きこれらのいいねへの言及が残る場合があります。
+journal.window.sources.bluesky.likes.local = 変更されるのはジャーナルだけです。Blueskyのいいねはそのまま残ります。ジャーナルの要約には、引き続きこれらのいいねが出てくることがあります。
 
 journal.window.sources.bluesky.likes.move = { $quantity ->
    *[other] いいね{ $count }件をゴミ箱へ移動
 }
 
 journal.window.sources.bluesky.likes.moved = { $quantity ->
-   *[other] いいね{ $count }件をゴミ箱へ移動しました。
+   *[other] いいねを{ $count }件ゴミ箱へ移動しました。
 }
 
 journal.window.sources.bluesky.likes.moving = いいねをゴミ箱へ移動しています · { $done }/{ $total }
@@ -443,7 +443,7 @@ journal.window.sources.bluesky.likes.retry = この画面を離れてもかま�
 journal.window.sources.bluesky.likes.review = 保存済みのいいねを確認
 
 journal.window.sources.bluesky.likes.skipped = { $quantity ->
-   *[other] 変更されたか利用できなかったいいね{ $count }件をスキップしました。
+   *[other] 変更されたか利用できなかったいいねを{ $count }件スキップしました。
 }
 
 journal.window.sources.bluesky.likes.through = 終了日
