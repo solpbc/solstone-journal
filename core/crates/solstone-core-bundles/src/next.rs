@@ -53,6 +53,8 @@ pub struct OnWayOut {
     pub id: String,
     /// It's about many bundles, and can take days.
     pub is_many: bool,
+    /// All that's left is to clear up. That needs no place.
+    pub is_clearing: bool,
     pub rest: OutRest,
     pub since: Option<Since>,
 }
@@ -72,6 +74,8 @@ pub struct OnWay {
 pub struct OnRecord {
     pub id: String,
     pub off: bool,
+    /// The owner turned it off. That's only one of the reasons for `off`.
+    pub turned_off: bool,
     /// That's why it's off. A save to it begins anew on another one.
     pub is_lost: bool,
     /// There's something on it that can be removed.
@@ -134,8 +138,12 @@ impl Records {
         let clear = self.bundles.iter().filter(|old| replaced.contains(&old.id));
         let imports = self.imports.iter().cloned();
         let imports = imports.map(|(bundle, file)| Todo::Import { bundle, file });
+        // What's away or lost is for the one that's going on to say. What was
+        // stopped is cleared up all the same, or it would stay there unsealed.
+        let is_on = self.places.iter().any(|place| !place.turned_off);
         let out = |is_many: bool| {
-            let outs = self.outs.iter().filter(move |out| out.is_many == is_many);
+            let outs = self.outs.iter().filter(move |out| is_on || out.is_clearing);
+            let outs = outs.filter(move |out| out.is_many == is_many);
             let outs = outs.filter(|out| out_goes_on(&out.rest, out.since.as_ref(), facts));
             outs.map(|out| Todo::Out(out.id.clone()))
         };
@@ -263,6 +271,8 @@ fn wants_check(place: &OnRecord, now: Timestamp) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::slice;
+
     use super::*;
 
     const ROOM: i64 = 1000;
@@ -546,6 +556,7 @@ mod tests {
         let out = |id: &str, is_many, rest| OnWayOut {
             id: id.into(),
             is_many,
+            is_clearing: false,
             rest,
             since: Some(Since {
                 mounts: MOUNTS,
@@ -570,7 +581,48 @@ mod tests {
         let now = records.next(&facts(MOUNTS, ROOM));
         assert_eq!(now, [todo("one"), list.clone(), todo("all")]);
         let mounted = records.next(&facts(MOUNTS + 1, ROOM));
-        assert_eq!(mounted, [todo("one"), todo("waits"), list, todo("all")]);
+        assert_eq!(
+            mounted,
+            [todo("one"), todo("waits"), list.clone(), todo("all")]
+        );
+        // With everything turned off it stays as it is, and one drive is enough
+        // to go on. A lost one still has something to say about it.
+        let with = |places: Vec<OnRecord>| {
+            let records = Records {
+                places,
+                ..records.clone()
+            };
+            records.next(&facts(MOUNTS, ROOM))
+        };
+        let off = OnRecord {
+            off: true,
+            turned_off: true,
+            ..place()
+        };
+        let lost = OnRecord {
+            off: true,
+            is_lost: true,
+            ..place()
+        };
+        assert_eq!(with(vec![off.clone()]), slice::from_ref(&list));
+        for other in [place(), lost] {
+            let now = with(vec![off.clone(), other]);
+            assert_eq!(now, [todo("one"), list.clone(), todo("all")]);
+        }
+        // What was stopped goes from where it was going all the same.
+        let stopped = Records {
+            places: vec![off],
+            outs: vec![
+                out("one", false, OutRest::GoesOn),
+                OnWayOut {
+                    is_clearing: true,
+                    ..out("clears", false, OutRest::GoesOn)
+                },
+            ],
+            ..records.clone()
+        };
+        let now = stopped.next(&facts(MOUNTS, ROOM));
+        assert_eq!(now, [todo("clears"), list]);
     }
 
     #[test]

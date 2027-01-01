@@ -73,6 +73,9 @@ struct Ready {
 struct Target {
     goal: Goal,
     room: u64,
+    /// A place is on that drive, or one was that's lost. What comes out there
+    /// can't be brought in from there.
+    on_a_place: bool,
 }
 
 impl Archive {
@@ -89,6 +92,8 @@ impl Archive {
         let Some((folder, line)) = self.really(&path, until) else {
             return Ok(None);
         };
+        let on_a_place = self.workspace().place_around(&folder)?.is_some();
+        let volume = line.clone();
         let target = self.of_drive(&line, left(until), move |workspace| {
             let goal = workspace.can_go_to(&folder).map_err(|no| {
                 No::now(match no {
@@ -99,7 +104,12 @@ impl Archive {
                 })
             })?;
             let room = workspace.room_for_out(&folder)?;
-            Ok::<_, No>(Target { goal, room })
+            let on_a_place = on_a_place || workspace.has_a_lost_place(&volume)?;
+            Ok::<_, No>(Target {
+                goal,
+                room,
+                on_a_place,
+            })
         });
         let Some(target) = target.transpose()? else {
             return Ok(None);
@@ -281,9 +291,21 @@ impl Records {
         }
         let target = || last(&out.asked.to.mount);
         let mut waits = match wait {
-            OutWait::PlaceGone { place } => json!({"why": "plug_in_place", "place": place}),
+            OutWait::PlaceGone { place } => {
+                let mut waits = json!({"why": "plug_in_place", "place": place});
+                if let Ok(known) = self.place_called(place) {
+                    waits["place_name"] = self.owner.place_name(known).into();
+                }
+                waits
+            }
             OutWait::PlaceLocked => json!({"why": "failed", "code": "place_locked"}),
-            OutWait::TargetGone => json!({"why": "plug_in_target", "target": target()}),
+            OutWait::TargetGone => {
+                let mut waits = json!({"why": "plug_in_target", "target": target()});
+                if out.is_target_there {
+                    waits["there"] = true.into();
+                }
+                waits
+            }
             OutWait::TargetFull { free_up } => {
                 json!({"why": "make_room", "target": target(), "free_up": free_up})
             }
@@ -333,15 +355,30 @@ impl Records {
         if let Some(ended) = &out.ended {
             shown["ended"] = ended.clone().into();
         }
+        let is_back = matches!(out.asked.what, TakeOut::Lost { .. }) && out.rest == OutRest::Done;
+        if is_back {
+            shown["instead_of"] = json!(self.still_to_come_again(&out.came));
+        }
         shown
+    }
+
+    /// What it can be brought in for: the ones that came out, are lost, and that
+    /// nothing was brought in for since.
+    fn still_to_come_again<'a>(&self, came: &'a [String]) -> Vec<&'a str> {
+        let all = came.iter().map(String::as_str);
+        all.filter(|id| self.is_lost(id) && self.brought_again(id).is_none())
+            .collect()
     }
 
     /// The first one that waits for the owner.
     pub(crate) fn out_for_owner(&self) -> Option<Value> {
         self.outs.iter().find_map(|out| {
-            let waits = self.out_waits(out)?;
-            let (id, name) = (&out.asked.id, &out.asked.name);
-            Some(json!({"id": id, "name": name, "why": waits["why"]}))
+            let mut waits = self.out_waits(out)?;
+            // What can be done is on its own page.
+            waits.as_object_mut()?.remove("can");
+            waits["id"] = out.asked.id.clone().into();
+            waits["name"] = out.asked.name.clone().into();
+            Some(waits)
         })
     }
 
@@ -397,6 +434,9 @@ pub(crate) async fn look(State(archive): State<Arc<Archive>>, bytes: Bytes) -> R
             Some(target) => {
                 let fits = ready.lacks(&target).is_none();
                 out["room"] = json!({"free": target.room, "fits": fits});
+                if target.on_a_place {
+                    out["a_place"] = true.into();
+                }
             }
         }
         Ok(out)

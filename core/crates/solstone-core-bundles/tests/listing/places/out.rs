@@ -1254,6 +1254,8 @@ fn whole_ones_behind_a_damaged_one() {
             true => assert_eq!(damaged, missing.len()),
             false => assert_eq!(there.len(), so_far),
         }
+        // What can't be read never will be. What was left behind may.
+        assert_eq!(out.came.contains(&id), comes_back);
     }
 }
 
@@ -1517,9 +1519,13 @@ fn ended_and_then_not() {
     workspace.finish_out(&asked.id).unwrap();
     let out = outside.goes_on(&outside.drives, &asked);
     assert_eq!(out.rest, OutRest::Waits(OutWait::TargetGone));
+    // It's on none of the drives, so it's the computer's own disk.
+    assert!(out.asked.to.mount.as_os_str().is_empty() && out.is_target_there);
     fs::rename(&away, to).unwrap();
+    assert!(workspace.out(&asked.id).unwrap().is_target_there);
     workspace.try_out_again(&asked.id).unwrap();
-    assert!(is_full(&outside.goes_on(&outside.drives, &asked)));
+    let out = outside.goes_on(&outside.drives, &asked);
+    assert!(is_full(&out) && !out.is_target_there);
     outside.drives.free.set(1 << 40);
     workspace.try_out_again(&asked.id).unwrap();
     let out = outside.goes_on(&outside.drives, &asked);
@@ -1551,6 +1557,7 @@ fn one_bundle_of_three() {
     let names: BTreeMap<_, _> = tree(&all);
     let names: Vec<_> = names.keys().map(|path| path.to_str().unwrap()).collect();
     assert_eq!(names, ["missing.txt", "two", "two/b.txt"]);
+    assert_eq!(out.came, [second]);
     let said = fs::read_to_string(all.join("missing.txt")).unwrap();
     assert!(said.starts_with("all 1 of "), "{said}");
     assert!(said.contains("\nbundles 1 of 3\n"), "{said}");
@@ -1559,6 +1566,35 @@ fn one_bundle_of_three() {
     assert_eq!((out.missing.files, out.missing.folders), (33, 1));
     let many = ("one/many".to_owned(), NotOut::Damaged);
     assert!(outside.missing(&out).contains(&many));
+}
+
+/// The drive dies between two of them, and the owner takes what there is.
+#[test]
+fn ended_after_the_first_of_two() {
+    let (outside, first) = Outside::with(small_bundle);
+    fs::remove_dir_all(outside.desk.source.path()).unwrap();
+    let before = outside.desk.pieces();
+    outside.desk.put("b.txt", "b");
+    let second = outside.saves();
+    let pieces = outside.desk.drive.path().join("solstone-archive/pieces");
+    let dies = outside.drives.at_each(|step, path| {
+        let is_second = path.starts_with(&pieces) && !before.contains(&path.to_path_buf());
+        if step == Step::Read && is_second && !outside.away().exists() {
+            fs::rename(outside.desk.drive.path(), outside.away()).unwrap();
+        }
+        Ok(())
+    });
+    let bundles = [(first.as_str(), "one"), (second.as_str(), "two")];
+    let asked = outside.asked(TakeOut::Everything, "all", &bundles);
+    let out = outside.takes_with(&dies, &asked);
+    let gone = matches!(out.rest, OutRest::Waits(OutWait::PlaceGone { .. }));
+    assert!(gone && out.came.is_empty(), "{out:?}");
+    let workspace = outside.desk.workspace(&outside.drives);
+    workspace.finish_out(&asked.id).unwrap();
+    let out = outside.goes_on(&outside.drives, &asked);
+    let all = outside.is_done(&out, &["all"]);
+    assert!(all.join("one").exists() && !all.join("two/b.txt").exists());
+    assert_eq!((out.missing.files, out.came), (1, vec![first]));
 }
 
 /// The disk gets full under it, whatever was said of it before, and the owner

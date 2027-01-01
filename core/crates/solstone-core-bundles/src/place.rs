@@ -214,6 +214,9 @@ pub(crate) struct Place {
     /// The owner turned it off. Nothing is done with it until it's added again.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) off: bool,
+    /// When that was.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) off_at: Option<String>,
     /// When the owner said that the drive is lost or dead. It counts for nothing
     /// until it's added again. What was on it stays on record.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -967,6 +970,7 @@ impl<'a> Workspace<'a> {
                     gone_at: None,
                     another: false,
                     off: false,
+                    off_at: None,
                     lost: None,
                 }
             }
@@ -974,7 +978,7 @@ impl<'a> Workspace<'a> {
         place.folder = (&folder).into();
         place.inside = (&self.inside(&folder)).into();
         (place.gone_at, place.newer) = (None, None);
-        place.off = false;
+        (place.off, place.off_at) = (false, None);
         self.save_place(&place)?;
         let set_up = drive.set_up(&place, &self.journal).map_err(Trouble::Drive);
         let mut trying: Trying = self.kept(TRYING)?;
@@ -1146,7 +1150,12 @@ impl<'a> Workspace<'a> {
     /// and [`Workspace::add_place`] goes on with one.
     pub fn turn_off(&self) -> Done<()> {
         let _lease = self.lease()?;
+        // The same for all of them, because it's one step.
+        let now = jiff::Timestamp::now().to_string();
         for mut place in self.places_on_record()? {
+            if !place.off {
+                place.off_at = Some(now.clone());
+            }
             place.off = true;
             self.save_place(&place)?;
         }
@@ -1175,6 +1184,7 @@ impl<'a> Workspace<'a> {
         OnRecord {
             id: place.id.clone(),
             off,
+            turned_off: place.off,
             is_lost,
             has_left: !off && self.has_left(place),
             holds_any: there().next().is_some(),

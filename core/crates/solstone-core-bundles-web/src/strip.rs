@@ -11,7 +11,7 @@ use axum::response::Response;
 use jiff::{SignedDuration, Timestamp};
 use serde::Serialize;
 use serde_json::{Value, json};
-use solstone_core_bundles::{DriveKind, KnownPlace, Tone};
+use solstone_core_bundles::{DriveKind, KnownPlace, Saved, Tone};
 
 use crate::Archive;
 use crate::answer::{code_of, read};
@@ -207,6 +207,9 @@ impl Records {
             if !to_keep.is_empty() {
                 out["keep_key"] = to_keep.into();
             }
+            if let Some(was) = self.was_on() {
+                out["was"] = was;
+            }
             return out;
         }
         let items = self.items();
@@ -239,7 +242,16 @@ impl Records {
             let lost = items.iter().filter(|item| item.lost.is_some());
             if reason.code == "lost_drive" {
                 out["reason"]["bytes"] = lost.clone().map(|item| item.bytes).sum::<u64>().into();
-                out["reason"]["count"] = lost.count().into();
+                out["reason"]["count"] = lost.clone().count().into();
+                // It's in no part of the bar, so this is the only name for it.
+                // None when something of it was only on another one.
+                let had_all = |place: &&KnownPlace| {
+                    let mut lost = lost.clone();
+                    lost.all(|item| place.holds.contains_key(&item.id))
+                };
+                if let Some(place) = reason.place.filter(had_all) {
+                    out["reason"]["place_name"] = self.owner.place_name(place).into();
+                }
             }
         }
         if let Some(waiting) = self.waiting(&items) {
@@ -255,6 +267,27 @@ impl Records {
             out["out"] = waits;
         }
         out
+    }
+
+    /// The last one that was turned off, when nothing is on. What's on it is
+    /// still there.
+    fn was_on(&self) -> Option<Value> {
+        let off = self.unused.iter().filter(|place| place.lost.is_none());
+        let place = off.max_by_key(|place| (&place.off_at, place.holds.len()))?;
+        let mut out = self.with_all_on(place);
+        if let Some(at) = &place.off_at {
+            out["since"] = self.day(at).into();
+        }
+        Some(out)
+    }
+
+    /// A place, and how much it has all of.
+    pub(crate) fn with_all_on(&self, place: &KnownPlace) -> Value {
+        let is_whole = |saved: &&Saved| whole(place, &saved.id).is_some();
+        let all = self.saved.iter().filter(is_whole);
+        let bytes = all.clone().map(|saved| saved.bytes).sum::<u64>();
+        let name = self.owner.place_name(place);
+        json!({"place": place.id, "name": name, "bundles": all.count(), "bytes": bytes})
     }
 
     /// A drive that's lost comes before everything else, for as long as there's
@@ -620,6 +653,7 @@ mod tests {
             added: ago(400),
             seen: ago(days),
             off: false,
+            off_at: None,
             lost: None,
             there: true,
             another: false,
@@ -1135,12 +1169,24 @@ mod tests {
         );
         let reason = json!({
             "code": "lost_drive", "place": "p", "bundle": "b", "name": "bundle b",
-            "count": 3, "bytes": 1100,
+            "count": 3, "bytes": 1100, "place_name": "p",
         });
         assert_eq!(strip["reason"], reason);
         assert_eq!(strip["next"], json!({"do": "add_drive"}));
         assert!(strip.get("waiting").is_none());
         assert_eq!(strip["bar"], json!({"of": 1100, "parts": []}));
+        // With a second one it's named only when it had all of them.
+        for (held, place, name) in [("a", "p", Some("p")), ("b", "q", None)] {
+            all.lost.push(KnownPlace {
+                lost: Some(ago(1)),
+                ..drive("q", External, 1, &[held])
+            });
+            let reason = all.strip()["reason"].take();
+            assert_eq!(reason["place"], place);
+            let named = reason.get("place_name").and_then(Value::as_str);
+            assert_eq!(named, name, "{reason}");
+            all.lost.pop();
+        }
 
         // One drive later, the largest comes first.
         all.places = vec![drive("q", External, 1, &["new"])];
@@ -1186,13 +1232,44 @@ mod tests {
         assert!(all.strip()["reason"]["code"] != "lost_drive");
     }
 
+    /// The page says which drive still has everything, and since when nobody
+    /// uses it.
+    #[test]
+    fn what_was_on_before_it_was_turned_off() {
+        let mut all = records(&["a", "b", "c"], Vec::new());
+        assert!(all.strip().get("was").is_none());
+        let off = |id: &str, days: i64, bundles: &[&str]| {
+            let mut place = drive(id, External, 20, bundles);
+            (place.off, place.off_at) = (true, Some(ago(days)));
+            place
+        };
+        // Some of `b` is damaged there, so it isn't one of those.
+        let mut last = off("last", 3, &["a", "b"]);
+        last.holds.get_mut("b").unwrap().full = false;
+        let mut lost = off("lost", 1, &["a", "b", "c"]);
+        lost.lost = Some(ago(2));
+        all.unused = vec![off("first", 9, &["a", "b", "c"]), last, lost];
+        let strip = all.strip();
+        assert_eq!(strip["archive"], "can_turn_on");
+        let since = all.day(&ago(3));
+        assert_eq!(
+            strip["was"],
+            json!({"place": "last", "name": "last", "bundles": 1, "bytes": 100, "since": since})
+        );
+        // With one in use it's only an old drive.
+        all.places = vec![drive("p", External, 1, &["a"])];
+        assert!(all.strip().get("was").is_none());
+    }
+
     /// With nothing on it, all that's missing is another one.
     #[test]
     fn an_empty_drive_that_is_lost() {
         let mut all = records(&[], Vec::new());
         all.lost = vec![drive("p", External, 1, &[])];
         let strip = all.strip();
-        let reason = json!({"code": "lost_drive", "place": "p", "count": 0, "bytes": 0});
+        let reason = json!({
+            "code": "lost_drive", "place": "p", "count": 0, "bytes": 0, "place_name": "p",
+        });
         assert_eq!(
             (&strip["reason"], &strip["next"]),
             (&reason, &json!({"do": "add_drive"}))

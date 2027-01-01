@@ -606,6 +606,9 @@ pub(crate) struct Row {
     source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     again: Option<String>,
+    /// The lost place that it was on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    place: Option<String>,
 }
 
 fn has_no_years(years: &Years) -> bool {
@@ -658,6 +661,7 @@ impl Row {
             without_parts: Vec::new(),
             source: None,
             again: None,
+            place: None,
         }
     }
 
@@ -707,7 +711,8 @@ impl Records {
 
     fn saved_row(&self, archive: &Archive, saved: &Saved) -> Row {
         let name = self.owner.bundle_name(&saved.id, &saved.name);
-        let is_lost = self.is_lost(&saved.id);
+        let lost = self.lost_with(&saved.id);
+        let is_lost = lost.is_some();
         let state = if is_lost {
             Stand::Lost
         } else {
@@ -729,6 +734,7 @@ impl Records {
             without_parts: saved.as_is.clone(),
             source: source.map(|path| last(path)),
             again: again.map(|(new, _)| new.to_owned()),
+            place: lost.map(|place| place.id.clone()),
             ..row
         }
     }
@@ -971,7 +977,12 @@ impl Records {
     /// the owner calls it, if they ever gave it a name.
     fn without_a_record(&self, id: &str) -> Value {
         let name = self.owner.bundle_name(id, "");
-        json!({"id": id, "name": name, "state": Stand::Damaged})
+        let mut shown = json!({"id": id, "name": name, "state": Stand::Damaged});
+        if let Some(place) = self.lost_with(id) {
+            shown["lost"] = true.into();
+            shown["place"] = place.id.clone().into();
+        }
+        shown
     }
 
     fn one(&self, archive: &Archive, id: &str) -> Answer<Value> {

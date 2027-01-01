@@ -296,11 +296,7 @@ pub(crate) async fn newest(State(archive): State<Arc<Archive>>) -> Response {
             // The owner can say that it's lost, also when it's turned off.
             let known = workspace.known_places()?;
             if let Some(place) = known.iter().find(|place| place.in_use) {
-                let name = owner
-                    .places
-                    .get(&place.id)
-                    .and_then(|own| own.name.as_ref());
-                out["in_use"] = json!({"place": place.id, "name": name});
+                out["in_use"] = Records::of(archive)?.with_all_on(place);
             }
         }
         if let Some(code) = code {

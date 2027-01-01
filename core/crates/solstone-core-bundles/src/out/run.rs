@@ -262,6 +262,7 @@ impl Workspace<'_> {
                 Err(error)
             }
             Err(Halt::Waits(wait)) => {
+                run.job.was_there = wait == OutWait::TargetGone && self.is_disk_there(run.goal());
                 run.job.rest = OutRest::Waits(wait);
                 run.job.since = self.since();
                 self.save_out(&run.job)
@@ -411,7 +412,7 @@ impl<'r> Run<'r> {
         self.job.early = None;
         for one in &mut self.job.bundles {
             one.done = Tally::default();
-            (one.taken, one.looked, one.ended) = (false, false, false);
+            (one.taken, one.looked, one.ended, one.cut) = (false, false, false, false);
         }
         self.job.phase = Phase::Begin;
         self.save()?;
@@ -1072,6 +1073,7 @@ impl<'r> Run<'r> {
             }
             self.may_end()?;
             let early = self.early(one);
+            let is_cut = early.is_some() && !one.taken;
             let top = self.top(at, outer.as_mut())?;
             let mut opened = self.open(at + 1, top.clone())?;
             self.target.begin(&top).map_err(|wrong| self.halt(wrong))?;
@@ -1094,7 +1096,7 @@ impl<'r> Run<'r> {
             self.dress(&opened, folders)?;
             self.target.sync().map_err(|wrong| self.halt(wrong))?;
             let one = &mut self.job.bundles[at];
-            (one.taken, one.ended) = (true, true);
+            (one.taken, one.ended, one.cut) = (true, true, one.cut || is_cut);
             self.save()?;
         }
         let came = self.lists()?;

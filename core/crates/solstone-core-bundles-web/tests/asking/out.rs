@@ -175,9 +175,14 @@ async fn everything_but_a_damaged_one() {
 #[tokio::test]
 async fn from_a_lost_drive() {
     let desk = Desk::new();
-    desk.with_something_in_it().await;
+    let id = desk.with_something_in_it().await;
     let drives = desk.home().parent().unwrap().join("drives");
     let blue = drives.join("BLUE");
+    let is_a_place = async |on: &str| {
+        let to = json!({"everything": true, "drive": desk.number_of(on).await});
+        desk.read_with("out/look", to).await.get("a_place").cloned()
+    };
+    assert_eq!(is_a_place("BLUE").await, Some(json!(true)));
     let place = desk.read("places").await["places"][0]["id"].clone();
     let place = place.as_str().unwrap();
     let what = json!({"lost": place});
@@ -207,16 +212,167 @@ async fn from_a_lost_drive() {
     to["drive"] = desk.number_of("EMPTY").await.into();
     desk.refuses("out", to, 409, "nothing_to_take_out").await;
     desk.plug_in_again(&blue);
+    // It's still the lost one, and nothing is brought in from there.
+    assert_eq!(is_a_place("BLUE").await, Some(json!(true)));
+    assert_eq!(is_a_place("EMPTY").await, None);
     desk.takes_out(what, "EMPTY").await;
+    assert!(desk.only_out().await.get("instead_of").is_none());
     desk.work();
     let out = desk.only_out().await;
     assert_eq!(
-        (&out["state"], &out["what"]),
-        (&json!("done"), &json!("lost")),
+        (&out["state"], &out["what"], &out["instead_of"]),
+        (&json!("done"), &json!("lost"), &json!([id])),
         "{out}"
     );
     let folder = drives.join("EMPTY").join(out["name"].as_str().unwrap());
     assert!(folder.join("PHONE/more/b.txt").exists());
+    // That's all it takes to bring it in again, and only once.
+    desk.plug_in("RED", &[]);
+    desk.turn_on("RED").await;
+    let all = json!({"paths": [folder], "instead_of": out["instead_of"]});
+    desk.does("bundles", all).await;
+    assert_eq!(desk.only_out().await["instead_of"], json!([]));
+}
+
+/// The drive goes before anything of it came out, and the owner doesn't wait.
+/// Then there's nothing to bring in for it.
+#[tokio::test]
+async fn nothing_from_a_lost_drive() {
+    let desk = Desk::new();
+    desk.with_something_in_it().await;
+    let blue = desk.home().parent().unwrap().join("drives/BLUE");
+    let place = desk.read("places").await["places"][0]["id"].clone();
+    let lost = format!("places/{}/lost", place.as_str().unwrap());
+    desk.does(&lost, json!({})).await;
+    desk.work();
+    let out = desk.takes_out(json!({"lost": place}), "EMPTY").await;
+    desk.pull_out(&blue);
+    desk.work();
+    desk.does(&format!("out/{out}/finish"), json!({})).await;
+    desk.work();
+    let done = desk.only_out().await;
+    assert_eq!(
+        (&done["state"], &done["missing"]["files"]),
+        (&json!("done"), &json!(3)),
+        "{done}"
+    );
+    assert_eq!(done["instead_of"], json!([]), "{done}");
+}
+
+/// Somebody moved what was there so far. Its drive is still plugged in, so
+/// that's not what the owner has to do.
+#[tokio::test]
+async fn only_our_folder_is_gone() {
+    let desk = Desk::new();
+    let id = desk.with_something_in_it().await;
+    let drives = desk.home().parent().unwrap().join("drives");
+    let out = desk.takes_out(json!({"bundle": id}), "EMPTY").await;
+    desk.pull_out(&drives.join("BLUE"));
+    desk.work();
+    let waits = desk.only_out().await;
+    assert_eq!(waits["waits"]["why"], "plug_in_place");
+    let part = waits["part"].as_str().expect("what came out so far");
+    let (part, away) = (drives.join("EMPTY").join(part), drives.join("away"));
+    fs::rename(&part, &away).unwrap();
+    desk.plug_in_again(&drives.join("BLUE"));
+    desk.work();
+    // Putting it back changes nothing until the owner tries again.
+    for is_back in [false, true] {
+        if is_back {
+            fs::rename(&away, &part).unwrap();
+            desk.work();
+        }
+        for waits in [
+            desk.only_out().await["waits"].take(),
+            desk.read("now").await["out"].take(),
+        ] {
+            assert_eq!(
+                (&waits["why"], &waits["there"]),
+                (&json!("plug_in_target"), &json!(true)),
+                "{is_back} {waits}"
+            );
+        }
+    }
+    // And no drive is asked for that.
+    desk.drives.are_quiet(true);
+    assert_eq!(desk.read("now").await["out"]["there"], true);
+    desk.drives.are_quiet(false);
+    desk.does(&format!("out/{out}/try_again"), json!({})).await;
+    desk.work();
+    assert_eq!(desk.only_out().await["state"], "done");
+}
+
+/// The right one goes on by itself, and another one in its place isn't it.
+#[tokio::test]
+async fn the_drive_it_goes_to_isnt_there() {
+    let desk = Desk::new();
+    let id = desk.with_something_in_it().await;
+    let drives = desk.home().parent().unwrap().join("drives");
+    let (blue, empty) = (drives.join("BLUE"), drives.join("EMPTY"));
+    desk.calls(&empty, "the right one");
+    desk.takes_out(json!({"bundle": id}), "EMPTY").await;
+    desk.pull_out(&blue);
+    desk.work();
+    desk.pull_out(&empty);
+    desk.plug_in_again(&blue);
+    desk.work();
+    let waits = async || {
+        let waits = desk.only_out().await["waits"].take();
+        assert_eq!(waits["why"], "plug_in_target", "{waits}");
+        assert!(waits.get("there").is_none(), "{waits}");
+    };
+    waits().await;
+    desk.plug_in_again(&empty);
+    waits().await;
+    // That was short, and now there's another one in its place.
+    desk.pull_out(&empty);
+    waits().await;
+    desk.plug_in("EMPTY", &[]);
+    waits().await;
+    desk.work();
+    waits().await;
+}
+
+/// What was stopped goes from where it was going, also when everything is
+/// turned off right after that.
+#[tokio::test]
+async fn stopped_and_then_off() {
+    let desk = Desk::new();
+    let id = desk.with_something_in_it().await;
+    let drives = desk.home().parent().unwrap().join("drives");
+    let out = desk.takes_out(json!({"bundle": id}), "EMPTY").await;
+    desk.pull_out(&drives.join("BLUE"));
+    desk.work();
+    let waits = desk.only_out().await;
+    let part = waits["part"].as_str().expect("what came out so far");
+    let part = drives.join("EMPTY").join(part);
+    assert!(part.exists(), "{waits}");
+    desk.does(&format!("out/{out}/stop"), json!({})).await;
+    desk.does("off", json!({})).await;
+    desk.work();
+    assert_eq!(desk.read("now").await["archive"], "can_turn_on");
+    assert!(!part.exists());
+}
+
+/// It isn't looked for, and nothing says that it waits. It's all still there
+/// when Archive is on again.
+#[tokio::test]
+async fn while_it_is_off() {
+    let desk = Desk::new();
+    let id = desk.with_something_in_it().await;
+    let empty = desk.home().parent().unwrap().join("drives/EMPTY");
+    desk.takes_out(json!({"bundle": id}), "EMPTY").await;
+    desk.does("off", json!({})).await;
+    desk.work();
+    desk.work();
+    assert_eq!(desk.read("now").await["archive"], "can_turn_on");
+    assert!(!empty.join("PHONE").exists());
+    desk.turn_on("BLUE").await;
+    desk.work();
+    let out = desk.only_out().await;
+    assert_eq!(out["state"], "done", "{out}");
+    let folder = empty.join(out["name"].as_str().unwrap());
+    assert!(folder.join("more/b.txt").exists(), "{out}");
 }
 
 #[tokio::test]
@@ -236,9 +392,13 @@ async fn what_waits_for_the_owner() {
     );
     assert_eq!(waits["waits"]["can"], json!(["try_again", "finish"]));
     let now = desk.read("now").await;
+    let place = desk.read("places").await["places"][0]["id"].take();
+    let name = waits["name"].clone();
     assert_eq!(
-        (&now["out"]["id"], &now["out"]["why"]),
-        (&json!(out), &json!("plug_in_place"))
+        now["out"],
+        json!({
+            "id": out, "name": name, "why": "plug_in_place", "place": place, "place_name": "BLUE",
+        })
     );
     let of = |what: &str| format!("out/{out}/{what}");
     desk.refuses(&of("seen"), json!({}), 409, "not_now").await;
@@ -252,6 +412,8 @@ async fn what_waits_for_the_owner() {
         (&json!("plug_in_target"), &json!("EMPTY")),
         "{waits}"
     );
+    assert!(waits["waits"].get("there").is_none(), "{waits}");
+    assert_eq!(desk.read("now").await["out"]["target"], "EMPTY");
     desk.does(&of("stop"), json!({})).await;
     assert_eq!(desk.only_out().await["state"], "stopping");
     desk.plug_in_again(&empty);

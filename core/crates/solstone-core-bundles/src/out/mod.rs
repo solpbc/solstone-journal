@@ -239,6 +239,15 @@ struct One {
     /// once.
     looked: bool,
     ended: bool,
+    /// It was ended before all of its pieces were seen to.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    cut: bool,
+}
+
+impl One {
+    fn came(&self) -> bool {
+        self.ended && !self.cut && self.done.files > 0
+    }
 }
 
 /// The one file that it's about.
@@ -291,6 +300,9 @@ struct Job {
     /// Our folder is still there, because its disk wasn't.
     #[serde(default)]
     left: bool,
+    /// The disk that it goes to was there when it began to wait for it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    was_there: bool,
 }
 
 impl Job {
@@ -316,6 +328,13 @@ pub struct Out {
     /// What our folder is called, for as long as it's there.
     pub part: Option<String>,
     pub ended: Option<String>,
+    /// The bundles that came out, as much of them as could be read. One that
+    /// was ended early isn't in here.
+    pub came: Vec<String>,
+    /// It waits for where it goes, and that disk is there. So a folder on it
+    /// was gone, and it's for the owner to put that back and try again.
+    pub is_target_there: bool,
+    pub(crate) is_clearing: bool,
 }
 
 impl Out {
@@ -472,6 +491,7 @@ impl Workspace<'_> {
             renamed: 0,
             ended: None,
             left: false,
+            was_there: false,
         };
         for (id, name) in &asked.bundles {
             let folder = coming.join((job.bundles.len() + 1).to_string());
@@ -508,6 +528,7 @@ impl Workspace<'_> {
                 taken: false,
                 looked: false,
                 ended: false,
+                cut: false,
             });
         }
         write_private_json(&coming.join("job.json"), &job)?;
@@ -639,6 +660,7 @@ impl Workspace<'_> {
         let outs = self.outs()?.into_iter().filter(|out| !out.is_over());
         let outs = outs.map(|out| OnWayOut {
             is_many: out.asked.what.is_many(),
+            is_clearing: out.is_clearing,
             id: out.asked.id,
             rest: out.rest,
             since: out.since,
@@ -659,6 +681,7 @@ impl Workspace<'_> {
         };
         let is_done = job.rest == OutRest::Done;
         let is_over = is_done || job.rest == OutRest::Stopped;
+        let is_target_there = self.is_there_and_waits(&job)?;
         Ok(Out {
             of: sum(|one| one.of),
             done: sum(|one| one.done),
@@ -670,8 +693,51 @@ impl Workspace<'_> {
             missing: job.missing,
             renamed: job.renamed,
             ended: job.ended,
+            is_target_there,
+            is_clearing: matches!(job.phase, Phase::Clear { .. }),
+            came: job
+                .bundles
+                .into_iter()
+                .filter(One::came)
+                .map(|one| one.id)
+                .collect(),
             asked: job.asked,
         })
+    }
+
+    /// Whether a disk is there that a folder is gone from. This asks it.
+    fn is_disk_there(&self, goal: &Goal) -> bool {
+        // On a Mac, its own disk isn't among the others.
+        let is_own = goal.mount.as_os_str().is_empty();
+        if !is_own && !self.disks.mounts().contains(&goal.mount) {
+            return false;
+        }
+        if !is_own && goal.volume.is_some() {
+            let now = self.disks.volume(&goal.mount).or_else(|| {
+                // One that was only just plugged in says it a moment later.
+                self.disks.settle();
+                self.disks.volume(&goal.mount)
+            });
+            if now != goal.volume {
+                return false;
+            }
+        }
+        match fs::symlink_metadata(&goal.folder) {
+            Err(error) => error.kind() == io::ErrorKind::NotFound,
+            Ok(_) => true,
+        }
+    }
+
+    /// The page asks this all the time, so it asks no disk. Not when one was
+    /// just plugged in: then it goes on by itself.
+    fn is_there_and_waits(&self, job: &Job) -> Done<bool> {
+        let mount = &job.asked.to.mount;
+        if !job.was_there || job.rest != OutRest::Waits(OutWait::TargetGone) {
+            return Ok(false);
+        }
+        let is_there = mount.as_os_str().is_empty() || self.disks.mounts().contains(mount);
+        let mounts = self.mounts()?;
+        Ok(is_there && job.since.is_none_or(|since| since.mounts == mounts))
     }
 
     /// What didn't come out, or what has another name now, from the one with

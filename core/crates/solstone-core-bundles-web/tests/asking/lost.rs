@@ -48,7 +48,7 @@ async fn lost_and_brought_in_again() {
         assert_eq!((&now["archive"], &now["stars"]), (&json!("on"), &json!(0)));
         let reason = json!({
             "code": "lost_drive", "place": place, "bundle": old, "name": "OLD",
-            "count": 2, "bytes": 10,
+            "count": 2, "bytes": 10, "place_name": "BLUE",
         });
         assert_eq!(now["reason"], reason, "{done}");
         assert_eq!(now["next"], json!({"do": "add_drive"}));
@@ -56,6 +56,7 @@ async fn lost_and_brought_in_again() {
         let all = desk.read("bundles?state=lost").await;
         assert_eq!(each(&all["bundles"], "id"), [&*phone, &*old]);
         assert_eq!(each(&all["bundles"], "source"), ["PHONE", "OLD"]);
+        assert_eq!(each(&all["bundles"], "place"), [&*place, &*place]);
         assert_eq!(all["counts"]["state"]["lost"], 2);
         let bundle = desk.bundle(&old).await;
         assert_eq!(
@@ -315,12 +316,17 @@ async fn lost_while_it_was_off() {
     desk.work();
     desk.does("off", json!({})).await;
     desk.work();
+    let mut was = desk.read("now").await["was"].take();
+    assert!(was["since"].take().is_string());
+    let blue = json!({"place": place, "name": "BLUE", "bundles": 1, "bytes": 1});
+    was.as_object_mut().unwrap().remove("since");
+    assert_eq!(was, blue);
     let pick = json!({"drive": desk.number_of("RED").await, "kind": "external"});
     desk.does("places", pick.clone()).await;
     desk.work();
     let newest = desk.read("places/new").await;
     assert_eq!(newest["state"], "failed");
-    assert_eq!(newest["in_use"], json!({"place": place, "name": "BLUE"}));
+    assert_eq!(newest["in_use"], blue);
     let lost = format!("places/{place}/lost");
     desk.does(&lost, json!({})).await;
     desk.does(&lost, json!({})).await;
@@ -354,7 +360,8 @@ async fn lost_with_nothing_but_what_was_removed() {
     desk.does("places", pick).await;
     desk.work();
     let newest = desk.read("places/new").await;
-    assert_eq!(newest["in_use"], json!({"place": place, "name": "BLUE"}));
+    let blue = json!({"place": place, "name": "BLUE", "bundles": 0, "bytes": 0});
+    assert_eq!(newest["in_use"], blue);
     desk.does(&format!("places/{place}/lost"), json!({})).await;
     desk.turn_on("RED").await;
 
@@ -572,6 +579,11 @@ async fn lost_with_a_damaged_record() {
     let remove = format!("bundles/{old}/remove");
     desk.refuses(&remove, json!({}), 409, "damaged").await;
     desk.does(&format!("places/{place}/lost"), json!({})).await;
+    let shown = &desk.read("bundles").await["no_record"][0];
+    assert_eq!(
+        (&shown["lost"], &shown["place"]),
+        (&json!(true), &json!(place))
+    );
     let red = desk.turn_on("RED").await;
     let again = json!({"do": "bring_in_again", "bundle": old});
     assert_eq!(asks(&desk).await, (json!(old), again));

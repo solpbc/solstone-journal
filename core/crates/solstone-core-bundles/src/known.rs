@@ -25,6 +25,9 @@ pub struct KnownPlace {
     pub seen: String,
     /// The owner turned it off.
     pub off: bool,
+    /// When that was.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub off_at: Option<String>,
     /// When the owner said that it's lost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lost: Option<String>,
@@ -202,6 +205,7 @@ impl Workspace<'_> {
                 top: top.map(Path::to_path_buf),
                 seen: shown.seen,
                 off: place.off,
+                off_at: place.off_at.clone(),
                 lost: place.lost.clone(),
                 there: shown.there,
                 another: is_mounted && !was_there && place.another,
