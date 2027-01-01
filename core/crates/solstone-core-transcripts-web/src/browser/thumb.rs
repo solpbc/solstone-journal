@@ -14,13 +14,14 @@ use std::fs;
 use std::io::{BufReader, Read};
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use axum::Extension;
 use axum::body::Body;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path as RoutePath, Query, State};
 use axum::http::{HeaderMap, StatusCode, header};
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageReader, Limits};
@@ -28,10 +29,13 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use solstone_core_convey_http::{
     coalesce::ResponseLocale,
+    owner_read::{OwnerReadRole, spawn_blocking_response},
+    request::ClientGone,
     window_catalog::{response_locale, text},
 };
 use solstone_core_journal_io::paths::contained_path;
 use solstone_core_processing_record::{MediaKind, media_kind};
+use tokio::sync::Semaphore;
 
 use crate::browser::cache::{ThumbCacheKey, get_cached_thumb, journal_identity, put_cached_thumb};
 use crate::browser::{
@@ -46,6 +50,8 @@ use crate::{AppState, legacy_error_response};
 const MAX_INPUT_BYTES: u64 = 32 * 1024 * 1024;
 const MAX_IMAGE_PIXELS: u64 = 100_000_000;
 const JPEG_QUALITY: u8 = 78;
+// A single burst card can request four full-resolution images at once.
+static THUMBNAILS: Semaphore = Semaphore::const_new(2);
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct ThumbQuery {
@@ -55,6 +61,7 @@ pub(crate) struct ThumbQuery {
 
 pub(crate) async fn thumb(
     selected_locale: Option<Extension<ResponseLocale>>,
+    client: Option<Extension<ClientGone>>,
     State(state): State<Arc<AppState>>,
     RoutePath((day, stream, key)): RoutePath<(String, String, String)>,
     query: Result<Query<ThumbQuery>, QueryRejection>,
@@ -100,22 +107,70 @@ pub(crate) async fn thumb(
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     let journal_root = state.journal_root.clone();
-    solstone_core_convey_http::owner_read::spawn_blocking_response(
-        solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsBrowserThumb,
-        move || {
-            serve_thumbnail(
-                locale,
-                &journal_root,
-                &day,
-                &stream,
-                &key,
-                &file,
-                width,
-                if_none_match.as_deref(),
-            )
-        },
-    )
+    let client = client.map(|Extension(gone)| gone).unwrap_or_default();
+    run_thumbnail(&THUMBNAILS, client, move || {
+        serve_thumbnail(
+            locale,
+            &journal_root,
+            &day,
+            &stream,
+            &key,
+            &file,
+            width,
+            if_none_match.as_deref(),
+        )
+    })
     .await
+}
+
+async fn run_thumbnail(
+    slots: &'static Semaphore,
+    ClientGone(gone): ClientGone,
+    serve: impl FnOnce() -> Response + Send + 'static,
+) -> Response {
+    // Wait before opening files or checking visibility. The worker owns its
+    // slot until it exits, even if nobody is waiting for the response anymore.
+    let slot = slots.acquire().await.expect("thumbnail slots stay open");
+    spawn_blocking_response(OwnerReadRole::TranscriptsBrowserThumb, move || {
+        let _slot = slot;
+        if gone.load(Ordering::Relaxed) {
+            return StatusCode::NO_CONTENT.into_response();
+        }
+        serve()
+    })
+    .await
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn thumbnail_slots_follow_the_worker_and_skip_disconnected_readers() {
+    static SLOTS: Semaphore = Semaphore::const_new(2);
+    let other = SLOTS.acquire().await.unwrap();
+    let (entered, started) = tokio::sync::oneshot::channel();
+    let (release, resume) = std::sync::mpsc::channel();
+    let reader = tokio::spawn(run_thumbnail(&SLOTS, ClientGone::default(), move || {
+        entered.send(()).unwrap();
+        resume.recv().unwrap();
+        StatusCode::NOT_FOUND.into_response()
+    }));
+    started.await.unwrap();
+    reader.abort();
+    assert!(reader.await.unwrap_err().is_cancelled());
+    assert!(SLOTS.try_acquire().is_err());
+
+    let gone = ClientGone::default();
+    let queued = run_thumbnail(&SLOTS, gone.clone(), || panic!("disconnected"));
+    tokio::pin!(queued);
+    tokio::select! {
+        biased;
+        _ = &mut queued => panic!("the worker still holds its slot"),
+        () = std::future::ready(()) => {}
+    }
+    gone.0.store(true, Ordering::Relaxed);
+    release.send(()).unwrap();
+    assert_eq!(queued.await.status(), StatusCode::NO_CONTENT);
+    drop(other);
+    assert_eq!(SLOTS.available_permits(), 2);
 }
 
 fn is_safe_plain_basename(name: &str) -> bool {
