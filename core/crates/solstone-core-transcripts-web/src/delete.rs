@@ -8,6 +8,7 @@
 //! the owner asks. Agent memories are recordings on their own stream, and the
 //! agents page deletes them through this route.
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -21,7 +22,7 @@ use axum::response::{IntoResponse, Response};
 use serde_json::json;
 use solstone_core_convey_http::{
     coalesce::ResponseLocale,
-    window_catalog::{response_locale, strings, text},
+    window_catalog::{ENGLISH, response_locale, strings, text},
 };
 use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_journal_io::is_segment_key;
@@ -521,13 +522,41 @@ fn set_reason(locale: &str, error: &TrashError) -> String {
         TrashError::Held(reason) => strings(
             locale,
             "journal.window.transcripts.response.set.member.held",
-            [("reason", reason)],
+            [("reason", &held_reason(locale, reason))],
         ),
         _ => text(
             locale,
             "journal.window.transcripts.response.set.member.failed",
         ),
     }
+}
+
+/// A hold's reason as the owner reads it. The busy journal's is put in their
+/// language, without its closing mark: the sentences it goes into bring their
+/// own. Other holds stay as they were written.
+fn held_reason<'a>(locale: &str, reason: &'a str) -> Cow<'a, str> {
+    if solstone_core_retention::door::is_journal_busy(reason) {
+        Cow::Owned(journal_busy_reason(locale))
+    } else {
+        Cow::Borrowed(reason)
+    }
+}
+
+fn journal_busy_reason(locale: &str) -> String {
+    let id = solstone_core_retention::door::JOURNAL_BUSY_COPY;
+    solstone_core_cli_copy::try_render_for(locale, id, &[])
+        .unwrap_or_else(|| solstone_core_cli_copy::render_for(ENGLISH, id, &[]))
+        .trim_end_matches(['.', '।', '。', '။'])
+        .to_owned()
+}
+
+/// Why a range left something behind, when another job has the journal.
+pub(crate) fn journal_busy_sentence(locale: &str) -> String {
+    strings(
+        locale,
+        "journal.window.transcripts.response.set.member.held",
+        [("reason", &journal_busy_reason(locale))],
+    )
 }
 
 struct Trashed {
@@ -656,7 +685,7 @@ fn trash_error(locale: &str, error: &TrashError) -> Response {
                 "error": strings(
                     locale,
                     "journal.window.transcripts.response.error.reason.nothing.was.deleted",
-                    [("reason", reason)],
+                    [("reason", &held_reason(locale, reason))],
                 ),
                 "reason_code": "segment_delete_held",
                 "detail": reason,
@@ -777,4 +806,25 @@ fn invalid_segment(locale: &str, detail: String, status: StatusCode) -> Response
         detail,
         status,
     )
+}
+
+#[cfg(test)]
+mod busy_reason_tests {
+    use super::*;
+
+    #[test]
+    fn the_busy_reason_is_in_the_readers_language_with_one_closing_mark() {
+        let english = journal_busy_sentence(ENGLISH);
+        for locale in ["de", "hi", "ja", "my", "zh-Hans"] {
+            // Without the unseen marks around the filled part, which would hide a pair.
+            let said = journal_busy_sentence(locale).replace(['\u{2068}', '\u{2069}'], "");
+            assert_ne!(said, english, "{locale}");
+            for doubled in ["..", "।।", "。。", "။။"] {
+                assert!(!said.contains(doubled), "{locale}: {said}");
+            }
+        }
+        // Any other hold is said as it was written.
+        let other = "couldn't hold your journal for this; try again";
+        assert_eq!(held_reason("de", other), other);
+    }
 }

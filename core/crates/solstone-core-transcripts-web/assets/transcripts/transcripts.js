@@ -10257,7 +10257,7 @@
         size: () => segPick.chosen.size,
         note: seg => {
           const note = segPick.notes.get(segmentChoiceId(seg));
-          return note ? TRASH_COPY.notes[note] || TRASH_COPY.notes.other : '';
+          return note ? note.why || TRASH_COPY.notes[note] || TRASH_COPY.notes.other : '';
         },
         set(segs, on) {
           for (const seg of segs) {
@@ -11452,9 +11452,14 @@
       const refused = Array.isArray(data.refused) ? data.refused.length : 0;
       // An import or another delete held some of it: again now would meet it again.
       const waiting = refused > 0 && data.refused.some((entry) => entry.reason === 'source_importing');
-      const rest = waiting ? { message: STRETCH_COPY.waits } : {};
+      // Another job has the journal: the journal says so in its own words, ahead
+      // of what's left. With nothing moved, only when that is the whole reason.
+      const partLeft = STRETCH_COPY.receipt[erase ? 'partErased' : 'partMoved'].message;
+      const busy = data.why ? { message: `${data.why} ${partLeft}` } : {};
+      const rest = waiting ? { message: STRETCH_COPY.waits } : busy;
       if (refused && data.moved === 0) {
-        const waits = importingNote(waiting ? 'source_importing' : '', erase);
+        const onlyBusy = data.why && data.refused.every((entry) => entry.reason === 'journal_busy');
+        const waits = waiting ? waitingNote('source_importing', erase) : onlyBusy ? { message: data.why } : {};
         if (erase) stretchReceipt('empty', { message: TRASH_COPY.receipt.eraseRefused.message, ...waits });
         else trashReceipt('moveRefused', waits);
         return;
@@ -11615,8 +11620,10 @@
       if (state !== 'saved' || data?.success !== true) {
         const kind = unmovedKind(state, erase);
         const refused = kind === 'moveRefused' || kind === 'eraseRefused';
-        trashReceipt(kind, refused ? importingNote(error?.payload?.key, erase) : {});
-        return { kind: refused ? 'refused' : 'noAnswer', key: error?.payload?.key };
+        const key = error?.payload?.key;
+        const why = key === 'journal_busy' ? error.serverMessage : '';
+        trashReceipt(kind, refused ? waitingNote(key, erase, why) : {});
+        return { kind: refused ? 'refused' : 'noAnswer', key, why };
       }
 
       if (stillOn(segDay)) dropDeletedSegment(seg);
@@ -11715,8 +11722,10 @@
       return erase ? 'eraseOther' : 'other';
     }
 
-    // What a refused card says when an import is why: that it is, and to try again after.
-    function importingNote(key, erase) {
+    // What a refused card says when waiting is why: an import, or another job
+    // that has the journal, which the journal puts in its own words.
+    function waitingNote(key, erase, why = '') {
+      if (why) return { message: why };
       return ['importing', 'source_importing'].includes(key) ? { message: TRASH_COPY.notes[segPickNoteKey(key, erase)] } : {};
     }
 
@@ -11742,9 +11751,10 @@
 
     // What a delete left says why, if it is still chosen.
     function notePicks(refused, erase) {
-      refused.forEach(({ seg, key }) => {
+      refused.forEach(({ seg, key, why }) => {
         const id = segmentChoiceId(seg);
-        if (segPick.chosen.has(id)) segPick.notes.set(id, segPickNoteKey(key, erase));
+        if (!segPick.chosen.has(id)) return;
+        segPick.notes.set(id, key === 'journal_busy' && why ? { why } : segPickNoteKey(key, erase));
       });
       browser.sync('pick');
     }
@@ -11834,7 +11844,7 @@
       if (segs.length === 1) {
         const segDay = day;
         const outcome = await performDeleteSegment(segs[0], erase, backups);
-        if (outcome.kind === 'refused' && stillOn(segDay)) notePicks([{ seg: segs[0], key: outcome.key }], erase);
+        if (outcome.kind === 'refused' && stillOn(segDay)) notePicks([{ seg: segs[0], ...outcome }], erase);
         return;
       }
       await performDeleteSegmentSet(segs, erase, backups);
@@ -11864,7 +11874,7 @@
       }
       const find = (ref) => segs.find((seg) => ref && seg.stream === ref.stream && seg.key === ref.key);
       const done = answer.done.map((entry) => ({ seg: find(entry.segment), entry })).filter((item) => item.seg);
-      const failed = answer.failed.map((entry) => ({ seg: find(entry.segment), key: entry.key })).filter((item) => item.seg);
+      const failed = answer.failed.map((entry) => ({ seg: find(entry.segment), key: entry.key, why: entry.reason })).filter((item) => item.seg);
 
       // What moved leaves Memories at once.
       if (stillOn(segDay)) {
@@ -11874,6 +11884,8 @@
 
       const k = failed.length;
       const openTrash = openTrashButton();
+      // Nothing went, and another job having the journal is the whole reason.
+      const busy = !done.length && failed.every((item) => item.key === 'journal_busy') ? failed[0]?.why : '';
       if (erase) {
         const erased = done.filter(({ entry }) => entry.erased === true).length;
         if (erased === n) {
@@ -11881,7 +11893,7 @@
         } else if (erased) {
           setTrashReceipt(R.partErased, { done: erased, n }, [openTrash], { message: R.partErasedMessage(n - erased) });
         } else {
-          setTrashReceipt(R.noneErased, {}, [openTrash], { message: R.noneErasedMessage(n) });
+          setTrashReceipt(R.noneErased, {}, [openTrash], { message: busy || R.noneErasedMessage(n) });
         }
         return;
       }
@@ -11899,7 +11911,7 @@
       } else if (done.length) {
         setTrashReceipt(R.partMoved, { done: done.length, n }, [recover, openTrash], { message: R.still(k) });
       } else {
-        setTrashReceipt(R.noneMoved, {}, [], { message: R.noneStill(k) });
+        setTrashReceipt(R.noneMoved, {}, [], { message: busy || R.noneStill(k) });
       }
     }
 

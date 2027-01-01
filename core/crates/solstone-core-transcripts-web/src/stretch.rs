@@ -181,6 +181,11 @@ pub(crate) async fn delete_stretch(
             "erased": erase && outcome.erased == outcome.moved,
             "imports_taken": outcome.imports_taken,
             "refused": outcome.refused,
+            "why": outcome
+                .refused
+                .iter()
+                .any(|row| row.reason == "journal_busy")
+                .then(|| crate::delete::journal_busy_sentence(locale)),
             "left_out": outcome.left_out,
             "imports": outcome.imports,
         }))

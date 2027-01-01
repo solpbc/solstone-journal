@@ -1048,6 +1048,74 @@ mod tests {
         }
 
         #[tokio::test]
+        async fn a_delete_refused_while_another_job_has_the_journal_says_the_journal_is_busy() {
+            const BUSY: &str = "your journal is busy with another job.";
+            let root = journal(&[FIRST, LAST]);
+            let held = solstone_core_journal_io::activity::ActivityLease::try_acquire(
+                std::sync::Arc::new(
+                    solstone_core_journal_io::JournalRoot::open(root.path()).unwrap(),
+                ),
+            )
+            .unwrap();
+
+            let (status, body) = call(root.path(), Method::DELETE, &url(FIRST), "").await;
+            assert_eq!(status, StatusCode::CONFLICT, "{body}");
+            assert_eq!(body["reason_code"], "segment_delete_held");
+            assert_eq!(body["key"], "journal_busy");
+            assert_eq!(body["error"], format!("{BUSY} nothing was deleted."));
+
+            let set = json!({"segments": [
+                {"day": DAY, "stream": FIRST.0, "key": FIRST.1},
+                {"day": DAY, "stream": LAST.0, "key": LAST.1},
+            ]});
+            let path = "/app/transcripts/api/segments/delete";
+            let (status, body) = call(root.path(), Method::POST, path, &set.to_string()).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert_eq!(body["failed"].as_array().unwrap().len(), 2, "{body}");
+            assert_eq!(body["failed"][0]["key"], "journal_busy");
+            assert_eq!(body["failed"][0]["reason"], BUSY);
+
+            let range = json!({"from": "2026-07-31T09:00", "to": "2026-07-31T09:10"});
+            let path = "/app/transcripts/api/stretch/delete";
+            let (status, body) = call(root.path(), Method::POST, path, &range.to_string()).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert_eq!(body["moved"], 0, "{body}");
+            assert_eq!(body["refused"][0]["reason"], "journal_busy");
+            assert_eq!(body["why"], BUSY);
+
+            // In the reader's language, one entry and a selection alike.
+            let said = "dein Journal ist mit einem anderen Auftrag beschäftigt.";
+            let german = || {
+                app(root.path()).layer(axum::Extension(
+                    solstone_core_convey_http::coalesce::ResponseLocale("de"),
+                ))
+            };
+            for (method, path, asked) in [
+                (Method::DELETE, url(FIRST), String::new()),
+                (
+                    Method::POST,
+                    "/app/transcripts/api/segments/delete".to_owned(),
+                    set.to_string(),
+                ),
+            ] {
+                let (_, _, body) =
+                    request_body(german(), method, &path, &BTreeMap::new(), Body::from(asked))
+                        .await;
+                let body: Value = serde_json::from_slice(&body).unwrap();
+                let shown = body["error"]
+                    .as_str()
+                    .or(body["failed"][0]["reason"].as_str())
+                    // The catalog isolates what it fills in; the marks are unseen.
+                    .map(|shown| shown.replace(['\u{2068}', '\u{2069}'], ""));
+                assert!(shown.is_some_and(|shown| shown.starts_with(said)), "{body}");
+            }
+
+            drop(held);
+            let (status, body) = call(root.path(), Method::DELETE, &url(FIRST), "").await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+        }
+
+        #[tokio::test]
         async fn deleting_the_last_segment_takes_the_import_and_its_upload() {
             let root = journal(&[FIRST, LAST]);
             let (status, first) = call(root.path(), Method::DELETE, &url(FIRST), "").await;

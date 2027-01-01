@@ -68,6 +68,9 @@ pub fn failure_key(error: &TrashError) -> &'static str {
         TrashError::Held(reason) if reason == SOURCE_IMPORTING => "source_importing",
         TrashError::Held(reason) if reason == STILL_IMPORTING => "importing",
         TrashError::Held(reason) if reason == NOTE_UNREADABLE => "note_unreadable",
+        TrashError::Held(reason) if solstone_core_retention::door::is_journal_busy(reason) => {
+            "journal_busy"
+        }
         TrashError::Held(reason)
             if reason == crate::body_trash::TRASH_MOVING
                 || reason == crate::body_trash::TRASH_STUCK =>

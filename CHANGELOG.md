@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - if you hadn't chosen where the thinking happens, an older recording could stay without a transcript after an update. your journal now tries again when speech recognition is ready.
+- if you tried to delete something in the memories view while your journal was busy, the view didn't say why it couldn't. it now says your journal is busy with another job.
 - when a view in your journal took a long time to load, you could wait an hour for a new transcript. your journal can now start transcribing while the view loads.
 - on windows, quitting could close the window while your journal kept running. if the journal app can't confirm that your journal stopped, the window now stays open and shows what went wrong.
 - a folder could still count a photo as waiting after your journal left it out because no face matched. if you later choose to keep it, your journal asks for it again.

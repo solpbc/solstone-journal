@@ -1103,6 +1103,15 @@ fn binding_hold(during: &str, cause: impl std::fmt::Display) -> String {
     stored_reason("journal.cli.retention.recovery.activity.binding")
 }
 
+/// The copy for a hold refused because another job has the journal.
+pub const JOURNAL_BUSY_COPY: &str = "journal.cli.retention.recovery.activity.busy";
+
+/// Whether `reason` is that refusal, so a screen can say it in the owner's
+/// language. A busy segment is a different hold and isn't one.
+pub fn is_journal_busy(reason: &str) -> bool {
+    reason == stored_reason(JOURNAL_BUSY_COPY)
+}
+
 /// A freshly acquired lease, and whether a census under it already found nothing.
 struct AdmittedActivity {
     activity: Arc<ActivityLease>,
@@ -1112,9 +1121,7 @@ struct AdmittedActivity {
 fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, Unheld> {
     let root = JournalRoot::open(journal).map_err(|error| binding_hold("open", error))?;
     let activity = ActivityLease::try_acquire(Arc::new(root)).map_err(|error| match error {
-        ActivityAdmissionError::Busy => Unheld::Busy(stored_reason(
-            "journal.cli.retention.recovery.activity.busy",
-        )),
+        ActivityAdmissionError::Busy => Unheld::Busy(stored_reason(JOURNAL_BUSY_COPY)),
         error @ ActivityAdmissionError::Unavailable(_) => {
             Unheld::Failed(binding_hold("admission", error))
         }

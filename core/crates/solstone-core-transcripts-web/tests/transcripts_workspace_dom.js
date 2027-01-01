@@ -5258,6 +5258,74 @@ test('select mode: a set that all moves leaves select mode; one chosen uses the 
   assert.strictEqual(notice.autoDismiss, 10000);
 });
 
+test('a delete refused because another job has the journal says so, on every path', async () => {
+  const SERVER = 'your journal is busy with another job. nothing was deleted.';
+  const BUSY = 'your journal is busy with another job.';
+  const refusal = () => ({ status: 409, body: { success: false, error: SERVER, key: 'journal_busy', reason_code: 'segment_delete_held' } });
+
+  // One entry, moved or erased.
+  for (const [erase, kind] of [[false, 'moveRefused'], [true, 'eraseRefused']]) {
+    const env = await deleteFromDialog({ deleteResponse: refusal }, { erase });
+    assert.strictEqual(env.notifications.at(-1).title, TRASH_COPY.receipt[kind].title, kind);
+    assert.strictEqual(env.notifications.at(-1).message, SERVER, kind);
+  }
+
+  // A selection: each card says why, and so does the receipt when nothing went.
+  let moved = 0;
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    postResponse: (record) => ({ status: 200, body: {
+      done: record.body.segments.slice(0, moved).map((segment) => ({ segment, trash: { id: 't0' }, erased: false })),
+      failed: record.body.segments.slice(moved).map((segment) => ({ segment, key: 'journal_busy', reason: BUSY })),
+    } }),
+    deleteResponse: refusal,
+  });
+  const $ = (id) => env.doc.getElementById(id);
+  const notes = () => getBrowseRows(env.doc).map((row) => row.querySelector('.tr-b-note')?.textContent);
+  const remove = async (erase) => {
+    click(env.doc.querySelector('#trBrowse .tr-b-remove'));
+    await pressDialog(env, erase);
+    await settle();
+  };
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(getBrowseRows(env.doc)[0]);
+  await remove(false);
+  assert.strictEqual(notes()[0], SERVER, 'one chosen goes the single way');
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  const R = TRASH_COPY.setReceipt;
+  await remove(false);
+  assert.deepStrictEqual(notes(), [BUSY, BUSY, BUSY]);
+  assert.strictEqual(env.notifications.at(-1).title, R.noneMoved.title);
+  assert.strictEqual(env.notifications.at(-1).message, BUSY);
+  await remove(true);
+  assert.strictEqual(env.notifications.at(-1).message, BUSY, 'nothing was erased or moved');
+  moved = 1;
+  await remove(true);
+  assert.strictEqual(env.notifications.at(-1).message, R.noneErasedMessage(3), 'one went to the trash, so busy is not the whole story');
+
+  // A range: nothing went, or part of it did and the receipt still says the rest is there.
+  const LEFT = env.window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be');
+  const held = (reason) => ({ day: '20200115', stream: 'import.day_one', key: '092000_300', reason });
+  const STILL = TRASH_COPY.receipt.moveRefused.message;
+  for (const [went, erase, reasons, says] of [
+    [0, false, ['journal_busy'], BUSY],
+    [0, true, ['journal_busy'], BUSY],
+    [0, false, ['journal_busy', 'other'], STILL],
+    [1, false, ['journal_busy'], `${BUSY} ${LEFT}`],
+    [1, true, ['journal_busy'], `${BUSY} ${LEFT}`],
+  ]) {
+    const range = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540', {
+      postResponse: (record) => ({ status: 200, body: record.url.endsWith('/preview') ? stretchPlan(record)
+        : { success: true, stretch: { id: 't0', from: record.body.from, to: record.body.to }, moved: went, erased: erase, why: BUSY, erase_at: '2020-01-22T09:00:00Z',
+          refused: reasons.map(held) } }),
+    });
+    await DELETE_DIALOGS.stretch.open(range);
+    await pressDialog(range, erase);
+    await settle();
+    await settle();
+    assert.strictEqual(range.notifications.at(-1).message, says, `moved ${went}, erase ${erase}, ${reasons}`);
+  }
+});
+
 let completedRun = false;
 let runningTest = null;
 process.on('beforeExit', () => {
