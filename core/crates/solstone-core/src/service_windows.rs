@@ -1217,7 +1217,11 @@ fn stop_from_snapshot(
             );
             return Ok(());
         }
-        WindowsRunWait::TimedOut => return Err(not_ready_error()),
+        WindowsRunWait::TimedOut => {
+            return Err(task_error(crate::host_text(
+                "journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified",
+            )));
+        }
     };
     let run = retain_task_run(ctx, before, &selected.guid, &marker, || {
         inspect_for_stop(ctx)
