@@ -1771,11 +1771,11 @@ fn a_drive_made_by_somebody_else() {
     );
 }
 
-/// The commands in `README.txt`, step by step, as they'd be typed.
+/// The commands in the text on the drive, step by step, as they'd be typed.
 #[cfg(all(target_os = "linux", feature = "full-tests"))]
-fn steps_by_hand() -> Vec<String> {
+fn steps_by_hand(text: &str) -> Vec<String> {
     let mut steps = Vec::new();
-    for line in include_str!("../../src/README.txt").lines() {
+    for line in text.lines() {
         let number = line
             .split_once(". ")
             .map(|(number, _)| number.parse::<usize>());
@@ -1784,7 +1784,7 @@ fn steps_by_hand() -> Vec<String> {
         } else if let (Some(command), Some(step)) = (line.strip_prefix("     "), steps.last_mut()) {
             step.push_str(command);
             step.push('\n');
-        } else if line == "what you get" {
+        } else if steps.len() == 9 && line.starts_with("==") {
             break;
         }
     }
@@ -1805,6 +1805,15 @@ fn by_hand_with_the_official_program() {
     println!("age {}", String::from_utf8_lossy(&version.stdout));
     for hurt in [false, true] {
         let (desk, drives) = (Desk::new(), Drives::new());
+        // The steps are the same in every language.
+        let language = if hurt { "ja" } else { "en-US" };
+        let config = desk.journal.folder.path().join("config");
+        fs::create_dir_all(&config).unwrap();
+        let config = config.join("journal.json");
+        let text = fs::read_to_string(&config).unwrap_or_else(|_| "{}".to_owned());
+        let mut all: serde_json::Value = serde_json::from_str(&text).unwrap();
+        all["identity"]["language"] = language.into();
+        fs::write(&config, all.to_string()).unwrap();
         a_bit_of_everything(&desk);
         let place = desk.place(&drives);
         let whole = desk.list(&drives);
@@ -1850,7 +1859,8 @@ fn by_hand_with_the_official_program() {
         }
 
         let home = tempfile::tempdir().unwrap();
-        let steps = steps_by_hand();
+        let text = fs::read_to_string(ours.join("README.txt")).unwrap();
+        let steps = steps_by_hand(&text);
         let programs = home.path().join("programs");
         fs::create_dir(&programs).unwrap();
         symlink(&age, programs.join("age")).unwrap();
@@ -1872,7 +1882,7 @@ fn by_hand_with_the_official_program() {
             .strip_suffix("  -")
             .unwrap()
             .to_owned();
-        assert!(include_str!("../../src/README.txt").contains(&passphrase));
+        assert!(text.contains(&passphrase));
 
         // The program only takes a passphrase from a terminal.
         let all = home.path().join("steps.sh");

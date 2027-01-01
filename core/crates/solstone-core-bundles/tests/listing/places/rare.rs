@@ -2212,17 +2212,30 @@ fn a_drive_keeps_its_own_steps() {
     let (desk, drives) = (Desk::new(), Drives::new());
     let place = desk.place(&drives);
     let readme = desk.ours().join("README.txt");
-    let own = fs::read_to_string(&readme).unwrap() + "older\n";
-    fs::write(&readme, &own).unwrap();
-    desk.check(&drives, &place);
-    assert_eq!(fs::read_to_string(&readme).unwrap(), own);
-    fs::write(&readme, vec![0; own.len()]).unwrap();
-    desk.check(&drives, &place);
-    assert!(
-        fs::read_to_string(&readme)
-            .unwrap()
-            .starts_with("this folder")
-    );
+    let own = fs::read(&readme).unwrap();
+    let older = [&own[..], b"older\n"].concat();
+    for other in [&*older, b"my own notes", b"not \xff text"] {
+        fs::write(&readme, other).unwrap();
+        desk.check(&drives, &place);
+        assert_eq!(fs::read(&readme).unwrap(), other);
+    }
+    // That's what a power cut can leave.
+    for nothing in [vec![], vec![0; own.len()]] {
+        fs::write(&readme, nothing).unwrap();
+        desk.check(&drives, &place);
+        assert_eq!(fs::read(&readme).unwrap(), own);
+    }
+    // One that can't be read doesn't make it seem that the drive is gone.
+    let notes = desk.drive.path().join("notes.txt");
+    fs::write(&notes, "my own notes").unwrap();
+    fs::remove_file(&readme).unwrap();
+    symlink(&notes, &readme).unwrap();
+    small_bundle(&desk);
+    let id = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    assert!(!fs::symlink_metadata(&readme).unwrap().is_symlink());
+    assert_eq!(fs::read(&readme).unwrap(), own);
+    assert_eq!(fs::read(&notes).unwrap(), b"my own notes");
 }
 
 /// A drive that goes right after it was found.

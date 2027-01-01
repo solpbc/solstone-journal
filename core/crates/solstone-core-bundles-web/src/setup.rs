@@ -14,11 +14,11 @@ use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_bundles::{
-    Ask, DriveKind, KEPT_FAILING, KnownPlace, NoPlace, README, ShownDrive, Tone, WorkError, stars,
+    Ask, DriveKind, KEPT_FAILING, KnownPlace, NoPlace, ShownDrive, Tone, WorkError, by_hand, stars,
 };
 
 use crate::Archive;
-use crate::answer::{Answer, No, act, body, code_of, done, read};
+use crate::answer::{Answer, No, act, body, code_of, done, failed, read};
 use crate::bundles::Records;
 use crate::owner::{Picked, name};
 
@@ -322,7 +322,7 @@ pub(crate) async fn off(State(archive): State<Arc<Archive>>) -> Response {
 
 /// From the journal's own program, so that nobody who had the drive can have
 /// changed it.
-pub(crate) async fn instructions() -> Response {
+pub(crate) async fn instructions(State(archive): State<Arc<Archive>>) -> Response {
     let headers = [
         (CONTENT_TYPE, "text/plain; charset=utf-8"),
         (
@@ -330,5 +330,6 @@ pub(crate) async fn instructions() -> Response {
             "attachment; filename=\"solstone-archive.txt\"",
         ),
     ];
-    (headers, README).into_response()
+    let text = tokio::task::spawn_blocking(move || by_hand(&archive.journal)).await;
+    text.map_or_else(|_| failed(), |text| (headers, text).into_response())
 }

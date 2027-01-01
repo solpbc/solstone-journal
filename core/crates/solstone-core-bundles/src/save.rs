@@ -578,7 +578,7 @@ impl Workspace<'_> {
         secret: &Secret,
         bundle: Option<&str>,
     ) -> Done<Keys> {
-        let set_up = drive.set_up(place).map_err(Trouble::Drive);
+        let set_up = drive.set_up(place, &self.journal).map_err(Trouble::Drive);
         set_up.map_err(|trouble| drive.why(trouble))?;
         // A full drive may have no room for the keys until that's gone.
         self.remove_left(drive, place)?;

@@ -16,6 +16,7 @@
 
 mod asks;
 mod batch;
+mod by_hand;
 mod camera;
 mod check;
 mod command;
@@ -59,6 +60,7 @@ mod zipfile;
 pub use age::secrecy::ExposeSecret;
 pub use asks::{Ask, Asked, Ended};
 pub use batch::{Nothing, Saved, SavedBundles, Years};
+pub use by_hand::by_hand;
 pub use check::Checked;
 pub use command::{answer, give_way, run_command, stop_when_asked};
 pub use disk::{Disks, Step, ThisComputer, no_answer_for};
@@ -79,9 +81,7 @@ pub use out::{
     Behind, Goal, Missing, MissingOne, NoGoal, NotIn, NotOut, Out, OutAsked, OutRest, OutWait,
     RenamedOne, TakeOut, Tally, ToTakeOut, Told, Words,
 };
-pub use place::{
-    Checks, DriveKind, JournalKey, LeftThere, NotBound, README, Recovery, ShownPlace, Tried,
-};
+pub use place::{Checks, DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace, Tried};
 pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
 #[cfg(feature = "full-tests")]

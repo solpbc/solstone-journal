@@ -977,7 +977,7 @@ impl<'a> Workspace<'a> {
         let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
         let mut drive = self.find(place, &Secret::new(&key))?;
         // Without its label, there's no asking whether it's still there.
-        let set_up = drive.set_up(place).map_err(Trouble::Drive);
+        let set_up = drive.set_up(place, &self.journal).map_err(Trouble::Drive);
         set_up.map_err(|trouble| drive.why(trouble))?;
         self.remove_left(&drive, place)
     }

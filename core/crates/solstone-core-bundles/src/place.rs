@@ -18,6 +18,7 @@ use solstone_core_backup::{
 };
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 
+use crate::by_hand::by_hand;
 use crate::check::is_an_answer;
 use crate::disk::{self, Disks, PastCache, Step};
 use crate::keys::{self, Keys};
@@ -41,8 +42,6 @@ pub(crate) const FOLDER: &str = "solstone-archive";
 const WHAT: &str = "solstone archive";
 /// Where the passwords are that an owner wanted to have here.
 const PASSWORDS: &str = "passwords";
-/// What's on every drive for whoever gets things back by hand.
-pub const README: &str = include_str!("README.txt");
 /// The most lists of keys that are tried. Opening one takes a moment each.
 const MOST_LISTS: usize = 8;
 /// The most files that are looked at to find them.
@@ -358,7 +357,7 @@ impl<'a> Drive<'a> {
     }
 
     /// Everything but the keys. Whatever is there and as it should be stays.
-    pub(crate) fn set_up(&mut self, place: &Place) -> io::Result<()> {
+    pub(crate) fn set_up(&mut self, place: &Place, journal: &Path) -> io::Result<()> {
         let is_new = !place.ready && self.folder(&[]).is_err();
         let folder = match place.ready {
             // It was there when it was found. Made again, it would be on
@@ -402,11 +401,16 @@ impl<'a> Drive<'a> {
             }
             return Err(error);
         }
-        // One that's there stays. Its steps are for what was saved then.
+        // One that's there stays, whoever wrote it. Ours has the steps for what
+        // was saved then. One that nobody can read is as good as none, and so is
+        // one with nothing in it, which a power cut can leave.
         let readme = folder.join("README.txt");
-        let there = self.read(&readme, 1 << 20);
-        if !there.is_ok_and(|text| text.starts_with(b"this folder is a solstone archive")) {
-            self.write(&readme, README.as_bytes())?;
+        let is_missing = match self.read(&readme, 1 << 20) {
+            Ok(text) => text.iter().all(|byte| *byte == 0),
+            Err(error) => error.kind() != io::ErrorKind::InvalidData,
+        };
+        if is_missing {
+            self.write(&readme, by_hand(journal).as_bytes())?;
         }
         Ok(())
     }
@@ -839,7 +843,7 @@ impl<'a> Workspace<'a> {
         place.gone_at = None;
         place.off = false;
         self.save_place(&place)?;
-        let set_up = drive.set_up(&place).map_err(Trouble::Drive);
+        let set_up = drive.set_up(&place, &self.journal).map_err(Trouble::Drive);
         let mut trying: Trying = self.kept(TRYING)?;
         trying.tried = drive.tried;
         self.keep(TRYING, &trying)?;

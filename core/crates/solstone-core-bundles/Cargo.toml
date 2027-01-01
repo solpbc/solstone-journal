@@ -56,7 +56,9 @@ sha1 = "0.11.0"
 signal-hook = "0.3.18"
 solstone-core-backup.workspace = true
 solstone-core-doc-extract.workspace = true
+solstone-core-journal-config.workspace = true
 solstone-core-journal-io = { path = "../solstone-core-journal-io" }
+solstone-core-window-catalog.workspace = true
 tar.workspace = true
 tempfile = "3.24.0"
 thiserror.workspace = true
