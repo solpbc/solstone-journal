@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if you hadn't chosen where the thinking happens, an older recording could stay without a transcript after an update. your journal now tries again when speech recognition is ready.
 - when a view in your journal took a long time to load, you could wait an hour for a new transcript. your journal can now start transcribing while the view loads.
 - a folder could still count a photo as waiting after your journal left it out because no face matched. if you later choose to keep it, your journal asks for it again.
 - in a facet, clicking a day in someone's "notes over time" did nothing. now you can click a day twice to see that day's notes, or click two days to see the notes from those days and the days between.

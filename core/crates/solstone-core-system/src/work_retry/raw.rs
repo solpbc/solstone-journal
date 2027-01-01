@@ -137,9 +137,21 @@ pub fn inspect_output_typed(
     output: &Path,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Option<Evidence>, ReadFailure> {
+    inspect_output_with_header(journal, output, checkpoint, |_| {})
+}
+
+/// Let discovery recognize outstanding speech from the same bounded read as
+/// exhausted failures. A readiness wait never consumes a retry permission.
+pub fn inspect_output_with_header(
+    journal: &Path,
+    output: &Path,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+    inspect: impl FnOnce(&Value),
+) -> Result<Option<Evidence>, ReadFailure> {
     let Some(header) = bounded_header(output)? else {
         return Ok(None);
     };
+    inspect(&header);
     let Some(record) = header.get("_solstone_processing") else {
         return Ok(None);
     };

@@ -20,9 +20,10 @@ use solstone_core_system::{
     partition::canonical_journal_command,
     queue::{DiscoveredTask, FailedDayRequests, TaskQueue},
     request::{BusTaskRequest, DailyCatchupProvenance, TaskArgv},
+    speech_routing::{self, CallosumSpeechWakeSink, SpeechWakeEnvelope, SpeechWakeSink},
     work_intent::{self, IntentState, OwnerIntent},
     work_inventory::{HistoryProgress, HistorySample, WorkHold, WorkInventory},
-    work_policy::WorkPolicy,
+    work_policy::{ThinkingLane, WorkPolicy},
     work_retry::{self, Unit},
 };
 use solstone_core_system_health::SegmentReadiness;
@@ -573,6 +574,7 @@ struct Backlog {
 
 struct DayWork {
     daily_retry_ms: Option<i64>,
+    pending_speech: Vec<(WorkBand, SpeechWakeEnvelope)>,
     pending_library_stills: Vec<String>,
     pending_email_attachments: Vec<(String, String, Vec<String>)>,
     candidates: Vec<DiscoveredTask>,
@@ -876,6 +878,149 @@ fn retry_task(
     }
 }
 
+fn waiting_audio<'a>(output: &Path, header: &'a serde_json::Value) -> Option<&'a str> {
+    use solstone_core_processing_record::{expected_handler, vocab};
+    let record = header.get("_solstone_processing")?;
+    if record["schema"] != vocab::SCHEMA
+        || record["state"] != vocab::STATE_FAILED
+        || record["handler"] != vocab::HANDLER_TRANSCRIBE
+        || !matches!(
+            record["reason_code"].as_str(),
+            Some("server_not_ready" | "no_port")
+        )
+    {
+        return None;
+    }
+    use solstone_core_segment::glow;
+    let name = header.get("raw")?.as_str()?;
+    if !speech_routing::is_safe_filename(name) {
+        return None;
+    }
+    let source = output.with_file_name(name);
+    (glow::output(&source) == output
+        && (expected_handler(source.extension()?.to_str()?) == Some(vocab::HANDLER_TRANSCRIBE)
+            || (glow::ENABLED && glow::handler(&source) == Some(vocab::HANDLER_TRANSCRIBE))))
+    .then_some(name)
+}
+
+// Only the original, single failed header may still be waiting. An existing
+// intent has its own wake coordinator. Leave any words or corrections alone.
+fn still_waiting(
+    journal: &Path,
+    raw: &Path,
+    unreadable: &mut Vec<String>,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<bool, String> {
+    use solstone_core_segment::glow::{self, runs};
+    let output = glow::output(raw);
+    let Ok(id) =
+        work_retry::raw::unit_for_output(journal, &output, "transcribe").and_then(|u| u.id())
+    else {
+        return Ok(false);
+    };
+    if !matches!(speech_routing::read_intent_strict(journal, &id), Ok(None))
+        || !output.symlink_metadata().is_ok_and(|m| {
+            m.is_file()
+                && m.len() <= solstone_core_processing_record::vocab::MAX_FIRST_ROW_BYTES as u64
+        })
+        || !raw.symlink_metadata().is_ok_and(|m| m.is_file())
+    {
+        return Ok(false);
+    }
+    let Some(header) = std::fs::read(&output)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+    else {
+        return Ok(false);
+    };
+    let record = &header["_solstone_processing"];
+    let eligible = waiting_audio(&output, &header)
+        == raw.file_name().and_then(|name| name.to_str())
+        && header
+            .get(solstone_core_processing_record::vocab::AUDIO_TRANSCRIPT_ROW_KEY)
+            .is_none()
+        && header.get("text").is_none()
+        && header.get("granola").is_none()
+        && (!runs::is_run_output(&output)
+            || runs::voice_run(raw).is_some_and(|run| record.get(runs::RUN) == Some(&run.proof)))
+        && raw
+            .metadata()
+            .is_ok_and(|m| record["input_size"] == m.len())
+        && solstone_core_processing_record::outputs_naming(raw).is_empty();
+    if !eligible {
+        return Ok(false);
+    }
+    let Some(hash) = record.get("input_sha256") else {
+        return Ok(true);
+    };
+    // The fingerprint reader returns both checkpoint and I/O errors as
+    // strings. Only an I/O error is local to this source.
+    let cancelled = std::cell::Cell::new(false);
+    match work_retry::file_fingerprint_checked(raw, &|| {
+        checkpoint().inspect_err(|_| cancelled.set(true))
+    }) {
+        Ok(actual) => Ok(hash == &actual),
+        Err(error) if cancelled.get() => Err(error),
+        Err(error) => {
+            unreadable.push(format!("{}: {error}", raw.display()));
+            Ok(false)
+        }
+    }
+}
+
+fn dispatch_waiting_speech(
+    journal: &Path,
+    pending: Vec<(WorkBand, SpeechWakeEnvelope)>,
+    left: &mut usize,
+    unreadable: &mut Vec<String>,
+    sink: &dyn SpeechWakeSink,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    for (band, mut wake) in pending {
+        if *left == 0 {
+            break;
+        }
+        checkpoint()?;
+        let allowed = || -> Result<bool, String> {
+            let policy = WorkPolicy::read(journal)?;
+            Ok(policy.lane == ThinkingLane::Unavailable
+                && !(policy.backfill_paused && band >= WorkBand::Import)
+                && solstone_core_journal_config::no_thinking_engine_chosen(journal)
+                && !work_intent::read(journal)?
+                    .get(&wake.day)
+                    .is_some_and(|ask| ask.owner_stopped || ask.from_scratch)
+                && solstone_core_system::processing::processing_allowed(journal))
+        };
+        if !allowed()? {
+            continue;
+        }
+        let mut dir = journal.join("chronicle").join(&wake.day);
+        if let Some(stream) = &wake.stream {
+            dir.push(stream);
+        }
+        dir.push(&wake.segment);
+        for name in std::mem::take(&mut wake.files) {
+            if still_waiting(journal, &dir.join(&name), unreadable, checkpoint)? {
+                wake.files.push(name);
+            }
+        }
+        if wake.files.is_empty() {
+            continue;
+        }
+        checkpoint()?;
+        if speech_routing::segment_is_tombstoned(&dir) || !allowed()? {
+            continue;
+        }
+        if let Err(error) = sink.emit_wake(&wake) {
+            log::warn!("could not wake waiting speech: {error}");
+            *left = 0;
+            break;
+        }
+        *left -= 1;
+    }
+    Ok(())
+}
+
 /// Read native writer evidence on the discovery worker. The permission ledger
 /// keeps the original failed input; it does not make this scan authoritative.
 #[allow(clippy::too_many_arguments)]
@@ -890,6 +1035,7 @@ fn raw_retries(
     capped: &BTreeSet<solstone_core_system_health::TerminalUnit>,
     permanently_held: &mut bool,
     retry_left: &mut BTreeMap<String, bool>,
+    speech: &mut Vec<String>,
     report: &mut WorkInventory,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Vec<DiscoveredTask>, String> {
@@ -983,7 +1129,20 @@ fn raw_retries(
             }
             _ => continue,
         };
-        let evidence = match work_retry::raw::inspect_output(journal, &path) {
+        let evidence = match work_retry::raw::inspect_output_with_header(
+            journal,
+            &path,
+            checkpoint,
+            |header| {
+                if policy.lane == ThinkingLane::Unavailable
+                    && let Some(name) = waiting_audio(&path, header)
+                {
+                    speech.push(name.to_owned());
+                }
+            },
+        )
+        .map_err(String::from)
+        {
             Ok(Some(evidence)) => evidence,
             Ok(None) => continue,
             Err(error) => {
@@ -1485,6 +1644,7 @@ fn inspect_day_with_capabilities(
         .date();
     let mut work = DayWork {
         daily_retry_ms: None,
+        pending_speech: Vec::new(),
         pending_library_stills: Vec::new(),
         pending_email_attachments: Vec::new(),
         candidates: Vec::new(),
@@ -1624,6 +1784,7 @@ fn inspect_day_with_capabilities(
             continue;
         }
         let mut permanently_held = false;
+        let mut speech = Vec::new();
         work.candidates.extend(raw_retries(
             journal,
             day,
@@ -1635,6 +1796,7 @@ fn inspect_day_with_capabilities(
             &failures.value.capped,
             &mut permanently_held,
             &mut work.retry_left,
+            &mut speech,
             report,
             checkpoint,
         )?);
@@ -1655,6 +1817,21 @@ fn inspect_day_with_capabilities(
             .or_else(|| (segment.stream == "import.archive").then_some(WorkBand::Import))
             .or_else(|| imported.then_some(WorkBand::Import));
         let p = priority(day, Some(&segment.key), today, explicit);
+        if !speech.is_empty() {
+            work.pending_speech.push((
+                p.band,
+                SpeechWakeEnvelope {
+                    day: day.to_owned(),
+                    stream: matches!(
+                        segment.stream_layout,
+                        solstone_core_journal_io::SegmentLayout::Named
+                    )
+                    .then(|| segment.stream.clone()),
+                    segment: segment.key.clone(),
+                    files: speech,
+                },
+            ));
+        }
         // Ask the live Sense pool to resume its still, never a second repair
         // pool. A kept photo with an optional retry remains a usable input to
         // ordinary segment/daily work even while the retry is outstanding.
@@ -3297,6 +3474,16 @@ fn reconcile_pass_with_roots(
                         break;
                     }
                     media_notices_left -= 1;
+                }
+                if !work.pending_speech.is_empty() {
+                    dispatch_waiting_speech(
+                        journal,
+                        work.pending_speech,
+                        &mut media_notices_left,
+                        &mut day_report.unreadable,
+                        &CallosumSpeechWakeSink::for_journal(journal),
+                        checkpoint,
+                    )?;
                 }
                 history_day = work.history;
                 observed_talent_retries = work.observed_talent_retries;
@@ -5060,6 +5247,200 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn waiting_speech_reaches_sense_without_starting_thinking() {
+        #[derive(Default)]
+        struct Sink(std::sync::Mutex<Vec<SpeechWakeEnvelope>>);
+        impl SpeechWakeSink for Sink {
+            fn emit_wake(&self, wake: &SpeechWakeEnvelope) -> Result<(), String> {
+                self.0.lock().unwrap().push(wake.clone());
+                Ok(())
+            }
+        }
+        let root = fixture("");
+        let journal = root.path();
+        let config = journal.join("config/journal.json");
+        let today = daily_coverage::local_day(journal, jiff::Timestamp::now());
+        let past = "19990101";
+        let key = "120000_60";
+        let current = recording_in(journal, &today, key, None);
+        let old = journal.join("chronicle").join(past).join(key);
+        std::fs::create_dir_all(&old).unwrap();
+        let failure = |dir: &Path, name: &str, reason: &str| {
+            let audio = dir.join(name);
+            std::fs::write(&audio, b"retained audio").unwrap();
+            let header = serde_json::json!({"raw":name,"_solstone_processing":{
+                "schema":"solstone.processing.v1","handler":"transcribe","state":"failed",
+                "reason_code":reason,"attempts":3,"input_size":14,
+                "input_sha256":work_retry::file_fingerprint(&audio).unwrap()
+            }});
+            std::fs::write(audio.with_extension("jsonl"), format!("{header}\n")).unwrap();
+        };
+        failure(&old, "audio.wav", "server_not_ready");
+        failure(&current, "audio.wav", "server_not_ready");
+        failure(&current, "second.flac", "no_port");
+        failure(&current, "broken.wav", "analysis_failed");
+        failure(&current, "missing.wav", "server_not_ready");
+        std::fs::remove_file(current.join("missing.wav")).unwrap();
+        failure(&current, "changed.wav", "server_not_ready");
+        std::fs::write(current.join("changed.wav"), b"modified audio").unwrap();
+        failure(&current, "edited.wav", "server_not_ready");
+        let edit = current.join("edited.jsonl");
+        std::fs::write(
+            &edit,
+            std::fs::read_to_string(&edit).unwrap()
+                + "{\"start\":\"12:00:01\",\"text\":\"my words\"}\n",
+        )
+        .unwrap();
+        let bound = recording_in(journal, &today, "123000_60", Some("en"));
+        failure(&bound, "audio.wav", "server_not_ready");
+        let queue = queue(journal);
+        let discover = |day: &str| {
+            let work = inspect_day(
+                journal,
+                day,
+                &queue,
+                None,
+                DaySources {
+                    imports: &[],
+                    archive_coordinates: &BTreeSet::new(),
+                    roots: None,
+                    coverage_pass: None,
+                    day_health: None,
+                    ask: Default::default(),
+                },
+                WorkPolicy::read(journal).unwrap(),
+                &mut WorkInventory::default(),
+                &|| Ok(()),
+            )
+            .unwrap();
+            assert!(work.candidates.is_empty());
+            work.pending_speech
+        };
+        let send = |pending, left: &mut usize| {
+            let sink = Sink::default();
+            dispatch_waiting_speech(journal, pending, left, &mut Vec::new(), &sink, &|| Ok(()))
+                .unwrap();
+            sink.0.into_inner().unwrap()
+        };
+        let mut unreadable = Vec::new();
+        assert_eq!(
+            still_waiting(
+                journal,
+                &current.join("audio.wav"),
+                &mut unreadable,
+                &|| Err("stop".into())
+            ),
+            Err("stop".into())
+        );
+        assert!(unreadable.is_empty());
+        let mut first = send(discover(&today), &mut 2);
+        assert_eq!(first.len(), 1);
+        let unit =
+            work_retry::raw::unit_for_output(journal, &current.join("broken.jsonl"), "transcribe")
+                .unwrap();
+        assert!(
+            work_retry::read(journal, &unit.id().unwrap())
+                .unwrap()
+                .is_some()
+        );
+        let saved = speech_routing::list_intents(journal).0;
+        assert_eq!(saved.len(), 1);
+        std::fs::write(
+            speech_routing::intent_path(journal, &saved[0].unit_id().unwrap()),
+            "bad",
+        )
+        .unwrap();
+        let mut corrupt = send(discover(&today), &mut 2);
+        assert_eq!(corrupt.len(), 1);
+        for wake in [&mut first[0], &mut corrupt[0]] {
+            wake.files.sort();
+            assert_eq!(wake.files, ["audio.wav", "second.flac"]);
+            assert_eq!(wake.stream.as_deref(), Some("notes"));
+            assert_eq!(wake.segment, key);
+        }
+        let mut left = 1;
+        assert_eq!(send(discover(&today), &mut left).len(), 1);
+        assert!(send(discover(past), &mut left).is_empty());
+        let older = send(discover(past), &mut 1);
+        assert_eq!(older.len(), 1);
+        assert_eq!(older[0].stream, None);
+        #[cfg(feature = "glow-dev")]
+        {
+            use solstone_core_segment::glow::{self, runs};
+            let dir = runs::fixture(journal, &[(0, &[1; 3200]), (100, &[1; 3200])], &[]);
+            let first = dir.join("glow-0.gwav");
+            let output = glow::output(&first);
+            let proof = runs::voice_run(&first).unwrap().proof;
+            let mut header = serde_json::json!({"raw":"glow-0.gwav","_solstone_processing":{
+                "schema":"solstone.processing.v1","handler":"transcribe","state":"failed",
+                "reason_code":"server_not_ready","attempts":1,"input_size":3244,"glow_run_v1":proof
+            }});
+            std::fs::write(&output, format!("{header}\n")).unwrap();
+            let pending = discover("20260101");
+            let wakes = send(pending.clone(), &mut 1);
+            assert_eq!(wakes.len(), 1);
+            assert_eq!(wakes[0].files, ["glow-0.gwav"]);
+            header["_solstone_processing"]["glow_run_v1"] = serde_json::Value::Null;
+            std::fs::write(&output, format!("{header}\n")).unwrap();
+            assert!(send(pending, &mut 1).is_empty());
+        }
+        let waiting = discover(&today);
+        let hour = (jiff::Timestamp::now().as_second() / 3600 + 4) % 24;
+        std::fs::write(
+            &config,
+            serde_json::json!({
+                "identity":{"timezone":"UTC"},
+                "processing":{"mode":"deferred","gate":{"time_window":{
+                    "enabled":true,"start":format!("{hour:02}:00"),"end":format!("{hour:02}:01")
+                }}}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        assert!(send(waiting.clone(), &mut 1).is_empty());
+        std::fs::write(
+            &config,
+            r#"{"providers":{"active":{"provider":"invalid"}}}"#,
+        )
+        .unwrap();
+        assert!(send(waiting.clone(), &mut 1).is_empty());
+        std::fs::write(&config, "{}").unwrap();
+        std::fs::write(
+            current.join("audio.jsonl"),
+            "{}\n{\"start\":\"12:00:01\",\"text\":\"finished\"}\n",
+        )
+        .unwrap();
+        assert_eq!(send(waiting.clone(), &mut 1)[0].files, ["second.flac"]);
+        std::fs::write(current.join("tombstone.json"), "{}").unwrap();
+        assert!(send(waiting, &mut 1).is_empty());
+        // With no stored hash there are exactly two checkpoints, before
+        // validation and immediately before sending the notice.
+        let output = old.join("audio.jsonl");
+        let mut header: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&output).unwrap()).unwrap();
+        header["_solstone_processing"]
+            .as_object_mut()
+            .unwrap()
+            .remove("input_sha256");
+        std::fs::write(output, format!("{header}\n")).unwrap();
+        let pending = discover(past);
+        let sink = Sink::default();
+        let entered = std::cell::Cell::new(false);
+        dispatch_waiting_speech(journal, pending, &mut 1, &mut Vec::new(), &sink, &|| {
+            if entered.replace(true) {
+                work_intent::register(journal, past, false)?;
+                work_intent::stop_rebuilds(journal)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert!(work_intent::read(journal).unwrap()[past].owner_stopped);
+        assert!(sink.0.into_inner().unwrap().is_empty());
+        assert!(send(discover(past), &mut 1).is_empty());
+    }
+
     /// A saved recording, bound to `language` when one is given, as a first try leaves it.
     fn recording_in(
         root: &Path,
@@ -5366,6 +5747,7 @@ mod tests {
                 &BTreeSet::new(),
                 &mut false,
                 &mut BTreeMap::new(),
+                &mut Vec::new(),
                 &mut report,
                 &|| Ok(()),
             )
@@ -5492,6 +5874,7 @@ mod tests {
                     &BTreeSet::new(),
                     &mut false,
                     &mut BTreeMap::new(),
+                    &mut Vec::new(),
                     &mut WorkInventory::default(),
                     &|| Ok(()),
                 )
@@ -5647,6 +6030,7 @@ mod tests {
                     &BTreeSet::new(),
                     &mut false,
                     &mut BTreeMap::new(),
+                    &mut Vec::new(),
                     &mut report,
                     &|| Ok(()),
                 )
@@ -5804,6 +6188,7 @@ mod tests {
                 &BTreeSet::new(),
                 &mut false,
                 &mut BTreeMap::new(),
+                &mut Vec::new(),
                 &mut report,
                 &|| Ok(()),
             )
@@ -5825,6 +6210,7 @@ mod tests {
                         &BTreeSet::new(),
                         &mut false,
                         &mut BTreeMap::new(),
+                        &mut Vec::new(),
                         &mut report,
                         &|| Ok(())
                     )
@@ -5844,6 +6230,7 @@ mod tests {
                     &BTreeSet::new(),
                     &mut false,
                     &mut BTreeMap::new(),
+                    &mut Vec::new(),
                     &mut report,
                     &|| Ok(()),
                 )
@@ -5863,6 +6250,7 @@ mod tests {
                     &BTreeSet::new(),
                     &mut false,
                     &mut BTreeMap::new(),
+                    &mut Vec::new(),
                     &mut WorkInventory::default(),
                     &|| Ok(()),
                 )
