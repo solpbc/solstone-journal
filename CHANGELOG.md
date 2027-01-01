@@ -103,6 +103,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - suggestions from agents now show each entity's type in your language.
 - after you edited an entity or changed its photo, the list could still show the old name or photo. it now changes right away.
 - in a facet, if someone had more than 50 notes, choosing an older day said there were none. you now see that day's notes.
+- in a facet, clicking a day in someone's "notes over time" did nothing. now you can click a day twice to see that day's notes, or click two days to see the notes from those days and the days between.
 - in the entities view, notes about someone could be missing after you hid and unhid that person. they're now there right away.
 - if you hid a note while you were changing it, your unsaved words were nowhere to be seen, but the page asked about them when you left. you now see them and can discard them.
 - when an answer came late while you were changing several entities at once, the entities view could tell you twice, or not say that some changes weren't saved. now it tells you once, and tells you if a change wasn't saved.

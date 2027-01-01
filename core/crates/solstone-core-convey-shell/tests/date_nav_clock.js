@@ -1114,6 +1114,39 @@ async function run() {
   context.window.DayGrid.mount(gridHost, { ...chosenDays, range: null });
   assert.doesNotMatch(classOf('20260915'), /range-/);
 
+  {
+    // A press on a day captures the pointer, so a browser sends the rest of it, the click
+    // included, to the grid. It also sends the grid the click of a press that started on
+    // one of its other parts and ended on a day.
+    const chosen = [];
+    context.window.DayGrid.mount(gridHost, { ...chosenDays, range: null, onRange: ({ from, to }) => chosen.push(`${from}-${to}`) });
+    const grid = gridHost.querySelector('.daygrid');
+    const cellFor = (day) => gridHost.querySelector(`[data-daygrid-date="${day}"]`);
+    const press = (down, up) => {
+      let captured = null;
+      grid.setPointerCapture = () => { captured = grid; };
+      documentObj.elementFromPoint = () => up;
+      const send = (type, target) => grid.dispatchEvent({ type, target, button: 0, detail: 1, preventDefault() {} });
+      send('pointerdown', down);
+      send('pointerup', captured || up);
+      send('click', captured || (down === up ? up : grid));
+    };
+    const [first, middle, last] = ['20260914', '20260915', '20260916'].map(cellFor);
+    const earlier = gridHost.querySelector('.daygrid-scroll-earlier');
+    press(earlier, middle);
+    assert.doesNotMatch(classOf('20260915'), /range-/, 'a press that starts off the days starts no choice');
+    press(middle, middle);
+    assert.match(classOf('20260915'), /range-endpoint/, 'a click starts a choice');
+    press(earlier, last);
+    assert.deepStrictEqual(chosen, [], 'nor does it finish one');
+    press(middle, middle);
+    assert.deepStrictEqual(chosen, ['20260915-20260915'], 'a second click finishes it');
+    press(first, last);
+    assert.strictEqual(chosen[1], '20260914-20260916', 'a drag chooses its days');
+    assert.match(classOf('20260915'), /range-inner/, 'and its click starts nothing');
+    delete documentObj.elementFromPoint;
+  }
+
   // On a return to Year, WebKit can give the grid its scrolling style a frame late.
   const schedule = context.requestAnimationFrame;
   for (const interrupt of ['none', 'wheel', 'scroll', 'remount', 'styled']) {

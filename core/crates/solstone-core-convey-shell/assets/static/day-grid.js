@@ -626,6 +626,7 @@
     let previewDay = null;
     let selectedRange = config.range;
     let dragStartDay = null;
+    let pressedCell = null;
     let suppressNextSelectClick = false;
     const coarsePointer = Boolean(
       window.matchMedia && window.matchMedia('(pointer: coarse)').matches
@@ -846,7 +847,8 @@
 
     root.addEventListener('click', (event) => {
       if (event.target.closest('.daygrid-peek-open')) return;
-      const cell = event.target.closest(`.daygrid-cell[${DAY_ATTR}]`);
+      // A press on a day captures the pointer, so its click goes to the grid and not the day.
+      const cell = event.target === root ? pressedCell : event.target.closest(`.daygrid-cell[${DAY_ATTR}]`);
       if (!cell) return;
       if (config.mode === 'select') {
         event.preventDefault();
@@ -911,6 +913,7 @@
 
     if (config.mode === 'select' && !coarsePointer) {
       root.addEventListener('pointerdown', (event) => {
+        pressedCell = null;
         if (event.button !== 0) return;
         const cell = event.target.closest(`.daygrid-cell[${DAY_ATTR}]`);
         if (!cell) return;
@@ -943,7 +946,10 @@
         if (!cell) return;
         const endDay = cell.getAttribute(DAY_ATTR);
         const shouldCommit = endDay !== startDay;
-        if (!shouldCommit) return;
+        if (!shouldCommit) {
+          pressedCell = cell;
+          return;
+        }
         commitRange(rangeFor(startDay, endDay));
         suppressNextSelectClick = true;
         window.setTimeout(() => {
