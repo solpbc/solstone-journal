@@ -131,6 +131,9 @@ impl Archive {
                 let to = self.workspace().to_take_out(&saved.id, Some(*file))?;
                 let found = self.workspace().seek(&saved.id, &[*file].into())?;
                 let entry = found.get(file).and_then(|found| found.file());
+                if entry.is_some_and(|entry| entry.behind_password) && !saved.has_password {
+                    return Err(No::now("needs_password"));
+                }
                 let name = entry.map(|entry| file_name(&entry.path).to_owned());
                 ready.name = name.unwrap_or_default();
                 (ready.files, ready.bytes) = (to.tally.files, to.tally.bytes);

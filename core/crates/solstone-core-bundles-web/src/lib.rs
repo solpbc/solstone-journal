@@ -19,6 +19,7 @@ mod key;
 mod lines;
 mod out;
 mod owner;
+mod password;
 mod places;
 mod setup;
 mod strip;
@@ -169,6 +170,9 @@ pub fn routes_with(journal: impl Into<PathBuf>, tools: Tools) -> Router {
         .route("/bundles/{bundle}/name", post(doing::name))
         .route("/bundles/{bundle}/seen", post(doing::seen))
         .route("/bundles/{bundle}/stop", post(doing::stop))
+        .route("/bundles/{bundle}/password", post(password::gives))
+        .route("/bundles/{bundle}/password/show", post(password::shows))
+        .route("/bundles/{bundle}/password/remove", post(password::removes))
         .route("/bundles/{bundle}/try_again", post(doing::try_again))
         .route(
             "/bundles/{bundle}/finish_without",
@@ -176,6 +180,7 @@ pub fn routes_with(journal: impl Into<PathBuf>, tools: Tools) -> Router {
         )
         .route("/bundles/{bundle}/start_over", post(doing::start_over))
         .route("/bundles/{bundle}/add_part", post(doing::add_part))
+        .route("/bundles/{bundle}/apart", post(doing::apart))
         .route(
             "/bundles/{bundle}/go_on_without",
             post(doing::go_on_without),

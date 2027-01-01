@@ -547,6 +547,17 @@ fn what_waits_before_anything_is_read() {
     let still = workspace.add(&[path("locked.zip")], None, true).unwrap();
     assert_eq!(still.rest, Rest::Waiting(Wait::Locked));
     assert_eq!(workspace.resume(&still.id).unwrap().rest, still.rest);
+    // Nothing here opens this one, so nobody is asked for a password.
+    let mut closed = locked.clone();
+    let list = closed.windows(4).position(|four| four == b"PK\x01\x02");
+    closed[list.unwrap() + 8] |= 1 << 6;
+    std::fs::write(path("closed.zip"), closed).unwrap();
+    let out = workspace.add(&[path("closed.zip")], None, false).unwrap();
+    assert_eq!(out.rest, Rest::Waiting(Wait::UnknownLock));
+    workspace.go_on(&out.id, None).unwrap();
+    assert_eq!(workspace.resume(&out.id).unwrap().rest, out.rest);
+    workspace.stop(&out.id).unwrap();
+    std::fs::remove_file(path("closed.zip")).unwrap();
 
     let parts = [path(&part(3)), path(&part(1))];
     let waiting = workspace.add(&parts, None, false).unwrap();

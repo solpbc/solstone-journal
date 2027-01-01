@@ -23,6 +23,7 @@ use crate::disk::{self, Disks, PastCache, Step};
 use crate::keys::{self, Keys};
 use crate::meter::{hex, sha256};
 use crate::next::OnRecord;
+use crate::password;
 use crate::saved;
 use crate::seal::{self, Key, Secret};
 use crate::walk::open;
@@ -38,6 +39,8 @@ pub(crate) const OWN_KEYS: &str = "bundles/keys.age";
 /// Our folder on a drive.
 pub(crate) const FOLDER: &str = "solstone-archive";
 const WHAT: &str = "solstone archive";
+/// Where the passwords are that an owner wanted to have here.
+const PASSWORDS: &str = "passwords";
 /// What's on every drive for whoever gets things back by hand.
 pub const README: &str = include_str!("README.txt");
 /// The most lists of keys that are tried. Opening one takes a moment each.
@@ -144,6 +147,10 @@ pub(crate) struct Place {
     /// its Trash has erased the bundle.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) when_erased: BTreeMap<String, Vec<String>>,
+    /// The bundles that have their password saved here, or may have, and whether
+    /// it has to go.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) passwords: BTreeMap<String, bool>,
     /// How far a check got.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) check: Option<crate::check::Progress>,
@@ -487,6 +494,83 @@ impl<'a> Drive<'a> {
         }
     }
 
+    fn password_file(&self, bundle: &str) -> io::Result<PathBuf> {
+        if !is_id(bundle) {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let folder = self.folder(&[PASSWORDS])?;
+        Ok(folder.join(bundle).with_extension("age"))
+    }
+
+    /// What's there of a bundle's password. None when there's nothing.
+    pub(crate) fn password(&self, bundle: &str) -> io::Result<Option<Vec<u8>>> {
+        let read = self
+            .password_file(bundle)
+            .and_then(|file| self.read(&file, password::LONGEST));
+        match read {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            // It isn't whole, whatever it is.
+            Err(error) if error.kind() == io::ErrorKind::InvalidData => Ok(Some(Vec::new())),
+            read => read.map(Some),
+        }
+    }
+
+    /// The bundles that have one here.
+    pub(crate) fn passwords(&self) -> io::Result<Vec<String>> {
+        let files = list_of(self.folder(&[PASSWORDS]))?;
+        let ids = files
+            .iter()
+            .filter_map(|file| file.to_str()?.strip_suffix(".age"));
+        Ok(ids.filter(|id| is_id(id)).map(str::to_owned).collect())
+    }
+
+    pub(crate) fn put_password(&self, bundle: &str, sealed: &[u8]) -> io::Result<()> {
+        // Another drive can be in its place by now.
+        if !self.still_there() {
+            return Err(io::ErrorKind::NotFound.into());
+        }
+        if self
+            .password(bundle)
+            .is_ok_and(|there| there.as_deref() == Some(sealed))
+        {
+            return Ok(());
+        }
+        self.make_folder(&[PASSWORDS])?;
+        let file = self.password_file(bundle)?;
+        self.write(&file, sealed)?;
+        self.flush()?;
+        if self.read(&file, password::LONGEST)? != sealed {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
+        // A file as small as this can be remembered with its name.
+        match self.still_there() {
+            true => Ok(()),
+            false => Err(io::ErrorKind::NotFound.into()),
+        }
+    }
+
+    /// It's fine when there's nothing, as long as that's what the drive says.
+    pub(crate) fn remove_password(&self, bundle: &str) -> io::Result<()> {
+        let mut was_there = false;
+        match self.password_file(bundle) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            file => {
+                let file = file?;
+                self.disks.step(Step::Remove, &file)?;
+                was_there |= disk::remove(&disk::coming(&file))?;
+                was_there |= disk::remove(&file)?;
+                if let Some(folder) = file.parent() {
+                    disk::sync_folder(folder)?;
+                    remove_empty(folder)?;
+                }
+            }
+        }
+        match was_there || self.still_there() {
+            true => Ok(()),
+            false => Err(io::ErrorKind::NotFound.into()),
+        }
+    }
+
     /// All of a small file.
     fn read(&self, path: &Path, most: u64) -> io::Result<Vec<u8>> {
         let mut bytes = Vec::new();
@@ -552,7 +636,8 @@ impl<'a> Drive<'a> {
         let folder = self.folder(&[])?;
         let lists = self.read_lists(&[])?;
         let is_kept = |found: &Found| found.open(secret).is_some_and(|keys| own.holds(&keys));
-        if !self.pieces()?.is_empty() || !lists.iter().all(is_kept) {
+        let is_empty = self.pieces()?.is_empty() && self.passwords()?.is_empty();
+        if !is_empty || !lists.iter().all(is_kept) {
             return Ok(());
         }
         // The label goes last. Without it nobody could tell whose the rest is.
@@ -563,7 +648,7 @@ impl<'a> Drive<'a> {
         for name in list_of(self.folder(&["pieces"]))? {
             remove_empty(&folder.join("pieces").join(name))?;
         }
-        for name in ["keys", "pieces"] {
+        for name in ["keys", "pieces", PASSWORDS] {
             remove_empty(&folder.join(name))?;
         }
         for name in ["README.txt", "label.json"] {
@@ -739,6 +824,7 @@ impl<'a> Workspace<'a> {
                     holds: BTreeMap::new(),
                     to_remove: BTreeMap::new(),
                     when_erased: BTreeMap::new(),
+                    passwords: BTreeMap::new(),
                     check: None,
                     checks: Checks::default(),
                     gone_at: None,
@@ -871,6 +957,7 @@ impl<'a> Workspace<'a> {
     /// save to that place, and this is done again.
     pub(crate) fn begins_anew(&self, id: &str, job: &mut Job) -> Done<()> {
         self.leaves_pieces(id)?;
+        self.password_goes(id)?;
         disk::remove(&self.folder.join(id).join("pieces"))?;
         job.saving = None;
         self.write(id, "job.json", job)
@@ -888,7 +975,7 @@ impl<'a> Workspace<'a> {
         if place.lost.is_none() {
             // It's a favor to the owner. The place goes either way.
             let _ = self.clear_drive(&mut place);
-        } else if place.has_any() || !place.to_remove.is_empty() {
+        } else if place.has_any() || !place.to_remove.is_empty() || !place.passwords.is_empty() {
             return Ok(());
         }
         let record = self.journal.join(PLACES).join(&place.id);

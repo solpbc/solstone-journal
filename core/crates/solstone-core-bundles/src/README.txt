@@ -34,7 +34,7 @@ only the last one stays.
 
 do the steps in order, all in one window. commands start further in than the
 text around them. type or paste them one line at a time, and press return after
-each. in steps 5 to 7, nothing happens until you've entered the line "done".
+each. in steps 5 to 8, nothing happens until you've entered the line "done".
 
 first, see which age you have. it has to be 1.3 or later.
 
@@ -46,6 +46,7 @@ first, see which age you have. it has to be 1.3 or later.
 2. say where your files should go. it has to be a new folder, on a disk with
    a bit more than twice as much free space as this folder takes up.
 
+     export LC_MESSAGES=C
      out="$HOME/recovered"
      umask 077
      mkdir "$out"
@@ -111,7 +112,23 @@ first, see which age you have. it has to be 1.3 or later.
    age again. if it's older than 1.3, get a newer one and do this step again.
    if not, start over from step 1.
 
-7. put the big files together. this can take a while too, and shows nothing.
+7. skip this if "solstone-archive" has no folder called "passwords", or if that
+   folder is empty. some zips were saved with the password that opens them. this
+   writes each password into a "password.txt" of its own, in the folder that its
+   zip came out in. it asks for the passphrase from step 4 once for each
+   password.
+
+     for password in passwords/*.age; do
+       to="$out/$(basename "$password" .age)/password.txt"
+       age -d "$password" | head -n 1 > "$to"
+     done
+
+   if it says "incorrect passphrase" even once, let it finish, then do this step
+   again. if it keeps saying that, or "age" gives any other error, that password
+   is damaged, and its "password.txt" is empty. "No such file" means that its
+   zip didn't come out in step 6. either way, go on with the next step.
+
+8. put the big files together. this can take a while too, and shows nothing.
 
      cd "$out"
      find . -mindepth 3 -maxdepth 3 -path '*/parts/*' | while read -r parts; do
@@ -124,7 +141,7 @@ first, see which age you have. it has to be 1.3 or later.
    bytes. if a file is smaller than that, the disk is full, or one of its parts
    is missing.
 
-8. remove the keys. anyone who has them can open this archive, and others from
+9. remove the keys. anyone who has them can open this archive, and others from
    the same journal.
 
      rm "$out/keys.txt" "$out/piece.tar"
@@ -144,9 +161,12 @@ files that were saved together are in one folder, with a long name. in it:
   files   your files, with their names, folders and dates
   again   files and folders whose name was already taken. what's in them can
           be different, so look at these too
-  parts   the parts of big files, before step 7 put them together
+  parts   the parts of big files, before step 8 put them together
   list    what was saved, and what couldn't be, as text. words from your files
           and small copies of photos are here too, but not as separate pictures
+
+there can also be a file called "password.txt", from step 7. it has the password
+of the zip that's in "files".
 
 
 an example

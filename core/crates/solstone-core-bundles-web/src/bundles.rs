@@ -26,6 +26,7 @@ use solstone_core_window_catalog::packaged_locale;
 use crate::Archive;
 use crate::answer::{Answer, Asked, Named, No, code_of, read};
 use crate::bring::file_name;
+use crate::doing::called;
 use crate::key::Key;
 use crate::owner::Owner;
 
@@ -240,6 +241,27 @@ impl Records {
         all.find(|id| is_one(id)).map(str::to_owned)
     }
 
+    /// The ones from just there that were lost with their drive, and nothing was
+    /// brought in for yet.
+    pub(crate) fn lost_from(
+        &self,
+        paths: &[PathBuf],
+        volumes: &[Option<String>],
+        looks: Looks,
+    ) -> Vec<String> {
+        let all = self.made_from(paths, volumes, looks);
+        let all = all.filter(|id| self.is_lost(id) && self.brought_again(id).is_none());
+        all.map(str::to_owned).collect()
+    }
+
+    /// Whether it's still on its way in, or came in after this one was handed
+    /// over. What was there before can be another file by now.
+    pub(crate) fn came_since(&self, id: &str, bundle: &Bundle) -> bool {
+        let at = |time: &str| time.parse::<Timestamp>().ok();
+        let saved = self.saved.iter().find(|saved| saved.id == id);
+        saved.is_none_or(|saved| at(&saved.saved) >= at(&bundle.added))
+    }
+
     /// Everything that came from just there, newest first.
     pub(crate) fn made_from<'a>(
         &'a self,
@@ -323,7 +345,10 @@ impl Records {
 
     /// What a bundle waits for, unless the owner has done something about it.
     pub(crate) fn waits(&self, bundle: &Bundle) -> Option<Waits> {
-        let is_on = |ask: &Ask| matches!(ask, Ask::GoOn { bundle: on, .. } if *on == bundle.id);
+        let is_on = |ask: &Ask| match ask {
+            Ask::GoOn { bundle: on, .. } | Ask::Unlock { bundle: on, .. } => *on == bundle.id,
+            _ => false,
+        };
         match self.asks.iter().any(is_on) {
             true => None,
             false => waits(bundle),
@@ -443,6 +468,16 @@ fn waits(bundle: &Bundle) -> Option<Waits> {
     };
     (waits.why, waits.can) = match wait {
         Wait::Locked => ("password", vec!["stop"]),
+        Wait::UnknownLock => ("unknown_lock", vec!["stop"]),
+        Wait::LockedWithOthers { at } => {
+            let paths = at.iter().filter_map(|&at| bundle.paths.get(at));
+            waits.names = paths.map(|path| called(path)).collect();
+            ("locked_with_others", vec!["apart"])
+        }
+        Wait::UnreadZips { names } => {
+            waits.names.clone_from(names);
+            ("unread_zips", vec![AGAIN])
+        }
         Wait::MissingPart { names } => {
             waits.names.clone_from(names);
             ("missing_part", vec!["add_part", "go_on_without"])
@@ -992,6 +1027,9 @@ impl Records {
         let workspace = archive.workspace();
         out.insert("original".into(), self.original(saved));
         out.insert("shown".into(), json!(saved.shown));
+        if let Some(password) = self.password_of(archive, &saved.id) {
+            out.insert("password".into(), password);
+        }
         out.insert("no_text".into(), json!(saved.nothing.no_text));
         out.insert("no_preview".into(), json!(saved.nothing.no_preview));
         let mut places = Vec::new();

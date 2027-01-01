@@ -17,6 +17,7 @@ use std::ops::Bound;
 use std::rc::Rc;
 
 use crate::entry::What;
+use crate::locked::Lock;
 use crate::meter::{Charged, Meter};
 use crate::readat::{Bytes, Cursor, part, read_exact_at};
 
@@ -29,6 +30,15 @@ const SIGNED: u32 = 0x0505_4b50;
 
 const END_LEN: usize = 22;
 const FOUR_GIB: u64 = 1 << 32;
+/// What the bits of a file's flags mean.
+const LOCKED: u16 = 1;
+const SIZES_FOLLOW: u16 = 1 << 3;
+/// With a certificate, or with a cipher that only one program has.
+const LOCKED_ANOTHER_WAY: u16 = 1 << 6;
+/// So is the list of names, and a file's own header says nothing of it.
+const LIST_LOCKED: u16 = 1 << 13;
+/// Stands where the way it's packed would.
+const AES: u16 = 99;
 /// What's in front of each file's name, at least.
 const HEADER_LEN: usize = 30;
 
@@ -66,14 +76,24 @@ pub(crate) struct Member {
     /// The name's own bytes, when `path` isn't just those.
     pub(crate) raw_path: Option<Vec<u8>>,
     pub(crate) what: What,
-    pub(crate) locked: bool,
+    pub(crate) lock: Option<Lock>,
     pub(crate) method: u16,
-    pub(crate) crc32: u32,
+    /// None when the zip leaves it out.
+    pub(crate) crc32: Option<u32>,
     pub(crate) stored: u64,
     pub(crate) size: u64,
     pub(crate) modified: Option<String>,
     header_at: u64,
     raw_name: Vec<u8>,
+}
+
+/// What a zip says about a file that's locked with AES.
+struct Aes {
+    /// Newer programs leave the CRC out, because it tells something about what's
+    /// in the file.
+    has_crc: bool,
+    strength: u8,
+    method: u16,
 }
 
 /// A member's contents.
@@ -210,6 +230,19 @@ impl End {
         }
         Err(damaged())
     }
+}
+
+/// Whether the first file in it is locked in a way that nothing here opens.
+/// That's all there is to tell it by when its list of names is locked too.
+pub(crate) fn starts_closed(bytes: &Bytes, meter: &Rc<Meter>) -> io::Result<bool> {
+    let mut header = [0; 8];
+    if bytes.len() < header.len() as u64 {
+        return Ok(false);
+    }
+    read_exact_at(bytes, &mut header, 0, meter)?;
+    let flags = u16_at(&header, 6);
+    let is_closed = flags & (LOCKED_ANOTHER_WAY | LIST_LOCKED) != 0;
+    Ok(u32_at(&header, 0) == CONTENTS && flags & LOCKED != 0 && is_closed)
 }
 
 impl Directory {
@@ -391,7 +424,7 @@ impl Directory {
         let end = start.saturating_add(member.stored);
         self.explained.add(member.header_at, end);
         // The sizes can come after the contents instead, or in a zip64 field.
-        let sizes_follow = u16_at(&header, 6) & 8 != 0;
+        let sizes_follow = u16_at(&header, 6) & SIZES_FOLLOW != 0;
         let agrees = |at: usize, listed: u64| {
             let said = u64::from(u32_at(&header, at));
             said == 0 || said == u64::from(u32::MAX) || said == listed % FOUR_GIB
@@ -415,7 +448,7 @@ impl Directory {
         let mut size = u64::from(u32_at(fixed, 24));
         let mut position = u64::from(u32_at(fixed, 42));
         let mut modified = dos_time(u16_at(fixed, 14), u16_at(fixed, 12));
-        let mut unicode = None;
+        let (mut unicode, mut aes) = (None, None);
         for (id, field) in Fields(extra) {
             match id {
                 // Zip64: whichever of these didn't fit above, in this order.
@@ -430,6 +463,14 @@ impl Directory {
                             at += 8;
                         }
                     }
+                }
+                // How it's locked, and how it was packed before that.
+                0x9901 if field.len() >= 7 && field[2..4] == *b"AE" => {
+                    aes = Some(Aes {
+                        has_crc: u16_at(field, 0) != 2,
+                        strength: field[4],
+                        method: u16_at(field, 5),
+                    });
                 }
                 // Seconds since 1970, in UTC.
                 0x5455 if field.len() >= 5 && field[0] & 1 == 1 => {
@@ -465,9 +506,27 @@ impl Directory {
         let mode = u32_at(fixed, 38) >> 16;
         let is_link = matches!(made_on, UNIX | MAC) && mode & 0o170_000 == 0o120_000;
         let crc32 = u32_at(fixed, 16);
-        let method = u16_at(fixed, 10);
-        // Some programs compress the nothing that's in a folder.
-        let is_empty = stored == 0 || (method == 8 && stored == 2);
+        let mut method = u16_at(fixed, 10);
+        let lock = (flags & LOCKED != 0).then(|| match &aes {
+            _ if flags & LOCKED_ANOTHER_WAY != 0 => Lock::Other,
+            Some(aes) if method == AES => {
+                method = aes.method;
+                Lock::aes(aes.strength)
+            }
+            _ if method == AES => Lock::Other,
+            // A program that writes as it goes doesn't know the CRC yet, so it
+            // uses the time.
+            _ if flags & SIZES_FOLLOW != 0 => Lock::Old {
+                ends: [fixed[13], fixed[19]],
+            },
+            _ => Lock::Old {
+                ends: [fixed[19]; 2],
+            },
+        });
+        let is_aes = matches!(lock, Some(Lock::Aes { .. }));
+        let has_crc = !is_aes || aes.is_none_or(|aes| aes.has_crc);
+        // Some programs compress the nothing that's in a folder, or lock it.
+        let is_empty = stored == 0 || (method == 8 && stored == 2) || lock.is_some();
         let what = if path.ends_with('/') && size == 0 && crc32 == 0 && is_empty {
             What::Folder
         } else if is_link {
@@ -479,9 +538,9 @@ impl Directory {
             path,
             raw_path,
             what,
-            locked: flags & 1 == 1,
+            lock,
             method,
-            crc32,
+            crc32: has_crc.then_some(crc32),
             stored,
             size,
             modified,
@@ -605,11 +664,22 @@ fn dos_time(date: u16, time: u16) -> Option<String> {
     Some(at.ok()?.to_string())
 }
 
+const HIGH: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»\
+    ░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀\
+    αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u{a0}";
+
+/// The same the other way round. None when it has others in it.
+pub(crate) fn to_cp437(text: &str) -> Option<Vec<u8>> {
+    let byte = |letter: char| {
+        let high = || HIGH.chars().position(|high| high == letter);
+        let high = || u8::try_from(high()? + 128).ok();
+        u8::try_from(letter).ok().filter(u8::is_ascii).or_else(high)
+    };
+    text.chars().map(byte).collect()
+}
+
 /// The letters of the first PCs, which a zip name is in when nothing says otherwise.
 fn cp437(name: &[u8]) -> String {
-    const HIGH: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»\
-        ░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀\
-        αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u{a0}";
     let high: Vec<char> = HIGH.chars().collect();
     name.iter()
         .map(|byte| match byte.checked_sub(128) {

@@ -9,8 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::{Digest, Sha256};
 use solstone_core_bundles::{
-    Checkpoint, Entry, Finished, Limits, ListError, Opened, Options, Resume, Sink, Source, Summary,
-    list,
+    Checkpoint, Entry, Finished, Limits, ListError, Opened, Options, Password, Resume, Sink,
+    Source, Summary, list,
 };
 use zip::CompressionMethod;
 use zip::write::{SimpleFileOptions, ZipWriter};
@@ -129,6 +129,7 @@ pub(crate) struct Run<'a> {
     pub(crate) limits: Limits,
     pub(crate) still_there: &'a dyn Fn() -> bool,
     pub(crate) resume: Option<Resume>,
+    pub(crate) password: Option<&'a Password>,
 }
 
 impl Default for Run<'_> {
@@ -137,11 +138,25 @@ impl Default for Run<'_> {
             limits: limits(),
             still_there: &|| true,
             resume: None,
+            password: None,
         }
     }
 }
 
 impl Run<'_> {
+    /// All of it in one go.
+    pub(crate) fn listing(self, source: &Source) -> Listing {
+        let mut kept = Kept::default();
+        let summary = self.go(source, &mut kept).unwrap();
+        assert_eq!(summary.entries, kept.entries.len() as u64);
+        let problems = kept.entries.iter().filter(|e| e.problem.is_some()).count();
+        assert_eq!(summary.problems, problems as u64);
+        Listing {
+            entries: kept.entries,
+            summary,
+        }
+    }
+
     pub(crate) fn go(self, source: &Source, kept: &mut Kept) -> Result<Summary, ListError> {
         let scratch = tempfile::tempdir().unwrap();
         let options = Options {
@@ -151,6 +166,7 @@ impl Run<'_> {
             stop: Arc::clone(&kept.stop),
             still_there: self.still_there,
             resume: self.resume,
+            password: self.password,
         };
         let done = list(source, options, kept);
         let left = std::fs::read_dir(scratch.path()).unwrap().count();
@@ -162,19 +178,11 @@ impl Run<'_> {
 }
 
 pub(crate) fn list_with(source: &Source, limits: Limits) -> Listing {
-    let mut kept = Kept::default();
     let run = Run {
         limits,
         ..Run::default()
     };
-    let summary = run.go(source, &mut kept).unwrap();
-    assert_eq!(summary.entries, kept.entries.len() as u64);
-    let problems = kept.entries.iter().filter(|e| e.problem.is_some()).count();
-    assert_eq!(summary.problems, problems as u64);
-    Listing {
-        entries: kept.entries,
-        summary,
-    }
+    run.listing(source)
 }
 
 pub(crate) fn list_files(files: &[PathBuf]) -> Listing {

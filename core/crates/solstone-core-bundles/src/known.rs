@@ -48,6 +48,9 @@ pub struct KnownPlace {
     #[serde(skip)]
     pub in_use: bool,
     pub left: LeftThere,
+    /// The bundles that had their password saved here, and it has to go.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub passwords_to_go: Vec<String>,
 }
 
 /// What a place has of a bundle.
@@ -113,6 +116,7 @@ impl Workspace<'_> {
                 holds: self.held(&place)?,
                 elsewhere: shown.elsewhere,
                 in_use: place.is_in_use(),
+                passwords_to_go: self.passwords_to_remove(&place),
                 left: shown.left,
             })
         });

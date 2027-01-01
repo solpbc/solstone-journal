@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
+use age::secrecy::ExposeSecret;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
@@ -22,6 +23,7 @@ use crate::disk::ThisComputer;
 use crate::entry::What;
 use crate::keys::Keys;
 use crate::meter::{hex, sha256};
+use crate::password;
 use crate::piece::{Member, Moment, Reader, Type};
 use crate::place::Drive;
 use crate::saved::{Key, Piece, Print, print};
@@ -68,6 +70,8 @@ pub struct Recovered {
     pub missing_names: Vec<String>,
     /// How many files, links and dates couldn't be written here.
     pub not_written: u64,
+    /// Passwords of zips, for the ones who had them saved here.
+    pub passwords: u64,
     /// Bundles whose own list isn't all there, so nobody knows what's missing.
     pub unlisted: Vec<String>,
 }
@@ -113,6 +117,7 @@ pub fn recover(
     }
     target.join_parts();
     target.compare()?;
+    target.passwords(&drive, &secret)?;
     Ok(target.finish())
 }
 
@@ -399,6 +404,33 @@ impl Target {
         }
         // Several parts of one file are one file.
         self.back.missing_names.dedup();
+        Ok(())
+    }
+
+    /// Each goes next to what it opens.
+    fn passwords(&mut self, drive: &Drive<'_>, secret: &Secret) -> io::Result<()> {
+        let Ok(bundles) = drive.passwords() else {
+            self.back.damaged_pieces.push("passwords".to_owned());
+            return Ok(());
+        };
+        for bundle in bundles {
+            let sealed = drive.password(&bundle).ok().flatten();
+            let sealed = sealed.unwrap_or_default();
+            let Some(password) = password::open(secret, &sealed) else {
+                self.back.damaged_pieces.push(format!("passwords/{bundle}"));
+                continue;
+            };
+            let path = self.to.join(&bundle).join("password.txt");
+            self.make_room(&path);
+            let made = self.create(&path).or_else(|wrong| match wrong {
+                Wrong::Target(error) => Err(error),
+                Wrong::Piece => Ok(None),
+            });
+            if let Some((_, mut file)) = made? {
+                writeln!(file, "{}", password.text().expose_secret())?;
+                self.back.passwords += 1;
+            }
+        }
         Ok(())
     }
 

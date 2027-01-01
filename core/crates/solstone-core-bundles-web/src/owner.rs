@@ -40,6 +40,9 @@ pub(crate) struct OwnPlace {
 pub(crate) struct OwnBundle {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) name: Option<String>,
+    /// What it's called without one, for as long as no record says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) looked: Option<String>,
     /// What it was when it was handed over, for as long as no record says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) from: Option<Looks>,
@@ -106,9 +109,16 @@ impl Owner {
         })
     }
 
+    /// The name that its owner gave it, or the one on record. Until there's a
+    /// record, it's what it was called when it was handed over.
     pub(crate) fn bundle_name(&self, id: &str, recorded: &str) -> String {
-        let own = self.bundles.get(id).and_then(|own| own.name.as_deref());
-        own.unwrap_or(recorded).to_owned()
+        let Some(own) = self.bundles.get(id) else {
+            return recorded.to_owned();
+        };
+        let recorded = Some(recorded).filter(|name| !name.is_empty());
+        let name = own.name.as_deref().or(recorded);
+        let name = name.or(own.looked.as_deref());
+        name.unwrap_or_default().to_owned()
     }
 }
 

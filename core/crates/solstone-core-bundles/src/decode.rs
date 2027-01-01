@@ -112,7 +112,8 @@ impl<'a> Decoder<'a> {
         })
     }
 
-    /// Unpacks one zip entry. `size` is what the zip says it unpacks to.
+    /// Unpacks one zip entry, packed in a way that [`unpacks`] knows. `size` is
+    /// what the zip says it unpacks to.
     pub(crate) fn zip_entry(
         method: u16,
         from: impl Read + 'a,
@@ -149,6 +150,11 @@ impl<'a> Decoder<'a> {
             })
         })
     }
+}
+
+/// Whether a zip entry that's packed in this way can be unpacked.
+pub(crate) fn unpacks(method: u16) -> bool {
+    matches!(method, 0 | 8 | 9 | 12 | 14 | 20 | 93 | 95)
 }
 
 /// What a decompressor is given, counting what it takes.

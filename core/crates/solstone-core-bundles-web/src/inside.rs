@@ -79,7 +79,18 @@ pub(crate) async fn files(
             .transpose()
             .map_err(|()| No::wrong())?;
         let limit = limit(at.limit, PAGE);
-        archive.in_one(&id, archive.search().inside(&id, open, at.after, limit))
+        let inside = archive.in_one(&id, archive.search().inside(&id, open, at.after, limit))?;
+        let mut out = json!(inside);
+        let entries = out["entries"].as_array_mut().into_iter().flatten();
+        let mut locked = entries
+            .filter_map(Value::as_object_mut)
+            .filter(|entry| entry.contains_key("behind_password"))
+            .peekable();
+        if locked.peek().is_some() {
+            let records = Records::of(archive)?;
+            locked.for_each(|entry| records.says_what_is_locked(&id, entry));
+        }
+        Ok(out)
     })
     .await
 }
@@ -94,8 +105,11 @@ pub(crate) async fn file(
         let found = about.found.take().map(|found| shown(&found));
         let not_searched = not_searched(&about.not_searched);
         let mut out = with(archive, json!(about), not_searched)?;
-        if let (Some(out), Some(found)) = (out.as_object_mut(), found) {
-            out.extend(found);
+        if let Some(out) = out.as_object_mut() {
+            out.extend(found.into_iter().flatten());
+            if out.contains_key("behind_password") {
+                Records::of(archive)?.says_what_is_locked(&id, out);
+            }
         }
         Ok(out)
     })

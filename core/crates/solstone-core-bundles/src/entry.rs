@@ -50,6 +50,9 @@ pub struct Entry {
     /// opening again.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cut: bool,
+    /// Its bytes can only be read again with the password of the zip it's in.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub behind_password: bool,
 }
 
 impl Entry {

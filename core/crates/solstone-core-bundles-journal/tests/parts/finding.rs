@@ -3,11 +3,12 @@
 
 use std::fs;
 
-use solstone_core_bundles::{Room, Workspace};
+use solstone_core_bundles::{Password, Room, Workspace};
 use solstone_core_bundles_journal::{Bundles, Why};
 
 use crate::kit::{
-    Desk, Plenty, calendar, chatgpt, every_kind, found, gzip, sha256, takeout, tar_of, zip_of,
+    Desk, Plenty, calendar, chatgpt, every_kind, found, gzip, locked_zip_of, sha256, takeout,
+    tar_of, zip_of,
 };
 
 fn is(path: &str, importer: &str) -> (String, String) {
@@ -300,4 +301,67 @@ fn what_was_found_out_goes_with_the_bundle() {
         .parts(&again)
         .unwrap_err();
     assert_eq!(error.to_string(), "place_gone");
+}
+
+/// What's in a locked zip is asked about while its password is there. After
+/// that, what was found out stays, also for a newer journal.
+#[test]
+fn what_is_in_a_locked_zip() {
+    let locked = locked_zip_of(
+        "open sesame",
+        &[("dates.ics", &calendar("Lunch")), ("chats.zip", &chatgpt())],
+    );
+    let all = [
+        is("a.zip > chats.zip", "chatgpt"),
+        is("a.zip > dates.ics", "ics"),
+    ];
+    for (asked_before, save) in [(true, false), (false, true), (false, false)] {
+        let desk = Desk::new();
+        desk.put("a.zip", &locked);
+        let workspace = desk.workspace();
+        let zip = [desk.source.path().join("a.zip")];
+        let id = workspace.add(&zip, None, false).unwrap().id;
+        let typed = Password::new("open sesame".to_owned().into());
+        let password = workspace.is_its_password(&id, &typed).unwrap().unwrap();
+        let sealed = workspace.seal_password(&password).unwrap();
+        workspace.unlock(&id, save, &sealed).unwrap();
+        workspace.resume(&id).unwrap();
+        if asked_before {
+            assert_eq!(found(&desk.parts(&id)), all);
+        }
+        desk.save(&id);
+        let bundles = Bundles::new(desk.journal.path(), &workspace);
+        if asked_before {
+            let kept = fs::read_to_string(desk.kept(&id)).unwrap();
+            let older = kept.replace(env!("CARGO_PKG_VERSION"), "0.0.1");
+            assert_ne!(older, kept);
+            fs::write(desk.kept(&id), older).unwrap();
+        }
+        let parts = desk.parts(&id);
+        if asked_before || save {
+            assert_eq!(found(&parts), all, "{asked_before} {save}");
+            assert_eq!(parts.not_asked.count, 0);
+        } else {
+            assert_eq!(found(&parts), []);
+            let why = parts.not_asked.first.iter().map(|one| one.why);
+            // The zip itself could have been one too.
+            assert_eq!(why.collect::<Vec<_>>(), [Why::NeedsPassword; 3]);
+        }
+        // It isn't asked again every day.
+        let text = fs::read_to_string(desk.kept(&id)).unwrap();
+        desk.parts(&id);
+        assert_eq!(text, fs::read_to_string(desk.kept(&id)).unwrap());
+
+        let Some(part) = parts.parts.first() else {
+            continue;
+        };
+        let imported = bundles.import(&id, part.file).map(drop);
+        let imported = imported.map_err(|error| error.to_string());
+        let expected = match save {
+            true => Ok(()),
+            false => Err("needs_password".to_owned()),
+        };
+        assert_eq!(imported, expected);
+        desk.assert_nothing_taken();
+    }
 }

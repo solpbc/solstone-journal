@@ -298,6 +298,7 @@ fn scratch_and_skipped_folders_are_left_out() {
         stop: Arc::default(),
         still_there: &|| true,
         resume: None,
+        password: None,
     };
     list(&bundle.source(), options, &mut kept).unwrap();
     let inside = kept

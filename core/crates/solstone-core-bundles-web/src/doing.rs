@@ -3,8 +3,8 @@
 
 //! What the owner can do with one bundle.
 
-use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ use axum::response::Response;
 use jiff::{SignedDuration, Timestamp};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use solstone_core_bundles::{Ask, Bundle, Handed, KnownPlace, Saved, new_id};
+use solstone_core_bundles::{Ask, Bundle, Handed, KnownPlace, Looks, Rest, Saved, Wait, new_id};
 use solstone_core_bundles_journal::{Bundles, Import, Parts, Skipped};
 use solstone_core_removals::{OperationId, Page, Surface};
 
@@ -27,8 +27,16 @@ use crate::bundles::{Records, importer_names, is_locked, kept_parts, locale, who
 use crate::places::said;
 
 impl Records {
+    /// What's to take this one's place, as long as that's only asked for.
+    fn instead_of(&self, id: &str) -> Option<&Handed> {
+        self.asks.iter().find_map(|ask| match ask {
+            Ask::TakeOn(handed) if handed.replaces.as_deref() == Some(id) => Some(handed),
+            _ => None,
+        })
+    }
+
     /// A bundle that isn't saved yet, and was taken on.
-    fn on_way_called(&self, id: &str) -> Answer<&Bundle> {
+    pub(crate) fn on_way_called(&self, id: &str) -> Answer<&Bundle> {
         if let Some(bundle) = self.on_way.iter().find(|bundle| bundle.id == id) {
             return Ok(bundle);
         }
@@ -160,48 +168,56 @@ pub(crate) async fn finish_without(
     .await
 }
 
-/// Lists it again from the start, as another bundle that takes its place.
+/// Something that was handed over, and the volume it was on.
+type On = (PathBuf, Option<String>);
+
+/// What a bundle came from.
+fn came_from(bundle: &Bundle) -> impl Iterator<Item = On> {
+    let volumes = bundle.volumes.iter().cloned();
+    let volumes = volumes.chain(std::iter::repeat(None));
+    bundle.paths.iter().cloned().zip(volumes)
+}
+
+/// Lists this from the start, as another bundle that takes its place.
 fn instead(
     archive: &Archive,
     records: &Records,
     id: &str,
-    more: Vec<(PathBuf, Option<String>)>,
+    of: impl IntoIterator<Item = On>,
     as_is: bool,
 ) -> Answer<Value> {
     let bundle = records.on_way_called(id)?;
-    let volumes = bundle
-        .volumes
-        .iter()
-        .cloned()
-        .chain(std::iter::repeat(None));
-    let mut all: BTreeMap<_, _> = bundle.paths.iter().cloned().zip(volumes).collect();
-    for (path, volume) in more {
-        all.entry(path).or_insert(volume);
-    }
-    let (paths, volumes): (Vec<_>, Vec<_>) = all.into_iter().unzip();
-    let asked = records.asks.iter().find_map(|ask| match ask {
-        Ask::TakeOn(handed) if handed.replaces.as_deref() == Some(id) => Some(handed),
-        _ => None,
-    });
-    if let Some(new) = asked {
+    let mut seen = BTreeSet::new();
+    let of = of.into_iter().filter(|(path, _)| seen.insert(path.clone()));
+    let (paths, volumes): (Vec<_>, Vec<_>) = of.unzip();
+    if let Some(new) = records.instead_of(id) {
         return match new.paths == paths && new.as_is == as_is {
             true => Ok(json!({"id": new.id})),
             // Something else was asked for first, and its turn comes.
             false => Err(No::now("not_now")),
         };
     }
-    let name = records.owner.bundle_name(id, &bundle.name);
+    // Without a name from its owner, it's called what's in the new one.
+    let own = records.owner.bundles.get(id).cloned().unwrap_or_default();
+    let is_given = bundle.paths.first().map(|path| called(path)) != Some(bundle.name.clone());
+    let name = own.name.or_else(|| is_given.then(|| bundle.name.clone()));
+    let looked = paths.first().map(|path| called(path)).unwrap_or_default();
+    let mut lost = own.instead_of;
+    lost.extend(records.lost_from(&paths, &volumes, bundle.from));
     let handed = Handed {
         id: new_id()?,
         paths,
-        name: Some(name.clone()),
+        name,
         as_is,
         replaces: Some(id.to_owned()),
         volumes,
     };
-    let own = records.owner.bundles.get(id);
-    let instead_of = own.map(|own| own.instead_of.clone()).unwrap_or_default();
-    archive.hands(handed, name, bundle.from, instead_of)
+    archive.hands(handed, looked, bundle.from, lost)
+}
+
+pub(crate) fn called(path: &Path) -> String {
+    let name = path.file_name().unwrap_or(path.as_os_str());
+    name.to_string_lossy().into_owned()
 }
 
 pub(crate) async fn start_over(
@@ -210,8 +226,70 @@ pub(crate) async fn start_over(
 ) -> Response {
     about(archive, move |archive, records| {
         // What the owner agreed to once still goes.
-        let as_is = records.on_way_called(&id)?.as_is.is_empty();
-        instead(archive, records, &id, Vec::new(), !as_is)
+        let bundle = records.on_way_called(&id)?;
+        let as_is = !bundle.as_is.is_empty();
+        instead(archive, records, &id, came_from(bundle), as_is)
+    })
+    .await
+}
+
+/// Brings each locked zip of several things in by itself, where it waits for
+/// its own password, and the rest without them. Nothing happens to the one that
+/// had them all until the rest is taken on. So it can be asked for again, and a
+/// zip that's there by itself already isn't brought in twice.
+pub(crate) async fn apart(
+    State(archive): State<Arc<Archive>>,
+    Named(id): Named<String>,
+) -> Response {
+    about(archive, move |archive, records| {
+        let bundle = records.on_way_called(&id)?;
+        let Rest::Waiting(Wait::LockedWithOthers { at }) = &bundle.rest else {
+            return Err(No::now("not_now"));
+        };
+        let (locked, rest): (Vec<_>, Vec<_>) = came_from(bundle)
+            .enumerate()
+            .partition(|(number, _)| at.contains(number));
+        let only = |of: Vec<(usize, On)>| of.into_iter().map(|(_, one)| one).collect::<Vec<_>>();
+        let (locked, mut rest) = (only(locked), only(rest));
+        if records.is_going(&id) {
+            // Asked twice, it's the same. Anything else was there first, and
+            // has all of them.
+            let new = records.instead_of(&id);
+            let new = new.filter(|new| new.paths.len() < bundle.paths.len());
+            return new.map_or_else(|| Err(No::now("not_now")), |new| Ok(json!({"id": new.id})));
+        }
+        let (mut there, mut others) = (None, Vec::new());
+        for (path, volume) in locked {
+            let (paths, volumes) = ([path.clone()], [volume.clone()]);
+            let came = |new: &str| records.came_since(new, bundle);
+            match records.same_as(&paths, &volumes, Looks::Files, came) {
+                Some(id) => there = there.or(Some(id)),
+                None => others.push((path, volume)),
+            }
+        }
+        if rest.is_empty() && others.is_empty() {
+            archive.wants(&Ask::Stop { bundle: id })?;
+            return Ok(json!({"id": there}));
+        }
+        if rest.is_empty() {
+            // One of them takes its place then.
+            rest.push(others.remove(0));
+        }
+        for (path, volume) in others {
+            let looked = called(&path);
+            let (paths, volumes) = (vec![path], vec![volume]);
+            let lost = records.lost_from(&paths, &volumes, Looks::Files);
+            let zip = Handed {
+                id: new_id()?,
+                paths,
+                as_is: true,
+                volumes,
+                ..Handed::default()
+            };
+            archive.hands(zip, looked, Looks::Files, lost)?;
+        }
+        // Whatever was missing, its owner has said already what to do about it.
+        instead(archive, records, &id, rest, true)
     })
     .await
 }
@@ -228,9 +306,11 @@ pub(crate) async fn add_part(
         // A drive that hangs holds up nobody else.
         let looked = archive.look(archive.picked(&source)?, Duration::ZERO)?;
         let looked = looked.ok_or_else(|| No::now("quiet"))?;
-        let more = looked.paths.into_iter().zip(looked.volumes).collect();
+        let more = looked.paths.into_iter().zip(looked.volumes);
         let _writing = archive.writing();
-        instead(archive, &Records::of(archive)?, &id, more, false)
+        let records = Records::of(archive)?;
+        let all = came_from(records.on_way_called(&id)?).chain(more);
+        instead(archive, &records, &id, all, false)
     })
     .await
 }
@@ -240,7 +320,8 @@ pub(crate) async fn go_on_without(
     Named(id): Named<String>,
 ) -> Response {
     about(archive, move |archive, records| {
-        instead(archive, records, &id, Vec::new(), true)
+        let all = came_from(records.on_way_called(&id)?);
+        instead(archive, records, &id, all, true)
     })
     .await
 }
@@ -278,11 +359,15 @@ pub(crate) async fn parts(
             let asked = |ask: &Ask| matches!(ask, Ask::Import { bundle, file: of } if *bundle == id && *of == file);
             wanted.contains(&(id.clone(), file)) || records.asks.iter().any(asked)
         };
+        let needs_password = records.needs_password(&id);
         let all = parts.parts.iter().map(|part| {
             let mut out = json!({
                 "file": part.file, "name": file_name(&part.path), "path": part.path,
                 "inside": part.around, "size": part.size, "importer": part.importer,
             });
+            if part.behind_password && needs_password {
+                out["needs_password"] = true.into();
+            }
             if let Some(import) = import_of(&imports, &id, part.file, &part.sha256) {
                 out["import"] = import.id.clone().into();
             } else if is_wanted(part.file) {
@@ -339,6 +424,15 @@ pub(crate) async fn import(
         let parts = sorted(archive, records, &id)?;
         let workspace = archive.workspace();
         let imports = Bundles::new(archive.journal.clone(), &workspace).imports()?;
+        let locked = parts
+            .parts
+            .iter()
+            .map(|part| (part.file, part.behind_password));
+        let others = parts.not_asked.first.iter();
+        let mut locked = locked.chain(others.map(|one| (one.file, one.behind_password)));
+        if records.needs_password(&id) && locked.any(|(of, is)| is && files.contains(&of)) {
+            return Err(No::now("needs_password"));
+        }
         for file in &files {
             let part = parts.parts.iter().find(|part| part.file == *file);
             let part = part.ok_or_else(|| No::missing("no_such_file"))?;

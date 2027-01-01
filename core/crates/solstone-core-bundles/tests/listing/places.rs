@@ -30,6 +30,8 @@ mod killed;
 mod knowing;
 mod lost;
 mod out;
+#[cfg(feature = "full-tests")]
+mod passwords;
 mod rare;
 mod stubborn;
 mod taking;
@@ -1770,7 +1772,7 @@ fn a_drive_made_by_somebody_else() {
 }
 
 /// The commands in `README.txt`, step by step, as they'd be typed.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "full-tests"))]
 fn steps_by_hand() -> Vec<String> {
     let mut steps = Vec::new();
     for line in include_str!("../../src/README.txt").lines() {
@@ -1786,13 +1788,13 @@ fn steps_by_hand() -> Vec<String> {
             break;
         }
     }
-    assert_eq!(steps.len(), 8);
+    assert_eq!(steps.len(), 9);
     steps
 }
 
 /// With only what's on the drive, the recovery key as somebody would type it,
 /// and the official program.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", feature = "full-tests"))]
 #[test]
 #[ignore = "requires the official age, 1.3 or later; set SOLSTONE_NATIVE_AGE"]
 fn by_hand_with_the_official_program() {
@@ -1815,10 +1817,17 @@ fn by_hand_with_the_official_program() {
         let paths = ["one/film.mov", "film.mov", "one.txt"].map(|path| given.path().join(path));
         let second = desk.workspace(&drives).add(&paths, None, false).unwrap().id;
         assert_eq!(desk.save(&drives, &second, &place), None);
+        // It asks once for each of these.
+        let locked = [(); 2].map(|()| passwords::saved_with_it(&desk, &drives, &place));
         let ours = desk.drive.path().join("solstone-archive");
         let mut lost = Vec::new();
         if hurt {
             fs::write(ours.join("label.json"), "junk").unwrap();
+            // Any other letter there, and the passphrase doesn't open it.
+            let password = ours.join(format!("passwords/{}.age", locked[0].1));
+            let mut sealed = fs::read(&password).unwrap();
+            sealed[60] = if sealed[60] == b'A' { b'B' } else { b'A' };
+            fs::write(&password, sealed).unwrap();
             let mut keys = desk.keys();
             keys.pop();
             fs::write(&keys[0].0, &keys[0].1[..keys[0].1.len() - 5]).unwrap();
@@ -1881,7 +1890,8 @@ fn by_hand_with_the_official_program() {
             .stdout(Stdio::piped());
         let mut terminal = terminal.spawn().unwrap();
         let mut keyboard = terminal.stdin.take().unwrap();
-        writeln!(keyboard, "{typed}\n{passphrase}\n{passphrase}").unwrap();
+        let again = format!("{passphrase}\n").repeat(4);
+        write!(keyboard, "{typed}\n{again}").unwrap();
         let shown = terminal.wait_with_output().unwrap();
         drop(keyboard);
         let shown = String::from_utf8_lossy(&shown.stdout).into_owned();
@@ -1913,6 +1923,18 @@ fn by_hand_with_the_official_program() {
             }
         }
         assert_eq!(back.len() + lost.len(), tree(desk.source.path()).len());
+        // It says the same of one that's damaged as of a wrong passphrase.
+        assert_eq!(shown.contains("incorrect passphrase"), hurt, "{shown}");
+        for (at, (password, id)) in locked.iter().enumerate() {
+            let given = fs::read_to_string(out.join(id).join("password.txt"));
+            let is_damaged = hurt && at == 0;
+            let whole = if is_damaged {
+                String::new()
+            } else {
+                format!("{password}\n")
+            };
+            assert_eq!(given.unwrap(), whole, "{shown}");
+        }
         let out = out.join(&second);
         assert!(fs::read(out.join("files/film.mov")).unwrap() == noise(5, 300 * KIB));
         assert!(fs::read(out.join("again/1/film.mov")).unwrap() == noise(6, 300 * KIB));

@@ -44,6 +44,17 @@ pub enum Ask {
     Stop {
         bundle: String,
     },
+    /// See [`Workspace::unlock`]. What's sealed is from
+    /// [`Workspace::seal_password`].
+    Unlock {
+        bundle: String,
+        save: bool,
+        sealed: String,
+    },
+    /// See [`Workspace::remove_password`].
+    RemovePassword {
+        bundle: String,
+    },
     /// A drive to save to.
     Place {
         #[serde(with = "stored::one")]
@@ -146,6 +157,8 @@ impl Ask {
             Self::TakeOn(_) => "take_on",
             Self::GoOn { .. } => "go_on",
             Self::Stop { .. } => "stop",
+            Self::Unlock { .. } => "unlock",
+            Self::RemovePassword { .. } => "remove_password",
             Self::Place { .. } => "place",
             Self::Check { .. } => "check",
             Self::StopCheck { .. } => "stop_check",
@@ -167,6 +180,8 @@ impl Ask {
             Self::TakeOn(handed) => &handed.id,
             Self::GoOn { bundle, .. }
             | Self::Stop { bundle }
+            | Self::Unlock { bundle, .. }
+            | Self::RemovePassword { bundle }
             | Self::Import { bundle, .. }
             | Self::Remove { bundle, .. } => bundle,
             Self::TakeOut(asked) => &asked.id,

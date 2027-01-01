@@ -31,9 +31,11 @@ mod kind;
 mod known;
 mod limits;
 mod list;
+mod locked;
 mod meter;
 mod next;
 mod out;
+mod password;
 mod pdf;
 mod photo;
 mod piece;
@@ -54,6 +56,7 @@ mod walk;
 mod workspace;
 mod zipfile;
 
+pub use age::secrecy::ExposeSecret;
 pub use asks::{Ask, Asked, Ended};
 pub use batch::{Nothing, Saved, SavedBundles, Years};
 pub use check::Checked;
@@ -67,9 +70,10 @@ pub use kind::opens;
 pub use known::{Held, HowFar, KnownPlace};
 pub use limits::Limits;
 pub use list::{
-    Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary, list,
-    locks,
+    Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary,
+    is_password, list, locks,
 };
+pub use locked::Password;
 pub use next::{Facts, OnRecord, OnWay, OnWayOut, Records, Todo};
 pub use out::{
     Behind, Goal, Missing, MissingOne, NoGoal, NotIn, NotOut, Out, OutAsked, OutRest, OutWait,

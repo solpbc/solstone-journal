@@ -651,6 +651,7 @@ impl Workspace<'_> {
             place.when_erased.remove(&id);
             place.holds.remove(&id);
         }
+        self.remove_passwords(drive, place)?;
         self.save_place(place)
     }
 }
@@ -841,7 +842,7 @@ impl Save<'_, '_> {
     }
 
     /// Does something that needs the drive, twice if it has to.
-    fn on_drive<T>(&mut self, act: impl Fn(&Self) -> io::Result<T>) -> Ran<T> {
+    pub(crate) fn on_drive<T>(&mut self, act: impl Fn(&Self) -> io::Result<T>) -> Ran<T> {
         let mut first = true;
         loop {
             let error = match act(self) {

@@ -25,7 +25,7 @@ fn saved() -> (Desk, Drives, String, String) {
     (desk, drives, id, place)
 }
 
-fn number(desk: &Desk, drives: &Drives, id: &str, path: &str) -> u64 {
+pub(super) fn number(desk: &Desk, drives: &Drives, id: &str, path: &str) -> u64 {
     let all = contents(&desk.workspace(drives), id);
     all.iter().find(|entry| entry.path == path).unwrap().id
 }

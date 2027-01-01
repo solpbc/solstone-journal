@@ -35,6 +35,9 @@ pub struct Parts {
     /// Some couldn't be asked about, and next time that can be different.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     ask_again: bool,
+    /// Some couldn't be read without a password that's gone.
+    #[serde(skip)]
+    lacks_password: bool,
     pub parts: Vec<Part>,
     pub not_asked: NotAsked,
 }
@@ -50,6 +53,9 @@ pub struct Part {
     pub size: u64,
     pub importer: String,
     pub sha256: String,
+    /// It's in a zip with a password.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub behind_password: bool,
 }
 
 /// Files that end like an export and that nobody was asked about.
@@ -68,6 +74,8 @@ pub struct Skipped {
     pub around: Vec<String>,
     pub size: u64,
     pub why: Why,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub behind_password: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -81,6 +89,8 @@ pub enum Why {
     FileChanged,
     /// Whoever was asked about it took everything with them, twice.
     KeptFailing,
+    /// It's in a zip with a password, and that wasn't saved.
+    NeedsPassword,
 }
 
 impl Parts {
@@ -105,6 +115,16 @@ impl Bundles<'_> {
         match (self.ask(bundle), kept) {
             // Less could be asked about than the last time.
             (Ok(parts), Some(kept)) if parts.ask_again && parts.parts.len() < kept.parts.len() => {
+                Ok(kept)
+            }
+            // Nobody can read those again, and what was found out is still so.
+            (Ok(parts), Some(kept)) if parts.lacks_password => {
+                let kept = Parts {
+                    by: parts.by,
+                    ask_again: false,
+                    ..kept
+                };
+                self.workspace.keep_parts(bundle, was_saved, &kept)?;
                 Ok(kept)
             }
             (Ok(parts), _) => {
@@ -149,6 +169,7 @@ impl Bundles<'_> {
             skipped: Vec::new(),
             count: 0,
             ask_again: false,
+            lacks_password: false,
         };
         // Nothing inside an export is asked about.
         while !archives.is_empty() {
@@ -243,12 +264,14 @@ struct Asking<'b> {
     skipped: Vec<(u64, Why)>,
     count: u64,
     ask_again: bool,
+    lacks_password: bool,
 }
 
 impl Asking<'_> {
     fn skip(&mut self, id: u64, why: Why) {
         self.count += 1;
         self.ask_again |= matches!(why, Why::NoRoom | Why::FileChanged);
+        self.lacks_password |= why == Why::NeedsPassword;
         if self.skipped.len() < NAMED {
             self.skipped.push((id, why));
         }
@@ -345,6 +368,7 @@ impl Asking<'_> {
                     answer
                 }
                 Err(WorkError::NoRoom(_)) => Err(Why::NoRoom),
+                Err(WorkError::NeedsPassword) => Err(Why::NeedsPassword),
                 Err(WorkError::FileChanged | WorkError::Damaged) => Err(Why::FileChanged),
                 Err(error) => {
                     trouble.get_or_insert(error);
@@ -426,6 +450,7 @@ impl Asking<'_> {
             size: entry.size.unwrap_or(0),
             importer: importer.to_owned(),
             sha256,
+            behind_password: entry.behind_password,
         });
     }
 
@@ -445,11 +470,13 @@ impl Asking<'_> {
                 around: around_of(sought),
                 size: entry.size.unwrap_or(0),
                 why: *why,
+                behind_password: entry.behind_password,
             })
         };
         Ok(Parts {
             by: env!("CARGO_PKG_VERSION").to_owned(),
             ask_again: self.ask_again,
+            lacks_password: self.lacks_password,
             not_asked: NotAsked {
                 count: self.count,
                 first: self.skipped.iter().filter_map(skipped).collect(),

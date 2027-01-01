@@ -24,7 +24,8 @@ use solstone_core_journal_io::lease::{
     FileLease, LeaseOptions, LeaseProbe, acquire_file_lease, probe_file_lease,
 };
 use solstone_core_journal_io::{
-    AtomicWriteError, JsonWriteOptions, remove_contained_tree, write_json,
+    AtomicWriteError, AtomicWriteOptions, JsonWriteOptions, atomic_replace, remove_contained_tree,
+    write_json,
 };
 
 use crate::disk::{self, Disks, ThisComputer};
@@ -85,6 +86,9 @@ pub enum WorkError {
     /// It's in the list, and was never read to its end or saved.
     #[error("not_readable")]
     NotReadable,
+    /// It's in a zip with a password, and that isn't here.
+    #[error("needs_password")]
+    NeedsPassword,
     /// What's there now isn't what's in the list.
     #[error("file_changed")]
     FileChanged,
@@ -95,6 +99,9 @@ pub enum WorkError {
     NoRoom(u64),
     #[error("already_saved")]
     AlreadySaved,
+    /// It doesn't wait for a password.
+    #[error("not_waiting")]
+    NotWaiting,
     /// This place has some of its pieces.
     #[error("saving_elsewhere")]
     SavingElsewhere(String),
@@ -164,6 +171,19 @@ pub enum Rest {
     Damaged,
 }
 
+impl Wait {
+    /// It isn't over until something else is handed over.
+    fn is_for_its_owner(&self) -> bool {
+        matches!(
+            self,
+            Self::Locked
+                | Self::UnknownLock
+                | Self::LockedWithOthers { .. }
+                | Self::MissingPart { .. }
+        )
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Pause {
@@ -176,7 +196,19 @@ pub enum Pause {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Wait {
+    /// It's a zip that needs its password.
     Locked,
+    /// It's one that nothing here opens, whatever its password is.
+    UnknownLock,
+    /// These zips of several things are locked, by where they are in them. Each
+    /// has a password of its own, so its owner brings them in one by one.
+    LockedWithOthers {
+        at: Vec<usize>,
+    },
+    /// These can't be read, so nobody can tell whether they're locked.
+    UnreadZips {
+        names: Vec<String>,
+    },
     MissingPart {
         names: Vec<String>,
     },
@@ -312,6 +344,10 @@ pub(crate) struct Job {
     /// The volume that each of `source` was on, as it calls itself.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) volumes: Vec<Option<String>>,
+    /// Whether the password is to be saved with it. None when there was no need
+    /// for one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) saves_password: Option<bool>,
 }
 
 /// What's handed over, for [`Workspace::take_on`].
@@ -688,9 +724,8 @@ impl<'a> Workspace<'a> {
                 saving.agreed = without.map(str::to_owned).or(saving.agreed.take());
                 saving.rest = Rest::Paused(Pause::Stopped);
             }
-            (Rest::Listed | Rest::Waiting(Wait::Locked | Wait::MissingPart { .. }), _) => {
-                return Ok(());
-            }
+            (Rest::Listed, _) => return Ok(()),
+            (Rest::Waiting(wait), _) if wait.is_for_its_owner() => return Ok(()),
             _ => job.rest = Rest::Paused(Pause::Stopped),
         }
         self.write(id, "job.json", &job)
@@ -719,14 +754,16 @@ impl<'a> Workspace<'a> {
             Source::Files(files) => (&files[..], false),
         };
         let name = name.unwrap_or_else(|| intake.name());
-        let missing = !as_is && !intake.missing.is_empty();
-        let rest = if intake.is_locked() {
-            Rest::Waiting(Wait::Locked)
-        } else if missing {
+        let rest = if !as_is && !intake.missing.is_empty() {
             let names = intake.missing.clone();
             Rest::Waiting(Wait::MissingPart { names })
         } else {
-            Rest::Paused(Pause::Stopped)
+            // Its owner is asked for passwords now, and not when its turn comes.
+            // One that can't be read has until then.
+            match intake.source.locked() {
+                None | Some(Wait::UnreadZips { .. }) => Rest::Paused(Pause::Stopped),
+                Some(wait) => Rest::Waiting(wait),
+            }
         };
         let job = Job {
             version: VERSION,
@@ -747,6 +784,7 @@ impl<'a> Workspace<'a> {
             saving: None,
             replaces,
             volumes,
+            saves_password: None,
         };
         let coming = format!("{REMOVING}{id}");
         create_private(&self.folder.join(&coming))?;
@@ -765,7 +803,7 @@ impl<'a> Workspace<'a> {
             Rest::Listed => return Err(WorkError::AlreadyListed),
             Rest::Damaged => return Err(WorkError::Damaged),
             // Neither is over until something else is handed over.
-            Rest::Waiting(Wait::Locked | Wait::MissingPart { .. }) => {}
+            Rest::Waiting(ref wait) if wait.is_for_its_owner() => {}
             _ => self.work(&lease, id, job)?,
         }
         drop(lease);
@@ -815,6 +853,7 @@ impl<'a> Workspace<'a> {
             // Its pieces are on record before anything goes that knows about
             // them.
             self.leaves_pieces(id)?;
+            self.password_goes(id)?;
             let going = self.folder.join(format!("{REMOVING}{id}"));
             fs::rename(self.folder.join(id), &going)?;
             self.forget_parts(id)?;
@@ -839,7 +878,9 @@ impl<'a> Workspace<'a> {
         let is_unused =
             |(id, names): (&String, &Vec<String>)| !self.unused_of(id, names).is_empty();
         let mut erased = place.when_erased.keys().filter(|id| self.is_erased(id));
-        place.to_remove.iter().any(is_unused) || erased.next().is_some()
+        place.to_remove.iter().any(is_unused)
+            || erased.next().is_some()
+            || !self.passwords_to_remove(place).is_empty()
     }
 
     /// Which of the pieces that are left of a bundle nothing needs any more. It
@@ -1426,6 +1467,23 @@ impl<'a> Workspace<'a> {
         if !self.on_another_volume(job).is_empty() {
             return Ok(Rest::Waiting(Wait::SourceGone));
         }
+        let password = match (self.password_of(id), job.saves_password) {
+            (Ok(None), Some(_)) | (Err(WorkError::NeedsPassword), _) => {
+                return Ok(Rest::Waiting(Wait::Locked));
+            }
+            (password, _) => password?,
+        };
+        if password.is_none()
+            && self.mark(id).is_none()
+            && let Some(wait) = source.locked()
+        {
+            let is_there = whereabouts.still_there();
+            return Ok(Rest::Waiting(if is_there {
+                wait
+            } else {
+                Wait::SourceGone
+            }));
+        }
         let folder = self.folder.join(id);
         let scratch = folder.join("scratch");
         if scratch.exists() {
@@ -1442,6 +1500,7 @@ impl<'a> Workspace<'a> {
             stop: Arc::clone(&self.stop),
             still_there: &|| whereabouts.still_there(),
             resume,
+            password: password.as_ref(),
         };
         let listed = list(&source, options, &mut keeper);
         // An entry after the last checkpoint is listed again another time.
@@ -1816,6 +1875,14 @@ pub(crate) fn write_private_json(path: &Path, value: &impl Serialize) -> Done<()
         };
         io::Error::new(kind, error.to_string()).into()
     })
+}
+
+/// The same for bytes.
+pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Done<()> {
+    at_record(path);
+    let written = atomic_replace(path, bytes, AtomicWriteOptions { mode: Some(0o600) });
+    at_record(path);
+    written.map_err(|error| io::Error::other(error.to_string()).into())
 }
 
 /// For a bundle or a place. Nobody else has the same.

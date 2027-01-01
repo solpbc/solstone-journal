@@ -13,6 +13,7 @@ use solstone_core_bundles::{
 };
 use solstone_core_bundles_journal::{Bundles, Parts};
 use tempfile::TempDir;
+use zip::unstable::write::FileOptionsExt as _;
 use zip::write::{SimpleFileOptions, ZipWriter};
 
 pub const KEY: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -154,6 +155,17 @@ pub fn zip_of(members: &[(&str, &[u8])]) -> Vec<u8> {
     for (name, contents) in members {
         let plain = SimpleFileOptions::default();
         zip.start_file(*name, plain).unwrap();
+        zip.write_all(contents).unwrap();
+    }
+    zip.finish().unwrap().into_inner()
+}
+
+/// Locked with this password.
+pub fn locked_zip_of(password: &str, members: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    for (name, contents) in members {
+        let locked = SimpleFileOptions::default().with_deprecated_encryption(password.as_bytes());
+        zip.start_file(*name, locked.unwrap()).unwrap();
         zip.write_all(contents).unwrap();
     }
     zip.finish().unwrap().into_inner()

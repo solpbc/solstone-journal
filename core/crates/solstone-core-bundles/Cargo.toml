@@ -23,6 +23,7 @@ required-features = ["full-tests"]
 workspace = true
 
 [dependencies]
+aes = "0.9.3"
 # Seals what goes to a drive, in a format the official `age` program opens.
 # Its default features would only add other kinds of keys.
 age = { version = "=0.13.0", default-features = false }
@@ -34,19 +35,24 @@ age = { version = "=0.13.0", default-features = false }
 bzip2 = "=0.6.1"
 chardetng = "1.0.0"
 crc32fast = "1.5.0"
+# These four open zips that have a password.
+ctr = "0.10.1"
 deflate64 = "=0.1.12"
 encoding_rs = "0.8.35"
 flate2.workspace = true
 getrandom.workspace = true
+hmac = "0.13.0"
 image.workspace = true
 jiff.workspace = true
 lzma-rust2 = { version = "=0.27.0", default-features = false, features = ["std", "xz"] }
+pbkdf2 = { version = "0.13.0", default-features = false, features = ["hmac"] }
 ruzstd.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # 0.11 fingerprints with the chip's own support on Apple silicon, where 0.10
 # doesn't. Everything a bundle holds goes through it.
 sha2 = "0.11.0"
+sha1 = "0.11.0"
 signal-hook = "0.3.18"
 solstone-core-backup.workspace = true
 solstone-core-doc-extract.workspace = true

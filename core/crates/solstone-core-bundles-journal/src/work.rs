@@ -325,6 +325,14 @@ impl Work<'_> {
                 Err(WorkError::NoSuchBundle) => {}
                 cleared => cleared?,
             },
+            Ask::Unlock {
+                bundle,
+                save,
+                sealed,
+            } => is_there(self.workspace.unlock(bundle, *save, sealed))?,
+            Ask::RemovePassword { bundle } => {
+                is_there(self.workspace.remove_password(bundle))?;
+            }
             Ask::Place {
                 folder,
                 kind,

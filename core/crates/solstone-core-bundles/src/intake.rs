@@ -4,12 +4,14 @@
 //! What was handed over, looked at before anything is written down.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::list::{Source, locks};
+use crate::list::{Locks, Source, is_about_contents, locks};
 use crate::walk::{Identity, open};
+use crate::workspace::Wait;
 
 /// A source that can be listed.
 #[derive(Debug)]
@@ -66,16 +68,39 @@ pub(crate) fn look(paths: &[PathBuf], journal: &Path) -> Result<Intake, Refused>
     })
 }
 
-impl Intake {
-    /// It's a zip on its own, and it needs a password. One opens it, so one
-    /// locked file is enough to wait for it. This opens the zip.
-    pub(crate) fn is_locked(&self) -> bool {
-        let Source::Files(files) = &self.source else {
-            return false;
+impl Source {
+    /// What has to come before its list is begun, if something is locked. This
+    /// opens every file that was handed over. A zip inside a folder comes along
+    /// as it is.
+    pub(crate) fn locked(&self) -> Option<Wait> {
+        let Self::Files(paths) = self else {
+            return None;
         };
-        let [zip] = &files[..] else { return false };
-        locks(zip).is_ok_and(|locks| locks.locked > 0)
+        let (mut at, mut waits, mut names) = (Vec::new(), None, Vec::new());
+        for (number, path) in paths.iter().enumerate().filter(|(_, path)| !path.is_dir()) {
+            match locks(path).map(Locks::wait) {
+                Ok(Some(wait)) => {
+                    at.push(number);
+                    waits = Some(wait);
+                }
+                // Nobody can tell whether this one is.
+                Err(error) if is_zip(path) && !is_about_contents(&error) => {
+                    names.push(name(path).unwrap_or_default());
+                }
+                Ok(None) | Err(_) => {}
+            }
+        }
+        match paths.len() {
+            _ if !names.is_empty() => Some(Wait::UnreadZips { names }),
+            1 => waits,
+            _ => waits.map(|_| Wait::LockedWithOthers { at }),
+        }
     }
+}
+
+fn is_zip(path: &Path) -> bool {
+    let ending = path.extension().and_then(OsStr::to_str);
+    ending.is_some_and(|ending| ending.eq_ignore_ascii_case("zip"))
 }
 
 /// A piece of a Google export: `takeout-20261230T010203Z-001.zip`, or with the

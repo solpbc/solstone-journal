@@ -184,11 +184,15 @@ fn goes_on(rest: &Rest, then: Option<&Since>, facts: &Facts) -> bool {
             now.room >= then.room.saturating_add(more)
         }),
         Rest::Waiting(wait) => match wait {
-            Wait::SourceGone | Wait::PlaceGone | Wait::PlaceFull { .. } | Wait::PlaceFailing => {
-                something_was_mounted()
-            }
+            Wait::SourceGone
+            | Wait::UnreadZips { .. }
+            | Wait::PlaceGone
+            | Wait::PlaceFull { .. }
+            | Wait::PlaceFailing => something_was_mounted(),
             // The owner has to do or say something.
             Wait::Locked
+            | Wait::UnknownLock
+            | Wait::LockedWithOthers { .. }
             | Wait::MissingPart { .. }
             | Wait::SourceChanged
             | Wait::NothingSaved
@@ -267,6 +271,9 @@ mod tests {
             Rest::Paused(Pause::Stopped),
             Rest::Paused(Pause::NoRoom { free_up: 50 }),
             Rest::Waiting(Wait::Locked),
+            Rest::Waiting(Wait::UnknownLock),
+            Rest::Waiting(Wait::LockedWithOthers { at: Vec::new() }),
+            Rest::Waiting(Wait::UnreadZips { names: Vec::new() }),
             Rest::Waiting(Wait::MissingPart { names: Vec::new() }),
             Rest::Waiting(Wait::SourceGone),
             Rest::Waiting(Wait::SourceChanged),
@@ -287,6 +294,9 @@ mod tests {
                 | Rest::Damaged
                 | Rest::Waiting(
                     Wait::Locked
+                    | Wait::UnknownLock
+                    | Wait::LockedWithOthers { .. }
+                    | Wait::UnreadZips { .. }
                     | Wait::MissingPart { .. }
                     | Wait::SourceGone
                     | Wait::SourceChanged
@@ -415,13 +425,12 @@ mod tests {
             let goes: [bool; 4] = match name.as_str() {
                 "stopped" => [true; 4],
                 "no_room" => [false, false, true, false],
-                "source_gone" | "place_gone" | "place_full" | "place_failing" => {
+                "source_gone" | "unread_zips" | "place_gone" | "place_full" | "place_failing" => {
                     [false, false, false, true]
                 }
-                "locked" | "missing_part" | "source_changed" | "nothing_saved"
-                | "could_not_read" | "folders_closed" | "failed" | "listed" | "damaged" => {
-                    [false; 4]
-                }
+                "locked" | "unknown_lock" | "locked_with_others" | "missing_part"
+                | "source_changed" | "nothing_saved" | "could_not_read" | "folders_closed"
+                | "failed" | "listed" | "damaged" => [false; 4],
                 other => panic!("{other}"),
             };
             for (facts, goes) in [same, less, room, mounted].iter().zip(goes) {

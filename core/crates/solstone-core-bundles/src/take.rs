@@ -22,6 +22,7 @@ use crate::entry::{Entry, Format, What};
 use crate::intake::Whereabouts;
 use crate::keys::Keys;
 use crate::limits::Limits;
+use crate::locked::{Password, Unlocked};
 use crate::meter::{Meter, Signal, hex};
 use crate::place::{Drive, Place};
 use crate::read::Content;
@@ -290,11 +291,6 @@ impl Workspace<'_> {
         taken: &mut dyn FnMut(&Entry, Done<File>),
     ) -> Done<()> {
         create_private(&self.folder)?;
-        let here = Here {
-            folder: &self.folder,
-            room: &|bytes| self.has_room_for(bytes),
-            stop: &self.stop,
-        };
         let mut sources = HashMap::new();
         let mut outermost = Vec::new();
         // In the order they're read in. When a stream has two with one name,
@@ -307,6 +303,24 @@ impl Workspace<'_> {
             }
             Wanted::add(&mut outermost, file.chain);
         }
+        let is_locked = |wanted: &Wanted| {
+            let mut is_locked = false;
+            wanted.each(&mut |entry| is_locked |= entry.behind_password);
+            is_locked
+        };
+        let password = match outermost.iter().any(is_locked) {
+            true => match self.password_of(bundle) {
+                Err(WorkError::NeedsPassword) => None,
+                password => password?,
+            },
+            false => None,
+        };
+        let here = Here {
+            folder: &self.folder,
+            room: &|bytes| self.has_room_for(bytes),
+            stop: &self.stop,
+            password: password.as_ref(),
+        };
         for wanted in outermost {
             self.goes_on()?;
             let source = sources.remove(&wanted.entry.id).flatten();
@@ -539,11 +553,13 @@ enum Inner<'r> {
 }
 
 /// Where what's unpacked on the way goes.
-struct Here<'w> {
-    folder: &'w Path,
+pub(crate) struct Here<'w> {
+    pub(crate) folder: &'w Path,
     /// Whether this many bytes fit, and how many more would.
-    room: &'w dyn Fn(u64) -> Done<u64>,
-    stop: &'w Arc<AtomicBool>,
+    pub(crate) room: &'w dyn Fn(u64) -> Done<u64>,
+    pub(crate) stop: &'w Arc<AtomicBool>,
+    /// What opens the outermost zip.
+    pub(crate) password: Option<&'w Password>,
 }
 
 /// The way in, from one container to the next.
@@ -559,25 +575,16 @@ struct Way<'w> {
 }
 
 /// Takes the last of these out of the first one, which is in this file, and
-/// writes it into `to`. `room` says how much more fits into the folder, where
-/// some of what's in between is unpacked. An error of a disk is one of the
-/// workspace here, because all of it is ours.
-pub(crate) fn out_of(
-    outside: File,
-    chain: &[Entry],
-    to: &File,
-    folder: &Path,
-    room: &dyn Fn(u64) -> Done<u64>,
-    stop: &Arc<AtomicBool>,
-) -> Done<()> {
+/// writes it into `to`. An error of a disk is one of the workspace here, because
+/// all of it is ours.
+pub(crate) fn out_of(outside: File, chain: &[Entry], to: &File, here: &Here<'_>) -> Done<()> {
     let mut wanted = Vec::new();
     Wanted::add(&mut wanted, chain.to_vec());
     let wanted = wanted.pop().ok_or(WorkError::NoSuchFile)?;
     let mut done = Err(WorkError::NotReadable);
     let open = &mut |_: &Entry| to.try_clone();
     let taken = &mut |_: &Entry, file: Done<File>| done = file.map(drop);
-    let here = Here { folder, room, stop };
-    let mut way = Way::new(&here, open, taken);
+    let mut way = Way::new(here, open, taken);
     way.begin(outside, &wanted)?;
     let unreadable = way.meter.take_error();
     match (done, unreadable) {
@@ -693,7 +700,7 @@ impl<'w> Way<'w> {
         }
         let level = self.meter.enter(&self.limits, size);
         let gone_in = match wanted.entry.format {
-            Some(Format::Zip) => self.zip(&bytes, &wanted.inside),
+            Some(Format::Zip) => self.zip(&bytes, wanted),
             Some(Format::Tar) => {
                 let mut tar = Tar::new(Feed::Bytes(bytes), &self.meter);
                 self.tar(&mut tar, &wanted.inside)
@@ -783,11 +790,14 @@ impl<'w> Way<'w> {
         Ok(())
     }
 
-    fn zip(&mut self, bytes: &Bytes, inside: &[Wanted]) -> io::Result<()> {
+    fn zip(&mut self, bytes: &Bytes, zip: &Wanted) -> io::Result<()> {
+        let inside = &zip.inside;
+        // One that's in something else has a password of its own.
+        let password = self.here.password.filter(|_| zip.entry.parent.is_none());
         let names = Named::of(inside);
         let mut directory = Directory::open(bytes, &self.meter)?;
         while let Some(member) = directory.next()? {
-            if member.what != What::File || member.locked {
+            if member.what != What::File {
                 continue;
             }
             for wanted in names.like(&member.path, member.raw_path.as_deref()) {
@@ -796,10 +806,29 @@ impl<'w> Way<'w> {
                 }
                 let tried = directory.contents_of(&member).and_then(|found| {
                     let packed = part(bytes, found.start, member.stored);
-                    if member.method == 0 {
+                    if member.method == 0 && member.lock.is_none() {
                         return self.member(Inner::Lies(packed), wanted);
                     }
                     let from = Cursor::new(&packed, 0, &self.meter);
+                    let mut opened;
+                    let from: &mut dyn Read = match member.lock {
+                        None => &mut { from },
+                        Some(lock) => {
+                            let Some(password) = password else {
+                                // A name can be there twice, and only one locked.
+                                if wanted.entry.behind_password {
+                                    self.give_up(wanted, &|| WorkError::NeedsPassword);
+                                }
+                                return Ok(());
+                            };
+                            opened = Unlocked::open(lock, password, from, member.stored)?;
+                            match &mut opened {
+                                Some(opened) => opened,
+                                // It's another file with that name, or damaged.
+                                None => return Ok(()),
+                            }
+                        }
+                    };
                     let (method, size) = (member.method, member.size);
                     let limits = self.limits.clone();
                     let mut from = Decoder::zip_entry(method, from, size, &limits, &self.meter)?;
@@ -947,6 +976,7 @@ mod tests {
             same_as: None,
             problem: None,
             cut: false,
+            behind_password: false,
         }
     }
 
@@ -965,15 +995,13 @@ mod tests {
         );
         let take_from = |outside: File, to: &File, beach: &Entry| {
             let chain = [entry(1, "plain.zip", ZIP.len() as u64, ""), beach.clone()];
-            let room = |bytes: u64| Ok((1 << 40) - bytes);
-            out_of(
-                outside,
-                &chain,
-                to,
-                folder.path(),
-                &room,
-                &Arc::new(AtomicBool::new(false)),
-            )
+            let here = Here {
+                folder: folder.path(),
+                room: &|bytes| Ok((1 << 40) - bytes),
+                stop: &Arc::new(AtomicBool::new(false)),
+                password: None,
+            };
+            out_of(outside, &chain, to, &here)
         };
         let take = |to: &File, beach: &Entry| take_from(File::open(&path).unwrap(), to, beach);
         take(&tempfile::tempfile().unwrap(), &beach).unwrap();
@@ -1015,6 +1043,7 @@ mod tests {
             folder: &folder,
             room: &|bytes| Err(WorkError::NoRoom(bytes)),
             stop: &stop,
+            password: None,
         };
         let mut why = None;
         let (open, taken) = (&mut |_: &Entry| unreachable!(), &mut |_: &Entry, file| {
@@ -1041,6 +1070,7 @@ mod tests {
             folder: &folder,
             room: &|_| Ok(0),
             stop: &stop,
+            password: None,
         };
         let (open, taken) = (&mut |_: &Entry| unreachable!(), &mut |_: &Entry, _| {});
         let way = Way::new(&here, open, taken);

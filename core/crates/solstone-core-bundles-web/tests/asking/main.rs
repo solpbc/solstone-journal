@@ -16,6 +16,7 @@ mod key;
 mod kit;
 mod lost;
 mod out;
+mod password;
 mod picking;
 mod waiting;
 

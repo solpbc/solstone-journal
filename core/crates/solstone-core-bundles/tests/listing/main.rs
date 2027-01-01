@@ -14,6 +14,7 @@ mod hostile;
 mod insides;
 mod kit;
 mod missing;
+mod passwords;
 #[cfg(unix)]
 mod places;
 mod resume;

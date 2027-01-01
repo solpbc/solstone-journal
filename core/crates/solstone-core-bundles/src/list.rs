@@ -11,15 +11,17 @@ use std::sync::atomic::AtomicBool;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::decode::Decoder;
+use crate::decode::{Decoder, unpacks};
 use crate::entry::{Entry, Format, Kind, Opened, Problem, What};
-use crate::kind;
+use crate::kind::{self, HEAD};
 use crate::limits::Limits;
+use crate::locked::{Lock, Password, Unlocked};
 use crate::meter::{Budget, Charged, Contents, Counted, Meter, Signal, drain, hex, unhex};
 use crate::readat::{Bytes, Cursor, FileBytes, Stamp, part};
 use crate::scratch::Scratch;
 use crate::tarball::{self, Feed, Tar};
 use crate::walk::{self, Found, Walk};
+use crate::workspace::Wait;
 use crate::zipfile::{self, Directory};
 
 /// Where a bundle comes from.
@@ -45,6 +47,9 @@ pub struct Options<'a> {
     /// has gone, so only the caller can really tell.
     pub still_there: &'a dyn Fn() -> bool,
     pub resume: Option<Resume>,
+    /// What opens the source, when that's one locked zip. What's locked inside
+    /// of it has a password of its own.
+    pub password: Option<&'a Password>,
 }
 
 /// Where the list goes.
@@ -228,6 +233,8 @@ pub fn list(source: &Source, options: Options<'_>, sink: &mut dyn Sink) -> Step<
         finished,
         opening: Vec::new(),
         kept: None,
+        password: options.password,
+        is_behind_password: false,
     };
     let done = lister.run(walk, resume);
     debug_assert_eq!(lister.scratch.used(), 0);
@@ -235,35 +242,197 @@ pub fn list(source: &Source, options: Options<'_>, sink: &mut dyn Sink) -> Step<
 }
 
 /// How many of a zip's files need a password.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Locks {
     pub files: u64,
     pub locked: u64,
+    /// These are locked in a way that nothing here opens, whatever the password
+    /// is.
+    pub closed: u64,
+}
+
+impl Locks {
+    /// What one on its own waits for. One locked file is enough.
+    pub(crate) fn wait(self) -> Option<Wait> {
+        match self {
+            Self { closed: 1.., .. } => Some(Wait::UnknownLock),
+            Self { locked: 1.., .. } => Some(Wait::Locked),
+            _ => None,
+        }
+    }
 }
 
 /// Looks for locked files in a zip, from its own list alone. An error means
-/// it can't be opened as a zip at all.
+/// it can't be opened as a zip at all, or [not read](is_about_contents).
 pub fn locks(zip: &Path) -> io::Result<Locks> {
     let (file, metadata) = walk::open(zip)?;
     let bytes: Bytes = Rc::new(FileBytes::new(file, metadata.len()));
     let meter = Meter::new(&Limits::with_scratch(0), Arc::default());
-    let mut directory = Directory::open(&bytes, &meter)?;
-    let mut locks = Locks {
-        files: 0,
-        locked: 0,
+    // A book or an app can be a zip underneath. Nobody opens those as one.
+    let mut head = Vec::new();
+    let start = Cursor::new(&bytes, 0, &meter);
+    start.take(HEAD).read_to_end(&mut head)?;
+    if kind::format(&head, &zip.to_string_lossy()) != Some(Format::Zip) {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
+    let mut locks = Locks::default();
+    let mut directory = match Directory::open(&bytes, &meter) {
+        // Its list of names is locked too.
+        Err(_) if zipfile::starts_closed(&bytes, &meter)? => {
+            (locks.files, locks.closed) = (1, 1);
+            return Ok(locks);
+        }
+        directory => directory?,
     };
     loop {
         match directory.next() {
             Ok(Some(member)) if member.what == What::Folder => {}
             Ok(Some(member)) => {
                 locks.files += 1;
-                locks.locked += u64::from(member.locked);
+                locks.locked += u64::from(member.lock.is_some_and(Lock::can_open));
+                locks.closed += u64::from(member.lock.is_some_and(|lock| !lock.can_open()));
             }
-            Err(error) if locks.files == 0 => return Err(error),
+            Err(error) if locks.files == 0 || !is_about_contents(&error) => return Err(error),
             // What it did name still counts.
             Ok(None) | Err(_) => return Ok(locks),
         }
     }
+}
+
+/// Whether a password opens any of a zip's files, and then how it's written
+/// down in this one. An error means that nobody can tell, because the zip can't
+/// be read.
+pub fn is_password(
+    zip: &Path,
+    password: &Password,
+    stop: Arc<AtomicBool>,
+) -> io::Result<Option<Password>> {
+    /// Files in one zip can have different ones.
+    const FEW: usize = 8;
+    let (file, metadata) = walk::open(zip)?;
+    let bytes: Bytes = Rc::new(FileBytes::new(file, metadata.len()));
+    let limits = Limits::with_scratch(0);
+    let meter = Meter::new(&limits, stop);
+    let mut directory = Directory::open(&bytes, &meter)?;
+    // The quickest ones to read come first. What's nearly empty proves little,
+    // and with the old lock an empty file proves nothing.
+    let proves = |member: &zipfile::Member| match member.lock {
+        Some(Lock::Aes { .. }) => 0,
+        _ if !unpacks(member.method) => 3,
+        _ if member.size >= 4 => 0,
+        _ if member.size > 0 => 1,
+        _ => 2,
+    };
+    let can_show = |member: &zipfile::Member| {
+        let fits = |lock: Lock| lock.can_open() && member.stored >= lock.takes();
+        member.what != What::Folder && member.lock.is_some_and(fits)
+    };
+    let order = |member: &zipfile::Member| (proves(member), member.stored);
+    let mut few: Vec<zipfile::Member> = Vec::with_capacity(FEW + 1);
+    loop {
+        match directory.next() {
+            Ok(Some(member)) if can_show(&member) => {
+                let at = few.partition_point(|other| order(other) <= order(&member));
+                few.insert(at, member);
+                few.truncate(FEW);
+            }
+            Ok(Some(_)) => {}
+            Err(error) if few.is_empty() || !is_about_contents(&error) => return Err(error),
+            Ok(None) | Err(_) => break,
+        }
+    }
+    if let Some(best) = few.first().map(proves) {
+        few.retain(|member| proves(member) == best);
+    }
+    for password in password.ways() {
+        for member in &few {
+            let opened = directory.contents_of(member).and_then(|found| {
+                let packed = part(&bytes, found.start, member.stored);
+                shows(&packed, member, &password, &limits, &meter)
+            });
+            if let Ok(true) = opened {
+                return Ok(Some(password));
+            }
+            let is_cut_off = matches!(
+                meter.take_signal(),
+                Some(Signal::Stopped | Signal::Unreadable)
+            );
+            if is_cut_off || meter.stopped() {
+                return Err(opened.err().unwrap_or(io::ErrorKind::Other.into()));
+            }
+            // Otherwise it's another password, or the file is damaged.
+        }
+    }
+    Ok(None)
+}
+
+/// Whether an error says something of what's in a file. Any other one is about
+/// the disk, and says nothing of it.
+pub(crate) fn is_about_contents(error: &io::Error) -> bool {
+    use io::ErrorKind::{InvalidData, InvalidInput, OutOfMemory, UnexpectedEof, Unsupported};
+    let about = [
+        InvalidData,
+        InvalidInput,
+        OutOfMemory,
+        UnexpectedEof,
+        Unsupported,
+    ];
+    about.contains(&error.kind())
+}
+
+/// Whether what comes out with this password is surely the file. Of a large one
+/// only the start is unpacked.
+fn shows(
+    packed: &Bytes,
+    member: &zipfile::Member,
+    password: &Password,
+    limits: &Limits,
+    meter: &Rc<Meter>,
+) -> io::Result<bool> {
+    const LARGE: u64 = 16 << 20;
+    const START: u64 = 1 << 20;
+    let Some(lock) = member.lock else {
+        return Ok(false);
+    };
+    let from = Cursor::new(packed, 0, meter);
+    let Some(mut opened) = Unlocked::open(lock, password, from, member.stored)? else {
+        return Ok(false);
+    };
+    if matches!(lock, Lock::Aes { .. }) && member.stored <= LARGE {
+        // That's proof however it's packed.
+        return opened.proves_whole();
+    }
+    if !unpacks(member.method) {
+        // All there is to go by then is what the lock itself says.
+        return Ok(true);
+    }
+    let is_large = member.stored.max(member.size) > LARGE;
+    let most = if is_large { START } else { member.size };
+    let contents = Decoder::zip_entry(member.method, &mut opened, member.size, limits, meter);
+    let contents = match contents {
+        // How it's packed made sense, and it only takes too much memory.
+        Err(error) if error.kind() == io::ErrorKind::OutOfMemory => return Ok(true),
+        contents => contents?,
+    };
+    let (mut contents, mut crc32) = (contents.take(most), crc32fast::Hasher::new());
+    let (mut length, mut buf) = (0, vec![0; 64 * 1024]);
+    loop {
+        match contents.read(&mut buf) {
+            Ok(0) => break,
+            Ok(read) => {
+                crc32.update(&buf[..read]);
+                length += read as u64;
+            }
+            Err(error) if error.kind() == io::ErrorKind::Interrupted && !meter.stopped() => {}
+            Err(error) if error.kind() == io::ErrorKind::OutOfMemory => return Ok(true),
+            Err(error) => return Err(error),
+        }
+    }
+    let is_long_enough = length == most.min(member.size);
+    if is_large || !is_long_enough {
+        return Ok(is_long_enough);
+    }
+    Ok(member.crc32 == Some(crc32.finalize()))
 }
 
 /// What's known about an item before it's read.
@@ -287,6 +456,15 @@ struct Item {
 struct Expected {
     size: Option<u64>,
     crc32: Option<u32>,
+}
+
+impl Expected {
+    fn of(member: &zipfile::Member) -> Self {
+        Self {
+            size: Some(member.size),
+            crc32: member.crc32,
+        }
+    }
 }
 
 /// What's come out of a container.
@@ -358,6 +536,9 @@ struct Lister<'a> {
     opening: Vec<([u8; 32], u64, String)>,
     /// What was read last, when the sink wants it, and whose it is.
     kept: Option<(u64, Option<Vec<u8>>)>,
+    password: Option<&'a Password>,
+    /// It's going through something that only the password opens.
+    is_behind_password: bool,
 }
 
 impl Lister<'_> {
@@ -574,7 +755,8 @@ impl Lister<'_> {
         }
     }
 
-    fn emit(&mut self, entry: Entry) -> Step<()> {
+    fn emit(&mut self, mut entry: Entry) -> Step<()> {
+        entry.behind_password |= self.is_behind_password;
         self.summary.entries += 1;
         self.summary.files += u64::from(entry.what == What::File);
         self.summary.problems += u64::from(entry.problem.is_some());
@@ -842,7 +1024,16 @@ impl Lister<'_> {
         let mut directory = match Directory::open(bytes, &self.meter) {
             Ok(directory) => directory,
             Err(error) => {
-                open.so_far.problem = Some(self.problem(&error)?);
+                let mut problem = self.problem(&error)?;
+                if problem == Problem::Damaged {
+                    match zipfile::starts_closed(bytes, &self.meter) {
+                        // Its list of names is locked too.
+                        Ok(true) => problem = Problem::UnknownFormat,
+                        Ok(false) => {}
+                        Err(error) => problem = self.problem(&error)?,
+                    }
+                }
+                open.so_far.problem = Some(problem);
                 return Ok(());
             }
         };
@@ -917,46 +1108,95 @@ impl Lister<'_> {
         if member.what == What::Folder {
             return Ok((item.entry(), false));
         }
-        if member.locked {
-            return Ok((item.entry().with(Problem::Locked), false));
-        }
         let packed = part(bytes, start, member.stored);
-        let expected = Expected {
-            size: Some(member.size),
-            crc32: Some(member.crc32),
-        };
+        if let Some(lock) = member.lock {
+            return self.locked(&item, member, lock, directory, &packed, start);
+        }
         if member.method == 0 && member.what == What::File {
             item.offset = Some(start);
-            return self.in_place(&item, &packed, expected);
+            return self.in_place(&item, &packed, Expected::of(member));
         }
         let from = Cursor::new(&packed, 0, &self.meter);
+        self.unpacked(&item, member, directory, from, start)
+    }
+
+    /// A file that needs a password.
+    fn locked(
+        &mut self,
+        item: &Item,
+        member: &zipfile::Member,
+        lock: Lock,
+        directory: &Directory,
+        packed: &Bytes,
+        start: u64,
+    ) -> Step<(Entry, bool)> {
+        if !lock.can_open() {
+            return Ok((item.entry().with(Problem::UnknownFormat), false));
+        }
+        let from = Cursor::new(packed, 0, &self.meter);
+        let password = self.password.filter(|_| item.depth == 1);
+        let opened = password.map(|password| Unlocked::open(lock, password, from, member.stored));
+        let mut opened = match opened.transpose() {
+            Ok(Some(Some(opened))) => opened,
+            Ok(_) => return Ok((item.entry().with(Problem::Locked), false)),
+            Err(error) => return self.unread(item, &error),
+        };
+        let at = start.saturating_add(lock.head());
+        self.is_behind_password = true;
+        let unpacked = self.unpacked(item, member, directory, &mut opened, at);
+        self.is_behind_password = false;
+        let (mut entry, cut) = unpacked?;
+        entry.behind_password = true;
+        if entry.problem.is_none() {
+            match opened.proves_whole() {
+                Ok(true) => {}
+                Ok(false) => entry = entry.with(Problem::Damaged),
+                Err(error) => return self.unread(item, &error),
+            }
+        }
+        Ok((entry, cut))
+    }
+
+    /// A file's bytes, as they're packed, from `start` on in the zip.
+    fn unpacked(
+        &mut self,
+        item: &Item,
+        member: &zipfile::Member,
+        directory: &Directory,
+        from: impl Read,
+        start: u64,
+    ) -> Step<(Entry, bool)> {
         let decoder =
             Decoder::zip_entry(member.method, from, member.size, &self.limits, &self.meter);
         // One byte more than it promised is enough to know it lied.
         let mut contents = match decoder {
             Ok(decoder) => decoder.take(member.size.saturating_add(1)),
-            Err(error) => return self.unread(&item, &error),
+            Err(error) => return self.unread(item, &error),
         };
         let (mut entry, mut cut) = if member.what == What::Link {
             let mut target = Vec::new();
             let mut start = (&mut contents).take(zipfile::MAX_LINK);
             if let Err(error) = start.read_to_end(&mut target) {
-                return self.unread(&item, &error);
+                return self.unread(item, &error);
             }
             let mut entry = item.entry();
-            if crc32fast::hash(&target) == member.crc32 {
+            if member
+                .crc32
+                .is_none_or(|crc32| crc32fast::hash(&target) == crc32)
+            {
                 entry.link = Some(String::from_utf8_lossy(&target).into_owned());
             } else {
                 entry = entry.with(Problem::Damaged);
             }
             (entry, false)
         } else {
-            self.streamed(&item, &mut contents, expected)?
+            self.streamed(item, &mut contents, Expected::of(member))?
         };
         // It said it takes more space than it needed. That can be another file.
-        let used = contents.get_ref().get_ref().used().min(member.stored);
+        let stored = member.stored - member.lock.map_or(0, Lock::takes);
+        let used = contents.get_ref().get_ref().used().min(stored);
         if entry.problem.is_none() {
-            let end = start.saturating_add(member.stored);
+            let end = start.saturating_add(stored);
             entry.problem = match directory.has_files(start + used, end) {
                 Ok(true) => Some(Problem::Damaged),
                 Ok(false) => None,
@@ -1222,6 +1462,7 @@ impl Item {
             same_as: None,
             problem: None,
             cut: false,
+            behind_password: false,
         }
     }
 }
@@ -1282,6 +1523,8 @@ mod tests {
             finished: Finished::new(&Limits::with_scratch(0)),
             opening: Vec::new(),
             kept: None,
+            password: None,
+            is_behind_password: false,
         };
         let done = act(&mut lister);
         (done, entries.0)

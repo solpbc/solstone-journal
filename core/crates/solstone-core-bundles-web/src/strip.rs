@@ -568,6 +568,7 @@ mod tests {
             elsewhere: 0,
             in_use: true,
             left: LeftThere::default(),
+            passwords_to_go: Vec::new(),
         }
     }
 
@@ -591,6 +592,7 @@ mod tests {
             paths: Vec::new(),
             volumes: Vec::new(),
             places: Vec::new(),
+            has_password: false,
         }
     }
 

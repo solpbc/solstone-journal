@@ -107,6 +107,9 @@ fn every_file_comes_out_as_it_was() {
     let fixtures = Bundle::new(&[]);
     for file in fs::read_dir(fixture("")).unwrap() {
         let file = file.unwrap();
+        if file.file_type().unwrap().is_dir() {
+            continue;
+        }
         fs::copy(file.path(), fixtures.folder.path().join(file.file_name())).unwrap();
     }
     folders.push(fixtures);

@@ -17,6 +17,7 @@ use crate::drives::Looks;
 use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Found, Lengths, Why};
 use crate::meter::{hex, sha256};
+use crate::password;
 use crate::piece::{Member, Type};
 use crate::place::{Hold, VERSION};
 use crate::read::Content;
@@ -25,7 +26,7 @@ use crate::saved::{Held, Key, Piece, text};
 use crate::seal::Secret;
 use crate::workspace::{
     Counts, Done, Lines, StoredPath, WorkError, Workspace, create_private, is_folder, is_for_now,
-    is_id, isnt_there, no_room, read_json, signed, write_private_json,
+    is_id, isnt_there, no_room, read_json, signed, write_private, write_private_json,
 };
 
 /// There's only one for now. Later ones add to a bundle and change nothing.
@@ -171,6 +172,9 @@ pub struct Saved {
     pub volumes: Vec<Option<String>>,
     /// The places that have all of it, as far as anyone knows.
     pub places: Vec<String>,
+    /// Its owner wanted to have the zip's password here too.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub has_password: bool,
 }
 
 /// Every bundle the journal has for good.
@@ -229,6 +233,7 @@ impl Workspace<'_> {
                 paths: about.source.iter().map(StoredPath::path).collect(),
                 volumes: about.volumes,
                 places: has_all.map(|place| place.id.clone()).collect(),
+                has_password: self.has_a_password(&places, id),
             });
         }
         let when = |a: &Saved, b: &Saved| (&a.added, &a.id).cmp(&(&b.added, &b.id));
@@ -396,6 +401,7 @@ impl Save<'_, '_> {
                 return Err(WorkError::PlaceFailing.into());
             }
         }
+        self.save_password(&done, secret)?;
         let batch_record = Batch {
             version: VERSION,
             number: FIRST,
@@ -447,6 +453,24 @@ impl Save<'_, '_> {
         disks.step(Step::Moved, &bundles)?;
         self.workspace.remove(&self.folder)?;
         Ok(())
+    }
+
+    /// When its owner wants to have the password in the archive too. It's only
+    /// left out when nobody can read it any more.
+    fn save_password(&mut self, done: &Path, secret: &Secret) -> Ran<()> {
+        if self.job.saves_password != Some(true) {
+            return Ok(());
+        }
+        let sealed = match fs::read(self.folder.join(password::FILE)) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+            sealed => sealed?,
+        };
+        if password::open(secret, &sealed).is_none() {
+            return Ok(());
+        }
+        self.workspace.has_password(&mut self.place, &self.id)?;
+        self.on_drive(|save| save.drive.put_password(&save.id, &sealed))?;
+        Ok(write_private(&done.join(password::FILE), &sealed)?)
     }
 
     /// The list as it is now that everything was read once more, with what was

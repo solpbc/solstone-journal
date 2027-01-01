@@ -30,6 +30,7 @@ use crate::read::Content;
 use crate::recover::{dress, open_folder, private_options, safe};
 use crate::saved::{Held, Piece, bytes, lines, text};
 use crate::seal::{Key, Secret};
+use crate::take::{Here, out_of};
 use crate::walk;
 use crate::workspace::{Done, StoredPath, WORKING, WorkError, Workspace, isnt_there, signed};
 
@@ -1533,9 +1534,19 @@ impl<'r> Run<'r> {
                 None => Err(WorkError::NoRoom(bytes - free)),
             }
         };
-        let folder = &self.target.folder;
-        let stop = &self.workspace.stop;
-        match crate::take::out_of(outside, &only.chain, &file, folder, &room, stop) {
+        let is_locked = only.chain.iter().any(|entry| entry.behind_password);
+        let bundle = self.job.bundles.first().filter(|_| is_locked);
+        let password = match bundle.map(|one| self.workspace.password_of(&one.id)) {
+            None | Some(Err(WorkError::NeedsPassword)) => None,
+            Some(password) => password?,
+        };
+        let here = Here {
+            folder: &self.target.folder,
+            room: &room,
+            stop: &self.workspace.stop,
+            password: password.as_ref(),
+        };
+        match out_of(outside, &only.chain, &file, &here) {
             Ok(()) => {
                 if let Some(at) = entry.modified.as_deref().and_then(moment) {
                     let _ = dress(&file, at, 0o600);
@@ -1564,6 +1575,8 @@ impl<'r> Run<'r> {
                 wrong => Err(self.halt(wrong)),
             },
             Err(_) if !self.target.is_ours() => Err(Halt::Waits(OutWait::TargetGone)),
+            // Its owner removed that in the meantime.
+            Err(error @ WorkError::NeedsPassword) => Err(Halt::Work(error)),
             // It reads as something else now, or it doesn't read.
             Err(_) => Ok(Some(NotOut::Damaged)),
         }

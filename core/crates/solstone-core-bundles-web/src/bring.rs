@@ -482,12 +482,7 @@ pub(crate) async fn take_on(State(archive): State<Arc<Archive>>, bytes: Bytes) -
                 }
             }
             // From the same source, it's for those without anybody saying so.
-            None => {
-                let from = records.made_from(&looked.paths, &looked.volumes, looked.what);
-                let from = from.filter(|id| records.is_lost(id));
-                let from = from.filter(|id| records.brought_again(id).is_none());
-                from.map(str::to_owned).collect()
-            }
+            None => records.lost_from(&looked.paths, &looked.volumes, looked.what),
         };
         let is_one = |id: &str| !take.again || records.is_only_read(id);
         if let Some(id) = same(&is_one) {
@@ -518,7 +513,8 @@ impl Archive {
     ) -> Answer<Value> {
         let id = handed.id.clone();
         let own = OwnBundle {
-            name: Some(handed.name.clone().unwrap_or(otherwise)),
+            name: handed.name.clone(),
+            looked: Some(otherwise),
             from: Some(from),
             asked: Some(Timestamp::now().to_string()),
             instead_of,
