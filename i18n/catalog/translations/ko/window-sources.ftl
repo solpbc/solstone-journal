@@ -550,7 +550,7 @@ journal.window.sources.catalog.category.notes = 메모
 
 journal.window.sources.catalog.category.popular = 인기
 
-journal.window.sources.catalog.device.audio.desc = 마이크 오디오, windows에서는 컴퓨터 소리도 포함(linux에서는 화면에 포함)
+journal.window.sources.catalog.device.audio.desc = 마이크 오디오(mac, windows, linux에서는 컴퓨터 소리도 포함)
 
 journal.window.sources.catalog.device.browsers.desc = solstone 확장 프로그램으로 선택한 사이트의 페이지
 
@@ -572,7 +572,7 @@ journal.window.sources.catalog.device.safari.desc = Safari에서 선택한 사�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = 데스크톱에서는 화면 이미지와 사용 중인 앱(mac에서는 컴퓨터 소리, linux에서는 소리도 포함), 모바일에서는 화면 공유
+journal.window.sources.catalog.device.screen.desc = 데스크톱에서는 화면 이미지와 사용 중인 앱, 모바일에서는 화면 공유
 
 journal.window.sources.catalog.device.screenshots.desc = 기기의 스크린샷
 
