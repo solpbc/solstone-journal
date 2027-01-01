@@ -189,7 +189,10 @@ pub fn run_cli(
         args,
         journal,
         |name| std::env::var(name).ok(),
-        || solstone_core_segment::is_solstone_up(journal),
+        || {
+            solstone_core_system::lifecycle::internal_worker_ready(journal)
+                || solstone_core_segment::is_solstone_up(journal)
+        },
         || {
             jiff::Timestamp::now()
                 .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))

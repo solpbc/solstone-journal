@@ -180,6 +180,75 @@ fn recovery_details(stderr: &[u8]) -> String {
         .to_owned()
 }
 
+#[test]
+fn ready_workers_do_not_need_a_web_response() {
+    use solstone_core_local_endpoint::{INTERNAL_ROOT_ENV, SOCKET_ENV, internal_environment};
+    use solstone_core_system::lifecycle::wait_ready;
+
+    let journal = TempJournal::new();
+    let mut supervisor = start(&journal);
+    wait_ready(
+        &journal.0,
+        Duration::from_secs(10),
+        Duration::from_millis(10),
+    )
+    .expect("supervisor ready");
+    let health = journal.0.join("health");
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    fs::write(health.join("convey.port"), port.to_string()).unwrap();
+
+    let worker = |args: &[&str]| {
+        let mut command = Command::new(journal.core_binary());
+        command
+            .args(args)
+            .env("SOLSTONE_JOURNAL", &journal.0)
+            .envs(internal_environment(&journal.0))
+            .env(SOCKET_ENV, "")
+            .env_remove("SOL_SKIP_SUPERVISOR_CHECK")
+            .env_remove("SOL_SUPERVISOR_SPAWNED");
+        command
+    };
+    let think = || worker(&["think", "--dry-run"]);
+    // Selection validation runs after the supervisor check, before loading a model.
+    let transcribe = || worker(&["transcribe"]);
+    let spawned = || {
+        let mut command = transcribe();
+        command.env("SOL_SUPERVISOR_SPAWNED", "1");
+        command
+    };
+    let check = |command: &mut Command, code| {
+        let output = command.output().unwrap();
+        assert_eq!(output.status.code(), Some(code), "{output:?}");
+        if code == 75 {
+            assert!(output.stderr.iter().all(u8::is_ascii_whitespace));
+        }
+    };
+    check(&mut think(), 0);
+    check(&mut spawned(), 2);
+    check(&mut transcribe(), 2);
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+
+    check(think().env_remove(INTERNAL_ROOT_ENV), 1);
+    assert!(listener.accept().is_ok());
+    check(spawned().env(INTERNAL_ROOT_ENV, &health), 75);
+
+    let ready = fs::read(health.join("supervisor.ready")).unwrap();
+    let pid = fs::read(health.join("supervisor.pid")).unwrap();
+    let birth = fs::read(health.join("supervisor.start_time")).unwrap();
+    supervisor
+        .shutdown_and_wait(Duration::from_secs(10))
+        .unwrap();
+    fs::write(health.join("supervisor.pid"), pid).unwrap();
+    fs::write(health.join("supervisor.start_time"), birth).unwrap();
+    fs::write(health.join("supervisor.ready"), ready).unwrap();
+    check(&mut think(), 1);
+}
+
 fn start(journal: &TempJournal) -> SupervisorGuard {
     start_with_convey_argv(journal, None)
 }

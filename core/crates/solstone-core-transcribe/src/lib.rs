@@ -307,7 +307,9 @@ fn run_cli_in_with_policy(
 ) -> Result<CliRun, CliRunError> {
     let locale = terminal.unwrap_or(solstone_core_cli_copy::ENGLISH);
     let parsed = args::parse_arguments_in(locale, arguments).map_err(CliRunError::Cli)?;
-    if !policy.skip_supervisor_check {
+    if !policy.skip_supervisor_check
+        && !solstone_core_system::lifecycle::internal_worker_ready(journal_path)
+    {
         args::require_solstone(journal_path).map_err(|e| owner_route_when_stopped_in(locale, e))?;
     }
     args::validate_selection_in(locale, &parsed).map_err(CliRunError::Cli)?;

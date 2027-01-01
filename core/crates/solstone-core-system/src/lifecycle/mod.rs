@@ -942,6 +942,22 @@ fn monotonic_seconds() -> f64 {
     ORIGIN.get_or_init(Instant::now).elapsed().as_secs_f64()
 }
 
+/// A queued task or a child of Sense can check its own supervisor without
+/// waiting for the web server. The launch root selects the journal. Only
+/// the live process behind that journal's readiness marker proves readiness.
+pub fn internal_worker_ready(journal: &Path) -> bool {
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+    let _ = journal;
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if let Some(root) = std::env::var_os(solstone_core_local_endpoint::INTERNAL_ROOT_ENV)
+        && let Ok(selected) = std::fs::canonicalize(journal)
+        && selected.as_os_str() == root
+    {
+        return readiness_is_valid(selected);
+    }
+    false
+}
+
 /// Preserve Python's conservative pid-file status contract.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn supervisor_liveness(journal: impl AsRef<Path>) -> SupervisorLiveness {
