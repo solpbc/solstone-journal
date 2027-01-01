@@ -30,6 +30,7 @@ from refresh_windows_rust_notices import (
     RefreshError,
     canonical_licence_reference,
     compose_canonical_licence_text,
+    crate_licence_files,
     http_fetch,
     parse_canonical_admissions,
     shipped_feature_arguments,
@@ -126,6 +127,13 @@ def patched_tree_sha256(vendor: Path) -> str:
     return hasher.hexdigest()
 
 
+def prove_licence_files(vendor: Path, noticed: set[str]) -> None:
+    """A licence file that comes with a later change has to be in the notices too."""
+    texts = {path.relative_to(vendor).as_posix() for path in crate_licence_files(vendor)}
+    if texts != noticed:
+        raise RuntimeError(f"vendored {vendor.name} has the licence files {sorted(texts)}, and the notices don't")
+
+
 def prove_hayro_syntax_provenance() -> str:
     """The digest of its tree, once everything about it is as recorded."""
     vendor = ROOT / "core/vendor/hayro-syntax"
@@ -137,6 +145,7 @@ def prove_hayro_syntax_provenance() -> str:
     for key, value in {**HAYRO_SYNTAX_ORIGIN, "patched_tree_sha256": tree}.items():
         if origin.get(key) != value:
             raise RuntimeError(f"hayro-syntax ORIGIN.toml {key} mismatch: {origin.get(key)!r}")
+    prove_licence_files(vendor, set(HAYRO_SYNTAX_LICENSES))
     for name, sha in HAYRO_SYNTAX_LICENSES.items():
         if digest((vendor / name).read_bytes()) != sha:
             raise RuntimeError(f"vendored hayro-syntax {name} digest mismatch")
@@ -192,6 +201,7 @@ def prove_velopack_provenance() -> bytes:
     for key, value in expected.items():
         if origin.get(key) != value:
             raise RuntimeError(f"velopack ORIGIN.toml {key} mismatch: {origin.get(key)!r}")
+    prove_licence_files(vendor, {"LICENSE"})
     vendor_license = (vendor / "LICENSE").read_bytes()
     if (
         len(vendor_license) != VELOPACK_LICENSE_LENGTH

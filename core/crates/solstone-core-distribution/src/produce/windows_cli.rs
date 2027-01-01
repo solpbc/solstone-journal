@@ -123,6 +123,12 @@ fn workspace_owned_crate_names(repo: &Path) -> Result<BTreeSet<String>, String> 
 /// `--check-closure` too, once Windows reaches it without a row of its own.
 const KNOWN_THIRD_PARTY_NO_SOURCE_EXCEPTIONS: &[&str] = &["ffmpeg-sys-next", "hayro-syntax"];
 
+/// The packages in `core/vendor` that we changed and that can be in what ships
+/// for Windows. Whether Windows reaches one that has no row in the index,
+/// `scripts/refresh_windows_rust_notices.py --check-closure` says. It looks at
+/// Intel only, so the index for ARM has to have the same ones.
+const CHANGED_PACKAGES: &[(&str, &str)] = &[("velopack", "1.2.0"), ("hayro-syntax", "0.10.0")];
+
 const VELOPACK_PUBLISHED_CRATE_SHA256: &str =
     "bd3fd8e7b771e0d0fc4ca67249273ad4eacfabe2562617b3ca42065a5972a58c";
 const VELOPACK_DONOR_CRATE_SHA256: &str =
@@ -192,7 +198,7 @@ fn origin_integer(doc: &toml_edit::DocumentMut, key: &str) -> Result<i64, String
         .ok_or_else(|| format!("core/vendor/velopack/ORIGIN.toml missing integer {key}"))
 }
 
-fn patched_velopack_tree_sha256(vendor: &Path) -> Result<String, String> {
+fn patched_tree_sha256(vendor: &Path) -> Result<String, String> {
     let mut files = Vec::new();
     collect_vendor_files(vendor, vendor, &mut files)?;
     files.sort_by(|left, right| left.0.cmp(&right.0));
@@ -240,6 +246,29 @@ fn collect_vendor_files(
     Ok(())
 }
 
+/// Whether an index has the trees of the changed packages as they are here, and
+/// none that nobody knows. Velopack is in everything that ships for Windows.
+fn has_the_changed_trees(index: &serde_json::Value, repo: &Path) -> Result<bool, String> {
+    let Some(trees) = index["path_dependency_trees"].as_object() else {
+        return Ok(false);
+    };
+    let mut has_velopack = false;
+    for (identity, tree) in trees {
+        let known = CHANGED_PACKAGES.iter().find(|(name, version)| {
+            *identity == format!("{name}@{version} (path+core/vendor/{name})")
+        });
+        let Some((name, _)) = known else {
+            return Ok(false);
+        };
+        let actual = patched_tree_sha256(&repo.join("core/vendor").join(name))?;
+        if tree.as_str() != Some(actual.as_str()) {
+            return Ok(false);
+        }
+        has_velopack |= *name == "velopack";
+    }
+    Ok(has_velopack)
+}
+
 fn assert_vendored_velopack_is_accounted_for(repo: &Path) -> Result<(), String> {
     let vendor = repo.join("core/vendor/velopack");
     let manifest_text = std::fs::read_to_string(vendor.join("Cargo.toml"))
@@ -267,7 +296,7 @@ fn assert_vendored_velopack_is_accounted_for(repo: &Path) -> Result<(), String> 
     let origin: toml_edit::DocumentMut = origin_text
         .parse()
         .map_err(|error: toml_edit::TomlError| error.to_string())?;
-    let expected_tree = patched_velopack_tree_sha256(&vendor)?;
+    let expected_tree = patched_tree_sha256(&vendor)?;
     let expected = [
         ("published_crate_sha256", VELOPACK_PUBLISHED_CRATE_SHA256),
         ("donor_crate_sha256", VELOPACK_DONOR_CRATE_SHA256),
@@ -336,12 +365,10 @@ fn validate_rust_notices(
         .any(|package| package.name == "velopack" && package.source.is_none())
     {
         assert_vendored_velopack_is_accounted_for(repo)?;
-        let actual = patched_velopack_tree_sha256(&repo.join("core/vendor/velopack"))?;
-        if index["path_dependency_trees"]["velopack@1.2.0 (path+core/vendor/velopack)"].as_str()
-            != Some(actual.as_str())
-        {
+        if !has_the_changed_trees(&index, repo)? {
             return Err(
-                "Windows Rust source evidence does not match the patched Velopack tree".into(),
+                "Windows Rust source evidence does not match the trees of the changed packages"
+                    .into(),
             );
         }
     }
@@ -350,13 +377,15 @@ fn validate_rust_notices(
 
 fn validate_arm_rust_notices(
     index: &[u8],
+    intel_index: &[u8],
     notices: &[u8],
     lock: &[u8],
     repo: &Path,
 ) -> Result<(), String> {
     let index: serde_json::Value = serde_json::from_slice(index).map_err(|e| e.to_string())?;
+    let intel: serde_json::Value =
+        serde_json::from_slice(intel_index).map_err(|e| e.to_string())?;
     let expected = WindowsArchitecture::Aarch64;
-    let tree = patched_velopack_tree_sha256(&repo.join("core/vendor/velopack"))?;
     if index["schema"] != "solstone.rust-notices.v1"
         || index["target"] != expected.target_id()
         || index["filter_platform"] != expected.rust_triple()
@@ -364,10 +393,10 @@ fn validate_arm_rust_notices(
             != serde_json::json!(super::shipped_core_feature_args())
         || index["cargo_lock_sha256"] != crate::digest::sha256_hex(lock)
         || index["notices_sha256"] != crate::digest::sha256_hex(notices)
-        || index["path_dependency_trees"]
-            != serde_json::json!({"velopack@1.2.0 (path+core/vendor/velopack)": tree})
+        || index["path_dependency_trees"] != intel["path_dependency_trees"]
+        || !has_the_changed_trees(&index, repo)?
     {
-        return Err("Windows ARM Rust notices do not match the target, lock, shipped features, notice bytes and patched Velopack tree".into());
+        return Err("Windows ARM Rust notices do not match the target, lock, shipped features, notice bytes and the trees of the changed packages".into());
     }
     Ok(())
 }
@@ -742,14 +771,12 @@ pub fn run_cli(
         &super::windows_stage::join_components(repo, "core/Cargo.lock"),
         4 * 1024 * 1024,
     )?;
+    let intel_index = read_bounded(
+        &super::windows_stage::join_components(repo, "core/distribution/windows-rust-sources.json"),
+        4 * 1024 * 1024,
+    )?;
     validate_rust_notices(
-        &read_bounded(
-            &super::windows_stage::join_components(
-                repo,
-                "core/distribution/windows-rust-sources.json",
-            ),
-            4 * 1024 * 1024,
-        )?,
+        &intel_index,
         &read_bounded(
             &super::windows_stage::join_components(
                 repo,
@@ -769,6 +796,7 @@ pub fn run_cli(
                 ),
                 4 * 1024 * 1024,
             )?,
+            &intel_index,
             &read_bounded(
                 &super::windows_stage::join_components(
                     repo,
@@ -890,11 +918,26 @@ mod tests {
             "notices_sha256": crate::digest::sha256_hex(notices),
             "path_dependency_trees": {
                 "velopack@1.2.0 (path+core/vendor/velopack)":
-                    patched_velopack_tree_sha256(&repo.join("core/vendor/velopack")).unwrap()
+                    patched_tree_sha256(&repo.join("core/vendor/velopack")).unwrap()
             }
         }))
         .unwrap();
-        validate_arm_rust_notices(&index, notices, lock, repo).unwrap();
+        validate_arm_rust_notices(&index, &index, notices, lock, repo).unwrap();
+        // Intel reaches one more, so ARM does too.
+        let mut intel: serde_json::Value = serde_json::from_slice(&index).unwrap();
+        intel["path_dependency_trees"]["hayro-syntax@0.10.0 (path+core/vendor/hayro-syntax)"] =
+            patched_tree_sha256(&repo.join("core/vendor/hayro-syntax"))
+                .unwrap()
+                .into();
+        let intel = serde_json::to_vec(&intel).unwrap();
+        assert!(validate_arm_rust_notices(&index, &intel, notices, lock, repo).is_err());
+        validate_arm_rust_notices(&intel, &intel, notices, lock, repo).unwrap();
+        // Both are from before the last change of a package.
+        let mut old: serde_json::Value = serde_json::from_slice(&index).unwrap();
+        old["path_dependency_trees"]["velopack@1.2.0 (path+core/vendor/velopack)"] =
+            "0".repeat(64).into();
+        let old = serde_json::to_vec(&old).unwrap();
+        assert!(validate_arm_rust_notices(&old, &old, notices, lock, repo).is_err());
         for (field, value) in [
             (
                 "schema",
@@ -914,6 +957,7 @@ mod tests {
             assert!(
                 validate_arm_rust_notices(
                     &serde_json::to_vec(&changed).unwrap(),
+                    &index,
                     notices,
                     lock,
                     repo
@@ -922,8 +966,35 @@ mod tests {
                 "{field}"
             );
         }
-        assert!(validate_arm_rust_notices(&index, b"changed", lock, repo).is_err());
-        assert!(validate_arm_rust_notices(&index, notices, b"changed", repo).is_err());
+        assert!(validate_arm_rust_notices(&index, &index, b"changed", lock, repo).is_err());
+        assert!(validate_arm_rust_notices(&index, &index, notices, b"changed", repo).is_err());
+    }
+
+    #[test]
+    fn an_index_has_the_trees_of_the_changed_packages() {
+        let repo = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../.."));
+        let of = |name: &str, version: &str| {
+            let tree = patched_tree_sha256(&repo.join("core/vendor").join(name)).unwrap();
+            let identity = format!("{name}@{version} (path+core/vendor/{name})");
+            (identity, serde_json::json!(tree))
+        };
+        let has = |trees: &[(String, serde_json::Value)]| {
+            let trees: serde_json::Map<_, _> = trees.iter().cloned().collect();
+            let index = serde_json::json!({"path_dependency_trees": trees});
+            has_the_changed_trees(&index, repo).unwrap()
+        };
+        let (velopack, hayro) = (of("velopack", "1.2.0"), of("hayro-syntax", "0.10.0"));
+        assert!(has(std::slice::from_ref(&velopack)));
+        assert!(has(&[velopack.clone(), hayro.clone()]));
+        assert!(!has(&[]) && !has(std::slice::from_ref(&hayro)));
+        for other in [
+            of("hayro-syntax", "0.11.0"),
+            of("ffmpeg-sys-next", "9.0.0"),
+            (hayro.0, velopack.1.clone()),
+        ] {
+            assert!(!has(&[velopack.clone(), other]));
+        }
+        assert!(!has_the_changed_trees(&serde_json::json!({}), repo).unwrap());
     }
 
     #[test]
@@ -1278,8 +1349,7 @@ version = "1.2.0"
             copy_tree(&repo.join(relative), &candidate.join(relative));
         }
         let notices = b"notice";
-        let original_tree =
-            patched_velopack_tree_sha256(&candidate.join("core/vendor/velopack")).unwrap();
+        let original_tree = patched_tree_sha256(&candidate.join("core/vendor/velopack")).unwrap();
         let index = serde_json::to_vec(&serde_json::json!({
             "schema": "solstone.windows-rust-notices.v2",
             "population": {"source_sha256": external_population_sha256(LOCK_VELOPACK_NO_SOURCE).unwrap()},
@@ -1296,8 +1366,7 @@ version = "1.2.0"
         let origin: toml_edit::DocumentMut = origin_text.parse().unwrap();
         let previous_tree = origin_string(&origin, "patched_tree_sha256").unwrap();
         assert_eq!(origin_text.matches(&previous_tree).count(), 1);
-        let changed_tree =
-            patched_velopack_tree_sha256(&candidate.join("core/vendor/velopack")).unwrap();
+        let changed_tree = patched_tree_sha256(&candidate.join("core/vendor/velopack")).unwrap();
         std::fs::write(
             origin_path,
             origin_text.replace(&previous_tree, &changed_tree),

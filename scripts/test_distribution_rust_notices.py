@@ -95,6 +95,11 @@ class NoticePathDependencyTests(unittest.TestCase):
                 notices.prove_velopack_provenance()
                 with self.assertRaisesRegex(RuntimeError, "Rust notices are missing or stale"):
                     notices.check("linux-x86_64", "x86_64-unknown-linux-gnu")
+                # Recorded as it should be, and still no notice has it.
+                (vendor / "NOTICE").write_text("Ported from somewhere.\n")
+                origin.write_text(text.replace(before, notices.patched_tree_sha256(vendor)))
+                with self.assertRaisesRegex(RuntimeError, "velopack has the licence files .*'NOTICE'"):
+                    notices.prove_velopack_provenance()
 
     def test_our_pdf_parser_is_named_with_its_own_tree(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -125,6 +130,13 @@ class NoticePathDependencyTests(unittest.TestCase):
                         notices.check(*target)
                     path.write_bytes(before)
                 notices.check(*target)
+                # Recorded as it should be, and still no notice has it.
+                old = notices.patched_tree_sha256(vendor)
+                (vendor / "NOTICE").write_text("Ported from somewhere.\n")
+                origin = vendor / "ORIGIN.toml"
+                origin.write_text(origin.read_text().replace(old, notices.patched_tree_sha256(vendor)))
+                with self.assertRaisesRegex(RuntimeError, "licence files .*'NOTICE'"):
+                    notices.check(*target)
 
 
 class NoticeProfileRoutingTests(unittest.TestCase):

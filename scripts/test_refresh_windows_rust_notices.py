@@ -2450,7 +2450,7 @@ class NoticeClosureCheckTest(unittest.TestCase):
         meta = {"packages": [{"id": name, "name": name, "version": "1.0.0", "source": source} for name, source in names],
                 "resolve": {"nodes": [{"id": name, "deps": edges.get(name, [])} for name, _ in names]}}
         owned = frozenset({"reader"})
-        return refresh.unlisted_path_dependencies(meta, [root], owned, index or {})
+        return list(refresh.unlisted_path_dependencies(meta, [root], owned, index or {}))
 
     def test_a_changed_package_without_a_row_is_named(self):
         self.assertEqual(self.reached(), ["changed@1.0.0"])
@@ -2470,14 +2470,16 @@ class NoticeClosureCheckTest(unittest.TestCase):
         with (patch.object(refresh, "query_cargo_metadata", return_value={}),
               patch.object(refresh, "windows_roots", return_value=[]),
               patch.object(refresh, "load_index", return_value=self.index()),
-              patch.object(refresh, "selected_external_identities", return_value={self.noticed}),
+              patch.object(refresh, "selected_external_identities") as closure,
               patch.object(refresh, "unlisted_path_dependencies") as unlisted):
-            for found, code in ([], 0), (["changed@1.0.0"], 1):
-                unlisted.return_value = found
-                said = io.StringIO()
-                with contextlib.redirect_stderr(said):
-                    self.assertEqual(refresh.check_notice_closure(refresh.ROOT), code)
-                self.assertEqual("changed@1.0.0" in said.getvalue(), bool(found))
+            for found in ({}, {"changed@1.0.0": "changed/Cargo.toml"}):
+                for more in (set(), {f"new@1.0.0 ({SOURCE})"}):
+                    unlisted.return_value, closure.return_value = found, {self.noticed} | more
+                    said = io.StringIO()
+                    with contextlib.redirect_stderr(said):
+                        self.assertEqual(refresh.check_notice_closure(refresh.ROOT), int(bool(found or more)))
+                    self.assertEqual("changed@1.0.0" in said.getvalue(), bool(found))
+                    self.assertEqual("new@1.0.0" in said.getvalue(), bool(more))
 
     def test_the_check_needs_no_prior_archive(self):
         with patch.object(refresh, "check_notice_closure", return_value=0) as check:
@@ -2630,6 +2632,118 @@ class VendoredPathDependencyTree(unittest.TestCase):
                 with self.assertRaisesRegex(refresh.RefreshError, message):
                     self.run_refresh(root, archive, meta, path_tree_admissions=admitted)
                 self.assertFalse((root / "out").exists())
+
+    def reached(self, root, *, kind=None, **changes):
+        """The same fixture, and `app` now also reads with the changed package `reader`."""
+        tree = self.tree(**{"Cargo.toml": b'[package]\nname="reader"\nversion="1.0.0"\nlicense="Apache-2.0 OR MIT"\n',
+                            "LICENSE": None, "LICENSE-MIT": b"mit of reader\n", "LICENSE-APACHE": self.LICENCE, **changes})
+        archive, meta, _ = self.fixture(root, self.tree())
+        for name, content in tree.items():
+            path = root / "core/vendor/reader" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        meta["packages"].append({**package("reader"), "id": "reader", "source": None,
+                                 "manifest_path": str(root / "core/vendor/reader/Cargo.toml")})
+        meta["resolve"]["nodes"].append({"id": "reader", "features": [], "deps": []})
+        meta["resolve"]["nodes"][0]["deps"] = [
+            {"name": "reader", "pkg": "reader", "dep_kinds": [{"kind": kind, "target": None}]}]
+        return archive, meta, tree
+
+    def test_a_changed_package_is_added_by_name(self):
+        named = frozenset({("reader", "1.0.0")})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, tree = self.reached(root)
+            prior = self.members(archive)
+            result = self.run_refresh(root, archive, meta, path_additions=named)
+            index, digest = result["new_index"], refresh.vendored_tree_sha256(tree)
+            identity = "reader@1.0.0 (path+core/vendor/reader)"
+            self.assertEqual(index["path_dependency_trees"][identity], digest)
+            reader, shim = index["path_dependencies"]
+            self.assertEqual((reader["identity"], shim["identity"]), (identity, self.IDENTITY))
+            self.assertEqual(reader["windows_notice_population"], True)
+            notices = result["new_notices"]
+            for reference in reader["notice_references"]:
+                self.assertEqual((root / reference["source"]["path"]).read_bytes(), tree[reference["source"]["member"]])
+                span = next(row for row in index["notice_texts"] if row["sha256"] == reference["sha256"])
+                self.assertEqual(notices[span["byte_start_inclusive"]:span["byte_end_exclusive"]],
+                                 tree[reference["source"]["member"]])
+            self.assertEqual(len(reader["notice_references"]), 2)
+            self.assertEqual(index["notices_sha256"], refresh.sha256_bytes(notices))
+            name = index["dependency_source_companion"]["filename"]
+            self.assertTrue(name.endswith(f"-{digest[:12]}.tar.gz"), name)
+            got = self.members(root / "out" / name)
+            new = {f"path-dependencies/reader/{member}": data for member, data in tree.items()}
+            self.assertEqual({k: v for k, v in got.items() if k != refresh.GRAPH_MEMBER_NAME},
+                             {k: v for k, v in {**prior, **new}.items() if k != refresh.GRAPH_MEMBER_NAME})
+            self.assertEqual([row["identity"] for row in result["report"]["added_path_dependencies"]], [identity])
+
+            # The next refresh has it, and nobody names it again.
+            (root / refresh.INDEX_RELATIVE_PATH).write_text(json.dumps(index))
+            (root / refresh.NOTICES_RELATIVE_PATH).write_bytes(notices)
+            again = root / "again.tar.gz"
+            (root / "out" / name).rename(again)
+            index["dependency_source_companion"]["filename"] = again.name
+            (root / refresh.INDEX_RELATIVE_PATH).write_text(json.dumps(index))
+            self.assertEqual(self.run_refresh(root, again, meta)["report"]["added_path_dependencies"], [])
+            with self.assertRaisesRegex(refresh.RefreshError, "newly reaches"):
+                self.run_refresh(root, again, meta, path_additions=named)
+
+    def test_a_changed_package_that_is_not_added(self):
+        named = frozenset({("reader", "1.0.0")})
+        manifest = '[package]\nname="reader"\nversion="{}"\nlicense="{}"\n'
+        for label, kind, changes, admitted, message in (
+            ("unnamed", None, {}, frozenset(), "--admit-path-dependency-addition"),
+            ("another version", None, {}, frozenset({("reader", "2.0.0")}), "--admit-path-dependency-addition"),
+            ("not reached", "dev", {}, named, "newly reaches"),
+            ("another manifest", None, {"Cargo.toml": manifest.format("2.0.0", "MIT").encode()}, named, "doesn't name"),
+            ("copyleft", None, {"Cargo.toml": manifest.format("1.0.0", "MIT OR GPL-3.0-only").encode()}, named, "permissive"),
+            ("no text", None, {"LICENSE-MIT": None, "LICENSE-APACHE": None}, named, "no licence text"),
+            ("stray file", None, {"ORIGIN.toml": b'patched_tree_sha256 = "0"\n'}, named, "not the one its ORIGIN.toml"),
+        ):
+            with self.subTest(label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                archive, meta, _ = self.reached(root, kind=kind, **changes)
+                with self.assertRaisesRegex(refresh.RefreshError, message):
+                    self.run_refresh(root, archive, meta, path_additions=admitted)
+                self.assertFalse((root / "out").exists())
+
+    def test_a_changed_package_is_added_from_where_it_is_built(self):
+        named = frozenset({("reader", "1.0.0")})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.reached(root)
+            meta["packages"][-1]["manifest_path"] = str(root / "core/vendor/reader-two/Cargo.toml")
+            with self.assertRaisesRegex(refresh.RefreshError, "is built from .*reader-two"):
+                self.run_refresh(root, archive, meta, path_additions=named)
+
+    def test_nothing_of_an_added_package_is_in_the_archive_already(self):
+        named = frozenset({("reader", "1.0.0")})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.reached(root)
+            members = {**self.members(archive), "path-dependencies/reader/src/old.rs": b"fn old() {}\n"}
+            with tarfile.open(archive, "w:gz") as tar:
+                for name, data in members.items():
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+            index_path = root / refresh.INDEX_RELATIVE_PATH
+            index = json.loads(index_path.read_text())
+            index["dependency_source_companion"] |= {
+                "bytes": archive.stat().st_size, "sha256": refresh.sha256_bytes(archive.read_bytes())}
+            index_path.write_text(json.dumps(index))
+            with self.assertRaisesRegex(refresh.RefreshError, "already, and no row"):
+                self.run_refresh(root, archive, meta, path_additions=named)
+            self.assertFalse(list((root / "out").glob("*.tar.gz")))
+
+    def test_a_moved_tree_brings_no_licence_file_that_the_row_lacks(self):
+        for name in ("NOTICE", "LICENSES/MIT.txt"):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                archive, meta, _ = self.fixture(root, self.tree(**{name: b"more\n"}), prior_tree=self.tree())
+                with self.assertRaisesRegex(refresh.RefreshError, "that its row doesn't"):
+                    self.run_refresh(root, archive, meta, path_tree_admissions=frozenset({("shim", "1.0.0")}))
 
     def test_refuses_stale_prior_archive_even_when_checkout_matches_index(self):
         old_tree = self.tree()

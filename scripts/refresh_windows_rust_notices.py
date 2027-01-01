@@ -138,7 +138,8 @@ departures.
 
 A package that we changed, under `core/vendor`, has no `source` in the lock, so
 none of the above sees one that Windows newly reaches. Both a refresh and
-`--check-closure` refuse it until the index has a `path_dependencies` row for it.
+`--check-closure` refuse it until the index has a `path_dependencies` row for it,
+which a refresh adds when it's named (`--admit-path-dependency-addition`, below).
 
 The sixth is a **licence-identical crates.io upgrade**. Each removed version
 must pair with one newer version of the same crate, with lock checksums on
@@ -178,8 +179,8 @@ names a workspace crate, an unchanged external package, or a package this lock
 adds. What it brings into Windows reach is the notice-closure check's to decide.
 A third-party crate vendored under `core/vendor/` that isn't built for Windows
 (`VENDORED_OUTSIDE_WINDOWS`) is admitted the same way, while its tree is the one
-its `ORIGIN.toml` records. If a Windows binary reaches it, both the refresh and
-`--check-closure` refuse.
+its `ORIGIN.toml` records. Once a Windows binary reaches it, both the refresh
+and `--check-closure` refuse until it has a row of its own.
 
 It refuses -- loudly, with the reason -- rather than proceed, when:
   * the external package population upgraded a package outside the
@@ -226,6 +227,15 @@ did not change. Every tracked path dependency's tree in `--prior-archive` is
 also verified against its committed `patched_tree_sha256` even when the checkout
 is unchanged, so a hand-edited index cannot silently carry stale archive bytes.
 
+A **vendored path dependency that Windows newly reaches** (the worked case is
+`core/vendor/hayro-syntax`) is added when named with
+`--admit-path-dependency-addition NAME@VERSION`, which is its licence review. Its
+licence expression must be wholly permissive, its tree must hold the texts, and
+its `ORIGIN.toml` must record the tree's own digest. The refresh adds the index
+row and the tree digest, the texts to NOTICES, and the tree to the archive, whose
+name gains the digest's first 12 characters. An unnamed one refuses, and so does a
+name that Windows doesn't reach or that has its row already.
+
 On success it writes the new archive plus a small report to `--out`, and
 rewrites `core/distribution/windows-rust-sources.json` in place (and
 `core/distribution/windows-rust-NOTICES.txt`, when a named addition brings new
@@ -250,6 +260,7 @@ Usage:
         [--admit-notice-text-removal SHA256 ...] \\
         [--admit-removed-notice-source NAME@VERSION:MEMBER ...] \\
         [--admit-path-dependency-tree NAME@VERSION ...] \\
+        [--admit-path-dependency-addition NAME@VERSION ...] \\
         [--out /path/to/output/dir]
 """
 
@@ -271,6 +282,7 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -767,8 +779,9 @@ def selected_external_identities(meta: dict[str, Any], roots: list[str]) -> set[
 
 def unlisted_path_dependencies(
     meta: dict[str, Any], roots: list[str], owned: frozenset[str], index: dict[str, Any]
-) -> list[str]:
-    """The packages under core/vendor that Windows reaches and the index has no row for.
+) -> dict[str, str]:
+    """The changed packages that Windows reaches and the index has no row for, and
+    the manifest that each is built from.
 
     A package that we changed has no `source` in the lock, like one of our own, so
     neither the population digest nor the notice closure sees it. The roots are
@@ -780,20 +793,20 @@ def unlisted_path_dependencies(
         for row in index.get("path_dependencies", [])
         if row.get("windows_notice_population") is True
     }
-    return sorted(
-        f"{package['name']}@{package['version']}"
+    return dict(sorted(
+        (f"{package['name']}@{package['version']}", package.get("manifest_path", ""))
         for package in reached_packages(meta, roots)
         if not package["source"]
         and package["name"] not in known
         and (package["name"], package["version"]) not in listed
-    )
+    ))
 
 
-def unlisted_message(unlisted: list[str]) -> str:
+def unlisted_message(unlisted: Iterable[str]) -> str:
     return (
-        f"Windows reaches changed package(s) {unlisted} that the index has no "
-        "path_dependencies row for, so they would ship without their licence. "
-        "This script can't add such a row yet."
+        f"Windows reaches changed package(s) {sorted(unlisted)} that the index has no "
+        "path_dependencies row for, so they would ship without their licence. Review each "
+        "licence, then refresh with --admit-path-dependency-addition NAME@VERSION."
     )
 
 
@@ -1624,6 +1637,15 @@ def crate_licence_files(directory: Path) -> list[Path]:
             if path.is_file() and not path.is_symlink()
         ]
     return found
+
+
+def licence_members(files: Iterable[str]) -> list[str]:
+    """The same of a tree that was read already: `crate_licence_files` by name."""
+    top = [name for name in files if "/" not in name and name.upper().startswith(LICENSE_FILE_PREFIXES)]
+    reuse = f"{REUSE_LICENSE_DIRECTORY}/"
+    return sorted(top) + sorted(
+        name for name in files if name.startswith(reuse) and "/" not in name[len(reuse):]
+    )
 
 
 def vendored_package_metadata(
@@ -2867,6 +2889,65 @@ def path_dependency_tree_moves(
     return moves
 
 
+def added_path_dependencies(
+    repo: Path, unlisted: dict[str, str], admitted: frozenset[tuple[str, str]]
+) -> list[tuple[dict[str, Any], dict[str, bytes]]]:
+    """The new index row and the checkout's files of each changed package that Windows newly reaches."""
+    named = {f"{name}@{version}" for name, version in admitted}
+    if unnamed := sorted(set(unlisted) - named):
+        raise RefreshError(unlisted_message(unnamed))
+    if needless := sorted(named - set(unlisted)):
+        raise RefreshError(
+            f"package(s) named as added path dependencies {needless} aren't changed packages that "
+            "Windows newly reaches; refusing a review that does not describe this lock"
+        )
+    added = []
+    for name, version in sorted(admitted):
+        relative = f"core/vendor/{name}"
+        built_from = unlisted[f"{name}@{version}"]
+        if Path(built_from).resolve() != (repo / relative / "Cargo.toml").resolve():
+            raise RefreshError(f"{name} {version} is built from {built_from}, not from {relative}")
+        files = vendored_tree_files(repo / relative)
+        digest = vendored_tree_sha256(files)
+        manifest = tomllib.loads(files.get("Cargo.toml", b"").decode()).get("package") or {}
+        if (manifest.get("name"), manifest.get("version")) != (name, version):
+            raise RefreshError(f"{relative}/Cargo.toml doesn't name {name} {version}")
+        recorded = tomllib.loads(files.get("ORIGIN.toml", b"").decode()).get("patched_tree_sha256")
+        if recorded != digest:
+            raise RefreshError(
+                f"{relative}/ORIGIN.toml records patched_tree_sha256 {str(recorded)[:12]}, but the checkout's "
+                f"tree is {digest[:12]}: the tree is not the one its ORIGIN.toml was written for"
+            )
+        ids = licence_ids(manifest.get("license"))
+        if not ids or not ids <= PERMISSIVE_LICENSE_IDS:
+            raise RefreshError(f"{relative} declares {manifest.get('license')!r}, which isn't wholly permissive")
+        texts = licence_members(files)
+        if not texts:
+            raise RefreshError(f"{relative} holds no licence text")
+        added.append((
+            {
+                "identity": f"{name}@{version} (path+{relative})",
+                "license_expression": manifest["license"],
+                "name": name,
+                "notice_references": [
+                    {
+                        "bytes": len(files[member]),
+                        "sha256": sha256_bytes(files[member]),
+                        "source": {"kind": "shipped-license", "member": member, "path": f"{relative}/{member}"},
+                    }
+                    for member in texts
+                ],
+                "patched_tree_sha256": digest,
+                "source": f"path+{relative}",
+                "source_tree_member": f"path-dependencies/{name}/",
+                "version": version,
+                "windows_notice_population": True,
+            },
+            files,
+        ))
+    return added
+
+
 def path_dependency_tree_substitutions(
     prior_archive_path: Path,
     moves: list[tuple[dict[str, Any], str, dict[str, bytes]]],
@@ -2893,6 +2974,12 @@ def path_dependency_tree_substitutions(
                     f"the moved {prefix} tree changes its licence member {member}; "
                     "that needs a licence review and regenerated notices, not a tree move"
                 )
+        texts = {reference["source"]["member"] for reference in row["notice_references"]}
+        if more := sorted(set(licence_members(files)) - texts):
+            raise RefreshError(
+                f"the moved {prefix} tree has licence member(s) {more} that its row doesn't; "
+                "that needs a licence review and regenerated notices, not a tree move"
+            )
         changed = sorted(r for r in files if old.get(r) != files[r])
         gone = sorted(set(old) - set(files))
         substitutions.update({prefix + r: files[r] for r in changed})
@@ -2922,6 +3009,7 @@ def refresh(
     notice_source_removals: frozenset[tuple[str, str, str]] = frozenset(),
     departures: frozenset[tuple[str, str]] = frozenset(),
     path_tree_admissions: frozenset[tuple[str, str]] = frozenset(),
+    path_additions: frozenset[tuple[str, str]] = frozenset(),
     licence_elections: frozenset[tuple[str, str]] = frozenset(),
     canonical_texts: dict[tuple[str, str], tuple[str, str] | None] | None = None,
 ) -> dict[str, Any]:
@@ -3130,9 +3218,11 @@ def refresh(
     new_meta = query_cargo_metadata(repo)
     new_graph = normalize_graph(new_meta)
     roots = windows_roots(repo)
-    unlisted = unlisted_path_dependencies(new_meta, roots, declared_workspace_crates(repo), old)
-    if unlisted:
-        raise RefreshError(unlisted_message(unlisted))
+    added_path_rows = added_path_dependencies(
+        repo,
+        unlisted_path_dependencies(new_meta, roots, declared_workspace_crates(repo), old),
+        path_additions,
+    )
 
     def added_identity(row: dict[str, Any]) -> str:
         return normalize_identity(f"{row['name']}@{row['version']} ({row['source']})")
@@ -3240,7 +3330,9 @@ def refresh(
             raise RefreshError("registry upgrade must regenerate byte-identical NOTICES")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    tree_suffix = "".join(f"-{digest[:12]}" for _, digest, _ in tree_moves)
+    tree_digests = [digest for _, digest, _ in tree_moves]
+    tree_digests += [row["patched_tree_sha256"] for row, _ in added_path_rows]
+    tree_suffix = "".join(f"-{digest[:12]}" for digest in tree_digests)
     new_archive_path = out_dir / f"windows-rust-dependencies-{lock_hash[:16]}{tree_suffix}.tar.gz"
     if new_archive_path.exists():
         raise RefreshError(f"refusing to overwrite existing {new_archive_path}")
@@ -3317,6 +3409,18 @@ def refresh(
         prior_archive_path, promotion_rows, standard_apache, canonical=canonical_texts
     )
     added_texts |= promoted_texts
+    if added_path_rows:
+        with tarfile.open(prior_archive_path, "r:gz") as tar:
+            there = tar.getnames()
+    for row, files in added_path_rows:
+        prefix = row["source_tree_member"]
+        if any(f"{name}/".startswith(prefix) for name in there):
+            raise RefreshError(f"the prior archive has members of {row['identity']} already, and no row for it")
+        substitutions |= {prefix + name: data for name, data in files.items()}
+        added_texts |= {
+            reference["sha256"]: files[reference["source"]["member"]]
+            for reference in row["notice_references"]
+        }
 
     # A substitution whose bytes already match is not a change, and the
     # controls below are stated in terms of changes. Running this tool against
@@ -3523,6 +3627,11 @@ def refresh(
                 f"path_dependency_trees does not bind {row['identity']} to its row's tree"
             )
         trees[row["identity"]] = digest
+    for row, _ in added_path_rows:
+        new_index["path_dependencies"] = sorted(
+            [*new_index.get("path_dependencies", []), row], key=lambda row: row["identity"]
+        )
+        new_index.setdefault("path_dependency_trees", {})[row["identity"]] = row["patched_tree_sha256"]
     if upgraded_rows:
         replaced = set(upgrade_forward)
         new_index["packages"] = sorted(
@@ -3667,6 +3776,11 @@ def refresh(
         "departed_packages_left_in_lock": sorted(departed),
         "removed_vendor_members": len(expected_dropped - tree_removed),
         "path_dependency_tree_moves": tree_report,
+        "added_path_dependencies": [
+            {"identity": row["identity"], "license_expression": row["license_expression"],
+             "tree_sha256": row["patched_tree_sha256"], "notice_references": len(row["notice_references"])}
+            for row, _ in added_path_rows
+        ],
         "added_notice_texts": sorted(set(added_texts) - set(committed_texts)),
         "removed_notice_texts": sorted(text_removals),
         "windows_notice_package_count": len(selected),
@@ -3830,6 +3944,13 @@ def main(argv: list[str] | None = None) -> int:
             "its archive tree becomes the checkout's and its tree digest moves. Licence members may not change."
         ),
     )
+    parser.add_argument(
+        "--admit-path-dependency-addition", action="append", default=[], metavar="NAME@VERSION",
+        help=(
+            "a vendored path dependency (core/vendor/<name>) that Windows newly reaches and whose licence "
+            "was reviewed; its row, licence texts and tree are added"
+        ),
+    )
     args = parser.parse_args(argv)
 
     repo = args.repo.resolve()
@@ -3863,6 +3984,7 @@ def main(argv: list[str] | None = None) -> int:
             parse_notice_source_removals(args.admit_removed_notice_source),
             parse_admissions(args.admit_closure_departure),
             parse_admissions(args.admit_path_dependency_tree),
+            parse_admissions(args.admit_path_dependency_addition),
             parse_admissions(args.admit_licence_election),
             parse_canonical_admissions(
                 args.admit_canonical_licence_text, args.canonical_copyright,
