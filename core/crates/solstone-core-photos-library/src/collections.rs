@@ -607,7 +607,6 @@ pub(crate) fn record_collection_photo_settled(
         } else {
             let entry = if left_out_reason == Some("others_no_face_match") {
                 CollectionWantedEntry::OthersNoFaceMatch {
-                    candidate_revision,
                     at: now_iso,
                     reason: left_out_reason.map(str::to_owned),
                     receipt_id: Some(existing_rid),
@@ -911,8 +910,6 @@ enum CollectionWantedEntry {
         cloud_id: Option<String>,
     },
     OthersNoFaceMatch {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        candidate_revision: Option<String>,
         at: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<String>,
@@ -927,10 +924,10 @@ enum CollectionWantedEntry {
 }
 
 impl CollectionWantedEntry {
-    fn face_miss(&self, decision: &PhotoDecision, revision: Option<&str>) -> bool {
-        decision.decision == DecisionKind::StageOthersFaceCheck
-            && matches!(self, Self::OthersNoFaceMatch { candidate_revision, .. }
-                if candidate_revision.as_deref().is_none_or(|rev| Some(rev) == revision))
+    fn face_miss(&self, decision: &PhotoDecision, edited: bool) -> bool {
+        !edited
+            && decision.decision == DecisionKind::StageOthersFaceCheck
+            && matches!(self, Self::OthersNoFaceMatch { .. })
     }
 
     fn is_gone(&self) -> bool {
@@ -3005,7 +3002,7 @@ pub fn lease_folder_wanted_at(
         let retry_at = match wanted_state.items.get(&d.id) {
             Some(entry) if entry.is_gone() => continue,
             Some(CollectionWantedEntry::NoiseDropped { .. }) if !is_edited_new_rev => continue,
-            Some(entry) if entry.face_miss(d, cand.revision.as_deref()) => continue,
+            Some(entry) if entry.face_miss(d, is_edited_new_rev) => continue,
             Some(CollectionWantedEntry::Received {
                 candidate_revision,
                 coordinate,
@@ -4457,8 +4454,7 @@ fn read_folder_collection_dashboard_snapshot_at(
         let mut receipt_live = false;
         let mut receipt_suppressed = false;
         let mut pending_analysis = false;
-        let mut face_miss = w_entry
-            .is_some_and(|entry| entry.face_miss(d, cand.and_then(|c| c.revision.as_deref())));
+        let mut face_miss = w_entry.is_some_and(|entry| entry.face_miss(d, is_edited_new_rev));
         let mut noise_dropped = !is_edited_new_rev
             && matches!(w_entry, Some(CollectionWantedEntry::NoiseDropped { .. }));
         let mut matched_duplicate = !is_edited_new_rev
@@ -4817,7 +4813,8 @@ fn read_folder_collection_dashboard_snapshot_at(
                 device_kind: dev.kind.clone(),
                 connected,
                 access_state: dev.access_state.clone(),
-                waiting_on_device: dev.waiting_count.max(counts.waiting_on_device),
+                // A folder belongs to one device. Its last report may predate settlement.
+                waiting_on_device: counts.waiting_on_device,
                 attention_code: normalize_folder_attention_code(dev.attention_code.as_deref()),
             }
         })

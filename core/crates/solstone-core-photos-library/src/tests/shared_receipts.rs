@@ -4708,13 +4708,37 @@ fn folder_face_miss_leaves_progress_and_can_be_kept_later() {
         &|| false,
     )
     .unwrap();
+    crate::collections::folder_update_status(
+        journal,
+        cid,
+        crate::collections::FolderStatusUpdateRequest {
+            folder_id: folder_id.into(),
+            waiting_count: Some(2),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
     let status = folder_collection_status_at(journal, &col, store.as_ref(), now).unwrap();
+    assert_eq!(status.device_attention[0].waiting_on_device, 1);
     assert_eq!(status.counts.waiting_on_device, 1);
     assert_eq!(status.counts.selected, 1);
     assert_eq!(status.counts.available, 1);
     assert_eq!(status.counts.left_out, 1);
     assert_eq!(status.counts.left_out_reasons["saved_and_shared"], 1);
     assert_eq!(lease().remaining, 1);
+
+    // Pre-upgrade misses only carry the revision in delivered_revisions.
+    let path = crate::collections::collection_root(journal, &col).join("wanted/state.json");
+    let saved = fs::read(&path).unwrap();
+    let mut legacy: serde_json::Value = serde_json::from_slice(&saved).unwrap();
+    assert_eq!(legacy["delivered_revisions"]["b"], "one");
+    legacy["delivered_revisions"]["b"] = "earlier".into();
+    fs::write(&path, legacy.to_string()).unwrap();
+    let edited = folder_collection_status_at(journal, &col, store.as_ref(), now).unwrap();
+    assert_eq!(edited.counts.waiting_on_device, 2);
+    assert!(lease().wanted.iter().any(|w| w.candidate_id == "b"));
+    fs::write(&path, saved).unwrap();
 
     configure(FolderInterpretation::PersonalPhotoCollection);
     let reopened = lease();
