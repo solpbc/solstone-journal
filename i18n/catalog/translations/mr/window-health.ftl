@@ -3756,7 +3756,7 @@ journal.window.home.week.leave.out.apply.failed = हे वगळता आल�
 
 journal.window.home.week.leave.out.undo.failed = हे परत आणता आले नाही. काहीही बदलले नाही.
 
-journal.window.home.week.left.out.unreadable = तुम्ही काय वगळले ते तुमचे जर्नल तपासू शकत नाही. सेव्ह केलेल्या आठवणी आणि कोट्स सध्या लपवलेले आहेत.
+journal.window.home.week.left.out.unreadable = तुम्ही काय वगळले ते तुमचे जर्नल तपासू शकत नाही. सेव्ह केलेल्या आठवणी आणि उतारे सध्या लपवलेले आहेत.
 
 journal.window.home.week.load.failed = हा आठवडा लोड करता आला नाही. पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
 
@@ -4239,4 +4239,4 @@ journal.window.home.week.navigation.saved = { $week }: सेव्ह केल
 
 journal.window.home.week.search.pending = तुमचा बदल सेव्ह झाला, पण शोधात अजूनही जुने परिणाम दिसू शकतात. पुन्हा प्रयत्न करा किंवा मदत घ्या.
 
-journal.window.home.week.trash.pending = जोपर्यंत तुमचे जर्नल ट्रॅशमध्ये काय बदलले ते तपासू शकत नाही, तोपर्यंत काही सेव्ह केलेल्या आठवणी आणि कोट्स लपवलेले आहेत.
+journal.window.home.week.trash.pending = जोपर्यंत तुमचे जर्नल ट्रॅशमध्ये काय बदलले ते तपासू शकत नाही, तोपर्यंत काही सेव्ह केलेल्या आठवणी आणि उतारे लपवलेले आहेत.

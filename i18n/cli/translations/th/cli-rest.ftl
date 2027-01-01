@@ -3072,10 +3072,10 @@ journal.cli.talent.hook.week.arguments = ใช้ think --weekly พร้อ�
 
 journal.cli.talent.hook.week.changed = วันแรกของสัปดาห์เปลี่ยนไป ตรวจสอบประเทศในการตั้งค่าก่อนรันงานรายสัปดาห์อีกครั้ง
 
-journal.cli.talent.hook.week.repair = การแก้ไขรายสัปดาห์นี้ไม่ได้รอดำเนินการแล้ว ตรวจสอบหน้าที่บันทึกไว้ก่อนขอแก้ไขอีกครั้ง
+journal.cli.talent.hook.week.repair = การแก้ไขรายสัปดาห์นี้ไม่ได้รอดำเนินการแล้ว ตรวจสอบหน้าที่บันทึกไว้ ก่อนขอแก้ไขอีกครั้ง
 
-journal.cli.talent.hook.week.start = { $day } อยู่ระหว่างสัปดาห์ ใช้ { $start } เป็นวันแรก หรือตรวจสอบประเทศในการตั้งค่า
+journal.cli.talent.hook.week.start = { $day } ไม่ใช่วันแรกของสัปดาห์ ใช้ { $start } เป็นวันแรก หรือตรวจสอบประเทศในการตั้งค่า
 
 journal.cli.talent.hook.week.unreadable = journal ตรวจสอบสัปดาห์ที่บันทึกไว้สำหรับ { $day } ไม่ได้ ตรวจสอบไฟล์ใน reflections/weekly ก่อนลองอีกครั้ง
 
-journal.cli.talent.hook.week.wait = journal อัปเดตสัปดาห์ที่เริ่มวันที่ { $day } ไม่ได้ ตรวจสอบหน้าที่บันทึกไว้และการแก้ไขที่รอดำเนินการอยู่ก่อนลองอีกครั้ง
+journal.cli.talent.hook.week.wait = journal อัปเดตสัปดาห์ที่เริ่มวันที่ { $day } ไม่ได้ ตรวจสอบหน้าที่บันทึกไว้และการแก้ไขที่รอดำเนินการอยู่ ก่อนลองอีกครั้ง

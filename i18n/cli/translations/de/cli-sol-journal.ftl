@@ -4017,6 +4017,6 @@ journal.cli.sol.speakers.voice.empty = keine Proben für diese Stimme verfügbar
 
 journal.cli.sol.speakers.voice.required = führe `solstone call speakers presence { $cluster_id }` aus. versuche dann erneut, die Stimme mit `--lines-digest CODE` zu benennen oder zu verwerfen.
 
-journal.cli.sol.settings.region.help = verwende { $flag } mit einem zweistelligen ISO-Ländercode wie { $example } oder { $kosovo }. verwende { $reset }, um wieder der Einstellung auf dem Computer deines Journals zu folgen.
+journal.cli.sol.settings.region.help = verwende { $flag } mit einem ISO-Ländercode aus zwei Buchstaben wie { $example } oder { $kosovo }. verwende { $reset }, um wieder der Einstellung auf dem Computer deines Journals zu folgen.
 
 journal.cli.sol.settings.region.unconfirmed = das Land konnte nicht bestätigt werden. prüfe es mit { $command }. falls sich das Land nicht geändert hat, aktualisiere dein Journal und versuche nur die Länderänderung erneut.

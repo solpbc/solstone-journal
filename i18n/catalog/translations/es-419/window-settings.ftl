@@ -8910,7 +8910,7 @@ journal.window.settings.spoken.language.found.recordings = tu diario eligió { $
 
 journal.window.settings.spoken.readiness.manual.optional = las descargas automáticas de paquetes de habla están desactivadas para tu diario. para usar el paquete de habla en { $language }, instálalo más abajo en paquetes de habla.
 
-journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transcribe { $language }. sus archivos de habla (alrededor de { $size }) se descargan primero en la computadora de tu diario y las grabaciones esperan hasta que estén ahí.
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transcribe { $language }. sus archivos de habla (alrededor de { $size }) se descargan primero en la computadora de tu diario y las grabaciones esperan hasta que esos archivos estén ahí.
 
 journal.window.settings.spoken.readiness.parakeet.stands.in = por ahora, Parakeet transcribe { $language } en la computadora de tu diario.
 
@@ -8996,4 +8996,4 @@ journal.window.sources.bluesky.likes.undo = recuperar estos me gusta
 
 journal.window.sources.bluesky.likes.unknown = publicación no disponible
 
-journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = se alcanzó el límite de uso de tu proveedor de IA. revisa tu plan o tu clave en la vista de razonamiento
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = se alcanzó el límite de uso de tu proveedor de IA. revisa tu plan, o tu clave en la vista de razonamiento

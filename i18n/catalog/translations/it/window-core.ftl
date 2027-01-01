@@ -2467,7 +2467,7 @@ journal.window.home.week.leave.out.apply.failed = non è stato possibile lasciar
 
 journal.window.home.week.leave.out.undo.failed = non è stato possibile mostrarlo di nuovo. non è cambiato niente.
 
-journal.window.home.week.left.out.unreadable = il tuo diario non può controllare cosa hai escluso. ricordi salvati e citazioni nascosti per ora.
+journal.window.home.week.left.out.unreadable = il tuo diario non può controllare cosa hai escluso. ricordi salvati e citazioni sono nascosti per ora.
 
 journal.window.home.week.load.failed = non è stato possibile caricare questa settimana. ricarica per riprovare.
 

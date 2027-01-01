@@ -326,9 +326,9 @@ m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = mỗi m�
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = nhật ký của tài khoản khác đang chạy trên máy tính này
 
-m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = couldn't open your journal in your browser.
+m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = không mở được nhật ký của bạn trong trình duyệt.
 
-m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = waiting for your browser to open the page…
+m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = đang chờ trình duyệt mở trang…
 
 m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = trang nhật ký của bạn chưa mở trong trình duyệt. nếu thấy tab trống, bạn có thể đóng.
 
@@ -486,7 +486,7 @@ m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65 = khởi động cù
 
 m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564 = không đọc được trạng thái nhật ký
 
-m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = couldn't check your journal's status. this window will keep trying.
+m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = không kiểm tra được trạng thái nhật ký của bạn. cửa sổ này sẽ tiếp tục thử.
 
 m6a6f75726e616c2e77696e646f77732e73746570732e627261696e = đang thiết lập mô hình
 

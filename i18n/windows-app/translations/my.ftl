@@ -580,6 +580,6 @@ journal.windows.page.unopened = သင့်ဂျာနယ်စာမျက်
 
 journal.windows.page.failed = သင့်ဘရောက်ဇာတွင် သင့်ဂျာနယ်ကို ဖွင့်မရပါ။
 
-journal.windows.page.pending = သင့်ဘရောက်ဇာက စာမျက်နှာကို ဖွင့်ရန် စောင့်နေသည်…
+journal.windows.page.pending = သင့်ဘရောက်ဇာက စာမျက်နှာကို ဖွင့်သည်အထိ စောင့်နေသည်…
 
 journal.windows.status.retrying = သင့်ဂျာနယ်၏ အခြေအနေကို စစ်ဆေးမရပါ။ ဤဝင်းဒိုးက ဆက်လက်စမ်းနေမည်။

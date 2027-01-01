@@ -3440,7 +3440,7 @@ journal.cli.host.experiences.list.facets.failed = não foi possível listar as f
 
 journal.cli.host.experiences.list.failed = não foi possível listar as vivências: { $error }
 
-journal.cli.host.install.models.parakeet.not.used = este diário não usa o Parakeet neste computador, então ele não foi baixado. adicione { $force } para baixá-lo mesmo assim.
+journal.cli.host.install.models.parakeet.not.used = este diário não usa o Parakeet neste computador, então o Parakeet não foi baixado. adicione { $force } para baixá-lo mesmo assim.
 
 journal.cli.talent.hook.week.arguments = use think --weekly com uma única data em --day.
 

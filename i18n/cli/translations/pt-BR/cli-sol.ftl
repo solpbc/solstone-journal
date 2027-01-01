@@ -4116,4 +4116,4 @@ journal.cli.sol.speakers.voice.required = execute `solstone call speakers presen
 
 journal.cli.sol.settings.region.help = use { $flag } com um código ISO de país de duas letras, como { $example } ou { $kosovo }. use { $reset } para voltar a seguir a configuração do computador do diário.
 
-journal.cli.sol.settings.region.unconfirmed = não foi possível confirmar o país. verifique com { $command }. se o país não mudou, atualize seu diário e tente novamente apenas alterar o país.
+journal.cli.sol.settings.region.unconfirmed = não foi possível confirmar o país. verifique com { $command }. se o país não mudou, atualize seu diário e tente novamente, alterando apenas o país.

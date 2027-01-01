@@ -4771,7 +4771,7 @@ journal.window.settings.region.unknown = automático (país desconhecido)
 
 journal.window.settings.speech.packs.remove.confirm.parakeet = o Parakeet vai transcrever { $language } em vez disso. se os arquivos de fala dele não estiverem no computador do seu diário, eles serão baixados primeiro.
 
-journal.window.settings.spoken.language.found.computer = seu diário escolheu { $language } porque está entre os idiomas definidos no computador do seu diário ou no navegador que você usou na configuração inicial. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
+journal.window.settings.spoken.language.found.computer = seu diário escolheu { $language } porque { $language } está entre os idiomas definidos no computador do seu diário ou no navegador que você usou na configuração inicial. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
 
 journal.window.settings.spoken.language.found.recordings = seu diário escolheu { $language } porque algumas das suas gravações recentes estão nesse idioma. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
 

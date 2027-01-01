@@ -3585,4 +3585,4 @@ journal.window.entities.trust.merge.swap.same.name.picked = thay vào đó, gi�
 
 journal.window.system.health.index.checking = đang kiểm tra tìm kiếm…
 
-journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = đã chạm giới hạn mức dùng của nhà cung cấp AI. kiểm tra gói dịch vụ hoặc khóa trên trang suy nghĩ
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = đã chạm giới hạn mức dùng của nhà cung cấp AI. kiểm tra gói dịch vụ, hoặc khóa trên trang suy nghĩ

@@ -3897,7 +3897,7 @@ journal.window.signin.store.unavailable = nhật ký của bạn hiện không m
 
 journal.window.home.health.imported.headline = những gì bạn đã nhập đang ở trong nhật ký của bạn.
 
-journal.window.home.week.calendar.empty = không có ký ức nào để hiện cho tuần này.
+journal.window.home.week.calendar.empty = không có ký ức nào của tuần này để hiện.
 
 journal.window.home.week.navigation.calendar = duyệt theo tuần lịch
 

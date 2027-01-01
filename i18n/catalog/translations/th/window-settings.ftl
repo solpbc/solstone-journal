@@ -7662,4 +7662,4 @@ journal.window.sources.bluesky.likes.undo = กู้คืนการถูก
 
 journal.window.sources.bluesky.likes.unknown = โพสต์ใช้งานไม่ได้
 
-journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = ถึงขีดจำกัดการใช้งานของผู้ให้บริการ AI แล้ว ตรวจสอบแผนหรือคีย์ของคุณที่หน้าการคิด
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = ถึงขีดจำกัดการใช้งานของผู้ให้บริการ AI แล้ว ตรวจสอบแผนของคุณ หรือตรวจสอบคีย์ของคุณที่หน้าการคิด

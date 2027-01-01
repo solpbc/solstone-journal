@@ -2646,7 +2646,7 @@ m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e737461747
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e756e726561636861626c65 = helper { "Parakeet" } tidak dapat dijangkau: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer
+m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = jurnal ini tidak menggunakan Parakeet di komputer ini
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e7265696e7374616c6c = instal ulang jurnal
 
@@ -3614,7 +3614,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e707265706172696e672e706172616b6565742e7370656563682e6d6f64656c2e6d6f64656c = menyiapkan model ucapan parakeet: { $model_name }
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer, so it wasn't downloaded. add { "--force" } to download it anyway.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = jurnal ini tidak menggunakan Parakeet di komputer ini, jadi Parakeet tidak diunduh. tambahkan { "--force" } untuk tetap mengunduhnya.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e6d6f64656c = pemeriksaan { "parakeet-cpp" } gagal: model tidak ada di { $path }
 
@@ -11350,9 +11350,9 @@ m6a6f75726e616c2e636c692e736f6c2e726f6f742e696e7370656374 = resolusi root proyek
 
 m6a6f75726e616c2e636c692e736f6c2e726f6f742e7061636b616765 = resolusi root proyek { "solstone" } native gagal: tidak dapat menemukan checkout Git kode sumber atau paket { "solstone" } yang terinstal dari { $path }
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = use { "--region" } with a two-letter ISO country code such as { "US" }, or { "XK" }. use { "--region auto" } to follow the journal computer's setting again.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = gunakan { "--region" } dengan kode negara ISO dua huruf seperti { "US" }, atau { "XK" }. gunakan { "--region auto" } untuk kembali mengikuti pengaturan komputer jurnal.
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = couldn't confirm the country. check with { "solstone call settings identity show" }. if the country didn't change, update your journal and retry just the country change.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = tidak dapat mengonfirmasi negara. periksa dengan { "solstone call settings identity show" }. jika negara tidak berubah, perbarui jurnal Anda dan ulangi hanya perubahan negara.
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964 = { "solstone skills" }: kesalahan: { "--agent" } { $agent } tidak didukung
 
@@ -12798,19 +12798,19 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e72656164 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e75746638 = transkrip { $file } bukan UTF-8: { $error }
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = use think --weekly with a single --day date.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = gunakan think --weekly dengan satu tanggal --day.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = the first day of the week changed. check the country in settings before running the weekly task again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = hari pertama dalam minggu berubah. periksa negara di pengaturan sebelum menjalankan tugas mingguan lagi.
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 = minggu yang berakhir { $end } belum selesai sebelum hari ini { $today }
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = this weekly correction is no longer pending. check the saved page before requesting another correction.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = koreksi mingguan ini sudah tidak tertunda. periksa halaman tersimpan sebelum meminta koreksi lain.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } jatuh di tengah minggu. gunakan { $start } sebagai hari pertama atau periksa negara di pengaturan.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = jurnal Anda tidak dapat memeriksa minggu tersimpan untuk { $day }. periksa file di reflections/weekly sebelum mencoba lagi.
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = jurnal Anda tidak dapat memperbarui minggu yang dimulai pada { $day }. periksa halaman tersimpan dan koreksi yang tertunda sebelum mencoba lagi.
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = { $age } yang lalu
 
@@ -14496,7 +14496,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e72756e6e696e67 = jurn
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e73746f70706564 = jurnal Anda tidak sedang berjalan. mulai dengan '{ "solstone journal up" }', lalu masukkan rekaman tersebut dengan '{ "solstone import <file>" }'; jurnal Anda akan mentranskripsikannya.
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = Parakeet's speech files aren't on this computer. download them with { "solstone journal install-models --force" }, then run this again.
+m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = file ucapan Parakeet tidak ada di komputer ini. unduh dengan { "solstone journal install-models --force" }, lalu jalankan perintah ini lagi.
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e73656c656374696f6e2e636f6e666c696374 = { "--all" } dan { "audio_path" } saling eksklusif
 

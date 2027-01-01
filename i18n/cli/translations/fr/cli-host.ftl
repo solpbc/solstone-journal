@@ -3716,4 +3716,4 @@ journal.cli.host.experiences.list.failed = impossible de lister les expériences
 
 journal.cli.doctor.parakeet.not.used = ce journal n’utilise pas Parakeet sur cet ordinateur
 
-journal.cli.host.install.models.parakeet.not.used = ce journal n’utilise pas Parakeet sur cet ordinateur ; il n’a donc pas été téléchargé. ajoute { $force } pour le télécharger quand même.
+journal.cli.host.install.models.parakeet.not.used = ce journal n’utilise pas Parakeet sur cet ordinateur ; Parakeet n’a donc pas été téléchargé. ajoute { $force } pour le télécharger quand même.

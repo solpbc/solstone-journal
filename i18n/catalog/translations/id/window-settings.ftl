@@ -3167,7 +3167,7 @@ journal.window.settings.speech.packs.metered.active = koneksi terukur terdeteksi
 
 journal.window.settings.speech.packs.metered.unknown = komputer jurnal Anda tidak dapat mengetahui apakah koneksinya terukur. nonaktifkan unduhan otomatis jika koneksi itu memiliki batas data.
 
-journal.window.settings.speech.packs.policy.auto.help = jika aktif, komputer jurnal Anda mengunduh paket ucapan saat jurnal Anda membutuhkannya. jika nonaktif, Anda menginstal sendiri paket tersebut di sini. hingga Anda melakukannya, Parakeet mentranskripsi bahasa Eropa (file miliknya diunduh terlebih dahulu jika tidak ada di sana), dan rekaman dalam bahasa lain menunggu. paket yang sudah terinstal tetap berfungsi offline.
+journal.window.settings.speech.packs.policy.auto.help = jika aktif, komputer jurnal Anda mengunduh paket ucapan saat jurnal Anda membutuhkannya. jika nonaktif, Anda menginstal sendiri paket tersebut di sini. hingga Anda melakukannya, Parakeet mentranskripsi bahasa Eropa (file milik Parakeet diunduh terlebih dahulu jika tidak ada di sana), dan rekaman dalam bahasa lain menunggu. paket yang sudah terinstal tetap berfungsi offline.
 
 journal.window.settings.speech.packs.policy.auto.label = unduh paket ucapan secara otomatis
 
@@ -3493,7 +3493,7 @@ journal.window.settings.tooltip.remove = keluarkan
 
 journal.window.settings.tooltip.show.token = tampilkan token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda. bahasa yang memiliki paket ucapan menggunakan paket tersebut. Parakeet mentranskripsi bahasa Eropa lainnya, dan dapat menggantikannya saat paket bahasa Eropa belum siap.
+journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda. bahasa yang memiliki paket ucapan menggunakan paket tersebut. Parakeet mentranskripsi bahasa Eropa lainnya, dan dapat menjadi pengganti saat paket suatu bahasa Eropa belum siap.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = pengenalan ucapan di perangkat melalui { $slot1 }: helper { $slot2 } di mac, helper { $slot3 } bawaan di linux dan windows.
 
@@ -4393,7 +4393,7 @@ journal.window.settings.spoken.language.found.computer = jurnal Anda memilih { $
 
 journal.window.settings.spoken.language.found.recordings = jurnal Anda memilih { $language } karena sebagian rekaman terbaru Anda menggunakan bahasa tersebut. Parakeet mentranskripsi { $language } dan 24 bahasa Eropa lainnya, termasuk bahasa Inggris. jika Anda tidak berbicara bahasa { $language }, pilih bahasa Anda di sini.
 
-journal.window.settings.spoken.readiness.manual.optional = unduhan paket ucapan otomatis nonaktif untuk jurnal Anda. untuk menggunakan paket ucapan { $language }, instal di paket ucapan di bawah.
+journal.window.settings.spoken.readiness.manual.optional = unduhan paket ucapan otomatis nonaktif untuk jurnal Anda. untuk menggunakan paket ucapan { $language }, instal { $language } di paket ucapan di bawah.
 
 journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet mentranskripsi { $language }. file ucapan Parakeet (sekitar { $size }) diunduh terlebih dahulu ke komputer jurnal Anda, dan rekaman menunggu hingga file tersebut ada di sana.
 

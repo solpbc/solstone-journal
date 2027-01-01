@@ -326,9 +326,9 @@ m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = só um d
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = o diário de outra conta está em execução neste computador
 
-m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = couldn't open your journal in your browser.
+m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = não foi possível abrir seu diário no seu navegador.
 
-m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = waiting for your browser to open the page…
+m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = aguardando seu navegador abrir a página…
 
 m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = a página do seu diário ainda não abriu no seu navegador. se você vir uma aba em branco, pode fechá-la.
 
@@ -488,7 +488,7 @@ m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65 = inicialização
 
 m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564 = não foi possível ler o estado do diário
 
-m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = couldn't check your journal's status. this window will keep trying.
+m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = não foi possível verificar o estado do seu diário. esta janela vai continuar tentando.
 
 m6a6f75726e616c2e77696e646f77732e73746570732e627261696e = configurando o modelo
 

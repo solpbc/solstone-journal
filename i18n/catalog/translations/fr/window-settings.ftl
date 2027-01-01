@@ -8398,7 +8398,7 @@ journal.window.settings.spoken.language.found.recordings = ton journal a choisi 
 
 journal.window.settings.spoken.readiness.manual.optional = les téléchargements automatiques de packs vocaux sont désactivés pour ton journal. pour utiliser le pack vocal en { $language }, installe-le dans la section "packs vocaux" ci-dessous.
 
-journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transcrit en { $language }. ses fichiers vocaux (environ { $size }) sont téléchargés d’abord sur l’ordinateur de ton journal, et les enregistrements attendent qu’ils soient là.
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transcrit en { $language }. ses fichiers vocaux (environ { $size }) sont téléchargés d’abord sur l’ordinateur de ton journal, et les enregistrements attendent que ces fichiers y soient.
 
 journal.window.settings.spoken.readiness.parakeet.stands.in = pour l’instant, Parakeet transcrit en { $language } sur l’ordinateur de ton journal.
 
@@ -8484,4 +8484,4 @@ journal.window.sources.bluesky.likes.undo = récupérer ces mentions j’aime
 
 journal.window.sources.bluesky.likes.unknown = publication indisponible
 
-journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = la limite d’utilisation de ton fournisseur d’IA a été atteinte. vérifie ton offre ou ta clé dans la vue réflexion
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = la limite d’utilisation de ton fournisseur d’IA a été atteinte. vérifie ton offre, ou ta clé dans la vue réflexion

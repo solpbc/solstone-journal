@@ -3579,4 +3579,4 @@ journal.cli.host.experiences.list.failed = Erlebnisse konnten nicht aufgelistet 
 
 journal.cli.doctor.parakeet.not.used = dieses Journal nutzt Parakeet auf diesem Computer nicht
 
-journal.cli.host.install.models.parakeet.not.used = dieses Journal nutzt Parakeet auf diesem Computer nicht, daher wurde es nicht heruntergeladen. füge { $force } hinzu, um es trotzdem herunterzuladen.
+journal.cli.host.install.models.parakeet.not.used = dieses Journal nutzt Parakeet auf diesem Computer nicht, daher wurde Parakeet nicht heruntergeladen. füge { $force } hinzu, um es trotzdem herunterzuladen.

@@ -326,9 +326,9 @@ m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = auf eine
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = das Journal eines anderen Kontos läuft auf diesem Computer
 
-m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = couldn't open your journal in your browser.
+m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = dein Journal konnte nicht in deinem Browser geöffnet werden.
 
-m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = waiting for your browser to open the page…
+m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = wartet darauf, dass dein Browser die Seite öffnet…
 
 m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = die Seite deines Journals hat sich in deinem Browser noch nicht geöffnet. falls du einen leeren Tab siehst, kannst du ihn schließen.
 
@@ -487,7 +487,7 @@ m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65 = Autostart
 
 m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564 = der Status des Journals ließ sich nicht lesen
 
-m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = couldn't check your journal's status. this window will keep trying.
+m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = der Status deines Journals konnte nicht geprüft werden. dieses Fenster versucht es weiter.
 
 m6a6f75726e616c2e77696e646f77732e73746570732e627261696e = das Modell wird eingerichtet
 

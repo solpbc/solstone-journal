@@ -3382,7 +3382,7 @@ journal.window.settings.speech.packs.waiting =
     *[other] { $count } bản ghi âm đang chờ trong nhật ký này
 }
 
-journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại, và phần lớn bản ghi âm đang chờ gói nhận dạng lời nói cũng vậy. mục này báo cho phần chép lời biết sẽ nghe ngôn ngữ nào và giữ nguyên lời nói như nghe được, không dịch. nếu bạn nói xen tiếng Anh với một ngôn ngữ châu Âu không có gói nhận dạng lời nói, chẳng hạn tiếng Thụy Điển, hãy chọn ngôn ngữ đó: mô hình lời nói Parakeet chép lời được cả hai. thẻ bên dưới cho biết ngôn ngữ bạn chọn có dùng gói nhận dạng lời nói hay không.
+journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại, và phần lớn bản ghi âm đang chờ gói nhận dạng lời nói cũng vậy. mục này báo cho phần chép lời biết nên dự kiến ngôn ngữ nào và giữ nguyên lời nói như nghe được, không dịch. nếu bạn nói xen tiếng Anh với một ngôn ngữ châu Âu không có gói nhận dạng lời nói, chẳng hạn tiếng Thụy Điển, hãy chọn ngôn ngữ đó: mô hình lời nói Parakeet chép lời được cả hai. thẻ bên dưới cho biết ngôn ngữ bạn chọn có dùng gói nhận dạng lời nói hay không.
 
 journal.window.settings.spoken.language.option.follow = { $language } (theo ngôn ngữ nhật ký)
 

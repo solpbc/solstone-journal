@@ -4158,7 +4158,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636c65616e75702e77616974696e67 = as ações de backup estão aguardando
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e6b6579 = confirm key
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e6b6579 = confirmar chave
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e726f74617465642e6b6579 = confirmar nova chave
 
@@ -14696,7 +14696,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e646576696365732e76696577 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e656d7074792e72656769737472792e686561646c696e65 = nenhum dispositivo está executando o app solstone ainda. configure um para começar seu diário.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e696d706f727465642e686561646c696e65 = what you imported is in your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e696d706f727465642e686561646c696e65 = o que você importou está no seu diário.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e6e6f2e656c696769626c652e686561646c696e65 = nenhum dos seus dispositivos tem o app solstone configurado para adicionar ao seu diário agora.
 
@@ -15704,9 +15704,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e66726f6d2e796
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e69742e617070656172732e686572652e61732e74657874 = ela aparece aqui como texto.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c656176652e6f75742e6f662e746869732e7765656b = leave out of weekly pages
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c656176652e6f75742e6f662e746869732e7765656b = deixar de fora das páginas semanais
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c6566742e6f75742e6f662e746869732e7765656b = left out of weekly pages ·
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c6566742e6f75742e6f662e746869732e7765656b = de fora das páginas semanais ·
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c6f6164696e672e796f75722e7765656b = carregando sua semana…
 
@@ -15724,7 +15724,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6674656e2e6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6e2e796f75722e63616c656e6461722e6f6e6c79 = só no seu calendário
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6e6c792e746869732e7765656b2e6368616e6765732e7468652e6d656d6f7279 = the memory stays in your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6e6c792e746869732e7765656b2e6368616e6765732e7468652e6d656d6f7279 = a lembrança continua no seu diário.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f70656e732e77686572652e69742e63616d652e66726f6d2e736f = abre o lugar de onde veio, para você poder verificar.
 
@@ -15752,7 +15752,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e766974616c732e6c6173742e6b6e6f776e = ú
 
 m6a6f75726e616c2e77696e646f772e686f6d652e766974616c732e6c6173742e726561636865642e74696d657374616d70 = última conexão com seu diário: { $last_reached_at }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e63616c656e6461722e656d707479 = no memories to show for this week.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e63616c656e6461722e656d707479 = nenhuma lembrança para mostrar nesta semana.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e636172642e656d707479 = nada desta semana está aparecendo.
 
@@ -15868,7 +15868,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c656176652e6f75742e6170706c7
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c656176652e6f75742e756e646f2e6661696c6564 = não foi possível trazer isto de volta. nada mudou.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c6566742e6f75742e756e7265616461626c65 = your journal can't check what you left out. saved memories and quotes are hidden for now.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c6566742e6f75742e756e7265616461626c65 = seu diário não consegue verificar o que você deixou de fora. as lembranças e citações salvas estão ocultas por enquanto.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c6f61642e6661696c6564 = não foi possível carregar esta semana. recarregue para tentar novamente.
 
@@ -15898,13 +15898,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6d6f6e74682e6f63746f626572 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6d6f6e74682e73657074656d626572 = setembro
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e63616c656e646172 = browse by calendar week
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e63616c656e646172 = navegar por semana do calendário
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e6e657874 = { $week } →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e70726576696f7573 = ← { $week }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e7361766564 = open saved page for { $week }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e7361766564 = abrir página salva da { $week }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e746f646179 = hoje
 
@@ -15920,13 +15920,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e68656164696e67 = dito por você
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e6c656176652e6f75742e73636f7065 = what you said stays in your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e6c656176652e6f75742e73636f7065 = o que você disse continua no seu diário.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e6f70656e = abrir onde você disse isso →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e756e7265616461626c65 = não foi possível ler a lista "dito por você".
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7365617263682e70656e64696e67 = your change was saved, but search may still show the old results. try again or get help.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7365617263682e70656e64696e67 = sua alteração foi salva, mas a busca ainda pode mostrar os resultados antigos. tente novamente ou procure ajuda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736f757263652e6c696e6b = fonte
 
@@ -15934,7 +15934,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7469746c652e63757272656e74 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7469746c652e776974682e79656172 = semana de{ " " }{ $day }{ " " }de { $month } de{ " " }{ $year }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e74726173682e70656e64696e67 = some saved memories and quotes are hidden until your journal can check what changed in the trash.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e74726173682e70656e64696e67 = algumas lembranças e citações salvas estão ocultas até que seu diário consiga verificar o que mudou na lixeira.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e756e7265616461626c652e63757272656e74 = não foi possível ler a semana de{ " " }{ $day }{ " " }de { $month }.{ " " }
 
@@ -20156,7 +20156,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c6163652e756e6b6e6f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c616365732e756e617661696c61626c65 = seu diário não conseguiu ler sua lista de lugares, então o mapa não consegue saber quais você ocultou.
 
-m6a6f75726e616c2e77696e646f772e6d61702e7365617263682e756e6d617463686564 = your journal couldn't match that search result to one spot on the map. here's the whole day.
+m6a6f75726e616c2e77696e646f772e6d61702e7365617263682e756e6d617463686564 = seu diário não conseguiu associar esse resultado de busca a um único ponto no mapa. aqui está o dia inteiro.
 
 m6a6f75726e616c2e77696e646f772e6d61702e73656374696f6e2e68656164696e672e61726561732e746869732e6d6f6e7468 = áreas deste mês
 
@@ -20484,7 +20484,7 @@ m6a6f75726e616c2e77696e646f772e6d6f72652e6167656e74732e636f756e74 = { $i18nCateg
 
 m6a6f75726e616c2e77696e646f772e6d6f72652e636f7665726167652e7374617274 = desde { $date }
 
-m6a6f75726e616c2e77696e646f772e6d6f72652e646f636b2e70696e73 = the bottom bar shows the two views pinned first.
+m6a6f75726e616c2e77696e646f772e6d6f72652e646f636b2e70696e73 = a barra inferior mostra as duas páginas fixadas primeiro.
 
 m6a6f75726e616c2e77696e646f772e6d6f72652e656e7469746965732e636f756e74 = { $i18nCategory ->
     [one] { $count } mantida
@@ -21904,9 +21904,9 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e646f63756d656e742e74726
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e646f63756d656e7473 = documentos
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6174746163686564 = note
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6174746163686564 = nota
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6465746563746564 = note
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6465746563746564 = nota
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6576656e74 = evento
 
@@ -21932,7 +21932,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e73637
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6f626a65637473 = objetos
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6f62736572766174696f6e = note
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6f62736572766174696f6e = nota
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e706f737369626c652e6e616d6573 = nomes possíveis
 
@@ -24222,23 +24222,23 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e726564616374696f6e2e6d616e79 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726564616374696f6e2e6f6e65 = { $count }{ " " }regra
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e63757272656e74 = weeks start on { $day }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e63757272656e74 = o primeiro dia da semana é { $day }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e646576696365 = use the journal computer's setting ({ $country })
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e646576696365 = usar a configuração do computador do diário ({ $country })
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e696e76616c6964 = use a two-letter ISO country code such as { "US" }, or { "XK" }. send { "null" } to use the journal computer's setting.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e696e76616c6964 = use um código ISO de país de duas letras, como { "US" } ou { "XK" }. envie { "null" } para usar a configuração do computador do diário.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e6c6162656c = country or region
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e6c6162656c = país ou região
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e70726576696577 = with this choice, weeks will start on { $day }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e70726576696577 = com esta escolha, o primeiro dia da semana será { $day }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e72656c6f6164 = country saved. save any other edits, then reload.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e72656c6f6164 = país salvo. salve quaisquer outras alterações e depois recarregue.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e73617665 = save country
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e73617665 = salvar país
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e617661696c61626c65 = couldn't load countries. reload to try again.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e617661696c61626c65 = não foi possível carregar os países. recarregue para tentar novamente.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e6b6e6f776e = automatic (country unknown)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e6b6e6f776e = automático (país desconhecido)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6261636b75702e6f706572617465642e73746f726167652e736f6c2e7062632e6f70657261746573 = armazenamento operado por { "sol pbc" }
 
@@ -26323,13 +26323,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e65727
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = pacotes de fala
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = speech packs turn recordings into text on your journal's computer. the packs' files stay there, and your download preferences travel with your journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = os pacotes de fala transformam gravações em texto no computador do seu diário. os arquivos dos pacotes ficam lá, e suas preferências de download acompanham o seu diário.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = conexão limitada detectada no computador do seu diário. os downloads automáticos ficam em pausa até que ele esteja em uma rede sem limite de dados.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = o computador do seu diário não consegue saber se a conexão dele é limitada. desative os downloads automáticos se essa conexão tiver limite de dados.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = when on, your journal's computer downloads a speech pack when your journal needs it. when off, you install packs here yourself. until you do, Parakeet transcribes European languages (its own files download first if they aren't there), and recordings in other languages wait. installed packs keep working offline.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = quando ativado, o computador do seu diário baixa um pacote de fala quando o seu diário precisa dele. quando desativado, você instala os pacotes aqui por conta própria. até lá, o Parakeet transcreve idiomas europeus (os próprios arquivos dele são baixados primeiro se não estiverem lá), e as gravações em outros idiomas esperam. os pacotes instalados continuam funcionando offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = baixar pacotes de fala automaticamente
 
@@ -26377,7 +26377,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = os downloads automáticos não reinstalam { $language } até que você instale o idioma aqui.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = Parakeet will transcribe { $language } instead. if its speech files aren't on your journal's computer, they download first.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = o Parakeet vai transcrever { $language } em vez disso. se os arquivos de fala dele não estiverem no computador do seu diário, eles serão baixados primeiro.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = suas gravações e as transcrições existentes continuam intactas.
 
@@ -26455,11 +26455,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
    *[other] { NUMBER($count, useGrouping: 0) } gravações em espera neste diário
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = your journal chose { $language } because it's among the languages set on your journal's computer, or in the browser you used for setup. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = seu diário escolheu { $language } porque { $language } está entre os idiomas definidos no computador do seu diário ou no navegador que você usou na configuração inicial. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = your journal chose { $language } because some of your recent recordings are in it. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = seu diário escolheu { $language } porque algumas das suas gravações recentes estão nesse idioma. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = applies to recordings as they arrive in your journal, including recordings from other devices or imports. finished transcripts keep their current language, and so do most recordings waiting for a speech pack. this tells transcription what language to expect and keeps words as heard, without translating. if you mix English with a European language that has no speech pack, such as Swedish, choose that language: the Parakeet speech model transcribes both. the card below says if the language you chose uses a speech pack.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = vale para as gravações conforme chegam ao seu diário, inclusive gravações de outros dispositivos ou importações. as transcrições prontas mantêm o idioma atual, assim como a maioria das gravações esperando por um pacote de fala. isto informa à transcrição qual idioma esperar e mantém as palavras como foram ouvidas, sem traduzir. se você mistura inglês com um idioma europeu que não tem pacote de fala, como sueco, escolha esse idioma: o modelo de fala Parakeet transcreve os dois. o cartão abaixo diz se o idioma que você escolheu usa um pacote de fala.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = { $language } (seguir o idioma do seu diário)
 
@@ -26497,7 +26497,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = os downloads automáticos de pacotes de fala estão desativados no seu diário. as gravações com o idioma definido como { $language } vão esperar até você instalar { $language } em pacotes de fala, abaixo.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = automatic speech pack downloads are off for your journal. to use the { $language } speech pack, install it under speech packs below.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = os downloads automáticos de pacotes de fala estão desativados no seu diário. para usar o pacote de fala em { $language }, instale-o em "pacotes de fala" abaixo.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = o computador do seu diário está em uma conexão limitada, então os downloads automáticos estão em pausa. em uma rede sem limite de dados, ele vai baixar os arquivos de fala em { $language } para gravações em espera ou novas com o idioma definido como { $language }; ou você pode iniciar o download em pacotes de fala, abaixo.
 
@@ -26509,9 +26509,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = abrir pensamento
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = Parakeet transcribes { $language }. its speech files (about { $size }) download to your journal's computer first, and recordings wait until they're there.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = o Parakeet transcreve { $language }. os arquivos de fala dele (cerca de { $size }) são baixados primeiro no computador do seu diário, e as gravações esperam até que eles estejam lá.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = for now, Parakeet transcribes { $language } on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = por enquanto, o Parakeet transcreve { $language } no computador do seu diário.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = pronto no computador do seu diário.
 
@@ -26725,7 +26725,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = mostrar token
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = roda no computador do seu diário. um idioma que tem um pacote de fala usa esse pacote. o Parakeet transcreve os outros idiomas europeus e pode assumir quando o pacote de um idioma europeu não está pronto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = reconhecimento de fala no dispositivo com { "Parakeet TDT" }: um auxiliar { "Core ML" } no mac, o auxiliar { "parakeet.cpp" } incluído no linux e no windows.
 
@@ -26743,9 +26743,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - processamento local
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = speech packs and { "Parakeet" } - local processing
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = pacotes de fala e { "Parakeet" } - processamento local
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Arabic
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Árabe
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6869 = Híndi
 
@@ -27579,7 +27579,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f766
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = o { "parakeet.cpp" } e o modelo de fala dele vêm com o diário e rodam no processador do computador do seu{ "\u000a" }{ "          " }diário, então não há nada para instalar. consulte { "THIRD_PARTY_NOTICES.md" }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = { "parakeet.cpp" } can't run on a mac. choose the other backend.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = o { "parakeet.cpp" } não pode rodar em um mac. escolha o outro mecanismo.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = o { "parakeet-cpp" } vem com o diário. antes que ele possa rodar, seu diário baixa o modelo de fala ({ "CC-BY-4.0" }) de { "updates.solstone.app" } para o cache de provedores deste diário. consulte { "THIRD_PARTY_NOTICES.md" }. instale com
 
@@ -28906,74 +28906,80 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e7265616
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e7265706f7374 = reposts
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e616c6c = { $i18nCategory ->
-    [one] select the like in this date range
-   *[other] select all { $count } likes across all pages
+    [one] selecionar { $count } curtida neste intervalo de datas
+    [many] selecionar todas as curtidas em todas as páginas ({ $count })
+   *[other] selecionar todas as { $count } curtidas em todas as páginas
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6261636b = { $i18nCategory ->
-    [one] recovered { $count } like.
-   *[other] recovered { $count } likes.
+    [one] { $count } curtida recuperada.
+    [many] { $count } de curtidas recuperadas.
+   *[other] { $count } curtidas recuperadas.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e636c656172 = clear selection
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e636c656172 = limpar seleção
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6461746573 = choose a start date on or before the end date.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6461746573 = escolha uma data inicial igual ou anterior à data final.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e64617973 = { $i18nCategory ->
-    [one] you can recover these likes from trash for { $count } day.
-   *[other] you can recover these likes from trash for { $count } days.
+    [one] você pode recuperar estas curtidas da lixeira por { $count } dia.
+    [many] você pode recuperar estas curtidas da lixeira por { $count } de dias.
+   *[other] você pode recuperar estas curtidas da lixeira por { $count } dias.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e656d707479 = no saved likes in this date range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e656d707479 = nenhuma curtida salva neste intervalo de datas.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6572726f72 = couldn't load these likes. close this window and review your saved likes again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6572726f72 = não foi possível carregar estas curtidas. feche esta janela e revise suas curtidas salvas de novo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e66726f6d = from
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e66726f6d = de
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e667574757265 = new likes will still go into your journal. to stop that, change what you bring in from this account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e667574757265 = as novas curtidas vão continuar entrando no seu diário. para parar isso, altere o que entra desta conta.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f6164696e67 = loading saved likes…
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f6164696e67 = carregando curtidas salvas…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f63616c = this changes only your journal. your likes on Bluesky stay as they are. summaries in your journal may still mention them.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f63616c = isto altera apenas o seu diário. suas curtidas no Bluesky continuam como estão. os resumos no seu diário ainda podem mencioná-las.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f7665 = { $i18nCategory ->
-    [one] move { $count } like to trash
-   *[other] move { $count } likes to trash
+    [one] mover { $count } curtida para a lixeira
+    [many] mover { $count } de curtidas para a lixeira
+   *[other] mover { $count } curtidas para a lixeira
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f766564 = { $i18nCategory ->
-    [one] moved { $count } like to trash.
-   *[other] moved { $count } likes to trash.
+    [one] { $count } curtida movida para a lixeira.
+    [many] { $count } de curtidas movidas para a lixeira.
+   *[other] { $count } curtidas movidas para a lixeira.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f76696e67 = moving likes to trash · { $done } of { $total }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f76696e67 = movendo curtidas para a lixeira · { $done } de { $total }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6e657874 = older
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6e657874 = mais antigas
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70616765 = { $first }–{ $last } of { $total }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70616765 = { $first }–{ $last } de { $total }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70726576696f7573 = newer
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70726576696f7573 = mais novas
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265636f766572696e67 = recovering likes · { $done } of { $total }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265636f766572696e67 = recuperando curtidas · { $done } de { $total }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265747279 = you can leave this view. if your journal is checking Bluesky, it'll finish checking first.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265747279 = você pode sair desta página. se seu diário estiver verificando o Bluesky, ele vai terminar a verificação primeiro.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e726576696577 = review saved likes
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e726576696577 = revisar curtidas salvas
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e736b6970706564 = { $i18nCategory ->
-    [one] skipped { $count } like that changed or was unavailable.
-   *[other] skipped { $count } likes that changed or were unavailable.
+    [one] { $count } curtida pulada porque mudou ou estava indisponível.
+    [many] { $count } de curtidas puladas porque mudaram ou estavam indisponíveis.
+   *[other] { $count } curtidas puladas porque mudaram ou estavam indisponíveis.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7468726f756768 = through
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7468726f756768 = até
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7469746c65 = saved likes from { $account }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7469746c65 = curtidas salvas de { $account }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7472617368 = open trash
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7472617368 = abrir lixeira
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e646f = recover these likes
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e646f = recuperar estas curtidas
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e6b6e6f776e = post unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e6b6e6f776e = publicação indisponível
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6e616d65 = Bluesky
 
@@ -34257,7 +34263,7 @@ m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e64617
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e77616974696e672e746f2e72657472792e6175746f6d61746963616c6c792e6e6f2e616374696f6e2e6e65656465642e796574 = aguardando para tentar de novo automaticamente. ainda não é preciso fazer nada
 
-m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e732e75736167652e6c696d69742e7761732e726561636865642e636865636b2e796f75722e706c616e2e6f722e6b6579 = your AI provider's usage limit was reached. check your plan, or your key on the thinking view
+m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e732e75736167652e6c696d69742e7761732e726561636865642e636865636b2e796f75722e706c616e2e6f722e6b6579 = o limite de uso do seu provedor de IA foi atingido. verifique seu plano, ou sua chave na página de pensamento
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e7475726e65642e646f776e2e796f75722e6b65792e636865636b2e69742e6f6e2e7468652e7468696e6b696e672e70616765 = seu provedor de IA recusou a sua chave. verifique a chave na página de pensamento
 

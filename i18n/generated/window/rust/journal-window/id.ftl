@@ -4054,7 +4054,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636c65616e75702e77616974696e67 = tindakan pencadangan sedang menunggu
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e6b6579 = confirm key
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e6b6579 = konfirmasi kunci
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e616374696f6e2e6c6162656c732e636f6e6669726d2e726f74617465642e6b6579 = konfirmasi kunci baru
 
@@ -13250,7 +13250,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e646576696365732e76696577 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e656d7074792e72656769737472792e686561646c696e65 = belum ada perangkat yang menjalankan aplikasi solstone. siapkan satu untuk memulai jurnal Anda.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e696d706f727465642e686561646c696e65 = what you imported is in your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e696d706f727465642e686561646c696e65 = apa yang Anda impor ada di jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6865616c74682e6e6f2e656c696769626c652e686561646c696e65 = saat ini tidak ada perangkat Anda dengan aplikasi solstone yang disiapkan untuk menambahkan data ke jurnal Anda.
 
@@ -14054,9 +14054,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e66726f6d2e796
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e69742e617070656172732e686572652e61732e74657874 = muncul di sini sebagai teks.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c656176652e6f75742e6f662e746869732e7765656b = leave out of weekly pages
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c656176652e6f75742e6f662e746869732e7765656b = jangan sertakan dalam halaman mingguan
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c6566742e6f75742e6f662e746869732e7765656b = left out of weekly pages ·
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c6566742e6f75742e6f662e746869732e7765656b = tidak disertakan dalam halaman mingguan ·
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6c6f6164696e672e796f75722e7765656b = memuat minggu Anda…
 
@@ -14074,7 +14074,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6674656e2e6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6e2e796f75722e63616c656e6461722e6f6e6c79 = hanya di kalender Anda
 
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6e6c792e746869732e7765656b2e6368616e6765732e7468652e6d656d6f7279 = the memory stays in your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f6e6c792e746869732e7765656b2e6368616e6765732e7468652e6d656d6f7279 = kenangan tetap di jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6f70656e732e77686572652e69742e63616d652e66726f6d2e736f = pilihan ini membuka tempat asalnya, agar Anda dapat memeriksanya.
 
@@ -14102,7 +14102,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e766974616c732e6c6173742e6b6e6f776e = te
 
 m6a6f75726e616c2e77696e646f772e686f6d652e766974616c732e6c6173742e726561636865642e74696d657374616d70 = terakhir terhubung ke jurnal Anda { $last_reached_at }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e63616c656e6461722e656d707479 = no memories to show for this week.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e63616c656e6461722e656d707479 = tidak ada kenangan untuk ditampilkan pada minggu tersebut.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e636172642e656d707479 = tidak ada apa pun dari minggu ini yang ditampilkan.
 
@@ -14212,7 +14212,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c656176652e6f75742e6170706c7
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c656176652e6f75742e756e646f2e6661696c6564 = tidak dapat mengembalikan ini. tidak ada yang berubah.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c6566742e6f75742e756e7265616461626c65 = your journal can't check what you left out. saved memories and quotes are hidden for now.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c6566742e6f75742e756e7265616461626c65 = jurnal Anda tidak dapat memeriksa apa yang tidak Anda sertakan. kenangan tersimpan dan kutipan disembunyikan untuk saat ini.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6c6f61642e6661696c6564 = tidak dapat memuat minggu ini. muat ulang untuk mencoba lagi.
 
@@ -14242,13 +14242,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6d6f6e74682e6f63746f626572 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6d6f6e74682e73657074656d626572 = September
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e63616c656e646172 = browse by calendar week
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e63616c656e646172 = jelajahi menurut minggu kalender
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e6e657874 = { $week } →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e70726576696f7573 = ← { $week }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e7361766564 = open saved page for { $week }
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e7361766564 = buka halaman tersimpan untuk { $week }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e6e617669676174696f6e2e746f646179 = hari ini
 
@@ -14264,13 +14264,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7065656b2e7468696e6b696e67 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e68656164696e67 = ucapan Anda
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e6c656176652e6f75742e73636f7065 = what you said stays in your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e6c656176652e6f75742e73636f7065 = apa yang Anda katakan tetap di jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e6f70656e = buka tempat Anda mengatakannya →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736169642e756e7265616461626c65 = daftar "ucapan Anda" tidak dapat dibaca.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7365617263682e70656e64696e67 = your change was saved, but search may still show the old results. try again or get help.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7365617263682e70656e64696e67 = perubahan Anda disimpan, tetapi pencarian mungkin masih menampilkan hasil lama. coba lagi atau minta bantuan.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e736f757263652e6c696e6b = sumber
 
@@ -14278,7 +14278,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7469746c652e63757272656e74 = 
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e7469746c652e776974682e79656172 = minggu mulai{ " " }{ $day }{ " " }{ $month }{ " " }{ $year }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e74726173682e70656e64696e67 = some saved memories and quotes are hidden until your journal can check what changed in the trash.
+m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e74726173682e70656e64696e67 = beberapa kenangan tersimpan dan kutipan disembunyikan hingga jurnal Anda dapat memeriksa apa yang berubah di tong sampah.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e756e7265616461626c652e63757272656e74 = minggu mulai{ " " }{ $day }{ " " }{ $month }{ " " }tidak dapat dibaca.
 
@@ -18014,7 +18014,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c6163652e756e6b6e6f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e726573706f6e73652e706c616365732e756e617661696c61626c65 = jurnal Anda tidak dapat membaca daftar tempat Anda, jadi peta tidak dapat mengetahui tempat mana yang Anda sembunyikan.
 
-m6a6f75726e616c2e77696e646f772e6d61702e7365617263682e756e6d617463686564 = your journal couldn't match that search result to one spot on the map. here's the whole day.
+m6a6f75726e616c2e77696e646f772e6d61702e7365617263682e756e6d617463686564 = jurnal Anda tidak dapat mencocokkan hasil pencarian tersebut dengan satu titik di peta. berikut seluruh hari tersebut.
 
 m6a6f75726e616c2e77696e646f772e6d61702e73656374696f6e2e68656164696e672e61726561732e746869732e6d6f6e7468 = area bulan tersebut
 
@@ -18338,7 +18338,7 @@ m6a6f75726e616c2e77696e646f772e6d6f72652e6167656e74732e636f756e74 = { $i18nCateg
 
 m6a6f75726e616c2e77696e646f772e6d6f72652e636f7665726167652e7374617274 = sejak { $date }
 
-m6a6f75726e616c2e77696e646f772e6d6f72652e646f636b2e70696e73 = the bottom bar shows the two views pinned first.
+m6a6f75726e616c2e77696e646f772e6d6f72652e646f636b2e70696e73 = bilah bawah menampilkan dua tampilan yang pertama disematkan.
 
 m6a6f75726e616c2e77696e646f772e6d6f72652e656e7469746965732e636f756e74 = { $i18nCategory ->
    *[other] { $count } disimpan
@@ -19724,9 +19724,9 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e646f63756d656e742e74726
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e646f63756d656e7473 = dokumen
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6174746163686564 = note
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6174746163686564 = catatan
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6465746563746564 = note
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e656e746974792e6465746563746564 = catatan
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6576656e74 = acara
 
@@ -19752,7 +19752,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6e6f74652e7472616e73637
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6f626a65637473 = objek
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6f62736572766174696f6e = note
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e6f62736572766174696f6e = catatan
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e706f737369626c652e6e616d6573 = kemungkinan nama
 
@@ -21908,23 +21908,23 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e726564616374696f6e2e6d616e79 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726564616374696f6e2e6f6e65 = { $count }{ " " }aturan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e63757272656e74 = weeks start on { $day }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e63757272656e74 = minggu dimulai pada hari { $day }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e646576696365 = use the journal computer's setting ({ $country })
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e646576696365 = gunakan pengaturan komputer jurnal ({ $country })
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e696e76616c6964 = use a two-letter ISO country code such as { "US" }, or { "XK" }. send { "null" } to use the journal computer's setting.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e696e76616c6964 = gunakan kode negara ISO dua huruf seperti { "US" }, atau { "XK" }. kirim { "null" } untuk menggunakan pengaturan komputer jurnal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e6c6162656c = country or region
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e6c6162656c = negara atau wilayah
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e70726576696577 = with this choice, weeks will start on { $day }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e70726576696577 = dengan pilihan ini, minggu akan dimulai pada hari { $day }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e72656c6f6164 = country saved. save any other edits, then reload.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e72656c6f6164 = negara disimpan. simpan edit lainnya, lalu muat ulang.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e73617665 = save country
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e73617665 = simpan negara
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e617661696c61626c65 = couldn't load countries. reload to try again.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e617661696c61626c65 = tidak dapat memuat daftar negara. muat ulang untuk mencoba lagi.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e6b6e6f776e = automatic (country unknown)
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726567696f6e2e756e6b6e6f776e = otomatis (negara tidak diketahui)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e6261636b75702e6f706572617465642e73746f726167652e736f6c2e7062632e6f70657261746573 = penyimpanan yang dioperasikan { "sol pbc" }
 
@@ -23949,13 +23949,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e65727
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = paket ucapan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = speech packs turn recordings into text on your journal's computer. the packs' files stay there, and your download preferences travel with your journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = paket ucapan mengubah rekaman menjadi teks di komputer jurnal Anda. file paket tersebut tetap berada di sana, dan preferensi unduhan Anda ikut bersama jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = koneksi terukur terdeteksi di komputer jurnal Anda. unduhan otomatis dijeda hingga komputer itu berada di jaringan tidak terukur.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = komputer jurnal Anda tidak dapat mengetahui apakah koneksinya terukur. nonaktifkan unduhan otomatis jika koneksi itu memiliki batas data.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = when on, your journal's computer downloads a speech pack when your journal needs it. when off, you install packs here yourself. until you do, Parakeet transcribes European languages (its own files download first if they aren't there), and recordings in other languages wait. installed packs keep working offline.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = jika aktif, komputer jurnal Anda mengunduh paket ucapan saat jurnal Anda membutuhkannya. jika nonaktif, Anda menginstal sendiri paket tersebut di sini. hingga Anda melakukannya, Parakeet mentranskripsi bahasa Eropa (file milik Parakeet diunduh terlebih dahulu jika tidak ada di sana), dan rekaman dalam bahasa lain menunggu. paket yang sudah terinstal tetap berfungsi offline.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = unduh paket ucapan secara otomatis
 
@@ -24001,7 +24001,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = unduhan otomatis tidak akan menginstal ulang { $language } hingga Anda menginstalnya di sini.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = Parakeet will transcribe { $language } instead. if its speech files aren't on your journal's computer, they download first.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e706172616b656574 = Parakeet akan mentranskripsi { $language } sebagai gantinya. jika file ucapan Parakeet tidak ada di komputer jurnal Anda, file tersebut akan diunduh terlebih dahulu.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = rekaman Anda dan transkrip yang ada tetap tidak berubah.
 
@@ -24073,11 +24073,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
    *[other] { NUMBER($count, useGrouping: 0) } rekaman menunggu di jurnal ini
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = your journal chose { $language } because it's among the languages set on your journal's computer, or in the browser you used for setup. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e636f6d7075746572 = jurnal Anda memilih { $language } karena bahasa tersebut termasuk bahasa yang diatur di komputer jurnal Anda, atau di browser yang Anda gunakan untuk penyiapan. Parakeet mentranskripsi { $language } dan 24 bahasa Eropa lainnya, termasuk bahasa Inggris. jika Anda tidak berbicara bahasa { $language }, pilih bahasa Anda di sini.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = your journal chose { $language } because some of your recent recordings are in it. Parakeet transcribes { $language } and 24 other European languages, including English. if you don't speak { $language }, choose your language here.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e666f756e642e7265636f7264696e6773 = jurnal Anda memilih { $language } karena sebagian rekaman terbaru Anda menggunakan bahasa tersebut. Parakeet mentranskripsi { $language } dan 24 bahasa Eropa lainnya, termasuk bahasa Inggris. jika Anda tidak berbicara bahasa { $language }, pilih bahasa Anda di sini.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = applies to recordings as they arrive in your journal, including recordings from other devices or imports. finished transcripts keep their current language, and so do most recordings waiting for a speech pack. this tells transcription what language to expect and keeps words as heard, without translating. if you mix English with a European language that has no speech pack, such as Swedish, choose that language: the Parakeet speech model transcribes both. the card below says if the language you chose uses a speech pack.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = berlaku untuk rekaman saat masuk ke jurnal Anda, termasuk rekaman dari perangkat lain atau impor. transkrip yang sudah selesai tetap menggunakan bahasanya saat ini, begitu juga sebagian besar rekaman yang menunggu paket ucapan. pengaturan ini memberi tahu transkripsi bahasa apa yang diharapkan dan mempertahankan kata sebagaimana terdengar, tanpa menerjemahkan. jika Anda mencampur bahasa Inggris dengan bahasa Eropa yang tidak memiliki paket ucapan, seperti bahasa Swedia, pilih bahasa tersebut: model ucapan Parakeet mentranskripsi keduanya. kartu di bawah menunjukkan apakah bahasa yang Anda pilih menggunakan paket ucapan.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = { $language } (ikuti bahasa jurnal Anda)
 
@@ -24115,7 +24115,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = unduhan paket ucapan otomatis nonaktif untuk jurnal Anda. rekaman yang diatur ke { $language } akan menunggu hingga Anda menginstal { $language } di paket ucapan di bawah.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = automatic speech pack downloads are off for your journal. to use the { $language } speech pack, install it under speech packs below.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c2e6f7074696f6e616c = unduhan paket ucapan otomatis nonaktif untuk jurnal Anda. untuk menggunakan paket ucapan { $language }, instal { $language } di paket ucapan di bawah.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = komputer jurnal Anda berada di koneksi terukur, sehingga unduhan otomatis dijeda. komputer akan mengunduh file ucapan { $language } di jaringan tidak terukur untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }, atau Anda dapat memulai unduhan di paket ucapan di bawah.
 
@@ -24127,9 +24127,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = buka pemikiran
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = Parakeet transcribes { $language }. its speech files (about { $size }) download to your journal's computer first, and recordings wait until they're there.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e646f776e6c6f616473 = Parakeet mentranskripsi { $language }. file ucapan Parakeet (sekitar { $size }) diunduh terlebih dahulu ke komputer jurnal Anda, dan rekaman menunggu hingga file tersebut ada di sana.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = for now, Parakeet transcribes { $language } on your journal's computer.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e706172616b6565742e7374616e64732e696e = untuk saat ini, Parakeet mentranskripsi { $language } di komputer jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = siap di komputer jurnal Anda.
 
@@ -24293,7 +24293,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = tampilkan token
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = runs on your journal's computer. a language that has a speech pack uses it. Parakeet transcribes the other European languages, and can step in when a European language's pack isn't ready.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = berjalan di komputer jurnal Anda. bahasa yang memiliki paket ucapan menggunakan paket tersebut. Parakeet mentranskripsi bahasa Eropa lainnya, dan dapat menjadi pengganti saat paket suatu bahasa Eropa belum siap.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = pengenalan ucapan di perangkat melalui { "Parakeet TDT" }: helper { "Core ML" } di mac, helper { "parakeet.cpp" } bawaan di linux dan windows.
 
@@ -24311,9 +24311,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - pemrosesan lokal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = speech packs and { "Parakeet" } - local processing
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e7370656563682e7061636b732e616e642e706172616b656574 = paket ucapan dan { "Parakeet" } - pemrosesan lokal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Arabic
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6172 = Arab
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6869 = Hindi
 
@@ -24985,7 +24985,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6f766
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e616e642e6974732e7370656563682e6d6f64656c = { "parakeet.cpp" } dan model ucapannya disertakan bersama jurnal dan berjalan di prosesor komputer{ "\u000a" }{ "          " }jurnal Anda, jadi tidak ada yang perlu diinstal. lihat { "THIRD_PARTY_NOTICES.md" }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = { "parakeet.cpp" } can't run on a mac. choose the other backend.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e2e6d6163 = { "parakeet.cpp" } tidak dapat berjalan di mac. pilih backend yang lain.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } disertakan bersama jurnal. sebelum dapat dijalankan, jurnal Anda mengambil model ucapan ({ "CC-BY-4.0" }) dari { "updates.solstone.app" } ke dalam cache penyedia jurnal ini. lihat { "THIRD_PARTY_NOTICES.md" }. instal dengan
 
@@ -26208,74 +26208,68 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e7265616
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e7265706f7374 = posting ulang
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e616c6c = { $i18nCategory ->
-    [one] select the like in this date range
-   *[other] select all { $count } likes across all pages
+   *[other] pilih semua tanda suka di semua halaman ({ $count })
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6261636b = { $i18nCategory ->
-    [one] recovered { $count } like.
-   *[other] recovered { $count } likes.
+   *[other] { $count } tanda suka dipulihkan.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e636c656172 = clear selection
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e636c656172 = bersihkan pilihan
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6461746573 = choose a start date on or before the end date.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6461746573 = pilih tanggal mulai yang sama dengan atau sebelum tanggal berakhir.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e64617973 = { $i18nCategory ->
-    [one] you can recover these likes from trash for { $count } day.
-   *[other] you can recover these likes from trash for { $count } days.
+   *[other] Anda dapat memulihkan tanda suka ini dari tong sampah selama { $count } hari.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e656d707479 = no saved likes in this date range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e656d707479 = tidak ada tanda suka tersimpan dalam rentang tanggal ini.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6572726f72 = couldn't load these likes. close this window and review your saved likes again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6572726f72 = tidak dapat memuat tanda suka ini. tutup jendela ini dan tinjau kembali tanda suka tersimpan Anda.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e66726f6d = from
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e66726f6d = dari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e667574757265 = new likes will still go into your journal. to stop that, change what you bring in from this account.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e667574757265 = tanda suka baru akan tetap masuk ke jurnal Anda. untuk menghentikannya, ubah apa yang Anda masukkan dari akun ini.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f6164696e67 = loading saved likes…
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f6164696e67 = memuat tanda suka tersimpan…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f63616c = this changes only your journal. your likes on Bluesky stay as they are. summaries in your journal may still mention them.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6c6f63616c = tindakan ini hanya mengubah jurnal Anda. tanda suka Anda di Bluesky tetap seperti semula. ringkasan di jurnal Anda mungkin masih menyebutkannya.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f7665 = { $i18nCategory ->
-    [one] move { $count } like to trash
-   *[other] move { $count } likes to trash
+   *[other] pindahkan { $count } tanda suka ke tong sampah
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f766564 = { $i18nCategory ->
-    [one] moved { $count } like to trash.
-   *[other] moved { $count } likes to trash.
+   *[other] { $count } tanda suka dipindahkan ke tong sampah.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f76696e67 = moving likes to trash · { $done } of { $total }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6d6f76696e67 = memindahkan tanda suka ke tong sampah · { $done } dari { $total }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6e657874 = older
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e6e657874 = lebih lama
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70616765 = { $first }–{ $last } of { $total }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70616765 = { $first }–{ $last } dari { $total }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70726576696f7573 = newer
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e70726576696f7573 = lebih baru
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265636f766572696e67 = recovering likes · { $done } of { $total }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265636f766572696e67 = memulihkan tanda suka · { $done } dari { $total }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265747279 = you can leave this view. if your journal is checking Bluesky, it'll finish checking first.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7265747279 = Anda dapat meninggalkan tampilan ini. jika jurnal Anda sedang memeriksa Bluesky, jurnal Anda akan menyelesaikan pemeriksaan tersebut terlebih dahulu.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e726576696577 = review saved likes
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e726576696577 = tinjau tanda suka tersimpan
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e736b6970706564 = { $i18nCategory ->
-    [one] skipped { $count } like that changed or was unavailable.
-   *[other] skipped { $count } likes that changed or were unavailable.
+   *[other] { $count } tanda suka yang berubah atau tidak tersedia dilewati.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7468726f756768 = through
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7468726f756768 = hingga
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7469746c65 = saved likes from { $account }
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7469746c65 = tanda suka tersimpan dari { $account }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7472617368 = open trash
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e7472617368 = buka tong sampah
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e646f = recover these likes
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e646f = pulihkan tanda suka ini
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e6b6e6f776e = post unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6c696b65732e756e6b6e6f776e = postingan tidak tersedia
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6e616d65 = Bluesky
 
@@ -30977,7 +30971,7 @@ m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e64617
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e77616974696e672e746f2e72657472792e6175746f6d61746963616c6c792e6e6f2e616374696f6e2e6e65656465642e796574 = menunggu untuk mencoba lagi secara otomatis. belum perlu tindakan
 
-m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e732e75736167652e6c696d69742e7761732e726561636865642e636865636b2e796f75722e706c616e2e6f722e6b6579 = your AI provider's usage limit was reached. check your plan, or your key on the thinking view
+m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e732e75736167652e6c696d69742e7761732e726561636865642e636865636b2e796f75722e706c616e2e6f722e6b6579 = batas penggunaan penyedia AI Anda tercapai. periksa paket, atau kunci Anda di tampilan pemikiran
 
 m6a6f75726e616c2e77696e646f772e73797374656d2e6865616c74682e6261636b6c6f672e6461792e796f75722e61692e70726f76696465722e7475726e65642e646f776e2e796f75722e6b65792e636865636b2e69742e6f6e2e7468652e7468696e6b696e672e70616765 = penyedia AI Anda menolak kunci Anda. periksa kunci itu di halaman pemikiran
 

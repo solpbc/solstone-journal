@@ -2724,7 +2724,7 @@ m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e737461747
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e756e726561636861626c65 = { "Parakeet" } सहायक प्रोग्राम से संपर्क नहीं हो सका: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer
+m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = यह जर्नल इस कंप्यूटर पर Parakeet का इस्तेमाल नहीं करता
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e7265696e7374616c6c = जर्नल फिर से इंस्टॉल करें।
 
@@ -3728,7 +3728,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e707265706172696e672e706172616b6565742e7370656563682e6d6f64656c2e6d6f64656c = parakeet वाक् मॉडल तैयार हो रहा है: { $model_name }
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer, so it wasn't downloaded. add { "--force" } to download it anyway.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = यह जर्नल इस कंप्यूटर पर Parakeet का इस्तेमाल नहीं करता, इसलिए इसे डाउनलोड नहीं किया गया। फिर भी डाउनलोड करने के लिए { "--force" } जोड़ें।
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e6d6f64656c = { "parakeet-cpp" } की जाँच विफल: { $path } पर मॉडल नहीं मिला।
 
@@ -11717,9 +11717,9 @@ m6a6f75726e616c2e636c692e736f6c2e726f6f742e696e7370656374 = नेटिव { "s
 
 m6a6f75726e616c2e636c692e736f6c2e726f6f742e7061636b616765 = नेटिव { "solstone" } का प्रोजेक्ट रूट नहीं मिला: { $path } से सोर्स चेकआउट या इंस्टॉल किया गया { "solstone" } पैकेज नहीं मिला
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = use { "--region" } with a two-letter ISO country code such as { "US" }, or { "XK" }. use { "--region auto" } to follow the journal computer's setting again.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = दो अक्षरों वाले ISO देश कोड के साथ { "--region" } का इस्तेमाल करें, जैसे { "US" } या { "XK" }। फिर से जर्नल कंप्यूटर की सेटिंग का पालन करने के लिए { "--region auto" } का इस्तेमाल करें।
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = couldn't confirm the country. check with { "solstone call settings identity show" }. if the country didn't change, update your journal and retry just the country change.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = देश की पुष्टि नहीं हो सकी। { "solstone call settings identity show" } से जाँचें। अगर देश नहीं बदला, तो जर्नल अपडेट करें और सिर्फ़ देश बदलने की फिर कोशिश करें।
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964 = { "solstone skills" }: त्रुटि: { "--agent" } { $agent } समर्थित नहीं है
 
@@ -13217,19 +13217,19 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e72656164 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e75746638 = बातचीत का टेक्स्ट { $file } UTF-8 में नहीं है: { $error }
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = use think --weekly with a single --day date.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = think --weekly के साथ एक ही --day तारीख का इस्तेमाल करें।
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = the first day of the week changed. check the country in settings before running the weekly task again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = हफ़्ते का पहला दिन बदल गया है। साप्ताहिक काम फिर चलाने से पहले सेटिंग्स में देश की जाँच करें।
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 = { $end } को खत्म होने वाला हफ़्ता आज { $today } से पहले पूरा नहीं हुआ।
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = this weekly correction is no longer pending. check the saved page before requesting another correction.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = यह साप्ताहिक सुधार अब बाकी नहीं है। दूसरा सुधार माँगने से पहले सहेजा गया पेज जाँचें।
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } हफ़्ते के बीच में पड़ता है। पहले दिन के तौर पर { $start } का इस्तेमाल करें या सेटिंग्स में देश जाँचें।
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = जर्नल { $day } के सहेजे गए हफ़्ते की जाँच नहीं कर सका। फिर कोशिश करने से पहले reflections/weekly की फ़ाइलें जाँचें।
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = जर्नल { $day } से शुरू होने वाले हफ़्ते को अपडेट नहीं कर सका। फिर कोशिश करने से पहले सहेजा गया पेज और कोई भी बाकी सुधार जाँचें।
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = { $age } पहले
 
@@ -14969,7 +14969,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e72756e6e696e67 = आ�
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e73746f70706564 = आपका जर्नल नहीं चल रहा है। '{ "solstone journal up" }' से शुरू करें, फिर '{ "solstone import <file>" }' से रिकॉर्डिंग लाएँ। उसकी बोली आपका जर्नल टेक्स्ट में बदलेगा।
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = Parakeet's speech files aren't on this computer. download them with { "solstone journal install-models --force" }, then run this again.
+m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = इस कंप्यूटर पर Parakeet की बोली फ़ाइलें मौजूद नहीं हैं। उन्हें { "solstone journal install-models --force" } से डाउनलोड करें, फिर इसे दोबारा चलाएँ।
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e73656c656374696f6e2e636f6e666c696374 = { "--all" } और { "audio_path" } साथ नहीं दे सकते
 

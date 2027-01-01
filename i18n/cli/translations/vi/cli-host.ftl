@@ -3350,7 +3350,7 @@ journal.cli.talent.work.read = không đọc được kết quả đoạn Work: 
 
 journal.cli.talent.work.unavailable = đoạn nguồn Work không có sẵn: { $day }/{ $segment }
 
-journal.cli.host.install.models.parakeet.not.used = nhật ký này không dùng Parakeet trên máy tính này nên chưa tải xuống. thêm { $force } để vẫn tải xuống.
+journal.cli.host.install.models.parakeet.not.used = nhật ký này không dùng Parakeet trên máy tính này nên không tải xuống. thêm { $force } để vẫn tải xuống.
 
 journal.cli.talent.hook.week.arguments = dùng think --weekly với một ngày --day duy nhất.
 

@@ -8085,9 +8085,9 @@ journal.window.settings.region.unknown = अपने आप (देश मा�
 
 journal.window.settings.speech.packs.remove.confirm.parakeet = इसकी जगह Parakeet { $language } की बोली को टेक्स्ट में बदलेगा। अगर Parakeet की बोली फ़ाइलें आपके जर्नल के कंप्यूटर पर न हों, तो वे पहले डाउनलोड होंगी।
 
-journal.window.settings.spoken.language.found.computer = आपके जर्नल ने { $language } चुनी क्योंकि यह आपके जर्नल के कंप्यूटर पर या सेटअप के लिए इस्तेमाल किए गए ब्राउज़र में सेट भाषाओं में शामिल है। Parakeet { $language } और अंग्रेज़ी समेत 24 अन्य यूरोपीय भाषाओं की बोली को टेक्स्ट में बदलता है। अगर आपकी बोलने की भाषा { $language } नहीं है, तो यहाँ अपनी भाषा चुनें।
+journal.window.settings.spoken.language.found.computer = आपके जर्नल ने { $language } चुनी क्योंकि यह आपके जर्नल के कंप्यूटर पर या सेटअप के लिए इस्तेमाल किए गए ब्राउज़र में सेट भाषाओं में शामिल है। Parakeet { $language } की बोली को टेक्स्ट में बदलता है, और अंग्रेज़ी समेत 24 अन्य यूरोपीय भाषाओं की बोली को भी। अगर आपकी बोलने की भाषा { $language } नहीं है, तो यहाँ अपनी भाषा चुनें।
 
-journal.window.settings.spoken.language.found.recordings = आपके जर्नल ने { $language } चुनी क्योंकि आपकी हाल की कुछ रिकॉर्डिंग इसी भाषा में हैं। Parakeet { $language } और अंग्रेज़ी समेत 24 अन्य यूरोपीय भाषाओं की बोली को टेक्स्ट में बदलता है। अगर आपकी बोलने की भाषा { $language } नहीं है, तो यहाँ अपनी भाषा चुनें।
+journal.window.settings.spoken.language.found.recordings = आपके जर्नल ने { $language } चुनी क्योंकि आपकी हाल की कुछ रिकॉर्डिंग इसी भाषा में हैं। Parakeet { $language } की बोली को टेक्स्ट में बदलता है, और अंग्रेज़ी समेत 24 अन्य यूरोपीय भाषाओं की बोली को भी। अगर आपकी बोलने की भाषा { $language } नहीं है, तो यहाँ अपनी भाषा चुनें।
 
 journal.window.settings.spoken.readiness.manual.optional = आपके जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद हैं। { $language } का बोली पैक इस्तेमाल करने के लिए, इसे नीचे "बोली पैक" के अंतर्गत इंस्टॉल करें।
 

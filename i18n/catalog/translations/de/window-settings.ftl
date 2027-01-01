@@ -8652,7 +8652,7 @@ journal.window.settings.region.current = Wochen beginnen am { $day }.
 
 journal.window.settings.region.device = Einstellung auf dem Computer deines Journals verwenden ({ $country })
 
-journal.window.settings.region.invalid = verwende einen zweistelligen ISO-Ländercode wie { $example } oder { $kosovo }. sende { $reset }, um die Einstellung auf dem Computer deines Journals zu verwenden.
+journal.window.settings.region.invalid = verwende einen ISO-Ländercode aus zwei Buchstaben wie { $example } oder { $kosovo }. sende { $reset }, um die Einstellung auf dem Computer deines Journals zu verwenden.
 
 journal.window.settings.region.label = Land oder Region
 
@@ -8674,7 +8674,7 @@ journal.window.settings.spoken.language.found.recordings = dein Journal hat { $l
 
 journal.window.settings.spoken.readiness.manual.optional = automatische Sprachpaket-Downloads sind für dein Journal ausgeschaltet. um das Sprachpaket für { $language } zu nutzen, installiere es unten unter Sprachpakete.
 
-journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transkribiert { $language }. seine Sprachdateien (etwa { $size }) werden zuerst auf den Computer deines Journals heruntergeladen, und Aufnahmen warten, bis sie dort sind.
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transkribiert { $language }. seine Sprachdateien (etwa { $size }) werden zuerst auf den Computer deines Journals heruntergeladen, und Aufnahmen warten, bis diese Dateien dort sind.
 
 journal.window.settings.spoken.readiness.parakeet.stands.in = vorerst transkribiert Parakeet { $language } auf dem Computer deines Journals.
 
@@ -8696,7 +8696,7 @@ journal.window.sources.bluesky.likes.back = { $quantity ->
 
 journal.window.sources.bluesky.likes.clear = Auswahl aufheben
 
-journal.window.sources.bluesky.likes.dates = wähle ein Startdatum, das vor oder auf dem Enddatum liegt.
+journal.window.sources.bluesky.likes.dates = wähle ein Startdatum, das am oder vor dem Enddatum liegt.
 
 journal.window.sources.bluesky.likes.days = { $quantity ->
     [one] du kannst diese Likes { $count } Tag lang aus dem Papierkorb wiederherstellen.
@@ -8754,4 +8754,4 @@ journal.window.sources.bluesky.likes.undo = diese Likes wiederherstellen
 
 journal.window.sources.bluesky.likes.unknown = Beitrag nicht verfügbar
 
-journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = Nutzungslimit deines KI-Anbieters erreicht. prüfe deinen Tarif oder Schlüssel in der Ansicht Denken
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = Nutzungslimit deines KI-Anbieters erreicht. prüfe deinen Tarif, oder prüfe deinen Schlüssel in der Ansicht Denken

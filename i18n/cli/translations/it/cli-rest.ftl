@@ -3304,7 +3304,7 @@ journal.cli.talent.hook.week.changed = il primo giorno della settimana è cambia
 
 journal.cli.talent.hook.week.repair = questa correzione settimanale non è più in sospeso. controlla la pagina salvata prima di richiederne un'altra.
 
-journal.cli.talent.hook.week.start = { $day } cade nel corso di una settimana. usa { $start } come primo giorno o controlla il paese nelle impostazioni.
+journal.cli.talent.hook.week.start = { $day } cade a metà di una settimana. usa { $start } come primo giorno o controlla il paese nelle impostazioni.
 
 journal.cli.talent.hook.week.unreadable = il tuo diario non ha potuto controllare la settimana salvata per { $day }. controlla i file in reflections/weekly prima di riprovare.
 

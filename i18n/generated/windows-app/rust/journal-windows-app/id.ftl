@@ -326,9 +326,9 @@ m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = satu jur
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = jurnal milik akun lain sedang berjalan di komputer ini
 
-m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = couldn't open your journal in your browser.
+m6a6f75726e616c2e77696e646f77732e706167652e6661696c6564 = tidak dapat membuka jurnal Anda di browser.
 
-m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = waiting for your browser to open the page…
+m6a6f75726e616c2e77696e646f77732e706167652e70656e64696e67 = menunggu browser Anda membuka halaman…
 
 m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = halaman jurnal Anda belum terbuka di browser. jika melihat tab kosong, Anda dapat menutupnya.
 
@@ -486,7 +486,7 @@ m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65 = startup
 
 m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564 = tidak dapat membaca status jurnal
 
-m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = couldn't check your journal's status. this window will keep trying.
+m6a6f75726e616c2e77696e646f77732e7374617475732e7265747279696e67 = tidak dapat memeriksa status jurnal Anda. jendela ini akan terus mencoba.
 
 m6a6f75726e616c2e77696e646f77732e73746570732e627261696e = menyiapkan model
 

@@ -2646,7 +2646,7 @@ m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e737461747
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e756e726561636861626c65 = { "Parakeet" } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer
+m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6e6f742e75736564 = ဤဂျာနယ်သည် ဤကွန်ပျူတာတွင် Parakeet ကို အသုံးမပြုပါ
 
 m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e7265696e7374616c6c = ဂျာနယ်ကို ပြန်ထည့်သွင်းပါ။
 
@@ -3614,7 +3614,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e696e7374616c6c2e776974682e6c6976652e70726f67726573732e707265706172696e672e706172616b6565742e7370656563682e6d6f64656c2e6d6f64656c = parakeet စကားသံ မော်ဒယ်ကို ပြင်ဆင်နေသည်။ { $model_name }
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = this journal doesn't use Parakeet on this computer, so it wasn't downloaded. add { "--force" } to download it anyway.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e6e6f742e75736564 = ဤဂျာနယ်သည် ဤကွန်ပျူတာတွင် Parakeet ကို အသုံးမပြုသောကြောင့် ဒေါင်းလုဒ်မလုပ်ခဲ့ပါ။ မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်ရန် { "--force" } ထည့်ပါ။
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e6d6f64656c732e706172616b6565742e72656164792e706172616b6565742e6370702e636865636b2e6661696c65642e6d6f64656c = { "parakeet-cpp" } စစ်ဆေးမှု မအောင်မြင်ပါ။ { $path } တွင် မော်ဒယ် မရှိပါ။
 
@@ -11350,9 +11350,9 @@ m6a6f75726e616c2e636c692e736f6c2e726f6f742e696e7370656374 = စက်တွင�
 
 m6a6f75726e616c2e636c692e736f6c2e726f6f742e7061636b616765 = စက်တွင်း { "solstone" } ပရောဂျက်၏ အမြစ်ဖိုင်လမ်းညွှန်ကို သတ်မှတ်၍မရပါ: { $path } မှ ရင်းမြစ်ကုဒ် မိတ္တူ သို့မဟုတ် ထည့်သွင်းထားသည့် { "solstone" } ပက်ကေ့ချ်ကို ရှာမတွေ့ပါ
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = use { "--region" } with a two-letter ISO country code such as { "US" }, or { "XK" }. use { "--region auto" } to follow the journal computer's setting again.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e68656c70 = { "US" } သို့မဟုတ် { "XK" } ကဲ့သို့ စာလုံး 2 လုံးပါ ISO နိုင်ငံကုဒ်နှင့်အတူ { "--region" } ကို သုံးပါ။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ၏ ဆက်တင်အတိုင်း ပြန်လိုက်နာရန် { "--region auto" } ကို သုံးပါ။
 
-m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = couldn't confirm the country. check with { "solstone call settings identity show" }. if the country didn't change, update your journal and retry just the country change.
+m6a6f75726e616c2e636c692e736f6c2e73657474696e67732e726567696f6e2e756e636f6e6669726d6564 = နိုင်ငံကို အတည်မပြုနိုင်ပါ။ { "solstone call settings identity show" } ဖြင့် စစ်ဆေးပါ။ နိုင်ငံ မပြောင်းပါက သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီး နိုင်ငံပြောင်းလဲမှုကိုသာ ထပ်စမ်းပါ။
 
 m6a6f75726e616c2e636c692e736f6c2e736b696c6c732e6167656e742e696e76616c6964 = { "solstone skills" }: အမှား: { "--agent" } { $agent } ကို မပံ့ပိုးပါ
 
@@ -12798,19 +12798,19 @@ m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e72656164 
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7472616e7363726970742e75746638 = အသံမှ ကူးထားသည့်စာ { $file } သည် UTF-8 မဟုတ်ပါ: { $error }
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = use think --weekly with a single --day date.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e617267756d656e7473 = think --weekly ကို --day ရက်စွဲတစ်ခုတည်းနှင့် သုံးပါ။
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = the first day of the week changed. check the country in settings before running the weekly task again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e6368616e676564 = ရက်သတ္တပတ်၏ ပထမနေ့ ပြောင်းသွားသည်။ အပတ်စဉ် အလုပ်ကို ပြန်မလုပ်ဆောင်မီ ဆက်တင်များရှိ နိုင်ငံကို စစ်ဆေးပါ။
 
 m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e696e636f6d706c657465 = { $end } တွင် ကုန်မည့် အပတ်သည် ယနေ့ { $today } မတိုင်မီ မကုန်သေးပါ
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = this weekly correction is no longer pending. check the saved page before requesting another correction.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e726570616972 = ဤအပတ်စဉ် ပြင်ဆင်ချက်သည် စောင့်ဆိုင်းနေခြင်း မရှိတော့ပါ။ နောက်ထပ် ပြင်ဆင်ချက် မတောင်းဆိုမီ သိမ်းထားသည့် စာမျက်နှာကို စစ်ဆေးပါ။
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } falls partway through a week. use { $start } as the first day or check the country in settings.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e7374617274 = { $day } သည် ရက်သတ္တပတ်တစ်ပတ်၏ အလယ်ပိုင်းတွင် ကျရောက်နေသည်။ ပထမနေ့အဖြစ် { $start } ကို သုံးပါ သို့မဟုတ် ဆက်တင်များရှိ နိုင်ငံကို စစ်ဆေးပါ။
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = your journal couldn't check the saved week for { $day }. check the files in reflections/weekly before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e756e7265616461626c65 = သင့်ဂျာနယ်သည် { $day } အတွက် သိမ်းထားသည့် ရက်သတ္တပတ်ကို စစ်ဆေးမရပါ။ ထပ်မစမ်းမီ reflections/weekly ရှိ ဖိုင်များကို စစ်ဆေးပါ။
 
-m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = your journal couldn't update the week starting { $day }. check the saved page and any pending corrections before trying again.
+m6a6f75726e616c2e636c692e74616c656e742e686f6f6b2e7765656b2e77616974 = သင့်ဂျာနယ်သည် { $day } တွင် စတင်သည့် ရက်သတ္တပတ်ကို အပ်ဒိတ်မလုပ်နိုင်ပါ။ ထပ်မစမ်းမီ သိမ်းထားသည့် စာမျက်နှာနှင့် စောင့်ဆိုင်းနေသည့် ပြင်ဆင်ချက်များကို စစ်ဆေးပါ။
 
 m6a6f75726e616c2e636c692e74616c656e742e6c6173742e616765 = လွန်ခဲ့သော { $age } က
 
@@ -14496,7 +14496,7 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e72756e6e696e67 = ဂ�
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e6f776e65722e73746f70706564 = ဂျာနယ် မလည်ပတ်နေပါ။ '{ "solstone journal up" }' ဖြင့် စတင်ပြီး အသံဖိုင်ကို '{ "solstone import <file>" }' ဖြင့် ထည့်သွင်းပါ။ ဂျာနယ်က စာသားပြောင်းပေးမည်။
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = Parakeet's speech files aren't on this computer. download them with { "solstone journal install-models --force" }, then run this again.
+m6a6f75726e616c2e636c692e7472616e7363726962652e706172616b6565742e6e6f742e696e7374616c6c6564 = Parakeet ၏ စကားသံဖိုင်များ ဤကွန်ပျူတာတွင် မရှိပါ။ { "solstone journal install-models --force" } ဖြင့် ဒေါင်းလုဒ်လုပ်ပြီးနောက် ဤကွန်မန်းကို ပြန်လုပ်ဆောင်ပါ။
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e73656c656374696f6e2e636f6e666c696374 = { "--all" } နှင့် { "audio_path" } ကို တွဲသုံး၍မရပါ
 
