@@ -40,6 +40,8 @@ pub struct Drives {
     pub bad: Mutex<Vec<PathBuf>>,
     /// What's mounted there calls itself this.
     pub called: Mutex<BTreeMap<PathBuf, String>>,
+    /// Nothing more can be written in there.
+    pub full: Mutex<Option<PathBuf>>,
     /// This much is free on all of them, when it's said.
     pub free: Mutex<Option<u64>>,
     /// The computer can't tell what any of them is.
@@ -95,6 +97,10 @@ impl Disks for Drives {
     }
 
     fn step(&self, step: Step, path: &Path) -> io::Result<()> {
+        let full = self.full.lock().unwrap();
+        if step == Step::Write && full.as_ref().is_some_and(|full| path.starts_with(full)) {
+            return Err(io::ErrorKind::StorageFull.into());
+        }
         let is_bad = self.bad.lock().unwrap().iter().any(|bad| path == bad);
         match step == Step::Source && is_bad {
             true => Err(io::ErrorKind::PermissionDenied.into()),

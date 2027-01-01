@@ -67,6 +67,12 @@ impl KnownPlace {
         let key = self.key.as_ref();
         key.is_some_and(|key| key.is != WhichKey::Both)
     }
+
+    /// Nothing here can read or write there until this journal has that key.
+    pub fn has_newer_key(&self) -> bool {
+        let key = self.key.as_ref();
+        key.is_some_and(|key| key.is == WhichKey::Newer)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -89,10 +95,18 @@ pub struct PlaceKey {
     /// first, and then the last one that was replaced. None is one that this
     /// journal doesn't remember.
     pub before: Vec<Option<String>>,
+    /// A list for an earlier one can't be read, or it's damaged and a bundle has
+    /// no key anywhere else. So that one may still be needed, whatever `is` says.
+    #[serde(skip)]
+    pub may_be_last: bool,
     /// Nothing more can be done there. What's left for an earlier one is
     /// damaged, and may still be all there is of something.
     #[serde(skip)]
     pub is_all: bool,
+    /// A zip's password is saved there. Those are only ever sealed for one key,
+    /// so once the one of now opens everything, no earlier one opens them.
+    #[serde(skip)]
+    pub passwords: bool,
     /// When the newer one came.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub since: Option<String>,
@@ -104,10 +118,18 @@ pub struct PlaceKey {
 }
 
 impl PlaceKey {
-    /// `now` is the print of what everything is sealed with, and `earlier` has
-    /// the ones before it with when each was replaced, in that order.
-    fn of(place: &Place, now: &str, earlier: &[(String, i64)]) -> Option<Self> {
-        let is = match &place.newer {
+    /// `now` is the print of what everything is sealed with, `earlier` has the
+    /// ones before it with when each was replaced, in that order, `newer` is
+    /// since when it has a newer one than this journal, and `going` is the
+    /// bundles whose passwords are removed there.
+    fn of(
+        place: &Place,
+        now: &str,
+        earlier: &[(String, i64)],
+        newer: Option<&String>,
+        going: &[String],
+    ) -> Option<Self> {
+        let is = match newer {
             Some(_) => WhichKey::Newer,
             None if place.is_behind(now) => WhichKey::Earlier,
             None => WhichKey::Both,
@@ -127,18 +149,30 @@ impl PlaceKey {
             // What a damaged one has may be nowhere else.
             list.hurt || enough == Some(&list.key) || place.is_behind(now) && is_later()
         };
-        let mut needed: Vec<_> = lists.iter().filter(is_needed).collect();
-        needed.dedup_by_key(|list| &list.key);
-        needed.sort_by_key(|list| enough != Some(&list.key));
-        let before = needed.into_iter().map(|list| {
-            let (_, until) = earlier.get(at(&list.key)?)?;
+        let needed = lists.iter().filter(is_needed);
+        let mut needed: Vec<_> = needed.map(|list| list.key.as_str()).collect();
+        let all_known = place.read_with == now;
+        if !all_known && place.lost.is_none() {
+            // All of this can be from a backup, and the drive was moved on
+            // since. Nobody knows until its lists are read again. For one that's
+            // lost, that would be another key to keep with every change.
+            let first = at(&place.read_with).max(at(&place.opens)).unwrap_or(0);
+            needed.extend(earlier[first..].iter().map(|(print, _)| print.as_str()));
+        }
+        let is_first = |key: &str| enough.is_some_and(|enough| enough == key);
+        needed.sort_by_key(|key| (!is_first(key), Reverse(at(key))));
+        needed.dedup();
+        let before = needed.into_iter().map(|key| {
+            let (_, until) = earlier.get(at(key)?)?;
             Some(jiff::Timestamp::from_second(*until).ok()?.to_string())
         });
         let key = Self {
             is,
             before: before.collect(),
+            may_be_last: !all_known || lists.iter().any(|list| list.stays || list.unread),
             is_all: is == WhichKey::Both && lists.iter().all(|list| list.stays),
-            since: place.newer.clone(),
+            passwords: place.passwords.keys().any(|id| !going.contains(id)),
+            since: newer.cloned(),
             is_ending: place.only.as_deref() == Some(now),
             code: place.not_renewed.clone(),
         };
@@ -190,6 +224,7 @@ impl Workspace<'_> {
         let earlier = self.recovery.earlier()?.into_iter();
         let earlier = earlier.map(|one| (print_of(&one.secret), one.until));
         let earlier: Vec<_> = earlier.collect();
+        let changes = self.changes()?;
         // One that never took anything isn't a place yet.
         let places = self.places_on_record()?.into_iter();
         let known = places.filter(|place| place.ready).map(|place| {
@@ -197,7 +232,16 @@ impl Workspace<'_> {
             let top = top_of(&folder, &inside);
             let is_mounted = top.is_some_and(|top| volumes.iter().any(|volume| volume == top));
             let was_there = place.gone_at != Some(mounts);
-            let shown = self.shown(&place, is_mounted && was_there);
+            let going = self.passwords_to_remove(&place);
+            // Until the journal has that key itself, as when its own settings are
+            // put back. A drive that isn't used is never asked again.
+            let newer = place.newer.as_ref();
+            let newer = newer.filter(|since| !changes.contains(since));
+            let key = now.as_ref();
+            let key = key.and_then(|now| PlaceKey::of(&place, now, &earlier, newer, &going));
+            // Plugged in again, it's still no use to this journal.
+            let is_newer = key.as_ref().is_some_and(|key| key.is == WhichKey::Newer);
+            let shown = self.shown(&place, is_mounted && was_there && !is_newer);
             Ok(KnownPlace {
                 id: shown.id,
                 kind: shown.kind,
@@ -214,11 +258,9 @@ impl Workspace<'_> {
                 holds: self.held(&place)?,
                 elsewhere: shown.elsewhere,
                 in_use: place.is_in_use(),
-                passwords_to_go: self.passwords_to_remove(&place),
+                passwords_to_go: going,
                 left: shown.left,
-                key: now
-                    .as_ref()
-                    .and_then(|now| PlaceKey::of(&place, now, &earlier)),
+                key,
             })
         });
         known.collect()

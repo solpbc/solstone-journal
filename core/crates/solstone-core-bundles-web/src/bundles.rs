@@ -135,7 +135,15 @@ impl Records {
             saved.saved.iter().any(|saved| saved.id == *id) || saved.no_record.contains(id)
         };
         on_way.retain(|bundle| !is_saved(&bundle.id));
-        let (places, lost, unused) = used_and_lost(workspace.known_places()?, &asks);
+        let mut known = workspace.known_places()?;
+        for place in &mut known {
+            let is_it =
+                |ask: &Ask| matches!(ask, Ask::TryPlaceAgain { place: of } if *of == place.id);
+            if let Some(key) = place.key.as_mut().filter(|_| asks.iter().any(is_it)) {
+                key.code = None;
+            }
+        }
+        let (places, lost, unused) = used_and_lost(known, &asks);
         for bundle in &mut on_way {
             // That begins again on another one.
             let is_lost = |saving: &mut Saving| lost.iter().any(|place| place.id == saving.place);
@@ -399,13 +407,27 @@ impl Records {
         if self.asks.iter().any(is_on) {
             return None;
         }
+        let for_key = |why: &'static str, place: &KnownPlace| Waits {
+            why,
+            place: Some(place.id.clone()),
+            ..Waits::default()
+        };
+        // A save that was tried says that the place isn't there. Nothing here
+        // can do anything about it, and plugging it in doesn't either.
+        if let Some(saving) = &bundle.saving
+            && matches!(saving.rest, Rest::Waiting(Wait::PlaceGone))
+            && let Some(place) = self.places.iter().find(|place| place.id == saving.place)
+            && place.has_newer_key()
+        {
+            return Some(for_key("newer_key", place));
+        }
         waits(bundle).or_else(|| {
             let place = self.waits_for_key(bundle)?;
-            Some(Waits {
-                why: "new_key",
-                place: Some(place.id.clone()),
-                ..Waits::default()
-            })
+            let why = match place.has_newer_key() {
+                true => "newer_key",
+                false => "new_key",
+            };
+            Some(for_key(why, place))
         })
     }
 

@@ -161,6 +161,7 @@ pub fn routes_with(journal: impl Into<PathBuf>, tools: Tools) -> Router {
             "/places/{place}/no_earlier_key",
             post(places::no_earlier_key),
         )
+        .route("/places/{place}/try_again", post(places::try_again))
         .route("/places/{place}/lost", post(places::lost))
         .route("/places/{place}/name", post(places::name))
         .route("/places/{place}/kind", post(places::kind))

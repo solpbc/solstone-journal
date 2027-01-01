@@ -350,6 +350,7 @@ impl Work<'_> {
             Ask::StopCheck { place } => self.workspace.stop_check(place)?,
             Ask::Lost { place, at } => self.workspace.lose_place(place, at)?,
             Ask::NoEarlierKey { place } => self.workspace.no_earlier_key(place)?,
+            Ask::TryPlaceAgain { place } => self.workspace.try_place_again(place)?,
             Ask::Off => self.workspace.turn_off()?,
             Ask::Import { bundle, file } => self.bundles.want_import(bundle, *file)?,
             Ask::Remove { bundle, item, from } => {

@@ -224,12 +224,14 @@ impl Records {
         self.owner.bundle_name(&saved.id, &saved.name)
     }
 
-    /// The drive to plug in, when none of it can be read as it is.
+    /// The drive to plug in, when none of it can be read as it is. That's no
+    /// help with one that has a newer recovery key than this journal.
     fn away(&self, bundles: &[(String, String)]) -> Option<String> {
         let places = || self.places.iter().chain(&self.lost);
         let mut holds = bundles
             .iter()
-            .flat_map(|(id, _)| places().filter(move |place| place.holds.contains_key(id)));
+            .flat_map(|(id, _)| places().filter(move |place| place.holds.contains_key(id)))
+            .filter(|place| !place.has_newer_key());
         let first = holds.next()?;
         let is_away = !first.there && holds.all(|place| !place.there);
         is_away.then(|| first.id.clone())
@@ -290,11 +292,18 @@ impl Records {
             return None;
         }
         let target = || last(&out.asked.to.mount);
+        let mut can = vec!["try_again", "finish"];
         let mut waits = match wait {
             OutWait::PlaceGone { place } => {
                 let mut waits = json!({"why": "plug_in_place", "place": place});
                 if let Ok(known) = self.place_called(place) {
                     waits["place_name"] = self.owner.place_name(known).into();
+                    if known.has_newer_key() {
+                        // Plugging it in doesn't change that, and nor does
+                        // trying again.
+                        waits["why"] = "newer_key".into();
+                        can.retain(|can| *can != "try_again");
+                    }
                 }
                 waits
             }
@@ -314,7 +323,7 @@ impl Records {
             }
             OutWait::Failed { code } => json!({"why": "failed", "code": code_of(code)}),
         };
-        waits["can"] = json!(["try_again", "finish"]);
+        waits["can"] = json!(can);
         Some(waits)
     }
 

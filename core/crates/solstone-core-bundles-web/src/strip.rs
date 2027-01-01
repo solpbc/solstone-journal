@@ -201,11 +201,14 @@ impl Records {
     }
 
     pub(crate) fn strip(&self) -> Value {
-        let to_keep = self.keys_to_keep();
+        let (to_keep, newer) = (self.keys_to_keep(), self.with_a_newer_key());
         if self.places.is_empty() && self.lost.is_empty() {
             let mut out = json!({"archive": "can_turn_on", "key": self.key});
             if !to_keep.is_empty() {
                 out["keep_key"] = to_keep.into();
+            }
+            if !newer.is_empty() {
+                out["newer_key"] = newer.into();
             }
             if let Some(was) = self.was_on() {
                 out["was"] = was;
@@ -260,6 +263,9 @@ impl Records {
         if !to_keep.is_empty() {
             out["keep_key"] = to_keep.into();
         }
+        if !newer.is_empty() {
+            out["newer_key"] = newer.into();
+        }
         if let Some(place) = self.is_renewed() {
             out["doing"] = json!({"what": "renew", "place": place.id});
         }
@@ -277,6 +283,9 @@ impl Records {
         let mut out = self.with_all_on(place);
         if let Some(at) = &place.off_at {
             out["since"] = self.day(at).into();
+        }
+        if let Some(key) = self.key_of(place) {
+            out["key"] = key;
         }
         Some(out)
     }
@@ -622,7 +631,8 @@ pub(crate) mod tests {
     use std::collections::BTreeMap;
 
     use solstone_core_bundles::{
-        Ask, Checks, Counts, Held, LeftThere, Looks, Nothing, PlaceKey, Saved, WhichKey, Years,
+        Ask, Bundle, Checks, Counts, Held, LeftThere, Looks, Nothing, PlaceKey, Rest, Saved,
+        WhichKey, Years,
     };
     use solstone_core_journal_config::TimeZone;
 
@@ -794,7 +804,9 @@ pub(crate) mod tests {
         Some(PlaceKey {
             is,
             before: before.iter().map(|at| Some((*at).to_owned())).collect(),
+            may_be_last: false,
             is_all: false,
+            passwords: false,
             since: None,
             is_ending: false,
             code: None,
@@ -835,6 +847,26 @@ pub(crate) mod tests {
         records.places[0].key = newer;
         let strip = wants(&records, "newer_key", "newer_key");
         assert!(strip.get("keep_key").is_none());
+        // What's to be saved there never goes on by itself.
+        let waiting = Bundle {
+            id: "w".to_owned(),
+            name: String::new(),
+            added: ago(1),
+            reading: false,
+            rest: Rest::Listed,
+            left_out_journal: false,
+            as_is: Vec::new(),
+            counts: Counts::default(),
+            saving: None,
+            from: Looks::Folder,
+            paths: Vec::new(),
+            volumes: Vec::new(),
+            replaces: None,
+        };
+        let why = |records: &Records| records.waits(&waiting).map(|waits| waits.why);
+        assert_eq!(why(&records), Some("newer_key"));
+        records.places[0].key = key(WhichKey::Earlier, &["2027-01-15T08:00:00Z"]);
+        assert_eq!(why(&records), Some("new_key"));
 
         // Another drive that opens still counts.
         records.places.push(drive("q", Internal, 1, &ALL));
@@ -849,10 +881,35 @@ pub(crate) mod tests {
             (2.into(), "only_copy".into(), "keep_originals".into())
         );
         assert!(records.strip().get("doing").is_none());
+        // Of a password that's saved there, only one of them opens it.
+        let passwords = |records: &Records| {
+            let key = records.key_of(&records.places[0]).unwrap();
+            key.get("passwords").cloned()
+        };
+        assert_eq!(passwords(&records), None);
+        records.places[0].key.as_mut().unwrap().passwords = true;
+        assert_eq!(passwords(&records), Some(json!(true)));
+        records.places[0].key.as_mut().unwrap().is = WhichKey::Earlier;
+        assert_eq!(passwords(&records), None);
+        records.places[0].key.as_mut().unwrap().is = WhichKey::Both;
 
         // What's left for the earlier one is damaged, so nothing will change.
         records.key.is_to_be_done_again = false;
         assert!(records.strip().get("doing").is_some());
+        let code = |records: &Records| {
+            let key = records.key_of(&records.places[0]).unwrap();
+            key.get("code").cloned()
+        };
+        assert_eq!(code(&records), None);
+        records.places[0].key.as_mut().unwrap().may_be_last = true;
+        assert_eq!(code(&records), Some(json!("old_key_stays")));
+        // That can be tried again, but not while the drive is away.
+        records.places[0].key.as_mut().unwrap().code = Some("place_full".to_owned());
+        assert_eq!(code(&records), Some(json!("place_full")));
+        records.places[0].there = false;
+        assert_eq!(code(&records), Some(json!("old_key_stays")));
+        records.places[0].there = true;
+        records.places[0].key.as_mut().unwrap().code = None;
         records.places[0].key.as_mut().unwrap().is_all = true;
         assert!(records.strip().get("doing").is_none());
     }
@@ -899,6 +956,8 @@ pub(crate) mod tests {
             let places = places.iter().map(|place| (*place).to_owned());
             (before.to_owned(), places.collect::<Vec<_>>())
         };
+        // The one of now was typed in while it was on the screen.
+        all.key.is_to_be_done_again = true;
         let strip = all.strip();
         let of_first = wants(first, &["lost lost", "off off"]);
         assert_eq!(
@@ -919,8 +978,15 @@ pub(crate) mod tests {
             named(&all.strip()),
             [wants(second, &["behind used", "off off"]), of_first.clone()]
         );
+        // The same for everybody who has the one of now.
+        all.asks.clear();
+        all.key.is_to_be_done_again = false;
+        assert_eq!(
+            named(&all.strip()),
+            [wants(second, &["behind used", "off off"]), of_first.clone()]
+        );
         // What's damaged there stays, and only that one may open it.
-        all.places[1].key.as_mut().unwrap().is_all = true;
+        all.places[1].key.as_mut().unwrap().may_be_last = true;
         assert_eq!(
             named(&all.strip())[0],
             wants(second, &["both used", "behind used", "off off"])
@@ -934,6 +1000,46 @@ pub(crate) mod tests {
             named(&strip),
             [wants(second, &["off off"]), wants(first, &["off off"])]
         );
+    }
+
+    /// Whatever comes first in what's said about the archive, and also when
+    /// nothing is turned on.
+    #[test]
+    fn every_drive_with_a_newer_key_is_named() {
+        let with = |id: &str, is: WhichKey| {
+            let mut place = drive(id, External, 1, &["a"]);
+            (place.key, place.there) = (key(is, &[]), is != WhichKey::Newer);
+            place
+        };
+        let mut all = records(&["a"], vec![with("behind", WhichKey::Earlier)]);
+        assert!(all.strip().get("newer_key").is_none());
+        all.places.push(with("used", WhichKey::Newer));
+        let mut lost = with("lost", WhichKey::Newer);
+        lost.lost = Some(ago(3));
+        all.lost.push(lost);
+        let mut off = with("off", WhichKey::Newer);
+        off.off = true;
+        all.unused.push(off);
+        all.key.state = KeyState::None;
+        let strip = all.strip();
+        assert_eq!(strip["reason"]["code"], "key_untested");
+        let name = |id: &str| {
+            let mut places = all.places.iter().chain(&all.lost).chain(&all.unused);
+            all.owner
+                .place_name(places.find(|place| place.id == id).unwrap())
+        };
+        let wants = json!([
+            {"place": "used", "name": name("used"), "there": false},
+            {"place": "lost", "name": name("lost"), "there": false, "state": "lost"},
+            {"place": "off", "name": name("off"), "there": false, "state": "off"},
+        ]);
+        assert_eq!(strip["newer_key"], wants);
+
+        all.places.clear();
+        all.lost.clear();
+        let strip = all.strip();
+        assert_eq!(strip["archive"], "can_turn_on");
+        assert_eq!(strip["newer_key"], json!([wants[2]]));
     }
 
     #[test]
@@ -1256,6 +1362,12 @@ pub(crate) mod tests {
         assert_eq!(
             strip["was"],
             json!({"place": "last", "name": "last", "bundles": 1, "bytes": 100, "since": since})
+        );
+        // Turning it on again brings nothing when it has a newer key.
+        all.unused[1].key = key(WhichKey::Newer, &[]);
+        assert_eq!(
+            all.strip()["was"]["key"],
+            json!({"is": "newer", "waits_for": null})
         );
         // With one in use it's only an old drive.
         all.places = vec![drive("p", External, 1, &["a"])];

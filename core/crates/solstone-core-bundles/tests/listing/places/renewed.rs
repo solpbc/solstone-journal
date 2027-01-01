@@ -123,6 +123,7 @@ fn a_new_key_opens_everything_and_the_old_one_goes_later() {
     desk.journal.has.set(Has::Copied);
     desk.renew(drives, place).unwrap();
     assert_eq!(desk.opened_by(drives), Some(WhichKey::Both));
+    assert!(!desk.known(drives).key.unwrap().passwords);
     assert_eq!(desk.sealed_pieces(), pieces);
     let all = (desk.files_with(KEY), desk.files_with(NEW));
     assert_eq!(all, (Some(4), Some(4)));
@@ -305,6 +306,8 @@ fn what_a_try_in_between_left_is_damaged() {
     assert_eq!(key.is, WhichKey::Both);
     // The one that opens it comes first.
     assert_eq!(key.before, [before(1), before(2)]);
+    // It's damaged, and everything in it is in the others too.
+    assert!(!key.may_be_last);
     // Then there's nothing left of either.
     desk.journal.has.set(Has::Kept);
     desk.renew(drives, place).unwrap();
@@ -402,7 +405,9 @@ fn an_old_drive_needs_the_key_from_then() {
     desk.gets_key(NEW, days(0));
     desk.gets_key(THIRD, days(7));
     let needs = |day: &str| [Some(format!("2027-01-{day}T08:00:00Z"))];
-    assert_eq!(desk.known(drives).key.unwrap().before, needs("15"));
+    // It can be on the one in between, if all of this is from a backup.
+    let before = desk.known(drives).key.unwrap().before;
+    assert_eq!(before, [needs("15"), needs("22")].concat());
     desk.journal.has.set(Has::Copied);
     desk.renew(drives, place).unwrap();
     assert_eq!(desk.known(drives).key.unwrap().before, needs("15"));
@@ -484,9 +489,11 @@ fn a_journal_from_before_the_change() {
         fs::rename(&away, desk.drive.path()).unwrap();
         assert!(is_newer(desk.renew(drives, place).err()));
 
-        // With the settings of now, all of it goes on.
+        // With the settings of now, all of it goes on. Nobody has to ask the
+        // drive before this journal knows that key.
         *desk.journal.key.borrow_mut() = Some(NEW.to_owned());
         *desk.journal.earlier.borrow_mut() = earlier;
+        assert_eq!(desk.opened_by(drives), Some(WhichKey::Earlier));
         desk.renew(drives, place).unwrap();
         assert_eq!(desk.known(drives).key, None);
         desk.assert_reads_all(drives, place);
@@ -525,6 +532,158 @@ fn a_damaged_list_is_for_no_newer_key() {
         (desk.files_with(KEY), desk.files_with(NEW)),
         (None, Some(4))
     );
+}
+
+/// Nobody reads one that's this long. Gives back what was in it.
+fn makes_unreadable(list: &Path) -> Vec<u8> {
+    let bytes = fs::read(list).unwrap();
+    let file = fs::File::options().write(true).open(list).unwrap();
+    file.set_len(17 * 1024 * KIB as u64).unwrap();
+    bytes
+}
+
+/// A bundle's key is only in lists that can't be read at the moment. So what
+/// opens those is still named, until they can be read again.
+#[test]
+fn a_list_that_cant_be_read_may_have_the_last_key() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    desk.put("a.txt", "a");
+    let place = desk.place(&drives);
+    let first = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &first, &place), None);
+    let own = fs::read(desk.own_keys()).unwrap();
+    desk.put("b.txt", "b");
+    let second = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &second, &place), None);
+    // Half a backup.
+    fs::write(desk.own_keys(), own).unwrap();
+    let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+    let lists = lists.map(|list| list.unwrap().path());
+    let lists: Vec<_> = lists.map(|list| (makes_unreadable(&list), list)).collect();
+    desk.gets_key(NEW, 1);
+    desk.journal.has.set(Has::Copied);
+    desk.renew(&drives, &place).unwrap();
+    let key = desk.known(&drives).key.unwrap();
+    assert_eq!((key.is, key.before.len()), (WhichKey::Both, 1));
+    assert!(key.may_be_last);
+
+    // It's tried again when it's their turn.
+    desk.journal.has.set(Has::Kept);
+    assert!(desk.todo(&drives).contains(&Todo::Renew(place.clone())));
+    for (bytes, list) in &lists {
+        fs::write(list, bytes).unwrap();
+    }
+    desk.renew(&drives, &place).unwrap();
+    assert!(desk.known(&drives).key.is_none());
+    let has_both = |keys: BTreeSet<String>| keys.contains(&first) && keys.contains(&second);
+    assert!(desk.bundles_with(NEW).into_iter().all(has_both));
+}
+
+/// Its key is the only one to keep, however many come after it.
+#[test]
+fn an_old_list_that_cant_be_read_is_one_key() {
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+    for list in lists {
+        makes_unreadable(&list.unwrap().path());
+    }
+    for (new, at) in [(NEW, 1), (THIRD, 2)] {
+        desk.gets_key(new, at);
+        desk.journal.has.set(Has::Kept);
+        desk.renew(drives, place).unwrap();
+        let key = desk.known(drives).key.unwrap();
+        let before = vec![Some("1970-01-01T00:00:01Z".to_owned())];
+        assert_eq!((key.is, key.before), (WhichKey::Both, before), "{at}");
+        assert!(key.may_be_last, "{at}");
+    }
+}
+
+/// The journal's own files are from a backup, from before the drive was moved on
+/// to the key in between. So that one has to be kept too, until the drive has
+/// been read again.
+#[test]
+fn a_drive_can_be_on_a_later_key_than_the_record_says() {
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let places = desk.journal.folder.path().join("bundles/places");
+    let record = places.join(place).with_extension("json");
+    let before = fs::read(&record).unwrap();
+    desk.gets_key(NEW, 4_000_000_000);
+    desk.journal.has.set(Has::Kept);
+    desk.renew(drives, place).unwrap();
+    fs::write(&record, before).unwrap();
+    desk.gets_key(THIRD, 4_000_000_001);
+
+    let all = [KEY, NEW, THIRD].map(|key| desk.files_with(key));
+    assert_eq!(all, [None, Some(4), None]);
+    let at = |second: i64| Some(format!("2096-10-02T07:06:4{second}Z"));
+    let keeps = || {
+        let key = desk.known(drives).key.unwrap();
+        (key.is, key.before)
+    };
+    let both = (WhichKey::Earlier, vec![at(0), at(1)]);
+    assert_eq!(keeps(), both);
+    // For a while, the settings were from back then too.
+    let now = desk.journal.key.replace(Some(KEY.to_owned()));
+    let earlier = desk.journal.earlier.take();
+    assert!(desk.workspace(drives).check_place(place).is_err());
+    assert_eq!(desk.opened_by(drives), Some(WhichKey::Newer));
+    desk.journal.key.replace(now);
+    desk.journal.earlier.replace(earlier);
+    assert_eq!(keeps(), both);
+    // It was there since, and nobody looked at its lists.
+    desk.workspace(drives).tidy_place(place).unwrap();
+    assert_eq!(keeps(), both);
+    // Nobody is asked to keep more and more of them for one that's lost.
+    let workspace = desk.workspace(drives);
+    let whole = fs::read(&record).unwrap();
+    workspace.lose_place(place, "2027-01-02T03:04:05Z").unwrap();
+    let known = workspace.known_places().unwrap();
+    let lost = known.iter().find(|known| known.id == *place).unwrap();
+    assert_eq!(lost.key.as_ref().unwrap().before, [at(0)]);
+    drop(workspace);
+    fs::write(&record, whole).unwrap();
+
+    desk.journal.has.set(Has::Copied);
+    desk.renew(drives, place).unwrap();
+    assert_eq!(keeps(), (WhichKey::Both, vec![at(1)]));
+    assert_eq!(desk.files_with(THIRD), Some(4));
+}
+
+/// The same, and the lists for the key in between can't be read. Nobody knows
+/// what they have, so that key is still named.
+#[test]
+fn a_list_nobody_knows_that_cant_be_read() {
+    let two = Two::new();
+    let (desk, drives, place) = (&two.desk, &two.drives, &two.place);
+    let places = desk.journal.folder.path().join("bundles/places");
+    let record = places.join(place).with_extension("json");
+    let before = fs::read(&record).unwrap();
+    desk.gets_key(NEW, 1);
+    desk.journal.has.set(Has::Copied);
+    desk.renew(drives, place).unwrap();
+    let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
+    let lists = lists.map(|list| list.unwrap().path());
+    let lists = lists.filter(|list| text_of(list, NEW).is_some());
+    let lists: Vec<_> = lists.map(|list| (makes_unreadable(&list), list)).collect();
+    assert_eq!(lists.len(), 2);
+    fs::write(&record, before).unwrap();
+
+    desk.gets_key(THIRD, 2);
+    desk.journal.has.set(Has::Copied);
+    desk.renew(drives, place).unwrap();
+    let at = |second: i64| Some(format!("1970-01-01T00:00:0{second}Z"));
+    let key = desk.known(drives).key.unwrap();
+    assert_eq!((key.is, key.before), (WhichKey::Both, vec![at(1), at(2)]));
+    assert!(key.may_be_last);
+
+    for (bytes, list) in lists {
+        fs::write(list, bytes).unwrap();
+    }
+    desk.journal.has.set(Has::Kept);
+    desk.renew(drives, place).unwrap();
+    assert!(desk.known(drives).key.is_none());
 }
 
 /// Nobody typed in enough to have any of the earlier ones go. Each still opens
@@ -989,6 +1148,12 @@ fn a_damaged_list_stays_for_whoever_needs_it() {
             damaged.len() == 2 && damaged.iter().all(is_there)
         };
         desk.gets_key(NEW, 1);
+        desk.journal.has.set(Has::Copied);
+        desk.renew(&drives, &place).unwrap();
+        // That's so from the beginning, and not only once it was its turn.
+        let key = desk.known(&drives).key.unwrap();
+        assert_eq!(key.is, WhichKey::Both, "{from}");
+        assert!(key.may_be_last, "{from}");
         desk.journal.has.set(Has::Kept);
         desk.renew(&drives, &place).unwrap();
         assert!(are_there(), "{from}");

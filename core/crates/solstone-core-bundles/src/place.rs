@@ -177,6 +177,10 @@ pub(crate) struct Place {
     /// The print of the recovery key that opens everything there, passwords too.
     #[serde(default)]
     pub(crate) opens: String,
+    /// The print of the one that was everybody's when there was last no list there
+    /// that this doesn't know.
+    #[serde(default)]
+    pub(crate) read_with: String,
     /// The same for one whose owner wants no other to open it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) only: Option<String>,
@@ -279,10 +283,13 @@ pub(crate) struct KeyList {
     /// It doesn't open any more.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) hurt: bool,
-    /// Nor did it go when it was its turn, because it may be all that's left of
-    /// a key.
+    /// Nor does it go when it's its turn, because it may be all that's left of a
+    /// key.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) stays: bool,
+    /// It couldn't be read the last time, so nobody knows what it has.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) unread: bool,
 }
 
 impl KeyList {
@@ -293,6 +300,7 @@ impl KeyList {
             key: key.to_owned(),
             hurt: false,
             stays: false,
+            unread: false,
         }
     }
 }
@@ -804,6 +812,12 @@ impl<'a> Drive<'a> {
     /// The lists of keys that are there, with the ones in `first` before any
     /// others.
     fn read_lists(&self, first: &[KeyList]) -> io::Result<Vec<Found>> {
+        Ok(self.lists_there(first)?.0)
+    }
+
+    /// The same, and whether nothing there can be another one that can't be read.
+    fn lists_there(&self, first: &[KeyList]) -> io::Result<(Vec<Found>, bool)> {
+        let mut all_known = true;
         let mut names: Vec<_> = list_of(self.folder(&["keys"]))?
             .iter()
             .filter_map(|file| file.to_str()?.strip_suffix(".age"))
@@ -821,15 +835,22 @@ impl<'a> Drive<'a> {
             // and isn't read.
             if !is_known(&name) {
                 let mut start = [0; seal::LIST.len()];
-                open(&path).ok()?.0.read_exact(&mut start).ok()?;
+                let read = open(&path).and_then(|mut file| file.0.read_exact(&mut start));
+                if let Err(error) = read {
+                    // Something that short isn't one.
+                    all_known &= error.kind() == io::ErrorKind::UnexpectedEof;
+                    return None;
+                }
                 if start != seal::LIST {
                     return None;
                 }
             }
             let bytes = self.read(&path, keys::LONGEST).ok();
+            all_known &= bytes.is_some() || is_known(&name);
             Some(Found { name, bytes })
         });
-        Ok(lists.take(MOST_LISTS.max(first.len() + 2)).collect())
+        let lists = lists.take(MOST_LISTS.max(first.len() + 2)).collect();
+        Ok((lists, all_known))
     }
 
     /// Whether any list on it was sealed with this secret, however damaged.
@@ -958,6 +979,7 @@ impl<'a> Workspace<'a> {
                     ready: false,
                     lists: Vec::new(),
                     opens: String::new(),
+                    read_with: String::new(),
                     only: None,
                     key_since: None,
                     newer: None,
@@ -1211,6 +1233,17 @@ impl<'a> Workspace<'a> {
         let mut place = self.used_place(id)?;
         place.only = Some(secret.print());
         self.save_place(&place)
+    }
+
+    /// Its owner did something about why it couldn't be moved on to the recovery
+    /// key of now. A disk that's built in is never plugged in again.
+    pub fn try_place_again(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        let mut place = self.used_place(id)?;
+        match place.not_renewed.take() {
+            Some(_) => self.save_place(&place),
+            None => Ok(()),
+        }
     }
 
     /// Moves a place on to the recovery key of now.
@@ -1525,7 +1558,7 @@ impl<'a> Workspace<'a> {
         self.is_still_the_key(secret)?;
         let now = secret.print();
         let own = self.own(secret)?;
-        let there = drive.read_lists(&place.lists).map_err(Trouble::Drive)?;
+        let (there, all_known) = drive.lists_there(&place.lists).map_err(Trouble::Drive)?;
         let opened: Vec<_> = there.iter().map(|found| found.opened(secret)).collect();
         let recorded = |found: &Found| place.lists.iter().find(|list| list.name == found.name);
         // Whole, and still it doesn't open: it's for another recovery key.
@@ -1551,8 +1584,12 @@ impl<'a> Workspace<'a> {
                 known.push(KeyList::new(&found.name, bytes, print));
             }
         }
-        if known != place.lists {
-            place.lists = known;
+        let read_with = match all_known {
+            true => now.clone(),
+            false => place.read_with.clone(),
+        };
+        if known != place.lists || read_with != place.read_with {
+            (place.lists, place.read_with) = (known, read_with);
             self.save_place(place)?;
         }
         let was_behind = place.is_behind(&now);
@@ -1657,24 +1694,34 @@ impl<'a> Workspace<'a> {
             // longer. It still opens every bundle.
             self.renew_passwords(drive, place, secret)?;
         }
+        // One that was read, and isn't what was written, may never have been.
+        // With a key lost, it stays.
+        let marked = place.lists.iter().map(|list| {
+            let found = there.iter().find(|found| found.name == list.name);
+            let is_hurt = found.is_some_and(|found| !found.is(list));
+            let unread = found.is_some_and(|found| found.bytes.is_none());
+            KeyList {
+                hurt: list.hurt || is_hurt,
+                stays: list.stays || is_hurt && !unread && is_one_lost,
+                unread,
+                ..list.clone()
+            }
+        });
+        let marked: Vec<_> = marked.collect();
         if was_behind {
             // From here on, the one before can't be all it takes.
             place.opens.clone_from(&now);
+            place.lists.clone_from(&marked);
             self.save_place(place)?;
         }
         remove(&older)?;
         let is_gone = |name| older.contains(name) || torn.contains(name);
-        // It was read, and isn't what was written. It may never have been.
-        let is_damaged = |list: &KeyList| {
-            let found = there.iter().find(|found| found.name == list.name);
-            found.is_some_and(|found| found.bytes.is_some() && !found.is(list))
-        };
-        for list in &place.lists {
+        for list in &marked {
             let is_new = lists.iter().any(|new| new.name == list.name);
             if !is_new && is_there(&list.name) && !is_gone(&list.name) {
                 let stays = list.stays || goes(&list);
                 lists.push(KeyList {
-                    hurt: list.hurt || stays || is_damaged(list),
+                    hurt: list.hurt || stays,
                     stays,
                     ..list.clone()
                 });
@@ -1696,7 +1743,7 @@ impl<'a> Workspace<'a> {
     }
 
     /// When the recovery key was replaced, as a label has it.
-    fn changes(&self) -> Done<Vec<String>> {
+    pub(crate) fn changes(&self) -> Done<Vec<String>> {
         let earlier = self.recovery.earlier()?.into_iter();
         let at = earlier.filter_map(|one| jiff::Timestamp::from_second(one.until).ok());
         Ok(at.map(|at| at.to_string()).collect())

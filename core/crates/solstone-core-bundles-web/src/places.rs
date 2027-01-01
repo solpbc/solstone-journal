@@ -117,7 +117,7 @@ impl Records {
     }
 
     /// Which recovery keys open it. None when it's only the one of now.
-    fn key_of(&self, place: &KnownPlace) -> Option<Value> {
+    pub(crate) fn key_of(&self, place: &KnownPlace) -> Option<Value> {
         let key = place.key.as_ref()?;
         let mut out = json!({"is": key.is, "waits_for": self.key_waits_for(place)});
         if let Some(Some(before)) = key.before.first() {
@@ -126,8 +126,16 @@ impl Records {
         if let Some(since) = &key.since {
             out["since"] = since.clone().into();
         }
-        if let Some(code) = &key.code {
+        if key.is == WhichKey::Both && key.passwords {
+            out["passwords"] = true.into();
+        }
+        // Then the one of now may not open everything, and may never do. Where
+        // something went wrong too, that comes first while it can be tried again.
+        let stays = key.is == WhichKey::Both && key.may_be_last;
+        if let Some(code) = key.code.as_ref().filter(|_| place.there || !stays) {
             out["code"] = code_of(code).into();
+        } else if stays {
+            out["code"] = "old_key_stays".into();
         }
         if self.is_ending(place) {
             out["ending"] = true.into();
@@ -180,17 +188,18 @@ impl Records {
             let Some(key) = place.key.as_ref().filter(|_| has_any) else {
                 continue;
             };
-            // What may be all that's left of a key stays, whatever its owner wants.
-            if key.is == WhichKey::Both && !key.is_all && self.is_ending(place) {
+            // The one of now opens it too, and the owner has that, or wants no
+            // other. What's damaged may still be all that's left of a key.
+            let has_now = match self.key.state {
+                KeyState::None | KeyState::Untested => false,
+                _ => !self.key.is_to_be_done_again,
+            };
+            let is_enough = key.is == WhichKey::Both && !key.may_be_last;
+            if is_enough && (has_now || self.is_ending(place)) {
                 continue;
             }
             for before in &key.before {
-                let mut shown = self.named_place(place);
-                if place.lost.is_some() {
-                    shown["state"] = "lost".into();
-                } else if place.off {
-                    shown["state"] = "off".into();
-                }
+                let shown = self.named_with_state(place);
                 all.entry(Reverse(before.as_deref()))
                     .or_default()
                     .push(shown);
@@ -199,6 +208,24 @@ impl Records {
         let all = all.into_iter();
         all.map(|(Reverse(before), places)| json!({"before": before, "places": places}))
             .collect()
+    }
+
+    /// The drives that have a newer recovery key than this journal, used or not.
+    /// The one of now opens nothing there.
+    pub(crate) fn with_a_newer_key(&self) -> Vec<Value> {
+        let all = self.places.iter().chain(&self.lost).chain(&self.unused);
+        let newer = all.filter(|place| place.has_newer_key());
+        newer.map(|place| self.named_with_state(place)).collect()
+    }
+
+    fn named_with_state(&self, place: &KnownPlace) -> Value {
+        let mut shown = self.named_place(place);
+        if place.lost.is_some() {
+            shown["state"] = "lost".into();
+        } else if place.off {
+            shown["state"] = "off".into();
+        }
+        shown
     }
 
     /// Whether it's being read again, or is about to be.
@@ -339,6 +366,25 @@ pub(crate) async fn stop(
         archive.wants(&Ask::StopCheck {
             place: used(place)?.to_owned(),
         })
+    })
+    .await
+}
+
+/// The owner did something about why it couldn't be moved on to the recovery
+/// key of now. When nothing went wrong there's nothing to do.
+pub(crate) async fn try_again(
+    State(archive): State<Arc<Archive>>,
+    Named(id): Named<String>,
+) -> Response {
+    about(archive, id, |archive, place| {
+        let id = used(place)?;
+        let has_failed = place.key.as_ref().is_some_and(|key| key.code.is_some());
+        match has_failed && !place.off {
+            true => archive.wants(&Ask::TryPlaceAgain {
+                place: id.to_owned(),
+            }),
+            false => Ok(()),
+        }
     })
     .await
 }

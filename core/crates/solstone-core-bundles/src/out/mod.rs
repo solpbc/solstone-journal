@@ -797,8 +797,15 @@ impl Workspace<'_> {
     pub fn finish_out(&self, id: &str) -> Done<()> {
         let _lease = self.lease()?;
         let mut job = self.out_job(id)?;
+        // With a newer key on it, a drive can be right there, and nothing comes
+        // from it.
+        let is_newer = |id: &str| {
+            let places = self.known_places().unwrap_or_default();
+            let mut places = places.iter();
+            places.any(|place| place.id == id && place.has_newer_key())
+        };
         let why = match &job.rest {
-            OutRest::Waits(OutWait::PlaceGone { .. }) => NotOut::PlaceGone,
+            OutRest::Waits(OutWait::PlaceGone { place }) if !is_newer(place) => NotOut::PlaceGone,
             OutRest::Waits(_) => NotOut::EndedEarly,
             _ => return Ok(()),
         };

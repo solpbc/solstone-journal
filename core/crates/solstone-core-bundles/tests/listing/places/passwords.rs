@@ -790,8 +790,16 @@ fn a_new_recovery_key_opens_it_too() {
         desk.renew(&drives, &place).unwrap();
         assert!(opens(desk.on_drive(&id), NEW), "{at}");
         assert!(opens(desk.in_journal(&id), NEW), "{at}");
+        // Everything else there opens with both.
+        let key = desk.known(&drives).key.unwrap();
+        assert!(key.is == WhichKey::Both && key.passwords, "{at}");
         assert_eq!(desk.passwords().len(), 1);
         desk.assert_sealed(at);
+        // One that the owner removed is no reason to keep a key.
+        desk.workspace(&drives).remove_password(&id).unwrap();
+        let known = desk.known(&drives);
+        assert_eq!(known.passwords_to_go, [id]);
+        assert!(!known.key.unwrap().passwords, "{at}");
         ends.over()
     });
 }

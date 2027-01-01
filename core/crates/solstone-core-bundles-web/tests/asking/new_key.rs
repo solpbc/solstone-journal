@@ -123,6 +123,95 @@ async fn first_the_test_then_the_drive() {
     assert_eq!(desk.stands().await.1, 2);
 }
 
+/// There's no room for its lists. A disk that's built in is never plugged in
+/// again, so its owner says when there is some.
+#[tokio::test]
+async fn a_full_drive_tries_again_when_asked() {
+    let (desk, _) = Desk::new().with_a_bundle().await;
+    desk.typed_all(1);
+    let blue = desk.place_called("BLUE").await;
+    let again = format!("places/{}/try_again", blue["id"].as_str().unwrap());
+    // Nothing went wrong, and that's fine.
+    desk.does(&again, Value::Null).await;
+    assert!(desk.workspace().asks().unwrap().is_empty());
+
+    let drive = desk.home().parent().unwrap().join("drives/BLUE");
+    *desk.drives.full.lock().unwrap() = Some(drive);
+    desk.changes_key(0);
+    desk.types_new_key(0);
+    desk.work();
+    let of = desk.place_called("BLUE").await["key"].clone();
+    assert_eq!(
+        (&of["is"], &of["code"]),
+        (&json!("earlier"), &json!("place_full"))
+    );
+
+    // With room, it still waits for somebody to say so.
+    *desk.drives.full.lock().unwrap() = None;
+    desk.work();
+    assert_eq!(desk.place_called("BLUE").await["key"], of);
+    desk.does(&again, Value::Null).await;
+    let begun = desk.place_called("BLUE").await["key"].clone();
+    assert_eq!((&begun["is"], begun.get("code")), (&json!("earlier"), None));
+    desk.work();
+    let of = desk.place_called("BLUE").await["key"].clone();
+    assert_eq!((&of["is"], of.get("code")), (&json!("both"), None));
+}
+
+/// The journal is from before the change, and the drive isn't. Nobody is told to
+/// plug in what's plugged in.
+#[tokio::test]
+async fn nothing_waits_for_a_drive_with_a_newer_key() {
+    let (desk, id) = Desk::new().with_a_bundle().await;
+    desk.typed_all(1);
+    let bundles = desk.journal().join("bundles");
+    let places = fs::read_dir(bundles.join("places")).unwrap();
+    let places = places.map(|place| place.unwrap().path());
+    let settings = desk.journal().join("config/journal.json");
+    let all = places.chain([settings, bundles.join("keys.age")]);
+    let before: Vec<_> = all.map(|file| (fs::read(&file).unwrap(), file)).collect();
+    desk.changes_key(0);
+    desk.types_new_key(0);
+    desk.work();
+    for (bytes, file) in before {
+        fs::write(file, bytes).unwrap();
+    }
+
+    desk.plug_in("MORE", &[("more.txt", "more")]);
+    let more = desk.bring("MORE").await;
+    desk.work();
+    let blue = desk.place_called("BLUE").await;
+    assert_eq!(blue["key"]["is"], "newer");
+    let named = json!([{"place": blue["id"], "name": "BLUE", "there": false}]);
+    assert_eq!(desk.read("now").await["newer_key"], named);
+    let waits = desk.bundle(&more).await["saving"]["waits"].clone();
+    assert_eq!(waits, json!({"why": "newer_key", "can": []}));
+
+    // It's still no use to this journal when something else is plugged in.
+    desk.plug_in("EMPTY", &[]);
+    assert_eq!(desk.place_called("BLUE").await["there"], false);
+    assert_eq!(desk.read("now").await["newer_key"], named);
+    let empty = desk.number_of("EMPTY").await;
+    desk.does("out", json!({"bundle": id, "drive": empty}))
+        .await;
+    desk.work();
+    let waits = desk.read("out").await["out"][0]["waits"].clone();
+    let place = &blue["id"];
+    let wants = json!({
+        "why": "newer_key", "place": place, "place_name": "BLUE", "can": ["finish"],
+    });
+    assert_eq!(waits, wants);
+
+    // That drive is plugged in, so nobody is told that it wasn't.
+    let out = desk.read("out").await["out"][0].clone();
+    let finish = format!("out/{}/finish", out["id"].as_str().unwrap());
+    desk.does(&finish, Value::Null).await;
+    desk.work();
+    let missing = format!("out/{}/missing", out["id"].as_str().unwrap());
+    let missing = desk.read(&missing).await;
+    assert_eq!(missing["missing"][0]["why"], "ended_early", "{missing}");
+}
+
 /// Two weeks later, its owner still has the new one.
 #[tokio::test]
 async fn the_old_key_goes_after_the_second_test() {
