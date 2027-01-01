@@ -586,7 +586,10 @@ impl SegmentHold {
     }
 
     fn hold_many(journal: &Path, targets: &[Target]) -> Result<Self, Unheld> {
-        let admitted = admit_whole_segment_activity(journal)?;
+        Self::hold_admitted(admit_whole_segment_activity(journal)?, targets)
+    }
+
+    fn hold_admitted(admitted: AdmittedActivity, targets: &[Target]) -> Result<Self, Unheld> {
         let guard = WholeSegmentActivity::admitted(&admitted);
         for target in targets {
             guard.target(target)?;
@@ -686,6 +689,29 @@ impl SegmentHold {
             }
             None => guard.population(),
         }
+    }
+}
+
+/// One short recording operation. Only the operation's own exclusive lease
+/// with an empty census can avoid another census. Every move still checks
+/// the binding and target and takes its own location and segment locks.
+pub(crate) struct SegmentBatch(AdmittedActivity);
+
+impl SegmentBatch {
+    pub(crate) fn acquire(journal: &Path) -> Result<Self, Unheld> {
+        admit_whole_segment_activity(journal).map(Self)
+    }
+
+    pub(crate) fn hold(&self, journal: &Path, target: &Target) -> Result<SegmentHold, Unheld> {
+        let root = JournalRoot::open(journal).map_err(|error| binding_hold("open", error))?;
+        if root.identity() != self.0.activity.journal_root().identity() {
+            return Err(binding_hold("lease check", "another journal").into());
+        }
+        let admitted = AdmittedActivity {
+            activity: Arc::clone(&self.0.activity),
+            census_clear: self.0.census_clear,
+        };
+        SegmentHold::hold_admitted(admitted, std::slice::from_ref(target))
     }
 }
 
@@ -1875,6 +1901,31 @@ mod tests {
     fn proof(day: &str, stream: &str, dir: &str, name: &str, size: u64) -> ProvenRaw {
         let classifier: &dyn MediaClassifier = &media_only;
         ProvenRaw::for_test(classifier, day, stream, dir, name, size).unwrap()
+    }
+
+    #[test]
+    fn segment_batch_reuses_one_exclusive_census_only_in_its_own_journal() {
+        use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
+
+        let bed = Bed::new();
+        let other = Bed::new();
+        {
+            let batch = SegmentBatch::acquire(&bed.root).unwrap();
+            let first = target("20261001", "import.audio", "120001_7");
+            assert!(batch.hold(&other.root, &first).is_err());
+            let ((), fired) = run_with_media_hook(
+                MediaPrimitive::AfterFirstEnumeration,
+                || Err(std::io::Error::other("unexpected census")),
+                || {
+                    for item in [first, target("20261002", "import.audio", "120002_7")] {
+                        let hold = batch.hold(&bed.root, &item).unwrap();
+                        hold.check().unwrap();
+                    }
+                },
+            );
+            assert!(!fired);
+        }
+        assert!(SegmentBatch::acquire(&bed.root).is_ok());
     }
 
     #[test]

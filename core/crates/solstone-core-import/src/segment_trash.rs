@@ -300,6 +300,13 @@ pub struct ImportSegments<'a> {
 }
 
 impl<'a> ImportSegments<'a> {
+    pub(crate) fn begin_batch(
+        &mut self,
+        journal: &Path,
+    ) -> Result<(), solstone_core_retention::door::Unheld> {
+        self.recordings.begin_batch(journal)
+    }
+
     pub fn new(index: &'a dyn IndexNotify, made: &'a dyn MadeFrom) -> Self {
         Self {
             recordings: Recordings::new(index, made),
@@ -313,6 +320,7 @@ impl<'a> ImportSegments<'a> {
 struct NeedsHold<'h> {
     returning_note: &'h std::cell::Cell<bool>,
     inner: Box<dyn Hold + 'h>,
+    _bluesky: Option<solstone_core_journal_io::FileLock>,
     _folder: Option<solstone_core_journal_io::FileLock>,
     _lunchmoney: Option<solstone_core_journal_io::FileLock>,
     journal: std::path::PathBuf,
@@ -383,6 +391,8 @@ impl Kind for ImportSegments<'_> {
     }
 
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
+        let bluesky =
+            crate::bluesky::likes::hold(journal, item).map_err(|e| e.code().to_owned())?;
         let folder = if let Unit::Segment {
             day,
             stream,
@@ -428,6 +438,7 @@ impl Kind for ImportSegments<'_> {
         Ok(Box::new(NeedsHold {
             returning_note: &self.returning_note,
             inner,
+            _bluesky: bluesky,
             _folder: folder,
             _lunchmoney: lunchmoney,
             journal: journal.to_path_buf(),
@@ -491,10 +502,19 @@ impl Kind for ImportSegments<'_> {
         if let Unit::Segment { stream, .. } = &item.unit {
             crate::home_assistant::trash(journal, stream, Some(change == Change::Detached))
                 .map_err(|e| e.code().to_owned())?;
-            crate::bluesky::landing::trash_changed(journal, stream, change == Change::Detached)
-                .map_err(|e| e.code().to_owned())?;
+            crate::bluesky::landing::trash_item_changed(
+                journal,
+                stream,
+                change == Change::Detached,
+                Some(item),
+            )
+            .map_err(|e| e.code().to_owned())?;
         }
         Ok(())
+    }
+
+    fn check_move(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        crate::bluesky::likes::check_move(journal, item).map_err(|e| e.code().to_owned())
     }
 
     fn check_claims(&self, journal: &Path, item: &Item, erase: bool) -> Result<(), String> {

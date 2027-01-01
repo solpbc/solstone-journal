@@ -60,6 +60,22 @@ pub fn with_kinds_search<T>(journal: &Path, act: impl FnOnce(&[&dyn Kind]) -> T)
     with_kinds_as(journal, false, act)
 }
 
+/// Only segment units are admitted here. Drop their activity lease before
+/// refreshing search, as with ordinary single moves.
+pub(crate) fn with_segment_batch<T>(
+    journal: &Path,
+    act: impl FnOnce(&[&dyn Kind]) -> T,
+) -> Result<T, solstone_core_retention::door::Unheld> {
+    let made = MadeFromIt::new();
+    let index = RetentionIndex::new(journal);
+    let mut segments = ImportSegments::new(&index, &made);
+    segments.begin_batch(journal)?;
+    let result = act(&[&segments]);
+    drop(segments);
+    let _ = made.refresh_search(journal);
+    Ok(result)
+}
+
 fn with_kinds_as<T>(
     journal: &Path,
     timer: bool,

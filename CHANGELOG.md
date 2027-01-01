@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- in the sources view, you can now select saved likes from a Bluesky account across days and move them to trash together. your likes on Bluesky stay as they are.
 - in the terminal, `solstone journal experiences update` now takes `--expected-revision`, so it won't write over a change made since you last looked.
 
 ### Changed

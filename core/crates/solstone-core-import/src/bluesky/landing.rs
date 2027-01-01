@@ -305,6 +305,15 @@ pub(super) fn land(
 }
 
 pub fn trash_changed(root: &Path, stream: &str, held: bool) -> Result<()> {
+    trash_item_changed(root, stream, held, None)
+}
+
+pub(crate) fn trash_item_changed(
+    root: &Path,
+    stream: &str,
+    held: bool,
+    item: Option<&solstone_core_trash::Item>,
+) -> Result<()> {
     let Some(id) = stream
         .strip_prefix(PREFIX)
         .filter(|id| solstone_core_format::content::segment_items::valid_id(id))
@@ -313,8 +322,28 @@ pub fn trash_changed(root: &Path, stream: &str, held: bool) -> Result<()> {
     };
     let mut db = super::store::open(root)?;
     let tx = db.transaction()?;
+    // An unchanged sync does not invalidate a review. A round trip through Trash does.
+    tx.execute(
+        "INSERT INTO like_changes SELECT id,1 FROM items
+                WHERE id=? AND kind='app.bsky.feed.like' AND held<>?
+                ON CONFLICT(id) DO UPDATE SET revision=revision+1",
+        params![id, held],
+    )?;
     tx.execute("UPDATE items SET held=? WHERE id=?", params![held, id])?;
     if !held {
+        if let Some(item) = item {
+            // Record group recovery before Trash can remove the receipt.
+            // An independent restore retires its row instead.
+            let operation = item.pending.as_ref().and_then(|p| p.operation.as_deref());
+            if tx.execute(
+                "UPDATE like_moves SET state='back' WHERE id=? AND trash_id=?
+                AND EXISTS(SELECT 1 FROM like_jobs WHERE did=like_moves.did AND recovery=?)",
+                params![id, item.id, operation],
+            )? == 0
+            {
+                retire_move(&tx, id, Some(&item.id))?;
+            }
+        }
         // The record may have changed while it was detached. Rescan its
         // collection even if the repository has been quiet since restoration.
         tx.execute(
@@ -324,6 +353,22 @@ pub fn trash_changed(root: &Path, stream: &str, held: bool) -> Result<()> {
         )?;
     }
     tx.commit()?;
+    Ok(())
+}
+
+// A receipt should offer only likes still recoverable under its own ids.
+fn retire_move(db: &Connection, id: &str, trash_id: Option<&str>) -> Result<()> {
+    db.execute(
+        "UPDATE like_jobs SET total=total-1 WHERE did=(
+        SELECT did FROM like_moves WHERE id=?1 AND (?2 IS NULL OR trash_id=?2)
+        AND (state!='skipped' OR like_jobs.recovery IS NULL))",
+        params![id, trash_id],
+    )?;
+    db.execute(
+        "DELETE FROM like_moves WHERE id=?1 AND (?2 IS NULL OR trash_id=?2)",
+        params![id, trash_id],
+    )?;
+    db.execute("DELETE FROM like_jobs WHERE total<=0", [])?;
     Ok(())
 }
 
@@ -344,6 +389,8 @@ pub fn expire(root: &Path, stream: &str) -> Result<()> {
         [id],
     )?;
     tx.execute("DELETE FROM media WHERE item=?", [id])?;
+    tx.execute("DELETE FROM like_changes WHERE id=?", [id])?;
+    retire_move(&tx, id, None)?;
     tx.execute("DELETE FROM items WHERE id=?", [id])?;
     tx.commit()?;
     Ok(())

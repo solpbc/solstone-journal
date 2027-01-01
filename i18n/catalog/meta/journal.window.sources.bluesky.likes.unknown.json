@@ -1,0 +1,16 @@
+{
+  "description": "Saved likes, unknown control or message.",
+  "context": "Journal window, Bluesky account. The owner selects saved likes across pages to move to Trash or recover locally. Counts refer to likes except for the recovery window in days.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "92f4618fbd9a96a6eed3643527f87c97fae68816c5e993937962f30f02b2ffe3",
+  "max_length": 1000,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

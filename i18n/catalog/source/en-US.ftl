@@ -32337,6 +32337,50 @@ journal.window.sources.bluesky.widen.save = save changes
 journal.window.sources.bluesky.widen.cancel = keep current choice
 journal.window.sources.bluesky.footer.edits = edits to a post or article already in your journal update it here. items deleted or undone on Bluesky or your account host stay in your journal once brought in.
 journal.window.sources.bluesky.footer.trash = to delete a post, article or action from your journal, open it on its day in the memories view and move it to the trash. deleted items won't come back on a later sync.
+journal.window.sources.bluesky.likes.review = review saved likes
+journal.window.sources.bluesky.likes.title = saved likes from { $account }
+journal.window.sources.bluesky.likes.from = from
+journal.window.sources.bluesky.likes.through = through
+journal.window.sources.bluesky.likes.all = { $quantity ->
+        [one] select the like in this date range
+       *[other] select all { $count } likes across all pages
+    }
+journal.window.sources.bluesky.likes.clear = clear selection
+journal.window.sources.bluesky.likes.previous = newer
+journal.window.sources.bluesky.likes.next = older
+journal.window.sources.bluesky.likes.unknown = post unavailable
+journal.window.sources.bluesky.likes.loading = loading saved likes…
+journal.window.sources.bluesky.likes.error = couldn't load these likes. close this window and review your saved likes again.
+journal.window.sources.bluesky.likes.dates = choose a start date on or before the end date.
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } of { $total }
+journal.window.sources.bluesky.likes.empty = no saved likes in this date range.
+journal.window.sources.bluesky.likes.local = this changes only your journal. your likes on Bluesky stay as they are. summaries in your journal may still mention them.
+journal.window.sources.bluesky.likes.future = new likes will still go into your journal. to stop that, change what you bring in from this account.
+journal.window.sources.bluesky.likes.days = { $quantity ->
+        [one] you can recover these likes from trash for { $count } day.
+       *[other] you can recover these likes from trash for { $count } days.
+    }
+journal.window.sources.bluesky.likes.move = { $quantity ->
+        [one] move { $count } like to trash
+       *[other] move { $count } likes to trash
+    }
+journal.window.sources.bluesky.likes.moving = moving likes to trash · { $done } of { $total }
+journal.window.sources.bluesky.likes.recovering = recovering likes · { $done } of { $total }
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+        [one] moved { $count } like to trash.
+       *[other] moved { $count } likes to trash.
+    }
+journal.window.sources.bluesky.likes.back = { $quantity ->
+        [one] recovered { $count } like.
+       *[other] recovered { $count } likes.
+    }
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+        [one] skipped { $count } like that changed or was unavailable.
+       *[other] skipped { $count } likes that changed or were unavailable.
+    }
+journal.window.sources.bluesky.likes.undo = recover these likes
+journal.window.sources.bluesky.likes.trash = open trash
+journal.window.sources.bluesky.likes.retry = you can leave this view. if your journal is checking Bluesky, it'll finish checking first.
 journal.window.sources.bluesky.disc.title = disconnect { $account }?
 journal.window.sources.bluesky.disc.safe.one = everything already brought in from { $account } stays in your journal.
 journal.window.sources.bluesky.disc.safe.many = everything already brought in from { $account } stays in your journal, and your other connected accounts aren't affected.

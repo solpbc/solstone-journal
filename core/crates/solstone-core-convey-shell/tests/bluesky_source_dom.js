@@ -157,6 +157,7 @@ function makeEnv(manifestDir) {
     window: win,
     document: doc,
     URL,
+    URLSearchParams,
     AbortController,
     Map,
     Set,
@@ -1026,6 +1027,47 @@ module.exports = async function blueskySourceCases(manifestDir) {
     await env.settle();
     return { env, j };
   };
+
+  await test('review, cancel, exclude across days and recover with sync disconnected', async () => {
+    const account = mkAccount({ connected: false, phase: 'disconnected' });
+    const { env, j } = await open({ accounts: [account] });
+    const posts = [];
+    env.responders.push((url, method, body) => {
+      if (url.startsWith(API + '/likes?')) {
+        const i = Number(new URL(url, 'https://example.org').searchParams.get('offset'));
+        return { body: {
+          token: 'review', operation: 'receipt', did: account.did, start: 0, end: 2, days: 30,
+          first: '20260101', last: '20260102',
+          rows: [{ index: i, day: i ? '20260101' : '20260102', time: '010203_1', target: 'post' + i }],
+        } };
+      }
+      if (url !== API + '/likes' || method !== 'POST') return undefined;
+      posts.push(body);
+      j.accounts = [{ ...account, likes_job: { operation: 'receipt', recovering: !!body.operation, total: 1, done: 0, left: 1 } }];
+      return LOST;
+    });
+    await press(env, 'likes-review');
+    await press(env, 'likes-all');
+    env.root.querySelector('[data-modal-cancel]').click();
+    assert.strictEqual(posts.length, 0);
+    await press(env, 'likes-review');
+    await press(env, 'likes-all');
+    await press(env, 'likes-next');
+    const input = env.root.querySelector('.bsky-like').querySelector('input');
+    assert.ok(input.checked);
+    input.checked = false;
+    input.fire({ type: 'change' });
+    await press(env, 'likes-previous');
+    assert.ok(env.root.querySelector('.bsky-like').querySelector('input').checked);
+    env.root.querySelector('[data-modal-confirm]').click();
+    await env.settle();
+    assert.deepStrictEqual(posts, [{ token: 'review', choice: { start: 0, end: 2, all: true, exceptions: [1] } }]);
+    j.accounts[0].likes_job = { operation: 'receipt', done: 1, left: 0, total: 1 };
+    await env.flushOneTimer();
+    await press(env, 'likes-undo');
+    assert.deepStrictEqual(posts[1], { did: account.did, operation: 'receipt' });
+    env.shell.dispose();
+  });
 
   for (const [name, change] of Object.entries(CHANGES)) {
     for (const fate of ['500', 'cut', 'silent']) {

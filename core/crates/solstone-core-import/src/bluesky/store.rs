@@ -79,9 +79,9 @@ const DIRECTORY: &str = "imports/bluesky-source";
 pub(crate) fn open(root: &Path) -> Result<Connection> {
     let mut db = source_database::open(
         &root.join(DIRECTORY).join("state.sqlite3"),
-        "SELECT COUNT(*) = 13 FROM sqlite_master
-         WHERE (type='table' AND name IN ('accounts','publications','pages','items','media','suppressed','unreadable','pending_setup'))
-            OR (type='index' AND name IN ('account_state','account_pause','items_thread','items_account','media_item'))",
+        "SELECT COUNT(*) = 17 FROM sqlite_master
+         WHERE (type='table' AND name IN ('accounts','publications','pages','items','media','suppressed','unreadable','pending_setup','like_jobs','like_moves','like_changes'))
+            OR (type='index' AND name IN ('account_state','account_pause','items_thread','items_account','media_item','like_queue'))",
         "CREATE TABLE IF NOT EXISTS accounts(
                 did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
                 generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
@@ -102,6 +102,14 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
               CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,item TEXT NOT NULL,cid TEXT NOT NULL,mime TEXT NOT NULL,bytes INTEGER NOT NULL,state TEXT NOT NULL,last_try INTEGER NOT NULL DEFAULT 0);
               CREATE INDEX IF NOT EXISTS media_item ON media(item);
               CREATE TABLE IF NOT EXISTS suppressed(id TEXT PRIMARY KEY);
+              CREATE TABLE IF NOT EXISTS like_changes(id TEXT PRIMARY KEY, revision INTEGER NOT NULL);
+              CREATE TABLE IF NOT EXISTS like_jobs(
+                did TEXT PRIMARY KEY, operation TEXT NOT NULL, recovery TEXT, total INTEGER NOT NULL);
+              CREATE TABLE IF NOT EXISTS like_moves(
+                trash_id TEXT PRIMARY KEY, did TEXT NOT NULL, id TEXT NOT NULL UNIQUE,
+                cid TEXT NOT NULL, day TEXT NOT NULL, segment TEXT NOT NULL, revision INTEGER NOT NULL,
+                state TEXT NOT NULL DEFAULT 'waiting');
+              CREATE INDEX IF NOT EXISTS like_queue ON like_moves(did,state);
               CREATE TABLE IF NOT EXISTS unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
                 epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));
               CREATE TABLE IF NOT EXISTS pending_setup(
@@ -162,7 +170,7 @@ pub(super) fn attachment_is_failing(db: &Connection, id: &str) -> bool {
             .unwrap_or(false)
 }
 
-fn has_table(db: &Connection, name: &str) -> Result<bool> {
+pub(super) fn has_table(db: &Connection, name: &str) -> Result<bool> {
     Ok(db.query_row(
         "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",
         [name],
@@ -615,6 +623,7 @@ pub fn status(root: &Path) -> Result<Value> {
             "did":did, "handle":row.get::<_,Option<String>>(1)?, "pds":row.get::<_,Option<String>>(9)?,
             "connected":connected, "paused":paused, "state":state, "phase":phase,
             "selection":selected, "counts":counts,
+            "likes_job":super::likes::status(&db,&did)?,
             "progress":{"active":active, "fetched":count, "target":target, "collection":active_collection},
             "last_success":row.get::<_,Option<String>>(5)?, "last_checked":row.get::<_,Option<String>>(10)?,
             "error":code.map(|code|json!({"code":code})), "unsupported_collections":unsupported, "retry_after":retry_after

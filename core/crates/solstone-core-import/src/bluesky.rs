@@ -4,6 +4,7 @@
 //! Public repository reads for an account the journal has verified.
 pub mod identity;
 pub mod landing;
+pub mod likes;
 pub mod media;
 pub mod reader;
 pub mod repository;

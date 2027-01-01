@@ -2499,6 +2499,12 @@
   letter-spacing: 0.02em;
   color: var(--ink-soft);
 }
+[data-modal="bluesky-likes"] .ss-modal { max-width: 540px; overflow-wrap: anywhere; }
+[data-modal="bluesky-likes"] .ss-modal-body { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+[data-modal="bluesky-likes"] input[type="date"] { display: block; max-width: 100%; font: inherit; }
+.bsky-likes-list { max-height: 30dvh; overflow-y: auto; }
+.bsky-like { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid var(--hairline); cursor: pointer; }
+.bsky-like small { display: block; color: var(--ink-soft); }
 .bsky-widen-panel {
   margin-top: 10px;
   padding: 14px 16px;

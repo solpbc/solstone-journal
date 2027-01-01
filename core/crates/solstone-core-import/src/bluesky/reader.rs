@@ -85,6 +85,18 @@ pub(super) fn article_url(db: &Connection, v: &Value) -> Option<String> {
     validate_https_url(&url).ok()?;
     Some(url)
 }
+pub(super) fn like_record(
+    root: &Path,
+    db: &Connection,
+    id: &str,
+    day: &str,
+    segment: &str,
+) -> Option<Record> {
+    let local = load(root, db, id)?;
+    (local.day == day && local.segment == segment && local.record.kind == Kind::Like)
+        .then_some(local.record)
+}
+
 fn load(root: &Path, db: &Connection, id: &str) -> Option<Local> {
     if !solstone_core_format::content::segment_items::valid_id(id) {
         return None;

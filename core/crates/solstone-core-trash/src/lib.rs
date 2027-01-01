@@ -422,7 +422,15 @@ pub enum TrashError {
     Io(String),
 }
 
+const BUSY: &str = "your trash is busy; try again";
+const LOCK_FAILED: &str = "your trash couldn't be changed";
+
 impl TrashError {
+    /// The global Trash lock timed out, so the same choice can be retried.
+    pub fn busy(&self) -> bool {
+        matches!(self, Self::Held(reason) if reason == BUSY)
+    }
+
     /// What went wrong, without the words about changing the trash: for
     /// reading it.
     pub fn cause(&self) -> String {
@@ -513,6 +521,48 @@ pub fn detach_labelled(
         paths,
         label,
         Placed::default(),
+    )
+}
+
+/// Move one member of a durable selection. The caller persists the unique
+/// id before this call and never reuses it after recovery. A stop after
+/// publication resumes the same item, just as a sweep would.
+pub fn detach_reserved(
+    journal: &Path,
+    kinds: &[&dyn Kind],
+    id: &str,
+    chosen: Chosen,
+    action: Action,
+    surface: Surface,
+    operation: &OperationId,
+) -> Result<Item, TrashError> {
+    if !valid_id(id) {
+        return Err(TrashError::NotInTrash);
+    }
+    if let Some(item) = read_item(journal, id)? {
+        if item.operation.as_deref() != Some(operation.as_str()) || item.unit != chosen.unit {
+            return Err(TrashError::InFlight);
+        }
+        if item.state == State::Detaching {
+            resume_detach(journal, kinds, id)?;
+        }
+        return read_item(journal, id)?
+            .filter(|v| v.state == State::Trashed)
+            .ok_or(TrashError::NotInTrash);
+    }
+    detach_as(
+        journal,
+        kind_for(kinds, &chosen.unit)?,
+        id.into(),
+        chosen.unit,
+        action,
+        surface,
+        chosen.paths,
+        chosen.label,
+        Placed {
+            operation: Some(operation.to_string()),
+            ..Placed::default()
+        },
     )
 }
 
@@ -848,6 +898,98 @@ fn check_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), T
         }
     }
     not_owed(journal, &needing)
+}
+
+// A large selection can expire together. Reading the entire Trash for
+// every independent item would turn one timer pass into quadratic work.
+// Index every possible dependency, including unfinished records. A linked
+// record can narrow its paths after publication, never add new ones.
+const TIMER_WATCH: &str = ".timer-watch";
+struct TimerIndex {
+    watch: String,
+    homes: std::collections::BTreeSet<String>,
+}
+
+impl TimerIndex {
+    fn start(journal: &Path) -> Result<Self, TrashError> {
+        let watch = item_id(Timestamp::now());
+        {
+            let _lock = lock(journal)?;
+            atomic_replace(
+                trash_root(journal).join(TIMER_WATCH),
+                watch.as_bytes(),
+                AtomicWriteOptions { mode: Some(0o600) },
+            )
+            .map_err(|e| TrashError::Io(e.to_string()))?;
+        }
+        let mut homes = std::collections::BTreeSet::new();
+        for item in every_item(journal)? {
+            for path in item
+                .needs
+                .iter()
+                .chain(item.paths.iter().filter(|_| item.linked))
+            {
+                homes.insert(path.clone());
+                for (at, _) in path.match_indices('/') {
+                    if let Some(parent) = path.get(..at) {
+                        homes.insert(parent.to_owned());
+                    }
+                }
+            }
+        }
+        Ok(Self { watch, homes })
+    }
+
+    fn independent(&self, journal: &Path, item: &Item) -> bool {
+        item.stretch.is_none()
+            && item.paths.iter().all(|p| !self.homes.contains(p))
+            && std::fs::read(trash_root(journal).join(TIMER_WATCH))
+                .is_ok_and(|v| v == self.watch.as_bytes())
+    }
+
+    fn due(
+        &self,
+        journal: &Path,
+        kinds: &[&dyn Kind],
+        id: &str,
+        backups: bool,
+    ) -> Result<(), TrashError> {
+        let guard = lock(journal)?;
+        let mut item = whole_act(journal, id)?;
+        if item.state != State::Trashed || !self.independent(journal, &item) {
+            drop(guard);
+            return erase_with(
+                journal,
+                kinds,
+                id,
+                Action::Erase,
+                timer_surface(),
+                None,
+                backups,
+            );
+        }
+        kind_for(kinds, &item.unit)?
+            .check_claims(journal, &item, true)
+            .map_err(TrashError::Held)?;
+        erasure_epoch::begin_erasure(journal)?;
+        item.state = State::Erasing;
+        item.pending = Some(Pending {
+            action: Action::Erase,
+            surface: timer_surface(),
+            at: utc_z(Timestamp::now(), Precision::Millis),
+            operation: None,
+            backups,
+            rest: Vec::new(),
+        });
+        publish(journal, &item)?;
+        drop(guard);
+        finish_erase(journal, kinds, &item)?;
+        if !self.independent(journal, &item) {
+            erase_linked_within(journal, kinds, &item);
+        }
+        // sweep settles the epoch once after the entire pass.
+        Ok(())
+    }
 }
 
 fn erase_as_choosing(
@@ -2550,6 +2692,21 @@ pub fn sweep(journal: &Path, kinds: &[&dyn Kind], now: Timestamp) -> Swept {
             }
         }
     }
+    let timer = if backups.is_some()
+        && items
+            .iter()
+            .filter(|i| {
+                i.state == State::Trashed
+                    && i.stretch.is_none()
+                    && i.erase_at().is_some_and(|at| at <= now)
+            })
+            .nth(63)
+            .is_some()
+    {
+        TimerIndex::start(journal).ok()
+    } else {
+        None
+    };
     let mut stretch_erased = std::collections::BTreeSet::new();
     for item in items {
         let result = match item.state {
@@ -2619,15 +2776,18 @@ pub fn sweep(journal: &Path, kinds: &[&dyn Kind], now: Timestamp) -> Swept {
                     swept.waiting += 1;
                     Ok(())
                 }
-                Some(at) if at <= now => erase_with(
-                    journal,
-                    kinds,
-                    &item.id,
-                    Action::Erase,
-                    timer_surface(),
-                    None,
-                    backups.unwrap_or(false),
-                )
+                Some(at) if at <= now => match &timer {
+                    Some(index) => index.due(journal, kinds, &item.id, backups.unwrap_or(false)),
+                    None => erase_with(
+                        journal,
+                        kinds,
+                        &item.id,
+                        Action::Erase,
+                        timer_surface(),
+                        None,
+                        backups.unwrap_or(false),
+                    ),
+                }
                 .map(|()| {
                     swept.erased += 1;
                 }),
@@ -3022,8 +3182,14 @@ fn ensure_trash(journal: &Path) -> Result<(), TrashError> {
 
 fn lock(journal: &Path) -> Result<FileLock, TrashError> {
     ensure_trash(journal)?;
-    hold_lock(trash_root(journal).join(LOCK_STEM), LockOptions::default())
-        .map_err(|_| TrashError::Held("your trash is busy; try again".to_owned()))
+    hold_lock(trash_root(journal).join(LOCK_STEM), LockOptions::default()).map_err(|error| {
+        match error {
+            solstone_core_journal_io::LockError::Timeout(_) => TrashError::Held(BUSY.to_owned()),
+            solstone_core_journal_io::LockError::Io { .. } => {
+                TrashError::Held(LOCK_FAILED.to_owned())
+            }
+        }
+    })
 }
 
 fn ensure_parent_below(root: &Path, rel: &str) -> Result<(), TrashError> {
@@ -3167,6 +3333,14 @@ fn item_file(journal: &Path, item: &Item) -> Result<PathBuf, TrashError> {
 }
 
 fn publish_new(journal: &Path, item: &Item) -> Result<(), TrashError> {
+    // Any new dependence invalidates a running timer's negative answers.
+    // Both publication and the timer's final check hold the Trash lock.
+    if (item.linked || !item.needs.is_empty())
+        && let Err(error) = std::fs::remove_file(trash_root(journal).join(TIMER_WATCH))
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        return Err(TrashError::Io(error.to_string()));
+    }
     let bytes =
         serde_json::to_vec_pretty(item).map_err(|error| TrashError::Io(error.to_string()))?;
     write_bytes_exclusive(
@@ -3541,6 +3715,55 @@ mod tests {
             ]
         );
         assert_eq!(events(&root), vec![(Event::Trashed, Action::SegmentDelete)]);
+    }
+
+    #[test]
+    fn timer_erases_a_large_selection_but_respects_a_protected_claim() {
+        let (_dir, root) = journal();
+        let kind = Fake::default();
+        let mut original = trash(&root, &kind);
+        for i in 0..64 {
+            let mut entry = original.clone();
+            entry.id = format!("waiting-{i}");
+            entry.paths = vec![format!("independent-{i}")];
+            let held = trash_root(&root).join(&entry.id).join(FILES_DIR);
+            fs::create_dir_all(&held).unwrap();
+            fs::write(held.join(&entry.paths[0]), "saved").unwrap();
+            publish_new(&root, &entry).unwrap();
+        }
+        original.needs = vec!["protected".into()];
+        publish(&root, &original).unwrap();
+        let protected = Fake {
+            conflict: true,
+            ..Fake::default()
+        };
+        let swept = sweep(
+            &root,
+            &[&protected],
+            original.erase_at().unwrap() + SignedDuration::from_secs(1),
+        );
+        assert_eq!(swept.erased, 64, "{swept:?}");
+        assert_eq!(swept.failed.len(), 1);
+        assert_eq!(list(&root).unwrap(), [original]);
+        assert!(!read_erasure_epoch(&root).unwrap().erasing);
+    }
+
+    #[test]
+    fn timer_checks_independence_again_when_a_new_need_appears() {
+        let (_dir, root) = journal();
+        let kind = Fake::default();
+        let original = trash(&root, &kind);
+        let index = TimerIndex::start(&root).unwrap();
+        assert!(index.independent(&root, &original));
+        let mut dependent = original.clone();
+        dependent.id = item_id(Timestamp::now());
+        dependent.needs = original.paths.clone();
+        dependent.paths = vec!["another".into()];
+        fs::create_dir_all(trash_root(&root).join(&dependent.id)).unwrap();
+        publish_new(&root, &dependent).unwrap();
+        assert!(!index.independent(&root, &original));
+        let rebuilt = TimerIndex::start(&root).unwrap();
+        assert!(!rebuilt.independent(&root, &original));
     }
 
     #[test]

@@ -2181,3 +2181,294 @@ fn whitewind_blobs_ogp_isolation_and_reader_projection() {
     assert_eq!(summary["collection"], WHITEWIND_ENTRY_COLLECTION);
     assert_eq!(summary["source_url"], source_url);
 }
+
+#[test]
+fn saved_likes_review_moves_only_unchanged_choices_and_recovers_the_displayed_group() {
+    use crate::bluesky::likes::{self, Choice, Review};
+    let journal = utc_journal();
+    let root = journal.path();
+    let did = "did:plc:alice";
+    let pds = Pds::new(did);
+    let selection = Selection {
+        kinds: Kind::ALL.into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    let like = |actor: &str, n: u32| json!({"uri":format!("at://{actor}/app.bsky.feed.like/{n}"),"cid":format!("like-{n}"),"value":{"$type":"app.bsky.feed.like","createdAt":format!("2026-01-{n:02}T01:02:03Z"),"subject":{"uri":format!("at://did:plc:bob/app.bsky.feed.post/{n}"),"cid":"post-v1"}}});
+    for server in [&pds, &Pds::new("did:plc:bob")] {
+        store::confirm(root, &server.identity, selection.clone()).unwrap();
+        *server.pages.lock().unwrap() = (1..=5)
+            .map(|n| like(&server.identity.did, n))
+            .chain([server.post("keep", "p", "kept", "2026-01-02T01:02:03Z")])
+            .collect();
+        server.run(root).unwrap();
+    }
+    let db = store::open(root).unwrap();
+    db.execute(
+        "UPDATE items SET removed=1 WHERE did=? AND cid='like-1'",
+        [did],
+    )
+    .unwrap();
+    let review = Review::open(root, did.into()).unwrap();
+    let page = review
+        .page(root, Some("20260102"), Some("20260103"), 0)
+        .unwrap();
+    assert_eq!(page["start"], 2);
+    assert_eq!(page["end"], 4);
+    assert_eq!(
+        page["rows"][0]["target"],
+        like(did, 3)["value"]["subject"]["uri"]
+    );
+    let choose = |exceptions| Choice {
+        start: 0,
+        end: 5,
+        all: true,
+        exceptions,
+    };
+    for bad in [vec![0, 0], vec![5], (0..5).collect()] {
+        assert_eq!(review.confirm(root, choose(bad)), Err(Error::Invalid));
+    }
+    pds.pages.lock().unwrap().push(like(did, 6));
+    *pds.head.lock().unwrap() = "later".into();
+    pds.run(root).unwrap();
+    store::disconnect(root, did).unwrap();
+    review.confirm(root, choose(vec![0])).unwrap();
+    assert_eq!(review.confirm(root, choose(vec![])), Err(Error::Busy));
+    db.execute(
+        "UPDATE items SET cid='replacement' WHERE did=? AND cid='like-4'",
+        [did],
+    )
+    .unwrap();
+    let stream = format!(
+        "{}{}",
+        landing::PREFIX,
+        identity_key(like(did, 3)["uri"].as_str().unwrap())
+    );
+    landing::trash_changed(root, &stream, true).unwrap();
+    landing::trash_changed(root, &stream, false).unwrap();
+    likes::resume(root).unwrap();
+    let job = || likes::status(&db, did).unwrap().unwrap();
+    assert_eq!(job()["done"], 2, "{}", job());
+    assert_eq!(job()["skipped"], 2);
+    let held = || {
+        db.prepare("SELECT cid FROM items WHERE held=1 ORDER BY cid")
+            .unwrap()
+            .query_map([], |r| r.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    };
+    assert_eq!(held(), ["like-1", "like-2"]);
+    db.execute(
+        "UPDATE like_moves SET state='waiting' WHERE state='moved'",
+        [],
+    )
+    .unwrap();
+    likes::resume(root).unwrap();
+    assert_eq!(solstone_core_trash::list(root).unwrap().len(), 2);
+    let independent = solstone_core_trash::list(root).unwrap().remove(0);
+    crate::trash_kinds::with_kinds(root, |kinds| {
+        solstone_core_trash::attach(
+            root,
+            kinds,
+            &independent.id,
+            solstone_core_removals::Action::Recover,
+            solstone_core_removals::Surface::Cli,
+        )
+    })
+    .unwrap();
+    assert_eq!(job()["done"], 1);
+    assert_eq!(job()["total"], 3);
+    assert_eq!(likes::recover(root, did, "other"), Err(Error::Changed));
+    let operation = job()["operation"].as_str().unwrap().to_string();
+    likes::recover(root, did, &operation).unwrap();
+    likes::resume(root).unwrap();
+    assert_eq!(job()["done"], 1);
+    assert!(held().is_empty());
+    assert!(solstone_core_trash::list(root).unwrap().is_empty());
+    let review = Review::open(root, did.into()).unwrap();
+    review
+        .confirm(
+            root,
+            Choice {
+                start: 0,
+                end: 6,
+                all: false,
+                exceptions: vec![5],
+            },
+        )
+        .unwrap();
+    likes::resume(root).unwrap();
+    assert_eq!(likes::recover(root, did, &operation), Err(Error::Changed));
+    let item = solstone_core_trash::list(root).unwrap().pop().unwrap();
+    let swept = crate::trash_kinds::sweep(
+        root,
+        item.erase_at().unwrap() + jiff::SignedDuration::from_secs(2),
+    );
+    assert!(swept.failed.is_empty(), "{swept:?}");
+    assert!(likes::status(&db, did).unwrap().is_none());
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM like_moves", [], |r| r
+            .get::<_, i64>(0))
+            .unwrap(),
+        0
+    );
+    store::confirm(root, &pds.identity, selection).unwrap();
+    pds.pages.lock().unwrap().push(like(did, 7));
+    *pds.head.lock().unwrap() = "again".into();
+    pds.run(root).unwrap();
+    assert_eq!(
+        Review::open(root, did.into())
+            .unwrap()
+            .page(root, None, None, 0)
+            .unwrap()["end"],
+        6
+    );
+}
+
+#[cfg(feature = "full-tests")]
+#[test]
+fn saved_likes_resume_after_sync_and_validate_published_moves_on_sweep() {
+    use crate::bluesky::likes::{self, Choice, Review};
+    use solstone_core_removals::{Action, Surface, Unit};
+    use solstone_core_trash as trash;
+    let journal = utc_journal();
+    let root = journal.path();
+    let did = "did:plc:alice";
+    let server = Pds::new(did);
+    store::confirm(
+        root,
+        &server.identity,
+        Selection {
+            kinds: [Kind::Like].into_iter().collect(),
+            future_only: false,
+            since: None,
+        },
+    )
+    .unwrap();
+    *server.pages.lock().unwrap()=(1..=3).map(|n|json!({"uri":format!("at://{did}/app.bsky.feed.like/{n}"),"cid":format!("like-{n}"),"value":{"$type":"app.bsky.feed.like","createdAt":format!("2026-01-0{n}T01:02:03Z"),"subject":{"uri":"at://did:plc:bob/app.bsky.feed.post/test","cid":"post"}}})).collect();
+    server.run(root).unwrap();
+    store::disconnect(root, did).unwrap();
+    Review::open(root, did.into())
+        .unwrap()
+        .confirm(
+            root,
+            Choice {
+                start: 0,
+                end: 3,
+                all: true,
+                exceptions: vec![],
+            },
+        )
+        .unwrap();
+    let db = store::open(root).unwrap();
+    let op = likes::status(&db, did).unwrap().unwrap()["operation"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let location = root.join("health/daily-location-admission.lock");
+    let _ = std::fs::remove_file(&location);
+    std::fs::create_dir_all(&location).unwrap();
+    assert!(likes::resume(root).is_err());
+    let stalled = likes::status(&db, did).unwrap().unwrap();
+    assert_eq!(stalled["stalled"], true);
+    assert_eq!(stalled["left"], 3);
+    std::fs::remove_dir(&location).unwrap();
+    likes::retry(root, &op).unwrap();
+    let mut replacement = None;
+    for n in 1..=2 {
+        let id = identity_key(&format!("at://{did}/app.bsky.feed.like/{n}"));
+        let stream = format!("{}{id}", landing::PREFIX);
+        let (day, segment) = item_coord(root, &id);
+        let path = solstone_core_retention::layout::segment_rel(&day, &stream, &segment);
+        let trash_id: String = db
+            .query_row("SELECT trash_id FROM like_moves WHERE id=?", [&id], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        let item = trash::Item {
+            id: trash_id,
+            state: trash::State::Detaching,
+            schema: trash::SCHEMA,
+            action: Action::SegmentDelete,
+            unit: Unit::Segment {
+                day,
+                stream,
+                segment,
+            },
+            surface: Surface::Cli,
+            paths: vec![path.clone()],
+            bytes: 0,
+            operation: Some(op.clone()),
+            trashed_at: jiff::Timestamp::now().to_string(),
+            erase_at: "2099-01-01T00:00:00Z".into(),
+            refs: vec![],
+            needs: vec![],
+            label: None,
+            pending: None,
+            linked: false,
+            stretch: None,
+            settled_at: None,
+        };
+        let dir = root.join(trash::TRASH_DIR).join(&item.id);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("item.json"), serde_json::to_vec(&item).unwrap()).unwrap();
+        if n == 1 {
+            let file = root.join(&path).join(landing::SNAPSHOT);
+            let mut value: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+            value["cid"] = json!("replacement");
+            std::fs::write(&file, serde_json::to_vec(&value).unwrap()).unwrap();
+            replacement = Some(file);
+        }
+    }
+    let swept = crate::trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.resumed, 1, "{swept:?}");
+    assert_eq!(swept.failed.len(), 1);
+    let while_locked = |path: std::path::PathBuf, seconds| {
+        let lock = solstone_core_journal_io::hold_lock(path, Default::default()).unwrap();
+        std::thread::scope(|scope| {
+            let run = scope.spawn(|| likes::resume(root));
+            std::thread::sleep(Duration::from_secs(seconds));
+            assert!(!run.is_finished());
+            drop(lock);
+            run.join().unwrap().unwrap();
+        });
+    };
+    let sync = solstone_core_journal_io::hold_lock(
+        root.join("imports/bluesky-source").join(identity_key(did)),
+        Default::default(),
+    )
+    .unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(move || {
+            std::thread::sleep(Duration::from_secs(6));
+            drop(sync);
+        });
+        while_locked(root.join(trash::TRASH_DIR).join("trash"), 17);
+    });
+    assert!(replacement.unwrap().is_file());
+    assert_eq!(trash::list(root).unwrap().len(), 2);
+    likes::recover(root, did, &op).unwrap();
+    let job = || likes::status(&db, did).unwrap().unwrap();
+    let recovery: String = db
+        .query_row("SELECT recovery FROM like_jobs WHERE did=?", [did], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    let first = trash::list(root).unwrap().remove(0);
+    crate::trash_kinds::with_kinds(root, |k| {
+        trash::attach_in(
+            root,
+            k,
+            &first.id,
+            Action::Recover,
+            Surface::Cli,
+            &solstone_core_removals::OperationId::recorded(recovery),
+        )
+    })
+    .unwrap();
+    assert_eq!(job()["done"], 1);
+    while_locked(root.join("health/daily-location-admission"), 11);
+    assert_eq!(job()["done"], 2);
+    assert!(trash::list(root).unwrap().is_empty());
+}

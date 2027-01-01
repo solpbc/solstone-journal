@@ -3,7 +3,7 @@
 
 use axum::{
     Extension, Json, Router,
-    extract::{DefaultBodyLimit, Path as RoutePath, State},
+    extract::{DefaultBodyLimit, Path as RoutePath, Query, State},
     http::{StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_import::bluesky::{
     identity::Proof,
+    likes,
     repository::{Kind, Repository},
     store::{self, Selection},
     sync,
@@ -472,6 +473,7 @@ impl Attempt {
 #[derive(Clone)]
 struct Service {
     root: PathBuf,
+    review: Arc<Mutex<Option<OpenReview>>>,
     slot: Arc<Mutex<Option<Arc<Attempt>>>>,
 }
 impl Service {
@@ -788,6 +790,12 @@ async fn status(State(s): State<Service>, Extension(b): Extension<AccessBasis>) 
     run(move || {
         let caller = owner(b)?;
         let mut body = store::status(&s.root).map_err(store_error)?;
+        if body["accounts"].as_array().is_some_and(|a| {
+            a.iter()
+                .any(|v| v["likes_job"]["left"].as_u64().unwrap_or(0) > 0)
+        }) {
+            wake(s.root.clone());
+        }
         let slot_attempt = s.slot.lock().map_err(|_| storage())?.clone();
         let pending = if let Some(a) = slot_attempt {
             a.pending_status_for(&caller)?
@@ -859,10 +867,133 @@ async fn pause(
     })
     .await
 }
+struct OpenReview {
+    token: String,
+    caller: Option<String>,
+    touched: Instant,
+    list: Arc<likes::Review>,
+}
+
+#[derive(Deserialize)]
+struct Browse {
+    did: Option<String>,
+    token: Option<String>,
+    from: Option<String>,
+    through: Option<String>,
+    offset: Option<usize>,
+}
+
+impl Service {
+    fn review(
+        &self,
+        token: &str,
+        caller: Option<String>,
+        consume: bool,
+    ) -> Result<Arc<likes::Review>, Error> {
+        let mut slot = self.review.lock().map_err(|_| storage())?;
+        let opened = slot
+            .as_mut()
+            .filter(|v| v.caller == caller && v.token == token && v.touched.elapsed() < TTL)
+            .ok_or_else(expired)?;
+        opened.touched = Instant::now();
+        let list = opened.list.clone();
+        if consume {
+            *slot = None;
+        }
+        Ok(list)
+    }
+}
+
+async fn browse(
+    State(s): State<Service>,
+    Extension(b): Extension<AccessBasis>,
+    Query(q): Query<Browse>,
+) -> Response {
+    run(move || {
+        let caller = owner(b)?;
+        let (token, list) = if let Some(token) = q.token {
+            let list = s.review(&token, caller, false)?;
+            (token, list)
+        } else {
+            let list = Arc::new(
+                likes::Review::open(&s.root, q.did.ok_or_else(expired)?).map_err(store_error)?,
+            );
+            let token = random_token(24).map_err(|_| storage())?;
+            *s.review.lock().map_err(|_| storage())? = Some(OpenReview {
+                token: token.clone(),
+                caller,
+                touched: Instant::now(),
+                list: list.clone(),
+            });
+            (token, list)
+        };
+        let mut page = list
+            .page(
+                &s.root,
+                q.from.as_deref(),
+                q.through.as_deref(),
+                q.offset.unwrap_or(0),
+            )
+            .map_err(store_error)?;
+        page["token"] = json!(token);
+        Ok(page)
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum LikeAction {
+    Retry {
+        retry: String,
+    },
+    Move {
+        token: String,
+        choice: likes::Choice,
+    },
+    Recover {
+        did: String,
+        operation: String,
+    },
+}
+
+fn wake(root: PathBuf) {
+    let _ = std::thread::Builder::new()
+        .name("saved-likes".into())
+        .spawn(move || {
+            if let Err(error) = likes::resume(&root) {
+                log::warn!("saved likes: {}", error.code());
+            }
+        });
+}
+
+async fn move_likes(
+    State(s): State<Service>,
+    Extension(b): Extension<AccessBasis>,
+    Json(action): Json<LikeAction>,
+) -> Response {
+    run(move || {
+        let caller = owner(b)?;
+        match action {
+            LikeAction::Retry { retry } => likes::retry(&s.root, &retry),
+            LikeAction::Move { token, choice } => {
+                s.review(&token, caller, true)?.confirm(&s.root, choice)
+            }
+            LikeAction::Recover { did, operation } => likes::recover(&s.root, &did, &operation),
+        }
+        .map_err(store_error)?;
+        wake(s.root.clone());
+        store::status(&s.root).map_err(store_error)
+    })
+    .await
+}
+
 pub(super) fn routes(root: PathBuf) -> Router {
+    wake(root.clone());
     routes_with_service(Service {
         root,
         slot: Default::default(),
+        review: Default::default(),
     })
 }
 
@@ -882,6 +1013,12 @@ fn routes_with_service(service: Service) -> Router {
         .route("/app/settings/api/bluesky/pause", post(pause))
         .route("/app/settings/api/bluesky/disconnect", post(disconnect))
         .layer(DefaultBodyLimit::max(16 * 1024))
+        .route(
+            "/app/settings/api/bluesky/likes",
+            get(browse)
+                .post(move_likes)
+                .layer(DefaultBodyLimit::max(1024 * 1024)),
+        )
         .with_state(service)
 }
 
@@ -938,6 +1075,95 @@ mod tests {
 
     async fn read_json(response: Response) -> Value {
         serde_json::from_slice(&to_bytes(response.into_body(), 16 * 1024).await.unwrap()).unwrap()
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[tokio::test]
+    async fn saved_likes_review_is_bound_to_the_caller_and_consumed_once() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let did = "did:plc:alice";
+        store::confirm(
+            root,
+            &ResolvedIdentity {
+                did: did.into(),
+                handle: Some("alice.example".into()),
+                pds: "https://example.org".into(),
+            },
+            Selection {
+                kinds: [Kind::Like].into_iter().collect(),
+                future_only: false,
+                since: None,
+            },
+        )
+        .unwrap();
+        store::disconnect(root, did).unwrap();
+        let dir = root.join("imports/bluesky-source");
+        let db = rusqlite::Connection::open(dir.join("state.sqlite3")).unwrap();
+        db.execute("WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<62000)
+            INSERT INTO items(id,did,kind,cid,day,segment,epoch)
+            SELECT printf('%064x',x),?,'app.bsky.feed.like','v',strftime('%Y%m%d','2025-01-01','+'||(x%365)||' days'),'010203_1',1 FROM n",[did]).unwrap();
+        let app = routes_with_service(Service {
+            root: root.into(),
+            slot: Default::default(),
+            review: Default::default(),
+        });
+        let endpoint = "/app/settings/api/bluesky/likes";
+        let browse = || {
+            Request::get(format!("{endpoint}?did={did}"))
+                .body(Body::empty())
+                .unwrap()
+        };
+        let as_owner = |basis| app.clone().layer(Extension(basis));
+        assert_eq!(
+            as_owner(pairing_basis())
+                .oneshot(browse())
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::FORBIDDEN
+        );
+        let page = read_json(as_owner(linked_basis('a')).oneshot(browse()).await.unwrap()).await;
+        assert_eq!(page["end"], 62000);
+        assert_eq!(page["rows"].as_array().unwrap().len(), 32);
+        let submit = || {
+            Request::post(endpoint).header("content-type","application/json")
+            .body(Body::from(json!({"token":page["token"],"choice":{"start":0,"end":62000,"all":true,"exceptions":(0..61998).collect::<Vec<_>>()}}).to_string())).unwrap()
+        };
+        assert_eq!(
+            as_owner(linked_basis('b'))
+                .oneshot(submit())
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::GONE
+        );
+        let guard = solstone_core_journal_io::hold_lock(
+            dir.join(format!("likes-{}", store::identity_key(did))),
+            Default::default(),
+        )
+        .unwrap();
+        let response = as_owner(linked_basis('a')).oneshot(submit()).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            read_json(response).await["accounts"][0]["likes_job"]["total"],
+            2
+        );
+        assert_eq!(
+            db.query_row("SELECT COUNT(*) FROM like_moves", [], |r| r
+                .get::<_, i64>(0))
+                .unwrap(),
+            2
+        );
+        assert_eq!(
+            as_owner(linked_basis('a'))
+                .oneshot(submit())
+                .await
+                .unwrap()
+                .status(),
+            StatusCode::GONE
+        );
+        drop(guard);
     }
 
     #[tokio::test]
@@ -1122,6 +1348,7 @@ mod tests {
         let service = Service {
             root: root.path().to_path_buf(),
             slot: Default::default(),
+            review: Default::default(),
         };
         let attempt = seed_attempt(root.path(), "att-exch", None, true, Step::Exchanging);
         *service.slot.lock().unwrap() = Some(Arc::clone(&attempt));
@@ -1217,6 +1444,7 @@ mod tests {
         let service = Service {
             root: root.path().to_path_buf(),
             slot: Default::default(),
+            review: Default::default(),
         };
         let host_attempt = seed_attempt(root.path(), "att-host", None, false, Step::Exchanging);
         *service.slot.lock().unwrap() = Some(Arc::clone(&host_attempt));

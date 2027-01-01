@@ -26,7 +26,7 @@ use solstone_core_removals::{Action, Surface, Unit};
 use solstone_core_segment::ReturnedTail;
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 
-use crate::door::SegmentHold;
+use crate::door::{SegmentBatch, SegmentHold, Unheld};
 use crate::made_from::MadeFrom;
 use crate::notify::IndexNotify;
 use crate::receipt::{RemovedPath, Target};
@@ -35,11 +35,22 @@ use crate::receipt::{RemovedPath, Target};
 pub struct Recordings<'a> {
     index: &'a dyn IndexNotify,
     made: &'a dyn MadeFrom,
+    batch: Option<SegmentBatch>,
 }
 
 impl<'a> Recordings<'a> {
     pub fn new(index: &'a dyn IndexNotify, made: &'a dyn MadeFrom) -> Self {
-        Self { index, made }
+        Self {
+            index,
+            made,
+            batch: None,
+        }
+    }
+
+    /// Share the activity lease for one bounded set of recording moves.
+    pub fn begin_batch(&mut self, journal: &Path) -> Result<(), Unheld> {
+        self.batch = Some(SegmentBatch::acquire(journal)?);
+        Ok(())
     }
 
     /// Move one recording to the trash, as the owner's `action` from `surface`.
@@ -225,7 +236,15 @@ impl Kind for Recordings<'_> {
             }
             _ => None,
         };
-        let segment = SegmentHold::acquire(journal, &target)?;
+        let segment = match &self.batch {
+            Some(batch) => batch
+                .hold(journal, &target)
+                .map_err(|reason| match reason {
+                    Unheld::Busy(_) => "busy",
+                    Unheld::Failed(_) => "storage",
+                })?,
+            None => SegmentHold::acquire(journal, &target)?,
+        };
         let entity = solstone_core_entity::faceprints::hold_source_removal(journal)?;
         Ok(Box::new(RecordingHold {
             _source: source,

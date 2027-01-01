@@ -315,7 +315,7 @@
 
     function scheduleSyncPollIfNeeded() {
       if (ended() || !Array.isArray(state.accounts)) return;
-      const anySyncing = state.accounts.some((a) => a && a.connected && (a.phase === 'syncing' || (a.progress && a.progress.active)));
+      const anySyncing = state.accounts.some((a) => a && ((a.likes_job && a.likes_job.left && !a.likes_job.stalled) || (a.connected && (a.phase === 'syncing' || (a.progress && a.progress.active)))));
       if (!anySyncing) stopPoll('stopSyncPoll');
       else state.stopSyncPoll ||= frame.pollWith(ctx, () => fetchAccounts(true), POLL_SYNC_MS);
     }
@@ -980,6 +980,212 @@
       });
     }
 
+    function likeButton(key, click) {
+      const btn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.bluesky.likes.' + key),
+        { type: 'button', 'data-action': 'likes-' + key });
+      btn.addEventListener('click', click);
+      return btn;
+    }
+
+    function submitLikes(acct, body, close, expected) {
+      if (state.busy) return;
+      state.busy = true;
+      return change({
+        subject: 'bluesky likes ' + acct.did,
+        kind: 'choose',
+        who: accountLabel(acct),
+        path: '/likes',
+        body,
+        refused: [],
+        shown(read) {
+          const now = accountIn(read, acct.did);
+          const job = now && now.likes_job;
+          if (body.retry) return job && job.operation === body.retry && !job.stalled;
+          return job && (body.operation ? job.operation === body.operation && job.recovering : job.operation === expected);
+        },
+        ends() {
+          idle();
+          if (close) {
+            close(false);
+            state.activeModal = null;
+          }
+        },
+        saved() {
+          state.actionNotice = null;
+          render();
+          scheduleSyncPollIfNeeded();
+        },
+        failed(text) {
+          state.actionNotice = { tone: 'err', text };
+          render();
+        },
+      });
+    }
+
+    function savedLikes(card, acct) {
+      const job = acct.likes_job;
+      const actions = frame.el(doc, 'div', 'ss-act-row');
+      if (job) {
+        const progress = [['done', frame.formatCount(job.total - job.left)], ['total', frame.formatCount(job.total)]];
+        const line = job.left
+          ? t(job.recovering ? 'journal.window.sources.bluesky.likes.recovering' : 'journal.window.sources.bluesky.likes.moving', progress)
+          : t(job.recovering ? 'journal.window.sources.bluesky.likes.back' : 'journal.window.sources.bluesky.likes.moved', counted(job.done));
+        const detail = job.stalled ? '' : job.left ? t('journal.window.sources.bluesky.likes.retry')
+          : job.skipped ? t('journal.window.sources.bluesky.likes.skipped', counted(job.skipped)) : '';
+        card.appendChild(frame.text(doc, 'p', 'ss-helper-note', [line, detail].join(' ').trim(), { role: 'status' }));
+        if (job.stalled) {
+          card.appendChild(frame.renderNotice(doc, { tone: 'err', text: t('journal.window.sources.bluesky.err.storage') }));
+          const retry = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.selective.action.try.again'), { type: 'button' });
+          retry.addEventListener('click', () => submitLikes(acct, { retry: job.operation }));
+          card.appendChild(retry);
+        }
+        if (job.left) return;
+        if (!job.recovering && job.done) {
+          actions.appendChild(likeButton('undo', () => submitLikes(acct, { did: acct.did, operation: job.operation })));
+          actions.appendChild(frame.text(doc, 'a', 'ss-btn', t('journal.window.sources.bluesky.likes.trash'), { href: '/app/settings#trash' }));
+        }
+      }
+      if (acct.counts && acct.counts.like) actions.appendChild(likeButton('review', () => reviewLikes(acct)));
+      if (actions.children.length) card.appendChild(actions);
+    }
+
+    function reviewLikes(acct) {
+      if (state.busy) return;
+      closeModal();
+      const dates = frame.el(doc, 'div', 'ss-act-row');
+      const all = likeButton('clear', () => {
+        allPages = !allPages;
+        exceptions.clear();
+        draw();
+      });
+      all.setAttribute('data-action', 'likes-all');
+      const list = frame.el(doc, 'div', 'bsky-likes-list');
+      const nav = frame.el(doc, 'div', 'ss-act-row');
+      const previous = likeButton('previous', () => loadPage(Math.max(0, offset - pageSize)));
+      const next = likeButton('next', () => loadPage(offset + page.rows.length));
+      const position = frame.el(doc, 'span', 'ss-helper-note', { role: 'status' });
+      nav.appendChild(previous);
+      nav.appendChild(position);
+      nav.appendChild(next);
+      const days = frame.el(doc, 'p', 'ss-helper-note');
+      const nodes = [dates, all, list, nav, frame.text(doc, 'p', null, t('journal.window.sources.bluesky.likes.local')), days];
+      if (acct.connected && !acct.paused && acct.selection && Array.isArray(acct.selection.kinds) && acct.selection.kinds.includes('like')) {
+        nodes.push(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.bluesky.likes.future')));
+      }
+      const exceptions = new Set();
+      let page = null;
+      let offset = 0;
+      let pageSize = 0;
+      let allPages = false;
+      let seq = 0;
+      let ready = false;
+      const modal = frame.openConfirmModal(doc, ctx, root, {
+        id: 'bluesky-likes',
+        title: t('journal.window.sources.bluesky.likes.title', [['account', accountLabel(acct)]]),
+        bodyNodes: nodes,
+        confirmLabel: t('journal.window.sources.bluesky.likes.move', counted(0)),
+        danger: true,
+        onCancel() { state.activeModal = null; },
+        onConfirm(close) {
+          if (!ready || !selected()) return;
+          const choice = { start: page.start, end: page.end, all: allPages, exceptions: Array.from(exceptions) };
+          return submitLikes(acct, { token: page.token, choice }, close, page.operation);
+        },
+      });
+      state.activeModal = modal;
+      const iso = (day) => day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6);
+      function dateField(key) {
+        const label = frame.text(doc, 'label', 'ss-helper-note', t('journal.window.sources.bluesky.likes.' + key));
+        const field = frame.el(doc, 'input', null, { type: 'date' });
+        field.disabled = true;
+        field.addEventListener('change', () => {
+          allPages = false;
+          exceptions.clear();
+          loadPage(0);
+        });
+        label.appendChild(field);
+        dates.appendChild(label);
+        return field;
+      }
+      const from = dateField('from');
+      const through = dateField('through');
+      function selected() {
+        return allPages ? page.end - page.start - exceptions.size : exceptions.size;
+      }
+      function updateCount() {
+        const n = ready ? selected() : 0;
+        modal.confirmBtn.disabled = !n;
+        modal.confirmBtn.textContent = t('journal.window.sources.bluesky.likes.move', counted(n));
+      }
+      function draw() {
+        const total = page.end - page.start;
+        all.disabled = !total;
+        all.textContent = allPages ? t('journal.window.sources.bluesky.likes.clear') : t('journal.window.sources.bluesky.likes.all', counted(total));
+        previous.disabled = offset === 0;
+        next.disabled = offset + page.rows.length >= total;
+        position.textContent = total ? t('journal.window.sources.bluesky.likes.page', [
+          ['first', frame.formatCount(offset + 1)], ['last', frame.formatCount(offset + page.rows.length)], ['total', frame.formatCount(total)],
+        ]) : t('journal.window.sources.bluesky.likes.empty');
+        list.textContent = '';
+        list.scrollTop = 0;
+        page.rows.forEach((row) => {
+          const label = frame.el(doc, 'label', 'bsky-like');
+          const input = frame.el(doc, 'input', null, { type: 'checkbox' });
+          input.checked = allPages !== exceptions.has(row.index);
+          input.addEventListener('change', () => {
+            if (input.checked === allPages) exceptions.delete(row.index);
+            else exceptions.add(row.index);
+            updateCount();
+          });
+          label.appendChild(input);
+          const time = row.time.slice(0, 2) + ':' + row.time.slice(2, 4) + ':' + row.time.slice(4, 6);
+          const entry = frame.text(doc, 'span', null, iso(row.day) + ' · ' + time);
+          entry.appendChild(frame.text(doc, 'small', null, row.target || t('journal.window.sources.bluesky.likes.unknown')));
+          label.appendChild(entry);
+          list.appendChild(label);
+        });
+        updateCount();
+      }
+      async function loadPage(at) {
+        const request = ++seq;
+        ready = false;
+        updateCount();
+        previous.disabled = next.disabled = all.disabled = true;
+        list.textContent = '';
+        const query = new URLSearchParams();
+        if (page) {
+          if (!from.value || !through.value || from.value > through.value) {
+            position.textContent = t('journal.window.sources.bluesky.likes.dates');
+            return;
+          }
+          query.set('token', page.token);
+          query.set('from', from.value.replace(/-/g, ''));
+          query.set('through', through.value.replace(/-/g, ''));
+          query.set('offset', String(at));
+        } else query.set('did', acct.did);
+        position.textContent = t('journal.window.sources.bluesky.likes.loading');
+        try {
+          const data = await ctx.read(API_BASE + '/likes?' + query, { fresh: true });
+          if (ended() || state.activeModal !== modal || request !== seq) return;
+          if (!data || data.did !== acct.did || !Array.isArray(data.rows)) throw new Error('likes');
+          if (!page) {
+            from.value = iso(data.first);
+            through.value = iso(data.last);
+            from.disabled = through.disabled = false;
+            pageSize = data.rows.length;
+            days.textContent = t('journal.window.sources.bluesky.likes.days', counted(data.days));
+          }
+          page = data;
+          offset = at;
+          ready = true;
+          draw();
+        } catch (_) {
+          if (request === seq) position.textContent = t('journal.window.sources.bluesky.likes.error');
+        }
+      }
+      loadPage(0);
+    }
+
     function openDisconnectModal(acct) {
       if (state.busy) return;
       closeModal();
@@ -1540,6 +1746,7 @@
         });
       }
       card.appendChild(frame.renderFactsList(doc, facts));
+      savedLikes(card, acct);
 
       // Account details fold (DID + unsupported collections)
       const unsup = Array.isArray(acct.unsupported_collections) ? acct.unsupported_collections : [];
