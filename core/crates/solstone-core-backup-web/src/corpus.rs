@@ -1110,7 +1110,6 @@ impl ScriptRunner {
         }
     }
 
-    #[cfg(unix)]
     #[cfg(feature = "full-tests")]
     fn argv_heads(&self) -> Vec<String> {
         self.calls
