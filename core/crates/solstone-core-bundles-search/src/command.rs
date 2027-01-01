@@ -90,7 +90,7 @@ fn run(command: Command, search: &Search<'_>) -> Result<Value, SearchError> {
             after,
             limit,
         } => json!(search.copies(&id, after, limit)?),
-        Command::Copies { after, limit, .. } => json!(search.shared(after, limit)?),
+        Command::Copies { after, limit, .. } => json!(search.shared(None, after, limit)?),
         Command::Inside { id, entry } => json!(search.about(&id, entry)?),
         Command::Folder {
             id,

@@ -81,6 +81,15 @@ pub(crate) fn keys(text: &str) -> String {
     keys
 }
 
+/// Whether a name has all that's typed, in any order. What a search finds by a
+/// name this does too, and also what's only a part of a word.
+pub fn is_in_name(typed: &str, name: &str) -> bool {
+    let name = keys(name);
+    let mut parts = typed.split_whitespace().peekable();
+    let has_any = parts.peek().is_none() || typed.contains(char::is_alphanumeric);
+    has_any && parts.all(|part| name.contains(&keys(part)))
+}
+
 /// It never ends a word, and is no word by itself.
 fn belongs(c: char) -> bool {
     // Joiners, a soft hyphen, and the marks of narrow Japanese letters.
@@ -276,6 +285,27 @@ mod tests {
             };
             others.iter().cloned().all(has) && last.first(text).is_some()
         })
+    }
+
+    #[test]
+    fn what_a_name_has() {
+        for (typed, name, has) in [
+            ("cafe", "Photos of the Caf\u{e9}", true),
+            ("CAF\u{c9} of", "photos of the cafe", true),
+            ("n", "Ann", true),
+            ("", "Ann", true),
+            (" ", "Ann", true),
+            ("!", "Ann", false),
+            ("ann !", "Ann", true),
+            ("ann bob", "Ann", false),
+            ("2019-07", "Lake 2019-07-04", true),
+            ("\u{6771}\u{4eac}", "\u{6771}\u{4eac}2019", true),
+        ] {
+            assert_eq!(is_in_name(typed, name), has, "{typed} in {name}");
+            if finds(typed, name) {
+                assert!(is_in_name(typed, name), "{typed} in {name}");
+            }
+        }
     }
 
     #[test]

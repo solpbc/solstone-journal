@@ -9,10 +9,10 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use solstone_core_bundles::{
-    JournalDisk, JournalKey, ThisComputer, WorkError, Workspace, answer, stop_when_asked,
+    JournalDisk, JournalKey, ThisComputer, WorkError, Workspace, answer, give_way, stop_when_asked,
 };
 
-use crate::{Bundles, Done, JournalError};
+use crate::{Bundles, Done, JournalError, Tools, work};
 
 const FAILED: u8 = 1;
 const USAGE: u8 = 64;
@@ -32,6 +32,9 @@ enum Command {
 /// Runs the command and gives its exit code.
 pub fn run_command(args: &[OsString], journal: &Path) -> u8 {
     let command = args.first().and_then(|command| command.to_str());
+    if command == Some("work") && args.len() == 1 {
+        return in_the_background(journal);
+    }
     if !command.is_some_and(|command| ["parts", "import", "remove"].contains(&command)) {
         return solstone_core_bundles_search::run_command(args, journal);
     }
@@ -86,6 +89,25 @@ fn run(command: Command, bundles: &Bundles<'_>) -> Done<Value> {
             json!({"import": {"id": staged.import_id, "new": staged.new}})
         }
     })
+}
+
+/// Does all there is to do. It answers nothing, and only its exit code says whether something went wrong
+/// that isn't on any record.
+fn in_the_background(journal: &Path) -> u8 {
+    // What something panics with can have a piece of a file in it.
+    std::panic::set_hook(Box::new(|_| {}));
+    give_way();
+    let (room, key) = (JournalDisk(journal.into()), JournalKey(journal.into()));
+    let tools = Tools {
+        room: &room,
+        disks: &ThisComputer,
+        recovery: &key,
+    };
+    let done = stop_when_asked().map_err(JournalError::from);
+    match done.and_then(|asked| work(journal, &tools, asked)) {
+        Ok(()) => 0,
+        Err(_) => FAILED,
+    }
 }
 
 fn said(error: &JournalError) -> Value {

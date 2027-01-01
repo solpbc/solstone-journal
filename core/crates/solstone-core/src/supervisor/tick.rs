@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_callosum::{
     CallosumEnvelope, CallosumSocketServer, DurableEvent, append_durable_event,
 };
-use solstone_core_journal_config::read_journal_config;
+use solstone_core_journal_config::{bundles_released, read_journal_config};
 use solstone_core_journal_io::day_path;
 use solstone_core_local::{LocalEndpointResolution, resolve_local_endpoint};
 use solstone_core_system::lifecycle::{
@@ -52,6 +52,9 @@ const MAX_INBOUND_PER_TICK: usize = 256;
 /// merge left behind. With the transcribe crate's age floor, a leftover outlives
 /// its writer by about two hours at most while the journal runs.
 const SCRATCH_SWEEP_INTERVAL: Duration = Duration::from_secs(3600);
+const BUNDLES_LOOK_EVERY: Duration = Duration::from_secs(60);
+/// The background work on bundles, whoever starts it.
+const BUNDLES_WORK: &str = "bundles-work";
 
 struct AppProcessSample {
     service: HostedServiceKind,
@@ -381,6 +384,13 @@ pub(crate) async fn run(
             wall.timestamp().as_millisecond() as u64,
             Duration::from_secs(30),
         );
+        check_bundles(
+            &state.journal,
+            &state.queue,
+            &mut state.last_bundles_look,
+            &mut state.bundles_look,
+            tick,
+        );
         check_activity_settle(
             &state.journal,
             &state.queue,
@@ -607,6 +617,53 @@ pub(crate) fn check_index_todo(
         Ok(false) => {}
         Err(error) => {
             log::warn!(target: "solstone::indexer", "could not check queued search work: {error}")
+        }
+    }
+}
+
+/// Start the background work on bundles when a look found any. A drive that's
+/// plugged in again is enough for that, so it's looked for every minute. It can
+/// read many records, so it runs beside the loop, one at a time, and a stop
+/// doesn't wait for it.
+fn check_bundles(
+    journal: &Path,
+    queue: &TaskQueue,
+    last_look: &mut Option<Instant>,
+    look: &mut Option<std::thread::JoinHandle<bool>>,
+    tick: Instant,
+) {
+    if look.as_ref().is_some_and(|look| look.is_finished()) {
+        let found = look.take().is_some_and(|look| look.join().unwrap_or(false));
+        if found && !queue.contains_reference(BUNDLES_WORK) {
+            submit_task(
+                queue,
+                canonical_journal_command(["__bundles", "work"]),
+                BUNDLES_WORK.into(),
+                None,
+                None,
+            );
+        }
+    }
+    let is_soon =
+        last_look.is_some_and(|last| tick.saturating_duration_since(last) < BUNDLES_LOOK_EVERY);
+    if look.is_some() || is_soon {
+        return;
+    }
+    *last_look = Some(tick);
+    if !journal.join("bundles").is_dir()
+        || !bundles_released(journal)
+        || queue.contains_reference(BUNDLES_WORK)
+    {
+        return;
+    }
+    let journal = journal.to_path_buf();
+    let started = std::thread::Builder::new()
+        .name("bundles-look".to_owned())
+        .spawn(move || solstone_core_bundles_journal::is_work_left(&journal));
+    match started {
+        Ok(started) => *look = Some(started),
+        Err(error) => {
+            log::warn!(target: "solstone::supervisor", "could not look for work on bundles: {error}");
         }
     }
 }
@@ -1687,6 +1744,8 @@ mod tests {
             last_index_todo_scan: None,
             review: Default::default(),
             index_checks: None,
+            last_bundles_look: None,
+            bundles_look: None,
             wedge: solstone_core_system::provider_runtime::WedgeState::default(),
             timing: super::super::runtime::SupervisorTiming {
                 tick_interval: Duration::from_secs(1),
@@ -1794,6 +1853,46 @@ mod tests {
             Duration::from_secs(30),
         );
         assert!(!delayed_state.queue.contains_reference("index-todo"));
+    }
+
+    #[cfg(unix)]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn work_on_bundles_starts_by_itself_and_only_when_there_is_any() {
+        let journal = TempDir::new().unwrap();
+        let state = queue_only_state(journal.path()).await;
+        let asks = journal.path().join("bundles/.workspace/asks");
+        let set = |config: &str| {
+            fs::create_dir_all(journal.path().join("config")).unwrap();
+            fs::write(journal.path().join("config/journal.json"), config).unwrap();
+        };
+        let look = || {
+            let (mut last, mut look) = (None, None);
+            let origin = Instant::now();
+            check_bundles(journal.path(), &state.queue, &mut last, &mut look, origin);
+            let began = look.is_some();
+            while look.as_ref().is_some_and(|look| !look.is_finished()) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            let soon = origin + Duration::from_secs(1);
+            check_bundles(journal.path(), &state.queue, &mut last, &mut look, soon);
+            assert!(look.is_none());
+            began
+        };
+        set(r#"{"bundles":{"released":true}}"#);
+        assert!(!look());
+        fs::create_dir_all(&asks).unwrap();
+        assert!(look());
+        assert!(!state.queue.contains_reference(BUNDLES_WORK));
+        let ask = format!("{:020}-{}.json", 1, "0a".repeat(16));
+        fs::write(asks.join(ask), r#"{"ask":"off"}"#).unwrap();
+        set("{}");
+        assert!(!look());
+        assert!(!state.queue.contains_reference(BUNDLES_WORK));
+        set(r#"{"bundles":{"released":true}}"#);
+        assert!(look());
+        assert!(state.queue.contains_reference(BUNDLES_WORK));
+        // It's there, so nobody has to look.
+        assert!(!look());
     }
 
     #[cfg(unix)]

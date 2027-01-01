@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_journal_io::atomic::sync_file;
 
 use crate::disk::{self, Step};
+use crate::drives::Looks;
 use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Found, Lengths, Why};
 use crate::meter::{hex, sha256};
@@ -23,8 +24,8 @@ use crate::save::{Halt, Hashed, Names, Ran, Ready, Save};
 use crate::saved::{Held, Key, Piece, text};
 use crate::seal::Secret;
 use crate::workspace::{
-    Counts, Done, Lines, WorkError, Workspace, create_private, is_folder, is_id, isnt_there,
-    no_room, read_json, signed, write_private_json,
+    Counts, Done, Lines, StoredPath, WorkError, Workspace, create_private, is_folder, is_for_now,
+    is_id, isnt_there, no_room, read_json, signed, write_private_json,
 };
 
 /// There's only one for now. Later ones add to a bundle and change nothing.
@@ -39,6 +40,14 @@ pub(crate) struct About {
     pub(crate) added: String,
     left_out_journal: bool,
     as_is: Vec<String>,
+    #[serde(default)]
+    from: Looks,
+    /// What it was made from, to say that it's here already. Not for showing.
+    #[serde(default)]
+    source: Vec<StoredPath>,
+    /// The volume that each of them was on.
+    #[serde(default)]
+    volumes: Vec<Option<String>>,
 }
 
 /// `batches/<number>/batch.json`. It never changes.
@@ -154,6 +163,12 @@ pub struct Saved {
     pub years: Years,
     /// A few files with a preview, for showing.
     pub shown: Vec<u64>,
+    pub from: Looks,
+    /// What it was made from, and the volume that each was on. Not for showing.
+    #[serde(skip)]
+    pub paths: Vec<PathBuf>,
+    #[serde(skip)]
+    pub volumes: Vec<Option<String>>,
     /// The places that have all of it, as far as anyone knows.
     pub places: Vec<String>,
 }
@@ -190,9 +205,10 @@ impl Workspace<'_> {
                 }
                 continue;
             };
-            let has_all = places.iter().filter(|place| {
-                let batches = place.holds.get(id);
-                batches.is_some_and(|batches| batches.get(&FIRST).is_some_and(|hold| hold.full))
+            let used = places.iter().filter(|place| place.lost.is_none());
+            let has_all = used.filter(|place| {
+                let hold = place.holds.get(id).and_then(|batches| batches.get(&FIRST));
+                hold.is_some_and(|hold| hold.full && !hold.stale)
             });
             bundles.saved.push(Saved {
                 id: id.to_owned(),
@@ -209,6 +225,9 @@ impl Workspace<'_> {
                 nothing: batch.nothing,
                 years: batch.years,
                 shown: batch.shown,
+                from: about.from,
+                paths: about.source.iter().map(StoredPath::path).collect(),
+                volumes: about.volumes,
                 places: has_all.map(|place| place.id.clone()).collect(),
             });
         }
@@ -263,15 +282,48 @@ impl Workspace<'_> {
         Ok(names)
     }
 
+    /// The names of all its pieces. An error when that can't be told for each.
+    pub(crate) fn pieces_on_record(&self, bundle: &str) -> Done<HashSet<String>> {
+        let mut names = HashSet::new();
+        let batches = self.journal.join("bundles").join(bundle).join("batches");
+        for batch in fs::read_dir(batches)? {
+            let number = batch?.file_name();
+            let number = number.to_str().and_then(|name| name.parse().ok());
+            let number = number.ok_or(WorkError::Damaged)?;
+            for piece in self.pieces_of(bundle, number)? {
+                names.insert(piece?.name);
+            }
+        }
+        match names.is_empty() {
+            true => Err(WorkError::Damaged),
+            false => Ok(names),
+        }
+    }
+
     /// Where the pieces with its files are written down. A line that went
     /// missing there would be a piece that nobody looks for.
     pub(crate) fn open_pieces(&self, bundle: &str, number: u32) -> Done<File> {
-        let file = self.batch_folder(bundle, number).join("pieces");
-        let mut file = File::open(file).map_err(|_| WorkError::Damaged)?;
+        self.open_whole(bundle, number, "pieces", |batch| &batch.pieces)
+    }
+
+    /// Opens one of its records, when it's all there.
+    pub(crate) fn open_whole(
+        &self,
+        bundle: &str,
+        number: u32,
+        name: &str,
+        print: fn(&Batch) -> &Print,
+    ) -> Done<File> {
+        let hurt = |error: io::Error| match is_for_now(&error) {
+            true => error.into(),
+            false => WorkError::Damaged,
+        };
+        let file = self.batch_folder(bundle, number).join(name);
+        let mut file = File::open(file).map_err(hurt)?;
         let mut said = Hashed::new(io::sink());
-        io::copy(&mut file, &mut said).map_err(|_| WorkError::Damaged)?;
+        io::copy(&mut file, &mut said).map_err(hurt)?;
         let (length, sha256) = (said.length, hex(&said.sha256.finalize()));
-        if (Print { length, sha256 }) != self.batch(bundle, number)?.pieces {
+        if (Print { length, sha256 }) != *print(&self.batch(bundle, number)?) {
             return Err(WorkError::Damaged);
         }
         file.rewind()?;
@@ -311,6 +363,9 @@ impl Save<'_, '_> {
             added: self.job.added.clone(),
             left_out_journal: self.job.left_out_journal,
             as_is: self.job.as_is.clone(),
+            from: self.job.from,
+            source: self.job.source.clone(),
+            volumes: self.job.volumes.clone(),
         };
         write_private_json(&done.join("bundle.json"), &about)?;
         let (contents, insides, told) = self.write_contents(&batch)?;
@@ -371,11 +426,11 @@ impl Save<'_, '_> {
         if keys.of(&self.id).is_empty() || !self.drive.still_there() {
             return Err(WorkError::PlaceGone.into());
         }
-        let now = jiff::Timestamp::now().to_string();
         let hold = Hold {
             full: true,
-            checked: now,
+            checked: self.since.clone(),
             bad: Vec::new(),
+            stale: false,
         };
         let batches = self.place.holds.entry(self.id.clone()).or_default();
         batches.insert(FIRST, hold);

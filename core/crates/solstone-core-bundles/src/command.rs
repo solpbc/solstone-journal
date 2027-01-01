@@ -124,6 +124,12 @@ pub fn stop_when_asked() -> io::Result<Arc<AtomicBool>> {
     Ok(stop)
 }
 
+/// Whatever else the computer does comes before this from now on.
+pub fn give_way() {
+    #[cfg(unix)]
+    let _ = rustix::process::nice(19);
+}
+
 fn recover_from(from: &Path, to: &Path, stop: &AtomicBool) -> Result<Recovered, RecoverError> {
     let mut key = String::new();
     io::stdin().take(1 << 10).read_to_string(&mut key)?;

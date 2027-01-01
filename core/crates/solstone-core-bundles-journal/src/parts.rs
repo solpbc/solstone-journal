@@ -10,7 +10,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use solstone_core_bundles::{Content, Entry, Sought, Taken, What, WorkError};
+use solstone_core_bundles::{Content, Entry, Rest, Sought, Taken, What, WorkError, Workspace};
 use solstone_core_import_web::kept_file::{EXPORT_ENDINGS, recognized_upload};
 
 use crate::bring::name;
@@ -79,6 +79,14 @@ pub enum Why {
     NoRoom,
     /// It isn't what was listed any more, or can't be read.
     FileChanged,
+    /// Whoever was asked about it took everything with them, twice.
+    KeptFailing,
+}
+
+impl Parts {
+    fn is_current(&self) -> bool {
+        self.by == env!("CARGO_PKG_VERSION") && !self.ask_again
+    }
 }
 
 impl Bundles<'_> {
@@ -88,7 +96,7 @@ impl Bundles<'_> {
     pub fn parts(&self, bundle: &str) -> Done<Parts> {
         let kept: Option<Parts> = self.workspace.kept_parts(bundle)?;
         let kept = match kept {
-            Some(kept) if kept.by == env!("CARGO_PKG_VERSION") && !kept.ask_again => {
+            Some(kept) if kept.is_current() => {
                 return Ok(kept);
             }
             kept => kept,
@@ -105,6 +113,21 @@ impl Bundles<'_> {
             }
             (Err(error), kept) => kept.ok_or(error),
         }
+    }
+
+    /// The bundles that [`Bundles::parts`] would have to ask about, listed or
+    /// saved.
+    pub(crate) fn unsorted(&self) -> Done<Vec<String>> {
+        let listed = self.workspace.list()?.into_iter();
+        let listed = listed.filter(|bundle| bundle.rest == Rest::Listed);
+        let mut all: Vec<_> = listed.map(|bundle| bundle.id).collect();
+        let saved = self.workspace.saved_bundles()?.saved.into_iter();
+        all.extend(saved.map(|saved| saved.id));
+        all.retain(|bundle| {
+            let kept: Option<Parts> = self.workspace.kept_parts(bundle).ok().flatten();
+            !kept.is_some_and(|kept| kept.is_current())
+        });
+        Ok(all)
     }
 
     fn ask(&self, bundle: &str) -> Done<Parts> {
@@ -202,6 +225,9 @@ impl Survey {
     }
 }
 
+/// The importer that knows it, if one does, or why nobody was asked.
+type Answer = Result<Option<&'static str>, Why>;
+
 struct Asking<'b> {
     bundles: &'b Bundles<'b>,
     bundle: &'b str,
@@ -210,8 +236,9 @@ struct Asking<'b> {
     asked: [usize; EXPORT_ENDINGS.len()],
     /// The archives that are an export.
     taken_for: HashMap<u64, &'static str>,
-    /// What was said about the same bytes before, under any name.
-    known: HashMap<String, Option<&'static str>>,
+    /// What was said about the same bytes before, under any name. That one of
+    /// them couldn't be read isn't here.
+    known: HashMap<String, Answer>,
     parts: Vec<Part>,
     skipped: Vec<(u64, Why)>,
     count: u64,
@@ -269,26 +296,35 @@ impl Asking<'_> {
             };
             match workspace.is_in_place(&sought) {
                 Ok(()) => {
-                    let importer = self.look(path, entry);
-                    self.answer(&sought, &ask, importer);
+                    let answer = self.look(path, entry);
+                    self.answer(&sought, &ask, answer);
                 }
                 Err(WorkError::FileChanged) => self.skip(entry.id, Why::FileChanged),
                 Err(error) => return Err(error.into()),
             }
         }
-        // By what's in the way the first time, so that nothing is taken out
-        // that was asked about under another name.
-        let mut first: HashMap<String, u64> = HashMap::new();
-        let (mut take, mut again) = (Vec::new(), Vec::new());
-        for sought in elsewhere {
+        // When one can't be read, the next one like it gets its turn.
+        let unread = self.take(elsewhere, &ask)?;
+        let unread = self.take(unread, &ask)?;
+        for sought in &unread {
             let Some(entry) = sought.file() else { continue };
-            let is = entry.sha256.clone().unwrap_or_default();
-            if self.known.contains_key(&is) || first.contains_key(&is) {
-                again.push(sought);
-            } else {
-                first.insert(is, entry.id);
-                take.push(sought);
-            }
+            self.skip(entry.id, Why::FileChanged);
+        }
+        Ok(())
+    }
+
+    /// Takes these out and asks about them, and nothing twice that's the same.
+    /// What's left are the ones like those that couldn't be read.
+    fn take(&mut self, all: Vec<Sought>, ask: &HashMap<u64, Candidate>) -> Done<Vec<Sought>> {
+        let workspace = self.bundles.workspace;
+        let is = |sought: &Sought| sought.file().and_then(|entry| entry.sha256.clone());
+        let mut first = HashSet::new();
+        let (take, again): (Vec<_>, Vec<_>) = all.into_iter().partition(|sought| {
+            let is = is(sought).unwrap_or_default();
+            !self.known.contains_key(&is) && first.insert(is)
+        });
+        if take.is_empty() && again.is_empty() {
+            return Ok(Vec::new());
         }
         let mut answers = HashMap::new();
         let mut trouble: Option<WorkError> = None;
@@ -303,10 +339,10 @@ impl Asking<'_> {
                 Ok(file) => {
                     drop(file);
                     let path = folder.path(&of(entry));
-                    let importer = look(&path, name(&entry.path));
+                    let answer = look(workspace, &path, entry);
                     // The next one with this ending makes it empty anyway.
                     let _ = fs::remove_file(path);
-                    Ok(importer)
+                    answer
                 }
                 Err(WorkError::NoRoom(_)) => Err(Why::NoRoom),
                 Err(WorkError::FileChanged | WorkError::Damaged) => Err(Why::FileChanged),
@@ -321,49 +357,56 @@ impl Asking<'_> {
         if let Some(error) = trouble {
             return Err(error.into());
         }
+        let mut too_big = HashSet::new();
         for sought in &take {
             let Some(entry) = sought.file() else { continue };
-            match answers.remove(&entry.id) {
-                Some(Ok(importer)) => {
-                    let is = entry.sha256.clone().unwrap_or_default();
-                    self.known.insert(is, importer);
-                    self.answer(sought, &ask, importer);
+            if let Some(answer) = answers.remove(&entry.id) {
+                let is = is(sought).unwrap_or_default();
+                match answer {
+                    // That's about this one copy of it.
+                    Err(Why::FileChanged) => {}
+                    Err(Why::NoRoom) => {
+                        too_big.insert(is);
+                    }
+                    answer => {
+                        self.known.insert(is, answer);
+                    }
                 }
-                Some(Err(why)) => self.skip(entry.id, why),
-                None => {}
+                self.answer(sought, ask, answer);
             }
         }
-        for sought in &again {
+        let mut unread = Vec::new();
+        for sought in again {
             let Some(entry) = sought.file() else { continue };
-            let is = entry.sha256.as_deref().unwrap_or_default();
-            match self.known.get(is).copied() {
+            let is = is(&sought).unwrap_or_default();
+            match self.known.get(&is).copied() {
                 // It's offered once.
-                Some(Some(importer)) => {
+                Some(Ok(Some(importer))) => {
                     self.taken_for.insert(entry.id, importer);
                 }
-                Some(None) => {}
-                None => self.skip(entry.id, Why::FileChanged),
+                Some(Ok(None)) => {}
+                Some(Err(why)) => self.skip(entry.id, why),
+                None if too_big.contains(&is) => self.skip(entry.id, Why::NoRoom),
+                None => unread.push(sought),
             }
         }
-        Ok(())
+        Ok(unread)
     }
 
-    fn look(&mut self, path: &Path, entry: &Entry) -> Option<&'static str> {
+    fn look(&mut self, path: &Path, entry: &Entry) -> Answer {
         let is = entry.sha256.clone().unwrap_or_default();
         *self
             .known
             .entry(is)
-            .or_insert_with(|| look(path, name(&entry.path)))
+            .or_insert_with(|| look(self.bundles.workspace, path, entry))
     }
 
-    fn answer(
-        &mut self,
-        sought: &Sought,
-        asked: &HashMap<u64, Candidate>,
-        importer: Option<&'static str>,
-    ) {
-        let (Some(importer), Some(entry)) = (importer, sought.file()) else {
-            return;
+    fn answer(&mut self, sought: &Sought, asked: &HashMap<u64, Candidate>, answer: Answer) {
+        let Some(entry) = sought.file() else { return };
+        let importer = match answer {
+            Ok(Some(importer)) => importer,
+            Ok(None) => return,
+            Err(why) => return self.skip(entry.id, why),
         };
         self.taken_for.insert(entry.id, importer);
         let around = asked.get(&entry.id).map(|one| self.survey.around(one));
@@ -420,9 +463,15 @@ fn around_of(sought: &Sought) -> Vec<String> {
     sought.around().into_iter().map(str::to_owned).collect()
 }
 
-/// An importer that gives up on something odd hasn't recognized it.
-fn look(path: &Path, name: &str) -> Option<&'static str> {
-    catch_unwind(AssertUnwindSafe(|| recognized_upload(path, name)))
-        .ok()
-        .flatten()
+/// An importer that gives up on something odd hasn't recognized it. Neither has
+/// one that took the whole process with it, and then it isn't asked forever.
+fn look(workspace: &Workspace<'_>, path: &Path, entry: &Entry) -> Answer {
+    let is = entry.sha256.as_deref().unwrap_or_default();
+    if !workspace.asks_about(is).unwrap_or(true) {
+        return Err(Why::KeptFailing);
+    }
+    let name = name(&entry.path);
+    let importer = catch_unwind(AssertUnwindSafe(|| recognized_upload(path, name)));
+    let _ = workspace.was_answered();
+    Ok(importer.ok().flatten())
 }

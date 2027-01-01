@@ -177,6 +177,11 @@ pub(crate) fn format(head: &[u8], path: &str) -> Option<Format> {
     })
 }
 
+/// Whether a file with this name can be looked inside, if its bytes agree.
+pub fn opens(name: &str) -> bool {
+    format(&[], name).is_some_and(|format| format != Format::Other)
+}
+
 /// What a single compressed file is called once it's unpacked, and whether
 /// that name says it's a tar.
 pub(crate) fn unpacked_name(path: &str) -> (String, bool) {
@@ -205,4 +210,19 @@ pub(crate) fn read_as(path: &str, format: Format) -> String {
     let (inside, _) = unpacked_name(path);
     let hidden = if inside.starts_with("._") { "._" } else { "" };
     format!("{hidden}.{}", extension(&inside).unwrap_or_default())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_can_be_looked_inside_by_its_name() {
+        for name in ["a.zip", "A.TGZ", "b.tar.gz", "c.tar", "mail.mbox.gz"] {
+            assert!(opens(name), "{name}");
+        }
+        for name in ["c.7z", "d.jpg", "e.docx", "._a.zip", "notes", "f.iso"] {
+            assert!(!opens(name), "{name}");
+        }
+    }
 }

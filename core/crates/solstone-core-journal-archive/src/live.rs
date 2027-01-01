@@ -122,7 +122,7 @@ pub(crate) fn is_live_atomic_rewritable(member: &str) -> bool {
             ..,
         ] => true,
         // A saved bundle never changes. Its keys and the drives it's on do.
-        ["bundles", "keys.age"] | ["bundles", "places", _] => true,
+        ["bundles", "keys.age" | "owner.json"] | ["bundles", "places", _] => true,
         // A week is written again when its corrections ask for it.
         ["reflections", "weekly", _] => true,
         // A tile's blobs and manifests are named by their content and never rewritten.
@@ -203,6 +203,7 @@ mod tests {
         for (member, changes) in [
             ("bundles/keys.age", true),
             ("bundles/places/0123.json", true),
+            ("bundles/owner.json", true),
             ("bundles/0123/bundle.json", false),
             ("bundles/0123/batches/1/pieces", false),
         ] {

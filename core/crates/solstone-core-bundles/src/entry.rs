@@ -140,4 +140,7 @@ pub enum Problem {
     /// It kept changing while it was being read.
     Changed,
     CouldNotRead,
+    /// A folder that a system keeps for itself on every drive, and it doesn't
+    /// open. Nothing of the owner's is in it.
+    SystemsOwn,
 }

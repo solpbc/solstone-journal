@@ -27,7 +27,7 @@ use crate::place::Drive;
 use crate::read::Content;
 use crate::readat::{Bytes, Cursor, FileBytes, part};
 use crate::save::{Hashed, Names};
-use crate::saved::Piece;
+use crate::saved::{self, Piece};
 use crate::scratch::Scratch;
 use crate::seal::{self, Secret};
 use crate::tarball::{Feed, Tar};
@@ -153,6 +153,56 @@ impl Workspace<'_> {
             see(&content?);
         }
         Ok(())
+    }
+
+    /// The files of some saved bundles that another one has nowhere, however
+    /// deep. One whose record is damaged isn't in there, because nobody can tell.
+    pub fn not_in(&self, bundles: &[String], other: &str) -> Done<HashMap<String, Vec<String>>> {
+        let print = |content: &Content| {
+            let is = content.entry.sha256.as_ref()?;
+            (!content.not_saved).then(|| saved::print(Some(is)))
+        };
+        let own = |content: &Content| print(content).filter(|_| content.entry.parent.is_none());
+        // All of them in one go, because the other one can be as large as all
+        // of these.
+        let (mut lacking, mut missing) = (HashSet::new(), HashMap::new());
+        let whole = bundles
+            .iter()
+            .filter_map(|bundle| match self.is_whole(bundle) {
+                Ok(()) => Some(Ok(bundle)),
+                Err(WorkError::Damaged) => None,
+                Err(error) => Some(Err(error)),
+            });
+        let mut bundles = whole.peekable();
+        if bundles.peek().is_none() {
+            return Ok(missing);
+        }
+        // Before the rest of them is read for nothing.
+        self.is_whole(other)?;
+        for bundle in bundles {
+            let bundle = bundle?;
+            self.each(bundle, &mut |content| lacking.extend(own(content)))?;
+            missing.insert(bundle.clone(), Vec::new());
+        }
+        self.each(other, &mut |content| {
+            if let Some(is) = print(content) {
+                lacking.remove(&is);
+            }
+        })?;
+        for (bundle, files) in &mut missing {
+            self.each(bundle, &mut |content| {
+                if own(content).is_some_and(|is| lacking.contains(&is)) {
+                    files.push(content.entry.path.clone());
+                }
+            })?;
+        }
+        Ok(missing)
+    }
+
+    /// That nothing of a saved bundle's list went missing.
+    fn is_whole(&self, bundle: &str) -> Done<()> {
+        let list = self.open_whole(bundle, FIRST, "contents", |batch| &batch.contents);
+        list.map(drop)
     }
 
     /// Finds files in a finished list, by their numbers. What isn't a file, or
@@ -356,15 +406,20 @@ impl Workspace<'_> {
         let secret = Secret::new(&key);
         let mut places = self.places_on_record()?;
         places.retain(|place| place.holds.contains_key(bundle));
-        // One that's known to lack something can still have this.
+        // One that's known to lack something can still have this, and so can one
+        // that was lost.
         let is_full = |hold: &crate::place::Hold| hold.full;
-        places.sort_by_key(|place| !place.holds[bundle].values().all(is_full));
+        places.sort_by_key(|place| {
+            let is_full = place.holds[bundle].values().all(is_full);
+            (place.lost.is_some(), !is_full)
+        });
         let mut why = WorkError::PlaceGone;
         for mut place in places {
             let drive = match self.find(&mut place, &secret) {
                 Ok(drive) => drive,
                 Err(WorkError::PlaceGone) => continue,
                 Err(error) => {
+                    self.couldnt_read(&place, &error)?;
                     why = error;
                     continue;
                 }

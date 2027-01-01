@@ -19,8 +19,8 @@ pub(crate) struct Intake {
     pub(crate) leaves_out_journal: bool,
     /// Parts of a numbered export that ought to be here and aren't.
     pub(crate) missing: Vec<String>,
-    /// It's a zip on its own, and it needs a password.
-    pub(crate) locked: bool,
+    /// The names that can have such a number.
+    pub(crate) names: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,19 +58,18 @@ pub(crate) fn look(paths: &[PathBuf], journal: &Path) -> Result<Intake, Refused>
         [folder] if folder.is_dir() => Source::Folder(folder.clone()),
         _ => Source::Files(paths),
     };
-    let mut intake = Intake {
+    Ok(Intake {
         source,
         leaves_out_journal,
         missing,
-        locked: false,
-    };
-    intake.locked = intake.is_locked();
-    Ok(intake)
+        names,
+    })
 }
 
 impl Intake {
-    /// One password opens a zip, so one locked file is enough to wait for it.
-    fn is_locked(&self) -> bool {
+    /// It's a zip on its own, and it needs a password. One opens it, so one
+    /// locked file is enough to wait for it. This opens the zip.
+    pub(crate) fn is_locked(&self) -> bool {
         let Source::Files(files) = &self.source else {
             return false;
         };
@@ -148,6 +147,17 @@ fn names_of_parts(folder: &Path) -> Vec<String> {
     names
 }
 
+/// The exports these are parts of, and which ones.
+pub(crate) fn have(names: &[String]) -> BTreeMap<String, Vec<u32>> {
+    let mut exports: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
+    for part in names.iter().filter_map(|name| part_named(name)) {
+        exports.entry(part.export).or_default().insert(part.number);
+    }
+    let all = exports.into_iter();
+    all.map(|(export, numbers)| (export, numbers.into_iter().collect()))
+        .collect()
+}
+
 /// The most missing parts that are named. A number can say anything.
 const NAMED: usize = 1000;
 
@@ -213,7 +223,7 @@ pub(crate) fn given(source: &Source) -> &[PathBuf] {
 
 /// Whether it's on another volume than the folder it's in.
 #[cfg(unix)]
-fn is_drive(folder: &Path) -> bool {
+pub(crate) fn is_drive(folder: &Path) -> bool {
     use std::os::unix::fs::MetadataExt;
     let volume = |path| fs::metadata(path).map(|metadata| metadata.dev()).ok();
     let around = folder.parent().and_then(volume);
@@ -222,7 +232,7 @@ fn is_drive(folder: &Path) -> bool {
 
 /// A drive has a letter here, which goes when the drive does.
 #[cfg(not(unix))]
-fn is_drive(_: &Path) -> bool {
+pub(crate) fn is_drive(_: &Path) -> bool {
     false
 }
 
@@ -264,10 +274,14 @@ impl Whereabouts {
 pub(crate) struct Sources(Vec<(PathBuf, Option<Place>)>);
 
 impl Sources {
-    pub(crate) fn of(source: &Source, drives: &[PathBuf]) -> Self {
-        let there = |path: &PathBuf| match drives.contains(path) && !is_drive(path) {
-            true => None,
-            false => Place::of(path.clone()).ok(),
+    /// What `others` names isn't what was handed over.
+    pub(crate) fn of(source: &Source, drives: &[PathBuf], others: &[PathBuf]) -> Self {
+        let there = |path: &PathBuf| {
+            let is_only_a_folder = drives.contains(path) && !is_drive(path);
+            match is_only_a_folder || others.contains(path) {
+                true => None,
+                false => Place::of(path.clone()).ok(),
+            }
         };
         let all = given(source).iter().chain(drives);
         Self(all.map(|path| (path.clone(), there(path))).collect())
@@ -278,6 +292,16 @@ impl Sources {
     pub(crate) fn away(&self) -> Vec<PathBuf> {
         let away = self.0.iter().filter(|(_, place)| is_away(place));
         away.map(|(path, _)| path.clone()).collect()
+    }
+
+    /// What this file is in.
+    pub(crate) fn around(&self, file: &Path) -> impl Iterator<Item = PathBuf> + use<'_> {
+        let file = file.to_path_buf();
+        let around = self
+            .0
+            .iter()
+            .filter(move |(path, _)| file.starts_with(path));
+        around.map(|(path, _)| path.clone())
     }
 
     /// The one that isn't there and this file is in.

@@ -14,20 +14,25 @@
 //! - **One bad item doesn't stop the rest.** It's reported with a [`Problem`].
 //! - **Nothing is changed in the source,** and links are never followed.
 
+mod asks;
 mod batch;
 mod camera;
 mod check;
 mod command;
 mod decode;
 mod disk;
+mod doing;
+mod drives;
 mod entry;
 mod insides;
 mod intake;
 mod keys;
 mod kind;
+mod known;
 mod limits;
 mod list;
 mod meter;
+mod next;
 mod pdf;
 mod photo;
 mod piece;
@@ -40,6 +45,7 @@ mod saved;
 mod scratch;
 mod seal;
 mod secret;
+mod stars;
 mod take;
 mod tarball;
 mod text;
@@ -47,22 +53,34 @@ mod walk;
 mod workspace;
 mod zipfile;
 
+pub use asks::{Ask, Asked, Ended};
 pub use batch::{Nothing, Saved, SavedBundles, Years};
 pub use check::Checked;
-pub use command::{answer, run_command, stop_when_asked};
-pub use disk::{Disks, Step, ThisComputer};
+pub use command::{answer, give_way, run_command, stop_when_asked};
+pub use disk::{Disks, Step, ThisComputer, no_answer_for};
+pub use doing::KEPT_FAILING;
+pub use drives::{Looked, Looks, NoPlace, ShownDrive};
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};
 pub use insides::{Found, Why};
+pub use kind::opens;
+pub use known::{Held, HowFar, KnownPlace};
 pub use limits::Limits;
 pub use list::{
     Checkpoint, Finished, Insides, ListError, Locks, Options, Resume, Sink, Source, Summary, list,
     locks,
 };
-pub use place::{DriveKind, JournalKey, LeftThere, NotBound, Recovery, ShownPlace};
+pub use next::{Facts, OnRecord, OnWay, Records, Todo};
+pub use place::{
+    Checks, DriveKind, JournalKey, LeftThere, NotBound, README, Recovery, ShownPlace, Tried,
+};
 pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
+pub use stars::{Tone, ages, stars, tone};
 pub use take::{Sought, Taken};
+#[cfg(feature = "full-tests")]
+#[doc(hidden)]
+pub use workspace::at_each_record;
 pub use workspace::{
-    Bundle, Counts, JournalDisk, Left, Named, Page, Pause, Progress, Rest, Room, Saving, Wait,
-    WorkError, Workspace, new_id,
+    Bundle, Counts, Handed, JournalDisk, Left, Named, Page, Pause, Progress, Rest, Room, Saving,
+    Since, Wait, WorkError, Workspace, new_id,
 };

@@ -232,6 +232,10 @@ pub(crate) struct SupervisorState {
     /// The index checks running beside the loop, if they are.
     pub review: ReviewWorker,
     pub index_checks: Option<std::thread::JoinHandle<()>>,
+    /// Last look for background work on bundles; `None` until the first tick.
+    pub last_bundles_look: Option<Instant>,
+    /// That look, which runs beside the loop, and whether it found any.
+    pub bundles_look: Option<std::thread::JoinHandle<bool>>,
     /// Last sweep for analysis scratch a killed process left behind; `None` until
     /// the first tick, so a boot sweeps at once.
     pub last_scratch_sweep: Option<Instant>,
@@ -2338,6 +2342,8 @@ pub(crate) async fn boot_and_tick(
         last_index_todo_scan: None,
         review: ReviewWorker::default(),
         index_checks: None,
+        last_bundles_look: None,
+        bundles_look: None,
         last_scratch_sweep: None,
         last_disk_space_check: None,
         wedge: WedgeState::default(),

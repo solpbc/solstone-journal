@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! What the journal knows of its places without asking any drive.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use serde::Serialize;
+
+use crate::check::Progress;
+use crate::entry::What;
+use crate::place::{Checks, DriveKind, Hold, LeftThere, Place, nearest};
+use crate::read::{Content, Parts};
+use crate::workspace::{Done, WorkError, Workspace};
+
+/// A place, as the journal's own records have it.
+#[derive(Debug, Clone, Serialize)]
+pub struct KnownPlace {
+    pub id: String,
+    pub kind: DriveKind,
+    pub added: String,
+    pub seen: String,
+    /// The owner turned it off.
+    pub off: bool,
+    /// When the owner said that it's lost.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lost: Option<String>,
+    /// It was there when something was last done with it, and what it's on is
+    /// still mounted.
+    pub there: bool,
+    /// A drive is plugged in where this one was, and the archive wasn't on it
+    /// when it was last looked for.
+    pub another: bool,
+    pub checks: Checks,
+    /// The check that's going on, or was cut off.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub check: Option<HowFar>,
+    /// By bundle. Only the ones that the journal has.
+    pub holds: BTreeMap<String, Held>,
+    /// The top of the drive that it's on. Not for showing.
+    #[serde(skip)]
+    pub top: Option<PathBuf>,
+    /// How many more it held that the journal doesn't have now.
+    pub elsewhere: usize,
+    /// No other drive can take its place, as
+    /// [`choose_place`](Workspace::choose_place) has it.
+    #[serde(skip)]
+    pub in_use: bool,
+    pub left: LeftThere,
+}
+
+/// What a place has of a bundle.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Held {
+    /// Every piece was there, and whole, when it was last read.
+    pub full: bool,
+    /// When it was last read back. The oldest, when it's in several batches.
+    pub checked: String,
+    /// The sealed bytes that weren't there or couldn't be read.
+    pub unreadable: u64,
+    /// That was before the drive was lost and found again, or the archive
+    /// wasn't on it since, so it says nothing until it's read once more.
+    pub stale: bool,
+}
+
+/// In bytes, as they are on the drive.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+pub struct HowFar {
+    pub done: u64,
+    pub of: u64,
+}
+
+/// The top of the drive that a place's folder is on.
+fn top_of<'a>(folder: &'a Path, inside: &Path) -> Option<&'a Path> {
+    folder.ancestors().nth(inside.components().count())
+}
+
+/// A path in a bundle's folder on a drive without what we put before it.
+fn own_name(path: &str) -> String {
+    let own = match path.strip_prefix("again/") {
+        Some(numbered) => numbered.split_once('/').map(|(_, own)| own),
+        None => path.strip_prefix("files/"),
+    };
+    own.unwrap_or(path).to_owned()
+}
+
+impl Workspace<'_> {
+    /// The places that are on record, without asking any drive.
+    pub fn known_places(&self) -> Done<Vec<KnownPlace>> {
+        let mounts = self.mounts()?;
+        let volumes = self.disks.mounts();
+        // One that never took anything isn't a place yet.
+        let places = self.places_on_record()?.into_iter();
+        let known = places.filter(|place| place.ready).map(|place| {
+            let (folder, inside) = (place.folder.path(), place.inside.path());
+            let top = top_of(&folder, &inside);
+            let is_mounted = top.is_some_and(|top| volumes.iter().any(|volume| volume == top));
+            let was_there = place.gone_at != Some(mounts);
+            let shown = self.shown(&place, is_mounted && was_there);
+            Ok(KnownPlace {
+                id: shown.id,
+                kind: shown.kind,
+                added: shown.added,
+                top: top.map(Path::to_path_buf),
+                seen: shown.seen,
+                off: place.off,
+                lost: place.lost.clone(),
+                there: shown.there,
+                another: is_mounted && !was_there && place.another,
+                checks: place.checks.clone(),
+                check: place.check.as_ref().map(|at| self.how_much(&place, at)),
+                holds: self.held(&place)?,
+                elsewhere: shown.elsewhere,
+                in_use: place.is_in_use(),
+                left: shown.left,
+            })
+        });
+        known.collect()
+    }
+
+    /// The place that's on the same volume as something, if one is that's used.
+    /// No drive is asked for this. Where a lost one was, another drive can be by
+    /// now, and [`Workspace::has_a_lost_place`] tells.
+    pub fn place_around(&self, path: &Path) -> Done<Option<String>> {
+        let volumes = self.disks.mounts();
+        let on = nearest(&volumes, path);
+        let mut places = self.places_on_record()?.into_iter();
+        let place = places.find(|place| {
+            // While it's away, its folder would be on whatever is under it.
+            let (folder, inside) = (place.folder.path(), place.inside.path());
+            let top = top_of(&folder, &inside);
+            let is_used = place.ready && !place.off && place.lost.is_none();
+            is_used && top.is_some() && top == on.map(PathBuf::as_path)
+        });
+        Ok(place.map(|place| place.id))
+    }
+
+    fn held(&self, place: &Place) -> Done<BTreeMap<String, Held>> {
+        let mut held = BTreeMap::new();
+        for (bundle, batches) in &place.holds {
+            if !self.is_finished(bundle) {
+                continue;
+            }
+            let mut all = Held {
+                full: true,
+                checked: String::new(),
+                unreadable: 0,
+                stale: false,
+            };
+            for (number, hold) in batches {
+                all.full &= hold.full;
+                if all.checked.is_empty() || hold.checked < all.checked {
+                    all.checked.clone_from(&hold.checked);
+                }
+                all.unreadable += self.unreadable(bundle, *number, hold)?;
+                all.stale |= hold.stale;
+            }
+            held.insert(bundle.clone(), all);
+        }
+        Ok(held)
+    }
+
+    fn unreadable(&self, bundle: &str, number: u32, hold: &Hold) -> Done<u64> {
+        if hold.bad.is_empty() || hold.stale {
+            return Ok(0);
+        }
+        let pieces = match self.pieces_of(bundle, number) {
+            Err(WorkError::Damaged) => return Ok(0),
+            pieces => pieces?,
+        };
+        let mut bytes = 0;
+        for piece in pieces {
+            let piece = piece?;
+            bytes += match hold.bad.contains(&piece.name) {
+                true => piece.length,
+                false => 0,
+            };
+        }
+        Ok(bytes)
+    }
+
+    /// The files of a bundle that are in pieces this place couldn't give back,
+    /// by where they are in what was brought in, sorted.
+    pub fn unreadable_files(&self, bundle: &str, place: &str) -> Done<Vec<String>> {
+        let place = self.place(place)?;
+        let batches = place.holds.get(bundle).ok_or(WorkError::NoSuchBundle)?;
+        let mut files = Vec::new();
+        for (number, hold) in batches
+            .iter()
+            .filter(|(_, hold)| !hold.bad.is_empty() && !hold.stale)
+        {
+            for piece in self.pieces_of(bundle, *number)? {
+                let piece = piece?;
+                if hold.bad.contains(&piece.name) && !piece.list {
+                    let files_in = piece.holds.into_iter();
+                    let files_in = files_in.filter(|held| held.what != What::Folder);
+                    files.extend(files_in.map(|held| held.path));
+                }
+            }
+        }
+        // A large one is in several.
+        files.sort_unstable();
+        files.dedup();
+        let mut files: Vec<_> = files.iter().map(|path| own_name(path)).collect();
+        files.sort_unstable();
+        Ok(files)
+    }
+
+    /// What the owner went on without, from the `after`th on. None of it is on
+    /// any place.
+    pub fn went_without(&self, bundle: &str, after: usize, limit: usize) -> Done<Vec<Content>> {
+        let parts = Parts::of(&self.journal)?.parts.into_iter();
+        let mut left = Vec::new();
+        let mut before = 0;
+        for part in parts.filter(|part| part.bundle == bundle) {
+            let mut contents = part.contents()?;
+            while let Some(content) = contents.following()? {
+                if !content.not_saved {
+                    continue;
+                }
+                before += 1;
+                if before > after {
+                    left.push(content);
+                }
+                if left.len() == limit {
+                    return Ok(left);
+                }
+            }
+        }
+        Ok(left)
+    }
+
+    fn how_much(&self, place: &Place, at: &Progress) -> HowFar {
+        let mut far = HowFar::default();
+        for (bundle, batches) in &place.holds {
+            for number in batches.keys() {
+                let Ok(pieces) = self.pieces_of(bundle, *number) else {
+                    continue;
+                };
+                let read = at.pieces_read(bundle, *number);
+                for (n, piece) in pieces.map_while(Result::ok).enumerate() {
+                    far.of += piece.length;
+                    far.done += if n < read { piece.length } else { 0 };
+                }
+            }
+        }
+        far
+    }
+}

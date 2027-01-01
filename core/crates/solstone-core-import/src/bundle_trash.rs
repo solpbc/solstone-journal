@@ -8,14 +8,27 @@
 use std::fs::{self, DirBuilder, File};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-use solstone_core_journal_io::lease::{FileLease, LeaseOptions, acquire_file_lease};
+use solstone_core_journal_io::lease::{
+    DEFAULT_LEASE_MODE, FileLease, LeaseOptions, acquire_file_lease,
+};
 use solstone_core_journal_io::removal::remove_contained_tree;
-use solstone_core_removals::{Action, Surface, Unit};
-use solstone_core_trash::{Change, Hold, Item, Kind, TrashError, detach_labelled};
+use solstone_core_removals::{Action, OperationId, Surface, Unit};
+use solstone_core_trash::{
+    Change, Chosen, Hold, Item, Kind, TrashError, detach_labelled, detach_reserved,
+};
 
 /// Whoever lists, saves or checks a bundle has this.
 const LEASE: &str = "bundles/.workspace/lease";
+/// The lease of whoever waits for that one.
+const WANTED: &str = "bundles/.workspace/wanted";
+/// A file that's being read, or a piece that's being sealed, can be finished.
+const A_WHILE: LeaseOptions = LeaseOptions {
+    attempts: 300,
+    retry_max: Duration::from_secs(30),
+    mode: DEFAULT_LEASE_MODE,
+};
 /// An empty file with a bundle's id for its name, once that was erased. It's
 /// what the pieces on a drive wait for.
 const ERASED: &str = "bundles/erased";
@@ -57,6 +70,30 @@ impl Bundles {
     }
 }
 
+impl Bundles {
+    /// The same as the item with an id that was written down before, and is used
+    /// for nothing else. What a stop cut off goes on.
+    pub fn trash_as(
+        journal: &Path,
+        id: &str,
+        name: Option<String>,
+        surface: Surface,
+        item: &str,
+    ) -> Result<Item, TrashError> {
+        if !is_id(id) {
+            return Err(TrashError::Missing("bundle".to_owned()));
+        }
+        let chosen = Chosen {
+            unit: Unit::Bundle { id: id.to_owned() },
+            paths: vec![format!("bundles/{id}")],
+            label: name,
+        };
+        let operation = OperationId::recorded(item);
+        let (kinds, action): ([&dyn Kind; 1], _) = ([&Self], Action::BundleDelete);
+        detach_reserved(journal, &kinds, item, chosen, action, surface, &operation)
+    }
+}
+
 fn is_id(id: &str) -> bool {
     id.len() == 32
         && id
@@ -90,10 +127,18 @@ impl Kind for Bundles {
         id_of(&item.unit)?;
         let lease = journal.join(LEASE);
         create_private(lease.parent().unwrap_or(journal)).map_err(|error| error.to_string())?;
-        match acquire_file_lease(lease, LeaseOptions::default()) {
-            Ok(Some(lease)) => Ok(Box::new(Leased { _lease: lease })),
-            Ok(None) => Err(BUSY.to_owned()),
-            Err(error) => Err(error.to_string()),
+        let acquire =
+            |path, options| acquire_file_lease(path, options).map_err(|error| error.to_string());
+        if let Some(lease) = acquire(lease.clone(), LeaseOptions::default())? {
+            return Ok(Box::new(Leased { _lease: lease }));
+        }
+        // A large bundle can be worked on for days. Whoever does that sees that
+        // somebody waits, and lets go for as long as this is held.
+        let wanted = acquire(journal.join(WANTED), A_WHILE)?;
+        match wanted.map(|_wanted| acquire(lease, A_WHILE)) {
+            Some(Ok(Some(lease))) => Ok(Box::new(Leased { _lease: lease })),
+            Some(Err(error)) => Err(error),
+            None | Some(Ok(None)) => Err(BUSY.to_owned()),
         }
     }
 

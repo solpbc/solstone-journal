@@ -7,6 +7,7 @@ use std::io::{self, Read};
 use std::rc::Rc;
 use std::time::SystemTime;
 
+use crate::disk::asking;
 use crate::meter::{Meter, Signal};
 
 /// Bytes that can be read at any position: a file, memory, or a part of either.
@@ -51,6 +52,7 @@ impl ReadAt for FileBytes {
         if want == 0 {
             return Ok(0);
         }
+        let _asking = asking();
         #[cfg(unix)]
         {
             std::os::unix::fs::FileExt::read_at(&self.file, &mut buf[..want], offset)

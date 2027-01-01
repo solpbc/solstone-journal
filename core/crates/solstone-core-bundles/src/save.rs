@@ -8,7 +8,7 @@
 //! piece, of its list and of its key. Until then, whatever is on the drive is
 //! known by name, and can be carried on with or removed.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io::{self, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -16,6 +16,7 @@ use std::sync::atomic::Ordering;
 use std::time::Instant;
 
 use age::stream::StreamWriter;
+use sha2::digest::common::hazmat::{SerializableState, SerializedState};
 use sha2::{Digest, Sha256};
 
 use crate::batch::Printed;
@@ -30,7 +31,7 @@ use crate::meter::{hex, sha256};
 use crate::piece::{Member, Reader, Type, Writer};
 use crate::place::{Drive, Place, Trouble};
 use crate::saved::{
-    Changed, Held, Key, Line, Log, Open, Part, Piece, Print, State, There, print, text,
+    Changed, Held, Key, Line, Log, Open, Part, Piece, Print, State, There, bytes, print, text,
 };
 use crate::seal::{self, Secret};
 use crate::walk::{open, rfc3339};
@@ -371,14 +372,19 @@ pub(crate) struct Save<'w, 'a> {
     keys: Vec<seal::Key>,
     pub(crate) log: Log,
     pub(crate) state: State,
-    /// There were pieces before this run, and it hasn't written any yet.
-    carried_on: bool,
     /// Everything has to be read again before it counts.
     pub(crate) all_again: bool,
+    /// Nothing that counts was read back before this.
+    pub(crate) since: String,
+    /// The piece that's on its way to the drive.
+    putting: Option<String>,
     /// What isn't there of the source, as far as this run has seen.
     away: Vec<PathBuf>,
     /// What was tried and couldn't be saved.
     missed: HashMap<Key, Problem>,
+    /// What was handed over that something in the next piece comes from, and
+    /// isn't what it was when it was listed.
+    changed_in: BTreeSet<PathBuf>,
     /// What it ended for want of.
     left: Option<Left>,
     /// Pieces that aren't right. They stay until what's in them is somewhere
@@ -422,72 +428,106 @@ impl Workspace<'_> {
         if job.rest != Rest::Listed {
             return Err(WorkError::NotListed);
         }
+        let other = job.saving.as_ref().map(|saving| &saving.place);
+        let other = other.filter(|other| *other != place).cloned();
+        if let Some(other) = &other
+            && self.place(other).is_ok_and(|other| other.lost.is_some())
+        {
+            // Picking another one was cut off before it got to this.
+            self.used_place(place)?;
+            self.begins_anew(id, &mut job)?;
+        }
         if let Some(saving) = job.saving.as_ref().filter(|saving| saving.place != place) {
             let pieces = self.folder.join(id).join("pieces");
             if !crate::saved::names(&pieces)?.is_empty() {
                 return Err(WorkError::SavingElsewhere(saving.place.clone()));
             }
         }
+        let mut place = self.used_place(place)?;
+        let before = job.saving.take();
+        let (done, agreed) = before.map(|saving| (saving.done, saving.agreed)).unzip();
         // Whatever happens from here, this is how it's found if it's cut off.
-        let done = job.saving.take().map(|saving| saving.done);
         job.saving = Some(Saving {
-            place: place.to_owned(),
+            place: place.id.clone(),
             now: false,
             rest: Rest::Paused(Pause::Stopped),
+            since: None,
             done: done.unwrap_or_default(),
             left: None,
+            agreed: without.map(str::to_owned).or(agreed.flatten()),
         });
-        let mut place = self.place(place)?;
         self.write(id, "job.json", &job)?;
         fs::write(self.folder.join("working"), id)?;
-        let rest = match self.saved(id, &job, &mut place, without) {
-            Ok(()) => None,
-            Err(Halt::Rest(rest)) => Some(rest),
-            Err(Halt::Work(WorkError::PlaceGone)) => Some(Rest::Waiting(Wait::PlaceGone)),
-            Err(Halt::Work(WorkError::PlaceFailing)) => Some(Rest::Waiting(Wait::PlaceFailing)),
-            Err(Halt::Work(error)) => {
-                self.works_on_nothing()?;
-                return Err(error);
+        let (rest, done) = match self.saved(id, &job, &mut place) {
+            Ok(()) => (None, Ok(())),
+            Err(Halt::Rest(rest)) => (Some(rest), Ok(())),
+            Err(Halt::Work(WorkError::PlaceGone)) => (Some(Rest::Waiting(Wait::PlaceGone)), Ok(())),
+            Err(Halt::Work(WorkError::PlaceFailing)) => {
+                (Some(Rest::Waiting(Wait::PlaceFailing)), Ok(()))
             }
+            // The right one can still be somewhere else.
+            Err(Halt::Work(error @ WorkError::PlaceIsAnother)) => {
+                match self.couldnt_use(&place.id, &error) {
+                    Ok(()) => (Some(Rest::Waiting(Wait::PlaceGone)), Err(error)),
+                    Err(error) => (Some(Rest::failed(&error)), Err(error)),
+                }
+            }
+            Err(Halt::Work(error)) => (Some(Rest::failed(&error)), Err(error)),
         };
-        if let Some(rest) = rest {
+        // With the last step done, it's the journal's, whatever came after.
+        if let Some(rest) = rest.filter(|_| !self.is_finished(id)) {
             // It says how far it got since.
             let mut job = self.job(id)?;
             if let Some(saving) = &mut job.saving {
+                if rest != Rest::Paused(Pause::Stopped) {
+                    // That run is over, and so is what was said for it.
+                    saving.agreed = None;
+                }
+                saving.since = self.since();
                 saving.rest = rest;
             }
             self.write(id, "job.json", &job)?;
         }
         self.works_on_nothing()?;
-        Ok(())
+        done
     }
 
-    fn saved(&self, id: &str, job: &Job, place: &mut Place, without: Option<&str>) -> Ran<()> {
+    fn saved(&self, id: &str, job: &Job, place: &mut Place) -> Ran<()> {
         let source = job.source().ok_or(WorkError::Damaged)?;
         let drives: Vec<_> = job.drives.iter().map(|drive| drive.path()).collect();
-        let sources = Sources::of(&source, &drives);
+        let sources = Sources::of(&source, &drives, &self.on_another_volume(job));
         let secret = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
         let secret = Secret::new(&secret);
         let mut drive = self.find(place, &secret)?;
         self.not_on_the_source(&drive, &sources, &source, &drives)?;
         let folder = self.folder.join(id);
-        let without = without.map(|without| agreed(&folder, without));
+        let yes = job
+            .saving
+            .as_ref()
+            .and_then(|saving| saving.agreed.as_ref());
+        let without = yes.map(|yes| agreed(&folder, yes));
         let without = without.transpose()?.unwrap_or_default();
-        let log = Log::open(folder.join("pieces"))?;
-        let state = log.state(&HashSet::new());
-        let mut state = state.map_err(|_| WorkError::Damaged)?;
+        let mut log = Log::open(folder.join("pieces"))?;
+        let mut state = log.begin().map_err(|_| WorkError::Damaged)?;
         for (key, why) in &without {
             if *why != Problem::Changed {
                 state.leave_out(*key, *why);
             }
         }
         self.own_keys(&secret)?;
-        // Its names belong to this save again.
-        place.to_remove.remove(id);
+        // Its names belong to this save again, unless it began anew since.
+        let all = place.to_remove.remove(id).unwrap_or_default();
+        let old = self.unused_of(id, &all);
+        if !old.is_empty() {
+            place.to_remove.insert(id.to_owned(), old);
+        }
         let keys = match self.made_ready(&mut drive, place, &secret, Some(id)) {
             Err(WorkError::PlaceFull) => {
                 let needs = needs(&folder, job, &source, &state, self.sizes)?;
-                return Err(full(self.disks, &drive, needs)?);
+                let full = full(self.disks, &drive, needs)?;
+                // If it can't, the next run reads everything again.
+                let _ = rest(&drive, &mut log);
+                return Err(full);
             }
             keys => keys?,
         };
@@ -508,17 +548,23 @@ impl Workspace<'_> {
             keys,
             away: Vec::new(),
             missed: HashMap::new(),
+            changed_in: BTreeSet::new(),
             left: None,
             wrong: HashSet::new(),
             was: HashMap::new(),
             stumbled: false,
-            carried_on: state.begun,
-            all_again: state.begun || state.again,
+            putting: None,
+            all_again: state.again,
+            since: state.since.take().unwrap_or_default(),
             log,
             state,
             said: Instant::now(),
         };
         let done = save.run(&secret, &without);
+        if let Err(Halt::Rest(_)) = &done {
+            // If it can't, the next run reads everything again.
+            let _ = save.rest();
+        }
         // Even when it stopped, how far it got is worth saying.
         save.say(true)?;
         done
@@ -577,14 +623,27 @@ impl Workspace<'_> {
             }
             Ok(())
         };
-        // What the journal has isn't anyone's to remove here.
-        place.to_remove.retain(|id, _| !self.is_finished(id));
-        let stopped = place.to_remove.keys().filter(|id| self.is_nowhere(id));
-        for id in stopped.cloned().collect::<Vec<_>>() {
-            remove(&place.to_remove[&id])?;
+        for id in place.to_remove.keys().cloned().collect::<Vec<_>>() {
+            let Some(used) = self.used_by(&id) else {
+                continue;
+            };
+            let names = place.to_remove[&id].iter().cloned();
+            let (mut names, unused): (Vec<_>, Vec<_>) = names.partition(|name| used.contains(name));
+            remove(&unused)?;
+            let is_finished = self.is_finished(&id);
+            if is_finished {
+                // What the journal has isn't left of anything.
+                names.clear();
+            }
+            if !names.is_empty() {
+                place.to_remove.insert(id, names);
+                continue;
+            }
             place.to_remove.remove(&id);
-            // It can have been cut off right before the journal got it.
-            place.holds.remove(&id);
+            if !is_finished {
+                // It can have been cut off right before the journal got it.
+                place.holds.remove(&id);
+            }
         }
         let erased = place.when_erased.keys().filter(|id| self.is_erased(id));
         for id in erased.cloned().collect::<Vec<_>>() {
@@ -626,6 +685,15 @@ fn needs(
     Ok(sealed(bytes + list) + pieces * 16 * 1024)
 }
 
+/// Says that a run ended in order, once the drive has taken everything in.
+fn rest(drive: &Drive<'_>, log: &mut Log) -> io::Result<()> {
+    drive.flush()?;
+    match drive.still_there() {
+        true => log.add(&Line::Rested),
+        false => Err(io::ErrorKind::NotFound.into()),
+    }
+}
+
 fn full(disks: &dyn Disks, drive: &Drive<'_>, needs: u64) -> Ran<Halt> {
     let free = disks.free(drive.around());
     let free = free.map_err(|error| drive.why(Trouble::Drive(error)))?;
@@ -642,8 +710,9 @@ impl Save<'_, '_> {
         // What was in these isn't in the list, and saving wouldn't change that.
         // So it's asked first, while starting over costs the least.
         self.ask(Wait::FoldersClosed, |save, item| {
-            let closed = item.entry.what == What::Folder && item.entry.problem.is_some();
-            closed && !save.is_done(item)
+            let problem = item.entry.problem;
+            let closed = problem.is_some_and(|problem| problem != Problem::SystemsOwn);
+            item.entry.what == What::Folder && closed && !save.is_done(item)
         })?;
         let mut bad = 0;
         for _ in 0..MOST_ROUNDS {
@@ -722,7 +791,7 @@ impl Save<'_, '_> {
         let mut bad = HashSet::new();
         for piece in self.log.named(self.state.behind(&keys))? {
             let piece = piece?;
-            if !self.looks_good(&piece)? {
+            if !self.looks_good(&piece, None)? {
                 bad.insert(piece.name);
             }
         }
@@ -744,11 +813,30 @@ impl Save<'_, '_> {
         }
     }
 
-    /// Something was cut off or went wrong while the drive was written to.
+    /// The same when it was asked to end soon. This is only for between two
+    /// pieces, so nothing is lost.
+    fn stopped_soon(&self) -> Ran<()> {
+        match self.workspace.soon.load(Ordering::Relaxed) {
+            true => Err(Halt::Rest(Rest::Paused(Pause::Stopped))),
+            false => self.stopped(),
+        }
+    }
+
+    /// Leaves the drive in order. Half a piece on it would be read the next
+    /// time, and everything else with it.
+    fn rest(&mut self) -> Ran<()> {
+        disk::remove(&self.folder.join("piece.age"))?;
+        if let Some(name) = self.putting.take() {
+            self.take_back(&name)?;
+        }
+        Ok(rest(&self.drive, &mut self.log)?)
+    }
+
+    /// Something went wrong while the drive was written to.
     fn again(&mut self) -> Ran<()> {
-        self.carried_on = false;
         self.all_again = true;
         self.state.looked.clear();
+        self.state.sure.clear();
         Ok(self.log.add(&Line::Again)?)
     }
 
@@ -760,20 +848,18 @@ impl Save<'_, '_> {
                 Ok(done) => return Ok(done),
                 Err(error) => error,
             };
+            if error.kind() == io::ErrorKind::Other {
+                // That's what being stopped looks like.
+                self.stopped()?;
+            }
+            let why = self.drive.why(Trouble::Drive(error));
+            // First, because the drive said so, whoever wants to end this.
+            self.again()?;
             self.stopped()?;
-            match self.drive.why(Trouble::Drive(error)) {
-                WorkError::PlaceFailing if first => {
-                    self.stumbled = true;
-                    self.again()?;
-                }
-                WorkError::PlaceFull => {
-                    self.again()?;
-                    return Err(self.full()?);
-                }
-                error => {
-                    self.again()?;
-                    return Err(error.into());
-                }
+            match why {
+                WorkError::PlaceFailing if first => self.stumbled = true,
+                WorkError::PlaceFull => return Err(self.full()?),
+                why => return Err(why.into()),
             }
             first = false;
         }
@@ -845,7 +931,7 @@ impl Save<'_, '_> {
         let coming = self.folder.join("left.part");
         disk::remove(&coming)?;
         let (mut names, mut id, mut count) = (Printed::create(&coming)?, Sha256::new(), 0);
-        let mut away = false;
+        let (mut away, mut changed) = (false, 0);
         let mut items = self.items()?;
         while let Some(item) = items.next()? {
             self.stopped()?;
@@ -857,6 +943,7 @@ impl Save<'_, '_> {
             count += 1;
             id.update(item.key.text());
             let why = self.missed.get(&item.key).copied();
+            changed += u64::from(!is_away && why == Some(Problem::Changed));
             let named = Named {
                 file: item.file.map(|file| file.to_string_lossy().into_owned()),
                 path: item.entry.path,
@@ -876,7 +963,7 @@ impl Save<'_, '_> {
         fs::rename(&coming, self.folder.join(LEFT))?;
         // Without all of it there would be nothing left.
         let id = (wait != Wait::NothingSaved).then(|| list_id(id));
-        self.left = Some(Left { id, count });
+        self.left = Some(Left { id, count, changed });
         Err(Halt::Rest(Rest::Waiting(match wait {
             Wait::CouldNotRead | Wait::NothingSaved if away => Wait::SourceGone,
             wait => wait,
@@ -962,6 +1049,7 @@ impl Save<'_, '_> {
             }
             if let Some(sealing) = sealing {
                 self.put(sealing)?;
+                self.stopped_soon()?;
             }
         }
         Ok(())
@@ -983,6 +1071,19 @@ impl Save<'_, '_> {
         } else {
             self.missed.insert(item.key, why);
         }
+    }
+
+    /// Says so when this isn't what was listed.
+    fn changed(&mut self, item: &Item, sha256: &str, stamp: &Stamp) -> Option<Changed> {
+        if item.entry.sha256.as_deref() == Some(sha256) {
+            return None;
+        }
+        let file = item.file.iter();
+        self.changed_in
+            .extend(file.flat_map(|file| self.sources.around(file)));
+        Some(Changed {
+            modified: stamp.date(),
+        })
     }
 
     fn open_source(&self, file: &Path) -> io::Result<(File, Metadata)> {
@@ -1062,7 +1163,7 @@ impl Save<'_, '_> {
         ready.member.mode = mode(&metadata);
         ready.member.modified = stamp.moment();
         ready.held.size = stamp.size;
-        ready.held.changed = changed(item, &sha256, &stamp);
+        ready.held.changed = self.changed(item, &sha256, &stamp);
         ready.held.sha256 = Some(sha256);
         ready.contents = contents;
         Ok(Taken::Here(Box::new(ready)))
@@ -1137,7 +1238,16 @@ impl Save<'_, '_> {
             |open: &Open| !open.broken && open.of == stamp.size && open.modified == stamp.date();
         let there = match open.filter(same_file) {
             Some(open) => {
-                let all = self.read_parts(&open.pieces)?;
+                // After a run that ended in order, nothing has to be read twice.
+                let is_known = |piece: &String| {
+                    self.state.sure.contains(piece) || self.state.looked.contains(piece)
+                };
+                let is_known = !self.all_again || open.pieces.iter().all(is_known);
+                let so_far = open.so_far.as_deref().filter(|_| is_known);
+                let all = match so_far.and_then(go_on_from) {
+                    Some(all) => Some(all),
+                    None => self.read_parts(&open.pieces)?,
+                };
                 all.map(|all| (open.number, open.to, all))
             }
             None => None,
@@ -1169,7 +1279,7 @@ impl Save<'_, '_> {
             }
             sealing.holds.push(Held {
                 at,
-                changed: changed(item, &sha256, &stamp),
+                changed: self.changed(item, &sha256, &stamp),
                 sha256: Some(sha256),
                 ..held
             });
@@ -1227,11 +1337,17 @@ impl Save<'_, '_> {
                     self.drop_open(item.key)?;
                     return Ok(Some(Problem::Changed));
                 }
-                held.changed = changed(item, &sha256, &stamp);
+                held.changed = self.changed(item, &sha256, &stamp);
                 part.whole = Some(sha256);
             }
             sealing.holds.push(held);
             self.put(sealing)?;
+            let open = self.state.open.get(&item.key);
+            if let Some(piece) = open.and_then(|open| open.pieces.last()) {
+                let (piece, at) = (piece.clone(), so_far(&all));
+                self.log.note(&Line::SoFar { piece, at })?;
+            }
+            self.stopped_soon()?;
         }
         Ok(None)
     }
@@ -1273,7 +1389,7 @@ impl Save<'_, '_> {
             piece.as_ref().map_or(true, named)
         });
         for piece in parts.collect::<io::Result<Vec<_>>>()? {
-            if !self.is_good(&piece, Some(&mut all))? {
+            if !self.looks_good(&piece, Some(&mut all))? {
                 return Ok(None);
             }
         }
@@ -1305,6 +1421,14 @@ impl Save<'_, '_> {
 
     /// Puts a sealed piece on the drive, and makes sure that it's there.
     pub(crate) fn put(&mut self, sealing: Sealing) -> Ran<()> {
+        let changed_in = std::mem::take(&mut self.changed_in);
+        if !changed_in.is_empty() {
+            let others = self.workspace.on_another_volume(&self.job);
+            if others.iter().any(|other| changed_in.contains(other)) {
+                // It didn't change. It's from another card that's there now.
+                return Err(Halt::Rest(Rest::Waiting(Wait::SourceGone)));
+            }
+        }
         let mut file = sealing.tar.finish()?.finish()?;
         file.flush()?;
         let path = self.folder.join("piece.age");
@@ -1316,9 +1440,7 @@ impl Save<'_, '_> {
             holds: sealing.holds,
         };
         drop(file.of);
-        if self.carried_on {
-            self.again()?;
-        }
+        self.putting = Some(piece.name.clone());
         self.log.add(&Line::Piece(piece.clone()))?;
         let disks = self.workspace.disks;
         disks.step(Step::Named, &path)?;
@@ -1330,8 +1452,9 @@ impl Save<'_, '_> {
             save.read_back(&piece, None)
         };
         self.on_drive(on_drive)?;
-        self.state.looked.clear();
         self.log.add(&Line::Sure(piece.name.clone()))?;
+        self.state.sure.insert(piece.name.clone());
+        self.putting = None;
         disks.step(Step::Confirmed, &path)?;
         self.state.add(&piece);
         fs::remove_file(&path)?;
@@ -1354,8 +1477,8 @@ impl Save<'_, '_> {
     }
 
     /// The same, and it's written down when it is.
-    fn looks_good(&mut self, piece: &Piece) -> Ran<bool> {
-        let good = self.is_good(piece, None)?;
+    fn looks_good(&mut self, piece: &Piece, all: Option<&mut Sha256>) -> Ran<bool> {
+        let good = self.is_good(piece, all)?;
         if good && self.state.looked.insert(piece.name.clone()) {
             self.log.add(&Line::Looked(piece.name.clone()))?;
         }
@@ -1397,10 +1520,11 @@ impl Save<'_, '_> {
                 {
                     continue;
                 }
-                if !self.looks_good(&piece)? {
+                if !self.looks_good(&piece, None)? {
                     wrong.insert(piece.name);
                 }
                 self.say(false)?;
+                self.stopped_soon()?;
             }
         }
         if !wrong.is_empty() {
@@ -1541,11 +1665,15 @@ impl Read for StopRead<'_> {
     }
 }
 
-/// What to say of a file that isn't what was listed.
-fn changed(item: &Item, sha256: &str, stamp: &Stamp) -> Option<Changed> {
-    (item.entry.sha256.as_deref() != Some(sha256)).then(|| Changed {
-        modified: stamp.date(),
-    })
+/// How far a fingerprint is, in words that [`go_on_from`] understands.
+fn so_far(all: &Sha256) -> String {
+    hex(&all.serialize())
+}
+
+fn go_on_from(so_far: &str) -> Option<Sha256> {
+    let at = bytes(so_far)?;
+    let at: &SerializedState<Sha256> = at.as_slice().try_into().ok()?;
+    Sha256::deserialize(at).ok()
 }
 
 impl Drive<'_> {

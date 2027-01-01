@@ -126,6 +126,7 @@ fn it_isnt_there_until_the_journal_has_bundles() {
             &["copies", id],
             &["inside", id, "0"],
             &["preview", id, "0", source],
+            &["work"],
             &["--help"],
         ] {
             for program in ["solstone-core-journal", "solstone-core"] {
@@ -400,5 +401,72 @@ fn a_signal_stops_it_where_it_can_carry_on() {
         );
         assert_eq!(bundle["reading"], false);
         id = bundle["id"].as_str().map(str::to_owned);
+    }
+}
+
+/// What nobody waits for goes on where it was, whether it was asked to end or
+/// killed, and it says nothing to whoever started it.
+#[test]
+fn the_background_work_goes_on_after_any_end() {
+    let programs = Programs::new();
+    programs.set(r#"{"bundles":{"released":true}}"#);
+    let source = programs.folder.path().join("canary-big");
+    fs::create_dir(&source).unwrap();
+    fs::write(source.join("canary-wrong.zip"), "PK\x03\x04canary").unwrap();
+    // Nothing but a hole, and it still takes a while to read.
+    let big = fs::File::create(source.join("canary.bin")).unwrap();
+    big.set_len(64 << 30).unwrap();
+    let id = "0123456789abcdef0123456789abcdef";
+    let asks = programs.journal().join("bundles/.workspace/asks");
+    fs::create_dir_all(&asks).unwrap();
+    let ask = json!({"ask": "take_on", "id": id, "paths": [source]});
+    let file = asks.join(format!("{:020}-{id}.json", 1));
+    fs::write(&file, ask.to_string()).unwrap();
+
+    let shown = || programs.bundles(&["list"]).1["bundles"][0].clone();
+    for signal in [Signal::SIGTERM, Signal::SIGKILL, Signal::SIGINT] {
+        let mut command = programs.command("solstone-core-journal", &["__bundles", "work"]);
+        let (out, err) = (Stdio::piped(), Stdio::piped());
+        let process = command.stdout(out).stderr(err).spawn().unwrap();
+        let pid = Pid::from_raw(process.id().try_into().unwrap());
+        let began = Instant::now();
+        while shown()["reading"] != json!(true) {
+            assert!(began.elapsed() < Duration::from_secs(60), "it never began");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(!file.exists());
+        // Another one has nothing to do.
+        let other = programs.run("solstone-core", &["__bundles", "work"]);
+        assert_eq!(other.status.code(), Some(0));
+        let ends = Instant::now();
+        kill(pid, signal).unwrap();
+        let output = process.wait_with_output().unwrap();
+        assert!(ends.elapsed() < Duration::from_secs(8), "{signal}");
+        let code = (signal != Signal::SIGKILL).then_some(0);
+        assert_eq!(output.status.code(), code, "{signal}");
+        assert!(output.stdout.is_empty() && output.stderr.is_empty());
+        assert_eq!(shown()["id"], json!(id));
+    }
+    // A smaller one, and then there's nothing more to do.
+    big.set_len(1 << 20).unwrap();
+    let ask = json!({"ask": "go_on", "bundle": id});
+    fs::write(&file, ask.to_string()).unwrap();
+    let done = programs.run("solstone-core-journal", &["__bundles", "work"]);
+    assert_eq!(done.status.code(), Some(0));
+    assert!(done.stdout.is_empty() && done.stderr.is_empty());
+    assert!(!file.exists());
+    for (path, contents) in everything_in(&programs.journal().join("bundles/.workspace")) {
+        let is_record = path
+            .extension()
+            .is_some_and(|extension| extension == "json");
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        assert!(!name.contains("canary"), "{name}");
+        // Only a bundle's own records have names in them.
+        if is_record && !path.to_string_lossy().contains(id) {
+            assert!(
+                !String::from_utf8_lossy(&contents).contains("canary"),
+                "{name}"
+            );
+        }
     }
 }

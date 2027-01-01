@@ -4,6 +4,7 @@
 //! What goes wrong in a rare order.
 
 use std::collections::{BTreeSet, HashMap};
+use std::io::Write;
 
 use super::*;
 use solstone_core_bundles::RecoverError;
@@ -15,7 +16,7 @@ impl Desk {
         self.drive.path().join("solstone-archive")
     }
 
-    fn with_key(key: &str) -> Self {
+    pub(super) fn with_key(key: &str) -> Self {
         let desk = Self::new();
         *desk.journal.key.borrow_mut() = Some(key.to_owned());
         desk
@@ -38,7 +39,7 @@ impl Desk {
 
     /// A listed bundle with a split file that has some of its parts on the
     /// drive, and nothing else.
-    fn half_a_film(&self, drives: &Drives, place: &str) -> String {
+    pub(super) fn half_a_film(&self, drives: &Drives, place: &str) -> String {
         self.put("film.mov", noise(3, 500 * KIB));
         let id = self.list(drives);
         let confirmed = Cell::new(0);
@@ -60,7 +61,7 @@ impl Desk {
 
     /// The piece that has something with this in its name, or the last part of
     /// it.
-    fn piece_with(&self, id: &str, name: &str) -> PathBuf {
+    pub(super) fn piece_with(&self, id: &str, name: &str) -> PathBuf {
         self.pieces_with(id, name).pop().unwrap()
     }
 
@@ -365,6 +366,10 @@ fn what_reads_badly_once_stays_when_its_the_only_one() {
         let before = desk.pieces();
         let away = desk.drive.path().join("away");
         fs::rename(desk.source.path(), &away).unwrap();
+        // Everything is only read again after something went wrong.
+        let log = workspace_file(&desk, &id, "pieces");
+        let mut log = fs::OpenOptions::new().append(true).open(log).unwrap();
+        log.write_all(b"\"again\"\n").unwrap();
         let bad = &before[before.len() / 2];
         let loose = drives.at_each(|step, path| match step == Step::Read && path == bad {
             true => Err(io::Error::other("no")),
@@ -1120,6 +1125,39 @@ fn a_folder_that_didnt_open_is_asked_about_first() {
     assert_eq!(line_of(&contents, "photos")["not_saved"], true);
 }
 
+/// Every drive has some of these, and nobody could say anything about them.
+#[cfg(unix)]
+#[test]
+fn a_systems_own_folder_isnt_asked_about() {
+    use std::os::unix::fs::PermissionsExt;
+    let (desk, drives) = (Desk::new(), Drives::new());
+    desk.put("a.txt", "a");
+    let names = ["lost+found", "System Volume Information"];
+    let folders = names.map(|name| desk.source.path().join(name));
+    let set = |mode| {
+        for folder in &folders {
+            fs::set_permissions(folder, PermissionsExt::from_mode(mode)).unwrap();
+        }
+    };
+    folders
+        .iter()
+        .for_each(|folder| fs::create_dir(folder).unwrap());
+    let place = desk.place(&drives);
+    set(0);
+    if fs::read_dir(&folders[0]).is_ok() {
+        set(0o755);
+        return;
+    }
+    let id = desk.list(&drives);
+    assert_eq!(desk.save(&drives, &id, &place), None);
+    set(0o755);
+    let saved = desk.saved(&drives, &id);
+    assert_eq!((saved.files, saved.not_saved), (1, 0));
+    // It's still said that they were there.
+    let contents = json_lines(&batch_file(&desk, &id, "contents"));
+    assert_eq!(line_of(&contents, "lost+found")["problem"], "systems_own");
+}
+
 /// Several things in one bundle, and one of them is away. The others are saved
 /// first, whether the system says it's gone or only nothing in it opens.
 #[test]
@@ -1398,6 +1436,9 @@ fn what_is_there_isnt_counted_again() {
     impl Disks for Small<'_> {
         fn share(&self, _: &Path, _: &Path) -> Option<bool> {
             Some(false)
+        }
+        fn volume(&self, path: &Path) -> Option<String> {
+            self.drives.volume(path)
         }
         fn free(&self, _: &Path) -> io::Result<u64> {
             let files = tree(self.root).into_values().map(|is| match is {
@@ -2001,6 +2042,36 @@ fn a_check_begins_again_after_another_drive() {
     assert!(desk.saved(&drives, &id).places.is_empty());
 }
 
+/// What a save had put there isn't taken for read either, when something else was
+/// there in between.
+#[test]
+fn a_save_reads_again_after_another_drive() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    small_bundle(&desk);
+    desk.put("gone.txt", "gone");
+    let place = desk.place(&drives);
+    let id = desk.list(&drives);
+    fs::remove_file(desk.source.path().join("gone.txt")).unwrap();
+    let waits = Some(Rest::Waiting(Wait::CouldNotRead));
+    assert_eq!(desk.save(&drives, &id, &place), waits);
+    let yes = desk.yes(&drives, &id);
+    let away = desk.drive.path().join("away");
+    fs::rename(desk.ours(), &away).unwrap();
+    fs::create_dir(desk.ours()).unwrap();
+    let saved = desk.workspace(&drives).save_without(&id, &place, &yes);
+    assert!(matches!(saved, Err(WorkError::PlaceIsAnother)), "{saved:?}");
+    let gone = Some(Rest::Waiting(Wait::PlaceGone));
+    assert_eq!(desk.rests(&drives, &id), gone);
+    fs::remove_dir(desk.ours()).unwrap();
+    fs::rename(&away, desk.ours()).unwrap();
+    // As long as it was, and something else.
+    flip(&desk.pieces()[0], 3 * KIB);
+    assert_eq!(desk.save(&drives, &id, &place), waits);
+    let yes = desk.yes(&drives, &id);
+    assert_eq!(desk.save_without(&drives, &id, &place, &yes), None);
+    desk.assert_saved(&drives, &id, &place);
+}
+
 /// A bad piece counts at once, and not when the check gets to its end.
 #[test]
 fn a_check_that_stops_still_says_what_it_found() {
@@ -2167,6 +2238,9 @@ fn our_folder_is_never_made_where_a_drive_was() {
         }
         fn free(&self, folder: &Path) -> io::Result<u64> {
             self.0.free(folder)
+        }
+        fn volume(&self, path: &Path) -> Option<String> {
+            self.0.volume(path)
         }
         fn volumes(&self) -> Vec<PathBuf> {
             self.0.volumes()

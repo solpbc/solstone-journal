@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use solstone_core_bundles::{
-    Entry, Pause, Problem, Rest, Room, Wait, WorkError, Workspace, new_id,
+    Entry, Handed, Pause, Problem, Rest, Room, Wait, WorkError, Workspace, new_id,
 };
 use solstone_core_journal_io::lease::{LeaseOptions, acquire_file_lease};
 use tempfile::TempDir;
@@ -153,6 +153,29 @@ fn the_list_is_what_the_readers_say() {
     }
 }
 
+/// What can't be read right now is nothing to somebody who only looks. Whoever
+/// changes it would lose what's in it.
+#[cfg(unix)]
+#[test]
+fn what_cannot_be_read_is_not_written_over() {
+    let journal = tempfile::tempdir().unwrap();
+    let room = Asked::plenty();
+    let workspace = open(&journal, &room);
+    let only = journal.path().join("bundles/.workspace/only.json");
+    std::fs::create_dir_all(only.parent().unwrap()).unwrap();
+    let look = || workspace.kept::<Vec<u64>>("only.json").unwrap();
+    let change = || workspace.kept_to_change::<Vec<u64>>("only.json");
+    assert_eq!((look(), change().unwrap()), (vec![], vec![]));
+    workspace.keep("only.json", &[1, 2]).unwrap();
+    assert_eq!((look(), change().unwrap()), (vec![1, 2], vec![1, 2]));
+    // Whatever it says, it can't be anything of ours any more.
+    std::fs::write(&only, "{").unwrap();
+    assert_eq!((look(), change().unwrap()), (vec![], vec![]));
+    std::fs::remove_file(&only).unwrap();
+    std::os::unix::fs::symlink(&only, &only).unwrap();
+    assert!(look().is_empty() && change().is_err());
+}
+
 /// Each mark there ever was, with the entries as they can be at that moment:
 /// all there, or with some of what came after, down to half a line.
 #[test]
@@ -276,6 +299,38 @@ fn stopping_and_carrying_on() {
     assert_eq!(entries(&folder(&journal, &shown.id)), direct.entries);
 }
 
+/// Asked to end soon, it keeps all it has read, and every run gets further.
+#[test]
+fn ending_soon_loses_nothing() {
+    let (journal, bundle) = (tempfile::tempdir().unwrap(), mixed());
+    let direct = list_with(&bundle.source(), limits());
+    let room = Asked::plenty();
+    let soon = Arc::new(AtomicBool::new(true));
+    // The marks would be far apart.
+    let workspace = Workspace::new(journal.path(), &room, Arc::default()).ending_with(soon);
+    let given = [bundle.folder.path().to_path_buf()];
+    let shown = workspace.add(&given, None, false).unwrap();
+    let length = || {
+        let list = folder(&journal, &shown.id).join("entries.jsonl");
+        std::fs::metadata(list).unwrap().len()
+    };
+    let (mut rest, mut before, mut turns) = (shown.rest.clone(), 0, 1);
+    while rest != Rest::Listed {
+        assert_eq!(rest, Rest::Paused(Pause::Stopped));
+        assert!(length() > before, "{turns}");
+        before = length();
+        // Nothing comes after the mark that would have to be read again.
+        let mark = folder(&journal, &shown.id).join("mark.json");
+        let mark = std::fs::read(mark).unwrap();
+        let mark: serde_json::Value = serde_json::from_slice(&mark).unwrap();
+        assert_eq!(mark["length"], before);
+        rest = workspace.resume(&shown.id).unwrap().rest;
+        turns += 1;
+    }
+    assert!(turns > 7, "{turns}");
+    assert_eq!(entries(&folder(&journal, &shown.id)), direct.entries);
+}
+
 #[test]
 fn a_source_that_goes_or_isnt_the_same_one() {
     let (journal, bundle) = (tempfile::tempdir().unwrap(), mixed());
@@ -296,8 +351,8 @@ fn a_source_that_goes_or_isnt_the_same_one() {
         let shown = open(&journal, &pull)
             .add(&[here.into()], None, false)
             .unwrap();
-        if !there.exists() {
-            assert_eq!(shown.rest, Rest::Listed);
+        // After the last mark, nothing needs it any more.
+        if shown.rest == Rest::Listed {
             assert!(at > 7, "{at}");
             break;
         }
@@ -430,7 +485,17 @@ fn taken_on_now_and_listed_later() {
     let half = folder(&journal, &format!(".removing_{id}"));
     std::fs::create_dir_all(&half).unwrap();
     std::fs::write(half.join("job.json"), "{").unwrap();
-    let take_on = |name: &str| workspace.take_on(&id, &given, Some(name.into()), false);
+    let handed = |id: &str, paths: &[PathBuf]| Handed {
+        id: id.into(),
+        paths: paths.into(),
+        ..Handed::default()
+    };
+    let take_on = |name: &str| {
+        workspace.take_on(Handed {
+            name: Some(name.into()),
+            ..handed(&id, &given)
+        })
+    };
     take_on("mine").unwrap();
     let taken = workspace.show(&id).unwrap();
     assert_eq!(taken.rest, Rest::Paused(Pause::Stopped));
@@ -445,10 +510,10 @@ fn taken_on_now_and_listed_later() {
     assert_eq!(both[0], both[1]);
     assert_eq!(workspace.list().unwrap().len(), 2);
 
-    let nowhere = workspace.take_on(&new_id().unwrap(), &[given[0].join("no")], None, false);
+    let nowhere = workspace.take_on(handed(&new_id().unwrap(), &[given[0].join("no")]));
     assert!(matches!(nowhere, Err(WorkError::SourceNotThere)));
     for id in ["", "../up", "ABC", "0"] {
-        let refused = workspace.take_on(id, &given, None, false);
+        let refused = workspace.take_on(handed(id, &given));
         assert!(matches!(refused, Err(WorkError::NoSuchBundle)), "{id}");
     }
     assert_eq!(workspace.list().unwrap().len(), 2);
@@ -505,7 +570,7 @@ fn what_waits_before_anything_is_read() {
         .add(&[bundle.folder.path().into()], None, false)
         .unwrap();
     assert_eq!(all.rest, Rest::Listed);
-    assert!(all.counts.problems[&Problem::Locked] > 0);
+    assert_eq!(all.counts.problems[&Problem::Locked], 1);
 
     let nowhere = workspace.add(&[path("nowhere")], None, false);
     assert!(matches!(nowhere, Err(WorkError::SourceNotThere)));
@@ -622,7 +687,8 @@ fn it_stays_above_what_the_journal_keeps_free() {
     let shown = open(&journal, &fills).resume(&shown.id).unwrap();
     let free_up = 64 * MIB + 1;
     assert_eq!(shown.rest, Rest::Paused(Pause::NoRoom { free_up }));
-    assert_eq!(asked.get(), 4);
+    // The last time is for what it says about how it ended.
+    assert_eq!(asked.get(), 5);
     let folder = folder(&journal, &shown.id);
     assert_eq!(entries(&folder).len() as u64, shown.counts.entries);
     let shown = open(&journal, &Asked::plenty()).resume(&shown.id).unwrap();

@@ -3,6 +3,10 @@
 
 //! Going through a bundle folder by folder.
 
+use std::{fs, io};
+
+use serde_json::json;
+use solstone_core_bundles::{Problem, What};
 use solstone_core_bundles_search::{Inside, Open, Row, SearchError};
 
 use crate::{Desk, zip_of};
@@ -70,9 +74,110 @@ fn down_and_up_again() {
     let er = look(open(&look(open(&within, "deep")), "er"));
     assert_eq!(names(&er), ["x.txt"]);
     assert_eq!(way(&er), ["a.zip", "in.zip", "deep", "er"]);
+    let what: Vec<_> = er.around.iter().map(|at| at.what).collect();
+    let (file, folder) = (What::File, What::Folder);
+    assert_eq!(what, [file, file, folder, folder]);
     // Every step of the way leads back.
     for (n, at) in er.around.iter().enumerate() {
         assert_eq!(look(Some(at.open)).around, er.around[..=n]);
+    }
+    // What's found leads to what's in it, and to where it is.
+    for (words, opens, is_in) in [
+        ("x.txt", None, &er),
+        ("in.zip", Some(within.around[1].open), &zip),
+        ("a.zip", Some(zip.around[0].open), &top),
+        ("one.txt", None, &docs),
+    ] {
+        let found = desk.find(words).hits.remove(0);
+        assert_eq!(found.open, opens, "{words}");
+        let about = desk
+            .searching(|search| search.about(&id, found.id))
+            .unwrap();
+        assert_eq!((about.inner.open, &about.around), (opens, &is_in.around));
+        // It's the same as there, but for its whole path.
+        let file = is_in.entries.iter().find_map(|row| match row {
+            Row::File(file) => (file.name == about.inner.name).then(|| json!(file)),
+            Row::Folder(_) => None,
+        });
+        let (mut file, about) = (file.unwrap(), json!(about));
+        file["path"] = json!(found.path);
+        for (field, is) in file.as_object().unwrap() {
+            assert_eq!(&about[field], is, "{field}");
+        }
+    }
+}
+
+/// A folder that's on the list itself can be found too.
+#[test]
+fn a_folder_that_was_found() {
+    let desk = Desk::new();
+    let source = tempfile::tempdir().unwrap();
+    for folder in ["Summer/Lake", "Summer/Nothing"] {
+        fs::create_dir_all(source.path().join(folder)).unwrap();
+    }
+    fs::write(source.path().join("Summer/Lake/boat.txt"), "b").unwrap();
+    let mut zip = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default();
+    zip.add_directory("Winter/Hill", options).unwrap();
+    zip.start_file("Winter/Hill/sled.txt", options).unwrap();
+    let zip = zip.finish().unwrap().into_inner();
+    fs::write(source.path().join("more.zip"), zip).unwrap();
+    let id = desk.add(source.path());
+    for (words, way, inside) in [
+        ("lake", &["Summer"][..], &["boat.txt"][..]),
+        ("nothing", &["Summer"], &[]),
+        ("summer", &[], &["Lake/ 1", "Nothing/ 0"]),
+        ("hill", &["more.zip", "Winter"], &["sled.txt"]),
+    ] {
+        let hits = desk.find(words).hits;
+        let found = hits.iter().find(|hit| hit.what == What::Folder).unwrap();
+        let look = desk.searching(|search| search.inside(&id, found.open, 0, 9));
+        assert_eq!(names(&look.unwrap()), inside, "{words}");
+        let about = desk
+            .searching(|search| search.about(&id, found.id))
+            .unwrap();
+        let around: Vec<_> = about.around.iter().map(|at| at.name.as_str()).collect();
+        assert_eq!((around.as_slice(), about.inner.open), (way, found.open));
+    }
+}
+
+/// It looks empty, or has less in it than there was.
+#[test]
+fn one_that_could_not_be_opened_says_so() {
+    use std::os::unix::fs::PermissionsExt;
+    let desk = Desk::new();
+    let source = tempfile::tempdir().unwrap();
+    let closed = source.path().join("Summer/closed");
+    fs::create_dir_all(&closed).unwrap();
+    fs::write(closed.join("inside.txt"), "inside").unwrap();
+    let locked = include_bytes!("../../../solstone-core-bundles/tests/listing/fixtures/locked.zip");
+    fs::write(source.path().join("locked.zip"), locked).unwrap();
+    let shut = |mode| fs::set_permissions(&closed, fs::Permissions::from_mode(mode)).unwrap();
+    shut(0o000);
+    let readable = fs::read_dir(&closed).is_ok();
+    let given = [source.path().to_path_buf()];
+    let workspace = desk.workspace();
+    let id = workspace.add(&given, None, false).unwrap().id;
+    workspace.save_to(&id, &desk.place).unwrap();
+    // It's asked first whether to go on without the folder.
+    let saving = workspace.show(&id).ok().and_then(|bundle| bundle.saving);
+    if let Some(left) = saving.and_then(|saving| saving.left) {
+        let yes = left.id.unwrap();
+        workspace.save_without(&id, &desk.place, &yes).unwrap();
+    }
+    shut(0o700);
+    desk.ids.borrow_mut().push(id.clone());
+    let mut all = vec![("locked", Problem::Locked)];
+    // Nothing is closed to an administrator.
+    all.extend((!readable).then_some(("closed", Problem::CouldNotRead)));
+    for (words, problem) in all {
+        let found = desk.find(words).hits.remove(0);
+        assert_eq!(found.problem, Some(problem), "{words}");
+        let look = desk.searching(|search| search.inside(&id, found.open, 0, 9));
+        let around = look.unwrap().around;
+        let (own, outside) = around.split_last().unwrap();
+        assert_eq!(own.problem, Some(problem), "{words}");
+        assert!(outside.iter().all(|at| at.problem.is_none()), "{words}");
     }
 }
 

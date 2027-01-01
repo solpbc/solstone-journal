@@ -1,0 +1,527 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! What there is to do, going by what's on record and nothing else. No drive
+//! is asked for it, so it can be asked as often as anybody likes.
+//!
+//! Every state has its own line here. A new one doesn't compile until somebody
+//! has decided what follows from it.
+
+use std::collections::HashSet;
+
+use jiff::{SignedDuration, Timestamp};
+
+use crate::place::Checks;
+use crate::workspace::{Pause, Rest, Saving, Since, Wait};
+
+pub(crate) const DAY: SignedDuration = SignedDuration::from_hours(24);
+/// How long after everything on a place was read it's read again.
+const CHECK_AFTER: i32 = 90;
+/// How long one that ended for good is left alone.
+const NO_CHECK_FOR: i32 = 30;
+
+/// What's true right now, and not on record.
+#[derive(Debug, Clone, Copy)]
+pub struct Facts {
+    pub now: Timestamp,
+    pub since: Since,
+}
+
+/// What's on record.
+#[derive(Debug, Clone, Default)]
+pub struct Records {
+    /// The bundles in the workspace, oldest first.
+    pub bundles: Vec<OnWay>,
+    /// Oldest first.
+    pub places: Vec<OnRecord>,
+    /// Files that are to be imported, and the bundles they're in.
+    pub imports: Vec<(String, u64)>,
+    /// Bundles, listed or saved, that nobody knows what can be imported from.
+    pub unsorted: Vec<String>,
+    /// Saved bundles without a search file that could have one.
+    pub unsearched: Vec<String>,
+}
+
+/// A bundle that isn't saved yet.
+#[derive(Debug, Clone)]
+pub struct OnWay {
+    pub id: String,
+    pub rest: Rest,
+    pub since: Option<Since>,
+    pub saving: Option<Saving>,
+    pub replaces: Option<String>,
+}
+
+/// A place.
+#[derive(Debug, Clone, Default)]
+pub struct OnRecord {
+    pub id: String,
+    pub off: bool,
+    /// That's why it's off. A save to it begins anew on another one.
+    pub is_lost: bool,
+    /// There's something on it that can be removed.
+    pub has_left: bool,
+    /// It has a bundle that the journal has too.
+    pub holds_any: bool,
+    /// It was lost and found again, and not all of it was read since.
+    pub holds_stale: bool,
+    pub added: String,
+    pub checks: Checks,
+    pub gone_at: Option<u64>,
+}
+
+/// One thing to do, with the id it's about.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Todo {
+    /// Another bundle is instead of this one.
+    Clear(String),
+    Import {
+        bundle: String,
+        file: u64,
+    },
+    List(String),
+    /// Finds out what can be imported.
+    Sort(String),
+    Save {
+        bundle: String,
+        place: String,
+    },
+    /// Removes what's left on a place of bundles that are gone.
+    Tidy(String),
+    /// Makes its search file.
+    Index(String),
+    Check(String),
+}
+
+impl Records {
+    /// All of it, in the order it's done in.
+    pub fn next(&self, facts: &Facts) -> Vec<Todo> {
+        let here: HashSet<_> = self.bundles.iter().map(|bundle| &bundle.id).collect();
+        let replaced = self.bundles.iter().filter_map(|new| new.replaces.as_ref());
+        let replaced: HashSet<_> = replaced.filter(|old| here.contains(old)).collect();
+        let bundles = || {
+            let bundles = self.bundles.iter();
+            bundles.filter(|bundle| !replaced.contains(&bundle.id))
+        };
+        let places = || self.places.iter().filter(|place| !place.off);
+        let clear = self.bundles.iter().filter(|old| replaced.contains(&old.id));
+        let imports = self.imports.iter().cloned();
+        let imports = imports.map(|(bundle, file)| Todo::Import { bundle, file });
+        let list = bundles().filter(|bundle| goes_on(&bundle.rest, bundle.since.as_ref(), facts));
+        let sort = self.unsorted.iter().filter(|id| !replaced.contains(id));
+        let is_lost = |saving: &Saving| {
+            let mut places = self.places.iter();
+            places.any(|place| place.is_lost && place.id == saving.place)
+        };
+        let save = bundles().filter_map(|bundle| {
+            let place = match &bundle.saving {
+                _ if bundle.rest != Rest::Listed => return None,
+                None => places().next()?,
+                Some(saving) if is_lost(saving) => places().next()?,
+                Some(saving) => {
+                    let goes_on = goes_on(&saving.rest, saving.since.as_ref(), facts);
+                    places().find(|place| goes_on && place.id == saving.place)?
+                }
+            };
+            Some(Todo::Save {
+                bundle: bundle.id.clone(),
+                place: place.id.clone(),
+            })
+        });
+        // One that was away then can only be back if something was mounted.
+        let usable = || {
+            let places = places();
+            places.filter(|place| place.gone_at.is_none_or(|then| then != facts.since.mounts))
+        };
+        let tidy = usable().filter(|place| place.has_left);
+        let check = usable().filter(|place| wants_check(place, facts.now));
+        clear
+            .map(|old| Todo::Clear(old.id.clone()))
+            .chain(imports)
+            .chain(list.map(|bundle| Todo::List(bundle.id.clone())))
+            .chain(sort.cloned().map(Todo::Sort))
+            // That takes minutes, and a save can take days.
+            .chain(self.unsearched.iter().cloned().map(Todo::Index))
+            .chain(save)
+            .chain(tidy.map(|place| Todo::Tidy(place.id.clone())))
+            .chain(check.map(|place| Todo::Check(place.id.clone())))
+            .collect()
+    }
+}
+
+/// Whether a list or a save that ended like this goes on without being asked.
+fn goes_on(rest: &Rest, then: Option<&Since>, facts: &Facts) -> bool {
+    let now = facts.since;
+    let something_was_mounted = || then.is_some_and(|then| then.mounts != now.mounts);
+    match rest {
+        // It was interrupted, cut off, or never begun.
+        Rest::Paused(Pause::Stopped) => true,
+        Rest::Paused(Pause::NoRoom { free_up }) => then.is_some_and(|then| {
+            let more = i64::try_from(*free_up).unwrap_or(i64::MAX);
+            now.room >= then.room.saturating_add(more)
+        }),
+        Rest::Waiting(wait) => match wait {
+            Wait::SourceGone | Wait::PlaceGone | Wait::PlaceFull { .. } | Wait::PlaceFailing => {
+                something_was_mounted()
+            }
+            // The owner has to do or say something.
+            Wait::Locked
+            | Wait::MissingPart { .. }
+            | Wait::SourceChanged
+            | Wait::NothingSaved
+            | Wait::CouldNotRead
+            | Wait::FoldersClosed
+            | Wait::Failed { .. } => false,
+        },
+        Rest::Listed | Rest::Damaged => false,
+    }
+}
+
+fn wants_check(place: &OnRecord, now: Timestamp) -> bool {
+    let checks = &place.checks;
+    if !place.holds_any {
+        return false;
+    }
+    let is_past = |when: &str, days: i32| {
+        let when: Option<Timestamp> = when.parse().ok();
+        // A date from the future would never come.
+        when.is_none_or(|when| now.duration_since(when).abs() >= DAY * days)
+    };
+    let last = checks.whole.as_deref().unwrap_or(&place.added);
+    let is_due = || place.holds_stale || is_past(last, CHECK_AFTER);
+    let left_alone = || {
+        let ended = checks.ended.as_deref();
+        ended.is_some_and(|ended| !is_past(ended, NO_CHECK_FOR))
+    };
+    checks.wanted || is_due() && !left_alone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ROOM: i64 = 1000;
+    const MOUNTS: u64 = 7;
+
+    fn ago(days: i32) -> String {
+        (now() - DAY * days).to_string()
+    }
+
+    fn now() -> Timestamp {
+        "2027-06-01T12:00:00Z".parse().unwrap()
+    }
+
+    fn facts(mounts: u64, room: i64) -> Facts {
+        Facts {
+            now: now(),
+            since: Since { mounts, room },
+        }
+    }
+
+    /// Every way to rest there is. The `match` is for whoever adds one.
+    fn rests() -> Vec<Rest> {
+        let code = || "workspace_failed".to_owned();
+        let all = vec![
+            Rest::Paused(Pause::Stopped),
+            Rest::Paused(Pause::NoRoom { free_up: 50 }),
+            Rest::Waiting(Wait::Locked),
+            Rest::Waiting(Wait::MissingPart { names: Vec::new() }),
+            Rest::Waiting(Wait::SourceGone),
+            Rest::Waiting(Wait::SourceChanged),
+            Rest::Waiting(Wait::PlaceGone),
+            Rest::Waiting(Wait::PlaceFull { free_up: 50 }),
+            Rest::Waiting(Wait::PlaceFailing),
+            Rest::Waiting(Wait::NothingSaved),
+            Rest::Waiting(Wait::CouldNotRead),
+            Rest::Waiting(Wait::FoldersClosed),
+            Rest::Waiting(Wait::Failed { code: code() }),
+            Rest::Listed,
+            Rest::Damaged,
+        ];
+        for rest in &all {
+            match rest {
+                Rest::Paused(Pause::Stopped | Pause::NoRoom { .. })
+                | Rest::Listed
+                | Rest::Damaged
+                | Rest::Waiting(
+                    Wait::Locked
+                    | Wait::MissingPart { .. }
+                    | Wait::SourceGone
+                    | Wait::SourceChanged
+                    | Wait::PlaceGone
+                    | Wait::PlaceFull { .. }
+                    | Wait::PlaceFailing
+                    | Wait::NothingSaved
+                    | Wait::CouldNotRead
+                    | Wait::FoldersClosed
+                    | Wait::Failed { .. },
+                ) => {}
+            }
+        }
+        all
+    }
+
+    /// The code of a state, as it's written down.
+    fn named(rest: &Rest) -> String {
+        let rest = serde_json::to_value(rest).unwrap();
+        let reason = &rest["reason"];
+        let reason = reason.as_object().map_or_else(
+            || reason.as_str().map(str::to_owned),
+            |reason| reason.keys().next().cloned(),
+        );
+        reason.unwrap_or_else(|| rest["state"].as_str().unwrap().to_owned())
+    }
+
+    fn on_way(id: &str, rest: Rest) -> OnWay {
+        let since = Since {
+            mounts: MOUNTS,
+            room: ROOM,
+        };
+        OnWay {
+            id: id.into(),
+            rest,
+            since: Some(since),
+            saving: None,
+            replaces: None,
+        }
+    }
+
+    fn saving(id: &str, rest: Rest) -> OnWay {
+        let listed = on_way(id, Rest::Listed);
+        let saving = Saving {
+            place: "p".into(),
+            now: false,
+            rest,
+            since: listed.since,
+            done: crate::workspace::Progress::default(),
+            left: None,
+            agreed: None,
+        };
+        OnWay {
+            saving: Some(saving),
+            ..listed
+        }
+    }
+
+    fn place() -> OnRecord {
+        OnRecord {
+            id: "p".into(),
+            holds_any: true,
+            added: ago(1),
+            ..OnRecord::default()
+        }
+    }
+
+    /// The one it was going to is lost, and there's another by now.
+    #[test]
+    fn a_save_to_a_lost_drive() {
+        let lost = OnRecord {
+            off: true,
+            is_lost: true,
+            ..place()
+        };
+        let other = OnRecord {
+            id: "q".into(),
+            ..place()
+        };
+        for rest in [Rest::Paused(Pause::Stopped), Rest::Waiting(Wait::PlaceGone)] {
+            let mut records = Records {
+                bundles: vec![saving("a", rest)],
+                places: vec![lost.clone()],
+                ..Records::default()
+            };
+            assert_eq!(records.next(&facts(MOUNTS, ROOM)), []);
+            records.places.push(other.clone());
+            let save = Todo::Save {
+                bundle: "a".into(),
+                place: "q".into(),
+            };
+            assert_eq!(records.next(&facts(MOUNTS, ROOM)), [save]);
+        }
+    }
+
+    /// What was lost and found again is read, whenever the last time was.
+    #[test]
+    fn what_was_found_again_is_read() {
+        let mut found = OnRecord {
+            holds_stale: true,
+            ..place()
+        };
+        assert!(wants_check(&found, now()));
+        found.checks.ended = Some(ago(0));
+        assert!(!wants_check(&found, now()));
+        found.holds_stale = false;
+        found.checks.ended = None;
+        assert!(!wants_check(&found, now()));
+    }
+
+    fn save(id: &str) -> Todo {
+        Todo::Save {
+            bundle: id.into(),
+            place: "p".into(),
+        }
+    }
+
+    /// What goes on by itself: always, with more room, with something mounted,
+    /// or never.
+    #[test]
+    fn what_follows_from_every_state() {
+        let (same, room) = (facts(MOUNTS, ROOM), facts(MOUNTS, ROOM + 50));
+        let (less, mounted) = (facts(MOUNTS, ROOM + 49), facts(MOUNTS + 1, ROOM));
+        for rest in rests() {
+            let name = named(&rest);
+            let goes: [bool; 4] = match name.as_str() {
+                "stopped" => [true; 4],
+                "no_room" => [false, false, true, false],
+                "source_gone" | "place_gone" | "place_full" | "place_failing" => {
+                    [false, false, false, true]
+                }
+                "locked" | "missing_part" | "source_changed" | "nothing_saved"
+                | "could_not_read" | "folders_closed" | "failed" | "listed" | "damaged" => {
+                    [false; 4]
+                }
+                other => panic!("{other}"),
+            };
+            for (facts, goes) in [same, less, room, mounted].iter().zip(goes) {
+                let todo = |bundle| {
+                    let records = Records {
+                        bundles: vec![bundle],
+                        places: vec![place()],
+                        ..Records::default()
+                    };
+                    records.next(facts)
+                };
+                let wanted = |todo| if goes { vec![todo] } else { Vec::new() };
+                let listing = match name.as_str() {
+                    // With a place, the save is next.
+                    "listed" => vec![save("b")],
+                    _ => wanted(Todo::List("b".into())),
+                };
+                assert_eq!(todo(on_way("b", rest.clone())), listing, "{name}");
+                assert_eq!(todo(saving("b", rest.clone())), wanted(save("b")), "{name}");
+                // Nobody knows what there was then, so it's the owner's.
+                let mut unknown = saving("b", rest.clone());
+                unknown.saving.as_mut().unwrap().since = None;
+                let wanted = if name == "stopped" {
+                    vec![save("b")]
+                } else {
+                    Vec::new()
+                };
+                assert_eq!(todo(unknown), wanted, "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn nothing_is_saved_without_a_place_that_is_on() {
+        let off = OnRecord {
+            off: true,
+            has_left: true,
+            added: ago(1000),
+            ..place()
+        };
+        let stopped = Rest::Paused(Pause::Stopped);
+        for places in [vec![], vec![off]] {
+            let records = Records {
+                bundles: vec![on_way("a", Rest::Listed), saving("b", stopped.clone())],
+                places,
+                ..Records::default()
+            };
+            assert_eq!(records.next(&facts(MOUNTS, ROOM)), []);
+        }
+    }
+
+    #[test]
+    fn one_thing_after_another() {
+        let stopped = || Rest::Paused(Pause::Stopped);
+        let mut new = on_way("new", stopped());
+        new.replaces = Some("old".into());
+        // Long gone, so there's nothing to clear.
+        let mut other = saving("other", stopped());
+        other.replaces = Some("older".into());
+        let records = Records {
+            bundles: vec![saving("old", stopped()), other, new],
+            places: vec![OnRecord {
+                has_left: true,
+                added: ago(90),
+                ..place()
+            }],
+            imports: vec![("i".into(), 4)],
+            unsorted: vec!["old".into(), "s".into()],
+            unsearched: vec!["s".into()],
+        };
+        let all = [
+            Todo::Clear("old".into()),
+            Todo::Import {
+                bundle: "i".into(),
+                file: 4,
+            },
+            Todo::List("new".into()),
+            Todo::Sort("s".into()),
+            Todo::Index("s".into()),
+            save("other"),
+            Todo::Tidy("p".into()),
+            Todo::Check("p".into()),
+        ];
+        assert_eq!(records.next(&facts(MOUNTS, ROOM)), all);
+    }
+
+    #[test]
+    fn when_a_place_is_read_again() {
+        let checks = |wanted, whole: Option<i32>, ended: Option<i32>| Checks {
+            wanted,
+            whole: whole.map(ago),
+            ended: ended.map(ago),
+            ..Checks::default()
+        };
+        for (added, checks, is_wanted) in [
+            (1, checks(false, None, None), false),
+            (89, checks(false, None, None), false),
+            (90, checks(false, None, None), true),
+            (400, checks(false, Some(89), None), false),
+            (400, checks(false, Some(90), None), true),
+            // Somebody stopped it, or it couldn't be done.
+            (400, checks(false, Some(90), Some(29)), false),
+            (400, checks(false, Some(90), Some(30)), true),
+            // It's wanted, whatever was before.
+            (1, checks(true, Some(1), Some(1)), true),
+            // The clock was wrong then.
+            (400, checks(false, Some(-400), None), true),
+            (400, checks(false, Some(-1), None), false),
+        ] {
+            let one = |place: OnRecord| {
+                let places = vec![place];
+                Records {
+                    places,
+                    ..Records::default()
+                }
+            };
+            let place = OnRecord {
+                added: ago(added),
+                checks: checks.clone(),
+                ..place()
+            };
+            let wanted = match is_wanted {
+                true => vec![Todo::Check("p".into())],
+                false => Vec::new(),
+            };
+            let now = facts(MOUNTS, ROOM);
+            assert_eq!(one(place.clone()).next(&now), wanted, "{checks:?}");
+            // While it's away, nobody runs after it.
+            let away = OnRecord {
+                gone_at: Some(MOUNTS),
+                has_left: true,
+                ..place.clone()
+            };
+            assert_eq!(one(away.clone()).next(&now), []);
+            let back = one(away).next(&facts(MOUNTS + 1, ROOM));
+            assert_eq!(back.len(), 1 + wanted.len());
+            // There's nothing to read.
+            let empty = OnRecord {
+                holds_any: false,
+                ..place
+            };
+            assert_eq!(one(empty).next(&now), []);
+        }
+    }
+}

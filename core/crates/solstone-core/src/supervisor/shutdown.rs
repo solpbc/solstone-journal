@@ -521,6 +521,8 @@ mod tests {
             last_index_todo_scan: None,
             review: Default::default(),
             index_checks: None,
+            last_bundles_look: None,
+            bundles_look: None,
             wedge: WedgeState::default(),
             timing: SupervisorTiming {
                 tick_interval: Duration::from_secs(1),

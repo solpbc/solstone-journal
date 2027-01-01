@@ -14,17 +14,21 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use solstone_core_backup::{
     RecoveryKeyRefusal, bind_recovery_key_to_bundles, journal_recovery_key,
+    recovery_key_is_confirmed,
 };
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 
+use crate::check::is_an_answer;
 use crate::disk::{self, Disks, PastCache, Step};
 use crate::keys::{self, Keys};
 use crate::meter::{hex, sha256};
+use crate::next::OnRecord;
+use crate::saved;
 use crate::seal::{self, Key, Secret};
 use crate::walk::open;
 use crate::workspace::{
-    Done, StoredPath, WorkError, Workspace, create_private, is_id, new_id, read_json,
-    write_private_json,
+    Done, Job, StoredPath, WorkError, Workspace, create_private, is_id, new_id, read_if_there,
+    read_json, write_private_json,
 };
 
 pub(crate) const VERSION: u32 = 1;
@@ -34,7 +38,8 @@ pub(crate) const OWN_KEYS: &str = "bundles/keys.age";
 /// Our folder on a drive.
 const FOLDER: &str = "solstone-archive";
 const WHAT: &str = "solstone archive";
-const README: &str = include_str!("README.txt");
+/// What's on every drive for whoever gets things back by hand.
+pub const README: &str = include_str!("README.txt");
 /// The most lists of keys that are tried. Opening one takes a moment each.
 const MOST_LISTS: usize = 8;
 /// The most files that are looked at to find them.
@@ -44,6 +49,10 @@ const MOST_NAMES: usize = 1000;
 pub trait Recovery {
     /// The journal's recovery key.
     fn key(&self) -> io::Result<Option<String>>;
+    /// Whether the owner said that they have it.
+    fn is_confirmed(&self) -> io::Result<bool> {
+        Ok(self.key()?.is_some())
+    }
     /// Writes down that bundles need this key from now on, and gives it. An
     /// error when it isn't confirmed, or is being changed.
     fn bind(&self) -> Result<String, NotBound>;
@@ -66,6 +75,10 @@ impl Recovery for JournalKey {
         journal_recovery_key(&self.0).map_err(|_| io::ErrorKind::InvalidData.into())
     }
 
+    fn is_confirmed(&self) -> io::Result<bool> {
+        recovery_key_is_confirmed(&self.0).map_err(|_| io::ErrorKind::InvalidData.into())
+    }
+
     fn bind(&self) -> Result<String, NotBound> {
         match bind_recovery_key_to_bundles(&self.0) {
             Ok(Ok(key)) => Ok(key),
@@ -82,6 +95,16 @@ impl Recovery for JournalKey {
 pub enum DriveKind {
     External,
     Internal,
+}
+
+/// Has the last [`Trying`].
+const TRYING: &str = "trying.json";
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct Trying {
+    number: u64,
+    #[serde(flatten)]
+    tried: Tried,
 }
 
 /// What stopped something that needs a drive.
@@ -124,6 +147,56 @@ pub(crate) struct Place {
     /// How far a check got.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) check: Option<crate::check::Progress>,
+    #[serde(default)]
+    pub(crate) checks: Checks,
+    /// It couldn't be used when there had been this many [`Workspace::mounts`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) gone_at: Option<u64>,
+    /// A drive was there then, and the archive wasn't on it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) another: bool,
+    /// The owner turned it off. Nothing is done with it until it's added again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) off: bool,
+    /// When the owner said that the drive is lost or dead. It counts for nothing
+    /// until it's added again. What was on it stays on record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) lost: Option<String>,
+}
+
+impl Place {
+    /// Something was saved on it that's still there, as far as anybody knows.
+    fn has_any(&self) -> bool {
+        !self.holds.is_empty() || !self.when_erased.is_empty()
+    }
+
+    pub(crate) fn is_in_use(&self) -> bool {
+        self.lost.is_none() && self.has_any()
+    }
+}
+
+/// What's known about reading all of a place again.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Checks {
+    /// It's to be done, or it was cut off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wanted: bool,
+    /// When the last one got to the end of everything.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub whole: Option<String>,
+    /// When one ended before that, and for good.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended: Option<String>,
+    /// What for. None when the owner stopped it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// What the last whole one found that isn't about one bundle's pieces.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub no_key: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub no_record: Vec<String>,
+    #[serde(default)]
+    pub unknown: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -141,6 +214,18 @@ pub(crate) struct Hold {
     /// The ones that weren't.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) bad: Vec<String>,
+    /// The drive was lost and found again after that, or the archive wasn't on
+    /// it, so it says nothing until it's read once more.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) stale: bool,
+}
+
+impl Hold {
+    /// Nobody can tell what of it is there, until it's read once more. What was
+    /// missing the last time says nothing about that.
+    pub(crate) fn isnt_known(&mut self) {
+        (self.full, self.bad, self.stale) = (false, Vec::new(), true);
+    }
 }
 
 /// `label.json` on the drive.
@@ -180,6 +265,15 @@ pub struct LeftThere {
     pub pieces: usize,
 }
 
+/// How it went to write something to a drive and get it back. What hasn't come
+/// yet is none.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Tried {
+    pub wrote: Option<bool>,
+    pub read_back: Option<bool>,
+    pub matched: Option<bool>,
+}
+
 /// Our folder on a drive.
 pub(crate) struct Drive<'a> {
     root: PathBuf,
@@ -187,6 +281,8 @@ pub(crate) struct Drive<'a> {
     plain: bool,
     /// What the label says, to tell whether the drive is still there.
     label: Vec<u8>,
+    /// How trying it out went.
+    tried: Tried,
     pub(crate) disks: &'a dyn Disks,
 }
 
@@ -196,6 +292,7 @@ impl<'a> Drive<'a> {
             root: around.join(FOLDER),
             plain: false,
             label: Vec::new(),
+            tried: Tried::default(),
             disks,
         }
     }
@@ -217,7 +314,7 @@ impl<'a> Drive<'a> {
     }
 
     /// Makes everything on it safe that isn't yet.
-    fn flush(&self) -> io::Result<()> {
+    pub(crate) fn flush(&self) -> io::Result<()> {
         disk::flush(self.around())
     }
 
@@ -275,12 +372,19 @@ impl<'a> Drive<'a> {
                 };
                 let mut bytes = serde_json::to_vec_pretty(&label)?;
                 bytes.push(b'\n');
-                self.write(&folder.join("label.json"), &bytes)?;
+                let wrote = self.write(&folder.join("label.json"), &bytes);
+                self.tried.wrote = Some(wrote.is_ok());
+                wrote?;
                 bytes
             }
         };
         // Whether this drive can be asked what it really has.
         let back = self.read(&folder.join("label.json"), 1 << 16);
+        self.tried = Tried {
+            wrote: Some(true),
+            read_back: Some(back.is_ok()),
+            matched: back.as_ref().ok().map(|back| *back == self.label),
+        };
         if back.as_ref().is_ok_and(|back| *back != self.label) {
             return Err(io::ErrorKind::InvalidData.into());
         }
@@ -441,6 +545,34 @@ impl<'a> Drive<'a> {
         self.read_label().is_none() && names.iter().all(|name| name.to_str().is_some_and(is_first))
     }
 
+    /// Removes everything that setting it up put there, and our folder with it.
+    /// Whatever else is in it stays, and so does the folder then. Nothing goes
+    /// while there's a piece, or a key that isn't among these.
+    fn remove_ours(&self, secret: &Secret, own: &Keys) -> io::Result<()> {
+        let folder = self.folder(&[])?;
+        let lists = self.read_lists(&[])?;
+        let is_kept = |found: &Found| found.open(secret).is_some_and(|keys| own.holds(&keys));
+        if !self.pieces()?.is_empty() || !lists.iter().all(is_kept) {
+            return Ok(());
+        }
+        // The label goes last. Without it nobody could tell whose the rest is.
+        for list in lists {
+            let list = self.folder(&["keys"])?.join(list.name);
+            disk::remove(&list.with_extension("age"))?;
+        }
+        for name in list_of(self.folder(&["pieces"]))? {
+            remove_empty(&folder.join("pieces").join(name))?;
+        }
+        for name in ["keys", "pieces"] {
+            remove_empty(&folder.join(name))?;
+        }
+        for name in ["README.txt", "label.json"] {
+            disk::remove(&folder.join(name))?;
+        }
+        remove_empty(&folder)?;
+        disk::sync_folder(self.around())
+    }
+
     /// Every piece there is, by name.
     pub(crate) fn pieces(&self) -> io::Result<Vec<String>> {
         let mut names = Vec::new();
@@ -520,8 +652,19 @@ impl Found {
     }
 }
 
+/// A folder with something in it stays.
+fn remove_empty(folder: &Path) -> io::Result<()> {
+    use io::ErrorKind::{DirectoryNotEmpty, NotADirectory, NotFound};
+    match fs::remove_dir(folder) {
+        Err(error) if !matches!(error.kind(), DirectoryNotEmpty | NotADirectory | NotFound) => {
+            Err(error)
+        }
+        _ => Ok(()),
+    }
+}
+
 /// The names in a folder. None at all when it isn't there.
-fn list_of(folder: io::Result<PathBuf>) -> io::Result<Vec<std::ffi::OsString>> {
+pub(crate) fn list_of(folder: io::Result<PathBuf>) -> io::Result<Vec<std::ffi::OsString>> {
     match folder.and_then(fs::read_dir) {
         Ok(names) => names.map(|entry| Ok(entry?.file_name())).collect(),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Vec::new()),
@@ -530,7 +673,7 @@ fn list_of(folder: io::Result<PathBuf>) -> io::Result<Vec<std::ffi::OsString>> {
 }
 
 /// Whose drive it is.
-enum Whose<'a> {
+pub(crate) enum Whose<'a> {
     Ours(Drive<'a>),
     /// There's a drive, and it's another one, or it was wiped.
     Another,
@@ -597,16 +740,30 @@ impl<'a> Workspace<'a> {
                     to_remove: BTreeMap::new(),
                     when_erased: BTreeMap::new(),
                     check: None,
+                    checks: Checks::default(),
+                    gone_at: None,
+                    another: false,
+                    off: false,
+                    lost: None,
                 }
             }
         };
         place.folder = (&folder).into();
-        place.inside = (&inside(&folder)).into();
+        place.inside = (&self.inside(&folder)).into();
+        place.gone_at = None;
+        place.off = false;
         self.save_place(&place)?;
         let set_up = drive.set_up(&place).map_err(Trouble::Drive);
+        let mut trying: Trying = self.kept(TRYING)?;
+        trying.tried = drive.tried;
+        self.keep(TRYING, &trying)?;
         let set_up = set_up.and_then(|()| self.keep_keys(&drive, &mut place, &secret, None));
         set_up.map_err(|trouble| drive.why(trouble))?;
         self.look_over(&drive, &mut place)?;
+        if place.lost.take().is_some() {
+            self.nobody_knows(&mut place)?;
+            place.checks.wanted = true;
+        }
         place.ready = true;
         self.save_place(&place)?;
         // Whatever can't be removed now is when the drive's next used.
@@ -614,11 +771,32 @@ impl<'a> Workspace<'a> {
         Ok(self.shown(&place, true))
     }
 
+    /// It was lost and found again, or its archive wasn't on it. Everything there
+    /// has to be read before it counts, and so has what a save had put there.
+    fn nobody_knows(&self, place: &mut Place) -> Done<()> {
+        for (id, _) in self.saves_to(&place.id)? {
+            let log = self.folder.join(id).join("pieces");
+            if log.exists() {
+                saved::Log::open(log)?.add(&saved::Line::Found)?;
+            }
+        }
+        for hold in place.holds.values_mut().flat_map(BTreeMap::values_mut) {
+            hold.isnt_known();
+        }
+        // Neither does what was read or found before say anything.
+        place.check = None;
+        place.checks.whole = None;
+        place.checks.no_key.clear();
+        place.checks.no_record.clear();
+        place.checks.unknown = 0;
+        Ok(())
+    }
+
     pub fn places(&self) -> Done<Vec<ShownPlace>> {
         let secret = self.recovery.key()?.as_deref().map(Secret::new);
         let places = self.places_on_record()?;
         let there = |place: &Place| {
-            let secret = secret.as_ref();
+            let secret = secret.as_ref().filter(|_| place.lost.is_none());
             secret.is_some_and(|secret| self.find(&mut place.clone(), secret).is_ok())
         };
         Ok(places
@@ -627,12 +805,195 @@ impl<'a> Workspace<'a> {
             .collect())
     }
 
+    /// Makes a drive the only place there is, or goes on with it. One that has
+    /// nothing saved on it gives way, and so does one that's lost. What a save
+    /// had put there so far goes, and that save begins again. `saw` is the volume's name for itself from when
+    /// the owner picked it, and `number` is for [`Workspace::tried`].
+    pub fn choose_place(
+        &self,
+        folder: &Path,
+        kind: DriveKind,
+        saw: Option<&str>,
+        number: u64,
+    ) -> Done<ShownPlace> {
+        let tried = Tried::default();
+        self.keep(TRYING, &Trying { number, tried })?;
+        let folder = fs::canonicalize(folder).map_err(|_| WorkError::PlaceNotThere)?;
+        if let Some(saw) = saw {
+            self.is_the_volume(&folder, saw)?;
+        }
+        let mut used = self.places_on_record()?;
+        used.retain(Place::is_in_use);
+        if !used.is_empty() {
+            let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
+            let secret = Secret::new(&key);
+            let is_it = |place| matches!(self.whose(place, &folder, &secret), Ok(Whose::Ours(_)));
+            if !used.iter().any(is_it) {
+                return Err(WorkError::PlaceInUse);
+            }
+        }
+        let chosen = self.add_place(&folder, kind)?;
+        for place in self.places_on_record()? {
+            if place.id != chosen.id && !place.is_in_use() {
+                self.give_up_place(place)?;
+            }
+        }
+        Ok(chosen)
+    }
+
+    /// How trying out the drive went in the try with this number, so far.
+    pub fn tried(&self, number: u64) -> Tried {
+        let trying: Trying = self.kept(TRYING).unwrap_or_default();
+        match trying.number == number {
+            true => trying.tried,
+            false => Tried::default(),
+        }
+    }
+
+    /// The saves that go to a place. One whose record is damaged can only be
+    /// stopped. That one can't be read right now is an error.
+    fn saves_to(&self, place: &str) -> Done<Vec<(String, Job)>> {
+        let mut saves = Vec::new();
+        for bundle in self.all()? {
+            let record = self.folder.join(&bundle.id).join("job.json");
+            let job = read_if_there(&record)?.and_then(|job| self.as_it_is(&bundle.id, job));
+            let Some(job) = job else { continue };
+            let to = job.saving.as_ref().map(|saving| saving.place.as_str());
+            if to == Some(place) {
+                saves.push((bundle.id, job));
+            }
+        }
+        Ok(saves)
+    }
+
+    /// Has a save begin again from nothing. What it put on its place so far is
+    /// on record as something to remove there. Cut off in between, it's still a
+    /// save to that place, and this is done again.
+    pub(crate) fn begins_anew(&self, id: &str, job: &mut Job) -> Done<()> {
+        self.leaves_pieces(id)?;
+        disk::remove(&self.folder.join(id).join("pieces"))?;
+        job.saving = None;
+        self.write(id, "job.json", job)
+    }
+
+    /// Forgets a place with nothing saved on it. When its drive is there, our
+    /// folder on it goes too. One that's lost is left as it is, and it's only
+    /// forgotten when nothing of ours was on it.
+    fn give_up_place(&self, mut place: Place) -> Done<()> {
+        let _lease = self.lease()?;
+        for (id, mut job) in self.saves_to(&place.id)? {
+            self.begins_anew(&id, &mut job)?;
+        }
+        place = self.place(&place.id)?;
+        if place.lost.is_none() {
+            // It's a favor to the owner. The place goes either way.
+            let _ = self.clear_drive(&mut place);
+        } else if place.has_any() || !place.to_remove.is_empty() {
+            return Ok(());
+        }
+        let record = self.journal.join(PLACES).join(&place.id);
+        disk::remove(&record.with_extension("json"))?;
+        Ok(disk::sync_folder(&self.journal.join(PLACES))?)
+    }
+
+    fn clear_drive(&self, place: &mut Place) -> Done<()> {
+        let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
+        let secret = Secret::new(&key);
+        let own = self.own_keys(&secret)?.unwrap_or_default();
+        let drive = self.find(place, &secret)?;
+        // Nothing was ever saved here, so all of these are from saves that go
+        // somewhere else now.
+        for name in place.to_remove.values().flatten() {
+            drive.remove_piece(name)?;
+        }
+        place.to_remove.clear();
+        self.tidy(place)?;
+        Ok(self.find(place, &secret)?.remove_ours(&secret, &own)?)
+    }
+
+    /// From now on nothing is done with any place. What's on the drives stays,
+    /// and [`Workspace::add_place`] goes on with one.
+    pub fn turn_off(&self) -> Done<()> {
+        let _lease = self.lease()?;
+        for mut place in self.places_on_record()? {
+            place.off = true;
+            self.save_place(&place)?;
+        }
+        Ok(())
+    }
+
+    /// Its drive is lost or dead. That only changes what's on record, and the
+    /// drive isn't touched.
+    pub fn lose_place(&self, id: &str, at: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        let mut place = self.place(id)?;
+        place.lost.get_or_insert_with(|| at.to_owned());
+        place.check = None;
+        place.checks.wanted = false;
+        self.save_place(&place)
+    }
+
+    /// As far as it says what's to be done.
+    pub(crate) fn on_record(&self, place: &Place) -> OnRecord {
+        let is_lost = place.lost.is_some();
+        // One that's lost isn't used either, and neither is one that never got
+        // as far as taking anything.
+        let off = place.off || is_lost || !place.ready;
+        let there = || place.holds.iter().filter(|(id, _)| self.is_finished(id));
+        OnRecord {
+            id: place.id.clone(),
+            off,
+            is_lost,
+            has_left: !off && self.has_left(place),
+            holds_any: there().next().is_some(),
+            holds_stale: there().any(|(_, of)| of.values().any(|hold| hold.stale)),
+            added: place.added.clone(),
+            checks: place.checks.clone(),
+            gone_at: place.gone_at,
+        }
+    }
+
+    /// Writes down that it couldn't be used.
+    pub(crate) fn couldnt_use(&self, id: &str, why: &WorkError) -> Done<()> {
+        let mut place = self.place(id)?;
+        place.gone_at = Some(self.mounts()?);
+        place.another = matches!(why, WorkError::PlaceIsAnother);
+        if place.another {
+            self.nobody_knows(&mut place)?;
+        }
+        self.save_place(&place)
+    }
+
+    /// The same for whoever only wanted to read something there, without the
+    /// lease.
+    pub(crate) fn couldnt_read(&self, place: &Place, why: &WorkError) -> Done<()> {
+        let is_known = place.another && place.gone_at == Some(self.mounts()?);
+        if is_known || place.lost.is_some() || !matches!(why, WorkError::PlaceIsAnother) {
+            return Ok(());
+        }
+        match self.lease() {
+            Ok(_lease) => self.couldnt_use(&place.id, why),
+            // Somebody works there, and the next one who looks says it.
+            Err(WorkError::Busy) => Ok(()),
+            Err(error) => Err(error),
+        }
+    }
+
     /// The place with this id, as the journal has it.
     pub(crate) fn place(&self, id: &str) -> Done<Place> {
         let mut places = self.places_on_record()?.into_iter();
         places
             .find(|place| place.id == id)
             .ok_or(WorkError::NoSuchPlace)
+    }
+
+    /// The same, for doing something with its drive.
+    pub(crate) fn used_place(&self, id: &str) -> Done<Place> {
+        let place = self.place(id)?;
+        match place.lost {
+            Some(_) => Err(WorkError::PlaceLost),
+            None => Ok(place),
+        }
     }
 
     pub(crate) fn places_on_record(&self) -> Done<Vec<Place>> {
@@ -658,6 +1019,13 @@ impl<'a> Workspace<'a> {
         write_private_json(&folder.join(&place.id).with_extension("json"), place)
     }
 
+    /// Where a folder is from the top of its drive.
+    fn inside(&self, folder: &Path) -> PathBuf {
+        let mounts = self.disks.mounts();
+        let top = nearest(&mounts, folder).and_then(|top| folder.strip_prefix(top).ok());
+        top.map_or_else(|| inside(folder), Path::to_path_buf)
+    }
+
     /// Not on the journal's own disk, and not when that can't be told.
     fn on_its_own_disk(&self, folder: &Path) -> Done<()> {
         match self.disks.share(folder, &self.journal) {
@@ -679,6 +1047,7 @@ impl<'a> Workspace<'a> {
             match self.whose(place, &folder, secret)? {
                 Whose::Ours(drive) => {
                     place.seen = jiff::Timestamp::now().to_string();
+                    place.gone_at = None;
                     return Ok(drive);
                 }
                 Whose::Another => another |= folder == last,
@@ -691,13 +1060,15 @@ impl<'a> Workspace<'a> {
         })
     }
 
-    fn whose(&self, place: &Place, folder: &Path, secret: &Secret) -> Done<Whose<'a>> {
+    pub(crate) fn whose(&self, place: &Place, folder: &Path, secret: &Secret) -> Done<Whose<'a>> {
         // Without its drive, a folder like that can still be there.
         if !folder.is_dir() || self.disks.share(folder, &self.journal) != Some(false) {
             return Ok(Whose::NotThere);
         }
         let mut drive = Drive::new(folder, self.disks);
-        let lists = drive.read_lists(&place.lists).unwrap_or_default();
+        let lists = drive.read_lists(&place.lists);
+        let is_read = lists.as_ref().err().is_none_or(is_an_answer);
+        let lists = lists.unwrap_or_default();
         let label = drive.read_label();
         let labeled = label
             .as_ref()
@@ -708,12 +1079,23 @@ impl<'a> Workspace<'a> {
         let ours = lists.iter().any(recorded)
             || labeled && (lists.is_empty() || lists.iter().any(|l| l.open(secret).is_some()));
         if !ours {
-            return Ok(Whose::Another);
+            // A drive that can't be read says nothing about what's on it.
+            return Ok(match is_read {
+                true => Whose::Another,
+                false => Whose::NotThere,
+            });
         }
         if let Some((bytes, _)) = label.filter(|_| labeled) {
             drive.label = bytes;
         }
         Ok(Whose::Ours(drive))
+    }
+
+    /// Whether a place could begin in this folder, or one of ours go on there.
+    pub(crate) fn is_free(&self, folder: &Path, secret: &Secret) -> Done<bool> {
+        let drive = Drive::new(folder, self.disks);
+        let is_empty = list_of(drive.folder(&[]))?.is_empty() || drive.is_blank();
+        Ok(is_empty || self.has_our_keys(&drive, secret)?)
     }
 
     fn has_our_keys(&self, drive: &Drive<'_>, secret: &Secret) -> Done<bool> {
@@ -851,11 +1233,11 @@ impl<'a> Workspace<'a> {
         Ok(keys)
     }
 
-    fn shown(&self, place: &Place, there: bool) -> ShownPlace {
+    pub(crate) fn shown(&self, place: &Place, there: bool) -> ShownPlace {
         let (mut holds, mut lacks, mut elsewhere) = (0, 0, 0);
         for (bundle, batches) in &place.holds {
             if self.is_finished(bundle) {
-                match batches.values().all(|hold| hold.full) {
+                match batches.values().all(|hold| hold.full && !hold.stale) {
                     true => holds += 1,
                     false => lacks += 1,
                 }
@@ -894,7 +1276,13 @@ impl<'a> Workspace<'a> {
     }
 }
 
-/// Where a folder is from the top of its drive.
+/// The one of these that a path is on.
+pub(crate) fn nearest<'a>(mounts: &'a [PathBuf], path: &Path) -> Option<&'a PathBuf> {
+    let around = mounts.iter().filter(|mount| path.starts_with(mount));
+    around.max_by_key(|mount| mount.components().count())
+}
+
+/// The same for a folder that's on nothing we know of.
 fn inside(folder: &Path) -> PathBuf {
     #[cfg(unix)]
     {

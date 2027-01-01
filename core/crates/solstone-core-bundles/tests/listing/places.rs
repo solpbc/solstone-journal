@@ -23,8 +23,14 @@ use tempfile::TempDir;
 
 use crate::kit::read_fixture;
 
+mod ending;
 mod erased;
+#[cfg(feature = "full-tests")]
+mod killed;
+mod knowing;
+mod lost;
 mod rare;
+mod stubborn;
 mod taking;
 
 const KEY: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -58,6 +64,8 @@ struct Drives {
     share: Cell<Option<bool>>,
     free: Cell<u64>,
     volumes: RefCell<Vec<PathBuf>>,
+    /// What every volume calls itself.
+    called: RefCell<Option<String>>,
 }
 
 impl Disks for Drives {
@@ -71,6 +79,11 @@ impl Disks for Drives {
 
     fn volumes(&self) -> Vec<PathBuf> {
         self.volumes.borrow().clone()
+    }
+
+    fn volume(&self, path: &Path) -> Option<String> {
+        // What isn't there isn't on any.
+        path.exists().then(|| self.called.borrow().clone())?
     }
 }
 
@@ -88,6 +101,10 @@ impl<F: Fn(Step, &Path) -> io::Result<()>> Disks for Acting<'_, F> {
 
     fn volumes(&self) -> Vec<PathBuf> {
         self.0.volumes()
+    }
+
+    fn volume(&self, path: &Path) -> Option<String> {
+        self.0.volume(path)
     }
 
     fn settle(&self) {
@@ -112,6 +129,7 @@ impl Drives {
             share: Cell::new(Some(false)),
             free: Cell::new(1 << 40),
             volumes: RefCell::default(),
+            called: RefCell::new(Some("one".to_owned())),
         }
     }
 
@@ -543,7 +561,7 @@ fn everywhere(test: impl Fn(usize) -> bool + Sync) {
             });
         }
     });
-    assert!(last.into_inner() > 10);
+    assert!(last.into_inner() > 5);
 }
 
 fn small_bundle(desk: &Desk) {

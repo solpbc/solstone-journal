@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 use std::vec;
 
+use crate::disk::asking;
 use crate::entry::What;
 use crate::list::Source;
 use crate::meter::hex;
@@ -29,6 +30,8 @@ pub(crate) struct Found {
     pub(crate) unreadable: bool,
     /// A folder with nothing in it. One without its drive looks like that.
     pub(crate) empty: bool,
+    /// It doesn't open, and it's the system's.
+    pub(crate) systems_own: bool,
 }
 
 /// Goes through the source in the same order every time, with one folder's
@@ -73,6 +76,25 @@ struct Name {
     name: OsString,
     /// Its place among the others, when that isn't its name.
     order: Option<String>,
+}
+
+/// What systems put at the top of a drive for themselves, and keep closed.
+const SYSTEMS_OWN: [&str; 7] = [
+    "lost+found",
+    "System Volume Information",
+    "$RECYCLE.BIN",
+    ".DocumentRevisions-V100",
+    ".Spotlight-V100",
+    ".TemporaryItems",
+    ".fseventsd",
+];
+
+fn is_systems_own(folder: &Path) -> bool {
+    let name = folder.file_name().and_then(|name| name.to_str());
+    name.is_some_and(|name| {
+        let is = |own: &&str| own.eq_ignore_ascii_case(name);
+        SYSTEMS_OWN.iter().any(is)
+    })
 }
 
 impl Walk {
@@ -125,7 +147,9 @@ impl Iterator for Walk {
             let mut parts = level.parts.clone();
             parts.push(name);
             let (path, raw_path) = text(&parts);
+            let asked = asking();
             let metadata = fs::symlink_metadata(&file).ok();
+            drop(asked);
             let what = metadata.as_ref().map(what);
             let mut found = Found {
                 at,
@@ -137,6 +161,7 @@ impl Iterator for Walk {
                 link: None,
                 unreadable: false,
                 empty: false,
+                systems_own: false,
                 file,
             };
             match what {
@@ -148,6 +173,8 @@ impl Iterator for Walk {
                         names_in(&found.file).unwrap_or_else(|error| (Vec::new(), Err(error)));
                     found.unreadable = complete.is_err();
                     found.empty = names.is_empty();
+                    found.systems_own =
+                        found.unreadable && found.empty && is_systems_own(&found.file);
                     self.levels.push(Level {
                         parts,
                         at: found.at.clone(),
@@ -168,6 +195,7 @@ impl Iterator for Walk {
 
 /// The names in a folder, sorted, and whether that's all of them.
 fn names_in(folder: &Path) -> io::Result<(Vec<Name>, io::Result<()>)> {
+    let _asking = asking();
     let mut names = Vec::new();
     let mut complete = Ok(());
     for entry in fs::read_dir(folder)? {
@@ -234,6 +262,7 @@ pub(crate) fn open(file: &Path) -> io::Result<(File, Metadata)> {
         let flags = OFlags::NOFOLLOW | OFlags::NONBLOCK;
         options.custom_flags(flags.bits().cast_signed());
     }
+    let _asking = asking();
     let file = options.open(file)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {

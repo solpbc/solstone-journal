@@ -19,14 +19,15 @@ solstone-core-bundles.workspace = true
 solstone-core-bundles-search.workspace = true
 solstone-core-import.workspace = true
 solstone-core-import-web.workspace = true
+solstone-core-journal-io.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-trash.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+jiff.workspace = true
 flate2.workspace = true
 sha2 = "0.11.0"
-solstone-core-journal-io.workspace = true
 tar.workspace = true
 tempfile = "3.24.0"
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }

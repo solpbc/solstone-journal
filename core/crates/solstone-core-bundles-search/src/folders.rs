@@ -81,8 +81,13 @@ pub struct Inside {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Around {
+    /// A folder, or a file that has others in it.
+    pub what: What,
     pub open: Open,
     pub name: String,
+    /// Why not all that's in it is here.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub problem: Option<Problem>,
 }
 
 #[derive(Debug, Serialize)]
@@ -120,6 +125,19 @@ pub struct Inner {
     pub no_preview: Option<Why>,
     #[serde(flatten)]
     pub content: Content,
+}
+
+impl Inner {
+    fn new(content: Content, found: Option<&Found>, open: Option<Open>) -> Self {
+        Self {
+            name: names(&content.entry.path).pop().unwrap_or("").to_owned(),
+            open,
+            preview: found.is_some_and(|found| found.preview.is_some()),
+            no_text: found.and_then(|found| found.no_text),
+            no_preview: found.and_then(|found| found.no_preview),
+            content,
+        }
+    }
 }
 
 /// Works out the folders while a search file is made.
@@ -336,15 +354,9 @@ fn look(
                 true => Some(insides.at(number(row, 1)?)?),
                 false => None,
             };
-            let name = names(&content.entry.path).pop().unwrap_or("").to_owned();
-            entries.push(Row::File(Box::new(Inner {
-                name,
-                open: row.get::<_, Option<i64>>(2)?.map(named),
-                preview: found.as_ref().is_some_and(|found| found.preview.is_some()),
-                no_text: found.as_ref().and_then(|found| found.no_text),
-                no_preview: found.and_then(|found| found.no_preview),
-                content,
-            })));
+            let open = row.get::<_, Option<i64>>(2)?.map(named);
+            let inner = Inner::new(content, found.as_ref(), open);
+            entries.push(Row::File(Box::new(inner)));
         }
     }
     let is_more = entries.len() as u64 > limit;
@@ -356,23 +368,86 @@ fn look(
     }))
 }
 
+/// The top of what's in a container, when there is anything.
+fn top_of(db: &Connection, container: u64) -> Result<Option<i64>, Trouble> {
+    let mut find = db.prepare_cached("SELECT id FROM folder WHERE container = ?")?;
+    let top = find.query_row([signed(container)], |row| row.get(0));
+    Ok(top.optional()?)
+}
+
+/// What can be opened of something, and the folder that it's in.
+fn whereabouts(db: &Connection, content: &Content) -> Result<(Option<i64>, i64), Trouble> {
+    let entry = &content.entry;
+    if entry.what != What::Folder {
+        let mut find = db.prepare_cached("SELECT folder FROM file WHERE id = ?")?;
+        let folder: Option<i64> = find.query_row([signed(entry.id)], |row| row.get(0))?;
+        return Ok((top_of(db, entry.id)?, folder.unwrap_or(TOP)));
+    }
+    let mut at = match entry.parent {
+        Some(container) => top_of(db, container)?,
+        None => Some(TOP),
+    };
+    let mut around = at.unwrap_or(TOP);
+    let mut find = db.prepare_cached("SELECT id FROM folder WHERE around = ? AND name = ?")?;
+    for name in names(&entry.path)
+        .into_iter()
+        .filter(|name| !name.is_empty())
+    {
+        let Some(here) = at else {
+            break;
+        };
+        around = here;
+        at = find.query_row((here, name), |row| row.get(0)).optional()?;
+    }
+    Ok((at, around))
+}
+
+/// What opens something, when there's anything in it.
+pub(crate) fn open_of(
+    part: &Part,
+    db: &Connection,
+    content: &Content,
+) -> Result<Option<Open>, Trouble> {
+    let batch = part.number;
+    let (open, _) = whereabouts(db, content)?;
+    Ok(open.map(|folder| Open { batch, folder }))
+}
+
+/// Something as it is in its folder, and the way there.
+pub(crate) fn in_its_folder(
+    part: &Part,
+    db: &Connection,
+    content: Content,
+    found: Option<&Found>,
+) -> Result<(Vec<Around>, Inner), Trouble> {
+    let batch = part.number;
+    let (open, around) = whereabouts(db, &content)?;
+    let way = way_up(part, db, around)?.unwrap_or_default();
+    let open = open.map(|folder| Open { batch, folder });
+    Ok((way, Inner::new(content, found, open)))
+}
+
 /// Everything around a folder, through every container.
 fn way_up(part: &Part, db: &Connection, folder: i64) -> Result<Option<Vec<Around>>, Trouble> {
     let batch = part.number;
     let mut contents = part.contents()?;
-    let mut find = db.prepare("SELECT around, name, container FROM folder WHERE id = ?")?;
+    let mut find = db.prepare("SELECT around, name, container, line FROM folder WHERE id = ?")?;
     let mut holder = db.prepare("SELECT line, folder FROM file WHERE id = ?")?;
     let mut way = Vec::new();
     let mut at = folder;
     loop {
         let row = find.query_row([at], |row| {
             let (around, name): (i64, String) = (row.get(0)?, row.get(1)?);
-            Ok((around, name, row.get::<_, Option<i64>>(2)?))
+            let line = row.get::<_, Option<i64>>(3)?.is_some();
+            let line = line.then(|| number(row, 3)).transpose()?;
+            Ok((around, name, row.get::<_, Option<i64>>(2)?, line))
         });
-        let Some((around, mut name, container)) = row.optional()? else {
+        let Some((around, mut name, container, line)) = row.optional()? else {
             return Ok(None);
         };
-        let open = Open { batch, folder: at };
+        let own = line.map(|line| contents.at(line)).transpose()?;
+        let mut problem = own.and_then(|content| content.entry.problem);
+        let (open, mut what) = (Open { batch, folder: at }, What::Folder);
         let up = match container {
             Some(container) => {
                 let (line, folder) = holder.query_row([container], |row| {
@@ -380,6 +455,7 @@ fn way_up(part: &Part, db: &Connection, folder: i64) -> Result<Option<Vec<Around
                 })?;
                 let content = contents.at(line)?;
                 name = names(&content.entry.path).pop().unwrap_or("").to_owned();
+                (what, problem) = (content.entry.what, content.entry.problem);
                 folder.unwrap_or(TOP)
             }
             None => around,
@@ -387,7 +463,12 @@ fn way_up(part: &Part, db: &Connection, folder: i64) -> Result<Option<Vec<Around
         if at == TOP {
             break;
         }
-        way.push(Around { open, name });
+        way.push(Around {
+            what,
+            open,
+            name,
+            problem,
+        });
         // Whatever is around something has a lower number, or holds it.
         if way.len() > 100_000 {
             return Err(rusqlite::Error::QueryReturnedNoRows.into());

@@ -238,14 +238,25 @@ impl Search<'_> {
         }
     }
 
-    /// What every bundle has twice, and what each two of them share.
-    pub fn shared(&self, after: u64, limit: u64) -> Result<Shared, SearchError> {
+    /// What every bundle has twice, and what each two of them share. Or only
+    /// what one of them does, with the earlier ones and the later ones.
+    pub fn shared(
+        &self,
+        only: Option<&str>,
+        after: u64,
+        limit: u64,
+    ) -> Result<Shared, SearchError> {
         let mut ready = self.ready()?;
         let (tally, _) = self.tally(&mut ready, None)?;
+        if let Some(only) = only {
+            is_searched(&ready, only)?;
+        }
         let of = tally.bundles.iter().zip(&ready.parts);
         let names: HashMap<u32, &String> = of.map(|(n, part)| (*n, &part.bundle)).collect();
         let name = |bundle: u32| names[&bundle].clone();
+        let is_it = |bundle: &u32| only.is_none_or(|only| names[bundle] == only);
         let mut pairs: Vec<_> = tally.pairs.into_iter().collect();
+        pairs.retain(|((first, later), _)| is_it(first) || is_it(later));
         pairs.sort_unstable_by_key(|(pair, total)| (Reverse(total.bytes), *pair));
         let (pairs, next) = page(pairs, after, limit);
         let pair = |((first, later), total)| Pair {
@@ -257,8 +268,10 @@ impl Search<'_> {
             bundle: name(bundle),
             total,
         };
+        let totals = tally.totals.into_iter();
+        let totals = totals.filter(|(bundle, _)| is_it(bundle));
         Ok(Shared {
-            bundles: tally.totals.into_iter().map(in_bundle).collect(),
+            bundles: totals.map(in_bundle).collect(),
             pairs: pairs.into_iter().map(pair).collect(),
             next,
             not_searched: ready.not.clone(),
@@ -270,12 +283,7 @@ impl Search<'_> {
         let mut ready = self.ready()?;
         loop {
             let (tally, copies) = self.tally(&mut ready, Some(bundle))?;
-            if !ready.parts.iter().any(|part| part.bundle == bundle) {
-                let not = ready.not.iter().find(|not| not.bundle == bundle);
-                return Err(not.map_or(SearchError::NoSuchBundle, |not| {
-                    SearchError::NotSearched(not.why)
-                }));
-            }
+            is_searched(&ready, bundle)?;
             let mut total = Total::default();
             copies.iter().for_each(|copy| total += copy.space);
             drop(tally);
@@ -322,6 +330,17 @@ impl Search<'_> {
             });
         }
     }
+}
+
+/// Whether a bundle is one of those that were gone through.
+fn is_searched(ready: &Ready, bundle: &str) -> Result<(), SearchError> {
+    if ready.parts.iter().any(|part| part.bundle == bundle) {
+        return Ok(());
+    }
+    let not = ready.not.iter().find(|not| not.bundle == bundle);
+    Err(not.map_or(SearchError::NoSuchBundle, |not| {
+        SearchError::NotSearched(not.why)
+    }))
 }
 
 /// Some of these, and where to go on.

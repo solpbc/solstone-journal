@@ -3,12 +3,17 @@
 
 //! What a drive says about itself, and what it really gave back.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use solstone_core_journal_io::atomic::sync_file;
+
+use crate::place::DriveKind;
 
 /// What a read past the cache has to start at, and be a multiple of.
 const BLOCK: usize = 4096;
@@ -16,6 +21,35 @@ const CHUNK: usize = 1 << 20;
 /// What's asked of a drive at a time. A spinning one loses a turn between two
 /// of these, so many small ones would take most of the time.
 const LONG: usize = 8 << 20;
+
+/// Since when something is being asked of a drive, for everything that is right
+/// now.
+static ASKED: Mutex<BTreeMap<u64, Instant>> = Mutex::new(BTreeMap::new());
+
+/// Something is being asked of a drive for as long as there's one of these.
+pub(crate) struct Asking(u64);
+
+pub(crate) fn asking() -> Asking {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let this = NEXT.fetch_add(1, Ordering::Relaxed);
+    let mut asked = ASKED.lock().unwrap_or_else(PoisonError::into_inner);
+    asked.insert(this, Instant::now());
+    Asking(this)
+}
+
+impl Drop for Asking {
+    fn drop(&mut self) {
+        let mut asked = ASKED.lock().unwrap_or_else(PoisonError::into_inner);
+        asked.remove(&self.0);
+    }
+}
+
+/// For how long a drive hasn't answered this process. None when nothing is
+/// being asked.
+pub fn no_answer_for() -> Option<Duration> {
+    let asked = ASKED.lock().unwrap_or_else(PoisonError::into_inner);
+    asked.values().next().map(Instant::elapsed)
+}
 
 /// Reads a file from the drive itself. A computer keeps what it wrote in
 /// memory, and would say yes to a drive that lost it.
@@ -33,6 +67,7 @@ pub(crate) struct PastCache {
 
 impl PastCache {
     pub(crate) fn open(path: &Path) -> io::Result<Self> {
+        let _asking = asking();
         let file = open(path)?;
         let metadata = file.metadata()?;
         if !metadata.is_file() {
@@ -59,6 +94,7 @@ impl PastCache {
     }
 
     fn fill(&mut self) -> io::Result<()> {
+        let _asking = asking();
         let longest = self.buffer.len() - BLOCK;
         let chunk = &mut self.buffer[self.start..self.start + longest];
         let n = read_at(&self.file, chunk, self.at)?;
@@ -160,6 +196,10 @@ pub(crate) fn write(path: &Path, contents: impl Read) -> io::Result<()> {
     sync_folder(folder)
 }
 
+/// The computer takes a lot in one go and the drive needs its time for it, and
+/// nobody can stop while they wait for that. So it's never more than this.
+const UNTIL_SAFE: usize = 16 << 20;
+
 fn fill(path: &Path, mut contents: impl Read) -> io::Result<()> {
     let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
     let_anyone_read(&file, 0o644);
@@ -167,6 +207,7 @@ fn fill(path: &Path, mut contents: impl Read) -> io::Result<()> {
     #[cfg(target_vendor = "apple")]
     rustix::fs::fcntl_nocache(&file, true)?;
     let mut chunk = vec![0; CHUNK];
+    let mut waiting = 0;
     loop {
         let n = match contents.read(&mut chunk) {
             Ok(0) => break,
@@ -174,8 +215,15 @@ fn fill(path: &Path, mut contents: impl Read) -> io::Result<()> {
             Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
             Err(error) => return Err(error),
         };
+        let _asking = asking();
         file.write_all(&chunk[..n])?;
+        waiting += n;
+        if waiting >= UNTIL_SAFE {
+            file.sync_data()?;
+            waiting = 0;
+        }
     }
+    let _asking = asking();
     sync_file(&file)
 }
 
@@ -237,6 +285,7 @@ pub(crate) fn sync_folder(folder: &Path) -> io::Result<()> {
 
 /// Makes everything on the drive safe that isn't yet.
 pub(crate) fn flush(folder: &Path) -> io::Result<()> {
+    let _asking = asking();
     #[cfg(target_os = "linux")]
     rustix::fs::syncfs(File::open(folder)?)?;
     #[cfg(not(target_os = "linux"))]
@@ -249,16 +298,53 @@ pub(crate) fn sync_folder(_: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// Where systems mount parts of themselves.
+const THEIRS: [&str; 10] = [
+    "/boot", "/dev", "/efi", "/etc", "/nix", "/proc", "/snap", "/sys", "/usr", "/var",
+];
+/// What some of them have in there all the same.
+const OURS: [&str; 2] = ["/var/home", "/var/mnt"];
+
 /// The disks that are plugged in.
 pub trait Disks {
+    /// Whether somebody would call this volume a drive.
+    fn is_drive(&self, volume: &Path) -> bool {
+        let name = volume.file_name().and_then(|name| name.to_str());
+        let is_hidden = name.is_some_and(|name| name.starts_with('.'));
+        let is_in = |folders: &[&str]| folders.iter().any(|folder| volume.starts_with(folder));
+        !is_hidden && (!is_in(&THEIRS) || is_in(&OURS))
+    }
+
     /// Whether two folders share a disk. None when that can't be told.
     fn share(&self, one: &Path, other: &Path) -> Option<bool>;
 
     /// The bytes that still fit where this folder is.
     fn free(&self, folder: &Path) -> io::Result<u64>;
 
+    /// All the bytes that the volume has.
+    fn size(&self, folder: &Path) -> io::Result<u64> {
+        solstone_core_journal_io::disk_space::total_disk_bytes(folder)
+    }
+
+    /// Whether it's plugged in or built in. None when that can't be told.
+    fn kind(&self, _: &Path) -> Option<DriveKind> {
+        None
+    }
+
     /// The folders that drives are mounted on.
     fn volumes(&self) -> Vec<PathBuf>;
+
+    /// The same, and everything else that's mounted, like a folder that's on
+    /// some other computer.
+    fn mounts(&self) -> Vec<PathBuf> {
+        self.volumes()
+    }
+
+    /// What the volume that a folder is on calls itself, and no other one does.
+    /// None when it says nothing.
+    fn volume(&self, _: &Path) -> Option<String> {
+        None
+    }
 
     /// Takes the time a system needs to notice that a drive was pulled out.
     #[doc(hidden)]
@@ -315,10 +401,46 @@ impl Disks for ThisComputer {
         linux::volumes(&mounts)
     }
 
+    #[cfg(target_os = "linux")]
+    fn mounts(&self) -> Vec<PathBuf> {
+        let mounts = fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
+        linux::mounts(&mounts).map(|(over, _)| over).collect()
+    }
+
     #[cfg(not(target_os = "linux"))]
     fn volumes(&self) -> Vec<PathBuf> {
         let volumes = fs::read_dir("/Volumes").into_iter().flatten().flatten();
         volumes.map(|volume| volume.path()).collect()
+    }
+
+    #[cfg(target_os = "linux")]
+    fn kind(&self, folder: &Path) -> Option<DriveKind> {
+        linux::kind(&disks_under(folder)?)
+    }
+
+    #[cfg(target_os = "macos")]
+    fn kind(&self, folder: &Path) -> Option<DriveKind> {
+        let volume = about(&device_of(folder)?)?;
+        match volume.get("Internal")?.as_boolean()? {
+            true => Some(DriveKind::Internal),
+            false => Some(DriveKind::External),
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    fn volume(&self, folder: &Path) -> Option<String> {
+        let mounts = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let (_, from) = linux::mounted(&mounts, &fs::canonicalize(folder).ok()?)?;
+        let device = fs::canonicalize(from).ok()?;
+        let mut names = fs::read_dir("/dev/disk/by-uuid").ok()?.flatten();
+        let name = names.find(|name| fs::canonicalize(name.path()).is_ok_and(|to| to == device));
+        name.map(|name| name.file_name().to_string_lossy().into_owned())
+    }
+
+    #[cfg(target_os = "macos")]
+    fn volume(&self, folder: &Path) -> Option<String> {
+        let volume = about(&device_of(folder)?)?;
+        Some(volume.get("VolumeUUID")?.as_string()?.to_owned())
     }
 }
 
@@ -420,15 +542,39 @@ mod linux {
         Some(())
     }
 
+    /// It's plugged in when that's how any of its disks is connected.
+    pub(super) fn kind(disks: &BTreeSet<String>) -> Option<DriveKind> {
+        let mut kind = None;
+        for disk in disks {
+            let device = fs::canonicalize(Path::new("/sys/class/block").join(disk)).ok()?;
+            let is_usb = |part: &std::ffi::OsStr| part.to_string_lossy().starts_with("usb");
+            // A Thunderbolt drive is on the same bus as one that's built in,
+            // and the system knows which ports lead out of the computer.
+            let is_out = |at: &Path| {
+                let says = fs::read_to_string(at.join("removable"));
+                says.is_ok_and(|says| says.trim() == "removable")
+            };
+            if device.iter().any(is_usb) || device.ancestors().any(is_out) {
+                return Some(DriveKind::External);
+            }
+            kind = Some(DriveKind::Internal);
+        }
+        kind
+    }
+
     /// Where disks are mounted, and nothing that isn't a disk.
     pub(super) fn volumes(mounts: &str) -> Vec<PathBuf> {
-        let disks = mounts.lines().filter_map(|line| {
+        let disks = self::mounts(mounts).filter(|(_, from)| from.starts_with("/dev/"));
+        disks.map(|(over, _)| over).collect()
+    }
+
+    /// Where everything is mounted, and what from.
+    pub(super) fn mounts(mounts: &str) -> impl Iterator<Item = (PathBuf, &str)> {
+        mounts.lines().filter_map(|line| {
             let (one, other) = line.split_once(" - ")?;
-            let from = other.split(' ').nth(1)?;
-            let over = from.starts_with("/dev/").then(|| one.split(' ').nth(4))?;
-            over.map(|over| unescaped(over).into())
-        });
-        disks.collect()
+            let over = unescaped(one.split(' ').nth(4)?);
+            Some((over.into(), other.split(' ').nth(1)?))
+        })
     }
 
     /// The kind of file system a path is on, and what it's mounted from.
@@ -472,9 +618,8 @@ mod linux {
     }
 }
 
-/// `diskutil` knows what a volume is really on, and nothing else says it.
 #[cfg(target_os = "macos")]
-fn disks_under(folder: &Path) -> Option<BTreeSet<String>> {
+fn device_of(folder: &Path) -> Option<String> {
     let volume = rustix::fs::statfs(folder).ok()?;
     let from: Vec<u8> = volume
         .f_mntfromname
@@ -483,14 +628,21 @@ fn disks_under(folder: &Path) -> Option<BTreeSet<String>> {
         .collect();
     let from = std::ffi::CStr::from_bytes_until_nul(&from).ok()?;
     let device = from.to_str().ok()?.strip_prefix("/dev/")?;
-    let volume = about(device)?;
+    Some(device.to_owned())
+}
+
+/// `diskutil` knows what a volume is really on, and nothing else says it.
+#[cfg(target_os = "macos")]
+fn disks_under(folder: &Path) -> Option<BTreeSet<String>> {
+    let device = device_of(folder)?;
+    let volume = about(&device)?;
     let under = match volume.get("APFSPhysicalStores") {
         Some(stores) => stores
             .as_array()?
             .iter()
             .map(|store| store.as_dictionary()?.get("APFSPhysicalStore")?.as_string())
             .collect::<Option<Vec<_>>>()?,
-        None => vec![device],
+        None => vec![device.as_str()],
     };
     let mut disks = BTreeSet::new();
     for device in under {

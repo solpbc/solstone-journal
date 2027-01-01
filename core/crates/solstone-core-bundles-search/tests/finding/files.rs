@@ -50,7 +50,7 @@ fn they_are_made_again() {
             // The text in its first table starts with it.
             let id = &fs::read_to_string(desk.batch(&ids[1], "batch.json")).unwrap();
             let id: serde_json::Value = serde_json::from_str(id).unwrap();
-            let is = format!("2 {}", id["contents"]["sha256"].as_str().unwrap());
+            let is = format!("3 {}", id["contents"]["sha256"].as_str().unwrap());
             let at = bytes
                 .windows(is.len())
                 .position(|part| part == is.as_bytes());
@@ -376,4 +376,34 @@ fn gone_while_somebody_goes_through_it() {
             }
         }
     });
+}
+
+/// Whoever only looks at what's ready makes nothing, and says what isn't.
+#[test]
+fn only_what_is_ready() {
+    let desk = Desk::new();
+    let id = desk.list(&[("tram.txt", b"b")]);
+    let stop = AtomicBool::new(false);
+    let only = || Search::new(desk.journal.path(), &desk.room, &stop).only_ready();
+    let hits = only().find(&words_only("tram")).unwrap();
+    assert!(hits.hits.is_empty() && desk.files().is_empty());
+    let why: Vec<_> = hits
+        .not_searched
+        .iter()
+        .map(|not| (&not.bundle, not.why))
+        .collect();
+    assert_eq!(why, [(&id, Why::GettingReady)]);
+    let inside = only().inside(&id, None, 0, 9);
+    assert!(matches!(
+        inside,
+        Err(SearchError::NotSearched(Why::GettingReady))
+    ));
+    desk.searching(|search| search.prepare(&id)).unwrap();
+    assert_eq!(only().find(&words_only("tram")).unwrap().hits.len(), 1);
+    // A damaged one goes, so that the next to make them makes it again.
+    fs::write(desk.search_file(&id), "no database").unwrap();
+    let hits = only().find(&words_only("tram")).unwrap();
+    assert_eq!(hits.not_searched[0].why, Why::GettingReady);
+    assert!(desk.files().is_empty());
+    assert_eq!(desk.find("tram").hits.len(), 1);
 }

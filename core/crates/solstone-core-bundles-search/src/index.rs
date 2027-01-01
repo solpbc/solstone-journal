@@ -25,7 +25,7 @@ use crate::folders::{self, Folders};
 use crate::words::keys;
 
 /// Another number makes every search file anew.
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 /// How many are open at a time, at most.
 const OPEN: usize = 8;
 /// A half-made one that nobody wrote to for this long is nobody's.
@@ -62,6 +62,8 @@ pub enum Why {
     NoRoom { free_up: u64 },
     /// Its search file can't be made or opened right now.
     NotNow,
+    /// Somebody else makes it, and then it can be searched.
+    GettingReady,
 }
 
 /// A bundle that isn't searched.
@@ -76,6 +78,7 @@ pub struct Search<'a> {
     pub(crate) journal: PathBuf,
     room: &'a (dyn Room + Sync),
     stop: &'a AtomicBool,
+    makes: bool,
 }
 
 /// What there is to search.
@@ -112,6 +115,15 @@ impl<'a> Search<'a> {
             journal: journal.into(),
             room,
             stop,
+            makes: true,
+        }
+    }
+
+    /// Searches what's there, and leaves it to others to make what isn't.
+    pub fn only_ready(self) -> Self {
+        Self {
+            makes: false,
+            ..self
         }
     }
 
@@ -148,6 +160,40 @@ impl<'a> Search<'a> {
         ready.parts = parts;
         ready.without(bad);
         Ok(ready)
+    }
+
+    /// The bundles that have no search file, and could have one with this much
+    /// room.
+    pub fn missing(&self, room: i64) -> Result<Vec<String>, SearchError> {
+        let there: HashSet<_> = names(&self.folder())?.into_iter().collect();
+        let mut missing = Vec::new();
+        for part in Parts::of(&self.journal)?.parts {
+            let name = format!("{}-{}", part.bundle, part.number);
+            let unread = fs::read_to_string(self.file(&part, "unread")).ok();
+            let is_damaged = unread.is_some() && unread == part.looks();
+            if !there.contains(&format!("{name}.sqlite")) && !is_damaged && room >= wants(&part) {
+                missing.push(part.bundle);
+            }
+        }
+        missing.dedup();
+        Ok(missing)
+    }
+
+    /// Makes what a bundle needs to be searched.
+    pub fn prepare(&self, bundle: &str) -> Result<Vec<NotSearched>, SearchError> {
+        let there: HashSet<_> = names(&self.folder())?.into_iter().collect();
+        let mut not = Vec::new();
+        for part in Parts::of(&self.journal)?.parts {
+            let name = format!("{}-{}.sqlite", part.bundle, part.number);
+            if part.bundle != bundle || there.contains(&name) {
+                continue;
+            }
+            if let Err(why) = self.make(&part)? {
+                let bundle = part.bundle;
+                not.push(NotSearched { bundle, why });
+            }
+        }
+        Ok(not)
     }
 
     /// Removes what belongs to no batch, and half-made ones that were left.
@@ -215,8 +261,14 @@ impl<'a> Search<'a> {
         act: &impl Fn(&Part, &Connection) -> Result<T, Trouble>,
     ) -> Result<Result<T, Why>, SearchError> {
         for again in [false, true] {
-            if again && let Err(why) = self.make(part)? {
-                return Ok(Err(why));
+            if again {
+                if !self.makes {
+                    // Nobody makes a damaged one again while it's there.
+                    remove(&self.file(part, "sqlite"))?;
+                }
+                if let Err(why) = self.make(part)? {
+                    return Ok(Err(why));
+                }
             }
             let done = open(&self.file(part, "sqlite"), part).and_then(|open| act(part, &open));
             match done {
@@ -247,11 +299,14 @@ impl<'a> Search<'a> {
         if fs::read_to_string(&unread).is_ok_and(|then| then == looks) {
             return Ok(Err(Why::NoRecord));
         }
-        let wanted = i64::try_from(2 * part.length()).unwrap_or(i64::MAX);
+        let wanted = wants(part);
         let spare = self.room.spare()?;
         if spare < wanted {
             let free_up = wanted.saturating_sub(spare).unsigned_abs();
             return Ok(Err(Why::NoRoom { free_up }));
+        }
+        if !self.makes {
+            return Ok(Err(Why::GettingReady));
         }
         create_private(&self.folder())?;
         let mut name = [0; 8];
@@ -362,7 +417,8 @@ impl<'a> Search<'a> {
                     folders.of(&content, *line)?,
                 ])?;
                 let (around, name) = split(&entry.path);
-                let tags = tags(Some(entry.kind), content.not_saved);
+                let kind = (entry.what == What::File).then_some(entry.kind);
+                let tags = tags(kind, content.not_saved);
                 words.execute(params![
                     signed(*id),
                     keys(name),
@@ -484,6 +540,11 @@ pub(crate) fn tags(kind: Option<Kind>, not_saved: bool) -> String {
 pub(crate) fn number(row: &Row<'_>, at: usize) -> rusqlite::Result<u64> {
     let number: i64 = row.get(at)?;
     u64::try_from(number).map_err(|_| rusqlite::Error::IntegralValueOutOfRange(at, number))
+}
+
+/// The bytes that have to be free to make its search file.
+fn wants(part: &Part) -> i64 {
+    i64::try_from(2 * part.length()).unwrap_or(i64::MAX)
 }
 
 pub(crate) fn signed(number: u64) -> i64 {

@@ -23,16 +23,20 @@ use solstone_core_journal_io::atomic::sync_file;
 use solstone_core_journal_io::lease::{
     FileLease, LeaseOptions, LeaseProbe, acquire_file_lease, probe_file_lease,
 };
-use solstone_core_journal_io::{JsonWriteOptions, remove_contained_tree, write_json};
+use solstone_core_journal_io::{
+    AtomicWriteError, JsonWriteOptions, remove_contained_tree, write_json,
+};
 
 use crate::disk::{self, Disks, ThisComputer};
+use crate::drives::Looks;
 use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Lengths};
-use crate::intake::{Intake, Refused, Whereabouts, drives, look};
+use crate::intake::{Intake, Refused, Whereabouts, drives, given, look};
 use crate::limits::Limits;
 use crate::list::{Checkpoint, Finished, Insides, ListError, Options, Resume, Sink, Source, list};
 use crate::meter::hex;
-use crate::place::{NotBound, Place, Recovery, Trouble};
+use crate::next::{Facts, OnWay, Records};
+use crate::place::{NotBound, Place, Recovery, Trouble, list_of};
 use crate::save::Sizes;
 use crate::saved::{self, Key};
 use crate::seal::Secret;
@@ -40,6 +44,13 @@ use crate::seal::Secret;
 const VERSION: u32 = 1;
 const FOLDER: &str = "bundles/.workspace";
 const REMOVING: &str = ".removing_";
+/// The lease of whoever waits for the other one.
+const WANTED: &str = "wanted";
+/// What the owner calls their bundles and places.
+const OWNERS_WORDS: &str = "bundles/owner.json";
+/// When a drive was last known to say nothing.
+const QUIET: &str = "quiet.json";
+const STILL_QUIET: jiff::SignedDuration = jiff::SignedDuration::from_secs(10);
 /// Which files of each bundle can be imported.
 const PARTS: &str = "indexer/bundle-parts";
 /// Names what the last save ended for want of.
@@ -93,6 +104,9 @@ pub enum WorkError {
     PlaceOnJournalDisk,
     #[error("place_on_source_disk")]
     PlaceOnSourceDisk,
+    /// It's another one than the owner saw.
+    #[error("drive_changed")]
+    DriveChanged,
     /// Which disk it's on can't be told, and then the answer is no.
     #[error("place_disk_unknown")]
     PlaceDiskUnknown,
@@ -102,6 +116,12 @@ pub enum WorkError {
     /// Another drive is where it was, or it was wiped.
     #[error("place_is_another")]
     PlaceIsAnother,
+    /// Another one has something saved on it, and this can't take its place.
+    #[error("place_in_use")]
+    PlaceInUse,
+    /// The owner said that it's lost.
+    #[error("place_lost")]
+    PlaceLost,
     #[error("place_gone")]
     PlaceGone,
     #[error("place_full")]
@@ -149,9 +169,6 @@ pub enum Pause {
     Stopped,
     /// This many bytes have to be freed first.
     NoRoom { free_up: u64 },
-    /// Several files took so long to read that nothing waits for them any
-    /// more. Going on leaves them be.
-    ReadersStuck,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -179,10 +196,31 @@ pub enum Wait {
     /// These didn't open when the bundle was listed, so nothing says what's in
     /// them. Trying again doesn't change that, and listing it again does.
     FoldersClosed,
+    /// Something else went wrong, and this is its code.
+    Failed {
+        code: String,
+    },
+}
+
+impl Rest {
+    pub(crate) fn failed(error: &WorkError) -> Self {
+        let code = error.to_string();
+        Self::Waiting(Wait::Failed { code })
+    }
+}
+
+/// What there was when something ended, to tell whether trying again can go
+/// any differently.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Since {
+    /// See [`Workspace::mounts`].
+    pub mounts: u64,
+    /// The bytes that were left for the workspace.
+    pub room: i64,
 }
 
 /// How far a listed bundle is on its way to a place.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Saving {
     pub place: String,
     /// It's being worked on right now. Never written down.
@@ -190,14 +228,20 @@ pub struct Saving {
     pub now: bool,
     #[serde(flatten)]
     pub rest: Rest,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub since: Option<Since>,
     pub done: Progress,
     /// What it waits for, when it couldn't be read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub left: Option<Left>,
+    /// The id of a list of those that the owner said to go on without. It
+    /// counts until the run it was said for is over.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agreed: Option<String>,
 }
 
 /// The source's own files, and not what's packed inside them.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Progress {
     pub files: u64,
     pub bytes: u64,
@@ -214,6 +258,9 @@ pub struct Left {
     pub id: Option<String>,
     /// Files, links and folders.
     pub count: u64,
+    /// How many of them are there, and kept changing.
+    #[serde(default)]
+    pub changed: u64,
 }
 
 /// One of them.
@@ -240,8 +287,10 @@ pub(crate) struct Job {
     version: u32,
     pub(crate) name: String,
     pub(crate) added: String,
-    source: Vec<StoredPath>,
+    pub(crate) source: Vec<StoredPath>,
     is_folder: bool,
+    #[serde(default)]
+    pub(crate) from: Looks,
     /// The folders in it that were a drive of their own.
     pub(crate) drives: Vec<StoredPath>,
     /// The journal was inside the source, and isn't in the list.
@@ -249,10 +298,66 @@ pub(crate) struct Job {
     /// The owner went ahead although these were missing.
     pub(crate) as_is: Vec<String>,
     pub(crate) rest: Rest,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) since: Option<Since>,
     /// How long a finished list is.
     pub(crate) length: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) saving: Option<Saving>,
+    /// The bundle that this one is instead of. That one is cleared next.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) replaces: Option<String>,
+    /// The volume that each of `source` was on, as it calls itself.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) volumes: Vec<Option<String>>,
+}
+
+/// What's handed over, for [`Workspace::take_on`].
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Handed {
+    /// From [`new_id`].
+    pub id: String,
+    #[serde(with = "stored")]
+    pub paths: Vec<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// Without the parts that are missing.
+    #[serde(default)]
+    pub as_is: bool,
+    /// A bundle that isn't saved yet, and that this one is instead of.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<String>,
+    /// The volume that each of `paths` is on, as [`Disks::volume`] said when the
+    /// owner saw it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub volumes: Vec<Option<String>>,
+}
+
+/// Paths in a record, as they are.
+pub(crate) mod stored {
+    use super::*;
+    use serde::{Deserializer, Serializer};
+
+    pub fn serialize<S: Serializer>(paths: &[PathBuf], to: S) -> Result<S::Ok, S::Error> {
+        to.collect_seq(paths.iter().map(StoredPath::from))
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<Vec<PathBuf>, D::Error> {
+        let paths = Vec::<StoredPath>::deserialize(from)?;
+        Ok(paths.iter().map(StoredPath::path).collect())
+    }
+
+    pub mod one {
+        use super::*;
+
+        pub fn serialize<S: Serializer>(path: &PathBuf, to: S) -> Result<S::Ok, S::Error> {
+            StoredPath::from(path).serialize(to)
+        }
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(from: D) -> Result<PathBuf, D::Error> {
+            Ok(StoredPath::deserialize(from)?.path())
+        }
+    }
 }
 
 /// A path as it is. Not every one is text.
@@ -296,6 +401,11 @@ impl Job {
 pub struct Counts {
     /// The source's own files, once each, and not what's unpacked from them.
     pub bytes: u64,
+    #[serde(default)]
+    pub own: u64,
+    /// Folders that didn't open, and aren't the system's.
+    #[serde(default)]
+    pub closed: u64,
     pub entries: u64,
     pub files: BTreeMap<Kind, u64>,
     pub problems: BTreeMap<Problem, u64>,
@@ -307,11 +417,19 @@ impl Counts {
         if entry.what == What::File {
             *self.files.entry(entry.kind).or_default() += 1;
             if entry.parent.is_none() {
+                self.own += 1;
                 self.bytes = self.bytes.saturating_add(entry.size.unwrap_or(0));
             }
         }
         if let Some(problem) = entry.problem {
-            *self.problems.entry(problem).or_default() += 1;
+            let is_closed = entry.what == What::Folder && problem != Problem::SystemsOwn;
+            self.closed += u64::from(is_closed);
+            // For its owner, a zip with a password is locked once, and not again
+            // for each file in it.
+            let is_in_one = entry.parent.is_some() && entry.format.is_none();
+            if problem != Problem::Locked || !is_in_one {
+                *self.problems.entry(problem).or_default() += 1;
+            }
         }
     }
 }
@@ -343,6 +461,16 @@ pub struct Bundle {
     pub counts: Counts,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub saving: Option<Saving>,
+    pub from: Looks,
+    /// What was handed over. Not for showing.
+    #[serde(skip)]
+    pub paths: Vec<PathBuf>,
+    /// The volume that each of those was on.
+    #[serde(skip)]
+    pub volumes: Vec<Option<String>>,
+    /// The one that this is instead of.
+    #[serde(skip)]
+    pub replaces: Option<String>,
 }
 
 /// Part of a list.
@@ -393,6 +521,10 @@ pub struct Workspace<'a> {
     pub(crate) room: &'a dyn Room,
     /// Set this to stop, from any thread.
     pub(crate) stop: Arc<AtomicBool>,
+    /// Set this to stop where nothing has to be done twice.
+    pub(crate) soon: Arc<AtomicBool>,
+    /// How many files are read at once.
+    at_once: usize,
     pub(crate) every: Duration,
     pub(crate) disks: &'a dyn Disks,
     pub(crate) recovery: &'a dyn Recovery,
@@ -406,6 +538,8 @@ impl<'a> Workspace<'a> {
             folder: journal.join(FOLDER),
             room,
             stop,
+            soon: Arc::default(),
+            at_once: 4,
             every: Duration::from_secs(5),
             disks: &ThisComputer,
             recovery: &NoKey,
@@ -420,6 +554,16 @@ impl<'a> Workspace<'a> {
             recovery,
             ..self
         }
+    }
+
+    /// Set this to end as soon as nothing is lost by it, from any thread.
+    pub fn ending_with(self, soon: Arc<AtomicBool>) -> Self {
+        Self { soon, ..self }
+    }
+
+    /// Reads no more than this many files at the same time.
+    pub fn reading_at_once(self, at_once: usize) -> Self {
+        Self { at_once, ..self }
     }
 
     /// For tests: a piece of 256 MiB takes a while to fill.
@@ -439,7 +583,8 @@ impl<'a> Workspace<'a> {
         let intake = self.look_at(paths)?;
         let id = new_id()?;
         let lease = self.lease()?;
-        let job = self.write_job(&id, intake, name, as_is)?;
+        let volumes = self.volumes_of(given(&intake.source));
+        let job = self.write_job(&id, intake, volumes, name, as_is, None)?;
         if job.rest == Rest::Paused(Pause::Stopped) {
             self.work(&lease, &id, job)?;
         }
@@ -447,16 +592,12 @@ impl<'a> Workspace<'a> {
         self.show(&id)
     }
 
-    /// Takes a source on under an id from [`new_id`], and leaves the work for
-    /// [`Workspace::resume`]. When there's a bundle with that id, this was
-    /// asked before, and nothing changes.
-    pub fn take_on(
-        &self,
-        id: &str,
-        paths: &[PathBuf],
-        name: Option<String>,
-        as_is: bool,
-    ) -> Done<()> {
+    /// Takes a source on, and leaves the work for [`Workspace::resume`]. When
+    /// there's a bundle with that id, this was asked before, and nothing
+    /// changes. What it replaces is still there after this, and nothing at all
+    /// happens to that when the new one can't be taken on.
+    pub fn take_on(&self, handed: Handed) -> Done<()> {
+        let id = &handed.id;
         if !is_id(id) {
             return Err(WorkError::NoSuchBundle);
         }
@@ -464,15 +605,96 @@ impl<'a> Workspace<'a> {
         if is_there() {
             return Ok(());
         }
-        let intake = self.look_at(paths)?;
-        let _lease = self.lease()?;
-        if !is_there() {
-            self.write_job(id, intake, name, as_is)?;
+        let intake = self.look_at(&handed.paths)?;
+        let volumes = self.volumes_of(&handed.paths);
+        let mut saw = volumes.iter().zip(&handed.volumes);
+        if saw.any(|(now, saw)| saw.is_some() && saw != now) {
+            return Err(WorkError::DriveChanged);
         }
+        // What's written down is what was there just now.
+        let volumes = match given(&intake.source) == handed.paths {
+            true => volumes,
+            false => self.volumes_of(given(&intake.source)),
+        };
+        let _lease = self.lease()?;
+        if is_there() {
+            return Ok(());
+        }
+        let replaces = handed.replaces;
+        if replaces.as_ref().is_some_and(|old| self.is_finished(old)) {
+            return Err(WorkError::AlreadySaved);
+        }
+        self.write_job(id, intake, volumes, handed.name, handed.as_is, replaces)?;
         Ok(())
     }
 
-    fn look_at(&self, paths: &[PathBuf]) -> Done<Intake> {
+    /// An error when another volume is there than the owner saw.
+    pub(crate) fn is_the_volume(&self, path: &Path, saw: &str) -> Done<()> {
+        match self.disks.volume(path).as_deref() == Some(saw) {
+            true => Ok(()),
+            false => Err(WorkError::DriveChanged),
+        }
+    }
+
+    /// The volume that each of these is on. Files that are side by side share
+    /// one, and asking takes a moment.
+    pub(crate) fn volumes_of(&self, paths: &[PathBuf]) -> Vec<Option<String>> {
+        let mut known: BTreeMap<&Path, Option<String>> = BTreeMap::new();
+        let mut all = Vec::new();
+        for path in paths {
+            let on = match path.is_file() {
+                true => path.parent().unwrap_or(path),
+                false => path,
+            };
+            let volume = known.entry(on).or_insert_with(|| self.disks.volume(on));
+            all.push(volume.clone());
+        }
+        all
+    }
+
+    /// What isn't on the volume it was handed over on. Two cards from one
+    /// camera can be mounted in the same place. One that never said what it is
+    /// is taken for the same.
+    pub(crate) fn on_another_volume(&self, job: &Job) -> Vec<PathBuf> {
+        let all = job.source.iter().map(StoredPath::path).zip(&job.volumes);
+        let (paths, were): (Vec<_>, Vec<_>) = all.filter(|(_, was)| was.is_some()).unzip();
+        let mut now = self.volumes_of(&paths);
+        let is_silent = |(path, now): (&PathBuf, &Option<String>)| now.is_none() && path.exists();
+        if paths.iter().zip(&now).any(is_silent) {
+            // One that was only just plugged in says it a moment later.
+            self.disks.settle();
+            now = self.volumes_of(&paths);
+        }
+        let all = paths.into_iter().zip(were.into_iter().zip(&now));
+        let others = all.filter(|(_, (was, now))| *was != *now);
+        others.map(|(path, _)| path).collect()
+    }
+
+    /// The owner says to try again, or to go on without what's in the list
+    /// with this id. Nothing is done yet. It changes nothing when something
+    /// else has to be handed over first, or when that's another list by now.
+    pub fn go_on(&self, id: &str, without: Option<&str>) -> Done<()> {
+        self.known(id)?;
+        let _lease = self.lease()?;
+        let mut job = self.job(id)?;
+        match (&job.rest, &mut job.saving) {
+            (Rest::Listed, Some(saving)) => {
+                let list = saving.left.as_ref().and_then(|left| left.id.as_deref());
+                if without.is_some() && without != list {
+                    return Ok(());
+                }
+                saving.agreed = without.map(str::to_owned).or(saving.agreed.take());
+                saving.rest = Rest::Paused(Pause::Stopped);
+            }
+            (Rest::Listed | Rest::Waiting(Wait::Locked | Wait::MissingPart { .. }), _) => {
+                return Ok(());
+            }
+            _ => job.rest = Rest::Paused(Pause::Stopped),
+        }
+        self.write(id, "job.json", &job)
+    }
+
+    pub(crate) fn look_at(&self, paths: &[PathBuf]) -> Done<Intake> {
         look(paths, &self.journal).map_err(|refused| match refused {
             Refused::NotThere => WorkError::SourceNotThere,
             Refused::InsideJournal => WorkError::SourceInJournal,
@@ -481,17 +703,22 @@ impl<'a> Workspace<'a> {
 
     /// It isn't a bundle until its job is written down. What a crash leaves
     /// before that is cleared up like one that was being removed.
-    fn write_job(&self, id: &str, intake: Intake, name: Option<String>, as_is: bool) -> Done<Job> {
+    fn write_job(
+        &self,
+        id: &str,
+        intake: Intake,
+        volumes: Vec<Option<String>>,
+        name: Option<String>,
+        as_is: bool,
+        replaces: Option<String>,
+    ) -> Done<Job> {
         let (paths, is_folder) = match &intake.source {
             Source::Folder(folder) => (std::slice::from_ref(folder), true),
             Source::Files(files) => (&files[..], false),
         };
-        let name = name.unwrap_or_else(|| {
-            let name = paths[0].file_name().unwrap_or(paths[0].as_os_str());
-            name.to_string_lossy().into_owned()
-        });
+        let name = name.unwrap_or_else(|| intake.name());
         let missing = !as_is && !intake.missing.is_empty();
-        let rest = if intake.locked {
+        let rest = if intake.is_locked() {
             Rest::Waiting(Wait::Locked)
         } else if missing {
             let names = intake.missing.clone();
@@ -505,6 +732,7 @@ impl<'a> Workspace<'a> {
             added: jiff::Timestamp::now().to_string(),
             source: paths.iter().map(StoredPath::from).collect(),
             is_folder,
+            from: intake.looks(),
             drives: drives(&intake.source)
                 .iter()
                 .map(StoredPath::from)
@@ -512,8 +740,11 @@ impl<'a> Workspace<'a> {
             left_out_journal: intake.leaves_out_journal,
             as_is: if as_is { intake.missing } else { Vec::new() },
             rest,
+            since: None,
             length: 0,
             saving: None,
+            replaces,
+            volumes,
         };
         let coming = format!("{REMOVING}{id}");
         create_private(&self.folder.join(&coming))?;
@@ -539,8 +770,23 @@ impl<'a> Workspace<'a> {
         self.show(id)
     }
 
-    /// Clears a bundle from the workspace.
+    /// Clears a bundle from the workspace, and its pieces from its place.
     pub fn stop(&self, id: &str) -> Done<()> {
+        // What's wrong with a place's record is said before anything goes.
+        self.places_on_record()?;
+        self.clear(id)?;
+        for place in self.places_on_record()? {
+            if place.lost.is_none() && self.has_left(&place) {
+                // Whatever can't be removed now is when the drive's next used.
+                let _ = self.tidy_place(&place.id);
+            }
+        }
+        Ok(())
+    }
+
+    /// Clears a bundle from the workspace. What its place has of it is only
+    /// written down, for [`Workspace::tidy_place`].
+    pub fn clear(&self, id: &str) -> Done<()> {
         let going = self.folder.join(format!("{REMOVING}{id}"));
         let half_done = is_id(id) && is_folder(&going);
         if !half_done {
@@ -554,20 +800,68 @@ impl<'a> Workspace<'a> {
         if self.is_finished(id) {
             return Err(WorkError::AlreadySaved);
         }
-        // Its pieces are on record before anything goes that knows about them.
-        self.leaves_pieces(id)?;
-        let places = self.places_on_record()?;
-        fs::rename(self.folder.join(id), &going)?;
-        self.forget_parts(id)?;
-        self.remove(&going)?;
-        for mut place in places {
-            let mut erased = place.when_erased.keys().filter(|id| self.is_erased(id));
-            if !place.to_remove.is_empty() || erased.next().is_some() {
-                // Whatever can't be removed now is when the drive's next used.
-                let _ = self.tidy(&mut place);
-            }
+        // What it was instead of would come back without it, so that goes first.
+        let mut all = vec![id.to_owned()];
+        while let Some(old) = self.job(&all[0]).ok().and_then(|job| job.replaces)
+            && self.known(&old).is_ok()
+            && !self.is_finished(&old)
+            && !all.contains(&old)
+        {
+            all.insert(0, old);
+        }
+        for id in &all {
+            // Its pieces are on record before anything goes that knows about
+            // them.
+            self.leaves_pieces(id)?;
+            let going = self.folder.join(format!("{REMOVING}{id}"));
+            fs::rename(self.folder.join(id), &going)?;
+            self.forget_parts(id)?;
+            self.remove(&going)?;
         }
         Ok(())
+    }
+
+    /// Removes what's left on a place of bundles that are gone.
+    pub fn tidy_place(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        let mut place = self.used_place(id)?;
+        let tidied = self.tidy(&mut place);
+        if let Err(why @ (WorkError::PlaceGone | WorkError::PlaceIsAnother)) = &tidied {
+            self.couldnt_use(id, why)?;
+        }
+        tidied
+    }
+
+    /// Whether there's anything on a place that can be removed.
+    pub(crate) fn has_left(&self, place: &Place) -> bool {
+        let is_unused =
+            |(id, names): (&String, &Vec<String>)| !self.unused_of(id, names).is_empty();
+        let mut erased = place.when_erased.keys().filter(|id| self.is_erased(id));
+        place.to_remove.iter().any(is_unused) || erased.next().is_some()
+    }
+
+    /// Which of the pieces that are left of a bundle nothing needs any more. It
+    /// can have begun anew since, and be on its way or saved, and then it has
+    /// others now.
+    pub(crate) fn unused_of(&self, id: &str, names: &[String]) -> Vec<String> {
+        // One that may still be needed for all anybody knows stays.
+        let used = self.used_by(id);
+        let unused = used.map(|used| names.iter().filter(move |name| !used.contains(*name)));
+        unused.into_iter().flatten().cloned().collect()
+    }
+
+    /// The pieces that a bundle needs. None when that can't be told.
+    pub(crate) fn used_by(&self, id: &str) -> Option<HashSet<String>> {
+        if self.is_nowhere(id) {
+            return Some(HashSet::new());
+        }
+        if self.is_finished(id) {
+            return self.pieces_on_record(id).ok();
+        }
+        let is_on_way = isnt_there(&self.journal.join("bundles").join(id));
+        let on_way = self.folder.join(id);
+        let is_on_way = is_on_way && is_folder(&on_way);
+        is_on_way.then(|| saved::used(&on_way.join("pieces")).ok())?
     }
 
     /// Keeps what was found out about a bundle for as long as that's there. It
@@ -613,7 +907,7 @@ impl<'a> Workspace<'a> {
 
     /// Writes down which pieces of a bundle are left, with the places that can
     /// have them.
-    fn leaves_pieces(&self, id: &str) -> Done<()> {
+    pub(crate) fn leaves_pieces(&self, id: &str) -> Done<()> {
         let names = saved::names(&self.folder.join(id).join("pieces"))?;
         if names.is_empty() {
             return Ok(());
@@ -623,13 +917,20 @@ impl<'a> Workspace<'a> {
             places.retain(|place| place.id == saving.place);
         }
         for place in &mut places {
-            place.to_remove.insert(id.to_owned(), names.clone());
+            if !self.is_finished(id) {
+                // It can have been cut off right before the journal got it.
+                place.holds.remove(id);
+            }
+            // Some can be left of an earlier try.
+            let left = place.to_remove.entry(id.to_owned()).or_default();
+            let all: BTreeSet<_> = left.drain(..).chain(names.iter().cloned()).collect();
+            left.extend(all);
             self.save_place(place)?;
         }
         Ok(())
     }
 
-    fn tidy(&self, place: &mut Place) -> Done<()> {
+    pub(crate) fn tidy(&self, place: &mut Place) -> Done<()> {
         let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
         let mut drive = self.find(place, &Secret::new(&key))?;
         // Without its label, there's no asking whether it's still there.
@@ -647,18 +948,36 @@ impl<'a> Workspace<'a> {
         if !self.is_finished(id) {
             return Err(WorkError::NoSuchBundle);
         }
-        let (mut names, mut is_damaged) = (BTreeSet::new(), false);
-        for batch in fs::read_dir(self.journal.join("bundles").join(id).join("batches"))? {
-            let number = batch?
-                .file_name()
-                .to_str()
-                .and_then(|name| name.parse().ok());
-            let Some(number) = number else { continue };
-            names.extend(self.names_in(id, number)?);
-            is_damaged |= self.open_pieces(id, number).is_err();
-        }
         let places = self.places_on_record()?;
-        if is_damaged {
+        // On one that's used, pieces that nobody knows would stay forever.
+        let is_used = |place: &Place| place.lost.is_none() && place.holds.contains_key(id);
+        let is_anywhere = places.iter().any(is_used);
+        let (mut names, mut is_damaged) = (BTreeSet::new(), false);
+        let batches = self.journal.join("bundles").join(id).join("batches");
+        if isnt_there(&batches) {
+            if is_anywhere {
+                return Err(WorkError::Damaged);
+            }
+            is_damaged = true;
+        }
+        for name in list_of(Ok(batches.clone()))? {
+            let number = name.to_str().and_then(|name| name.parse().ok());
+            let Some(number) = number else { continue };
+            if is_anywhere && isnt_there(&batches.join(&name).join("pieces")) {
+                return Err(WorkError::Damaged);
+            }
+            match self.names_in(id, number) {
+                Err(WorkError::Workspace(error)) if !is_anywhere && !is_for_now(&error) => {
+                    is_damaged = true;
+                }
+                known => names.extend(known?),
+            }
+            match self.open_pieces(id, number) {
+                Err(WorkError::Damaged) => is_damaged = true,
+                whole => drop(whole?),
+            }
+        }
+        if is_damaged && !names.is_empty() {
             // Whatever's in a line now, it isn't for removing another's piece.
             for place in &places {
                 let others = place.when_erased.iter().filter(|(of, _)| *of != id);
@@ -675,10 +994,12 @@ impl<'a> Workspace<'a> {
             }
         }
         for mut place in places {
-            place.to_remove.remove(id);
+            // What an earlier save left there goes with the rest.
+            let left = place.to_remove.remove(id).unwrap_or_default();
             // An earlier try can have read more of it.
             let noted = place.when_erased.entry(id.to_owned()).or_default();
-            let all: BTreeSet<_> = noted.drain(..).chain(names.iter().cloned()).collect();
+            let all = noted.drain(..).chain(left).chain(names.iter().cloned());
+            let all: BTreeSet<_> = all.collect();
             noted.extend(all);
             self.save_place(&place)?;
         }
@@ -686,7 +1007,7 @@ impl<'a> Workspace<'a> {
     }
 
     /// Whether the journal's Trash said that it's gone for good, and it is.
-    pub(crate) fn is_erased(&self, id: &str) -> bool {
+    pub fn is_erased(&self, id: &str) -> bool {
         let mark = self.journal.join("bundles/erased").join(id);
         is_id(id)
             && fs::symlink_metadata(mark).is_ok_and(|mark| mark.is_file())
@@ -705,7 +1026,16 @@ impl<'a> Workspace<'a> {
         is_id(id) && is_folder(&self.journal.join("bundles").join(id))
     }
 
+    /// The ones in the workspace, without any that another one is instead of.
     pub fn list(&self) -> Done<Vec<Bundle>> {
+        let mut bundles = self.all()?;
+        let replaced = bundles.iter().filter_map(|bundle| bundle.replaces.clone());
+        let replaced: HashSet<_> = replaced.collect();
+        bundles.retain(|bundle| !replaced.contains(&bundle.id));
+        Ok(bundles)
+    }
+
+    pub(crate) fn all(&self) -> Done<Vec<Bundle>> {
         let mut bundles = Vec::new();
         let entries = match fs::read_dir(&self.folder) {
             Ok(entries) => entries,
@@ -728,6 +1058,62 @@ impl<'a> Workspace<'a> {
         Ok(bundles)
     }
 
+    /// Everything on record that says what's to be done. What can be imported
+    /// and searched is for others to add.
+    pub fn records(&self) -> Done<Records> {
+        let bundles = self.all()?.into_iter().map(|bundle| OnWay {
+            since: self.job(&bundle.id).ok().and_then(|job| job.since),
+            id: bundle.id,
+            rest: bundle.rest,
+            saving: bundle.saving,
+            replaces: bundle.replaces,
+        });
+        let places = match self.places_on_record() {
+            // Nothing is done with any until that's mended.
+            Err(WorkError::Damaged) => Vec::new(),
+            places => places?,
+        };
+        let places = places.iter().map(|place| self.on_record(place));
+        Ok(Records {
+            bundles: bundles.collect(),
+            places: places.collect(),
+            ..Records::default()
+        })
+    }
+
+    /// Counts up whenever a volume is mounted that wasn't the last time
+    /// somebody asked. No drive is asked for this.
+    pub fn mounts(&self) -> Done<u64> {
+        let path = self.folder.join("mounted.json");
+        let was: Mounted = read_json(&path).unwrap_or_default();
+        let volumes = self.disks.volumes().into_iter();
+        let volumes: BTreeSet<_> = volumes
+            .map(|volume| volume.to_string_lossy().into_owned())
+            .collect();
+        if volumes == was.volumes || !is_folder(&self.folder) {
+            return Ok(was.count);
+        }
+        let is_new = !volumes.is_subset(&was.volumes);
+        let count = was.count + u64::from(is_new);
+        write_private_json(&path, &Mounted { count, volumes })?;
+        Ok(count)
+    }
+
+    /// What there is now. None when that can't be told, and then whatever
+    /// waits is for the owner to start again.
+    pub(crate) fn since(&self) -> Option<Since> {
+        let (mounts, room) = (self.mounts().ok()?, self.room.spare().ok()?);
+        Some(Since { mounts, room })
+    }
+
+    pub fn facts(&self) -> Done<Facts> {
+        let (mounts, room) = (self.mounts()?, self.room.spare()?);
+        Ok(Facts {
+            now: jiff::Timestamp::now(),
+            since: Since { mounts, room },
+        })
+    }
+
     pub fn show(&self, id: &str) -> Done<Bundle> {
         self.known(id)?;
         // Asked before its job, which says how it ended before this does.
@@ -742,9 +1128,17 @@ impl<'a> Workspace<'a> {
             as_is: Vec::new(),
             counts: Counts::default(),
             saving: None,
+            from: Looks::default(),
+            paths: Vec::new(),
+            volumes: Vec::new(),
+            replaces: None,
         };
         match self.job(id) {
             Ok(job) => {
+                bundle.from = job.from;
+                bundle.volumes = job.volumes;
+                bundle.paths = job.source.iter().map(StoredPath::path).collect();
+                bundle.replaces = job.replaces;
                 bundle.name = job.name;
                 bundle.added = job.added;
                 let is_open = |rest: &Rest| working && *rest == Rest::Paused(Pause::Stopped);
@@ -823,6 +1217,75 @@ impl<'a> Workspace<'a> {
         Ok(())
     }
 
+    /// A drive hasn't answered for a while. It's said again every few seconds
+    /// for as long as that's so.
+    pub fn is_waiting_for_a_drive(&self) -> Done<()> {
+        self.keep(QUIET, &jiff::Timestamp::now().to_string())
+    }
+
+    /// Whether somebody said that just now.
+    pub fn waits_for_a_drive(&self) -> bool {
+        let said: String = self.kept(QUIET).unwrap_or_default();
+        let said: Option<jiff::Timestamp> = said.parse().ok();
+        said.is_some_and(|said| jiff::Timestamp::now().duration_since(said).abs() < STILL_QUIET)
+    }
+
+    /// For whoever does the background work. None when somebody does already.
+    pub fn only_one_works(&self) -> Done<Option<FileLease>> {
+        self.not_through_a_link()?;
+        create_private(&self.folder)?;
+        let lease = acquire_file_lease(self.folder.join("worker"), LeaseOptions::default());
+        lease.map_err(|error| io::Error::other(error.to_string()).into())
+    }
+
+    /// Whether somebody waits for whoever holds the lease to let go of it. They
+    /// hold another one for that long, so it ends with them.
+    pub fn is_wanted(&self) -> bool {
+        let wanted = self.folder.join(WANTED);
+        let options = LeaseOptions {
+            attempts: 1,
+            ..LeaseOptions::default()
+        };
+        wanted.exists() && matches!(acquire_file_lease(wanted, options), Ok(None))
+    }
+
+    /// Small things that are on nobody's record. Whoever changes one does the
+    /// background work, or has the lease. Nothing waits for one that can't be
+    /// read any more: the next one takes its place.
+    pub fn kept<T: DeserializeOwned + Default>(&self, name: &str) -> Done<T> {
+        match read_if_there(&self.folder.join(name)) {
+            Err(error) if is_for_now(&error) => Err(error.into()),
+            kept => Ok(kept.ok().flatten().unwrap_or_default()),
+        }
+    }
+
+    /// The same for something that's nowhere else, before it's changed. One that
+    /// only can't be read right now isn't written over.
+    pub fn kept_to_change<T: DeserializeOwned + Default>(&self, name: &str) -> Done<T> {
+        Ok(read_if_there(&self.folder.join(name))?.unwrap_or_default())
+    }
+
+    pub fn keep(&self, name: &str, value: &impl Serialize) -> Done<()> {
+        write_private_json(&self.folder.join(name), value)
+    }
+
+    /// What the owner calls things. Only whoever asks the owner writes it, and
+    /// only they know what's in it.
+    pub fn owners_words<T: DeserializeOwned + Default>(&self) -> Done<T> {
+        Ok(read_if_there(&self.journal.join(OWNERS_WORDS))?.unwrap_or_default())
+    }
+
+    pub fn keep_owners_words(&self, words: &impl Serialize) -> Done<()> {
+        self.not_through_a_link()?;
+        create_private(&self.journal.join("bundles"))?;
+        write_private_json(&self.journal.join(OWNERS_WORDS), words)
+    }
+
+    /// Whether the journal has a recovery key that its owner said they have.
+    pub fn has_a_key(&self) -> Done<bool> {
+        Ok(self.recovery.is_confirmed()?)
+    }
+
     /// One bundle at a time. Whoever gets the lease clears up what a crash
     /// left half removed.
     pub(crate) fn lease(&self) -> Done<FileLease> {
@@ -876,16 +1339,21 @@ impl<'a> Workspace<'a> {
     }
 
     pub(crate) fn job(&self, id: &str) -> Done<Job> {
-        let mut job: Job =
-            read_json(&self.folder.join(id).join("job.json")).ok_or(WorkError::Damaged)?;
+        let job = read_json(&self.folder.join(id).join("job.json"));
+        job.and_then(|job| self.as_it_is(id, job))
+            .ok_or(WorkError::Damaged)
+    }
+
+    /// None when it's from another version.
+    pub(crate) fn as_it_is(&self, id: &str, mut job: Job) -> Option<Job> {
         if job.version != VERSION {
-            return Err(WorkError::Damaged);
+            return None;
         }
         // Part of the list went missing since. It can be made again.
         if job.rest == Rest::Listed && !self.is_all_there(id, job.length) {
             job.rest = Rest::Paused(Pause::Stopped);
         }
-        Ok(job)
+        Some(job)
     }
 
     /// Whether a finished list still has its length, and a mark that says so.
@@ -910,13 +1378,16 @@ impl<'a> Workspace<'a> {
         job.rest = Rest::Paused(Pause::Stopped);
         self.write(id, "job.json", &job)?;
         fs::write(self.folder.join("working"), id)?;
-        let done = self.read(id, &job).and_then(|rest| {
-            job.rest = rest;
-            job.length = self.mark(id).map_or(0, |mark| mark.length);
-            self.write(id, "job.json", &job)
-        });
+        let read = self.read(id, &job);
+        job.rest = match &read {
+            Ok(rest) => rest.clone(),
+            Err(error) => Rest::failed(error),
+        };
+        job.since = self.since();
+        job.length = self.mark(id).map_or(0, |mark| mark.length);
+        self.write(id, "job.json", &job)?;
         self.works_on_nothing()?;
-        done
+        read.map(drop)
     }
 
     fn read(&self, id: &str, job: &Job) -> Done<Rest> {
@@ -929,6 +1400,9 @@ impl<'a> Workspace<'a> {
         let Ok(whereabouts) = Whereabouts::of(&source, &drives) else {
             return Ok(Rest::Waiting(Wait::SourceGone));
         };
+        if !self.on_another_volume(job).is_empty() {
+            return Ok(Rest::Waiting(Wait::SourceGone));
+        }
         let folder = self.folder.join(id);
         let scratch = folder.join("scratch");
         if scratch.exists() {
@@ -949,16 +1423,13 @@ impl<'a> Workspace<'a> {
         let listed = list(&source, options, &mut keeper);
         // An entry after the last checkpoint is listed again another time.
         let kept = keeper.settle(listed.is_ok());
-        let (short, are_stuck) = (keeper.short, keeper.insides.are_stuck());
+        // Files that took so long that nothing waits for them any more are left
+        // out by the next run.
+        let (short, is_over) = (keeper.short, keeper.is_over || keeper.insides.are_stuck());
         drop(keeper);
         self.remove(&scratch)?;
-        if kept.is_err() || listed.is_err() {
-            if are_stuck {
-                return Ok(Rest::Paused(Pause::ReadersStuck));
-            }
-            if self.stop.load(Ordering::Relaxed) {
-                return Ok(Rest::Paused(Pause::Stopped));
-            }
+        if (kept.is_err() || listed.is_err()) && (is_over || self.stop.load(Ordering::Relaxed)) {
+            return Ok(Rest::Paused(Pause::Stopped));
         }
         let rest = match listed {
             Ok(_) => Rest::Listed,
@@ -1019,13 +1490,14 @@ impl<'a> Workspace<'a> {
             id: id.to_owned(),
             entries: BufWriter::with_capacity(MIB as usize, entries),
             length,
-            insides: insides::Writer::open(&folder, lengths, Arc::clone(&self.stop))?,
+            insides: insides::Writer::open(&folder, lengths, self.at_once, Arc::clone(&self.stop))?,
             in_secret: InSecret::of(source),
             counts: mark.map(|mark| mark.counts).unwrap_or_default(),
             saved_at: Instant::now(),
             saved_entries: 0,
             room_at: length + lengths.sum(),
             short: None,
+            is_over: false,
         };
         Ok((keeper, resume))
     }
@@ -1140,6 +1612,15 @@ struct Keeper<'a> {
     room_at: u64,
     /// There's no room for more, by this much.
     short: Option<i64>,
+    /// It was asked to end soon, and did.
+    is_over: bool,
+}
+
+/// `mounted.json`
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct Mounted {
+    count: u64,
+    volumes: BTreeSet<String>,
 }
 
 impl Keeper<'_> {
@@ -1177,7 +1658,7 @@ impl Keeper<'_> {
 
     /// Waits for the readers when that's all that's left to do.
     fn settle(&mut self, is_listed: bool) -> Done<()> {
-        let finished = match is_listed {
+        let finished = match is_listed || self.is_over {
             true => self.insides.finish(),
             false => self.insides.catch_up(),
         };
@@ -1219,6 +1700,11 @@ impl Sink for Keeper<'_> {
             checkpoint: checkpoint.clone(),
         });
         self.insides.catch_up()?;
+        if self.workspace.soon.load(Ordering::Relaxed) {
+            // With all that was handed to the readers, nothing is done twice.
+            self.is_over = true;
+            return Err(io::ErrorKind::Interrupted.into());
+        }
         if self.saved_at.elapsed() < self.workspace.every
             && self.counts.entries - self.saved_entries < Self::EVERY_ENTRIES
         {
@@ -1248,13 +1734,65 @@ pub(crate) fn read_json<T: DeserializeOwned>(path: &Path) -> Option<T> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()
 }
 
+/// None when it isn't there or makes no sense. That it can't be read right now
+/// says neither, and whoever writes it next would lose what's in it.
+pub(crate) fn read_if_there<T: DeserializeOwned>(path: &Path) -> io::Result<Option<T>> {
+    match fs::read(path) {
+        Ok(bytes) => Ok(serde_json::from_slice(&bytes).ok()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+/// Whether this is about the computer right now, and not about the file.
+pub(crate) fn is_for_now(error: &io::Error) -> bool {
+    // Too many files are open, here or everywhere. Both systems number them so.
+    let too_many = cfg!(unix) && matches!(error.raw_os_error(), Some(23 | 24));
+    let kinds = [io::ErrorKind::OutOfMemory, io::ErrorKind::Interrupted];
+    too_many || kinds.contains(&error.kind())
+}
+
+#[cfg(feature = "full-tests")]
+type Act = Option<Box<dyn Fn(&Path)>>;
+
+#[cfg(feature = "full-tests")]
+thread_local! {
+    static AT_RECORD: std::cell::RefCell<Act> = const { std::cell::RefCell::new(None) };
+}
+
+/// For tests: what happens on this thread before and after each record is
+/// written.
+#[cfg(feature = "full-tests")]
+#[doc(hidden)]
+pub fn at_each_record(act: Act) {
+    AT_RECORD.set(act);
+}
+
+#[cfg(feature = "full-tests")]
+fn at_record(path: &Path) {
+    AT_RECORD.with_borrow(|act| act.iter().for_each(|act| act(path)));
+}
+
+#[cfg(not(feature = "full-tests"))]
+fn at_record(_: &Path) {}
+
 pub(crate) fn write_private_json(path: &Path, value: &impl Serialize) -> Done<()> {
     let options = JsonWriteOptions {
         mode: Some(0o600),
         indent: None,
         sort_keys: false,
     };
-    write_json(path, value, options).map_err(|error| io::Error::other(error.to_string()).into())
+    at_record(path);
+    let written = write_json(path, value, options);
+    at_record(path);
+    written.map_err(|error| {
+        let kind = match &error {
+            AtomicWriteError::Io { source, .. } => source.kind(),
+            #[cfg(windows)]
+            AtomicWriteError::PublicationUncertain { source, .. } => source.kind(),
+        };
+        io::Error::new(kind, error.to_string()).into()
+    })
 }
 
 /// For a bundle or a place. Nobody else has the same.

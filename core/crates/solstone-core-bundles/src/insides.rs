@@ -714,9 +714,16 @@ pub(crate) fn paths(folder: &Path) -> [PathBuf; 2] {
 
 impl<M> Writer<M> {
     /// Goes on where both files were this long.
-    pub(crate) fn open(folder: &Path, lengths: Lengths, stop: Arc<AtomicBool>) -> io::Result<Self> {
+    /// It reads this many at once at most.
+    pub(crate) fn open(
+        folder: &Path,
+        lengths: Lengths,
+        most: usize,
+        stop: Arc<AtomicBool>,
+    ) -> io::Result<Self> {
         let cores = std::thread::available_parallelism().map_or(1, usize::from);
-        let readers = Readers::new(folder, (cores / 2).clamp(1, 4), LONGEST, read, stop)?;
+        let threads = (cores / 2).clamp(1, most);
+        let readers = Readers::new(folder, threads, LONGEST, read, stop)?;
         Self::with(folder, lengths, readers)
     }
 
@@ -1265,7 +1272,7 @@ mod tests {
     fn every_file_says_why_it_has_nothing() {
         let folder = tempfile::tempdir().unwrap();
         let mut writer =
-            Writer::<u64>::open(folder.path(), Lengths::default(), Arc::default()).unwrap();
+            Writer::<u64>::open(folder.path(), Lengths::default(), 4, Arc::default()).unwrap();
         let read = |path: &str| -> u64 { wants(path) };
         assert_eq!((read("a.mp3"), read("a"), read("a.pem")), (0, 0, 0));
         assert_eq!(

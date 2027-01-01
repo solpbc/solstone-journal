@@ -57,7 +57,9 @@ fn three_bundles() {
     assert_eq!(copies.total, total(3, c.len() + 2 * a.len()));
     assert!(copies.copies.iter().any(|copy| copy.first.bundle == two));
 
-    let shared = desk.searching(|search| search.shared(0, 100)).unwrap();
+    let shared = desk
+        .searching(|search| search.shared(None, 0, 100))
+        .unwrap();
     let in_each: Vec<_> = shared
         .bundles
         .iter()
@@ -79,9 +81,21 @@ fn three_bundles() {
             (&two, &three, total(1, c.len())),
         ]
     );
-    let page = desk.searching(|search| search.shared(1, 1)).unwrap();
+    let page = desk.searching(|search| search.shared(None, 1, 1)).unwrap();
     assert_eq!((page.pairs.len(), page.next), (1, Some(2)));
     assert_eq!(page.pairs[0], shared.pairs[1]);
+    // Only one of them, whether it came first or later.
+    for (only, its) in [(&one, [0, 1]), (&two, [0, 2]), (&three, [1, 2])] {
+        let of_one = desk
+            .searching(|search| search.shared(Some(only), 0, 9))
+            .unwrap();
+        let pairs: Vec<_> = of_one.pairs.iter().collect();
+        assert_eq!(pairs, its.map(|n| &shared.pairs[n]));
+        assert_eq!(of_one.bundles.len(), 1);
+        assert_eq!(&of_one.bundles[0].bundle, only);
+    }
+    let none = desk.searching(|search| search.shared(Some(&"0".repeat(32)), 0, 5));
+    assert!(matches!(none, Err(SearchError::NoSuchBundle)));
     let page = desk
         .searching(|search| search.copies(&three, 2, 5))
         .unwrap();
@@ -175,7 +189,7 @@ fn a_file_that_wasnt_saved_is_no_copy() {
     assert_eq!(copies.total, Total::default());
     let hit = desk.find("one").hits.remove(0);
     let about = desk.searching(|search| search.about(&id, hit.id)).unwrap();
-    assert!(about.content.not_saved && about.also_in.is_empty());
+    assert!(about.inner.content.not_saved && about.also_in.is_empty());
     let again = desk.list(&[("three.txt", b"the same")]);
     let copies = desk
         .searching(|search| search.copies(&again, 0, 9))

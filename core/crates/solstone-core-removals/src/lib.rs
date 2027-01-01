@@ -176,6 +176,7 @@ pub enum Page {
     Agents,
     Speakers,
     Health,
+    Archive,
 }
 
 /// A setting the owner turned on that removes things by itself.

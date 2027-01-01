@@ -103,7 +103,12 @@ impl Desk {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, contents).unwrap();
         }
-        let given = [source.path().to_path_buf()];
+        self.add(source.path())
+    }
+
+    /// The same with a folder that's there.
+    fn add(&self, source: &Path) -> String {
+        let given = [source.to_path_buf()];
         let bundle = self.workspace().add(&given, None, false).unwrap();
         assert_eq!(bundle.rest, Rest::Listed);
         self.save(&bundle.id);
@@ -293,6 +298,19 @@ fn by_name_and_by_words() {
     assert_eq!(one(|query| query.kind = Some(Kind::Document)), 5);
     assert_eq!(one(|query| query.kind = Some(Kind::Photo)), 0);
     assert_eq!(one(|query| query.not_saved = true), 0);
+    // Without a word, every file of a kind is found, and nothing at all when
+    // there's a word that nothing can be searched by.
+    let documents = |query: &mut Query| {
+        query.words.clear();
+        query.kind = Some(Kind::Document);
+    };
+    assert!(one(documents) > 5);
+    let nothing = |query: &mut Query| {
+        query.words = "++".into();
+        query.kind = Some(Kind::Document);
+    };
+    assert_eq!(one(nothing), 0);
+    assert_eq!(one(|query| query.words.clear()), 0);
     let query = Query {
         bundle: Some(second.clone()),
         ..words_only("tram")
@@ -378,4 +396,13 @@ fn what_isnt_saved() {
     let hits = desk.ask(&query).unwrap();
     assert_eq!(hits.hits.len(), 1);
     assert_eq!(path(&hits.hits[0]), "two.txt");
+    // The same without a word.
+    for words in ["", " "] {
+        let query = Query {
+            not_saved: true,
+            ..words_only(words)
+        };
+        let hits = desk.ask(&query).unwrap();
+        assert_eq!((hits.hits.len(), hits.hits[0].by), (1, By::Name));
+    }
 }

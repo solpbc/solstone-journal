@@ -118,6 +118,9 @@ pub(crate) enum Line {
     Sure(String),
     /// It isn't on the drive any more.
     Back(String),
+    /// How far the fingerprint of a split file is with this part of it, for
+    /// going on with the next one.
+    SoFar { piece: String, at: String },
     /// This couldn't be saved.
     Not {
         path: String,
@@ -129,10 +132,17 @@ pub(crate) enum Line {
         path: String,
         raw_path: Option<String>,
     },
-    /// Something was cut off or failed, so everything has to be read again.
+    /// Something failed, so everything has to be read again.
     Again,
+    /// The same for a drive that was lost. Nothing that was read before counts.
+    Found,
     /// This one was, after that.
     Looked(String),
+    /// A run began, and when. If the one before it didn't rest, it was cut
+    /// off, and what it wrote last can have hurt anything on the drive.
+    Begun(String),
+    /// It ended in order: the drive was there, and had taken everything in.
+    Rested,
 }
 
 /// The file itself.
@@ -187,14 +197,25 @@ impl Log {
         sync_file(&self.file)
     }
 
+    /// Where it is when a run begins, and says that it does.
+    pub(crate) fn begin(&mut self) -> io::Result<State> {
+        let now = jiff::Timestamp::now().to_string();
+        let mut state = State::read(&self.path, &HashSet::new(), false, true)?;
+        if state.since.is_none() {
+            state.since = Some(now.clone());
+        }
+        self.add(&Line::Begun(now))?;
+        Ok(state)
+    }
+
     /// Where it is, as if these pieces weren't there.
     pub(crate) fn state(&self, without: &HashSet<String>) -> io::Result<State> {
-        State::read(&self.path, without, false)
+        State::read(&self.path, without, false, false)
     }
 
     /// Where it would be if all that was never read back were fine.
     pub(crate) fn at_best(&self) -> io::Result<State> {
-        State::read(&self.path, &HashSet::new(), true)
+        State::read(&self.path, &HashSet::new(), true, false)
     }
 
     /// The pieces that are there, in the order they were made.
@@ -240,6 +261,48 @@ fn lines(path: &Path) -> io::Result<impl Iterator<Item = io::Result<Line>> + use
             }
         }
     }))
+}
+
+/// How much of a save is done for good. A piece that was only begun or taken
+/// back isn't. The last number is how many were read again that don't have to be
+/// the next time: a run that's cut off the same way each time, while it writes,
+/// leaves none.
+pub(crate) fn done(path: &Path) -> io::Result<(usize, usize, usize)> {
+    let (mut sure, mut rest) = (HashSet::new(), HashSet::new());
+    let (mut state, mut runs) = (State::default(), Runs::default());
+    for line in lines(path)? {
+        let line = line?;
+        runs.sees(&line, &mut state);
+        match line {
+            Line::Sure(name) => drop(sure.insert(name)),
+            Line::Back(name) => drop(sure.remove(&name)),
+            Line::Not { path, raw_path, .. } | Line::Now { path, raw_path } => {
+                rest.insert(key(path, raw_path.as_ref()));
+            }
+            _ => {}
+        }
+    }
+    runs.end(&mut state);
+    Ok((sure.len(), rest.len(), state.looked.len()))
+}
+
+/// The names of the pieces that a save goes on with. An error when that can't
+/// be told for each of them.
+pub(crate) fn used(path: &Path) -> io::Result<HashSet<String>> {
+    let mut names = HashSet::new();
+    let lines = match lines(path) {
+        // It has begun anew, and made none yet.
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(names),
+        lines => lines?,
+    };
+    for line in lines {
+        match line? {
+            Line::Piece(piece) => drop(names.insert(piece.name)),
+            Line::Back(name) => drop(names.remove(&name)),
+            _ => {}
+        }
+    }
+    Ok(names)
 }
 
 /// The names a save may have left on the drive, from as much of its file as
@@ -340,6 +403,8 @@ pub(crate) struct Open {
     /// One of its pieces is gone, so the others have to go too.
     pub(crate) broken: bool,
     pub(crate) pieces: Vec<String>,
+    /// How far its fingerprint is with all of these, if that was written down.
+    pub(crate) so_far: Option<String>,
 }
 
 /// What all the lines come to.
@@ -353,10 +418,13 @@ pub(crate) struct State {
     pub(crate) now: HashSet<Key>,
     /// Named, and never read back.
     pub(crate) coming: HashSet<String>,
+    /// These were read again since that was last needed.
     pub(crate) looked: HashSet<String>,
+    /// These were read back right after they were written, since then.
+    pub(crate) sure: HashSet<String>,
     pub(crate) again: bool,
-    /// There was something already.
-    pub(crate) begun: bool,
+    /// Nothing that counts was read before this.
+    pub(crate) since: Option<String>,
     /// The highest number a split file had.
     pub(crate) last: u64,
     next: u32,
@@ -367,29 +435,88 @@ fn key(path: String, raw_path: Option<&String>) -> Key {
     Key::of(&raw.unwrap_or_else(|| path.into_bytes()))
 }
 
-impl State {
-    fn read(path: &Path, without: &HashSet<String>, at_best: bool) -> io::Result<Self> {
-        let (mut state, mut back) = (Self::default(), without.clone());
-        for line in lines(path)? {
-            state.begun = true;
-            match line? {
-                Line::Piece(piece) => {
-                    state.looked.clear();
-                    state.coming.insert(piece.name);
+/// Goes through the runs there were, to tell what has to be read again.
+#[derive(Default)]
+struct Runs {
+    /// There's something since the last one rested.
+    is_open: bool,
+    /// What was read before the last thing that was written. A run that's cut
+    /// off while it writes can hurt these too.
+    before: HashSet<String>,
+}
+
+impl Runs {
+    /// The next line, before it's gone by.
+    fn sees(&mut self, line: &Line, state: &mut State) {
+        match line {
+            Line::Begun(_) => self.end(state),
+            Line::Rested => self.is_open = false,
+            _ => {}
+        }
+        self.is_open |= !matches!(line, Line::Rested);
+        match line {
+            Line::Piece(_) | Line::Back(_) => self.writes(state),
+            Line::Again | Line::Found => {
+                self.before.clear();
+                state.looked.clear();
+                state.sure.clear();
+                state.again = true;
+                if matches!(line, Line::Found) {
+                    state.since = None;
                 }
-                Line::Sure(name) => drop(state.coming.remove(&name)),
-                Line::Back(name) => {
-                    state.coming.remove(&name);
-                    back.insert(name);
-                }
-                Line::Again => {
-                    state.looked.clear();
-                    state.again = true;
-                }
-                Line::Looked(name) => drop(state.looked.insert(name)),
-                Line::Not { .. } | Line::Now { .. } => {}
+            }
+            Line::Looked(name) => drop(state.looked.insert(name.clone())),
+            _ => {}
+        }
+    }
+
+    fn writes(&mut self, state: &mut State) {
+        self.before.extend(state.looked.drain());
+    }
+
+    fn end(&mut self, state: &mut State) {
+        if std::mem::take(&mut self.is_open) {
+            self.before.clear();
+            state.sure.clear();
+            state.again = true;
+            if state.looked.is_empty() {
+                state.since = None;
             }
         }
+        state.looked.extend(self.before.drain());
+    }
+}
+
+impl State {
+    /// With `is_over`, nobody is at it any more.
+    fn read(
+        path: &Path,
+        without: &HashSet<String>,
+        at_best: bool,
+        is_over: bool,
+    ) -> io::Result<Self> {
+        let (mut state, mut back) = (Self::default(), without.clone());
+        let mut runs = Runs::default();
+        for line in lines(path)? {
+            let line = line?;
+            runs.sees(&line, &mut state);
+            match line {
+                Line::Piece(piece) => drop(state.coming.insert(piece.name)),
+                Line::Sure(name) => {
+                    state.coming.remove(&name);
+                    state.sure.insert(name);
+                }
+                Line::Back(name) => {
+                    state.coming.remove(&name);
+                    state.sure.remove(&name);
+                    back.insert(name);
+                }
+                Line::Begun(at) => drop(state.since.get_or_insert(at)),
+                _ => {}
+            }
+        }
+        runs.is_open &= is_over;
+        runs.end(&mut state);
         if !at_best {
             back.extend(state.coming.iter().cloned());
         }
@@ -398,6 +525,13 @@ impl State {
                 Line::Piece(piece) if !back.contains(&piece.name) => state.add(&piece),
                 // Its number isn't used again.
                 Line::Piece(piece) => state.count(&piece),
+                Line::SoFar { piece, at } => {
+                    let mut open = state.open.values_mut();
+                    let open = open.find(|open| open.pieces.last() == Some(&piece));
+                    if let Some(open) = open {
+                        open.so_far = Some(at);
+                    }
+                }
                 Line::Not {
                     path,
                     raw_path,
@@ -508,6 +642,7 @@ impl State {
                 open.to = part.start + held.size;
                 open.there += held.size;
                 open.pieces.push(piece.name.clone());
+                open.so_far = None;
                 if part.whole.is_none() || open.broken {
                     continue;
                 }

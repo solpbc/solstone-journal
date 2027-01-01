@@ -356,3 +356,27 @@ fn only_what_isnt_there_is_gone() {
     shelf.desk.check(&shelf.drives, &shelf.place);
     assert!(shelf.there().is_empty());
 }
+
+/// Without the list of its pieces they'd stay on a drive that's in use for good.
+#[test]
+fn nobody_knows_its_pieces() {
+    for is_all in [true, false] {
+        let (desk, drives) = (Desk::new(), Drives::new());
+        small_bundle(&desk);
+        let place = desk.place(&drives);
+        let id = desk.list(&drives);
+        assert_eq!(desk.save(&drives, &id, &place), None);
+        let bundle = desk.journal.folder.path().join("bundles").join(&id);
+        match is_all {
+            true => fs::remove_dir_all(bundle.join("batches")).unwrap(),
+            false => fs::remove_file(bundle.join("batches/1/pieces")).unwrap(),
+        }
+        let workspace = desk.workspace(&drives);
+        let noted = workspace.note_pieces(&id);
+        assert!(matches!(noted, Err(WorkError::Damaged)), "{noted:?}");
+        workspace
+            .lose_place(&place, "2027-01-02T03:04:05Z")
+            .unwrap();
+        workspace.note_pieces(&id).unwrap();
+    }
+}

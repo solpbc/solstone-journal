@@ -229,6 +229,14 @@ impl<T: DeserializeOwned> Lines<T> {
         })
     }
 
+    /// The one after the last one that was asked for.
+    pub(crate) fn following(&mut self) -> io::Result<Option<T>> {
+        if self.file.fill_buf()?.is_empty() {
+            return Ok(None);
+        }
+        self.at(self.at).map(Some)
+    }
+
     /// It's quick when the lines are asked for in about their order.
     pub fn at(&mut self, at: u64) -> io::Result<T> {
         let skip = i64::try_from(at).map_err(|_| io::ErrorKind::InvalidInput)?

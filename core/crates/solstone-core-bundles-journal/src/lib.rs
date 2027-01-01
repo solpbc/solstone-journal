@@ -11,6 +11,7 @@ mod bring;
 mod command;
 mod parts;
 mod remove;
+mod work;
 
 use std::path::PathBuf;
 
@@ -20,6 +21,7 @@ use solstone_core_trash::TrashError;
 pub use bring::Import;
 pub use command::run_command;
 pub use parts::{NotAsked, Part, Parts, Skipped, Why};
+pub use work::{Tools, is_work_left, work};
 
 #[derive(Debug, thiserror::Error)]
 pub enum JournalError {

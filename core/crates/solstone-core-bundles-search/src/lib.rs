@@ -21,6 +21,7 @@ pub use copies::{Copies, Copy, InBundle, Pair, Shared, Total};
 pub use find::{About, By, Hit, Hits, In, Place, Query};
 pub use folders::{Around, Folder, Inner, Inside, Open, Row};
 pub use index::{NotSearched, Search, Why};
+pub use words::is_in_name;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SearchError {

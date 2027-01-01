@@ -482,9 +482,12 @@ impl Lister<'_> {
             self.unreadable()?;
         }
         if found.what.is_none() || found.unreadable {
-            let problem = self.unreadable()?;
+            let mut problem = self.unreadable()?;
             if inside.is_some() {
                 return Err(ListError::SourceChanged);
+            }
+            if found.systems_own {
+                problem = Problem::SystemsOwn;
             }
             return self.emit(item.entry().with(problem));
         }

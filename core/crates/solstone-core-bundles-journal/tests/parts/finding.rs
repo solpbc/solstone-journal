@@ -7,7 +7,7 @@ use solstone_core_bundles::{Room, Workspace};
 use solstone_core_bundles_journal::{Bundles, Why};
 
 use crate::kit::{
-    Desk, Plenty, calendar, chatgpt, every_kind, found, gzip, takeout, tar_of, zip_of,
+    Desk, Plenty, calendar, chatgpt, every_kind, found, gzip, sha256, takeout, tar_of, zip_of,
 };
 
 fn is(path: &str, importer: &str) -> (String, String) {
@@ -109,6 +109,23 @@ fn every_kind_of_export() {
     assert_eq!(parts.not_asked.count, 0);
 }
 
+/// An importer took everything with it over this one, twice. The owner hears
+/// that nobody knows what it is.
+#[test]
+fn one_that_ended_everything_is_named() {
+    let bad = takeout();
+    let (desk, id) = Desk::with(&[("bad.zip", &bad), ("chats.zip", &chatgpt())]);
+    for again in [true, true, false] {
+        let asks = desk.workspace().asks_about(&sha256(&bad)).unwrap();
+        assert_eq!(asks, again);
+    }
+    let parts = desk.parts(&id);
+    assert_eq!(found(&parts), [is("chats.zip", "chatgpt")]);
+    assert_eq!(parts.not_asked.count, 1);
+    let first = &parts.not_asked.first[0];
+    assert_eq!((&*first.path, first.why), ("bad.zip", Why::KeptFailing));
+}
+
 /// Some importers take a zip because of one name in it. That can be a stray
 /// file in somebody's whole old computer.
 #[test]
@@ -184,6 +201,26 @@ fn a_file_that_changed_is_named() {
     desk.put("a.zip", &inside);
     let expected = [is("a.zip > chats.zip", "chatgpt"), is("dates.ics", "ics")];
     assert_eq!(found(&desk.parts(&id)), expected);
+}
+
+/// One copy can't be read, and the other one is as good.
+#[test]
+fn the_same_again_where_it_can_be_read() {
+    let chats = chatgpt();
+    let first = zip_of(&[("chats.zip", &chats)]);
+    let other = zip_of(&[("chats.zip", &chats), ("more.txt", b"more")]);
+    let deeper = zip_of(&[("in.zip", &other)]);
+    for (second, at) in [
+        (&other, "b.zip > chats.zip"),
+        (&deeper, "b.zip > in.zip > chats.zip"),
+    ] {
+        let (desk, id) = Desk::with(&[("a.zip", &first), ("b.zip", second)]);
+        desk.put("a.zip", "gone");
+        let parts = desk.parts(&id);
+        assert_eq!(found(&parts), [is(at, "chatgpt")]);
+        let mut named = parts.not_asked.first.iter().map(|one| one.why);
+        assert!(named.all(|why| why == Why::FileChanged));
+    }
 }
 
 /// A disk that was too full isn't for good.

@@ -4,10 +4,12 @@
 use std::io;
 
 use rusqlite::{Connection, OptionalExtension};
-use serde::Serialize;
-use solstone_core_bundles::{Content, Found, Kind, Lines, Part, Parts, What, is_gone};
+use serde::{Serialize, Serializer};
+use serde_json::{Value, to_value};
+use solstone_core_bundles::{Content, Found, Kind, Lines, Part, Parts, Problem, What, is_gone};
 
 use crate::SearchError;
+use crate::folders::{Around, Inner, Open, in_its_folder, open_of};
 use crate::index::{NotSearched, Ready, Search, Trouble, number, signed, tags};
 use crate::words::Wanted;
 
@@ -15,6 +17,7 @@ use crate::words::Wanted;
 /// be there.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Query {
+    /// None at all finds every file that has the rest.
     pub words: String,
     pub bundle: Option<String>,
     pub kind: Option<Kind>,
@@ -65,6 +68,9 @@ pub struct Hit {
     pub id: u64,
     /// Through every container it's in, from the outside in.
     pub path: Vec<String>,
+    /// When there's something in it to go through.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub open: Option<Open>,
     pub what: What,
     pub kind: Kind,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -73,6 +79,9 @@ pub struct Hit {
     pub modified: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub taken: Option<String>,
+    /// Without it, a folder that couldn't be opened looks empty.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub problem: Option<Problem>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub not_saved: bool,
     pub preview: bool,
@@ -86,15 +95,29 @@ pub struct Hit {
 #[derive(Debug, Serialize)]
 pub struct About {
     pub bundle: String,
+    /// Through every container it's in, from the outside in.
     pub path: Vec<String>,
-    #[serde(flatten)]
-    pub content: Content,
+    /// The way to the folder it's in.
+    #[serde(rename = "in")]
+    pub around: Vec<Around>,
+    /// The same as in that folder.
+    #[serde(flatten, serialize_with = "without_path")]
+    pub inner: Inner,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub found: Option<Found>,
     /// Everywhere else that the same contents are saved.
     pub also_in: Vec<In>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub not_searched: Vec<NotSearched>,
+}
+
+/// Its own path is only the last part of the whole one, by the same name.
+fn without_path<S: Serializer>(inner: &Inner, to: S) -> Result<S::Ok, S::Error> {
+    let mut inner = to_value(inner).map_err(serde::ser::Error::custom)?;
+    if let Value::Object(fields) = &mut inner {
+        fields.remove("path");
+    }
+    inner.serialize(to)
 }
 
 /// A file, by where it is.
@@ -110,27 +133,32 @@ const ORDER: [By; 3] = [By::Name, By::Text, By::Folders];
 /// The three kinds of hits, as SQLite is asked for them.
 struct Asked {
     tags: Option<String>,
-    all: String,
+    all: Option<String>,
 }
 
 impl Asked {
-    fn new(query: &Query) -> Option<Self> {
+    /// None when that would find nothing, or simply everything.
+    fn new(query: &Query, wanted: Option<&Wanted>) -> Option<Self> {
         let tags = tags(query.kind, query.not_saved);
         let tags = tags.split_whitespace().map(|tag| format!("\"{tag}\""));
         let tags: Vec<_> = tags.collect();
-        Some(Self {
+        let asked = Self {
             tags: (!tags.is_empty()).then(|| tags.join(" AND ")),
-            all: Wanted::new(&query.words)?.expression(),
-        })
+            all: wanted.map(Wanted::expression),
+        };
+        let has_words = !query.words.trim().is_empty();
+        let finds = asked.all.is_some() || asked.tags.is_some() && !has_words;
+        finds.then_some(asked)
     }
 
     /// Everything that has the words in one of these.
     fn within(&self, columns: &str) -> String {
-        let all = format!("({{{columns}}} : ({}))", self.all);
-        match &self.tags {
-            Some(tags) => format!("({all} AND {{tags}} : ({tags}))"),
-            None => all,
-        }
+        let all = self.all.as_ref();
+        let all = all.map(|all| format!("({{{columns}}} : ({all}))"));
+        let tags = self.tags.as_ref();
+        let tags = tags.map(|tags| format!("({{tags}} : ({tags}))"));
+        let both: Vec<_> = all.into_iter().chain(tags).collect();
+        format!("({})", both.join(" AND "))
     }
 
     fn up_to(&self, by: By) -> String {
@@ -154,8 +182,8 @@ impl Search<'_> {
     pub fn find(&self, query: &Query) -> Result<Hits, SearchError> {
         let waiting = Parts::waiting(&self.journal)?;
         let mut ready = self.ready_for(query.bundle.as_deref())?;
-        let wanted = Wanted::new(&query.words).zip(Asked::new(query));
-        let Some((wanted, asked)) = wanted else {
+        let wanted = Wanted::new(&query.words);
+        let Some(asked) = Asked::new(query, wanted.as_ref()) else {
             return Ok(Hits {
                 hits: Vec::new(),
                 bundles: Vec::new(),
@@ -176,7 +204,7 @@ impl Search<'_> {
                 .map(|page| ready.parts[page.part].clone())
                 .collect();
             let done = self.each(&parts, |n, part, db| {
-                hits(part, db, &pages[n], &asked, &wanted)
+                hits(part, db, &pages[n], &asked, wanted.as_ref())
             })?;
             let mut bad = Vec::new();
             let mut hits = Vec::new();
@@ -229,13 +257,15 @@ impl Search<'_> {
     /// Everything about one file, by its number.
     pub fn about(&self, bundle: &str, id: u64) -> Result<About, SearchError> {
         let mut ready = self.ready()?;
-        let (part, (content, found, path, sha256)) = self.one(&ready, bundle, |part, db| {
-            let Some((content, found, sha256)) = file(part, db, id)? else {
-                return Ok(None);
-            };
-            let path = path(db, &mut part.contents()?, &content)?;
-            Ok(Some((content, found, path, sha256)))
-        })?;
+        let (part, (around, inner, found, path, sha256)) =
+            self.one(&ready, bundle, |part, db| {
+                let Some((content, found, sha256)) = file(part, db, id)? else {
+                    return Ok(None);
+                };
+                let path = path(db, &mut part.contents()?, &content)?;
+                let (around, inner) = in_its_folder(part, db, content, found.as_ref())?;
+                Ok(Some((around, inner, found, path, sha256)))
+            })?;
         let mut also_in = Vec::new();
         if let Some(sha256) = sha256 {
             let done = self.each(&ready.parts, |_, part, db| same(part, db, &sha256))?;
@@ -252,7 +282,8 @@ impl Search<'_> {
         Ok(About {
             bundle: part.bundle,
             path,
-            content,
+            around,
+            inner,
             found,
             also_in,
             not_searched: ready.not,
@@ -369,7 +400,7 @@ fn hits(
     db: &Connection,
     page: &Page,
     asked: &Asked,
-    wanted: &Wanted,
+    wanted: Option<&Wanted>,
 ) -> Result<Vec<(u64, Hit)>, Trouble> {
     let mut find =
         db.prepare("SELECT rowid FROM words WHERE words MATCH ? ORDER BY rowid LIMIT ? OFFSET ?")?;
@@ -383,10 +414,11 @@ fn hits(
             let (content, found, _) =
                 file(part, db, id)?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
             let path = path(db, &mut contents, &content)?;
+            let open = open_of(part, db, &content)?;
             let text = found.as_ref().and_then(|found| found.text.as_deref());
             let line = text
                 .filter(|_| *by != By::Name)
-                .and_then(|text| wanted.line(text));
+                .and_then(|text| wanted?.line(text));
             let entry = content.entry;
             hits.push((
                 at + n as u64,
@@ -394,12 +426,14 @@ fn hits(
                     bundle: part.bundle.clone(),
                     id,
                     path,
+                    open,
                     what: entry.what,
                     kind: entry.kind,
                     size: entry.size,
                     modified: entry.modified,
                     preview: found.as_ref().is_some_and(|found| found.preview.is_some()),
                     taken: found.and_then(|found| found.taken),
+                    problem: entry.problem,
                     not_saved: content.not_saved,
                     by: *by,
                     line,

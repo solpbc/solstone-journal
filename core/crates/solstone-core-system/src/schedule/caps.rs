@@ -30,6 +30,12 @@ pub fn baseline_cap_contributions() -> Vec<(Partition, Duration)> {
             vec!["solstone", "journal", "maintenance", "run", "backup:run"],
             Duration::from_secs(49 * 3_600),
         ),
+        // It ends by itself after a day, and the supervisor starts it again.
+        // What can't be interrupted then is left some time.
+        (
+            vec!["solstone", "journal", "__bundles", "work"],
+            Duration::from_secs(49 * 3_600),
+        ),
     ]
     .into_iter()
     .map(|(cmd, duration)| {

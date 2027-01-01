@@ -10,7 +10,7 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
-use crate::place::{Drive, Hold, Place, Trouble};
+use crate::place::{Checks, Drive, Hold, Place, Trouble};
 use crate::saved::Piece;
 use crate::seal::Secret;
 use crate::workspace::{Done, WorkError, Workspace};
@@ -32,6 +32,25 @@ pub(crate) struct Progress {
     no_key: BTreeSet<String>,
     /// Bundles whose record in the journal is damaged.
     no_record: BTreeSet<String>,
+}
+
+impl Progress {
+    /// How many pieces of a batch this check has read.
+    pub(crate) fn pieces_read(&self, bundle: &str, number: u32) -> usize {
+        let read = self.read.get(bundle);
+        if read.is_some_and(|read| read.contains(&number)) {
+            usize::MAX
+        } else if (bundle, number) == (&self.bundle, self.batch) {
+            self.pieces
+        } else {
+            0
+        }
+    }
+
+    pub(crate) fn far(&self) -> (&str, u32, usize, usize) {
+        let read = self.read.values().map(BTreeSet::len).sum();
+        (&self.bundle, self.batch, self.pieces, read)
+    }
 }
 
 /// What a check found.
@@ -69,24 +88,54 @@ impl Progress {
 }
 
 impl Workspace<'_> {
+    /// Everything on a place is to be read again.
+    pub fn want_check(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        let mut place = self.used_place(id)?;
+        place.checks.wanted = true;
+        // Whoever asks for it has the drive there, as far as they know.
+        place.gone_at = None;
+        self.save_place(&place)
+    }
+
+    /// The owner doesn't want that now. How far it got still counts.
+    pub fn stop_check(&self, id: &str) -> Done<()> {
+        let _lease = self.lease()?;
+        self.no_check(id, None)
+    }
+
+    pub(crate) fn no_check(&self, id: &str, code: Option<String>) -> Done<()> {
+        let mut place = self.place(id)?;
+        place.checks = Checks {
+            wanted: false,
+            ended: Some(jiff::Timestamp::now().to_string()),
+            code,
+            ..place.checks
+        };
+        self.save_place(&place)
+    }
+
     pub fn check_place(&self, id: &str) -> Done<Checked> {
         let _lease = self.lease()?;
-        let mut place = self.place(id)?;
+        let mut place = self.used_place(id)?;
+        // When it's cut off, it isn't over.
+        place.checks.wanted = true;
+        self.save_place(&place)?;
+        let checked = self.check(place);
+        match &checked {
+            Ok(_) => {}
+            Err(why @ (WorkError::PlaceGone | WorkError::PlaceIsAnother)) => {
+                self.couldnt_use(id, why)?;
+            }
+            Err(error) => self.no_check(id, Some(error.to_string()))?,
+        }
+        checked
+    }
+
+    fn check(&self, mut place: Place) -> Done<Checked> {
         let key = self.recovery.key()?.ok_or(WorkError::KeyNotConfirmed)?;
         let secret = Secret::new(&key);
-        let mut drive = match self.find(&mut place, &secret) {
-            Err(WorkError::PlaceIsAnother) => {
-                // Until it's back and was read, nobody knows what it has.
-                for hold in place.holds.values_mut().flat_map(BTreeMap::values_mut) {
-                    hold.full = false;
-                }
-                // What was read before says nothing about what comes back.
-                place.check = None;
-                self.save_place(&place)?;
-                return Err(WorkError::PlaceIsAnother);
-            }
-            drive => drive?,
-        };
+        let mut drive = self.find(&mut place, &secret)?;
         self.own_keys(&secret)?;
         let keys = self.made_ready(&mut drive, &mut place, &secret, None)?;
         let mut batches = Vec::new();
@@ -115,7 +164,8 @@ impl Workspace<'_> {
                 Err(WorkError::Damaged) => {
                     at.no_record.insert(bundle.clone());
                     if let Some(hold) = hold_of(&mut place, bundle, *number) {
-                        hold.full = false;
+                        hold.isnt_known();
+                        hold.stale = false;
                     }
                     continue;
                 }
@@ -130,7 +180,8 @@ impl Workspace<'_> {
                     known.insert(piece?.name);
                 }
                 if let Some(hold) = hold_of(&mut place, bundle, *number) {
-                    hold.full = false;
+                    hold.isnt_known();
+                    hold.stale = false;
                 }
                 continue;
             }
@@ -172,6 +223,11 @@ impl Workspace<'_> {
                     }
                 }
                 (at.bundle, at.batch, at.pieces) = (bundle.clone(), *number, n + 1);
+                if self.soon.load(Ordering::Relaxed) {
+                    place.check = Some(at);
+                    self.save_place(&place)?;
+                    return Ok(self.checked(&place, false, batches.len(), 0));
+                }
                 if said.elapsed() >= self.every {
                     said = Instant::now();
                     place.check = Some(at.clone());
@@ -187,6 +243,7 @@ impl Workspace<'_> {
                 let bad = at.bad.get(bundle).and_then(|bad| bad.get(number));
                 hold.bad = bad.cloned().unwrap_or_default();
                 hold.full = hold.bad.is_empty();
+                hold.stale = false;
                 hold.checked.clone_from(&at.since);
                 place.check = Some(at.clone());
                 self.save_place(&place)?;
@@ -204,6 +261,13 @@ impl Workspace<'_> {
             .filter(|name| !known.contains(*name) && !coming.contains(*name));
         let unknown = unknown.count();
         place.check = None;
+        place.checks = Checks {
+            whole: Some(jiff::Timestamp::now().to_string()),
+            no_key: at.no_key.iter().cloned().collect(),
+            no_record: at.no_record.iter().cloned().collect(),
+            unknown,
+            ..Checks::default()
+        };
         let mut result = place.clone();
         result.check = Some(at);
         self.save_place(&place)?;
