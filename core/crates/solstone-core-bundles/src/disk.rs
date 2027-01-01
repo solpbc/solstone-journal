@@ -440,11 +440,13 @@ impl Disks for ThisComputer {
     #[cfg(target_os = "linux")]
     fn volume(&self, folder: &Path) -> Option<String> {
         let mounts = fs::read_to_string("/proc/self/mountinfo").ok()?;
-        let (_, from) = linux::mounted(&mounts, &fs::canonicalize(folder).ok()?)?;
-        let device = fs::canonicalize(from).ok()?;
+        let on = linux::mounted(&mounts, &fs::canonicalize(folder).ok()?)?;
+        let device = fs::canonicalize(on.from).ok()?;
         let mut names = fs::read_dir("/dev/disk/by-uuid").ok()?.flatten();
-        let name = names.find(|name| fs::canonicalize(name.path()).is_ok_and(|to| to == device));
-        name.map(|name| name.file_name().to_string_lossy().into_owned())
+        let name = names.find(|name| fs::canonicalize(name.path()).is_ok_and(|to| to == device))?;
+        // Different parts of it can be mounted, like `/` and `/home`.
+        let part = on.part.trim_end_matches('/');
+        Some(format!("{}{part}", name.file_name().to_string_lossy()))
     }
 
     #[cfg(target_os = "macos")]
@@ -491,18 +493,18 @@ mod linux {
         }
         // btrfs gives a number of its own that no disk has.
         let mounts = fs::read_to_string("/proc/self/mountinfo").ok()?;
-        let (kind, from) = mounted(&mounts, &fs::canonicalize(folder).ok()?)?;
-        if kind != "btrfs" {
+        let on = mounted(&mounts, &fs::canonicalize(folder).ok()?)?;
+        if on.kind != "btrfs" {
             return None;
         }
-        let device = match fs::canonicalize(&from) {
+        let device = match fs::canonicalize(&on.from) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 // In a container, `/dev` can be without any of the disks.
                 let mut listed = fs::read_dir("/sys/block").ok()?.flatten();
                 if listed.any(|disk| Path::new("/dev").join(disk.file_name()).exists()) {
                     return Some(disks);
                 }
-                from
+                on.from
             }
             device => device.ok()?,
         };
@@ -587,22 +589,32 @@ mod linux {
         })
     }
 
-    /// The kind of file system a path is on, and what it's mounted from.
-    pub(super) fn mounted(mounts: &str, path: &Path) -> Option<(String, PathBuf)> {
-        let mut found: Option<(usize, String, PathBuf)> = None;
+    /// What a path is on.
+    #[derive(Debug, PartialEq)]
+    pub(super) struct Mounted {
+        /// The kind of file system.
+        pub(super) kind: String,
+        pub(super) from: PathBuf,
+        /// The folder in there that's mounted. `/` is all of it.
+        pub(super) part: String,
+    }
+
+    pub(super) fn mounted(mounts: &str, path: &Path) -> Option<Mounted> {
+        let mut found: Option<(usize, Mounted)> = None;
         for line in mounts.lines() {
             let (one, other) = line.split_once(" - ")?;
-            let over = unescaped(one.split(' ').nth(4)?);
+            let mut one = one.split(' ').skip(3);
+            let (part, over) = (unescaped(one.next()?), unescaped(one.next()?));
             let mut other = other.split(' ');
-            let (kind, from) = (other.next()?, unescaped(other.next()?));
+            let (kind, from) = (other.next()?.to_owned(), unescaped(other.next()?).into());
             let depth = Path::new(&over).components().count();
             // The last one over the same folder is the one that's seen.
-            let nearer = found.as_ref().is_none_or(|(known, ..)| depth >= *known);
+            let nearer = found.as_ref().is_none_or(|(known, _)| depth >= *known);
             if nearer && path.starts_with(&over) {
-                found = Some((depth, kind.to_owned(), from.into()));
+                found = Some((depth, Mounted { kind, from, part }));
             }
         }
-        found.map(|(_, kind, from)| (kind, from))
+        found.map(|(_, on)| on)
     }
 
     /// Spaces and such are written as `\040` there.
@@ -822,11 +834,14 @@ mod tests {
 42 22 0:44 / /mnt/share rw - nfs4 server:/share rw
 43 41 8:33 / /mnt/old\\040drive rw - ext4 /dev/sdc1 rw";
         let on = |path: &str| linux::mounted(mounts, Path::new(path)).unwrap();
-        assert_eq!(on("/etc").1, Path::new("/dev/mapper/root"));
-        assert_eq!(on("/home/me").0, "btrfs");
-        assert_eq!(on("/mnt/old drive/a").1, Path::new("/dev/sdc1"));
-        assert_eq!(on("/mnt/old drive2").0, "btrfs");
-        assert_eq!(on("/mnt/share/a").0, "nfs4");
+        assert_eq!(on("/mnt/old drive/a").from, Path::new("/dev/sdc1"));
+        assert_eq!(on("/mnt/old drive2").kind, "btrfs");
+        assert_eq!(on("/mnt/share/a").kind, "nfs4");
+        // Two parts of one disk.
+        let (all, home) = (on("/etc"), on("/home/me"));
+        assert_eq!(all.from, Path::new("/dev/mapper/root"));
+        assert_eq!((home.from, home.kind), (all.from, all.kind));
+        assert_eq!((&*all.part, &*home.part), ("/", "/home"));
         let drive = Path::new("/mnt/old drive");
         let volumes = linux::volumes(mounts);
         assert_eq!(volumes, [Path::new("/"), Path::new("/home"), drive, drive]);
