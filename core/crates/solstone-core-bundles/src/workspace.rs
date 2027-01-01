@@ -1378,7 +1378,7 @@ impl<'a> Workspace<'a> {
         job.rest = Rest::Paused(Pause::Stopped);
         self.write(id, "job.json", &job)?;
         fs::write(self.folder.join("working"), id)?;
-        let read = self.read(id, &job);
+        let read = self.patiently(|| self.read(id, &job));
         job.rest = match &read {
             Ok(rest) => rest.clone(),
             Err(error) => Rest::failed(error),
@@ -1388,6 +1388,26 @@ impl<'a> Workspace<'a> {
         self.write(id, "job.json", &job)?;
         self.works_on_nothing()?;
         read.map(drop)
+    }
+
+    /// On Windows, a virus scanner or a backup can hold a file for a moment just
+    /// because it's new, and nothing else gets it then. Every run goes on from
+    /// what's on record, so it's tried again a few times.
+    fn patiently<T>(&self, run: impl Fn() -> Done<T>) -> Done<T> {
+        let waits: &[u64] = if cfg!(windows) {
+            &[200, 1000, 3000]
+        } else {
+            &[]
+        };
+        for wait in waits {
+            match run() {
+                Err(WorkError::Workspace(_)) if !self.stop.load(Ordering::Relaxed) => {
+                    std::thread::sleep(Duration::from_millis(*wait));
+                }
+                done => return done,
+            }
+        }
+        run()
     }
 
     fn read(&self, id: &str, job: &Job) -> Done<Rest> {

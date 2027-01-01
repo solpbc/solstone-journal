@@ -90,6 +90,13 @@ struct Part {
     extension: String,
 }
 
+impl Part {
+    /// What its export is called, with the letters that the file has.
+    fn own<'n>(&self, name: &'n str) -> &'n str {
+        name.get(..self.export.len()).unwrap_or(name)
+    }
+}
+
 fn name(path: &Path) -> Option<String> {
     Some(path.file_name()?.to_str()?.to_owned())
 }
@@ -149,11 +156,15 @@ fn names_of_parts(folder: &Path) -> Vec<String> {
 
 /// The exports these are parts of, and which ones.
 pub(crate) fn have(names: &[String]) -> BTreeMap<String, Vec<u32>> {
-    let mut exports: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
-    for part in names.iter().filter_map(|name| part_named(name)) {
-        exports.entry(part.export).or_default().insert(part.number);
+    let mut exports: BTreeMap<String, (String, BTreeSet<u32>)> = BTreeMap::new();
+    for name in names {
+        if let Some(part) = part_named(name) {
+            let first = || (part.own(name).to_owned(), BTreeSet::new());
+            let export = exports.entry(part.export.clone());
+            export.or_insert_with(first).1.insert(part.number);
+        }
     }
-    let all = exports.into_iter();
+    let all = exports.into_values();
     all.map(|(export, numbers)| (export, numbers.into_iter().collect()))
         .collect()
 }
@@ -183,7 +194,7 @@ fn missing(names: &[String]) -> Vec<String> {
                     return missing;
                 }
                 // Named the way the one after it is.
-                let export = name.get(..part.export.len()).unwrap_or(&part.export);
+                let export = part.own(name);
                 let (digits, extension) = (part.digits, &part.extension);
                 missing.push(format!("{export}-{number:0digits$}{extension}"));
             }
@@ -422,6 +433,10 @@ mod tests {
             format!("{other}-003.zip"),
         ];
         assert_eq!(missing(&all), [format!("{other}-002.zip")]);
+        let both = [(one.to_owned(), vec![1, 2]), (other.to_owned(), vec![1, 3])];
+        assert_eq!(have(&all), both.into());
+        let shouted = [all[0].clone(), all[1].to_uppercase()];
+        assert_eq!(have(&shouted), [(one.to_owned(), vec![1, 2])].into());
     }
 
     #[test]

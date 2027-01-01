@@ -669,6 +669,37 @@ fn a_real_process_killed_again_and_again() {
     assert_eq!(entries(&only(&journal)), direct.entries);
 }
 
+/// Another program has the list just then, and nobody else can open it.
+#[cfg(windows)]
+#[test]
+fn a_file_that_is_held_for_a_moment() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let (journal, bundle) = (tempfile::tempdir().unwrap(), mixed());
+    let none = Asked::plenty();
+    none.spare.set(-5);
+    let source = [bundle.folder.path().into()];
+    let id = open(&journal, &none).add(&source, None, false).unwrap().id;
+    let list = folder(&journal, &id).join("entries.jsonl");
+    let hold = || {
+        let mut options = std::fs::OpenOptions::new();
+        options.create(true).truncate(false).write(true);
+        options.share_mode(0).open(&list).unwrap()
+    };
+    let room = Asked::plenty();
+    let held = hold();
+    let rest = open(&journal, &room).resume(&id);
+    assert!(matches!(rest, Err(WorkError::Workspace(_))), "{rest:?}");
+    let shown = open(&journal, &room).list().unwrap();
+    assert!(matches!(shown[0].rest, Rest::Waiting(Wait::Failed { .. })));
+    let soon = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(600));
+        drop(held);
+    });
+    let shown = open(&journal, &room).resume(&id).unwrap();
+    assert_eq!(shown.rest, Rest::Listed);
+    soon.join().unwrap();
+}
+
 #[test]
 fn it_stays_above_what_the_journal_keeps_free() {
     let (journal, bundle) = (tempfile::tempdir().unwrap(), mixed());
