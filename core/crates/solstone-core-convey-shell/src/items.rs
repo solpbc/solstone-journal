@@ -2094,6 +2094,9 @@ fn build_list_response_until(
     // Take turns building the inventory. A waiting request must see the date,
     // imports and days as they stand when its own scan starts.
     let inventory = scan_cache.map(|cache| cache.lock().unwrap_or_else(|e| e.into_inner()));
+    if stop.load(Ordering::Relaxed) {
+        return None;
+    }
     let today = &owner_day()[..];
     let count_only =
         limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none() && span.is_open();
@@ -8045,7 +8048,7 @@ mod tests {
         assert!(kept > 0);
         let stopped = build_list_response_until(
             root,
-            || "20261202".to_owned(),
+            || panic!("a canceled request must skip the inventory"),
             &ScopeQuery::All,
             None,
             None,
