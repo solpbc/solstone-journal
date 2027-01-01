@@ -1352,6 +1352,7 @@ async function createEnvironment(
   loadWindowCatalog(context);
   if (options.formatLocale) windowObj.JournalI18n = { ...windowObj.JournalI18n, formatLocale: options.formatLocale };
   windowObj.JournalFormat.segmentTimeOfDay ??= plainClock;
+  windowObj.JournalFormat.speechParts ??= seededJournalFormat({}).speechParts;
   windowObj.JournalFormat.clockSpan ??= seededJournalFormat({}).clockSpan;
   vm.runInContext(apiSource, context);
   vm.runInContext(`{ ${shellFunction('reportingEnabled')} ${shellObject('EraseOriginals')} }`, context);
@@ -3237,6 +3238,23 @@ async function loadAtMoment(moment) {
   const cued = entries.map((entry) => entry.classList.contains('tr-entry-active'));
   return { env, audio, entries, cued };
 }
+
+test('audio entries take direction from spoken words, ignoring source and name annotations', async () => {
+  const env = await createEnvironment(MEMORIES + '?view=list&from=660&stream=room#114500_300/transcript');
+  const start = '(mic) 🎧 إن';
+  const chunks = [
+    { markdown: start + ' MTI في 34 دقيقة.', source_ref: { source: 'mic' }, possible_names: [{ at: start.length, name: 'Mira' }] },
+    { markdown: '(mic) Listen to 2G Net Radio.', source_ref: { source: 'mic' } },
+    { markdown: 'Someone else: هنا.' },
+  ].map((line, i) => ({ ...MOMENT_CHUNKS[i], ...line }));
+  await env.releasePendingSegmentGets('analyzed', { chunks });
+  const html = env.doc.querySelector('#tr-tabpanel-transcript').innerHTML;
+  const lines = Array.from(html.matchAll(/<div class="tr-entry-text" dir="auto">(.*?)<\/div>/g), m => m[1]);
+  assert.strictEqual(lines.length, chunks.length);
+  assert.match(lines[0], /^<bdi>\(mic\)<\/bdi> 🎧 إن <span class="tr-possible-name" dir="auto">.*Mira.*<\/span> MTI/);
+  assert.strictEqual(lines[1].replace(/<[^>]+>/g, ''), chunks[1].markdown);
+  assert.ok(lines[2].startsWith('<bdi>Someone else:</bdi> هنا.'));
+});
 
 test('changing tabs keeps the latest second of the same recording, paused', async () => {
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
@@ -10889,6 +10907,25 @@ test('a stretch with nothing in it says so, and of which source', async () => {
     const gaps = env.doc.querySelectorAll('#trBrowse .tr-b-break').map((gap) => gap.textContent);
     const span = env.window.JournalFormat.clockSpan(readerTime(env, '09:05'), readerTime(env, '10:00'));
     assert.deepStrictEqual(gaps, [env.window.JournalI18n.render('journal.window.transcripts.browse.gap.' + id, [['span', span]])]);
+  }
+});
+
+test('only spoken list and hour cues take direction from their words', async () => {
+  const lines = [
+    { modality: 'audio', provenance: 'recorded', clock: '090000', text: 'هنا 2G Net Radio.' },
+    { modality: 'audio', provenance: 'recorded', clock: '100000', text: 'Listen to MTI.' },
+    { modality: 'audio', provenance: 'metadata', text: 'Meeting' },
+  ];
+  const segments = lines.map((_, i) => spanAt('desk', ['0900', '1000', '1100'][i], 5));
+  for (const [view, selector] of [['list', '.tr-b-row'], ['hours', '.tr-b-hour'], ['previews', '.tr-b-card']]) {
+    const env = await createEnvironment(MEMORIES + '?view=' + view + '&from=540&span=240',
+      'analyzed', false, segments, { visibleTiles: true, previewAnswer: picks => picks.map(([stream, key]) =>
+        ({ stream, key, lines: [lines[segments.findIndex(s => s.key === key)]] })) });
+    const read = () => env.doc.querySelectorAll('#trBrowse ' + selector + ' .tr-b-cue');
+    for (let i = 0; i < 100 && read().length < lines.length; i++) await settle();
+    const cues = read();
+    assert.deepStrictEqual(cues.map(c => c.textContent), lines.map(l => l.text));
+    assert.deepStrictEqual(cues.map(c => c.getAttribute('dir')), view === 'previews' ? [null, null, null] : ['auto', 'auto', null]);
   }
 });
 

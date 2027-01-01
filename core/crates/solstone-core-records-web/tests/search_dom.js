@@ -140,7 +140,13 @@ function createSearchEnvironment() {
   class DOMParser {
     parseFromString(str) {
       const parsedDoc = { body: new Node('body') };
-      parsedDoc.body.append(str.replace(/<[^>]+>/g, ''));
+      for (const [index, part] of str.split(/<strong>(.*?)<\/strong>/g).entries()) {
+        if (index % 2) {
+          const emphasis = new Node('strong');
+          emphasis.append(part);
+          parsedDoc.body.append(emphasis);
+        } else if (part) parsedDoc.body.append(part.replace(/<[^>]+>/g, ''));
+      }
       return parsedDoc;
     }
   }
@@ -500,11 +506,34 @@ test('a conversation the journal cannot place is labelled so and keeps the store
   assert.strictEqual(card.querySelector('.search-speaker').textContent, 'Mira Alder:');
 });
 
+test('spoken excerpts ignore highlighted sources and speakers when choosing direction', () => {
+  const env = seededSearch();
+  const excerpt = (file, text, agent = 'audio') => env.window.renderHit({
+    day: '20261117', stream: 'desk', agent, path: '20261117/desk/100000_300/' + file, text,
+  }, '').querySelector('.search-excerpt');
+  const spoken = excerpt('mic_audio.jsonl', '(<strong>mic</strong>) Speaker 2: إن <strong>MTI</strong> في 34 دقيقة.');
+  assert.strictEqual(spoken.getAttribute('dir'), 'auto');
+  assert.deepStrictEqual(spoken.querySelectorAll('bdi').map(n => n.textContent), ['(mic)', 'Speaker 2:']);
+  assert.strictEqual(spoken.textContent, '(mic) Speaker 2: إن MTI في 34 دقيقة.');
+  assert.deepStrictEqual(spoken.querySelectorAll('mark').map(n => n.textContent), ['mic', 'MTI']);
+  const named = excerpt('audio.jsonl', '<strong>Mira</strong>: هنا.');
+  assert.strictEqual(named.querySelector('bdi').textContent, 'Mira:');
+  const session = excerpt('session_transcript.jsonl', '[13:03:04] Speaker 2: رسالة Sampleword تجربة.');
+  assert.deepStrictEqual(session.querySelectorAll('bdi').map(n => n.textContent), ['[13:03:04]', 'Speaker 2:']);
+  const meeting = excerpt('audio.jsonl', '[12:34:48.939] <strong>Granola</strong>: Alex: إن MTI في', 'granola');
+  assert.strictEqual(meeting.querySelector('mark').textContent, 'Granola');
+  assert.deepStrictEqual(meeting.querySelectorAll('bdi').map(n => n.textContent), ['[12:34:48.939]', 'Granola: Alex:']);
+  assert.strictEqual(excerpt('audio.jsonl', 'Meeting notes', 'granola').getAttribute('dir'), null);
+  assert.strictEqual(excerpt('talents/audio.md', '(mic) هنا').getAttribute('dir'), null);
+  const plain = excerpt('audio.jsonl', 'Listen to 2G Net Radio.');
+  assert.strictEqual(plain.getAttribute('dir'), 'auto');
+  assert.strictEqual(plain.querySelectorAll('bdi').length, 0);
+  assert.strictEqual(excerpt('screen.jsonl', '(mic) هنا', 'screen').getAttribute('dir'), null);
+});
+
 test('a spoken hit names its speaker, never stored Markdown or caption voice markup', () => {
   const env = seededSearch();
   const card = (text) => env.window.renderHit({ day: '20261117', stream: 'import.text', path: '20261117/import.text/100000_300/conversation_transcript.jsonl', text }, '/app/memories/20261117');
-  // This harness's parser keeps no text nodes, so the speaker element and the
-  // excerpt's remaining source are what it can see.
   for (const text of ['**Mira Alder:** The kiln <strong>shelves</strong> arrive', '&lt;v Mira Alder&gt;The kiln <strong>shelves</strong> arrive&lt;/v&gt;']) {
     const speakers = card(text).querySelectorAll('.search-speaker');
     assert.strictEqual(speakers.length, 1, text);
@@ -729,6 +758,8 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
     env.window.JournalFormat.segmentTimeOfDay('091422'),
   ]);
   assert.strictEqual(voiceSpans[1].getAttribute('title'), 'glow_dev_1');
+  assert.strictEqual(voiceCard.querySelector('.search-excerpt').getAttribute('dir'), 'auto');
+  assert.strictEqual(voiceCard.querySelector('.search-speaker').getAttribute('dir'), 'auto');
   const voiceSpeakers = voiceCard.querySelectorAll('.search-speaker');
   assert.strictEqual(voiceSpeakers.length, 1);
   assert.strictEqual(voiceSpeakers[0].textContent, i18n.render('journal.window.search.message.you') + ':');

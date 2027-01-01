@@ -727,6 +727,19 @@
       } else if (list.lastElementChild !== mark) list.append(mark);
     }
 
+    function cueText(cue, style, text, asCue = false) {
+      const el = element('span', cue || asCue ? 'cue' : 'source', text);
+      // A meeting title, notes and summary also use the audio modality.
+      if (style !== 'card' && cue?.modality === 'audio' && cue.provenance === 'recorded' && cue.clock) {
+        el.setAttribute('dir', 'auto');
+        if (cue.tab === 'transcript') {
+          const parts = window.JournalFormat.speechParts(text, { speaker: true });
+          if (parts.labels.length) el.replaceChildren(element('bdi', '', parts.labels[0]), ' ' + parts.text);
+        }
+      }
+      return el;
+    }
+
     function cueFor(r) {
       const lines = preview.get(r.id)?.lines || [];
       return lines[Math.min(lines.length - 1, mode === 'previews' ? line : 0)];
@@ -810,7 +823,7 @@
           if (style === 'row') label.append(by);
           else words.append(by);
         }
-        words.append(element('span', cue || r.seg?.place ? 'cue' : 'source', cue?.text || r.title || (data ? render('missing') : '')));
+        words.append(cueText(cue, style, cue?.text || r.title || (data ? render('missing') : ''), r.seg?.place));
         if (style !== 'card') {
           media.querySelector('.tr-b-glyph')?.remove();
           media.prepend(icon);
@@ -1020,7 +1033,7 @@
             const cue = cueFor(clue);
             hint.replaceChildren();
             if (cue?.by) hint.append(element('small', 'by', cue.by));
-            hint.append(element('span', cue ? 'cue' : 'source', cue?.text || clue.title || clue.label));
+            hint.append(cueText(cue, 'hour', cue?.text || clue.title || clue.label));
             thumbnail(hint, clue);
           };
           paint();

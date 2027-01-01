@@ -180,11 +180,28 @@
   function append(n,parent){if(n.nodeType===3){parent.append(document.createTextNode(n.textContent));return;}if(n.nodeType!==1)return;const dest=n.tagName==='STRONG'?node('mark'):parent;if(dest!==parent)parent.append(dest);for(const child of n.childNodes)append(child,dest);}
   for(const child of doc.body.childNodes)append(child,out);return out;
  }
- function excerpt(path,value){
-  // The API returns escaped excerpts with strong tags. Keep only text and that emphasis.
-  const line=speakerLine(clockTimes(path,value));
-  const out=document.createDocumentFragment();
-  if(line.speaker)out.append(node('strong','search-speaker',line.speaker+':'),' ');
+ function excerpt(hit){
+  // Keep the search emphasis even when it falls inside an audio label.
+  const line=speakerLine(clockTimes(hit.path,hit.text));
+  const out=node('p','search-excerpt');
+  const named=hit.agent==='audio'&&hit.path?.endsWith('_transcript.jsonl');
+  const audio=!hit.conversation_item&&(named||/(?:^|\/|_)audio\.jsonl$/.test(hit.path))&&
+   (hit.agent!=='granola'||hit.time||line.text.startsWith('['));
+  if(line.speaker){
+   const name=node('strong','search-speaker',line.speaker+':');
+   if(audio)name.setAttribute('dir','auto');
+   out.append(name,' ');
+  }
+  if(audio){
+   out.setAttribute('dir','auto');
+   const parts=window.JournalFormat.speechParts(line.text,{excerpt:true,speaker:!line.speaker});
+   for(const label of parts.labels){
+    const tag=node('bdi');
+    tag.append(highlightExcerpt(label));
+    out.append(tag,' ');
+   }
+   line.text=parts.text;
+  }
   out.append(highlightExcerpt(line.text));
   return out;
  }
@@ -287,7 +304,10 @@
    card.append(meta);
    const text=node('p','search-excerpt');
    if(modality==='voice'){
-    text.append(node('strong','search-speaker',i18n.render('journal.window.search.message.you')+':'),' ');
+    text.setAttribute('dir','auto');
+    const speaker=node('strong','search-speaker',i18n.render('journal.window.search.message.you')+':');
+    speaker.setAttribute('dir','auto');
+    text.append(speaker,' ');
    }
    text.append(highlightExcerpt(hit.text));
    card.append(text);
@@ -378,9 +398,7 @@
    lines.forEach((line,at)=>{const part=node('p',at?'search-said':'search-name');part.append(highlightExcerpt(line));about.append(part);});
    card.append(about);
   }else{
-   const text=node('p','search-excerpt');
-   text.append(excerpt(hit.path,hit.text));
-   card.append(text);
+   card.append(excerpt(hit));
   }
   // A message or an extracted file opens at its own place in the moment.
   const passage=hit.attachment_url||passageLink(hit);

@@ -713,7 +713,33 @@
     return window.JournalI18n.dateInSentence(filedDayFormat.format(value));
   }
 
+  // Render each label in a bdi so dir=auto on the line sees the spoken
+  // words first. Keep Latin text in one run for identical spacing.
+  function speechParts(text, { source, excerpt = false, speaker = false } = {}) {
+    const labels = [];
+    if (/^[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]*$/u.test(text)) return { labels, text };
+
+    function take(label) {
+      if (!label || !text.startsWith(label + ' ')) return;
+      labels.push(label);
+      text = text.slice(label.length + 1);
+    }
+    // Search can retain a fractional clock and emphasis within the labels.
+    if (excerpt) {
+      take(text.match(/^\[[^\]]*:[^\]]*:[^\]]*\]/)?.[0]);
+      take(text.match(/^\([^()]+\)/)?.[0]);
+    } else if (source) {
+      take(`(${source})`);
+    }
+    // The reader strips explicit speakers. Computer audio can still have
+    // the implicit label. Meeting imports prefix a name with "Granola: ".
+    if (speaker) take(text.match(/^(?:(?:Granola|<strong>Granola<\/strong>): )?[^:]{1,100}:(?= )/)?.[0]);
+    else take('Someone else:');
+    return { labels, text };
+  }
+
   window.JournalFormat = {
+    speechParts,
     importItem,
     conversationItem,
     conversationKind,

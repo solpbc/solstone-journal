@@ -507,14 +507,20 @@
     // suggests shown right after the words it may refer to, as tentative.
     // `at` is a UTF-16 offset into the words; the words themselves never change.
     const renderAudioText = (item) => {
+      const entry = item.type === 'audio';
       const text = item.markdown || '';
       const marks = Array.isArray(item.possible_names) ? item.possible_names : [];
       let html = '';
       let cursor = 0;
+      if (entry) {
+        const parts = window.JournalFormat.speechParts(text, { source: item.source_ref?.source });
+        html = parts.labels.map(label => `<bdi>${escapeHtml(label)}</bdi> `).join('');
+        cursor = text.length - parts.text.length;
+      }
       marks.forEach((mark) => {
         const at = Math.min(text.length, Math.max(cursor, Number(mark.at) || 0));
         html += escapeHtml(text.slice(cursor, at));
-        html += ` <span class="tr-possible-name">${window.JournalI18n.renderHtml('journal.window.transcripts.entry.possible.name', [['entity_name', String(mark.name || '')]])}</span>`;
+        html += ` <span class="tr-possible-name"${entry ? ' dir="auto"' : ''}>${window.JournalI18n.renderHtml('journal.window.transcripts.entry.possible.name', [['entity_name', String(mark.name || '')]])}</span>`;
         cursor = at;
       });
       return html + escapeHtml(text.slice(cursor));
@@ -8454,7 +8460,7 @@
           html += '<div class="tr-entry-content">';
           html += `<span class="sr-only">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.audio.variant2')} </span>`;
           html += `<div class="tr-speaker-slot" data-speaker-slot>${renderSpeakerSlot(item, idx, data)}</div>`;
-          html += `<div class="tr-entry-text">${renderAudioText(item)}</div>`;
+          html += `<div class="tr-entry-text" dir="auto">${renderAudioText(item)}</div>`;
           html += '</div></div>';
         } else if (item.type === 'transcript' && item.message) {
           html += renderMessageEntry(item, idx, groupAudience, passage);
