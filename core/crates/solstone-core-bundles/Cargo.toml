@@ -58,14 +58,12 @@ solstone-core-backup.workspace = true
 solstone-core-doc-extract.workspace = true
 solstone-core-journal-config.workspace = true
 solstone-core-journal-io = { path = "../solstone-core-journal-io" }
+solstone-core-pdf-text.workspace = true
 solstone-core-window-catalog.workspace = true
 tar.workspace = true
 tempfile = "3.24.0"
 thiserror.workspace = true
 unicode-normalization.workspace = true
-
-[target.'cfg(not(windows))'.dependencies]
-solstone-core-pdf-text.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 rustix = { workspace = true, features = ["process"] }

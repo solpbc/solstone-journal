@@ -813,16 +813,10 @@ fn what_was_found_goes_along() {
     assert_eq!((years[&2004], years[&2019]), (4, 2));
     assert_eq!(years.values().sum::<u64>(), 3 + 26);
     let nothing = desk.saved(&drives, &id).nothing;
-    // There's no reader for PDFs on Windows yet.
-    if cfg!(windows) {
-        let no_text = [(Why::HeldBack, 1), (Why::NoReader, 1)];
-        assert_eq!((nothing.no_text, texts), (no_text.into(), 1 + 18));
-    } else {
-        assert_eq!(
-            (nothing.no_text, texts),
-            ([(Why::HeldBack, 1)].into(), 1 + 19)
-        );
-    }
+    assert_eq!(
+        (nothing.no_text, texts),
+        ([(Why::HeldBack, 1)].into(), 1 + 19)
+    );
     assert_eq!(nothing.no_preview, [(Why::NoReader, 2)].into());
 
     let whole = |out: &TempDir, name: &str| {

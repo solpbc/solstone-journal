@@ -87,14 +87,9 @@ fn text_that_other_programs_wrote() {
     assert!(text("utf16.txt").contains("Мы поехали."));
     assert!(text("shift-jis.txt").contains("フェリーに乗って島へ行きました。"));
     assert!(text("windows-1251.txt").contains("Мы поехали на пароме"));
-    if cfg!(windows) {
-        // There's no reader for these there yet, and that's said.
-        assert_eq!(found["pdf.pdf"].no_text, Some(Why::NoReader));
-    } else {
-        let pdf = text("pdf.pdf");
-        assert!(pdf.contains("We took the pdf ferry"), "{pdf}");
-        assert!(pdf.contains("Мы поехали на пароме."), "{pdf}");
-    }
+    let pdf = text("pdf.pdf");
+    assert!(pdf.contains("We took the pdf ferry"), "{pdf}");
+    assert!(pdf.contains("Мы поехали на пароме."), "{pdf}");
 }
 
 #[test]

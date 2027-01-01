@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! The text of a PDF. Its reader isn't built for Windows yet, where no bundle
-//! can be saved to a drive either.
+//! The text of a PDF.
 
 use std::sync::Arc;
 
@@ -13,12 +12,11 @@ use crate::text::Text;
 pub(crate) fn is_read(path: &str) -> bool {
     let name = kind::name(path);
     let is_pdf = kind::extension(name).as_deref() == Some("pdf");
-    is_pdf && !name.starts_with("._") && cfg!(not(windows))
+    is_pdf && !name.starts_with("._")
 }
 
 /// Its text, once there's room for as much as it can unpack to. The reader only
 /// does so much for one file.
-#[cfg(not(windows))]
 pub(crate) fn read(
     file: Arc<Vec<u8>>,
     has_room: impl FnOnce(u64) -> Result<(), Why>,
@@ -35,12 +33,7 @@ pub(crate) fn read(
     }
 }
 
-#[cfg(windows)]
-pub(crate) fn read(_: Arc<Vec<u8>>, _: impl FnOnce(u64) -> Result<(), Why>) -> Result<Text, Why> {
-    Err(Why::NoReader)
-}
-
-#[cfg(all(test, not(windows)))]
+#[cfg(test)]
 mod tests {
     use super::*;
 

@@ -1280,9 +1280,7 @@ mod tests {
             (1, 1, 1)
         );
         assert_eq!((read("a.txt"), read("a.jpg")), (TEXT, PHOTO));
-        let of_pdf = if cfg!(windows) { 1 } else { PDF };
-        assert_eq!((read("a.PDF"), read("._a.pdf")), (of_pdf, 0));
-        let of_pdf = |why| if cfg!(windows) { Why::NoReader } else { why };
+        assert_eq!((read("a.PDF"), read("._a.pdf")), (PDF, 0));
         let is = |path: &str, bytes: Option<&[u8]>| Task {
             bytes: bytes.map(|bytes| Arc::new(bytes.to_vec())),
             ..task(0, path)
@@ -1297,8 +1295,8 @@ mod tests {
             (is("a.txt", Some(b"\0\x01")), Some(Why::NotText)),
             (is("a.txt", None), Some(Why::TooBig)),
             (is("a.docx", Some(b"PK")), Some(Why::Damaged)),
-            (is("a.pdf", Some(b"%PDF-1.7")), Some(of_pdf(Why::Damaged))),
-            (is("a.pdf", None), Some(of_pdf(Why::TooBig))),
+            (is("a.pdf", Some(b"%PDF-1.7")), Some(Why::Damaged)),
+            (is("a.pdf", None), Some(Why::TooBig)),
             (is("a.mobi", None), Some(Why::NoReader)),
             (is("a.dng", None), Some(Why::NoReader)),
             (is("passwords.txt", None), Some(Why::HeldBack)),
