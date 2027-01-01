@@ -574,6 +574,13 @@ fn invalid_image_response(locale: &str, detail: &str) -> Response {
 }
 
 #[cfg(test)]
+async fn within_deadline<F: std::future::Future>(work: F) -> F::Output {
+    tokio::time::timeout(std::time::Duration::from_secs(10), work)
+        .await
+        .expect("thumbnail worker did not make progress")
+}
+
+#[cfg(test)]
 #[tokio::test]
 async fn slots_follow_the_worker_and_skip_disconnected_readers() {
     static SLOTS: Semaphore = Semaphore::const_new(2);
@@ -585,12 +592,16 @@ async fn slots_follow_the_worker_and_skip_disconnected_readers() {
     let reader = tokio::spawn(run_thumbnail(&SLOTS, ClientGone::default(), move |slot| {
         let _slot = slot.unwrap();
         entered.notify_one();
-        resume.lock().unwrap().recv().unwrap();
+        resume
+            .lock()
+            .unwrap()
+            .recv_timeout(std::time::Duration::from_secs(15))
+            .unwrap();
         Some(StatusCode::NOT_FOUND.into_response())
     }));
-    started.notified().await;
+    within_deadline(started.notified()).await;
     reader.abort();
-    assert!(reader.await.unwrap_err().is_cancelled());
+    assert!(within_deadline(reader).await.unwrap_err().is_cancelled());
     assert!(SLOTS.try_acquire().is_err());
 
     let gone = ClientGone::default();
@@ -601,10 +612,13 @@ async fn slots_follow_the_worker_and_skip_disconnected_readers() {
         miss.notify_one();
         None
     }));
-    probed.notified().await;
+    within_deadline(probed.notified()).await;
     gone.0.store(true, Ordering::Relaxed);
     release.send(()).unwrap();
-    assert_eq!(queued.await.unwrap().status(), StatusCode::NO_CONTENT);
+    assert_eq!(
+        within_deadline(queued).await.unwrap().status(),
+        StatusCode::NO_CONTENT
+    );
     drop(other);
     assert_eq!(SLOTS.available_permits(), 2);
 }
@@ -658,7 +672,7 @@ pub(super) async fn check_busy_photo(root: &Path, day: &str, etag: &str, bytes: 
         miss.notify_one();
         response
     }));
-    probed.notified().await;
+    within_deadline(probed.notified()).await;
     assert!(!queued.is_finished());
     fs::write(
         folder.join("library_photo_result.json"),
@@ -672,6 +686,9 @@ pub(super) async fn check_busy_photo(root: &Path, day: &str, etag: &str, bytes: 
         );
     }
     drop(held);
-    assert_eq!(queued.await.unwrap().status(), StatusCode::NOT_FOUND);
+    assert_eq!(
+        within_deadline(queued).await.unwrap().status(),
+        StatusCode::NOT_FOUND
+    );
     assert_eq!(SLOTS.available_permits(), 2);
 }
