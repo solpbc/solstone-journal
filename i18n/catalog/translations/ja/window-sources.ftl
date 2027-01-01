@@ -614,7 +614,7 @@ journal.window.sources.catalog.category.notes = メモ
 
 journal.window.sources.catalog.category.popular = 人気
 
-journal.window.sources.catalog.device.audio.desc = マイクの音声と、windowsではコンピューターの音（linuxでは画面に含まれます）
+journal.window.sources.catalog.device.audio.desc = マイクの音声と、mac、windows、linuxではコンピューターの音
 
 journal.window.sources.catalog.device.browsers.desc = solstoneの拡張機能で選んだサイトのページ
 
@@ -636,7 +636,7 @@ journal.window.sources.catalog.device.safari.desc = Safariで選んだサイト�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = デスクトップの画面の画像と使用中のアプリ（macではコンピューターの音、linuxでは音を含む）。モバイルでは画面共有
+journal.window.sources.catalog.device.screen.desc = デスクトップの画面の画像と使用中のアプリ。モバイルでは画面共有
 
 journal.window.sources.catalog.device.screenshots.desc = デバイスのスクリーンショット
 
