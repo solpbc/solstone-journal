@@ -1790,10 +1790,9 @@ fn native_sense_batch_keeps_transcribe_and_describe_free_of_any_interpreter() {
         &[("SOL_SKIP_SUPERVISOR_CHECK", "1")],
     )
     .expect("run native audio sense batch through dispatcher");
-    // A failed transcription is a nonzero handler status on every platform
-    // (9f026a088), so corrupt input fails the batch with EX_TEMPFAIL after the
-    // handler records its durable failure. Either outcome proves the dispatcher
-    // exercised native handlers rather than an interpreter.
+    // No speech engine is installed here, so native transcribe leaves the
+    // recording waiting for one before it decodes anything. Either status proves
+    // the dispatcher exercised native handlers rather than an interpreter.
     assert!(
         matches!(audio_output.status.code(), Some(0 | 75)),
         "sense stderr: {}",
@@ -1801,19 +1800,14 @@ fn native_sense_batch_keeps_transcribe_and_describe_free_of_any_interpreter() {
     );
     #[cfg(not(target_os = "macos"))]
     {
-        let audio_sidecar: serde_json::Value = serde_json::from_slice(
-            &fs::read(audio_directory.join("audio.jsonl"))
-                .expect("native transcribe decode-failure sidecar"),
-        )
-        .expect("transcribe sidecar JSON");
-        assert_eq!(
-            audio_sidecar["_solstone_processing"]["handler"],
-            "transcribe"
+        assert!(
+            !audio_directory.join("audio.jsonl").exists(),
+            "a recording that waits for a speech engine has no result yet"
         );
-        assert_eq!(audio_sidecar["_solstone_processing"]["state"], "failed");
-        assert_eq!(
-            audio_sidecar["_solstone_processing"]["reason_code"],
-            "corrupt_input"
+        // The saved language is what wakes the recording once an engine is ready.
+        assert!(
+            solstone_core_system::speech_routing::any_intent_saved(context.journal),
+            "native transcribe saves the waiting recording's language"
         );
     }
 
@@ -1846,7 +1840,7 @@ fn native_sense_batch_keeps_transcribe_and_describe_free_of_any_interpreter() {
     .expect("run native screen sense batch through dispatcher");
     // Describe output left unfinished by corrupt input is a failed handler on
     // every platform (9f026a088), so the batch exits EX_TEMPFAIL after the
-    // handler records its durable failure, as the audio leg above does.
+    // handler records its durable failure.
     assert!(
         matches!(screen_output.status.code(), Some(0 | 75)),
         "sense stderr: {}",
