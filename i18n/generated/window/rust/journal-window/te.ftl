@@ -2779,17 +2779,17 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e696e73696465 = in
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b656570 = keep this archive until you've looked at your files. if the big ones have their full size, you can remove the "parts" folder that's next to "files".
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b6579 = enter the recovery key, all on one line. it isn't shown while you type. capitals, spaces and dashes don't matter.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b6579 = enter the recovery key, all on one line. it isn't shown while you type. capitals, spaces and dashes don't matter. if you have more than one, start with the newest.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b65792e6c656e677468 = it has to say 64 characters. if it doesn't, do this step again.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c656176652e616c6f6e65 = don't change or rename anything in here. you can copy the whole folder.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c697374 = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are two copies of the list, in case one is damaged.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c697374 = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are a few copies of the list, and it asks again for each one until one opens.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e6f70656e = the open keys are now in the new folder, in "keys.txt". if you stop or start over, delete that file first, and empty the trash if it went there.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e776f726b6564 = if the last try gives no error, it worked. if it says "incorrect passphrase" for both, go back to step 3. if it keeps saying that, this is another journal's key. for any other error, go back to step 1.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e776f726b6564 = if the last try gives no error, it worked. if it says "incorrect passphrase" every time, go back to step 3. if it keeps saying that, try any other recovery key from the same journal, older or newer. if none of them works, this archive needs a recovery key you don't have. for any other error, go back to step 1.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e616d65732e616c696b65 = if the files came from a linux computer, do all of this on linux. "A.jpg" and "a.jpg" can be two files there. on most macs and on windows they're one, and only the last one stays.
 
@@ -2813,13 +2813,13 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f72642
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f726473 = skip this if "solstone-archive" has no folder called "passwords", or if that folder is empty. some zips were saved with the password that opens them. this writes each password into a "password.txt" of its own, in the folder that its zip came out in. it asks for the passphrase from step 4 once for each password.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f7264732e77726f6e67 = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e70617373776f7264732e77726f6e67 = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged or needs a newer recovery key, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e706965636573 = open every piece and unpack it. this can take hours, and shows nothing if all goes well. it's finished when you can type again.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e616c6c = if it says "not everything came out" for every piece, look at the version of age again. if it's older than 1.3, get a newer one and do this step again. if not, start over from step 1.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e64616d61676564 = anything else means that the piece is damaged. what's in the other pieces is fine.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e64616d61676564 = anything else means that the piece is damaged or needs a newer recovery key. what's in the other pieces is fine.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e7069656365732e666577 = if it says "not everything came out" for a few pieces, look at the error above it.
 
