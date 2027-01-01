@@ -785,9 +785,11 @@ test('a moment behind a facet suggestion says what it was, then when, and leads 
       { ...at, stream: 'desk', title: 'Planting <the> beds' }, { ...at, stream: '_default' }, { ...at, stream: 'gone' }, { day: at.day },
     ] },
   }).bodyHtml.match(/<li.*?<\/li>/g);
-  const when = `${format.day(at.day)} · ${format.segmentTimeOfDay(at.segment)}`;
+  // The year on a past date includes an apostrophe in the formatted label.
+  const day = escapeForTest(format.day(at.day));
+  const when = `${day} · ${format.segmentTimeOfDay(at.segment)}`;
   const words = (html) => (html.match(/>[^<]+</g) || []).map((text) => text.slice(1, -1));
-  assert.deepStrictEqual(rows.map(words), [['Planting &lt;the&gt; beds', when, 'LABEL-ONE'], [when], [when], [format.day(at.day)]]);
+  assert.deepStrictEqual(rows.map(words), [['Planting &lt;the&gt; beds', when, 'LABEL-ONE'], [when], [when], [day]]);
   assert.deepStrictEqual(rows.map((row) => row.match(/href="([^"]*)"/)?.[1]), [...['desk', '_default', 'gone'].map((stream) => `/app/memories/20260403?stream=${stream}#120000_300`), undefined]);
 });
 
