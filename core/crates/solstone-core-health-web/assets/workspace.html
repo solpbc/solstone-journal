@@ -2302,6 +2302,7 @@ h2.card-title {
   text-underline-offset: 2px;
 }
 #brainCheckBtn:not([hidden]) {
+  margin-top: 0.5rem;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -2381,7 +2382,7 @@ h2.card-title {
   <section class="dashboard-card brain-health-card" id="brain" data-place="processing">
     <div class="section-header">
       <h2 class="card-title">{{journal.window.health.section.heading.processing}}</h2>
-      <button id="brainCheckBtn" data-place-part="action" hidden>{{journal.window.health.button.label.check.again}}</button>
+      <button id="brainCheckBtn" class="integrity-btn" data-place-part="action" hidden>{{journal.window.health.button.label.check.again}}</button>
     </div>
     <div id="brainHealthStatus" role="status" aria-live="polite"><p class="brain-health-pending">{{journal.window.health.visible.text.checking.processing}}</p></div>
     <div id="speechSetup" data-applicable="{{SPEECH_SETUP_APPLICABLE}}" hidden>

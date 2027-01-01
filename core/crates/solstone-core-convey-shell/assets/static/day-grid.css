@@ -51,7 +51,7 @@
   grid-template-rows: 18px auto;
   gap: var(--space-1);
   padding-right: var(--space-4);
-  color: var(--ink-faint-paper);
+  color: var(--ink-faint);
   font-size: var(--text-min);
   line-height: 1;
 }
@@ -90,7 +90,7 @@
   grid-auto-columns: var(--daygrid-cell);
   gap: var(--daygrid-gap);
   min-height: 18px;
-  color: var(--ink-faint-paper);
+  color: var(--ink-faint);
   font-size: var(--text-min);
   font-weight: var(--weight-medium);
   line-height: 1;
@@ -231,7 +231,7 @@ button.daygrid-cell {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  color: var(--ink-faint-paper);
+  color: var(--ink-faint);
   font-size: var(--text-min);
 }
 
