@@ -5656,3 +5656,5 @@ journal.window.backup.linked.chronicle = la copia de seguridad se detuvo porque 
 journal.window.backup.linked.folders = la última copia de seguridad guardó los enlaces a estas carpetas, pero dejó fuera su contenido: { $folders }
 
 journal.window.import.detail.merge.choices.hidden = los lugares o nombres que ocultaste en el archivo comprimido también están ocultos aquí.
+
+journal.window.backup.copy.action.labels.confirm.key = confirmar clave

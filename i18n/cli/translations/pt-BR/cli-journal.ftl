@@ -3517,3 +3517,5 @@ journal.cli.journal.archive.import.hidden.partial = alguns lugares ou nomes do a
 journal.cli.journal.archive.space.floor = esta cópia pode deixar espaço de menos para o seu diário. a exportação será executada mesmo assim.
 
 journal.cli.journal.archive.space.short = esta cópia pode não caber no disco que você escolheu. a exportação será executada mesmo assim.
+
+journal.cli.transcribe.parakeet.not.installed = os arquivos de fala do Parakeet não estão neste computador. baixe-os com { $command } e execute isto novamente.

@@ -599,3 +599,9 @@ journal.windows.updates.week = hàng tuần
 journal.windows.what.happened = chuyện gì đã xảy ra
 
 journal.windows.your.devices = thiết bị của bạn
+
+journal.windows.page.failed = không mở được nhật ký của bạn trong trình duyệt.
+
+journal.windows.page.pending = đang chờ trình duyệt mở trang…
+
+journal.windows.status.retrying = không kiểm tra được trạng thái nhật ký của bạn. cửa sổ này sẽ tiếp tục thử.

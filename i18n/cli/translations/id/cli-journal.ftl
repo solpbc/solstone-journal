@@ -3388,3 +3388,5 @@ journal.cli.journal.archive.import.hidden.partial = beberapa tempat atau nama da
 journal.cli.journal.archive.space.floor = salinan ini mungkin menyisakan terlalu sedikit ruang untuk jurnal Anda. ekspor tetap berjalan.
 
 journal.cli.journal.archive.space.short = salinan ini mungkin tidak muat di disk yang Anda pilih. ekspor tetap berjalan.
+
+journal.cli.transcribe.parakeet.not.installed = file ucapan Parakeet tidak ada di komputer ini. unduh dengan { $command }, lalu jalankan perintah ini lagi.

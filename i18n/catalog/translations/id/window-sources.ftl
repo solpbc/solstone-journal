@@ -3411,3 +3411,67 @@ journal.window.tiles.suggested.action.dismiss.named = tutup { $name }
 journal.window.sources.bluesky.activity.article.untitled = { $account } menerbitkan artikel tanpa judul.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } menerbitkan artikel tanpa judul, dengan atribusi kepada { $writer }.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+       *[other] pilih semua tanda suka di semua halaman ({ $count })
+    }
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+       *[other] { $count } tanda suka dipulihkan.
+    }
+
+journal.window.sources.bluesky.likes.clear = bersihkan pilihan
+
+journal.window.sources.bluesky.likes.dates = pilih tanggal mulai yang sama dengan atau sebelum tanggal berakhir.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+       *[other] Anda dapat memulihkan tanda suka ini dari tong sampah selama { $count } hari.
+    }
+
+journal.window.sources.bluesky.likes.empty = tidak ada tanda suka tersimpan dalam rentang tanggal ini.
+
+journal.window.sources.bluesky.likes.error = tidak dapat memuat tanda suka ini. tutup jendela ini dan tinjau kembali tanda suka tersimpan Anda.
+
+journal.window.sources.bluesky.likes.from = dari
+
+journal.window.sources.bluesky.likes.future = tanda suka baru akan tetap masuk ke jurnal Anda. untuk menghentikannya, ubah apa yang Anda masukkan dari akun ini.
+
+journal.window.sources.bluesky.likes.loading = memuat tanda suka tersimpan…
+
+journal.window.sources.bluesky.likes.local = tindakan ini hanya mengubah jurnal Anda. tanda suka Anda di Bluesky tetap seperti semula. ringkasan di jurnal Anda mungkin masih menyebutkannya.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+       *[other] pindahkan { $count } tanda suka ke tong sampah
+    }
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+       *[other] { $count } tanda suka dipindahkan ke tong sampah.
+    }
+
+journal.window.sources.bluesky.likes.moving = memindahkan tanda suka ke tong sampah · { $done } dari { $total }
+
+journal.window.sources.bluesky.likes.next = lebih lama
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } dari { $total }
+
+journal.window.sources.bluesky.likes.previous = lebih baru
+
+journal.window.sources.bluesky.likes.recovering = memulihkan tanda suka · { $done } dari { $total }
+
+journal.window.sources.bluesky.likes.retry = Anda dapat meninggalkan tampilan ini. jika jurnal Anda sedang memeriksa Bluesky, jurnal Anda akan menyelesaikan pemeriksaan tersebut terlebih dahulu.
+
+journal.window.sources.bluesky.likes.review = tinjau tanda suka tersimpan
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+       *[other] { $count } tanda suka yang berubah atau tidak tersedia dilewati.
+    }
+
+journal.window.sources.bluesky.likes.through = hingga
+
+journal.window.sources.bluesky.likes.title = tanda suka tersimpan dari { $account }
+
+journal.window.sources.bluesky.likes.trash = buka tong sampah
+
+journal.window.sources.bluesky.likes.undo = pulihkan tanda suka ini
+
+journal.window.sources.bluesky.likes.unknown = postingan tidak tersedia

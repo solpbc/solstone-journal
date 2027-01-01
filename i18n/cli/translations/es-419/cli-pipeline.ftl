@@ -4210,3 +4210,5 @@ journal.cli.signin.store.unavailable = tu diario no puede abrir ahora el almacé
 journal.cli.think.plan.muted = omitir { $name } por facetas silenciadas: { $facets }
 
 journal.cli.think.plan.no.active = omitir { $name } porque no hay ninguna faceta activa
+
+journal.cli.transcribe.parakeet.not.installed = los archivos de habla de Parakeet no están en esta computadora. descárgalos con { $command } y luego vuelve a ejecutar esto.

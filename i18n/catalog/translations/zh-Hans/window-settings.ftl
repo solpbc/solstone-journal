@@ -6068,7 +6068,7 @@ journal.window.settings.transcribe.language.name.mr = 马拉地语
 journal.window.settings.transcribe.language.name.vi = 越南语
 journal.window.settings.transcribe.language.name.ko = 韩语
 
-journal.window.settings.transcribe.backend.description.local.multilingual = 在你的 journal 所在的电脑上运行：Parakeet 处理英语和其他 24 种欧洲语言；当你选择其他受支持的语言时，可选的本机语音包会运行。
+journal.window.settings.transcribe.backend.description.local.multilingual = 在你的 journal 所在的电脑上运行。有语音包的语言会使用语音包。其余欧洲语言由 Parakeet 转写；当某种欧洲语言的语音包尚未就绪时，也可以先由它代为转写。
 
 journal.window.settings.field.label.spoken.language = 说话语言
 
@@ -6076,7 +6076,7 @@ journal.window.settings.spoken.language.option.follow = { $language }（跟随�
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（不可用）
 
-journal.window.settings.spoken.language.help = 适用于进入你的 journal 的新录音，包括来自其他设备或导入的录音。已在等待中的录音和已完成的转写会保留其当前语言。这项设置会告诉转写功能预期哪种语言，并按听到的原话保留内容，不会翻译。
+journal.window.settings.spoken.language.help = 适用于进入你的 journal 的新录音，包括来自其他设备或导入的录音。已完成的转写以及大多数正在等待语音包的录音都会保留其当前语言。这项设置会告诉转写功能预期哪种语言，并按听到的原话保留内容，不会翻译。如果你把英语和没有语音包的欧洲语言（例如瑞典语）混用，选择那种语言：Parakeet 语音模型会同时转写这两种语言。下方卡片会说明你所选的语言是否使用语音包。
 
 journal.window.settings.spoken.language.profile.link = 文稿和摘要使用{ $link_start }资料中你的 journal 的语言{ $link_end }。
 
@@ -6146,11 +6146,11 @@ journal.window.settings.spoken.readiness.open.thinking = 打开思考
 
 journal.window.settings.speech.packs.heading = 语音包
 
-journal.window.settings.speech.packs.intro = 可选语言文件保存在你的 journal 所在的电脑上。你的下载偏好会随你的 journal 一起保留。
+journal.window.settings.speech.packs.intro = 语音包会在你的 journal 所在的电脑上把录音转成文字。语音包文件留在那里，你的下载偏好会随你的 journal 一起保留。
 
 journal.window.settings.speech.packs.policy.auto.label = 自动下载语音包
 
-journal.window.settings.speech.packs.policy.auto.help = 开启时，你的 journal 所在的电脑会在录音首次需要某个可选语音包时自动下载它。关闭时，需要语音包的录音会等待，直到你在这里安装。已安装的语音包可继续离线使用。
+journal.window.settings.speech.packs.policy.auto.help = 开启时，你的 journal 所在的电脑会在 journal 需要时下载语音包。关闭时，你在这里自行安装语音包。在此之前，Parakeet 会转写欧洲语言（如果那里还没有它的文件，会先下载），其他语言的录音会等待。已安装的语音包可继续离线使用。
 
 journal.window.settings.speech.packs.policy.auto.paused.active = 自动下载已关闭。当前的自动下载已暂停，已保存 { $saved }。
 
@@ -7757,3 +7757,105 @@ journal.window.signin.store.locked = 运行你的 journal 的电脑上，密钥�
 journal.window.signin.store.unavailable = 你的 journal 目前无法打开其所在电脑上的密钥存储。稍后重试。
 
 journal.window.system.health.index.checking = 正在检查搜索…
+
+journal.window.settings.region.current = 每周从{ $day }开始。
+
+journal.window.settings.region.device = 使用 journal 所在电脑的设置（{ $country }）
+
+journal.window.settings.region.invalid = 使用两位 ISO 国家/地区代码，例如 { $example } 或 { $kosovo }。发送 { $reset } 即可使用 journal 所在电脑的设置。
+
+journal.window.settings.region.label = 国家或地区
+
+journal.window.settings.region.preview = 选择此项后，每周将从{ $day }开始。
+
+journal.window.settings.region.reload = 国家/地区已保存。先保存其他更改，然后重新加载。
+
+journal.window.settings.region.save = 保存国家/地区
+
+journal.window.settings.region.unavailable = 无法加载国家/地区。重新加载后重试。
+
+journal.window.settings.region.unknown = 自动（国家/地区未知）
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = 改由 Parakeet 转写{ $language }。如果它的语音文件不在你的 journal 所在的电脑上，会先下载这些文件。
+
+journal.window.settings.spoken.language.found.computer = 因为{ $language }在你的 journal 所在的电脑或首次设置所用浏览器的语言列表中，所以你的 journal 选择了{ $language }。Parakeet 会转写{ $language }以及包括英语在内的其他 24 种欧洲语言。如果你不说{ $language }，在这里选择你的语言。
+
+journal.window.settings.spoken.language.found.recordings = 因为你最近的部分录音是{ $language }，所以你的 journal 选择了{ $language }。Parakeet 会转写{ $language }以及包括英语在内的其他 24 种欧洲语言。如果你不说{ $language }，在这里选择你的语言。
+
+journal.window.settings.spoken.readiness.manual.optional = 你的 journal 已关闭自动下载语音包。要使用{ $language }语音包，在下方“语音包”中安装。
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet 会转写{ $language }。它的语音文件（约 { $size }）会先下载到你的 journal 所在的电脑上，下载完成前，录音会等待。
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = 目前，Parakeet 会在你的 journal 所在的电脑上转写{ $language }。
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = 语音包和 { $slot1 } - 本地处理
+
+journal.window.settings.transcribe.language.name.ar = 阿拉伯语
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } 无法在 mac 上运行。选择另一个后端。
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    *[other] 全选所有页中的 { $count } 个点赞
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    *[other] 已恢复 { $count } 个点赞。
+}
+
+journal.window.sources.bluesky.likes.clear = 清除选择
+
+journal.window.sources.bluesky.likes.dates = 选择早于或等于结束日期的开始日期。
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    *[other] 在 { $count } 天内，你可以从回收站恢复这些点赞。
+}
+
+journal.window.sources.bluesky.likes.empty = 此日期范围内没有已保存的点赞。
+
+journal.window.sources.bluesky.likes.error = 无法加载这些点赞。关闭此窗口后，再次检查已保存的点赞。
+
+journal.window.sources.bluesky.likes.from = 从
+
+journal.window.sources.bluesky.likes.future = 新的点赞仍会进入你的 journal。要停止导入，更改从此账户导入的内容。
+
+journal.window.sources.bluesky.likes.loading = 正在加载已保存的点赞…
+
+journal.window.sources.bluesky.likes.local = 这只会更改你的 journal。你在 Bluesky 上的点赞会保持原样。你的 journal 中的摘要仍可能提到它们。
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    *[other] 把 { $count } 个点赞移到回收站
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    *[other] 已把 { $count } 个点赞移到回收站。
+}
+
+journal.window.sources.bluesky.likes.moving = 正在把点赞移到回收站 · { $done } / { $total }
+
+journal.window.sources.bluesky.likes.next = 较早
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last }，共 { $total }
+
+journal.window.sources.bluesky.likes.previous = 较新
+
+journal.window.sources.bluesky.likes.recovering = 正在恢复点赞 · { $done } / { $total }
+
+journal.window.sources.bluesky.likes.retry = 你可以离开此视图。如果你的 journal 正在检查 Bluesky，它会先完成检查。
+
+journal.window.sources.bluesky.likes.review = 检查已保存的点赞
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    *[other] 已跳过 { $count } 个已更改或不可用的点赞。
+}
+
+journal.window.sources.bluesky.likes.through = 至
+
+journal.window.sources.bluesky.likes.title = 来自 { $account } 的已保存点赞
+
+journal.window.sources.bluesky.likes.trash = 打开回收站
+
+journal.window.sources.bluesky.likes.undo = 恢复这些点赞
+
+journal.window.sources.bluesky.likes.unknown = 帖子不可用
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = 已达到你的 AI 提供商的使用上限。检查你的方案，或在思考视图中检查你的密钥

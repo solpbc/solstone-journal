@@ -3576,3 +3576,7 @@ journal.cli.host.experiences.list.facet.failed = Erlebnisse für Facette { $face
 journal.cli.host.experiences.list.facets.failed = Facetten konnten nicht aufgelistet werden: { $error }
 
 journal.cli.host.experiences.list.failed = Erlebnisse konnten nicht aufgelistet werden: { $error }
+
+journal.cli.doctor.parakeet.not.used = dieses Journal nutzt Parakeet auf diesem Computer nicht
+
+journal.cli.host.install.models.parakeet.not.used = dieses Journal nutzt Parakeet auf diesem Computer nicht, daher wurde es nicht heruntergeladen. füge { $force } hinzu, um es trotzdem herunterzuladen.

@@ -3711,3 +3711,7 @@ journal.cli.sol.speakers.voice.code = mã giọng nói
 journal.cli.sol.speakers.voice.empty = không có mẫu nào cho giọng nói này.
 
 journal.cli.sol.speakers.voice.required = chạy `solstone call speakers presence { $cluster_id }`. rồi thử lại thao tác đặt tên hoặc bỏ qua giọng nói kèm `--lines-digest CODE`.
+
+journal.cli.sol.settings.region.help = dùng { $flag } với mã quốc gia ISO gồm hai chữ cái, chẳng hạn { $example } hoặc { $kosovo }. dùng { $reset } để theo lại cài đặt của máy chạy nhật ký.
+
+journal.cli.sol.settings.region.unconfirmed = không xác nhận được quốc gia. kiểm tra bằng { $command }. nếu quốc gia không thay đổi, cập nhật nhật ký của bạn rồi thử lại riêng phần thay đổi quốc gia.

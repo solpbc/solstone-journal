@@ -576,3 +576,9 @@ journal.windows.updates.prefs.save.failed = บันทึกการตั้
 journal.windows.open.page.again = ลองเปิดหน้าอีกครั้ง
 
 journal.windows.page.unopened = หน้า journal ของคุณยังไม่ได้เปิดในเบราว์เซอร์ หากเห็นแท็บว่าง คุณปิดแท็บนั้นได้
+
+journal.windows.page.failed = เปิด journal ของคุณในเบราว์เซอร์ไม่ได้
+
+journal.windows.page.pending = กำลังรอให้เบราว์เซอร์เปิดหน้านี้…
+
+journal.windows.status.retrying = ตรวจสอบสถานะของ journal ไม่ได้ หน้าต่างนี้จะลองต่อไป

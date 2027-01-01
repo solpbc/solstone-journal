@@ -5350,3 +5350,5 @@ journal.window.backup.linked.chronicle = chronicle లింక్ చేసి�
 journal.window.backup.linked.folders = చివరి బ్యాకప్ ఈ ఫోల్డర్‌ల లింక్‌లను సేవ్ చేసింది, కానీ వాటి కంటెంట్‌ను మినహాయించింది: { $folders }
 
 journal.window.import.detail.merge.choices.hidden = ఆర్కైవ్‌లో మీరు దాచిన ప్రదేశాలు లేదా పేర్లు ఇక్కడ కూడా దాచి ఉంటాయి.
+
+journal.window.backup.copy.action.labels.confirm.key = కీని నిర్ధారించండి

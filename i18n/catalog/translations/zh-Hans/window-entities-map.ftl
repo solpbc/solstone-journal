@@ -5004,3 +5004,5 @@ journal.window.entities.trust.merge.swap.same.name.picked = 改为保留所选�
 journal.window.facets.activities.unnamed.voices = { $count_quantity ->
     *[other] { $count } 个未命名的声音
 }
+
+journal.window.map.search.unmatched = 你的 journal 无法将该搜索结果匹配到地图上的一个位置。这里显示全天内容。

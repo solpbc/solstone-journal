@@ -3778,3 +3778,5 @@ journal.window.agents.activity.partial = { $quantity ->
 journal.window.backup.linked.chronicle = o backup parou porque chronicle é uma pasta vinculada. o backup não pode incluir o conteúdo dela.
 
 journal.window.backup.linked.folders = o último backup salvou os links para estas pastas, mas deixou o conteúdo delas de fora: { $folders }
+
+journal.window.backup.copy.action.labels.confirm.key = confirmar chave

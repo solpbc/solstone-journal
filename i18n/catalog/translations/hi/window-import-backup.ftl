@@ -5190,3 +5190,5 @@ journal.window.backup.linked.chronicle = बैकअप रुक गया क
 journal.window.backup.linked.folders = पिछले बैकअप ने इन फ़ोल्डरों के लिंक सहेजे, पर उनकी सामग्री शामिल नहीं की: { $folders }
 
 journal.window.import.detail.merge.choices.hidden = आर्काइव में आपने जो जगहें या नाम छिपाए थे, वे यहाँ भी छिपे हैं।
+
+journal.window.backup.copy.action.labels.confirm.key = कुंजी की पुष्टि करें

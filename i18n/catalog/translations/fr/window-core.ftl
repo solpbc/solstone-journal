@@ -2601,9 +2601,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = depuis tes apparei
 
 journal.window.home.visible.text.it.appears.here.as.text = ça s’affiche ici en texte.
 
-journal.window.home.visible.text.leave.out.of.this.week = exclure de cette semaine
+journal.window.home.visible.text.leave.out.of.this.week = exclure des pages hebdomadaires
 
-journal.window.home.visible.text.left.out.of.this.week = hors de cette semaine ·
+journal.window.home.visible.text.left.out.of.this.week = hors des pages hebdomadaires ·
 
 journal.window.home.visible.text.loading.your.week = chargement de ta semaine…
 
@@ -2621,7 +2621,7 @@ journal.window.home.visible.text.often.around.events.only = souvent autour de to
 
 journal.window.home.visible.text.on.your.calendar.only = uniquement dans ton calendrier
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = seule cette semaine change. le souvenir reste dans ton journal.
+journal.window.home.visible.text.only.this.week.changes.the.memory = le souvenir reste dans ton journal.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = ouvre la source pour que tu puisses vérifier.
 
@@ -2759,7 +2759,7 @@ journal.window.home.week.leave.out.apply.failed = impossible de l’exclure. rie
 
 journal.window.home.week.leave.out.undo.failed = impossible de rétablir ça. rien n’a changé.
 
-journal.window.home.week.left.out.unreadable = impossible de vérifier les souvenirs que tu as exclus. tout s’affiche.
+journal.window.home.week.left.out.unreadable = ton journal ne peut pas vérifier ce que tu as exclu. les souvenirs et citations enregistrés sont masqués pour l’instant.
 
 journal.window.home.week.load.failed = impossible de charger cette semaine. recharge pour réessayer.
 
@@ -2803,7 +2803,7 @@ journal.window.home.week.peek.thinking = l’ouvrir dans la réflexion →
 
 journal.window.home.week.said.heading = tes paroles
 
-journal.window.home.week.said.leave.out.scope = seule cette semaine change. tes paroles restent dans ton journal.
+journal.window.home.week.said.leave.out.scope = tes paroles restent dans ton journal.
 
 journal.window.home.week.said.open = ouvrir là où tu l’as dit →
 
@@ -3097,9 +3097,9 @@ journal.window.search.agent.document.transcript = transcription de document
 
 journal.window.search.agent.documents = documents
 
-journal.window.search.agent.entity.attached = issu des personnes et projets de ton journal
+journal.window.search.agent.entity.attached = note
 
-journal.window.search.agent.entity.detected = issu des personnes et projets de ton journal
+journal.window.search.agent.entity.detected = note
 
 journal.window.search.agent.event = évènement
 
@@ -3125,7 +3125,7 @@ journal.window.search.agent.note.transcript = transcription de note
 
 journal.window.search.agent.objects = objets
 
-journal.window.search.agent.observation = issu des personnes et projets de ton journal
+journal.window.search.agent.observation = note
 
 journal.window.search.agent.possible.names = noms possibles
 
@@ -5622,3 +5622,15 @@ journal.window.shared.app.trash.days = { $quantity ->
     [many] la corbeille est réglée pour effacer les éléments après { $days } de jours.
    *[other] la corbeille est réglée pour effacer les éléments après { $days } jours.
 }
+
+journal.window.home.health.imported.headline = ce que tu as importé est dans ton journal.
+
+journal.window.home.week.calendar.empty = aucun souvenir à afficher pour cette semaine.
+
+journal.window.home.week.navigation.calendar = parcourir par semaine civile
+
+journal.window.home.week.navigation.saved = ouvrir la page enregistrée de la { $week }
+
+journal.window.home.week.search.pending = ta modification a été enregistrée, mais la recherche peut encore afficher les anciens résultats. réessaie ou demande de l’aide.
+
+journal.window.home.week.trash.pending = certains souvenirs et citations enregistrés sont masqués jusqu’à ce que ton journal puisse vérifier ce qui a changé dans la corbeille.

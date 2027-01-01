@@ -1958,9 +1958,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = de tus dispositivo
 
 journal.window.home.visible.text.it.appears.here.as.text = aparece aquí como texto.
 
-journal.window.home.visible.text.leave.out.of.this.week = dejar fuera de esta semana
+journal.window.home.visible.text.leave.out.of.this.week = dejar fuera de las páginas semanales
 
-journal.window.home.visible.text.left.out.of.this.week = fuera de esta semana ·
+journal.window.home.visible.text.left.out.of.this.week = fuera de las páginas semanales ·
 
 journal.window.home.visible.text.loading.your.week = cargando tu semana…
 
@@ -1978,7 +1978,7 @@ journal.window.home.visible.text.often.around.events.only = suelen coincidir con
 
 journal.window.home.visible.text.on.your.calendar.only = solo en tu calendario
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = solo cambia esta semana. el recuerdo se queda en tu diario.
+journal.window.home.visible.text.only.this.week.changes.the.memory = el recuerdo se queda en tu diario.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = se abre en su fuente para que puedas revisarlo.
 
@@ -2050,7 +2050,7 @@ journal.window.home.week.leave.out.apply.failed = no se pudo dejar esto fuera. n
 
 journal.window.home.week.leave.out.undo.failed = no se pudo volver a mostrar. no cambió nada.
 
-journal.window.home.week.left.out.unreadable = no se pudieron revisar los recuerdos que dejaste fuera, así que se muestran todos.
+journal.window.home.week.left.out.unreadable = tu diario no puede revisar lo que dejaste fuera. los recuerdos guardados y las citas están ocultos por ahora.
 
 journal.window.home.week.load.failed = no se pudo cargar esta semana. recarga para volver a intentarlo.
 
@@ -2088,7 +2088,7 @@ journal.window.home.week.peek.thinking = abrirlo en razonamiento →
 
 journal.window.home.week.said.heading = dicho por ti
 
-journal.window.home.week.said.leave.out.scope = solo cambia esta semana. lo que dijiste permanece en tu diario.
+journal.window.home.week.said.leave.out.scope = lo que dijiste permanece en tu diario.
 
 journal.window.home.week.said.open = abrir donde lo dijiste →
 
@@ -4156,9 +4156,9 @@ journal.window.search.agent.document.transcript = transcripción de documento
 
 journal.window.search.agent.documents = documentos
 
-journal.window.search.agent.entity.attached = de las personas y los proyectos de tu diario
+journal.window.search.agent.entity.attached = nota
 
-journal.window.search.agent.entity.detected = de las personas y los proyectos de tu diario
+journal.window.search.agent.entity.detected = nota
 
 journal.window.search.agent.event = evento
 
@@ -4184,7 +4184,7 @@ journal.window.search.agent.note.transcript = transcripción de nota
 
 journal.window.search.agent.objects = objetos
 
-journal.window.search.agent.observation = de las personas y los proyectos de tu diario
+journal.window.search.agent.observation = nota
 
 journal.window.search.agent.possible.names = nombres posibles
 
@@ -5569,3 +5569,15 @@ journal.window.shared.app.trash.days = { $quantity ->
     [many] la papelera está configurada para borrar cosas después de { $days } de días.
    *[other] la papelera está configurada para borrar cosas después de { $days } días.
 }
+
+journal.window.home.health.imported.headline = lo que importaste está en tu diario.
+
+journal.window.home.week.calendar.empty = no hay recuerdos para mostrar de esta semana.
+
+journal.window.home.week.navigation.calendar = explorar por semana del calendario
+
+journal.window.home.week.navigation.saved = abrir la página guardada de la { $week }
+
+journal.window.home.week.search.pending = tu cambio se guardó, pero la búsqueda todavía puede mostrar los resultados anteriores. vuelve a intentarlo o busca ayuda.
+
+journal.window.home.week.trash.pending = algunos recuerdos guardados y citas están ocultos hasta que tu diario pueda revisar qué cambió en la papelera.

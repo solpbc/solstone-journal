@@ -3837,3 +3837,7 @@ journal.cli.sol.speakers.voice.code = အသံကုဒ်
 journal.cli.sol.speakers.voice.empty = ဤအသံအတွက် နမူနာ မရှိပါ။
 
 journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` ကို လုပ်ဆောင်ပါ။ ထို့နောက် `--lines-digest CODE` ဖြင့် အသံကို အမည်ပေးခြင်း သို့မဟုတ် ပယ်ခြင်း ထပ်စမ်းပါ။
+
+journal.cli.sol.settings.region.help = { $example } သို့မဟုတ် { $kosovo } ကဲ့သို့ စာလုံး 2 လုံးပါ ISO နိုင်ငံကုဒ်နှင့်အတူ { $flag } ကို သုံးပါ။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ၏ ဆက်တင်အတိုင်း ပြန်လိုက်နာရန် { $reset } ကို သုံးပါ။
+
+journal.cli.sol.settings.region.unconfirmed = နိုင်ငံကို အတည်မပြုနိုင်ပါ။ { $command } ဖြင့် စစ်ဆေးပါ။ နိုင်ငံ မပြောင်းပါက သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီး နိုင်ငံပြောင်းလဲမှုကိုသာ ထပ်စမ်းပါ။

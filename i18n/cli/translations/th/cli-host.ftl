@@ -3465,3 +3465,7 @@ journal.cli.host.experiences.list.facet.failed = แสดงรายการ�
 journal.cli.host.experiences.list.facets.failed = แสดงรายการ facet ไม่ได้: { $error }
 
 journal.cli.host.experiences.list.failed = แสดงรายการประสบการณ์ไม่ได้: { $error }
+
+journal.cli.doctor.parakeet.not.used = journal นี้ไม่ได้ใช้ Parakeet บนคอมพิวเตอร์เครื่องนี้
+
+journal.cli.host.install.models.parakeet.not.used = journal นี้ไม่ได้ใช้ Parakeet บนคอมพิวเตอร์เครื่องนี้ จึงไม่ได้ดาวน์โหลด เพิ่ม { $force } หากต้องการดาวน์โหลดอยู่ดี

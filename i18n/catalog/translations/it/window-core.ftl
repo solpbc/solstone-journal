@@ -2319,9 +2319,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = dai tuoi dispositi
 
 journal.window.home.visible.text.it.appears.here.as.text = compare qui come testo.
 
-journal.window.home.visible.text.leave.out.of.this.week = lascia fuori da questa settimana
+journal.window.home.visible.text.leave.out.of.this.week = lascia fuori dalle pagine settimanali
 
-journal.window.home.visible.text.left.out.of.this.week = fuori da questa settimana ·
+journal.window.home.visible.text.left.out.of.this.week = fuori dalle pagine settimanali ·
 
 journal.window.home.visible.text.loading.your.week = caricamento della tua settimana…
 
@@ -2339,7 +2339,7 @@ journal.window.home.visible.text.often.around.events.only = spesso insieme · so
 
 journal.window.home.visible.text.on.your.calendar.only = solo sul tuo calendario
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = cambia solo questa settimana. il ricordo resta nel tuo diario.
+journal.window.home.visible.text.only.this.week.changes.the.memory = il ricordo resta nel tuo diario.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = si apre alla fonte, così puoi controllarla.
 
@@ -2467,7 +2467,7 @@ journal.window.home.week.leave.out.apply.failed = non è stato possibile lasciar
 
 journal.window.home.week.leave.out.undo.failed = non è stato possibile mostrarlo di nuovo. non è cambiato niente.
 
-journal.window.home.week.left.out.unreadable = non è stato possibile controllare i ricordi lasciati fuori, quindi li vedi tutti.
+journal.window.home.week.left.out.unreadable = il tuo diario non può controllare cosa hai escluso. ricordi salvati e citazioni nascosti per ora.
 
 journal.window.home.week.load.failed = non è stato possibile caricare questa settimana. ricarica per riprovare.
 
@@ -2511,7 +2511,7 @@ journal.window.home.week.peek.thinking = aprilo nel ragionamento →
 
 journal.window.home.week.said.heading = detto da te
 
-journal.window.home.week.said.leave.out.scope = cambia solo questa settimana. ciò che hai detto resta nel tuo diario.
+journal.window.home.week.said.leave.out.scope = ciò che hai detto resta nel tuo diario.
 
 journal.window.home.week.said.open = apri dove l'hai detto →
 
@@ -2711,9 +2711,9 @@ journal.window.search.agent.document.transcript = trascrizione del documento
 
 journal.window.search.agent.documents = documenti
 
-journal.window.search.agent.entity.attached = dalle persone e dai progetti del tuo diario
+journal.window.search.agent.entity.attached = nota
 
-journal.window.search.agent.entity.detected = dalle persone e dai progetti del tuo diario
+journal.window.search.agent.entity.detected = nota
 
 journal.window.search.agent.event = evento
 
@@ -2739,7 +2739,7 @@ journal.window.search.agent.note.transcript = trascrizione della nota
 
 journal.window.search.agent.objects = oggetti
 
-journal.window.search.agent.observation = dalle persone e dai progetti del tuo diario
+journal.window.search.agent.observation = nota
 
 journal.window.search.agent.possible.names = nomi possibili
 
@@ -5710,7 +5710,7 @@ journal.window.home.languages.waits.body = { $language } ci sta a cuore e stiamo
 
 journal.window.home.originals.row.preview = vedi questo momento
 
-journal.window.more.dock.pins = la barra in basso mostra le prime due fissate.
+journal.window.more.dock.pins = la barra in basso mostra le due viste fissate per prime.
 
 journal.window.more.unfinished.heading = riprendi da dove avevi lasciato
 
@@ -5818,3 +5818,15 @@ journal.window.shared.app.trash.days = { $quantity ->
         [many] il cestino è impostato per cancellare gli elementi dopo { $days } di giorni.
        *[other] il cestino è impostato per cancellare gli elementi dopo { $days } giorni.
     }
+
+journal.window.home.health.imported.headline = ciò che hai importato è nel tuo diario.
+
+journal.window.home.week.calendar.empty = nessun ricordo da mostrare per questa settimana.
+
+journal.window.home.week.navigation.calendar = sfoglia per settimana di calendario
+
+journal.window.home.week.navigation.saved = apri la pagina salvata per la { $week }
+
+journal.window.home.week.search.pending = la modifica è stata salvata, ma la ricerca potrebbe ancora mostrare i vecchi risultati. riprova o chiedi aiuto.
+
+journal.window.home.week.trash.pending = alcuni ricordi salvati e alcune citazioni sono nascosti finché il tuo diario non potrà controllare cosa è cambiato nel cestino.

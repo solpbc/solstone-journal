@@ -578,3 +578,9 @@ journal.windows.updates.prefs.save.failed = no se pudo guardar tu configuración
 journal.windows.open.page.again = intentar abrir la página de nuevo
 
 journal.windows.page.unopened = la página de tu diario todavía no se abrió en tu navegador. si ves una pestaña en blanco, puedes cerrarla.
+
+journal.windows.page.failed = no se pudo abrir tu diario en tu navegador.
+
+journal.windows.page.pending = esperando a que tu navegador abra la página…
+
+journal.windows.status.retrying = no se pudo revisar el estado de tu diario. esta ventana seguirá intentándolo.

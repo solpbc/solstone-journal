@@ -558,3 +558,9 @@ journal.windows.updates.prefs.save.failed = 无法保存你的更新设置。检
 journal.windows.open.page.again = 再次尝试打开页面
 
 journal.windows.page.unopened = 你的 journal 页面尚未在浏览器中打开。如果看到空白标签页，可以关闭它。
+
+journal.windows.page.failed = 无法在浏览器中打开你的 journal。
+
+journal.windows.page.pending = 正在等待浏览器打开页面…
+
+journal.windows.status.retrying = 无法检查你的 journal 状态。此窗口会继续重试。

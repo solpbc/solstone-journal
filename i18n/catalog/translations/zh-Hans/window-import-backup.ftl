@@ -4905,3 +4905,5 @@ journal.window.backup.linked.chronicle = 因为 chronicle 是链接的文件夹�
 journal.window.backup.linked.folders = 上次备份保存了指向这些文件夹的链接，但排除了其中的内容：{ $folders }
 
 journal.window.import.detail.merge.choices.hidden = 你在归档文件中隐藏的地点或名称，在这里也已隐藏。
+
+journal.window.backup.copy.action.labels.confirm.key = 确认密钥

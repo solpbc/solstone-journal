@@ -3349,3 +3349,17 @@ journal.cli.talent.work.key = đoạn nguồn Work không hợp lệ: { $segment
 journal.cli.talent.work.read = không đọc được kết quả đoạn Work: { $error }
 
 journal.cli.talent.work.unavailable = đoạn nguồn Work không có sẵn: { $day }/{ $segment }
+
+journal.cli.host.install.models.parakeet.not.used = nhật ký này không dùng Parakeet trên máy tính này nên chưa tải xuống. thêm { $force } để vẫn tải xuống.
+
+journal.cli.talent.hook.week.arguments = dùng think --weekly với một ngày --day duy nhất.
+
+journal.cli.talent.hook.week.changed = ngày đầu tuần đã thay đổi. kiểm tra quốc gia trong cài đặt trước khi chạy lại tác vụ hàng tuần.
+
+journal.cli.talent.hook.week.repair = bản sửa hàng tuần này không còn đang chờ. kiểm tra trang đã lưu trước khi yêu cầu một bản sửa khác.
+
+journal.cli.talent.hook.week.start = ngày { $day } nằm giữa chừng một tuần. dùng { $start } làm ngày đầu tiên hoặc kiểm tra quốc gia trong cài đặt.
+
+journal.cli.talent.hook.week.unreadable = nhật ký của bạn không kiểm tra được tuần đã lưu cho ngày { $day }. kiểm tra các tệp trong reflections/weekly trước khi thử lại.
+
+journal.cli.talent.hook.week.wait = nhật ký của bạn không cập nhật được tuần bắt đầu từ ngày { $day }. kiểm tra trang đã lưu và các bản sửa đang chờ trước khi thử lại.

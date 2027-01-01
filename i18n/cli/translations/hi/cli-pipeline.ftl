@@ -4058,3 +4058,5 @@ journal.cli.signin.store.unavailable = आपका जर्नल अभी �
 journal.cli.think.plan.muted = म्यूट किए गए पहलुओं के कारण { $name } छोड़ें: { $facets }
 
 journal.cli.think.plan.no.active = { $name } छोड़ें क्योंकि कोई भी पहलू सक्रिय नहीं है
+
+journal.cli.transcribe.parakeet.not.installed = इस कंप्यूटर पर Parakeet की बोली फ़ाइलें मौजूद नहीं हैं। उन्हें { $command } से डाउनलोड करें, फिर इसे दोबारा चलाएँ।

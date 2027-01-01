@@ -4057,3 +4057,5 @@ journal.cli.signin.store.unavailable = మీ జర్నల్ నడుస్
 journal.cli.think.plan.muted = మ్యూట్ అయిన ఫాసెట్‌ల కోసం { $name } టాలెంట్‌ను దాటవేస్తోంది: { $facets }
 
 journal.cli.think.plan.no.active = ఏ ఫాసెట్ యాక్టివ్‌గా లేనందున { $name } టాలెంట్‌ను దాటవేస్తోంది
+
+journal.cli.transcribe.parakeet.not.installed = Parakeet మాటల ఫైళ్లు ఈ కంప్యూటర్‌లో లేవు. { $command } తో వాటిని డౌన్‌లోడ్ చేసి, తర్వాత దీన్ని మళ్ళీ రన్ చేయండి.

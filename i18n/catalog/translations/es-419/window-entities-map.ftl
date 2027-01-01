@@ -5943,3 +5943,5 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
     [many] { $count } de voces sin nombre
    *[other] { $count } voces sin nombre
 }
+
+journal.window.map.search.unmatched = tu diario no pudo hacer coincidir ese resultado de búsqueda con un solo punto en el mapa. aquí tienes el día completo.

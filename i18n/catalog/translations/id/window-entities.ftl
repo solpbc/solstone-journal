@@ -3585,3 +3585,5 @@ journal.window.entities.trust.merge.swap.same.name = sebagai gantinya, pertahank
 journal.window.entities.trust.merge.swap.same.name.picked = sebagai gantinya, pertahankan detail entitas yang Anda pilih
 
 journal.window.system.health.index.checking = memeriksa pencarian…
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = batas penggunaan penyedia AI Anda tercapai. periksa paket, atau kunci Anda di tampilan pemikiran

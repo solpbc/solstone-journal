@@ -2487,9 +2487,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = von deinen Geräte
 
 journal.window.home.visible.text.it.appears.here.as.text = es erscheint hier als Text.
 
-journal.window.home.visible.text.leave.out.of.this.week = in dieser Woche auslassen
+journal.window.home.visible.text.leave.out.of.this.week = auf Wochenseiten auslassen
 
-journal.window.home.visible.text.left.out.of.this.week = in dieser Woche ausgelassen ·
+journal.window.home.visible.text.left.out.of.this.week = auf Wochenseiten ausgelassen ·
 
 journal.window.home.visible.text.loading.your.week = deine Woche wird geladen…
 
@@ -2507,7 +2507,7 @@ journal.window.home.visible.text.often.around.events.only = oft gemeinsam da · 
 
 journal.window.home.visible.text.on.your.calendar.only = nur in deinem Kalender
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = nur diese Woche ändert sich. die Erinnerung bleibt in deinem Journal.
+journal.window.home.visible.text.only.this.week.changes.the.memory = die Erinnerung bleibt in deinem Journal.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = öffnet die Fundstelle, damit du sie prüfen kannst.
 
@@ -2643,7 +2643,7 @@ journal.window.home.week.leave.out.apply.failed = das konnte nicht ausgelassen w
 
 journal.window.home.week.leave.out.undo.failed = das ließ sich nicht wieder anzeigen. nichts hat sich geändert.
 
-journal.window.home.week.left.out.unreadable = deine ausgelassenen Erinnerungen ließen sich nicht prüfen, also wird alles angezeigt.
+journal.window.home.week.left.out.unreadable = dein Journal kann nicht prüfen, was du ausgelassen hast. gespeicherte Erinnerungen und Zitate sind vorerst ausgeblendet.
 
 journal.window.home.week.load.failed = diese Woche ließ sich nicht laden. lade neu und versuch es noch einmal.
 
@@ -2687,7 +2687,7 @@ journal.window.home.week.peek.thinking = es in Denken öffnen →
 
 journal.window.home.week.said.heading = von dir gesagt
 
-journal.window.home.week.said.leave.out.scope = nur diese Woche ändert sich. was du gesagt hast, bleibt in deinem Journal.
+journal.window.home.week.said.leave.out.scope = was du gesagt hast, bleibt in deinem Journal.
 
 journal.window.home.week.said.open = dort öffnen, wo du es gesagt hast →
 
@@ -3123,9 +3123,9 @@ journal.window.search.agent.document.transcript = Dokument-Transkript
 
 journal.window.search.agent.documents = Dokumente
 
-journal.window.search.agent.entity.attached = aus Personen und Projekten deines Journals
+journal.window.search.agent.entity.attached = Notiz
 
-journal.window.search.agent.entity.detected = aus Personen und Projekten deines Journals
+journal.window.search.agent.entity.detected = Notiz
 
 journal.window.search.agent.event = Ereignis
 
@@ -3151,7 +3151,7 @@ journal.window.search.agent.note.transcript = Notiz-Transkript
 
 journal.window.search.agent.objects = Objekte
 
-journal.window.search.agent.observation = aus Personen und Projekten deines Journals
+journal.window.search.agent.observation = Notiz
 
 journal.window.search.agent.possible.names = mögliche Namen
 
@@ -5220,7 +5220,7 @@ journal.window.home.languages.waits.body = { $language } liegt uns am Herzen, un
 
 journal.window.home.originals.row.preview = diesen Moment ansehen
 
-journal.window.more.dock.pins = die untere Leiste zeigt die beiden zuerst angehefteten.
+journal.window.more.dock.pins = die untere Leiste zeigt die beiden zuerst angehefteten Ansichten.
 
 journal.window.more.unfinished.heading = dort weitermachen, wo du aufgehört hast
 
@@ -5315,3 +5315,15 @@ journal.window.shared.app.trash.days = { $quantity ->
     [one] der Papierkorb ist so eingestellt, dass Elemente nach 1 Tag endgültig gelöscht werden.
    *[other] der Papierkorb ist so eingestellt, dass Elemente nach { $days } Tagen endgültig gelöscht werden.
 }
+
+journal.window.home.health.imported.headline = was du importiert hast, ist in deinem Journal.
+
+journal.window.home.week.calendar.empty = keine Erinnerungen für diese Woche anzuzeigen.
+
+journal.window.home.week.navigation.calendar = nach Kalenderwoche blättern
+
+journal.window.home.week.navigation.saved = gespeicherte Seite zur { $week } öffnen
+
+journal.window.home.week.search.pending = deine Änderung wurde gespeichert, aber die Suche zeigt möglicherweise noch die alten Ergebnisse. versuch es noch einmal oder hole dir Hilfe.
+
+journal.window.home.week.trash.pending = einige gespeicherte Erinnerungen und Zitate sind ausgeblendet, bis dein Journal prüfen kann, was sich im Papierkorb geändert hat.

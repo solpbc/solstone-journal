@@ -212,7 +212,7 @@ journal.window.more.agents.count = { $quantity ->
 
 journal.window.more.coverage.start = từ { $date }
 
-journal.window.more.dock.pins = thanh dưới cùng hiện hai mục được ghim đầu tiên.
+journal.window.more.dock.pins = thanh dưới cùng hiện hai màn hình được ghim đầu tiên.
 
 journal.window.more.entities.count = { $quantity ->
    *[other] { $count } đã giữ

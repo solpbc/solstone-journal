@@ -5808,3 +5808,5 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
     [many] { $count } de voix sans nom
    *[other] { $count } voix sans nom
 }
+
+journal.window.map.search.unmatched = ton journal n’a pas pu faire correspondre ce résultat de recherche à un endroit précis sur la carte. voici toute la journée.

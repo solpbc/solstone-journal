@@ -5182,3 +5182,5 @@ journal.window.backup.linked.chronicle = die Sicherung wurde gestoppt, weil chro
 journal.window.backup.linked.folders = die letzte Sicherung hat die Links zu diesen Ordnern gespeichert, ihren Inhalt aber ausgelassen: { $folders }
 
 journal.window.import.detail.merge.choices.hidden = Orte oder Namen, die du im Archiv ausgeblendet hast, sind hier auch ausgeblendet.
+
+journal.window.backup.copy.action.labels.confirm.key = Schlüssel bestätigen

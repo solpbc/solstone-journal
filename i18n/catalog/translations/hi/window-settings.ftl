@@ -6314,7 +6314,7 @@ journal.window.settings.transcribe.language.name.mr = मराठी
 journal.window.settings.transcribe.language.name.vi = वियतनामी
 journal.window.settings.transcribe.language.name.ko = कोरियाई
 
-journal.window.settings.transcribe.backend.description.local.multilingual = आपके जर्नल के कंप्यूटर पर चलता है: Parakeet अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं को संभालता है, और जब आप कोई दूसरी समर्थित भाषा चुनते हैं तो वैकल्पिक स्थानीय बोली पैक चलते हैं।
+journal.window.settings.transcribe.backend.description.local.multilingual = आपके जर्नल के कंप्यूटर पर चलता है। जिस भाषा के लिए बोली पैक है, वह उसी का इस्तेमाल करती है। बाकी यूरोपीय भाषाओं की बोली को Parakeet टेक्स्ट में बदलता है, और किसी यूरोपीय भाषा का पैक तैयार न होने पर उसकी जगह काम कर सकता है।
 
 journal.window.settings.field.label.spoken.language = बोली जाने वाली भाषा
 
@@ -6322,7 +6322,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (अपन
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (उपलब्ध नहीं)
 
-journal.window.settings.spoken.language.help = यह आपके जर्नल में आने वाली रिकॉर्डिंग पर लागू होता है, जिनमें दूसरे डिवाइसों की रिकॉर्डिंग या इंपोर्ट भी शामिल हैं। पहले से प्रतीक्षा में पड़ी रिकॉर्डिंग और तैयार हो चुके बातचीत के टेक्स्ट की मौजूदा भाषा बनी रहती है। यह बोली को टेक्स्ट में बदलने की सुविधा को बताता है कि कौन-सी भाषा की उम्मीद करनी है और बिना अनुवाद किए शब्दों को वैसे ही रखता है जैसे वे सुने गए।
+journal.window.settings.spoken.language.help = यह आपके जर्नल में आने वाली रिकॉर्डिंग पर लागू होता है, जिनमें दूसरे डिवाइसों की रिकॉर्डिंग या इंपोर्ट भी शामिल हैं। तैयार हो चुके बातचीत के टेक्स्ट की मौजूदा भाषा बनी रहती है, और बोली पैक की प्रतीक्षा में पड़ी ज़्यादातर रिकॉर्डिंग की भी। यह बोली को टेक्स्ट में बदलने की सुविधा को बताता है कि कौन-सी भाषा की उम्मीद करनी है और बिना अनुवाद किए शब्दों को वैसे ही रखता है जैसे वे सुने गए। अगर अंग्रेज़ी को किसी ऐसी यूरोपीय भाषा के साथ मिलाकर बोला जाए जिसका कोई बोली पैक नहीं है, जैसे स्वीडिश, तो उस भाषा को चुनें: Parakeet बोली मॉडल दोनों की बोली को टेक्स्ट में बदलता है। नीचे दिया गया कार्ड बताता है कि चुनी गई भाषा किसी बोली पैक का इस्तेमाल करती है या नहीं।
 
 journal.window.settings.spoken.language.profile.link = लिखे हुए विवरण और सार { $link_start }प्रोफ़ाइल में आपके जर्नल की भाषा{ $link_end } का इस्तेमाल करते हैं।
 
@@ -6393,11 +6393,11 @@ journal.window.settings.spoken.readiness.open.thinking = विश्लेष�
 
 journal.window.settings.speech.packs.heading = बोली पैक
 
-journal.window.settings.speech.packs.intro = वैकल्पिक भाषा फ़ाइलें आपके जर्नल के कंप्यूटर पर रहती हैं। आपकी डाउनलोड प्राथमिकताएँ आपके जर्नल के साथ रहती हैं।
+journal.window.settings.speech.packs.intro = बोली पैक आपके जर्नल के कंप्यूटर पर रिकॉर्डिंग को टेक्स्ट में बदलते हैं। पैक की फ़ाइलें वहीं रहती हैं, और आपकी डाउनलोड प्राथमिकताएँ आपके जर्नल के साथ रहती हैं।
 
 journal.window.settings.speech.packs.policy.auto.label = बोली पैक अपने आप डाउनलोड करें
 
-journal.window.settings.speech.packs.policy.auto.help = चालू रहने पर, जब किसी रिकॉर्डिंग को पहली बार किसी वैकल्पिक बोली पैक की ज़रूरत होती है, तो आपके जर्नल का कंप्यूटर उसे डाउनलोड कर लेता है। बंद रहने पर, जिन रिकॉर्डिंग को पैक की ज़रूरत है वे तब तक प्रतीक्षा करती हैं, जब तक आप उसे यहाँ इंस्टॉल नहीं करते। इंस्टॉल किए गए पैक ऑफ़लाइन भी काम करते रहते हैं।
+journal.window.settings.speech.packs.policy.auto.help = चालू रहने पर, जब आपके जर्नल को किसी बोली पैक की ज़रूरत होती है, तो आपके जर्नल का कंप्यूटर उसे डाउनलोड कर लेता है। बंद रहने पर, पैक यहाँ आपको खुद इंस्टॉल करने होते हैं। जब तक आप ऐसा न करें, तब तक Parakeet यूरोपीय भाषाओं की बोली को टेक्स्ट में बदलता है (अगर उसकी अपनी फ़ाइलें वहाँ न हों, तो वे पहले डाउनलोड होती हैं), और दूसरी भाषाओं की रिकॉर्डिंग प्रतीक्षा करती हैं। इंस्टॉल किए गए पैक ऑफ़लाइन भी काम करते रहते हैं।
 
 journal.window.settings.speech.packs.policy.auto.paused.active = अपने आप डाउनलोड बंद हैं। अपने आप हो रहा डाउनलोड { $saved } सहेजने के बाद रुक गया।
 
@@ -8064,3 +8064,111 @@ journal.window.signin.store.locked = आपका जर्नल चलान�
 journal.window.signin.store.unavailable = आपका जर्नल अभी उस कंप्यूटर का कुंजी स्टोर नहीं खोल सका जिस पर आपका जर्नल चल रहा है। थोड़ी देर में फिर कोशिश करें।
 
 journal.window.system.health.index.checking = खोज की जाँच जारी है…
+
+journal.window.settings.region.current = हफ़्ते { $day } से शुरू होते हैं।
+
+journal.window.settings.region.device = जर्नल कंप्यूटर की सेटिंग इस्तेमाल करें ({ $country })
+
+journal.window.settings.region.invalid = दो अक्षरों वाला ISO देश कोड इस्तेमाल करें, जैसे { $example } या { $kosovo }। जर्नल कंप्यूटर की सेटिंग इस्तेमाल करने के लिए { $reset } भेजें।
+
+journal.window.settings.region.label = देश या क्षेत्र
+
+journal.window.settings.region.preview = इस विकल्प को चुनने पर हफ़्ते { $day } से शुरू होंगे।
+
+journal.window.settings.region.reload = देश सहेज लिया गया। बाकी बदलाव सहेजें, फिर दोबारा लोड करें।
+
+journal.window.settings.region.save = देश सहेजें
+
+journal.window.settings.region.unavailable = देशों की सूची लोड नहीं हो सकी। फिर कोशिश करने के लिए दोबारा लोड करें।
+
+journal.window.settings.region.unknown = अपने आप (देश मालूम नहीं)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = इसकी जगह Parakeet { $language } की बोली को टेक्स्ट में बदलेगा। अगर Parakeet की बोली फ़ाइलें आपके जर्नल के कंप्यूटर पर न हों, तो वे पहले डाउनलोड होंगी।
+
+journal.window.settings.spoken.language.found.computer = आपके जर्नल ने { $language } चुनी क्योंकि यह आपके जर्नल के कंप्यूटर पर या सेटअप के लिए इस्तेमाल किए गए ब्राउज़र में सेट भाषाओं में शामिल है। Parakeet { $language } और अंग्रेज़ी समेत 24 अन्य यूरोपीय भाषाओं की बोली को टेक्स्ट में बदलता है। अगर आपकी बोलने की भाषा { $language } नहीं है, तो यहाँ अपनी भाषा चुनें।
+
+journal.window.settings.spoken.language.found.recordings = आपके जर्नल ने { $language } चुनी क्योंकि आपकी हाल की कुछ रिकॉर्डिंग इसी भाषा में हैं। Parakeet { $language } और अंग्रेज़ी समेत 24 अन्य यूरोपीय भाषाओं की बोली को टेक्स्ट में बदलता है। अगर आपकी बोलने की भाषा { $language } नहीं है, तो यहाँ अपनी भाषा चुनें।
+
+journal.window.settings.spoken.readiness.manual.optional = आपके जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद हैं। { $language } का बोली पैक इस्तेमाल करने के लिए, इसे नीचे "बोली पैक" के अंतर्गत इंस्टॉल करें।
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet { $language } की बोली को टेक्स्ट में बदलता है। Parakeet की बोली फ़ाइलें (करीब { $size }) पहले आपके जर्नल के कंप्यूटर पर डाउनलोड होती हैं, और उनके आ जाने तक रिकॉर्डिंग प्रतीक्षा करती हैं।
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = फ़िलहाल, आपके जर्नल के कंप्यूटर पर Parakeet { $language } की बोली को टेक्स्ट में बदलता है।
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = बोली पैक और { $slot1 } - स्थानीय प्रोसेसिंग
+
+journal.window.settings.transcribe.language.name.ar = अरबी
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } mac पर नहीं चल सकता। दूसरा बैकएंड चुनें।
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] इस तारीख सीमा में { $count } लाइक चुनें
+   *[other] सभी पेजों के कुल { $count } लाइक चुनें
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] वापस पाए गए लाइक: { $count }।
+   *[other] वापस पाए गए लाइक: { $count }।
+}
+
+journal.window.sources.bluesky.likes.clear = चुनाव हटाएँ
+
+journal.window.sources.bluesky.likes.dates = शुरू होने की ऐसी तारीख चुनें जो आखिरी तारीख या उससे पहले की हो।
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] ये लाइक { $count } दिन तक ट्रैश से वापस पाए जा सकते हैं।
+   *[other] ये लाइक { $count } दिन तक ट्रैश से वापस पाए जा सकते हैं।
+}
+
+journal.window.sources.bluesky.likes.empty = इस तारीख सीमा में कोई सहेजा गया लाइक नहीं है।
+
+journal.window.sources.bluesky.likes.error = ये लाइक लोड नहीं हो सके। इस विंडो को बंद करें और अपने सहेजे गए लाइकों की फिर समीक्षा करें।
+
+journal.window.sources.bluesky.likes.from = शुरू होने की तारीख
+
+journal.window.sources.bluesky.likes.future = नए लाइक अब भी आपके जर्नल में जाएँगे। इसे रोकने के लिए, बदलें कि इस खाते से क्या आए।
+
+journal.window.sources.bluesky.likes.loading = सहेजे गए लाइक लोड हो रहे हैं…
+
+journal.window.sources.bluesky.likes.local = इससे सिर्फ़ आपका जर्नल बदलता है। Bluesky पर मौजूद आपके लाइक वैसे ही रहते हैं। आपके जर्नल के सार में अब भी उनका ज़िक्र हो सकता है।
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] { $count } लाइक ट्रैश में भेजें
+   *[other] { $count } लाइक ट्रैश में भेजें
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] ट्रैश में भेजे गए लाइक: { $count }।
+   *[other] ट्रैश में भेजे गए लाइक: { $count }।
+}
+
+journal.window.sources.bluesky.likes.moving = लाइक ट्रैश में भेजे जा रहे हैं · { $total } में से { $done }
+
+journal.window.sources.bluesky.likes.next = पुराने
+
+journal.window.sources.bluesky.likes.page = { $total } में से { $first }–{ $last }
+
+journal.window.sources.bluesky.likes.previous = नए
+
+journal.window.sources.bluesky.likes.recovering = लाइक वापस पाए जा रहे हैं · { $total } में से { $done }
+
+journal.window.sources.bluesky.likes.retry = आप यह व्यू छोड़ सकते हैं। अगर आपका जर्नल Bluesky की जाँच कर रहा है, तो वह पहले जाँच पूरी करेगा।
+
+journal.window.sources.bluesky.likes.review = सहेजे गए लाइकों की समीक्षा करें
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] छोड़े गए लाइक (जो बदल गए थे या उपलब्ध नहीं थे): { $count }।
+   *[other] छोड़े गए लाइक (जो बदल गए थे या उपलब्ध नहीं थे): { $count }।
+}
+
+journal.window.sources.bluesky.likes.through = आखिरी तारीख
+
+journal.window.sources.bluesky.likes.title = { $account } से सहेजे गए लाइक
+
+journal.window.sources.bluesky.likes.trash = ट्रैश खोलें
+
+journal.window.sources.bluesky.likes.undo = ये लाइक वापस पाएँ
+
+journal.window.sources.bluesky.likes.unknown = पोस्ट उपलब्ध नहीं
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = आपके AI प्रदाता की उपयोग सीमा पूरी हो गई। अपना प्लान या विश्लेषण व्यू पर अपनी कुंजी जाँचें।

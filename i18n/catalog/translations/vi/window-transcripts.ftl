@@ -1291,9 +1291,9 @@ journal.window.search.agent.document.transcript = bản chép lời tài liệu
 
 journal.window.search.agent.documents = tài liệu
 
-journal.window.search.agent.entity.attached = từ những người và dự án trong nhật ký của bạn
+journal.window.search.agent.entity.attached = ghi chú
 
-journal.window.search.agent.entity.detected = từ những người và dự án trong nhật ký của bạn
+journal.window.search.agent.entity.detected = ghi chú
 
 journal.window.search.agent.event = sự kiện
 
@@ -1319,7 +1319,7 @@ journal.window.search.agent.note.transcript = bản chép lời ghi chú
 
 journal.window.search.agent.objects = vật thể
 
-journal.window.search.agent.observation = từ những người và dự án trong nhật ký của bạn
+journal.window.search.agent.observation = ghi chú
 
 journal.window.search.agent.possible.names = tên đề xuất
 
@@ -3566,3 +3566,5 @@ journal.window.transcripts.window.explanation.this.segment.holds.location.only =
 journal.window.transcripts.browse.gap.source = không có gì từ nguồn này trong { $span }
 
 journal.window.transcripts.browse.gap.span = không có gì trong { $span }
+
+journal.window.map.search.unmatched = nhật ký của bạn không khớp được kết quả tìm kiếm đó với một điểm trên bản đồ. đây là cả ngày.

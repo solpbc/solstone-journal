@@ -6834,7 +6834,7 @@ journal.window.settings.transcribe.language.name.mr = Marathi
 journal.window.settings.transcribe.language.name.vi = Vietnamesisch
 journal.window.settings.transcribe.language.name.ko = Koreanisch
 
-journal.window.settings.transcribe.backend.description.local.multilingual = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen, wenn du eine andere unterstützte Sprache wählst.
+journal.window.settings.transcribe.backend.description.local.multilingual = läuft auf dem Computer deines Journals. eine Sprache mit Sprachpaket nutzt dieses. Parakeet transkribiert die übrigen europäischen Sprachen und kann einspringen, wenn das Paket einer europäischen Sprache nicht bereit ist.
 
 journal.window.settings.field.label.spoken.language = gesprochene Sprache
 
@@ -6842,7 +6842,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (der Sprac
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (nicht verfügbar)
 
-journal.window.settings.spoken.language.help = gilt für Aufnahmen, sobald sie in deinem Journal ankommen, einschließlich Aufnahmen von anderen Geräten oder aus Importen. bereits wartende Aufnahmen und fertige Transkripte behalten ihre aktuelle Sprache. so weiß die Transkription, welche Sprache sie erwarten soll, und behält die Wörter wie gehört bei, ohne zu übersetzen.
+journal.window.settings.spoken.language.help = gilt für Aufnahmen, sobald sie in deinem Journal ankommen, einschließlich Aufnahmen von anderen Geräten oder aus Importen. fertige Transkripte behalten ihre aktuelle Sprache, und die meisten Aufnahmen, die auf ein Sprachpaket warten, ebenfalls. so weiß die Transkription, welche Sprache sie erwarten soll, und behält die Wörter wie gehört bei, ohne zu übersetzen. wenn du Englisch mit einer europäischen Sprache ohne Sprachpaket mischst, etwa Schwedisch, wähle diese Sprache: das Parakeet-Sprachmodell transkribiert beide. die Karte unten zeigt an, ob die gewählte Sprache ein Sprachpaket nutzt.
 
 journal.window.settings.spoken.language.profile.link = Texte und Zusammenfassungen verwenden die { $link_start }Sprache deines Journals im Profil{ $link_end }.
 
@@ -6913,11 +6913,11 @@ journal.window.settings.spoken.readiness.open.thinking = Denken öffnen
 
 journal.window.settings.speech.packs.heading = Sprachpakete
 
-journal.window.settings.speech.packs.intro = optionale Sprachdateien liegen auf dem Computer deines Journals. deine Download-Einstellungen ziehen mit deinem Journal mit.
+journal.window.settings.speech.packs.intro = Sprachpakete wandeln Aufnahmen auf dem Computer deines Journals in Text um. die Dateien der Pakete bleiben dort, und deine Download-Einstellungen ziehen mit deinem Journal mit.
 
 journal.window.settings.speech.packs.policy.auto.label = Sprachpakete automatisch herunterladen
 
-journal.window.settings.speech.packs.policy.auto.help = wenn eingeschaltet, lädt der Computer deines Journals ein optionales Sprachpaket herunter, sobald eine Aufnahme es zum ersten Mal braucht. wenn ausgeschaltet, warten Aufnahmen, die ein Paket brauchen, bis du es hier installierst. installierte Pakete funktionieren weiter offline.
+journal.window.settings.speech.packs.policy.auto.help = wenn eingeschaltet, lädt der Computer deines Journals ein Sprachpaket herunter, sobald dein Journal es braucht. wenn ausgeschaltet, installierst du Pakete hier selbst. bis dahin transkribiert Parakeet europäische Sprachen (seine eigenen Dateien werden zuerst heruntergeladen, falls sie noch nicht vorhanden sind), und Aufnahmen in anderen Sprachen warten. installierte Pakete funktionieren weiter offline.
 
 journal.window.settings.speech.packs.policy.auto.paused.active = automatische Downloads sind ausgeschaltet. der laufende automatische Download wurde pausiert ({ $saved } gespeichert).
 
@@ -8647,3 +8647,111 @@ journal.window.signin.store.locked = der Schlüsselbund auf dem Computer, auf de
 journal.window.signin.store.unavailable = dein Journal kann den Schlüsselspeicher auf dem Computer, auf dem dein Journal läuft, gerade nicht öffnen. versuch es in einem Moment noch einmal.
 
 journal.window.system.health.index.checking = Suche wird geprüft…
+
+journal.window.settings.region.current = Wochen beginnen am { $day }.
+
+journal.window.settings.region.device = Einstellung auf dem Computer deines Journals verwenden ({ $country })
+
+journal.window.settings.region.invalid = verwende einen zweistelligen ISO-Ländercode wie { $example } oder { $kosovo }. sende { $reset }, um die Einstellung auf dem Computer deines Journals zu verwenden.
+
+journal.window.settings.region.label = Land oder Region
+
+journal.window.settings.region.preview = mit dieser Auswahl beginnen Wochen am { $day }.
+
+journal.window.settings.region.reload = Land gespeichert. speichere alle weiteren Änderungen und lade dann neu.
+
+journal.window.settings.region.save = Land speichern
+
+journal.window.settings.region.unavailable = die Länder konnten nicht geladen werden. lade neu, um es noch einmal zu versuchen.
+
+journal.window.settings.region.unknown = automatisch (Land unbekannt)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = Parakeet transkribiert stattdessen { $language }. falls seine Sprachdateien noch nicht auf dem Computer deines Journals liegen, werden sie zuerst heruntergeladen.
+
+journal.window.settings.spoken.language.found.computer = dein Journal hat { $language } gewählt, weil es zu den Sprachen gehört, die auf dem Computer deines Journals oder im Browser für die Ersteinrichtung eingestellt sind. Parakeet transkribiert { $language } und 24 weitere europäische Sprachen, darunter Englisch. wenn du kein { $language } sprichst, wähle hier deine Sprache.
+
+journal.window.settings.spoken.language.found.recordings = dein Journal hat { $language } gewählt, weil einige deiner letzten Aufnahmen in dieser Sprache sind. Parakeet transkribiert { $language } und 24 weitere europäische Sprachen, darunter Englisch. wenn du kein { $language } sprichst, wähle hier deine Sprache.
+
+journal.window.settings.spoken.readiness.manual.optional = automatische Sprachpaket-Downloads sind für dein Journal ausgeschaltet. um das Sprachpaket für { $language } zu nutzen, installiere es unten unter Sprachpakete.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transkribiert { $language }. seine Sprachdateien (etwa { $size }) werden zuerst auf den Computer deines Journals heruntergeladen, und Aufnahmen warten, bis sie dort sind.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = vorerst transkribiert Parakeet { $language } auf dem Computer deines Journals.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = Sprachpakete und { $slot1 } - lokale Verarbeitung
+
+journal.window.settings.transcribe.language.name.ar = Arabisch
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } kann auf einem Mac nicht ausgeführt werden. wähle das andere Backend.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] den Like in diesem Zeitraum auswählen
+   *[other] alle { $count } Likes auf allen Seiten auswählen
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] { $count } Like wiederhergestellt.
+   *[other] { $count } Likes wiederhergestellt.
+}
+
+journal.window.sources.bluesky.likes.clear = Auswahl aufheben
+
+journal.window.sources.bluesky.likes.dates = wähle ein Startdatum, das vor oder auf dem Enddatum liegt.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] du kannst diese Likes { $count } Tag lang aus dem Papierkorb wiederherstellen.
+   *[other] du kannst diese Likes { $count } Tage lang aus dem Papierkorb wiederherstellen.
+}
+
+journal.window.sources.bluesky.likes.empty = keine gespeicherten Likes in diesem Zeitraum.
+
+journal.window.sources.bluesky.likes.error = diese Likes konnten nicht geladen werden. schließe dieses Fenster und prüfe deine gespeicherten Likes erneut.
+
+journal.window.sources.bluesky.likes.from = von
+
+journal.window.sources.bluesky.likes.future = neue Likes gelangen weiterhin in dein Journal. um das zu stoppen, ändere, was du aus diesem Konto übernimmst.
+
+journal.window.sources.bluesky.likes.loading = gespeicherte Likes werden geladen…
+
+journal.window.sources.bluesky.likes.local = das ändert nur dein Journal. deine Likes auf Bluesky bleiben unverändert. Zusammenfassungen in deinem Journal können sie weiterhin erwähnen.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] { $count } Like in den Papierkorb verschieben
+   *[other] { $count } Likes in den Papierkorb verschieben
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] { $count } Like in den Papierkorb verschoben.
+   *[other] { $count } Likes in den Papierkorb verschoben.
+}
+
+journal.window.sources.bluesky.likes.moving = Likes werden in den Papierkorb verschoben · { $done } von { $total }
+
+journal.window.sources.bluesky.likes.next = älter
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } von { $total }
+
+journal.window.sources.bluesky.likes.previous = neuer
+
+journal.window.sources.bluesky.likes.recovering = Likes werden wiederhergestellt · { $done } von { $total }
+
+journal.window.sources.bluesky.likes.retry = du kannst diese Ansicht verlassen. falls dein Journal Bluesky gerade prüft, schließt es diese Prüfung zuerst ab.
+
+journal.window.sources.bluesky.likes.review = gespeicherte Likes prüfen
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] { $count } Like übersprungen, der sich geändert hat oder nicht verfügbar war.
+   *[other] { $count } Likes übersprungen, die sich geändert haben oder nicht verfügbar waren.
+}
+
+journal.window.sources.bluesky.likes.through = bis
+
+journal.window.sources.bluesky.likes.title = gespeicherte Likes von { $account }
+
+journal.window.sources.bluesky.likes.trash = Papierkorb öffnen
+
+journal.window.sources.bluesky.likes.undo = diese Likes wiederherstellen
+
+journal.window.sources.bluesky.likes.unknown = Beitrag nicht verfügbar
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = Nutzungslimit deines KI-Anbieters erreicht. prüfe deinen Tarif oder Schlüssel in der Ansicht Denken

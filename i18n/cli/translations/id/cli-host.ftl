@@ -3349,3 +3349,17 @@ journal.cli.host.experiences.list.facet.failed = tidak dapat menampilkan daftar 
 journal.cli.host.experiences.list.facets.failed = tidak dapat menampilkan daftar faset: { $error }
 
 journal.cli.host.experiences.list.failed = tidak dapat menampilkan daftar pengalaman: { $error }
+
+journal.cli.host.install.models.parakeet.not.used = jurnal ini tidak menggunakan Parakeet di komputer ini, jadi Parakeet tidak diunduh. tambahkan { $force } untuk tetap mengunduhnya.
+
+journal.cli.talent.hook.week.arguments = gunakan think --weekly dengan satu tanggal --day.
+
+journal.cli.talent.hook.week.changed = hari pertama dalam minggu berubah. periksa negara di pengaturan sebelum menjalankan tugas mingguan lagi.
+
+journal.cli.talent.hook.week.repair = koreksi mingguan ini sudah tidak tertunda. periksa halaman tersimpan sebelum meminta koreksi lain.
+
+journal.cli.talent.hook.week.start = { $day } jatuh di tengah minggu. gunakan { $start } sebagai hari pertama atau periksa negara di pengaturan.
+
+journal.cli.talent.hook.week.unreadable = jurnal Anda tidak dapat memeriksa minggu tersimpan untuk { $day }. periksa file di reflections/weekly sebelum mencoba lagi.
+
+journal.cli.talent.hook.week.wait = jurnal Anda tidak dapat memperbarui minggu yang dimulai pada { $day }. periksa halaman tersimpan dan koreksi yang tertunda sebelum mencoba lagi.

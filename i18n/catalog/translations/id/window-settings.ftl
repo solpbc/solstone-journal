@@ -3161,13 +3161,13 @@ journal.window.settings.speech.packs.error.unavailable = tidak dapat menjangkau 
 
 journal.window.settings.speech.packs.heading = paket ucapan
 
-journal.window.settings.speech.packs.intro = file bahasa opsional berada di komputer jurnal Anda. preferensi unduhan Anda ikut bersama jurnal Anda.
+journal.window.settings.speech.packs.intro = paket ucapan mengubah rekaman menjadi teks di komputer jurnal Anda. file paket tersebut tetap berada di sana, dan preferensi unduhan Anda ikut bersama jurnal Anda.
 
 journal.window.settings.speech.packs.metered.active = koneksi terukur terdeteksi di komputer jurnal Anda. unduhan otomatis dijeda hingga komputer itu berada di jaringan tidak terukur.
 
 journal.window.settings.speech.packs.metered.unknown = komputer jurnal Anda tidak dapat mengetahui apakah koneksinya terukur. nonaktifkan unduhan otomatis jika koneksi itu memiliki batas data.
 
-journal.window.settings.speech.packs.policy.auto.help = jika aktif, komputer jurnal Anda mengunduh paket ucapan opsional saat rekaman pertama kali membutuhkannya. jika nonaktif, rekaman yang membutuhkan paket akan menunggu hingga Anda menginstalnya di sini. paket yang sudah terinstal tetap berfungsi offline.
+journal.window.settings.speech.packs.policy.auto.help = jika aktif, komputer jurnal Anda mengunduh paket ucapan saat jurnal Anda membutuhkannya. jika nonaktif, Anda menginstal sendiri paket tersebut di sini. hingga Anda melakukannya, Parakeet mentranskripsi bahasa Eropa (file miliknya diunduh terlebih dahulu jika tidak ada di sana), dan rekaman dalam bahasa lain menunggu. paket yang sudah terinstal tetap berfungsi offline.
 
 journal.window.settings.speech.packs.policy.auto.label = unduh paket ucapan secara otomatis
 
@@ -3283,7 +3283,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
     *[other] { $count } rekaman menunggu di jurnal ini
 }
 
-journal.window.settings.spoken.language.help = berlaku untuk rekaman saat masuk ke jurnal Anda, termasuk rekaman dari perangkat lain atau impor. rekaman yang sudah menunggu dan transkrip yang sudah selesai tetap menggunakan bahasanya saat ini. pengaturan ini memberi tahu transkripsi bahasa apa yang diharapkan dan mempertahankan kata sebagaimana terdengar, tanpa menerjemahkan.
+journal.window.settings.spoken.language.help = berlaku untuk rekaman saat masuk ke jurnal Anda, termasuk rekaman dari perangkat lain atau impor. transkrip yang sudah selesai tetap menggunakan bahasanya saat ini, begitu juga sebagian besar rekaman yang menunggu paket ucapan. pengaturan ini memberi tahu transkripsi bahasa apa yang diharapkan dan mempertahankan kata sebagaimana terdengar, tanpa menerjemahkan. jika Anda mencampur bahasa Inggris dengan bahasa Eropa yang tidak memiliki paket ucapan, seperti bahasa Swedia, pilih bahasa tersebut: model ucapan Parakeet mentranskripsi keduanya. kartu di bawah menunjukkan apakah bahasa yang Anda pilih menggunakan paket ucapan.
 
 journal.window.settings.spoken.language.option.follow = { $language } (ikuti bahasa jurnal Anda)
 
@@ -3493,7 +3493,7 @@ journal.window.settings.tooltip.remove = keluarkan
 
 journal.window.settings.tooltip.show.token = tampilkan token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda: Parakeet menangani bahasa Inggris dan 24 bahasa Eropa lainnya, serta paket ucapan lokal opsional berjalan saat Anda memilih bahasa lain yang didukung.
+journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda. bahasa yang memiliki paket ucapan menggunakan paket tersebut. Parakeet mentranskripsi bahasa Eropa lainnya, dan dapat menggantikannya saat paket bahasa Eropa belum siap.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = pengenalan ucapan di perangkat melalui { $slot1 }: helper { $slot2 } di mac, helper { $slot3 } bawaan di linux dan windows.
 
@@ -4368,3 +4368,39 @@ journal.window.settings.transcribe.languages.body.with.local = transkripsi mendu
 journal.window.settings.transcribe.languages.detail.local = hanya di komputer jurnal Anda: { $languages }.
 
 journal.window.settings.clues.card.more = { $count } lainnya digunakan
+
+journal.window.settings.region.current = minggu dimulai pada hari { $day }.
+
+journal.window.settings.region.device = gunakan pengaturan komputer jurnal ({ $country })
+
+journal.window.settings.region.invalid = gunakan kode negara ISO dua huruf seperti { $example }, atau { $kosovo }. kirim { $reset } untuk menggunakan pengaturan komputer jurnal.
+
+journal.window.settings.region.label = negara atau wilayah
+
+journal.window.settings.region.preview = dengan pilihan ini, minggu akan dimulai pada hari { $day }.
+
+journal.window.settings.region.reload = negara disimpan. simpan edit lainnya, lalu muat ulang.
+
+journal.window.settings.region.save = simpan negara
+
+journal.window.settings.region.unavailable = tidak dapat memuat daftar negara. muat ulang untuk mencoba lagi.
+
+journal.window.settings.region.unknown = otomatis (negara tidak diketahui)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = Parakeet akan mentranskripsi { $language } sebagai gantinya. jika file ucapan Parakeet tidak ada di komputer jurnal Anda, file tersebut akan diunduh terlebih dahulu.
+
+journal.window.settings.spoken.language.found.computer = jurnal Anda memilih { $language } karena bahasa tersebut termasuk bahasa yang diatur di komputer jurnal Anda, atau di browser yang Anda gunakan untuk penyiapan. Parakeet mentranskripsi { $language } dan 24 bahasa Eropa lainnya, termasuk bahasa Inggris. jika Anda tidak berbicara bahasa { $language }, pilih bahasa Anda di sini.
+
+journal.window.settings.spoken.language.found.recordings = jurnal Anda memilih { $language } karena sebagian rekaman terbaru Anda menggunakan bahasa tersebut. Parakeet mentranskripsi { $language } dan 24 bahasa Eropa lainnya, termasuk bahasa Inggris. jika Anda tidak berbicara bahasa { $language }, pilih bahasa Anda di sini.
+
+journal.window.settings.spoken.readiness.manual.optional = unduhan paket ucapan otomatis nonaktif untuk jurnal Anda. untuk menggunakan paket ucapan { $language }, instal di paket ucapan di bawah.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet mentranskripsi { $language }. file ucapan Parakeet (sekitar { $size }) diunduh terlebih dahulu ke komputer jurnal Anda, dan rekaman menunggu hingga file tersebut ada di sana.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = untuk saat ini, Parakeet mentranskripsi { $language } di komputer jurnal Anda.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = paket ucapan dan { $slot1 } - pemrosesan lokal
+
+journal.window.settings.transcribe.language.name.ar = Arab
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } tidak dapat berjalan di mac. pilih backend yang lain.

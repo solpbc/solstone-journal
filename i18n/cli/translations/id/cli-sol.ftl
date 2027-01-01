@@ -3707,3 +3707,7 @@ journal.cli.sol.speakers.voice.code = kode suara
 journal.cli.sol.speakers.voice.empty = tidak ada sampel yang tersedia untuk suara ini.
 
 journal.cli.sol.speakers.voice.required = jalankan `solstone call speakers presence { $cluster_id }`. lalu coba lagi memberi nama atau mengabaikan suara ini dengan `--lines-digest CODE`.
+
+journal.cli.sol.settings.region.help = gunakan { $flag } dengan kode negara ISO dua huruf seperti { $example }, atau { $kosovo }. gunakan { $reset } untuk kembali mengikuti pengaturan komputer jurnal.
+
+journal.cli.sol.settings.region.unconfirmed = tidak dapat mengonfirmasi negara. periksa dengan { $command }. jika negara tidak berubah, perbarui jurnal Anda dan ulangi hanya perubahan negara.

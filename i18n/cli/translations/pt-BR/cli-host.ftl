@@ -3439,3 +3439,17 @@ journal.cli.host.experiences.list.facet.failed = não foi possível listar as vi
 journal.cli.host.experiences.list.facets.failed = não foi possível listar as facetas: { $error }
 
 journal.cli.host.experiences.list.failed = não foi possível listar as vivências: { $error }
+
+journal.cli.host.install.models.parakeet.not.used = este diário não usa o Parakeet neste computador, então ele não foi baixado. adicione { $force } para baixá-lo mesmo assim.
+
+journal.cli.talent.hook.week.arguments = use think --weekly com uma única data em --day.
+
+journal.cli.talent.hook.week.changed = o primeiro dia da semana mudou. verifique o país nas configurações antes de executar a tarefa semanal novamente.
+
+journal.cli.talent.hook.week.repair = esta correção semanal não está mais pendente. verifique a página salva antes de solicitar outra correção.
+
+journal.cli.talent.hook.week.start = { $day } cai no meio de uma semana. use { $start } como primeiro dia ou verifique o país nas configurações.
+
+journal.cli.talent.hook.week.unreadable = seu diário não conseguiu verificar a semana salva de { $day }. verifique os arquivos em reflections/weekly antes de tentar novamente.
+
+journal.cli.talent.hook.week.wait = seu diário não conseguiu atualizar a semana que começa em { $day }. verifique a página salva e quaisquer correções pendentes antes de tentar novamente.

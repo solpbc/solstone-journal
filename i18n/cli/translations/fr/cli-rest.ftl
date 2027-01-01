@@ -3297,3 +3297,15 @@ journal.cli.segment.relocation.glow = ceci est une lueur, et une lueur ne peut p
 journal.cli.segment.relocation.successor = l’enregistrement suivant ne suit plus celui-ci ; il a donc été laissé tel quel
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = libération d’espace interrompue : la sauvegarde chiffrée n’est pas activée dans le portail des services.
+
+journal.cli.talent.hook.week.arguments = utilise think --weekly avec une seule date --day.
+
+journal.cli.talent.hook.week.changed = le premier jour de la semaine a changé. vérifie le pays dans les paramètres avant de relancer la tâche hebdomadaire.
+
+journal.cli.talent.hook.week.repair = cette correction hebdomadaire n’est plus en attente. vérifie la page enregistrée avant de demander une autre correction.
+
+journal.cli.talent.hook.week.start = { $day } tombe en cours de semaine. utilise { $start } comme premier jour ou vérifie le pays dans les paramètres.
+
+journal.cli.talent.hook.week.unreadable = ton journal n’a pas pu vérifier la semaine enregistrée pour { $day }. vérifie les fichiers dans reflections/weekly avant de réessayer.
+
+journal.cli.talent.hook.week.wait = ton journal n’a pas pu mettre à jour la semaine qui commence le { $day }. vérifie la page enregistrée et toute correction en attente avant de réessayer.

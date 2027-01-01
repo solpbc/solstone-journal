@@ -3710,3 +3710,5 @@ journal.window.agents.activity.partial = { $quantity ->
 journal.window.backup.linked.chronicle = chronicle हे लिंक केलेले फोल्डर असल्यामुळे बॅकअप थांबला. बॅकअप त्याचा कंटेंट समाविष्ट करू शकत नाही.
 
 journal.window.backup.linked.folders = मागील बॅकअपने या फोल्डरच्या लिंक सेव्ह केल्या, पण त्यांचा कंटेंट वगळला: { $folders }
+
+journal.window.backup.copy.action.labels.confirm.key = कीची पुष्टी करा

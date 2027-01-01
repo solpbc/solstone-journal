@@ -3642,3 +3642,5 @@ journal.window.agents.activity.partial = { $quantity ->
 journal.window.backup.linked.chronicle = pencadangan berhenti karena chronicle adalah folder tertaut. pencadangan tidak dapat menyertakan isinya.
 
 journal.window.backup.linked.folders = pencadangan terakhir menyimpan tautan ke folder ini, tetapi tidak menyertakan isinya: { $folders }
+
+journal.window.backup.copy.action.labels.confirm.key = konfirmasi kunci

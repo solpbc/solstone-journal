@@ -4219,3 +4219,5 @@ journal.window.entities.trust.merge.swap.same.name = manter os detalhes desta em
 journal.window.entities.trust.merge.swap.same.name.picked = manter os detalhes da que você escolheu em vez disso
 
 journal.window.system.health.index.checking = verificando a busca…
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = o limite de uso do seu provedor de IA foi atingido. verifique seu plano ou sua chave na página de pensamento

@@ -3160,3 +3160,15 @@ journal.cli.segment.relocation.glow = ఇది గ్లో. గ్లో క�
 journal.cli.segment.relocation.successor = తర్వాతి రికార్డింగ్ ఇక దీన్ని అనుసరించదు, కాబట్టి తర్వాతి దాన్ని అలాగే ఉంచారు
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = బయటికి తరలించడం ఆగింది: సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ చేసి లేదు.
+
+journal.cli.talent.hook.week.arguments = ఒకే --day తేదీతో think --weekly ఉపయోగించండి.
+
+journal.cli.talent.hook.week.changed = వారం మొదటి రోజు మారింది. వారపు పనిని మళ్ళీ రన్ చేయడానికి ముందు సెట్టింగ్‌లలో దేశాన్ని సరిచూడండి.
+
+journal.cli.talent.hook.week.repair = ఈ వారపు సవరణ ఇక పెండింగ్‌లో లేదు. మరో సవరణను అభ్యర్థించే ముందు సేవ్ చేసిన పేజీని సరిచూడండి.
+
+journal.cli.talent.hook.week.start = { $day } వారం మధ్యలో వస్తోంది. మొదటి రోజుగా { $start } తేదీని ఉపయోగించండి లేదా సెట్టింగ్‌లలో దేశాన్ని సరిచూడండి.
+
+journal.cli.talent.hook.week.unreadable = { $day } తేదీకి సేవ్ చేసిన వారాన్ని మీ జర్నల్ తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు reflections/weekly లోని ఫైళ్లను సరిచూడండి.
+
+journal.cli.talent.hook.week.wait = { $day } తో మొదలయ్యే వారాన్ని మీ జర్నల్ అప్‌డేట్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు సేవ్ చేసిన పేజీని, పెండింగ్‌లో ఉన్న ఏవైనా సవరణలను సరిచూడండి.

@@ -3287,9 +3287,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = từ thiết bị 
 
 journal.window.home.visible.text.it.appears.here.as.text = sẽ hiện ở đây dưới dạng chữ.
 
-journal.window.home.visible.text.leave.out.of.this.week = bỏ khỏi tuần này
+journal.window.home.visible.text.leave.out.of.this.week = bỏ khỏi các trang tuần
 
-journal.window.home.visible.text.left.out.of.this.week = đã bỏ khỏi tuần này ·
+journal.window.home.visible.text.left.out.of.this.week = đã bỏ khỏi các trang tuần ·
 
 journal.window.home.visible.text.loading.your.week = đang tải tuần của bạn…
 
@@ -3307,7 +3307,7 @@ journal.window.home.visible.text.often.around.events.only = thường ở gần,
 
 journal.window.home.visible.text.on.your.calendar.only = chỉ trên lịch của bạn
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = chỉ tuần này thay đổi. ký ức vẫn ở lại trong nhật ký của bạn.
+journal.window.home.visible.text.only.this.week.changes.the.memory = ký ức vẫn ở lại trong nhật ký của bạn.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = mở nguồn gốc để bạn kiểm tra.
 
@@ -3443,7 +3443,7 @@ journal.window.home.week.leave.out.apply.failed = không bỏ mục này ra ngo�
 
 journal.window.home.week.leave.out.undo.failed = không đưa mục này quay lại được. không có gì thay đổi.
 
-journal.window.home.week.left.out.unreadable = không kiểm tra được các ký ức đã bỏ ra ngoài nên mọi thứ đều đang hiện.
+journal.window.home.week.left.out.unreadable = nhật ký của bạn không kiểm tra được những gì bạn đã bỏ ra ngoài. ký ức đã lưu và câu trích dẫn đang tạm ẩn.
 
 journal.window.home.week.load.failed = không tải được tuần này. tải lại để thử lại.
 
@@ -3491,7 +3491,7 @@ journal.window.home.week.peek.thinking = mở trong trang suy nghĩ →
 
 journal.window.home.week.said.heading = điều bạn đã nói
 
-journal.window.home.week.said.leave.out.scope = chỉ tuần này thay đổi. điều bạn đã nói vẫn ở lại trong nhật ký của bạn.
+journal.window.home.week.said.leave.out.scope = điều bạn đã nói vẫn ở lại trong nhật ký của bạn.
 
 journal.window.home.week.said.open = mở nơi bạn đã nói →
 
@@ -3894,3 +3894,15 @@ journal.window.home.setup.thinking.title = bật suy nghĩ
 journal.window.signin.store.locked = chùm chìa khóa trên máy tính đang chạy nhật ký của bạn đang bị khóa. mở khóa rồi thử lại.
 
 journal.window.signin.store.unavailable = nhật ký của bạn hiện không mở được kho khóa trên máy tính đang chạy nhật ký. thử lại sau một lát.
+
+journal.window.home.health.imported.headline = những gì bạn đã nhập đang ở trong nhật ký của bạn.
+
+journal.window.home.week.calendar.empty = không có ký ức nào để hiện cho tuần này.
+
+journal.window.home.week.navigation.calendar = duyệt theo tuần lịch
+
+journal.window.home.week.navigation.saved = mở trang đã lưu cho { $week }
+
+journal.window.home.week.search.pending = đã lưu thay đổi của bạn, nhưng phần tìm kiếm vẫn có thể hiện kết quả cũ. thử lại hoặc nhờ trợ giúp.
+
+journal.window.home.week.trash.pending = một số ký ức đã lưu và câu trích dẫn đang tạm ẩn cho đến khi nhật ký của bạn kiểm tra được những gì đã thay đổi trong thùng rác.

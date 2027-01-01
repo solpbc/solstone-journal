@@ -3910,9 +3910,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = dos seus dispositi
 
 journal.window.home.visible.text.it.appears.here.as.text = ela aparece aqui como texto.
 
-journal.window.home.visible.text.leave.out.of.this.week = deixar de fora desta semana
+journal.window.home.visible.text.leave.out.of.this.week = deixar de fora das páginas semanais
 
-journal.window.home.visible.text.left.out.of.this.week = de fora desta semana ·
+journal.window.home.visible.text.left.out.of.this.week = de fora das páginas semanais ·
 
 journal.window.home.visible.text.loading.your.week = carregando sua semana…
 
@@ -3930,7 +3930,7 @@ journal.window.home.visible.text.often.around.events.only = presença frequente,
 
 journal.window.home.visible.text.on.your.calendar.only = só no seu calendário
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = só esta semana muda. a lembrança continua no seu diário.
+journal.window.home.visible.text.only.this.week.changes.the.memory = a lembrança continua no seu diário.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = abre o lugar de onde veio, para você poder verificar.
 
@@ -4071,7 +4071,7 @@ journal.window.home.week.leave.out.apply.failed = não foi possível deixar isto
 
 journal.window.home.week.leave.out.undo.failed = não foi possível trazer isto de volta. nada mudou.
 
-journal.window.home.week.left.out.unreadable = não foi possível verificar as lembranças que você deixou de fora, então tudo está aparecendo.
+journal.window.home.week.left.out.unreadable = seu diário não consegue verificar o que você deixou de fora. as lembranças e citações salvas estão ocultas por enquanto.
 
 journal.window.home.week.load.failed = não foi possível carregar esta semana. recarregue para tentar novamente.
 
@@ -4115,7 +4115,7 @@ journal.window.home.week.peek.thinking = abrir em pensamento →
 
 journal.window.home.week.said.heading = dito por você
 
-journal.window.home.week.said.leave.out.scope = só esta semana muda. o que você disse continua no seu diário.
+journal.window.home.week.said.leave.out.scope = o que você disse continua no seu diário.
 
 journal.window.home.week.said.open = abrir onde você disse isso →
 
@@ -4879,3 +4879,15 @@ journal.window.home.setup.thinking.title = ativar o pensamento
 journal.window.signin.store.locked = o chaveiro no computador que executa seu diário está bloqueado. desbloqueie-o e tente novamente.
 
 journal.window.signin.store.unavailable = seu diário não consegue abrir o armazenamento de chaves no computador que executa seu diário agora. tente novamente em instantes.
+
+journal.window.home.health.imported.headline = o que você importou está no seu diário.
+
+journal.window.home.week.calendar.empty = nenhuma lembrança para mostrar nesta semana.
+
+journal.window.home.week.navigation.calendar = navegar por semana do calendário
+
+journal.window.home.week.navigation.saved = abrir página salva da { $week }
+
+journal.window.home.week.search.pending = sua alteração foi salva, mas a busca ainda pode mostrar os resultados antigos. tente novamente ou procure ajuda.
+
+journal.window.home.week.trash.pending = algumas lembranças e citações salvas estão ocultas até que seu diário consiga verificar o que mudou na lixeira.

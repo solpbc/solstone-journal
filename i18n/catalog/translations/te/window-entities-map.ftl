@@ -5423,3 +5423,5 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
     [one] { $count } పేరు లేని గొంతు
    *[other] { $count } పేరు లేని గొంతులు
 }
+
+journal.window.map.search.unmatched = ఆ సెర్చ్ ఫలితాన్ని మ్యాప్‌లో ఒకే ప్రదేశానికి మీ జర్నల్ సరిపోల్చలేకపోయింది. ఇది మొత్తం రోజు.

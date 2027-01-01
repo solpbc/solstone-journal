@@ -4017,3 +4017,7 @@ journal.cli.sol.speakers.voice.code = గొంతు కోడ్
 journal.cli.sol.speakers.voice.empty = ఈ గొంతుకు నమూనాలు అందుబాటులో లేవు.
 
 journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` రన్ చేయండి. తర్వాత `--lines-digest CODE` తో గొంతుకు పేరు పెట్టడానికి లేదా దాన్ని వదిలివేయడానికి మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.sol.settings.region.help = { $example } లేదా { $kosovo } లాంటి రెండక్షరాల ISO దేశం కోడ్‌తో { $flag } ఉపయోగించండి. జర్నల్ కంప్యూటర్ సెట్టింగ్‌ను మళ్ళీ అనుసరించడానికి { $reset } ఉపయోగించండి.
+
+journal.cli.sol.settings.region.unconfirmed = దేశాన్ని నిర్ధారించలేకపోయింది. { $command } తో తనిఖీ చేయండి. దేశం మారకపోతే, మీ జర్నల్‌ను అప్‌డేట్ చేసి దేశం మార్పును మాత్రమే మళ్ళీ ప్రయత్నించండి.

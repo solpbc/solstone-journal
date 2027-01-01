@@ -2286,9 +2286,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = จากอุป
 
 journal.window.home.visible.text.it.appears.here.as.text = ข้อมูลจะแสดงเป็นข้อความที่นี่
 
-journal.window.home.visible.text.leave.out.of.this.week = เว้นจากสัปดาห์นี้
+journal.window.home.visible.text.leave.out.of.this.week = เว้นจากหน้ารายสัปดาห์
 
-journal.window.home.visible.text.left.out.of.this.week = เว้นจากสัปดาห์นี้แล้ว ·
+journal.window.home.visible.text.left.out.of.this.week = เว้นจากหน้ารายสัปดาห์แล้ว ·
 
 journal.window.home.visible.text.loading.your.week = กำลังโหลดสัปดาห์ของคุณ…
 
@@ -2306,7 +2306,7 @@ journal.window.home.visible.text.often.around.events.only = มักพบร�
 
 journal.window.home.visible.text.on.your.calendar.only = เฉพาะในปฏิทินของคุณ
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = เปลี่ยนเฉพาะสัปดาห์นี้ ความทรงจำยังอยู่ใน journal ของคุณ
+journal.window.home.visible.text.only.this.week.changes.the.memory = ความทรงจำยังอยู่ใน journal ของคุณ
 
 journal.window.home.visible.text.opens.where.it.came.from.so = เปิดไปยังที่มาของข้อมูลเพื่อให้คุณตรวจสอบได้
 
@@ -2438,7 +2438,7 @@ journal.window.home.week.leave.out.apply.failed = เว้นรายการ
 
 journal.window.home.week.leave.out.undo.failed = นำรายการนี้กลับมาไม่ได้ ไม่มีการเปลี่ยนแปลง
 
-journal.window.home.week.left.out.unreadable = ตรวจสอบความทรงจำที่คุณเว้นไว้ไม่ได้ จึงแสดงทั้งหมด
+journal.window.home.week.left.out.unreadable = journal ตรวจสอบสิ่งที่คุณเว้นไว้ไม่ได้ ความทรงจำที่บันทึกไว้และคำพูดที่ยกมาจึงซ่อนอยู่ชั่วคราว
 
 journal.window.home.week.load.failed = โหลดสัปดาห์นี้ไม่ได้ โหลดใหม่เพื่อลองอีกครั้ง
 
@@ -2482,7 +2482,7 @@ journal.window.home.week.peek.thinking = เปิดในหน้าการ
 
 journal.window.home.week.said.heading = สิ่งที่คุณพูด
 
-journal.window.home.week.said.leave.out.scope = เปลี่ยนเฉพาะสัปดาห์นี้ สิ่งที่คุณพูดยังอยู่ใน journal ของคุณ
+journal.window.home.week.said.leave.out.scope = สิ่งที่คุณพูดยังอยู่ใน journal ของคุณ
 
 journal.window.home.week.said.open = เปิดช่วงที่คุณพูด →
 
@@ -2908,9 +2908,9 @@ journal.window.search.agent.document.transcript = ข้อความจาก
 
 journal.window.search.agent.documents = เอกสาร
 
-journal.window.search.agent.entity.attached = จากผู้คนและโครงการใน journal ของคุณ
+journal.window.search.agent.entity.attached = โน้ต
 
-journal.window.search.agent.entity.detected = จากผู้คนและโครงการใน journal ของคุณ
+journal.window.search.agent.entity.detected = โน้ต
 
 journal.window.search.agent.event = เหตุการณ์
 
@@ -2936,7 +2936,7 @@ journal.window.search.agent.note.transcript = ข้อความจากโ�
 
 journal.window.search.agent.objects = วัตถุ
 
-journal.window.search.agent.observation = จากผู้คนและโครงการใน journal ของคุณ
+journal.window.search.agent.observation = โน้ต
 
 journal.window.search.agent.possible.names = ชื่อที่อาจตรงกัน
 
@@ -4919,7 +4919,7 @@ journal.window.home.languages.waits.body = เราใส่ใจภาษา{
 
 journal.window.home.originals.row.preview = ดูช่วงเวลานี้
 
-journal.window.more.dock.pins = แถบด้านล่างแสดง 2 หน้าที่ปักหมุดไว้ก่อน
+journal.window.more.dock.pins = แถบด้านล่างแสดง 2 มุมมองที่ปักหมุดไว้ก่อน
 
 journal.window.more.unfinished.heading = ทำต่อจากที่ค้างไว้
 
@@ -5010,3 +5010,15 @@ journal.window.home.setup.thinking.title = เปิดการคิด
 journal.window.shared.app.trash.days = { $quantity ->
        *[other] ถังขยะตั้งค่าให้ลบรายการถาวรหลังผ่านไป { $days } วัน
     }
+
+journal.window.home.health.imported.headline = สิ่งที่คุณนำเข้าอยู่ใน journal ของคุณแล้ว
+
+journal.window.home.week.calendar.empty = ไม่มีความทรงจำของสัปดาห์นี้ให้แสดง
+
+journal.window.home.week.navigation.calendar = เลือกดูตามสัปดาห์ปฏิทิน
+
+journal.window.home.week.navigation.saved = เปิดหน้าที่บันทึกไว้สำหรับ { $week }
+
+journal.window.home.week.search.pending = บันทึกการเปลี่ยนแปลงของคุณแล้ว แต่การค้นหาอาจยังแสดงผลลัพธ์เดิม ลองอีกครั้งหรือขอความช่วยเหลือ
+
+journal.window.home.week.trash.pending = ความทรงจำที่บันทึกไว้และคำพูดที่ยกมาบางรายการซ่อนอยู่จนกว่า journal ของคุณจะตรวจสอบสิ่งที่เปลี่ยนแปลงในถังขยะได้

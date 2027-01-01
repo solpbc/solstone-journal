@@ -3967,3 +3967,5 @@ journal.cli.signin.store.unavailable = 你的 journal 目前无法打开其所�
 journal.cli.think.plan.muted = 因分面已静音，跳过 { $name }：{ $facets }
 
 journal.cli.think.plan.no.active = 因为没有活跃的分面，跳过 { $name }
+
+journal.cli.transcribe.parakeet.not.installed = Parakeet 的语音文件不在这台电脑上。使用 { $command } 下载，然后再运行一次。

@@ -3159,3 +3159,15 @@ journal.cli.segment.relocation.glow = das ist ein Glow, und ein Glow lässt sich
 journal.cli.segment.relocation.successor = die nächste Aufnahme folgt nicht mehr auf diese, deshalb blieb die nächste unverändert
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = Auslagerung gestoppt: die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet.
+
+journal.cli.talent.hook.week.arguments = verwende think --weekly mit einem einzelnen Datum für --day.
+
+journal.cli.talent.hook.week.changed = der erste Tag der Woche hat sich geändert. prüfe das Land in den Einstellungen, bevor du die wöchentliche Aufgabe erneut ausführst.
+
+journal.cli.talent.hook.week.repair = diese wöchentliche Korrektur steht nicht mehr aus. prüfe die gespeicherte Seite, bevor du eine weitere Korrektur anforderst.
+
+journal.cli.talent.hook.week.start = { $day } liegt mitten in einer Woche. verwende { $start } als ersten Tag oder prüfe das Land in den Einstellungen.
+
+journal.cli.talent.hook.week.unreadable = dein Journal konnte die gespeicherte Woche für { $day } nicht prüfen. prüfe die Dateien in reflections/weekly, bevor du es erneut versuchst.
+
+journal.cli.talent.hook.week.wait = dein Journal konnte die Woche ab { $day } nicht aktualisieren. prüfe die gespeicherte Seite und alle ausstehenden Korrekturen, bevor du es erneut versuchst.

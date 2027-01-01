@@ -3248,13 +3248,13 @@ journal.window.settings.speech.packs.error.unavailable = सध्या तु�
 
 journal.window.settings.speech.packs.heading = स्पीच पॅक
 
-journal.window.settings.speech.packs.intro = ऐच्छिक भाषेच्या फाइल तुमच्या जर्नलच्या कॉम्प्युटरवर राहतात. तुमची डाउनलोड प्राधान्ये तुमच्या जर्नलसोबत जातात.
+journal.window.settings.speech.packs.intro = स्पीच पॅक तुमच्या जर्नलच्या कॉम्प्युटरवर रेकॉर्डिंगचे मजकुरात रूपांतर करतात. पॅकच्या फाइल तिथेच राहतात आणि तुमची डाउनलोड प्राधान्ये तुमच्या जर्नलसोबत जातात.
 
 journal.window.settings.speech.packs.metered.active = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आढळले. तो कॉम्प्युटर मीटर न केलेल्या नेटवर्कवर येईपर्यंत आपोआप डाउनलोड पॉज केले आहेत.
 
 journal.window.settings.speech.packs.metered.unknown = तुमच्या जर्नलच्या कॉम्प्युटरला त्याचे कनेक्शन मीटर केलेले आहे का हे समजत नाही. त्या कनेक्शनला डेटा मर्यादा असल्यास आपोआप डाउनलोड बंद करा.
 
-journal.window.settings.speech.packs.policy.auto.help = चालू असताना, रेकॉर्डिंगला पहिल्यांदा गरज लागल्यावर तुमच्या जर्नलचा कॉम्प्युटर ऐच्छिक स्पीच पॅक आपोआप डाउनलोड करतो. बंद असताना, पॅक आवश्यक असलेली रेकॉर्डिंग तुम्ही तो येथे इंस्टॉल करेपर्यंत प्रतीक्षेत राहतात. इंस्टॉल केलेले पॅक ऑफलाइन काम करत राहतात.
+journal.window.settings.speech.packs.policy.auto.help = चालू असताना, तुमच्या जर्नलला गरज लागल्यावर तुमच्या जर्नलचा कॉम्प्युटर स्पीच पॅक डाउनलोड करतो. बंद असताना, तुम्ही पॅक येथे स्वतः इंस्टॉल करता. तुम्ही तसे करेपर्यंत, Parakeet युरोपियन भाषा ट्रान्सक्राइब करते (त्याच्या फाइल नसल्यास आधी डाउनलोड होतात) आणि इतर भाषांमधील रेकॉर्डिंग प्रतीक्षेत राहतात. इंस्टॉल केलेले पॅक ऑफलाइन काम करत राहतात.
 
 journal.window.settings.speech.packs.policy.auto.label = स्पीच पॅक आपोआप डाउनलोड करा
 
@@ -3374,7 +3374,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
        *[other] या जर्नलमध्ये { $count } रेकॉर्डिंग प्रतीक्षेत आहेत
     }
 
-journal.window.settings.spoken.language.help = इतर डिव्हाइस किंवा इंपोर्टमधून येणाऱ्या रेकॉर्डिंगसह तुमच्या जर्नलमध्ये येणाऱ्या नवीन रेकॉर्डिंगना लागू होते. आधीच प्रतीक्षेत असलेली रेकॉर्डिंग आणि पूर्ण झालेले ट्रान्सक्रिप्ट त्यांची सध्याची भाषा ठेवतात. यामुळे ट्रान्सक्रिप्शनला कोणत्या भाषेची अपेक्षा ठेवावी हे समजते आणि भाषांतर न करता ऐकल्याप्रमाणे शब्द ठेवले जातात.
+journal.window.settings.spoken.language.help = इतर डिव्हाइस किंवा इंपोर्टमधून येणाऱ्या रेकॉर्डिंगसह तुमच्या जर्नलमध्ये येणाऱ्या नवीन रेकॉर्डिंगना लागू होते. पूर्ण झालेले ट्रान्सक्रिप्ट आणि स्पीच पॅकच्या प्रतीक्षेत असलेली बहुतांश रेकॉर्डिंग त्यांची सध्याची भाषा ठेवतात. यामुळे ट्रान्सक्रिप्शनला कोणत्या भाषेची अपेक्षा ठेवावी हे समजते आणि भाषांतर न करता ऐकल्याप्रमाणे शब्द ठेवले जातात. तुम्ही इंग्रजीसोबत स्वीडिशसारखी स्पीच पॅक नसलेली युरोपियन भाषा मिसळून बोलत असल्यास, ती भाषा निवडा: Parakeet स्पीच मॉडेल दोन्ही भाषा ट्रान्सक्राइब करते. तुम्ही निवडलेली भाषा स्पीच पॅक वापरते का हे खालील कार्ड सांगते.
 
 journal.window.settings.spoken.language.option.follow = { $language } (तुमच्या जर्नलची भाषा वापरा)
 
@@ -3606,7 +3606,7 @@ journal.window.settings.tooltip.remove = काढून टाका
 
 journal.window.settings.tooltip.show.token = टोकन दाखवा
 
-journal.window.settings.transcribe.backend.description.local.multilingual = तुमच्या जर्नलच्या कॉम्प्युटरवर चालते: Parakeet इंग्रजी आणि इतर 24 युरोपियन भाषा हाताळते आणि तुम्ही दुसरी सपोर्ट असलेली भाषा निवडल्यास ऐच्छिक लोकल स्पीच पॅक चालतात.
+journal.window.settings.transcribe.backend.description.local.multilingual = तुमच्या जर्नलच्या कॉम्प्युटरवर चालते. ज्या भाषेचा स्पीच पॅक आहे ती भाषा तो वापरते. Parakeet इतर युरोपियन भाषा ट्रान्सक्राइब करते आणि एखाद्या युरोपियन भाषेचा पॅक तयार नसल्यास त्याऐवजी काम करू शकते.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } वापरून डिव्हाइसवर स्पीच रेकग्निशन: mac वर { $slot2 } हेल्पर, linux आणि windows वर सोबत दिलेला { $slot3 } हेल्पर.
 
@@ -4546,3 +4546,39 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact ही �
 journal.window.settings.vision.detail.unknown.category = अज्ञात प्रकार:{ $slot1 }{ $name }
 
 journal.window.settings.clues.card.more = आणखी { $count } वापरात
+
+journal.window.settings.region.current = आठवड्याचा पहिला दिवस { $day } आहे.
+
+journal.window.settings.region.device = जर्नलच्या कॉम्प्युटरची सेटिंग वापरा ({ $country })
+
+journal.window.settings.region.invalid = { $example } किंवा { $kosovo } सारखा दोन अक्षरी ISO देश कोड वापरा. जर्नलच्या कॉम्प्युटरची सेटिंग वापरण्यासाठी { $reset } पाठवा.
+
+journal.window.settings.region.label = देश किंवा प्रदेश
+
+journal.window.settings.region.preview = या निवडीने, आठवड्याचा पहिला दिवस { $day } असेल.
+
+journal.window.settings.region.reload = देश सेव्ह केला. इतर कोणतेही बदल सेव्ह करा, नंतर पुन्हा लोड करा.
+
+journal.window.settings.region.save = देश सेव्ह करा
+
+journal.window.settings.region.unavailable = देश लोड करता आले नाहीत. पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
+
+journal.window.settings.region.unknown = ऑटोमॅटिक (देश अज्ञात)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = त्याऐवजी Parakeet { $language } ट्रान्सक्राइब करेल. त्याच्या स्पीच फाइल तुमच्या जर्नलच्या कॉम्प्युटरवर नसल्यास, त्या आधी डाउनलोड होतात.
+
+journal.window.settings.spoken.language.found.computer = तुमच्या जर्नलने { $language } भाषा निवडली, कारण ती तुमच्या जर्नलच्या कॉम्प्युटरवर किंवा सेटअपसाठी वापरलेल्या ब्राउझरमध्ये सेट केलेल्या भाषांमध्ये आहे. Parakeet { $language } आणि इंग्रजीसह इतर 24 युरोपियन भाषा ट्रान्सक्राइब करते. तुम्ही { $language } बोलत नसल्यास, तुमची भाषा येथे निवडा.
+
+journal.window.settings.spoken.language.found.recordings = तुमच्या जर्नलने { $language } भाषा निवडली, कारण तुमची काही अलीकडची रेकॉर्डिंग या भाषेत आहेत. Parakeet { $language } आणि इंग्रजीसह इतर 24 युरोपियन भाषा ट्रान्सक्राइब करते. तुम्ही { $language } बोलत नसल्यास, तुमची भाषा येथे निवडा.
+
+journal.window.settings.spoken.readiness.manual.optional = तुमच्या जर्नलसाठी आपोआप स्पीच पॅक डाउनलोड बंद आहेत. { $language } स्पीच पॅक वापरण्यासाठी, तो खालील "स्पीच पॅक" मध्ये इंस्टॉल करा.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet { $language } ट्रान्सक्राइब करते. त्याच्या स्पीच फाइल (सुमारे { $size }) आधी तुमच्या जर्नलच्या कॉम्प्युटरवर डाउनलोड होतात आणि त्या येईपर्यंत रेकॉर्डिंग प्रतीक्षेत राहतात.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = सध्या, तुमच्या जर्नलच्या कॉम्प्युटरवर Parakeet { $language } ट्रान्सक्राइब करते.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = स्पीच पॅक आणि { $slot1 } - लोकल प्रोसेसिंग
+
+journal.window.settings.transcribe.language.name.ar = अरबी
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } mac वर चालू शकत नाही. दुसरे बॅकएंड निवडा.

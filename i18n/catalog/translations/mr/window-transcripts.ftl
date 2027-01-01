@@ -1355,9 +1355,9 @@ journal.window.search.agent.document.transcript = दस्तऐवजाचा
 
 journal.window.search.agent.documents = दस्तऐवज
 
-journal.window.search.agent.entity.attached = तुमच्या जर्नलमधील लोक आणि प्रकल्प यांमधून
+journal.window.search.agent.entity.attached = नोट
 
-journal.window.search.agent.entity.detected = तुमच्या जर्नलमधील लोक आणि प्रकल्प यांमधून
+journal.window.search.agent.entity.detected = नोट
 
 journal.window.search.agent.event = इव्हेंट
 
@@ -1383,7 +1383,7 @@ journal.window.search.agent.note.transcript = नोटचा ट्रान्
 
 journal.window.search.agent.objects = वस्तू
 
-journal.window.search.agent.observation = तुमच्या जर्नलमधील लोक आणि प्रकल्प यांमधून
+journal.window.search.agent.observation = नोट
 
 journal.window.search.agent.possible.names = संभाव्य नावे
 
@@ -3754,3 +3754,5 @@ journal.window.search.hit.also.matched = येथेही जुळले: { $
 journal.window.transcripts.browse.gap.source = या स्रोतातून काहीही नाही ({ $span })
 
 journal.window.transcripts.browse.gap.span = काहीही नाही ({ $span })
+
+journal.window.map.search.unmatched = तुमच्या जर्नलला तो शोध परिणाम नकाशावरील एका ठिकाणाशी जुळवता आला नाही. येथे संपूर्ण दिवस दाखवला आहे.

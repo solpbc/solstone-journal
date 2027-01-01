@@ -1332,9 +1332,9 @@ journal.window.search.agent.document.transcript = transkrip dokumen
 
 journal.window.search.agent.documents = dokumen
 
-journal.window.search.agent.entity.attached = dari orang dan proyek di jurnal Anda
+journal.window.search.agent.entity.attached = catatan
 
-journal.window.search.agent.entity.detected = dari orang dan proyek di jurnal Anda
+journal.window.search.agent.entity.detected = catatan
 
 journal.window.search.agent.event = acara
 
@@ -1360,7 +1360,7 @@ journal.window.search.agent.note.transcript = transkrip catatan
 
 journal.window.search.agent.objects = objek
 
-journal.window.search.agent.observation = dari orang dan proyek di jurnal Anda
+journal.window.search.agent.observation = catatan
 
 journal.window.search.agent.possible.names = kemungkinan nama
 
@@ -3696,3 +3696,5 @@ journal.window.search.hit.also.matched = juga cocok di sini: { $kinds }
 journal.window.transcripts.browse.gap.source = tidak ada apa pun dari sumber ini { $span }
 
 journal.window.transcripts.browse.gap.span = tidak ada apa pun { $span }
+
+journal.window.map.search.unmatched = jurnal Anda tidak dapat mencocokkan hasil pencarian tersebut dengan satu titik di peta. berikut seluruh hari tersebut.

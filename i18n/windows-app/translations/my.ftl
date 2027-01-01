@@ -577,3 +577,9 @@ journal.windows.updates.prefs.save.failed = အပ်ဒိတ် ဆက်တ�
 journal.windows.open.page.again = စာမျက်နှာကို ပြန်ဖွင့်ကြည့်
 
 journal.windows.page.unopened = သင့်ဂျာနယ်စာမျက်နှာသည် ဘရောက်ဇာတွင် မပွင့်သေးပါ။ တဘ်အလွတ်တစ်ခု မြင်ရပါက ပိတ်နိုင်သည်။
+
+journal.windows.page.failed = သင့်ဘရောက်ဇာတွင် သင့်ဂျာနယ်ကို ဖွင့်မရပါ။
+
+journal.windows.page.pending = သင့်ဘရောက်ဇာက စာမျက်နှာကို ဖွင့်ရန် စောင့်နေသည်…
+
+journal.windows.status.retrying = သင့်ဂျာနယ်၏ အခြေအနေကို စစ်ဆေးမရပါ။ ဤဝင်းဒိုးက ဆက်လက်စမ်းနေမည်။

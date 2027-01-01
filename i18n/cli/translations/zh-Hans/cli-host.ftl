@@ -3494,3 +3494,7 @@ journal.cli.host.experiences.list.facet.failed = 无法列出分面 { $facet } �
 journal.cli.host.experiences.list.facets.failed = 无法列出分面：{ $error }
 
 journal.cli.host.experiences.list.failed = 无法列出经历：{ $error }
+
+journal.cli.doctor.parakeet.not.used = 此 journal 未在这台电脑上使用 Parakeet
+
+journal.cli.host.install.models.parakeet.not.used = 此 journal 未在这台电脑上使用 Parakeet，因此未下载。如需仍然下载，添加 { $force }。

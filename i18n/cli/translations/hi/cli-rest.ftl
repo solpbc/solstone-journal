@@ -3190,3 +3190,15 @@ journal.cli.segment.relocation.glow = यह एक ग्लो है। ग�
 journal.cli.segment.relocation.successor = अगली रिकॉर्डिंग अब इसके बाद नहीं आती, इसलिए अगली रिकॉर्डिंग जैसी थी वैसी ही रहने दी गई
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = मीडिया दूसरी जगह ले जाना रुका: सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है।
+
+journal.cli.talent.hook.week.arguments = think --weekly के साथ एक ही --day तारीख का इस्तेमाल करें।
+
+journal.cli.talent.hook.week.changed = हफ़्ते का पहला दिन बदल गया है। साप्ताहिक काम फिर चलाने से पहले सेटिंग्स में देश की जाँच करें।
+
+journal.cli.talent.hook.week.repair = यह साप्ताहिक सुधार अब बाकी नहीं है। दूसरा सुधार माँगने से पहले सहेजा गया पेज जाँचें।
+
+journal.cli.talent.hook.week.start = { $day } हफ़्ते के बीच में पड़ता है। पहले दिन के तौर पर { $start } का इस्तेमाल करें या सेटिंग्स में देश जाँचें।
+
+journal.cli.talent.hook.week.unreadable = जर्नल { $day } के सहेजे गए हफ़्ते की जाँच नहीं कर सका। फिर कोशिश करने से पहले reflections/weekly की फ़ाइलें जाँचें।
+
+journal.cli.talent.hook.week.wait = जर्नल { $day } से शुरू होने वाले हफ़्ते को अपडेट नहीं कर सका। फिर कोशिश करने से पहले सहेजा गया पेज और कोई भी बाकी सुधार जाँचें।

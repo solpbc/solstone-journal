@@ -2287,9 +2287,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = စက်မျာ
 
 journal.window.home.visible.text.it.appears.here.as.text = ဤနေရာတွင် စာသားအဖြစ် ပေါ်သည်။
 
-journal.window.home.visible.text.leave.out.of.this.week = ဤအပတ်မှ ချန်ထား
+journal.window.home.visible.text.leave.out.of.this.week = အပတ်စဉ် စာမျက်နှာများမှ ချန်ထား
 
-journal.window.home.visible.text.left.out.of.this.week = ဤအပတ်မှ ချန်ထားသည် ·
+journal.window.home.visible.text.left.out.of.this.week = အပတ်စဉ် စာမျက်နှာများမှ ချန်ထားသည် ·
 
 journal.window.home.visible.text.loading.your.week = ဤအပတ်အတွက် ဖွင့်နေသည်…
 
@@ -2307,7 +2307,7 @@ journal.window.home.visible.text.often.around.events.only = အနီးတွ�
 
 journal.window.home.visible.text.on.your.calendar.only = ပြက္ခဒိန်တွင်သာ
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = ဤအပတ်အတွက်သာ ပြောင်းမည်။ အမှတ်တရသည် ဂျာနယ်ထဲတွင် ရှိနေမည်။
+journal.window.home.visible.text.only.this.week.changes.the.memory = အမှတ်တရသည် သင့်ဂျာနယ်ထဲတွင် ရှိနေမည်။
 
 journal.window.home.visible.text.opens.where.it.came.from.so = ရင်းမြစ်ကို ဖွင့်ပေး၍ ပြန်စစ်နိုင်သည်။
 
@@ -2439,7 +2439,7 @@ journal.window.home.week.leave.out.apply.failed = ဤအရာကို ချ�
 
 journal.window.home.week.leave.out.undo.failed = ဤအရာကို ပြန်ထည့်မရပါ။ ဘာမှ မပြောင်းပါ။
 
-journal.window.home.week.left.out.unreadable = ချန်ထားသည့် အမှတ်တရများကို စစ်မရသဖြင့် အားလုံးကို ပြထားသည်။
+journal.window.home.week.left.out.unreadable = သင့်ဂျာနယ်က ချန်ထားသည်များ စစ်မရပါ။ သိမ်းထားသည့် အမှတ်တရနှင့် ကိုးကားချက်များ ယခု ဖျောက်ထားသည်။
 
 journal.window.home.week.load.failed = အပတ်စဉ် မှတ်တမ်းကို ဖတ်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
 
@@ -2483,7 +2483,7 @@ journal.window.home.week.peek.thinking = စဉ်းစားမှုစာမ
 
 journal.window.home.week.said.heading = ကိုယ်တိုင် ပြောခဲ့သည်
 
-journal.window.home.week.said.leave.out.scope = ဤအပတ်အတွက်သာ ပြောင်းမည်။ ပြောခဲ့သည်များသည် ဂျာနယ်ထဲတွင် ရှိနေမည်။
+journal.window.home.week.said.leave.out.scope = သင် ပြောခဲ့သည်များသည် သင့်ဂျာနယ်ထဲတွင် ရှိနေမည်။
 
 journal.window.home.week.said.open = ပြောခဲ့သည့်နေရာကို ဖွင့် →
 
@@ -2911,9 +2911,9 @@ journal.window.search.agent.document.transcript = စာရွက်စာတမ
 
 journal.window.search.agent.documents = စာရွက်စာတမ်းများ
 
-journal.window.search.agent.entity.attached = သင့်ဂျာနယ်၏ လူများနှင့် ပရောဂျက်များမှ
+journal.window.search.agent.entity.attached = မှတ်စု
 
-journal.window.search.agent.entity.detected = သင့်ဂျာနယ်၏ လူများနှင့် ပရောဂျက်များမှ
+journal.window.search.agent.entity.detected = မှတ်စု
 
 journal.window.search.agent.event = အစီအစဉ်
 
@@ -2939,7 +2939,7 @@ journal.window.search.agent.note.transcript = မှတ်စုမှ ကူး
 
 journal.window.search.agent.objects = ပစ္စည်းများ
 
-journal.window.search.agent.observation = သင့်ဂျာနယ်၏ လူများနှင့် ပရောဂျက်များမှ
+journal.window.search.agent.observation = မှတ်စု
 
 journal.window.search.agent.possible.names = ဖြစ်နိုင်သည့် အမည်များ
 
@@ -4923,7 +4923,7 @@ journal.window.home.languages.waits.body = { $language } ဘာသာစကာ�
 
 journal.window.home.originals.row.preview = ဤအခိုက်အတန့်ကို ကြည့်
 
-journal.window.more.dock.pins = အောက်ဘားတွင် ပထမဆုံး တွယ်ထားသည့် နှစ်ခုကို ပြသည်။
+journal.window.more.dock.pins = အောက်ဘားတွင် ပထမဆုံး တွယ်ထားသည့် မြင်ကွင်းနှစ်ခုကို ပြသည်။
 
 journal.window.more.unfinished.heading = ရပ်ခဲ့သည့်နေရာမှ ပြန်ဆက်
 
@@ -5015,3 +5015,15 @@ journal.window.home.setup.thinking.title = စဉ်းစားမှု ဖွ
 journal.window.shared.app.trash.days = { $quantity ->
    *[other] အမှိုက်ပုံးသည် { $days } ရက်အကြာတွင် အရာများကို အပြီးဖျက်ရန် သတ်မှတ်ထားသည်။
 }
+
+journal.window.home.health.imported.headline = သင် ထည့်သွင်းထားသည်များသည် သင့်ဂျာနယ်ထဲတွင် ရှိသည်။
+
+journal.window.home.week.calendar.empty = ဤအပတ်အတွက် ပြသရန် အမှတ်တရ မရှိပါ။
+
+journal.window.home.week.navigation.calendar = ပြက္ခဒိန်အပတ်အလိုက် ကြည့်
+
+journal.window.home.week.navigation.saved = { $week } အတွက် သိမ်းထားသည့် စာမျက်နှာကို ဖွင့်
+
+journal.window.home.week.search.pending = သင့်ပြောင်းလဲမှုကို သိမ်းပြီးသော်လည်း ရှာဖွေမှုတွင် ရလဒ်ဟောင်းများ ဆက်ပေါ်နေနိုင်သည်။ ထပ်စမ်းပါ သို့မဟုတ် အကူအညီ ရယူပါ။
+
+journal.window.home.week.trash.pending = အမှိုက်ပုံးထဲတွင် ပြောင်းလဲခဲ့သည်များကို သင့်ဂျာနယ်က စစ်ဆေးနိုင်သည့်အထိ သိမ်းထားသည့် အမှတ်တရနှင့် ကိုးကားချက် အချို့ကို ဖျောက်ထားသည်။

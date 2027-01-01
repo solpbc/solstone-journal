@@ -3390,3 +3390,17 @@ journal.cli.talent.work.key = Work स्रोताचा अवैध भा�
 journal.cli.talent.work.read = Work भागाचे निकाल वाचता येत नाहीत: { $error }
 
 journal.cli.talent.work.unavailable = Work स्रोताचा भाग उपलब्ध नाही: { $day }/{ $segment }
+
+journal.cli.host.install.models.parakeet.not.used = हे जर्नल या कॉम्प्युटरवर Parakeet वापरत नाही, त्यामुळे ते डाउनलोड केले नाही. तरीही डाउनलोड करण्यासाठी { $force } जोडा.
+
+journal.cli.talent.hook.week.arguments = एकाच --day तारखेसह think --weekly वापरा.
+
+journal.cli.talent.hook.week.changed = आठवड्याचा पहिला दिवस बदलला आहे. साप्ताहिक टास्क पुन्हा चालवण्यापूर्वी सेटिंग्जमधील देश तपासा.
+
+journal.cli.talent.hook.week.repair = ही साप्ताहिक दुरुस्ती आता बाकी नाही. दुसऱ्या दुरुस्तीची विनंती करण्यापूर्वी सेव्ह केलेले पान तपासा.
+
+journal.cli.talent.hook.week.start = { $day } ही तारीख आठवड्याच्या मधोमध येते. पहिला दिवस म्हणून { $start } वापरा किंवा सेटिंग्जमधील देश तपासा.
+
+journal.cli.talent.hook.week.unreadable = { $day } साठीचा सेव्ह केलेला आठवडा तुमचे जर्नल तपासू शकले नाही. पुन्हा प्रयत्न करण्यापूर्वी reflections/weekly मधील फाइल तपासा.
+
+journal.cli.talent.hook.week.wait = { $day } पासून सुरू होणारा आठवडा तुमचे जर्नल अपडेट करू शकले नाही. पुन्हा प्रयत्न करण्यापूर्वी सेव्ह केलेले पान आणि कोणत्याही बाकी दुरुस्त्या तपासा.

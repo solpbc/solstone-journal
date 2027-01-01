@@ -577,3 +577,9 @@ journal.windows.updates.prefs.save.failed = deine Aktualisierungseinstellungen k
 journal.windows.open.page.again = Öffnen der Seite erneut versuchen
 
 journal.windows.page.unopened = die Seite deines Journals hat sich in deinem Browser noch nicht geöffnet. falls du einen leeren Tab siehst, kannst du ihn schließen.
+
+journal.windows.page.failed = dein Journal konnte nicht in deinem Browser geöffnet werden.
+
+journal.windows.page.pending = wartet darauf, dass dein Browser die Seite öffnet…
+
+journal.windows.status.retrying = der Status deines Journals konnte nicht geprüft werden. dieses Fenster versucht es weiter.

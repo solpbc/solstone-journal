@@ -4158,3 +4158,5 @@ journal.cli.signin.store.unavailable = pour l’instant, ton journal ne peut pas
 journal.cli.think.plan.muted = ignorer { $name } pour les facettes en pause : { $facets }
 
 journal.cli.think.plan.no.active = ignorer { $name }, car aucune facette n’est active
+
+journal.cli.transcribe.parakeet.not.installed = les fichiers vocaux de Parakeet ne sont pas sur cet ordinateur. télécharge-les avec { $command }, puis relance cette commande.

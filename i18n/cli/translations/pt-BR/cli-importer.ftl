@@ -4416,3 +4416,5 @@ journal.cli.signin.store.unavailable = seu diário não consegue abrir o armazen
 journal.cli.think.plan.muted = pular { $name } nas facetas em pausa: { $facets }
 
 journal.cli.think.plan.no.active = pular { $name } porque nenhuma faceta está ativa
+
+journal.cli.doctor.parakeet.not.used = este diário não usa o Parakeet neste computador

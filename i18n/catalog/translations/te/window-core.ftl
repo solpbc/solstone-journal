@@ -2489,9 +2489,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = మీ పరి�
 
 journal.window.home.visible.text.it.appears.here.as.text = అది ఇక్కడ వచనంగా కనిపిస్తుంది.
 
-journal.window.home.visible.text.leave.out.of.this.week = ఈ వారం నుండి మినహాయించండి
+journal.window.home.visible.text.leave.out.of.this.week = వారపు పేజీల నుండి మినహాయించండి
 
-journal.window.home.visible.text.left.out.of.this.week = ఈ వారం నుంచి మినహాయించబడింది ·
+journal.window.home.visible.text.left.out.of.this.week = వారపు పేజీల నుంచి మినహాయించబడింది ·
 
 journal.window.home.visible.text.loading.your.week = మీ వారం లోడ్ అవుతోంది…
 
@@ -2509,7 +2509,7 @@ journal.window.home.visible.text.often.around.events.only = తరచూ మీ�
 
 journal.window.home.visible.text.on.your.calendar.only = మీ క్యాలెండర్‌లో మాత్రమే
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = ఈ వారం మాత్రమే మారుతుంది. జ్ఞాపకం మీ జర్నల్‌లో ఉంటుంది.
+journal.window.home.visible.text.only.this.week.changes.the.memory = జ్ఞాపకం మీ జర్నల్‌లో ఉంటుంది.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = మూలంలోనే తెరుచుకుంటుంది, అక్కడే మీరు సరిచూడవచ్చు.
 
@@ -2645,7 +2645,7 @@ journal.window.home.week.leave.out.apply.failed = దీన్ని మిన�
 
 journal.window.home.week.leave.out.undo.failed = దీన్ని మళ్లీ చూపించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
-journal.window.home.week.left.out.unreadable = మీరు మినహాయించిన జ్ఞాపకాలను తనిఖీ చేయలేకపోయాం. అందుకే అన్నీ కనిపిస్తున్నాయి.
+journal.window.home.week.left.out.unreadable = మీరు మినహాయించినవి జర్నల్ తనిఖీ చేయలేకపోతోంది. సేవ్ చేసిన జ్ఞాపకాలు, కోట్‌లు ఇప్పుడు దాచి ఉన్నాయి.
 
 journal.window.home.week.load.failed = ఈ వారాన్ని లోడ్ చేయలేకపోయాం. మరోసారి లోడ్ చేసి చూడండి.
 
@@ -2689,7 +2689,7 @@ journal.window.home.week.peek.thinking = దీన్ని ఆలోచనల�
 
 journal.window.home.week.said.heading = మీరు చెప్పింది
 
-journal.window.home.week.said.leave.out.scope = ఈ వారం మాత్రమే మారుతుంది. మీరు చెప్పింది మీ జర్నల్‌లో ఉంటుంది.
+journal.window.home.week.said.leave.out.scope = మీరు చెప్పింది మీ జర్నల్‌లో ఉంటుంది.
 
 journal.window.home.week.said.open = మీరు చెప్పిన చోటు తెరవండి →
 
@@ -3127,9 +3127,9 @@ journal.window.search.agent.document.transcript = డాక్యుమెంట
 
 journal.window.search.agent.documents = డాక్యుమెంట్‌లు
 
-journal.window.search.agent.entity.attached = మీ జర్నల్‌లోని వ్యక్తులు, ప్రాజెక్ట్‌ల నుండి
+journal.window.search.agent.entity.attached = నోట్
 
-journal.window.search.agent.entity.detected = మీ జర్నల్‌లోని వ్యక్తులు, ప్రాజెక్ట్‌ల నుండి
+journal.window.search.agent.entity.detected = నోట్
 
 journal.window.search.agent.event = ఈవెంట్
 
@@ -3155,7 +3155,7 @@ journal.window.search.agent.note.transcript = నోట్ ట్రాన్స
 
 journal.window.search.agent.objects = వస్తువులు
 
-journal.window.search.agent.observation = మీ జర్నల్‌లోని వ్యక్తులు, ప్రాజెక్ట్‌ల నుండి
+journal.window.search.agent.observation = నోట్
 
 journal.window.search.agent.possible.names = సాధ్యమైన పేర్లు
 
@@ -5320,3 +5320,15 @@ journal.window.shared.app.trash.days = { $quantity ->
     [one] 1 రోజు తర్వాత అంశాలను తుడిచివేసేలా ట్రాష్ సెట్ అయి ఉంది.
    *[other] { $days } రోజుల తర్వాత అంశాలను తుడిచివేసేలా ట్రాష్ సెట్ అయి ఉంది.
 }
+
+journal.window.home.health.imported.headline = మీరు దిగుమతి చేసినది మీ జర్నల్‌లో ఉంది.
+
+journal.window.home.week.calendar.empty = ఈ వారానికి చూపించడానికి జ్ఞాపకాలు లేవు.
+
+journal.window.home.week.navigation.calendar = క్యాలెండర్ వారం ప్రకారం చూడండి
+
+journal.window.home.week.navigation.saved = { $week } కోసం సేవ్ చేసిన పేజీని తెరవండి
+
+journal.window.home.week.search.pending = మీ మార్పు సేవ్ అయింది, కానీ సెర్చ్ ఇంకా పాత ఫలితాలనే చూపించవచ్చు. మళ్ళీ ప్రయత్నించండి లేదా సహాయం పొందండి.
+
+journal.window.home.week.trash.pending = ట్రాష్‌లో ఏమి మారిందో మీ జర్నల్ తనిఖీ చేయగలిగే వరకు కొన్ని సేవ్ చేసిన జ్ఞాపకాలు, కోట్‌లు దాచి ఉంటాయి.

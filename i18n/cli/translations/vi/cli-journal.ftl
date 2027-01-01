@@ -3391,3 +3391,5 @@ journal.cli.journal.archive.import.hidden.partial = một số địa điểm ho
 journal.cli.journal.archive.space.floor = bản sao này có thể để lại quá ít dung lượng cho nhật ký của bạn. lần xuất vẫn sẽ chạy.
 
 journal.cli.journal.archive.space.short = ổ đĩa bạn đã chọn có thể không đủ chỗ cho bản sao này. lần xuất vẫn sẽ chạy.
+
+journal.cli.transcribe.parakeet.not.installed = tệp nhận dạng lời nói của Parakeet không có trên máy tính này. tải xuống bằng { $command }, rồi chạy lại lệnh này.

@@ -3871,3 +3871,7 @@ journal.cli.sol.speakers.voice.code = आवाज कोड
 journal.cli.sol.speakers.voice.empty = या आवाजासाठी कोणतेही नमुने उपलब्ध नाहीत.
 
 journal.cli.sol.speakers.voice.required = `solstone call speakers presence { $cluster_id }` चालवा. त्यानंतर `--lines-digest CODE` देऊन आवाजाला नाव देण्याचा किंवा डिसमिस करण्याचा पुन्हा प्रयत्न करा.
+
+journal.cli.sol.settings.region.help = { $example } किंवा { $kosovo } सारख्या दोन अक्षरी ISO देश कोडसह { $flag } वापरा. जर्नलच्या कॉम्प्युटरची सेटिंग पुन्हा वापरण्यासाठी { $reset } वापरा.
+
+journal.cli.sol.settings.region.unconfirmed = देशाची पुष्टी करता आली नाही. { $command } वापरून तपासा. देश बदलला नसल्यास, तुमचे जर्नल अपडेट करा आणि फक्त देश बदलण्याचा पुन्हा प्रयत्न करा.

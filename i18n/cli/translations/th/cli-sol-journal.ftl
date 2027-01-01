@@ -3833,3 +3833,7 @@ journal.cli.sol.speakers.voice.code = รหัสเสียง
 journal.cli.sol.speakers.voice.empty = ไม่มีตัวอย่างสำหรับเสียงนี้
 
 journal.cli.sol.speakers.voice.required = รัน `solstone call speakers presence { $cluster_id }` แล้วลองตั้งชื่อหรือละทิ้งเสียงนั้นอีกครั้งด้วย `--lines-digest CODE`
+
+journal.cli.sol.settings.region.help = ใช้ { $flag } พร้อมรหัสประเทศ ISO 2 ตัวอักษร เช่น { $example } หรือ { $kosovo } ใช้ { $reset } เพื่อกลับไปใช้การตั้งค่าของคอมพิวเตอร์ที่ journal ทำงานอยู่
+
+journal.cli.sol.settings.region.unconfirmed = ยืนยันประเทศไม่ได้ ตรวจสอบด้วย { $command } หากประเทศไม่เปลี่ยน ให้อัปเดต journal แล้วลองเปลี่ยนเฉพาะประเทศอีกครั้ง

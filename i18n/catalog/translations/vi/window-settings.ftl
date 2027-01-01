@@ -3256,13 +3256,13 @@ journal.window.settings.speech.packs.error.unavailable = chưa kết nối đư�
 
 journal.window.settings.speech.packs.heading = gói nhận dạng lời nói
 
-journal.window.settings.speech.packs.intro = các tệp ngôn ngữ tùy chọn nằm trên máy chạy nhật ký. tùy chọn tải xuống đi theo nhật ký của bạn.
+journal.window.settings.speech.packs.intro = gói nhận dạng lời nói chuyển bản ghi âm thành văn bản trên máy chạy nhật ký. tệp của gói ở lại đó, và tùy chọn tải xuống đi theo nhật ký của bạn.
 
 journal.window.settings.speech.packs.metered.active = đã thấy kết nối có giới hạn dữ liệu trên máy chạy nhật ký. tự động tải xuống sẽ tạm dừng cho đến khi máy dùng mạng không giới hạn dữ liệu.
 
 journal.window.settings.speech.packs.metered.unknown = máy chạy nhật ký không biết kết nối mạng có giới hạn dữ liệu hay không. hãy tắt tự động tải xuống nếu mạng đó bị giới hạn dung lượng.
 
-journal.window.settings.speech.packs.policy.auto.help = khi bật, máy chạy nhật ký sẽ tự tải xuống gói nhận dạng lời nói tùy chọn lần đầu một bản ghi âm cần đến. khi tắt, các bản ghi âm cần gói sẽ chờ cho đến khi bạn cài ở đây. gói đã cài vẫn chạy ngoại tuyến.
+journal.window.settings.speech.packs.policy.auto.help = khi bật, máy chạy nhật ký sẽ tải xuống gói nhận dạng lời nói khi nhật ký của bạn cần đến. khi tắt, bạn tự cài gói ở đây. trước khi bạn cài, Parakeet chép lời các ngôn ngữ châu Âu (tệp của Parakeet sẽ tải xuống trước nếu chưa có), và bản ghi âm bằng ngôn ngữ khác sẽ chờ. gói đã cài vẫn chạy ngoại tuyến.
 
 journal.window.settings.speech.packs.policy.auto.label = tự động tải xuống gói nhận dạng lời nói
 
@@ -3382,7 +3382,7 @@ journal.window.settings.speech.packs.waiting =
     *[other] { $count } bản ghi âm đang chờ trong nhật ký này
 }
 
-journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản ghi âm đang chờ và bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại. mục này báo cho phần chép lời biết sẽ nghe ngôn ngữ nào và giữ nguyên lời nói như nghe được, không dịch.
+journal.window.settings.spoken.language.help = áp dụng cho bản ghi âm mới đến nhật ký, kể cả từ thiết bị khác hoặc bản nhập. bản chép lời đã xong vẫn giữ nguyên ngôn ngữ hiện tại, và phần lớn bản ghi âm đang chờ gói nhận dạng lời nói cũng vậy. mục này báo cho phần chép lời biết sẽ nghe ngôn ngữ nào và giữ nguyên lời nói như nghe được, không dịch. nếu bạn nói xen tiếng Anh với một ngôn ngữ châu Âu không có gói nhận dạng lời nói, chẳng hạn tiếng Thụy Điển, hãy chọn ngôn ngữ đó: mô hình lời nói Parakeet chép lời được cả hai. thẻ bên dưới cho biết ngôn ngữ bạn chọn có dùng gói nhận dạng lời nói hay không.
 
 journal.window.settings.spoken.language.option.follow = { $language } (theo ngôn ngữ nhật ký)
 
@@ -3602,7 +3602,7 @@ journal.window.settings.tooltip.remove = gỡ
 
 journal.window.settings.tooltip.show.token = hiện token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = chạy trên máy chạy nhật ký: Parakeet xử lý tiếng Anh và 24 ngôn ngữ châu Âu khác, còn gói nhận dạng lời nói tùy chọn trên máy chạy khi bạn chọn ngôn ngữ khác được hỗ trợ.
+journal.window.settings.transcribe.backend.description.local.multilingual = chạy trên máy chạy nhật ký. ngôn ngữ nào có gói nhận dạng lời nói sẽ dùng gói đó. Parakeet chép lời các ngôn ngữ châu Âu khác và có thể thay thế khi gói của một ngôn ngữ châu Âu chưa sẵn sàng.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = nhận dạng lời nói trên thiết bị bằng { $slot1 }: trình trợ giúp { $slot2 } trên mac, trình trợ giúp { $slot3 } đi kèm trên linux và windows.
 
@@ -4525,3 +4525,39 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = bạn c
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact phải là danh sách chuỗi
 
 journal.window.settings.vision.detail.unknown.category = danh mục không rõ:{ $slot1 }{ $name }
+
+journal.window.settings.region.current = tuần bắt đầu vào { $day }.
+
+journal.window.settings.region.device = dùng cài đặt của máy chạy nhật ký ({ $country })
+
+journal.window.settings.region.invalid = dùng mã quốc gia ISO gồm hai chữ cái, chẳng hạn { $example } hoặc { $kosovo }. gửi { $reset } để dùng cài đặt của máy chạy nhật ký.
+
+journal.window.settings.region.label = quốc gia hoặc khu vực
+
+journal.window.settings.region.preview = với lựa chọn này, tuần sẽ bắt đầu vào { $day }.
+
+journal.window.settings.region.reload = đã lưu quốc gia. lưu các chỉnh sửa khác, rồi tải lại.
+
+journal.window.settings.region.save = lưu quốc gia
+
+journal.window.settings.region.unavailable = không tải được danh sách quốc gia. tải lại để thử lại.
+
+journal.window.settings.region.unknown = tự động (không rõ quốc gia)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = thay vào đó, Parakeet sẽ chép lời { $language }. nếu chưa có tệp nhận dạng lời nói của Parakeet trên máy chạy nhật ký, các tệp đó sẽ tải xuống trước.
+
+journal.window.settings.spoken.language.found.computer = nhật ký của bạn đã chọn { $language } vì ngôn ngữ này nằm trong các ngôn ngữ đặt trên máy chạy nhật ký hoặc trong trình duyệt bạn dùng khi thiết lập ban đầu. Parakeet chép lời { $language } và 24 ngôn ngữ châu Âu khác, gồm cả tiếng Anh. nếu bạn không nói { $language }, hãy chọn ngôn ngữ của bạn ở đây.
+
+journal.window.settings.spoken.language.found.recordings = nhật ký của bạn đã chọn { $language } vì một số bản ghi âm gần đây dùng ngôn ngữ này. Parakeet chép lời { $language } và 24 ngôn ngữ châu Âu khác, gồm cả tiếng Anh. nếu bạn không nói { $language }, hãy chọn ngôn ngữ của bạn ở đây.
+
+journal.window.settings.spoken.readiness.manual.optional = tự động tải xuống gói nhận dạng lời nói đang tắt cho nhật ký của bạn. để dùng gói nhận dạng lời nói { $language }, hãy cài ở mục gói nhận dạng lời nói bên dưới.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet chép lời { $language }. tệp nhận dạng lời nói của Parakeet (khoảng { $size }) sẽ tải xuống máy chạy nhật ký trước, và bản ghi âm sẽ chờ cho đến khi tải xong.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = tạm thời, Parakeet chép lời { $language } trên máy chạy nhật ký.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = gói nhận dạng lời nói và { $slot1 } - xử lý trên máy
+
+journal.window.settings.transcribe.language.name.ar = tiếng Ả Rập
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } không chạy được trên máy mac. chọn backend kia.

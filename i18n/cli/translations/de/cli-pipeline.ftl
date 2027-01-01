@@ -4058,3 +4058,5 @@ journal.cli.signin.store.unavailable = dein Journal kann den Schlüsselspeicher 
 journal.cli.think.plan.muted = { $name } wegen stummgeschalteter Facetten überspringen: { $facets }
 
 journal.cli.think.plan.no.active = { $name } überspringen, weil keine Facette aktiv ist
+
+journal.cli.transcribe.parakeet.not.installed = die Sprachdateien von Parakeet sind nicht auf diesem Computer vorhanden. lade sie mit { $command } herunter und führe das dann erneut aus.

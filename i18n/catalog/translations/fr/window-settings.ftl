@@ -6555,7 +6555,7 @@ journal.window.settings.transcribe.language.name.mr = marathi
 journal.window.settings.transcribe.language.name.vi = vietnamien
 journal.window.settings.transcribe.language.name.ko = coréen
 
-journal.window.settings.transcribe.backend.description.local.multilingual = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent quand tu choisis une autre langue prise en charge.
+journal.window.settings.transcribe.backend.description.local.multilingual = s’exécute sur l’ordinateur de ton journal. toute langue disposant d’un pack vocal l’utilise. Parakeet transcrit les autres langues européennes et peut prendre le relais quand le pack d’une langue européenne n’est pas prêt.
 
 journal.window.settings.field.label.spoken.language = langue parlée
 
@@ -6563,7 +6563,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (suivre la
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (indisponible)
 
-journal.window.settings.spoken.language.help = s’applique aux enregistrements à mesure qu’ils arrivent dans ton journal, y compris ceux venant d’autres appareils ou d’importations. les enregistrements déjà en attente et les transcriptions terminées gardent leur langue actuelle. cela indique à la transcription quelle langue attendre et conserve les mots tels qu’ils ont été entendus, sans les traduire.
+journal.window.settings.spoken.language.help = s’applique aux enregistrements à mesure qu’ils arrivent dans ton journal, y compris ceux venant d’autres appareils ou d’importations. les transcriptions terminées gardent leur langue actuelle, tout comme la plupart des enregistrements en attente d’un pack vocal. cela indique à la transcription quelle langue attendre et conserve les mots tels qu’ils ont été entendus, sans les traduire. si tu mélanges l’anglais avec une langue européenne sans pack vocal, comme le suédois, choisis cette langue : le modèle vocal Parakeet transcrit les deux. la carte ci-dessous indique si la langue que tu as choisie utilise un pack vocal.
 
 journal.window.settings.spoken.language.profile.link = les synthèses et les résumés utilisent { $link_start }la langue de ton journal dans le profil{ $link_end }.
 
@@ -6635,11 +6635,11 @@ journal.window.settings.spoken.readiness.open.thinking = ouvrir la réflexion
 
 journal.window.settings.speech.packs.heading = packs vocaux
 
-journal.window.settings.speech.packs.intro = les fichiers de langue optionnels restent sur l’ordinateur de ton journal. tes préférences de téléchargement suivent ton journal.
+journal.window.settings.speech.packs.intro = les packs vocaux transforment les enregistrements en texte sur l’ordinateur de ton journal. les fichiers des packs y restent, et tes préférences de téléchargement suivent ton journal.
 
 journal.window.settings.speech.packs.policy.auto.label = télécharger automatiquement les packs vocaux
 
-journal.window.settings.speech.packs.policy.auto.help = quand cette option est activée, l’ordinateur de ton journal télécharge un pack vocal optionnel la première fois qu’un enregistrement en a besoin. quand elle est désactivée, les enregistrements qui ont besoin d’un pack attendent que tu l’installes ici. les packs installés continuent de fonctionner hors ligne.
+journal.window.settings.speech.packs.policy.auto.help = quand cette option est activée, l’ordinateur de ton journal télécharge un pack vocal quand ton journal en a besoin. quand elle est désactivée, tu installes les packs ici toi-même. en attendant, Parakeet transcrit les langues européennes (ses propres fichiers sont téléchargés d’abord s’ils ne sont pas présents), et les enregistrements dans d’autres langues attendent. les packs installés continuent de fonctionner hors ligne.
 
 journal.window.settings.speech.packs.policy.auto.paused.active = les téléchargements automatiques sont désactivés. le téléchargement automatique en cours s’est mis en pause avec { $saved } enregistrés.
 
@@ -8371,3 +8371,117 @@ journal.window.signin.store.locked = le trousseau de clés de l’ordinateur qui
 journal.window.signin.store.unavailable = pour l’instant, ton journal ne peut pas ouvrir le magasin de clés sur l’ordinateur qui le fait tourner. réessaie dans un instant.
 
 journal.window.system.health.index.checking = vérification de la recherche…
+
+journal.window.settings.region.current = les semaines commencent le { $day }.
+
+journal.window.settings.region.device = utiliser le paramètre de l’ordinateur du journal ({ $country })
+
+journal.window.settings.region.invalid = utilise un code pays ISO à deux lettres comme { $example } ou { $kosovo }. envoie { $reset } pour utiliser le paramètre de l’ordinateur du journal.
+
+journal.window.settings.region.label = pays ou région
+
+journal.window.settings.region.preview = avec ce choix, les semaines commenceront le { $day }.
+
+journal.window.settings.region.reload = pays enregistré. enregistre tes autres modifications, puis recharge la page.
+
+journal.window.settings.region.save = enregistrer le pays
+
+journal.window.settings.region.unavailable = impossible de charger les pays. recharge la page pour réessayer.
+
+journal.window.settings.region.unknown = automatique (pays inconnu)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = Parakeet transcrira en { $language } à la place. si ses fichiers vocaux ne sont pas sur l’ordinateur de ton journal, ils seront téléchargés d’abord.
+
+journal.window.settings.spoken.language.found.computer = ton journal a choisi cette langue ({ $language }) parce qu’elle figure parmi les langues configurées sur l’ordinateur de ton journal ou dans le navigateur utilisé pour la configuration. Parakeet transcrit en { $language } et dans 24 autres langues européennes, dont l’anglais. si tu ne parles pas { $language }, choisis ta langue ici.
+
+journal.window.settings.spoken.language.found.recordings = ton journal a choisi cette langue ({ $language }) parce que c’est celle de certains de tes enregistrements récents. Parakeet transcrit en { $language } et dans 24 autres langues européennes, dont l’anglais. si tu ne parles pas { $language }, choisis ta langue ici.
+
+journal.window.settings.spoken.readiness.manual.optional = les téléchargements automatiques de packs vocaux sont désactivés pour ton journal. pour utiliser le pack vocal en { $language }, installe-le dans la section "packs vocaux" ci-dessous.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet transcrit en { $language }. ses fichiers vocaux (environ { $size }) sont téléchargés d’abord sur l’ordinateur de ton journal, et les enregistrements attendent qu’ils soient là.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = pour l’instant, Parakeet transcrit en { $language } sur l’ordinateur de ton journal.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = packs vocaux et { $slot1 } - traitement local
+
+journal.window.settings.transcribe.language.name.ar = arabe
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } ne peut pas s’exécuter sur un mac. choisis l’autre moteur.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] sélectionner { $count } mention j’aime sur cette plage de dates
+    [many] sélectionner toutes les mentions j’aime ({ $count }) sur toutes les pages
+   *[other] sélectionner toutes les mentions j’aime ({ $count }) sur toutes les pages
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] { $count } mention j’aime récupérée.
+    [many] { $count } de mentions j’aime récupérées.
+   *[other] { $count } mentions j’aime récupérées.
+}
+
+journal.window.sources.bluesky.likes.clear = effacer la sélection
+
+journal.window.sources.bluesky.likes.dates = choisis une date de début antérieure ou égale à la date de fin.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] tu peux récupérer ces mentions j’aime depuis la corbeille pendant { $count } jour.
+    [many] tu peux récupérer ces mentions j’aime depuis la corbeille pendant { $count } de jours.
+   *[other] tu peux récupérer ces mentions j’aime depuis la corbeille pendant { $count } jours.
+}
+
+journal.window.sources.bluesky.likes.empty = aucune mention j’aime enregistrée sur cette plage de dates.
+
+journal.window.sources.bluesky.likes.error = impossible de charger ces mentions j’aime. ferme cette fenêtre et examine de nouveau tes mentions j’aime enregistrées.
+
+journal.window.sources.bluesky.likes.from = du
+
+journal.window.sources.bluesky.likes.future = les nouvelles mentions j’aime continueront d’arriver dans ton journal. pour arrêter cela, modifie ce qui entre depuis ce compte.
+
+journal.window.sources.bluesky.likes.loading = chargement des mentions j’aime enregistrées…
+
+journal.window.sources.bluesky.likes.local = cela ne modifie que ton journal. tes mentions j’aime sur Bluesky restent telles quelles. les résumés dans ton journal peuvent encore les mentionner.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] déplacer { $count } mention j’aime vers la corbeille
+    [many] déplacer { $count } de mentions j’aime vers la corbeille
+   *[other] déplacer { $count } mentions j’aime vers la corbeille
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] { $count } mention j’aime déplacée vers la corbeille.
+    [many] { $count } de mentions j’aime déplacées vers la corbeille.
+   *[other] { $count } mentions j’aime déplacées vers la corbeille.
+}
+
+journal.window.sources.bluesky.likes.moving = déplacement des mentions j’aime vers la corbeille · { $done } sur { $total }
+
+journal.window.sources.bluesky.likes.next = plus anciennes
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } sur { $total }
+
+journal.window.sources.bluesky.likes.previous = plus récentes
+
+journal.window.sources.bluesky.likes.recovering = récupération des mentions j’aime · { $done } sur { $total }
+
+journal.window.sources.bluesky.likes.retry = tu peux quitter cette vue. si ton journal vérifie Bluesky, il terminera d’abord sa vérification.
+
+journal.window.sources.bluesky.likes.review = examiner les mentions j’aime enregistrées
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] { $count } mention j’aime ignorée, car elle a changé ou était indisponible.
+    [many] { $count } de mentions j’aime ignorées, car elles ont changé ou étaient indisponibles.
+   *[other] { $count } mentions j’aime ignorées, car elles ont changé ou étaient indisponibles.
+}
+
+journal.window.sources.bluesky.likes.through = au
+
+journal.window.sources.bluesky.likes.title = mentions j’aime enregistrées du compte { $account }
+
+journal.window.sources.bluesky.likes.trash = ouvrir la corbeille
+
+journal.window.sources.bluesky.likes.undo = récupérer ces mentions j’aime
+
+journal.window.sources.bluesky.likes.unknown = publication indisponible
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = la limite d’utilisation de ton fournisseur d’IA a été atteinte. vérifie ton offre ou ta clé dans la vue réflexion

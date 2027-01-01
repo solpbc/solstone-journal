@@ -2412,9 +2412,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = 来自你的设备
 
 journal.window.home.visible.text.it.appears.here.as.text = 它会在这里显示为文本。
 
-journal.window.home.visible.text.leave.out.of.this.week = 从本周排除
+journal.window.home.visible.text.leave.out.of.this.week = 从每周页面排除
 
-journal.window.home.visible.text.left.out.of.this.week = 已从本周排除 ·
+journal.window.home.visible.text.left.out.of.this.week = 已从每周页面排除 ·
 
 journal.window.home.visible.text.loading.your.week = 正在加载你的这一周…
 
@@ -2432,7 +2432,7 @@ journal.window.home.visible.text.often.around.events.only = 常在一起，仅�
 
 journal.window.home.visible.text.on.your.calendar.only = 仅在你的日历上
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = 只有本周会改变。这条记忆仍留在你的 journal 里。
+journal.window.home.visible.text.only.this.week.changes.the.memory = 这条记忆仍留在你的 journal 里。
 
 journal.window.home.visible.text.opens.where.it.came.from.so = 打开它的来源，以便你检查。
 
@@ -2567,7 +2567,7 @@ journal.window.home.week.leave.out.apply.failed = 无法排除这项。没有任
 
 journal.window.home.week.leave.out.undo.failed = 无法恢复这项。没有任何改动。
 
-journal.window.home.week.left.out.unreadable = 你排除的记忆无法检查，所以现在显示全部内容。
+journal.window.home.week.left.out.unreadable = 你的 journal 无法检查你排除的内容。已保存的记忆和引用暂时隐藏。
 
 journal.window.home.week.load.failed = 无法加载这一周。重新加载后再试。
 
@@ -2611,7 +2611,7 @@ journal.window.home.week.peek.thinking = 在思考中打开 →
 
 journal.window.home.week.said.heading = 你说的
 
-journal.window.home.week.said.leave.out.scope = 只有本周会改变。你说的话仍留在你的 journal 里。
+journal.window.home.week.said.leave.out.scope = 你说的话仍留在你的 journal 里。
 
 journal.window.home.week.said.open = 打开你说这话的地方 →
 
@@ -3037,9 +3037,9 @@ journal.window.search.agent.document.transcript = 文档转写
 
 journal.window.search.agent.documents = 文档
 
-journal.window.search.agent.entity.attached = 来自你的 journal 的人和项目
+journal.window.search.agent.entity.attached = 笔记
 
-journal.window.search.agent.entity.detected = 来自你的 journal 的人和项目
+journal.window.search.agent.entity.detected = 笔记
 
 journal.window.search.agent.event = 日程
 
@@ -3065,7 +3065,7 @@ journal.window.search.agent.note.transcript = 笔记转写
 
 journal.window.search.agent.objects = 物体
 
-journal.window.search.agent.observation = 来自你的 journal 的人和项目
+journal.window.search.agent.observation = 笔记
 
 journal.window.search.agent.possible.names = 可能的名称
 
@@ -5170,3 +5170,15 @@ journal.window.home.setup.thinking.title = 打开思考
 journal.window.shared.app.trash.days = { $quantity ->
     *[other] 回收站设置为在 { $days } 天后抹掉内容。
 }
+
+journal.window.home.health.imported.headline = 你导入的内容已在你的 journal 里。
+
+journal.window.home.week.calendar.empty = 本周没有可显示的记忆。
+
+journal.window.home.week.navigation.calendar = 按日历周浏览
+
+journal.window.home.week.navigation.saved = 打开 { $week }的已保存页面
+
+journal.window.home.week.search.pending = 你的更改已保存，但搜索仍可能显示旧结果。重试或获取帮助。
+
+journal.window.home.week.trash.pending = 在你的 journal 能够检查回收站里的更改之前，部分已保存的记忆和引用会暂时隐藏。

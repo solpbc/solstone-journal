@@ -3067,3 +3067,15 @@ journal.cli.segment.relocation.glow = รายการนี้คือ glow 
 journal.cli.segment.relocation.successor = ไฟล์ที่บันทึกไว้ถัดไปไม่ได้ต่อจากไฟล์นี้แล้ว จึงคงไฟล์ถัดไปไว้ตามเดิม
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = หยุดการย้ายออกจากเครื่อง: ยังไม่ได้เปิดใช้งานข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
+
+journal.cli.talent.hook.week.arguments = ใช้ think --weekly พร้อมวันที่ --day เพียงวันเดียว
+
+journal.cli.talent.hook.week.changed = วันแรกของสัปดาห์เปลี่ยนไป ตรวจสอบประเทศในการตั้งค่าก่อนรันงานรายสัปดาห์อีกครั้ง
+
+journal.cli.talent.hook.week.repair = การแก้ไขรายสัปดาห์นี้ไม่ได้รอดำเนินการแล้ว ตรวจสอบหน้าที่บันทึกไว้ก่อนขอแก้ไขอีกครั้ง
+
+journal.cli.talent.hook.week.start = { $day } อยู่ระหว่างสัปดาห์ ใช้ { $start } เป็นวันแรก หรือตรวจสอบประเทศในการตั้งค่า
+
+journal.cli.talent.hook.week.unreadable = journal ตรวจสอบสัปดาห์ที่บันทึกไว้สำหรับ { $day } ไม่ได้ ตรวจสอบไฟล์ใน reflections/weekly ก่อนลองอีกครั้ง
+
+journal.cli.talent.hook.week.wait = journal อัปเดตสัปดาห์ที่เริ่มวันที่ { $day } ไม่ได้ ตรวจสอบหน้าที่บันทึกไว้และการแก้ไขที่รอดำเนินการอยู่ก่อนลองอีกครั้ง

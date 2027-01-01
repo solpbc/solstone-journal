@@ -5370,3 +5370,5 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
     [one] { $count } बिना नाम वाली आवाज़
    *[other] { $count } बिना नाम वाली आवाज़ें
 }
+
+journal.window.map.search.unmatched = आपका जर्नल उस खोज परिणाम का नक्शे की किसी एक जगह से मेल नहीं बैठा सका। यहाँ पूरा दिन है।

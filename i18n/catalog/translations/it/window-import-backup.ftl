@@ -5438,3 +5438,5 @@ journal.window.backup.linked.chronicle = il backup si è interrotto perché chro
 journal.window.backup.linked.folders = l'ultimo backup ha salvato i collegamenti a queste cartelle, ma ha lasciato fuori i loro contenuti: { $folders }
 
 journal.window.import.detail.merge.choices.hidden = luoghi o nomi che hai nascosto nell'archivio compresso sono nascosti anche qui.
+
+journal.window.backup.copy.action.labels.confirm.key = conferma la chiave

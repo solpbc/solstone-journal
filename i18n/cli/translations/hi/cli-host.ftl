@@ -3576,3 +3576,7 @@ journal.cli.host.experiences.list.facet.failed = पहलू { $facet } के 
 journal.cli.host.experiences.list.facets.failed = पहलुओं की सूची नहीं मिल सकी: { $error }
 
 journal.cli.host.experiences.list.failed = अनुभवों की सूची नहीं मिल सकी: { $error }
+
+journal.cli.doctor.parakeet.not.used = यह जर्नल इस कंप्यूटर पर Parakeet का इस्तेमाल नहीं करता
+
+journal.cli.host.install.models.parakeet.not.used = यह जर्नल इस कंप्यूटर पर Parakeet का इस्तेमाल नहीं करता, इसलिए इसे डाउनलोड नहीं किया गया। फिर भी डाउनलोड करने के लिए { $force } जोड़ें।

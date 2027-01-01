@@ -3882,3 +3882,5 @@ journal.window.entities.trust.merge.swap.same.name = त्याऐवजी �
 journal.window.entities.trust.merge.swap.same.name.picked = त्याऐवजी तुम्ही निवडलेल्या घटकाचा तपशील ठेवा
 
 journal.window.system.health.index.checking = शोध तपासत आहे…
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = तुमच्या AI प्रदात्याची वापर मर्यादा पूर्ण झाली आहे. तुमचा प्लॅन किंवा विचारप्रक्रिया व्ह्यूवरील तुमची की तपासा

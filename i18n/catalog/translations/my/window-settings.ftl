@@ -5899,7 +5899,7 @@ journal.window.settings.transcribe.language.name.mr = မာရသီ
 journal.window.settings.transcribe.language.name.vi = ဗီယက်နမ်
 journal.window.settings.transcribe.language.name.ko = ကိုရီးယား
 
-journal.window.settings.transcribe.backend.description.local.multilingual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် လည်ပတ်သည်။ Parakeet က အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးကို ကိုင်တွယ်ပြီး ပံ့ပိုးထားသည့် အခြားဘာသာစကားတစ်ခု ရွေးသည့်အခါ ရွေးချယ်သုံးနိုင်သည့် စက်တွင်း စကားသံပက်ကေ့ချ်များက လည်ပတ်သည်။
+journal.window.settings.transcribe.backend.description.local.multilingual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် လည်ပတ်သည်။ စကားသံပက်ကေ့ချ် ရှိသည့် ဘာသာစကားက ၎င်းပက်ကေ့ချ်ကို သုံးသည်။ Parakeet သည် အခြား ဥရောပဘာသာစကားများကို အသံမှ စာသားပြောင်းပေးပြီး ဥရောပဘာသာစကားတစ်ခု၏ ပက်ကေ့ချ် အဆင်သင့်မဖြစ်သေးပါက ယင်းအစား ဆောင်ရွက်ပေးနိုင်သည်။
 
 journal.window.settings.field.label.spoken.language = ပြောဆိုသည့် ဘာသာစကား
 
@@ -5907,7 +5907,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (သင့
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (မရနိုင်ပါ)
 
-journal.window.settings.spoken.language.help = အခြားစက်များမှ သို့မဟုတ် ထည့်သွင်းမှုများမှ ရောက်လာသည့် အသံဖိုင်များ အပါအဝင် ဂျာနယ်ထဲသို့ ဝင်လာသည့် အသံဖိုင်များတွင် သက်ရောက်သည်။ စောင့်နေပြီးသား အသံဖိုင်များနှင့် ပြီးစီးပြီးသား အသံမှ ကူးထားသည့်စာများက ၎င်းတို့၏ လက်ရှိဘာသာစကားအတိုင်း ဆက်ရှိမည်။ ဤသတ်မှတ်ချက်က အသံကို စာသားပြောင်းရာတွင် မည်သည့်ဘာသာစကားကို မျှော်မှန်းရမည်ဖြစ်ကြောင်း ပြောပြပြီး ဘာသာမပြန်ဘဲ ကြားရသည့် စကားလုံးများအတိုင်း ထားရှိသည်။
+journal.window.settings.spoken.language.help = အခြားစက်များမှ သို့မဟုတ် ထည့်သွင်းမှုများမှ ရောက်လာသည့် အသံဖိုင်များ အပါအဝင် ဂျာနယ်ထဲသို့ ဝင်လာသည့် အသံဖိုင်များတွင် သက်ရောက်သည်။ ပြီးစီးပြီးသား အသံမှ ကူးထားသည့်စာများနှင့် စကားသံပက်ကေ့ချ် စောင့်နေသည့် အသံဖိုင် အများစုသည် ၎င်းတို့၏ လက်ရှိဘာသာစကားအတိုင်း ဆက်ရှိမည်။ ဤသတ်မှတ်ချက်က အသံကို စာသားပြောင်းရာတွင် မည်သည့်ဘာသာစကားကို မျှော်မှန်းရမည်ဖြစ်ကြောင်း ပြောပြပြီး ဘာသာမပြန်ဘဲ ကြားရသည့် စကားလုံးများအတိုင်း ထားရှိသည်။ ဆွီဒင်ဘာသာကဲ့သို့ စကားသံပက်ကေ့ချ် မရှိသည့် ဥရောပဘာသာစကားတစ်ခုနှင့် အင်္ဂလိပ်ကို ရောပြောပါက ထိုဘာသာစကားကို ရွေးပါ: Parakeet စကားသံမော်ဒယ်က နှစ်မျိုးလုံးကို အသံမှ စာသားပြောင်းပေးသည်။ သင် ရွေးထားသည့် ဘာသာစကားက စကားသံပက်ကေ့ချ် သုံးမသုံးကို အောက်ပါ ကတ်တွင် ဖော်ပြထားသည်။
 
 journal.window.settings.spoken.language.profile.link = ရေးထားသည့် ဖော်ပြချက်များနှင့် အနှစ်ချုပ်များသည် { $link_start }ပရိုဖိုင်ရှိ သင့်ဂျာနယ်၏ ဘာသာစကား{ $link_end }ကို သုံးသည်။
 
@@ -5977,11 +5977,11 @@ journal.window.settings.spoken.readiness.open.thinking = စဉ်းစား�
 
 journal.window.settings.speech.packs.heading = စကားသံပက်ကေ့ချ်များ
 
-journal.window.settings.speech.packs.intro = ရွေးချယ်သုံးနိုင်သည့် ဘာသာစကားဖိုင်များသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိသည်။ သင့်ဒေါင်းလုဒ် ဦးစားပေးသတ်မှတ်ချက်များသည် ဂျာနယ်နှင့်အတူ ပါသွားသည်။
+journal.window.settings.speech.packs.intro = စကားသံပက်ကေ့ချ်များသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသံဖိုင်များကို စာသားအဖြစ် ပြောင်းလဲပေးသည်။ ထိုပက်ကေ့ချ်ဖိုင်များသည် ထိုနေရာတွင်သာ ဆက်ရှိနေပြီး သင့်ဒေါင်းလုဒ် ဦးစားပေးသတ်မှတ်ချက်များသည် သင့်ဂျာနယ်နှင့်အတူ ပါသွားသည်။
 
 journal.window.settings.speech.packs.policy.auto.label = စကားသံပက်ကေ့ချ်များကို အလိုအလျောက် ဒေါင်းလုဒ်လုပ်
 
-journal.window.settings.speech.packs.policy.auto.help = ဖွင့်ထားလျှင် အသံဖိုင်တစ်ခုက ရွေးချယ်သုံးနိုင်သည့် စကားသံပက်ကေ့ချ်ကို ပထမဆုံးအကြိမ် လိုအပ်သည့်အခါ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက ဒေါင်းလုဒ်လုပ်မည်။ ပိတ်ထားလျှင် ပက်ကေ့ချ် လိုအပ်သည့် အသံဖိုင်များသည် ဤနေရာတွင် မထည့်သွင်းမချင်း စောင့်နေမည်။ ထည့်သွင်းပြီးသား ပက်ကေ့ချ်များသည် အော့ဖ်လိုင်းဖြင့် ဆက်လက်အလုပ်လုပ်သည်။
+journal.window.settings.speech.packs.policy.auto.help = ဖွင့်ထားလျှင် သင့်ဂျာနယ်က လိုအပ်သည့်အခါ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက စကားသံပက်ကေ့ချ်ကို ဒေါင်းလုဒ်လုပ်မည်။ ပိတ်ထားလျှင် ပက်ကေ့ချ်များကို ဤနေရာတွင် ကိုယ်တိုင် ထည့်သွင်းရမည်။ ထည့်သွင်းခြင်း မပြုမချင်း Parakeet က ဥရောပဘာသာစကားများကို အသံမှ စာသားပြောင်းပေးမည် (၎င်း၏ ဖိုင်များ မရှိသေးပါက ဦးစွာ ဒေါင်းလုဒ်လုပ်မည်) ဖြစ်ပြီး အခြားဘာသာစကားဖြင့် အသံဖိုင်များသည် စောင့်နေမည်။ ထည့်သွင်းပြီးသား ပက်ကေ့ချ်များသည် အော့ဖ်လိုင်းဖြင့် ဆက်လက်အလုပ်လုပ်သည်။
 
 journal.window.settings.speech.packs.policy.auto.paused.active = အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ လုပ်ဆောင်နေသည့် အလိုအလျောက် ဒေါင်းလုဒ်ကို { $saved } သိမ်းထားပြီးနောက် ခဏရပ်လိုက်သည်။
 
@@ -7593,3 +7593,105 @@ journal.window.signin.store.locked = သင့်ဂျာနယ် လည်ပ
 journal.window.signin.store.unavailable = သင့်ဂျာနယ်သည် ယခုအချိန်တွင် ယင်းလည်ပတ်နေသည့် ကွန်ပျူတာရှိ ကီးသိုလှောင်ရာကို ဖွင့်မရပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။
 
 journal.window.system.health.index.checking = ရှာဖွေမှုကို စစ်ဆေးနေသည်…
+
+journal.window.settings.region.current = ရက်သတ္တပတ်များသည် { $day }နေ့တွင် စတင်သည်။
+
+journal.window.settings.region.device = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ၏ ဆက်တင်ကို သုံး ({ $country })
+
+journal.window.settings.region.invalid = { $example } သို့မဟုတ် { $kosovo } ကဲ့သို့ စာလုံး 2 လုံးပါ ISO နိုင်ငံကုဒ်ကို သုံးပါ။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ၏ ဆက်တင်ကို သုံးရန် { $reset } ပို့ပါ။
+
+journal.window.settings.region.label = နိုင်ငံ သို့မဟုတ် ဒေသ
+
+journal.window.settings.region.preview = ဤရွေးချယ်မှုဖြင့် ရက်သတ္တပတ်များသည် { $day }နေ့တွင် စတင်မည်။
+
+journal.window.settings.region.reload = နိုင်ငံ သိမ်းပြီးပါပြီ။ အခြား ပြင်ဆင်ချက်များရှိလျှင် သိမ်းပြီး စာမျက်နှာ ပြန်တင်ပါ။
+
+journal.window.settings.region.save = နိုင်ငံ သိမ်း
+
+journal.window.settings.region.unavailable = နိုင်ငံစာရင်းကို ဖွင့်မရပါ။ ထပ်စမ်းရန် စာမျက်နှာ ပြန်တင်ပါ။
+
+journal.window.settings.region.unknown = အလိုအလျောက် (နိုင်ငံ မသိရသေးပါ)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = ယင်းအစား Parakeet က { $language } ကို အသံမှ စာသားပြောင်းပေးမည်။ ၎င်း၏ စကားသံဖိုင်များသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် မရှိသေးပါက ဦးစွာ ဒေါင်းလုဒ်လုပ်မည်။
+
+journal.window.settings.spoken.language.found.computer = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ သို့မဟုတ် ကနဦး စီစဉ်သတ်မှတ်မှုတွင် သင် အသုံးပြုခဲ့သည့် ဘရောက်ဇာ၌ သတ်မှတ်ထားသော ဘာသာစကားများထဲတွင် { $language } ပါဝင်သောကြောင့် သင့်ဂျာနယ်က { $language } ကို ရွေးထားသည်။ Parakeet သည် { $language } နှင့် အင်္ဂလိပ် အပါအဝင် အခြား ဥရောပဘာသာစကား 24 မျိုးကို အသံမှ စာသားပြောင်းပေးသည်။ သင်သည် { $language } စကား မပြောပါက သင့်ဘာသာစကားကို ဤနေရာတွင် ရွေးပါ။
+
+journal.window.settings.spoken.language.found.recordings = သင့်လတ်တလော အသံဖိုင် အချို့သည် { $language } ဘာသာစကားဖြင့် ဖြစ်နေသောကြောင့် သင့်ဂျာနယ်က { $language } ကို ရွေးထားသည်။ Parakeet သည် { $language } နှင့် အင်္ဂလိပ် အပါအဝင် အခြား ဥရောပဘာသာစကား 24 မျိုးကို အသံမှ စာသားပြောင်းပေးသည်။ သင်သည် { $language } စကား မပြောပါက သင့်ဘာသာစကားကို ဤနေရာတွင် ရွေးပါ။
+
+journal.window.settings.spoken.readiness.manual.optional = သင့်ဂျာနယ်အတွက် စကားသံပက်ကေ့ချ် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ { $language } စကားသံပက်ကေ့ချ်ကို သုံးရန် အောက်ပါ "စကားသံပက်ကေ့ချ်များ" အောက်တွင် ထည့်သွင်းပါ။
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet က { $language } ကို အသံမှ စာသားပြောင်းပေးသည်။ ၎င်း၏ စကားသံဖိုင်များ ({ $size } ခန့်) ကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ဦးစွာ ဒေါင်းလုဒ်လုပ်မည်ဖြစ်ပြီး ဖိုင်များ ရောက်ရှိသည်အထိ အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = ယခုအချိန်တွင် Parakeet က { $language } ကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသံမှ စာသားပြောင်းပေးသည်။
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = စကားသံပက်ကေ့ချ်များနှင့် { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
+
+journal.window.settings.transcribe.language.name.ar = အာရဗီ
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } သည် mac ပေါ်တွင် လည်ပတ်၍ မရပါ။ အခြား နောက်ခံလုပ်ဆောင်စနစ်ကို ရွေးပါ။
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+       *[other] စာမျက်နှာအားလုံးရှိ နှစ်သက်မှု { $count } ခုကို ရွေး
+    }
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+       *[other] နှစ်သက်မှု { $count } ခုကို ပြန်လည်ရယူပြီးပါပြီ။
+    }
+
+journal.window.sources.bluesky.likes.clear = ရွေးထားသည်များ ပယ်
+
+journal.window.sources.bluesky.likes.dates = အဆုံးသတ်ရက်နှင့် တူညီသည့် သို့မဟုတ် ယင်းမတိုင်မီ စတင်ရက်ကို ရွေးပါ။
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+       *[other] ဤနှစ်သက်မှုများကို အမှိုက်ပုံးမှ { $count } ရက်အတွင်း ပြန်လည်ရယူနိုင်သည်။
+    }
+
+journal.window.sources.bluesky.likes.empty = ဤရက်စွဲအပိုင်းအခြားတွင် သိမ်းထားသည့် နှစ်သက်မှု မရှိပါ။
+
+journal.window.sources.bluesky.likes.error = ဤနှစ်သက်မှုများကို ဖွင့်မရပါ။ ဤဝင်းဒိုးကို ပိတ်ပြီး သိမ်းထားသည့် သင့်နှစ်သက်မှုများကို ပြန်စစ်ပါ။
+
+journal.window.sources.bluesky.likes.from = မှ
+
+journal.window.sources.bluesky.likes.future = နှစ်သက်မှုအသစ်များသည် သင့်ဂျာနယ်ထဲသို့ ဆက်လက်ရောက်ရှိမည်။ ထိုသို့မဖြစ်စေရန် ဤအကောင့်မှ ထည့်သွင်းမည့်အရာကို ပြောင်းပါ။
+
+journal.window.sources.bluesky.likes.loading = သိမ်းထားသည့် နှစ်သက်မှုများကို ဖွင့်နေသည်…
+
+journal.window.sources.bluesky.likes.local = ဤလုပ်ဆောင်ချက်သည် သင့်ဂျာနယ်ကိုသာ ပြောင်းလဲစေသည်။ Bluesky ပေါ်ရှိ သင့်နှစ်သက်မှုများသည် မူလအတိုင်း ဆက်ရှိမည်။ သင့်ဂျာနယ်ရှိ အနှစ်ချုပ်များတွင် ၎င်းတို့အကြောင်း ဆက်လက်ဖော်ပြထားနိုင်သည်။
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+       *[other] နှစ်သက်မှု { $count } ခုကို အမှိုက်ပုံးသို့ ရွှေ့
+    }
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+       *[other] နှစ်သက်မှု { $count } ခုကို အမှိုက်ပုံးသို့ ရွှေ့ပြီးပါပြီ။
+    }
+
+journal.window.sources.bluesky.likes.moving = နှစ်သက်မှုများကို အမှိုက်ပုံးသို့ ရွှေ့နေသည် · { $total } ခုအနက် { $done } ခု
+
+journal.window.sources.bluesky.likes.next = အဟောင်းများ
+
+journal.window.sources.bluesky.likes.page = { $total } ခုအနက် { $first }–{ $last }
+
+journal.window.sources.bluesky.likes.previous = အသစ်များ
+
+journal.window.sources.bluesky.likes.recovering = နှစ်သက်မှုများကို ပြန်လည်ရယူနေသည် · { $total } ခုအနက် { $done } ခု
+
+journal.window.sources.bluesky.likes.retry = ဤမြင်ကွင်းမှ ထွက်နိုင်သည်။ သင့်ဂျာနယ်သည် Bluesky ကို စစ်ဆေးနေပါက ထိုစစ်ဆေးမှုကို ဦးစွာ အပြီးသတ်မည်။
+
+journal.window.sources.bluesky.likes.review = သိမ်းထားသည့် နှစ်သက်မှုများ ပြန်စစ်
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+       *[other] ပြောင်းလဲသွားသည့် သို့မဟုတ် မရနိုင်သည့် နှစ်သက်မှု { $count } ခုကို ကျော်လိုက်သည်။
+    }
+
+journal.window.sources.bluesky.likes.through = အထိ
+
+journal.window.sources.bluesky.likes.title = { $account } မှ သိမ်းထားသည့် နှစ်သက်မှုများ
+
+journal.window.sources.bluesky.likes.trash = အမှိုက်ပုံး ဖွင့်
+
+journal.window.sources.bluesky.likes.undo = ဤနှစ်သက်မှုများ ပြန်လည်ရယူ
+
+journal.window.sources.bluesky.likes.unknown = ပို့စ် မရနိုင်ပါ
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = သင့် AI ဝန်ဆောင်မှုပေးသူ၏ အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်ပြီ။ သင့်အစီအစဉ် သို့မဟုတ် စဉ်းစားမှု မြင်ကွင်းရှိ ကီးကို စစ်ပါ

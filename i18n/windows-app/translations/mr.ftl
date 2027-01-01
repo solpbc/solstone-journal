@@ -600,3 +600,9 @@ journal.windows.updates.week = दर आठवड्याला
 journal.windows.what.happened = काय झाले
 
 journal.windows.your.devices = तुमची डिव्हाइस
+
+journal.windows.page.failed = तुमच्या ब्राउझरमध्ये तुमचे जर्नल उघडता आले नाही.
+
+journal.windows.page.pending = तुमच्या ब्राउझरने पेज उघडण्याची वाट पाहत आहे…
+
+journal.windows.status.retrying = तुमच्या जर्नलची स्थिती तपासता आली नाही. ही विंडो पुन्हा प्रयत्न करत राहील.

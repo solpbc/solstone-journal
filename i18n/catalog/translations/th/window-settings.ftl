@@ -5871,7 +5871,7 @@ journal.window.settings.transcribe.language.name.mr = มราฐี
 journal.window.settings.transcribe.language.name.vi = เวียดนาม
 journal.window.settings.transcribe.language.name.ko = เกาหลี
 
-journal.window.settings.transcribe.backend.description.local.multilingual = ทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่: Parakeet รองรับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา และแพ็กเสียงพูดบนเครื่องแบบเลือกติดตั้งจะทำงานเมื่อคุณเลือกภาษาอื่นที่รองรับ
+journal.window.settings.transcribe.backend.description.local.multilingual = ทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ภาษาที่มีแพ็กเสียงพูดจะใช้แพ็กนั้น Parakeet ถอดเสียงภาษายุโรปอื่น ๆ และช่วยทำงานแทนได้เมื่อแพ็กของภาษายุโรปยังไม่พร้อม
 
 journal.window.settings.field.label.spoken.language = ภาษาที่พูด
 
@@ -5879,7 +5879,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (ตาม
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (ไม่พร้อมใช้งาน)
 
-journal.window.settings.spoken.language.help = ใช้กับไฟล์บันทึกเสียงที่ส่งเข้ามาใน journal ของคุณ รวมถึงไฟล์บันทึกเสียงจากอุปกรณ์อื่นหรือการนำเข้า ไฟล์บันทึกเสียงที่รออยู่แล้วและข้อความถอดเสียงที่เสร็จแล้วจะยังคงใช้ภาษาเดิม การตั้งค่านี้บอกระบบถอดเสียงให้ทราบว่าจะต้องรับฟังภาษาใด และคงคำพูดตามที่ได้ยินไว้โดยไม่แปล
+journal.window.settings.spoken.language.help = ใช้กับไฟล์บันทึกเสียงที่ส่งเข้ามาใน journal ของคุณ รวมถึงไฟล์บันทึกเสียงจากอุปกรณ์อื่นหรือการนำเข้า ข้อความถอดเสียงที่เสร็จแล้วจะยังคงใช้ภาษาเดิม รวมถึงไฟล์บันทึกเสียงส่วนใหญ่ที่รอแพ็กเสียงพูดอยู่ การตั้งค่านี้บอกระบบถอดเสียงให้ทราบว่าจะต้องรับฟังภาษาใด และคงคำพูดตามที่ได้ยินไว้โดยไม่แปล หากคุณพูดภาษาอังกฤษปนกับภาษายุโรปที่ไม่มีแพ็กเสียงพูด เช่น ภาษาสวีเดน เลือกภาษานั้น: โมเดลเสียงพูด Parakeet ถอดเสียงได้ทั้งสองภาษา การ์ดด้านล่างจะบอกว่าภาษาที่คุณเลือกใช้แพ็กเสียงพูดหรือไม่
 
 journal.window.settings.spoken.language.profile.link = บันทึกและสรุปจะใช้{ $link_start }ภาษาของ journal ของคุณในโปรไฟล์{ $link_end }
 
@@ -5949,11 +5949,11 @@ journal.window.settings.spoken.readiness.open.thinking = เปิดหน้�
 
 journal.window.settings.speech.packs.heading = แพ็กเสียงพูด
 
-journal.window.settings.speech.packs.intro = ไฟล์ภาษาเพิ่มเติมเก็บอยู่บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ค่ากำหนดการดาวน์โหลดของคุณจะติดตามไปกับ journal ของคุณ
+journal.window.settings.speech.packs.intro = แพ็กเสียงพูดแปลงไฟล์บันทึกเสียงเป็นข้อความบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ไฟล์ของแพ็กจะอยู่ที่นั่น และค่ากำหนดการดาวน์โหลดจะตามไปกับ journal ของคุณ
 
 journal.window.settings.speech.packs.policy.auto.label = ดาวน์โหลดแพ็กเสียงพูดอัตโนมัติ
 
-journal.window.settings.speech.packs.policy.auto.help = เมื่อเปิดไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดแพ็กเสียงพูดเพิ่มเติมครั้งแรกเมื่อมีไฟล์บันทึกเสียงที่ต้องใช้ เมื่อปิดไว้ ไฟล์บันทึกเสียงที่ต้องใช้แพ็กจะรออยู่จนกว่าคุณจะติดตั้งที่นี่ แพ็กที่ติดตั้งแล้วใช้งานแบบออฟไลน์ได้ต่อไป
+journal.window.settings.speech.packs.policy.auto.help = เมื่อเปิดไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดแพ็กเสียงพูดเมื่อ journal ต้องการใช้ เมื่อปิดไว้ คุณติดตั้งแพ็กที่นี่ได้ด้วยตัวเอง จนกว่าคุณจะติดตั้ง Parakeet จะถอดเสียงภาษายุโรป (ไฟล์ของ Parakeet จะดาวน์โหลดมาก่อน หากยังไม่มี) และไฟล์บันทึกเสียงในภาษาอื่นจะรออยู่ แพ็กที่ติดตั้งแล้วใช้งานแบบออฟไลน์ได้ต่อไป
 
 journal.window.settings.speech.packs.policy.auto.paused.active = ปิดการดาวน์โหลดอัตโนมัติแล้ว การดาวน์โหลดอัตโนมัติที่กำลังทำอยู่ถูกพักไว้ โดยบันทึกไว้แล้ว { $saved }
 
@@ -7561,3 +7561,105 @@ journal.window.signin.store.locked = พวงกุญแจบนคอมพ�
 journal.window.signin.store.unavailable = ตอนนี้ journal เปิดตัวเก็บคีย์บนคอมพิวเตอร์ที่รัน journal ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
 
 journal.window.system.health.index.checking = กำลังตรวจสอบการค้นหา…
+
+journal.window.settings.region.current = สัปดาห์เริ่มต้นใน{ $day }
+
+journal.window.settings.region.device = ใช้การตั้งค่าของคอมพิวเตอร์ที่ journal ทำงานอยู่ ({ $country })
+
+journal.window.settings.region.invalid = ใช้รหัสประเทศ ISO 2 ตัวอักษร เช่น { $example } หรือ { $kosovo } ส่งค่า { $reset } เพื่อใช้การตั้งค่าของคอมพิวเตอร์ที่ journal ทำงานอยู่
+
+journal.window.settings.region.label = ประเทศหรือภูมิภาค
+
+journal.window.settings.region.preview = หากเลือกตัวเลือกนี้ สัปดาห์จะเริ่มต้นใน{ $day }
+
+journal.window.settings.region.reload = บันทึกประเทศแล้ว บันทึกการแก้ไขอื่น ๆ แล้วโหลดใหม่
+
+journal.window.settings.region.save = บันทึกประเทศ
+
+journal.window.settings.region.unavailable = โหลดรายชื่อประเทศไม่ได้ โหลดใหม่เพื่อลองอีกครั้ง
+
+journal.window.settings.region.unknown = อัตโนมัติ (ไม่ทราบประเทศ)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = Parakeet จะถอดเสียงภาษา{ $language }แทน หากยังไม่มีไฟล์เสียงพูดของ Parakeet บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ระบบจะดาวน์โหลดไฟล์เหล่านั้นมาก่อน
+
+journal.window.settings.spoken.language.found.computer = journal ของคุณเลือกภาษา{ $language }เพราะเป็นหนึ่งในภาษาที่ตั้งค่าไว้บนคอมพิวเตอร์ที่ journal ทำงานอยู่ หรือในเบราว์เซอร์ที่คุณใช้ตั้งค่าครั้งแรก Parakeet ถอดเสียงภาษา{ $language }และภาษายุโรปอื่นอีก 24 ภาษา รวมถึงภาษาอังกฤษ หากคุณไม่ได้พูดภาษา{ $language } เลือกภาษาของคุณที่นี่
+
+journal.window.settings.spoken.language.found.recordings = journal เลือกภาษา{ $language }เพราะไฟล์บันทึกเสียงล่าสุดบางส่วนของคุณเป็นภาษานี้ Parakeet ถอดเสียงภาษา{ $language }และภาษายุโรปอื่นอีก 24 ภาษา รวมถึงภาษาอังกฤษ หากคุณไม่ได้พูดภาษา{ $language } เลือกภาษาที่นี่
+
+journal.window.settings.spoken.readiness.manual.optional = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติสำหรับ journal ของคุณแล้ว หากต้องการใช้แพ็กเสียงพูดภาษา{ $language } ติดตั้งได้ในส่วน "แพ็กเสียงพูด" ด้านล่าง
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet ถอดเสียงภาษา{ $language } ไฟล์เสียงพูดของ Parakeet (ประมาณ { $size }) จะดาวน์โหลดมายังคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ก่อน และไฟล์บันทึกเสียงจะรอจนกว่าไฟล์จะพร้อม
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = ตอนนี้ Parakeet ถอดเสียงภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = แพ็กเสียงพูดและ { $slot1 } - ประมวลผลบนเครื่อง
+
+journal.window.settings.transcribe.language.name.ar = อาหรับ
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } ทำงานบน mac ไม่ได้ เลือกแบ็กเอนด์อื่น
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+       *[other] เลือกการถูกใจทั้งหมด { $count } รายการในทุกหน้า
+    }
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+       *[other] กู้คืนการถูกใจ { $count } รายการแล้ว
+    }
+
+journal.window.sources.bluesky.likes.clear = ล้างการเลือก
+
+journal.window.sources.bluesky.likes.dates = เลือกวันที่เริ่มต้นที่ไม่เกินวันที่สิ้นสุด
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+       *[other] คุณกู้คืนการถูกใจเหล่านี้จากถังขยะได้ภายใน { $count } วัน
+    }
+
+journal.window.sources.bluesky.likes.empty = ไม่มีการถูกใจที่บันทึกไว้ในช่วงวันที่นี้
+
+journal.window.sources.bluesky.likes.error = โหลดการถูกใจเหล่านี้ไม่ได้ ปิดหน้าต่างนี้แล้วตรวจทานการถูกใจที่บันทึกไว้อีกครั้ง
+
+journal.window.sources.bluesky.likes.from = ตั้งแต่
+
+journal.window.sources.bluesky.likes.future = การถูกใจใหม่จะยังคงเข้า journal ของคุณ หากต้องการหยุด ให้เปลี่ยนสิ่งที่จะนำเข้าจากบัญชีนี้
+
+journal.window.sources.bluesky.likes.loading = กำลังโหลดการถูกใจที่บันทึกไว้…
+
+journal.window.sources.bluesky.likes.local = การทำเช่นนี้เปลี่ยนเฉพาะ journal ของคุณ การถูกใจบน Bluesky จะยังคงเดิม สรุปใน journal อาจยังกล่าวถึงรายการเหล่านั้น
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+       *[other] ย้ายการถูกใจ { $count } รายการไปถังขยะ
+    }
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+       *[other] ย้ายการถูกใจ { $count } รายการไปถังขยะแล้ว
+    }
+
+journal.window.sources.bluesky.likes.moving = กำลังย้ายการถูกใจไปถังขยะ · { $done } จาก { $total }
+
+journal.window.sources.bluesky.likes.next = เก่ากว่า
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } จาก { $total }
+
+journal.window.sources.bluesky.likes.previous = ใหม่กว่า
+
+journal.window.sources.bluesky.likes.recovering = กำลังกู้คืนการถูกใจ · { $done } จาก { $total }
+
+journal.window.sources.bluesky.likes.retry = คุณออกจากมุมมองนี้ได้ หาก journal ของคุณกำลังตรวจสอบ Bluesky อยู่ journal จะตรวจสอบให้เสร็จก่อน
+
+journal.window.sources.bluesky.likes.review = ตรวจทานการถูกใจที่บันทึกไว้
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+       *[other] ข้ามการถูกใจ { $count } รายการที่เปลี่ยนแปลงหรือใช้งานไม่ได้
+    }
+
+journal.window.sources.bluesky.likes.through = ถึง
+
+journal.window.sources.bluesky.likes.title = การถูกใจที่บันทึกไว้จาก { $account }
+
+journal.window.sources.bluesky.likes.trash = เปิดถังขยะ
+
+journal.window.sources.bluesky.likes.undo = กู้คืนการถูกใจเหล่านี้
+
+journal.window.sources.bluesky.likes.unknown = โพสต์ใช้งานไม่ได้
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = ถึงขีดจำกัดการใช้งานของผู้ให้บริการ AI แล้ว ตรวจสอบแผนหรือคีย์ของคุณที่หน้าการคิด

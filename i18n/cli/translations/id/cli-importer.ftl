@@ -3991,3 +3991,5 @@ journal.cli.signin.store.unavailable = saat ini jurnal Anda tidak dapat membuka 
 journal.cli.think.plan.muted = dilewati { $name } karena faset dijeda: { $facets }
 
 journal.cli.think.plan.no.active = dilewati { $name } karena tidak ada faset yang aktif
+
+journal.cli.doctor.parakeet.not.used = jurnal ini tidak menggunakan Parakeet di komputer ini

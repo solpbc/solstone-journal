@@ -578,3 +578,9 @@ journal.windows.updates.prefs.save.failed = impossible d’enregistrer tes param
 journal.windows.open.page.again = réessayer d’ouvrir la page
 
 journal.windows.page.unopened = la page de ton journal ne s’est pas encore ouverte dans ton navigateur. si tu vois un onglet vide, tu peux le fermer.
+
+journal.windows.page.failed = impossible d’ouvrir ton journal dans ton navigateur.
+
+journal.windows.page.pending = en attente de l’ouverture de la page dans ton navigateur…
+
+journal.windows.status.retrying = impossible de vérifier l’état de ton journal. cette fenêtre continue d’essayer.

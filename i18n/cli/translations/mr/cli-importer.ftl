@@ -3635,3 +3635,5 @@ journal.cli.importer.body.apple.space.estimate = या इंपोर्टस
 journal.cli.think.plan.muted = म्यूट केलेल्या पैलूंमुळे { $name } वगळा: { $facets }
 
 journal.cli.think.plan.no.active = कोणताही पैलू सक्रिय नसल्यामुळे { $name } वगळा
+
+journal.cli.doctor.parakeet.not.used = हे जर्नल या कॉम्प्युटरवर Parakeet वापरत नाही

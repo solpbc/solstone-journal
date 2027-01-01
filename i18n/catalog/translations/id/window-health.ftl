@@ -3219,9 +3219,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = dari perangkat dan
 
 journal.window.home.visible.text.it.appears.here.as.text = muncul di sini sebagai teks.
 
-journal.window.home.visible.text.leave.out.of.this.week = jangan sertakan dalam minggu ini
+journal.window.home.visible.text.leave.out.of.this.week = jangan sertakan dalam halaman mingguan
 
-journal.window.home.visible.text.left.out.of.this.week = tidak disertakan dalam minggu ini ·
+journal.window.home.visible.text.left.out.of.this.week = tidak disertakan dalam halaman mingguan ·
 
 journal.window.home.visible.text.loading.your.week = memuat minggu Anda…
 
@@ -3239,7 +3239,7 @@ journal.window.home.visible.text.often.around.events.only = sering ada, hanya ac
 
 journal.window.home.visible.text.on.your.calendar.only = hanya di kalender Anda
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = hanya minggu ini yang berubah. kenangan tetap di jurnal Anda.
+journal.window.home.visible.text.only.this.week.changes.the.memory = kenangan tetap di jurnal Anda.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = pilihan ini membuka tempat asalnya, agar Anda dapat memeriksanya.
 
@@ -3375,7 +3375,7 @@ journal.window.home.week.leave.out.apply.failed = tidak dapat mengecualikan ini.
 
 journal.window.home.week.leave.out.undo.failed = tidak dapat mengembalikan ini. tidak ada yang berubah.
 
-journal.window.home.week.left.out.unreadable = kenangan yang tidak disertakan tidak dapat diperiksa, sehingga semuanya ditampilkan.
+journal.window.home.week.left.out.unreadable = jurnal Anda tidak dapat memeriksa apa yang tidak Anda sertakan. kenangan tersimpan dan kutipan disembunyikan untuk saat ini.
 
 journal.window.home.week.load.failed = tidak dapat memuat minggu ini. muat ulang untuk mencoba lagi.
 
@@ -3419,7 +3419,7 @@ journal.window.home.week.peek.thinking = buka di pemikiran →
 
 journal.window.home.week.said.heading = ucapan Anda
 
-journal.window.home.week.said.leave.out.scope = hanya minggu ini yang berubah. apa yang Anda katakan tetap di jurnal Anda.
+journal.window.home.week.said.leave.out.scope = apa yang Anda katakan tetap di jurnal Anda.
 
 journal.window.home.week.said.open = buka tempat Anda mengatakannya →
 
@@ -3961,3 +3961,15 @@ journal.window.home.setup.thinking.title = aktifkan pemikiran
 journal.window.signin.store.locked = keyring di komputer yang menjalankan jurnal Anda terkunci. buka kuncinya lalu coba lagi.
 
 journal.window.signin.store.unavailable = saat ini jurnal Anda tidak dapat membuka penyimpanan kunci di komputer yang menjalankan jurnal Anda. coba lagi sebentar lagi.
+
+journal.window.home.health.imported.headline = apa yang Anda impor ada di jurnal Anda.
+
+journal.window.home.week.calendar.empty = tidak ada kenangan untuk ditampilkan pada minggu tersebut.
+
+journal.window.home.week.navigation.calendar = jelajahi menurut minggu kalender
+
+journal.window.home.week.navigation.saved = buka halaman tersimpan untuk { $week }
+
+journal.window.home.week.search.pending = perubahan Anda disimpan, tetapi pencarian mungkin masih menampilkan hasil lama. coba lagi atau minta bantuan.
+
+journal.window.home.week.trash.pending = beberapa kenangan tersimpan dan kutipan disembunyikan hingga jurnal Anda dapat memeriksa apa yang berubah di tong sampah.

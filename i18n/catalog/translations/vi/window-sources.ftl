@@ -3311,3 +3311,67 @@ journal.window.tiles.update.receipt.dismissed = đã bỏ qua phiên bản mới
 journal.window.tiles.update.wasm.hint = phiên bản mới hơn này có vẻ dùng WebAssembly, hiện không được hỗ trợ trong màn hình ô của ứng dụng solstone.
 
 journal.window.tiles.wasm.hint = có vẻ dùng WebAssembly, hiện không được hỗ trợ trong màn hình ô của ứng dụng solstone.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+        *[other] chọn tất cả { $count } lượt thích trên mọi trang
+    }
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+        *[other] đã lấy lại { $count } lượt thích.
+    }
+
+journal.window.sources.bluesky.likes.clear = bỏ chọn
+
+journal.window.sources.bluesky.likes.dates = chọn ngày bắt đầu trước hoặc trùng ngày kết thúc.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+        *[other] bạn có thể lấy lại các lượt thích này từ thùng rác trong { $count } ngày.
+    }
+
+journal.window.sources.bluesky.likes.empty = không có lượt thích đã lưu nào trong khoảng ngày này.
+
+journal.window.sources.bluesky.likes.error = không tải được các lượt thích này. đóng cửa sổ này rồi xem lại lượt thích đã lưu của bạn.
+
+journal.window.sources.bluesky.likes.from = từ
+
+journal.window.sources.bluesky.likes.future = lượt thích mới vẫn sẽ đi vào nhật ký của bạn. để dừng, thay đổi nội dung đưa vào từ tài khoản này.
+
+journal.window.sources.bluesky.likes.loading = đang tải lượt thích đã lưu…
+
+journal.window.sources.bluesky.likes.local = thay đổi này chỉ áp dụng cho nhật ký của bạn. lượt thích trên Bluesky vẫn giữ nguyên. bản tóm tắt trong nhật ký của bạn vẫn có thể nhắc đến các lượt thích đó.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+        *[other] chuyển { $count } lượt thích vào thùng rác
+    }
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+        *[other] đã chuyển { $count } lượt thích vào thùng rác.
+    }
+
+journal.window.sources.bluesky.likes.moving = đang chuyển lượt thích vào thùng rác · { $done } trên { $total }
+
+journal.window.sources.bluesky.likes.next = cũ hơn
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } trên { $total }
+
+journal.window.sources.bluesky.likes.previous = mới hơn
+
+journal.window.sources.bluesky.likes.recovering = đang lấy lại lượt thích · { $done } trên { $total }
+
+journal.window.sources.bluesky.likes.retry = bạn có thể rời màn hình này. nếu nhật ký của bạn đang kiểm tra Bluesky, nhật ký sẽ kiểm tra xong trước.
+
+journal.window.sources.bluesky.likes.review = xem lại lượt thích đã lưu
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+        *[other] đã bỏ qua { $count } lượt thích đã thay đổi hoặc không có sẵn.
+    }
+
+journal.window.sources.bluesky.likes.through = đến hết
+
+journal.window.sources.bluesky.likes.title = lượt thích đã lưu từ { $account }
+
+journal.window.sources.bluesky.likes.trash = mở thùng rác
+
+journal.window.sources.bluesky.likes.undo = lấy lại các lượt thích này
+
+journal.window.sources.bluesky.likes.unknown = bài đăng không có sẵn

@@ -4285,3 +4285,7 @@ journal.cli.sol.speakers.voice.code = codice voce
 journal.cli.sol.speakers.voice.empty = nessun campione disponibile per questa voce.
 
 journal.cli.sol.speakers.voice.required = esegui `solstone call speakers presence { $cluster_id }`. poi riprova a dare un nome alla voce o a ignorarla con `--lines-digest CODE`.
+
+journal.cli.sol.settings.region.help = usa { $flag } con un codice paese ISO di due lettere come { $example } oppure { $kosovo }. usa { $reset } per seguire di nuovo l'impostazione del computer del diario.
+
+journal.cli.sol.settings.region.unconfirmed = non è stato possibile confermare il paese. controlla con { $command }. se il paese non è cambiato, aggiorna il tuo diario e riprova solo la modifica del paese.

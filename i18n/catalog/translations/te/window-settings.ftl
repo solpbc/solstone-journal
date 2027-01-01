@@ -6845,7 +6845,7 @@ journal.window.settings.transcribe.language.name.mr = మరాఠీ
 journal.window.settings.transcribe.language.name.vi = వియత్నామీస్
 journal.window.settings.transcribe.language.name.ko = కొరియన్
 
-journal.window.settings.transcribe.backend.description.local.multilingual = మీ జర్నల్ కంప్యూటర్‌లో నడుస్తుంది: Parakeet ఇంగ్లీష్ మరియు మరో 24 యూరోపియన్ భాషలను నిర్వహిస్తుంది. మీరు మద్దతు ఉన్న మరో భాషను ఎంచుకున్నప్పుడు ఐచ్ఛిక లోకల్ మాటల ప్యాక్‌లు నడుస్తాయి.
+journal.window.settings.transcribe.backend.description.local.multilingual = మీ జర్నల్ కంప్యూటర్‌లో నడుస్తుంది. మాటల ప్యాక్ ఉన్న భాష దాన్నే ఉపయోగిస్తుంది. మిగతా యూరోపియన్ భాషలను Parakeet ట్రాన్స్క్రిప్ట్ చేస్తుంది, ఏదైనా యూరోపియన్ భాష ప్యాక్ సిద్ధంగా లేనప్పుడు కూడా బదులుగా పనిచేయగలదు.
 
 journal.window.settings.field.label.spoken.language = మాట్లాడే భాష
 
@@ -6853,7 +6853,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (మీ �
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (అందుబాటులో లేదు)
 
-journal.window.settings.spoken.language.help = ఇతర పరికరాల నుండి వచ్చినవి లేదా దిగుమతి చేసిన వాటితో సహా, మీ జర్నల్‌కు కొత్తగా చేరే రికార్డింగ్‌లకు ఇది వర్తిస్తుంది. ఇప్పటికే వేచి ఉన్న రికార్డింగ్‌లు, పూర్తయిన ట్రాన్స్క్రిప్ట్‌లు వాటి ప్రస్తుత భాషలోనే ఉంటాయి. ఏ భాషను ఆశించాలో ఇది ట్రాన్స్క్రిప్షన్‌కు తెలియజేస్తుంది మరియు మాటలను అనువదించకుండా వినిపించినట్లే ఉంచుతుంది.
+journal.window.settings.spoken.language.help = ఇతర పరికరాల నుండి వచ్చినవి లేదా దిగుమతి చేసిన వాటితో సహా, మీ జర్నల్‌కు కొత్తగా చేరే రికార్డింగ్‌లకు ఇది వర్తిస్తుంది. పూర్తయిన ట్రాన్స్క్రిప్ట్‌లు, మాటల ప్యాక్ కోసం వేచి ఉన్న చాలా వరకు రికార్డింగ్‌లు వాటి ప్రస్తుత భాషలోనే ఉంటాయి. ఏ భాషను ఆశించాలో ఇది ట్రాన్స్క్రిప్షన్‌కు తెలియజేస్తుంది మరియు మాటలను అనువదించకుండా వినిపించినట్లే ఉంచుతుంది. మాటల ప్యాక్ లేని స్వీడిష్ లాంటి యూరోపియన్ భాషతో మీరు ఇంగ్లీష్ కలిపి మాట్లాడితే, ఆ భాషనే ఎంచుకోండి: Parakeet మాటల మోడల్ రెండింటినీ ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు ఎంచుకున్న భాష మాటల ప్యాక్‌ను ఉపయోగిస్తుందో లేదో కింది కార్డు చెబుతుంది.
 
 journal.window.settings.spoken.language.profile.link = వ్రాతలు, సారాంశాలు { $link_start }ప్రొఫైల్‌లోని మీ జర్నల్ భాషను{ $link_end } ఉపయోగిస్తాయి.
 
@@ -6924,11 +6924,11 @@ journal.window.settings.spoken.readiness.open.thinking = ఆలోచన తె�
 
 journal.window.settings.speech.packs.heading = మాటల ప్యాక్‌లు
 
-journal.window.settings.speech.packs.intro = ఐచ్ఛిక భాషా ఫైళ్లు మీ జర్నల్ కంప్యూటర్‌లో ఉంటాయి. మీ డౌన్‌లోడ్ ప్రాధాన్యాలు మీ జర్నల్‌తో పాటే ఉంటాయి.
+journal.window.settings.speech.packs.intro = మాటల ప్యాక్‌లు మీ జర్నల్ కంప్యూటర్‌లో రికార్డింగ్‌లను వచనంగా మారుస్తాయి. ఆ ప్యాక్‌ల ఫైళ్లు అక్కడే ఉంటాయి, మీ డౌన్‌లోడ్ ప్రాధాన్యాలు మీ జర్నల్‌తో పాటే ఉంటాయి.
 
 journal.window.settings.speech.packs.policy.auto.label = మాటల ప్యాక్‌లను ఆటోమేటిక్‌గా డౌన్‌లోడ్ చేయండి
 
-journal.window.settings.speech.packs.policy.auto.help = ఆన్‌లో ఉన్నప్పుడు, ఏదైనా రికార్డింగ్‌కు మొదటిసారి అవసరం అయినప్పుడు మీ జర్నల్ కంప్యూటర్ ఐచ్ఛిక మాటల ప్యాక్‌ను డౌన్‌లోడ్ చేస్తుంది. ఆఫ్‌లో ఉన్నప్పుడు, ప్యాక్ అవసరమైన రికార్డింగ్‌లు మీరు ఇక్కడ దాన్ని ఇన్‌స్టాల్ చేసే వరకు వేచి ఉంటాయి. ఇన్‌స్టాల్ చేసిన ప్యాక్‌లు ఆఫ్‌లైన్‌లో కూడా పనిచేస్తూనే ఉంటాయి.
+journal.window.settings.speech.packs.policy.auto.help = ఆన్‌లో ఉన్నప్పుడు, మీ జర్నల్‌కు అవసరం అయినప్పుడు మీ జర్నల్ కంప్యూటర్ మాటల ప్యాక్‌ను డౌన్‌లోడ్ చేస్తుంది. ఆఫ్‌లో ఉన్నప్పుడు, ప్యాక్‌లను మీరే ఇక్కడ ఇన్‌స్టాల్ చేయాలి. మీరు అలా చేసే వరకు, యూరోపియన్ భాషలను Parakeet ట్రాన్స్క్రిప్ట్ చేస్తుంది (దాని సొంత ఫైళ్లు అక్కడ లేకపోతే ముందు డౌన్‌లోడ్ అవుతాయి), ఇతర భాషల రికార్డింగ్‌లు వేచి ఉంటాయి. ఇన్‌స్టాల్ చేసిన ప్యాక్‌లు ఆఫ్‌లైన్‌లో కూడా పనిచేస్తూనే ఉంటాయి.
 
 journal.window.settings.speech.packs.policy.auto.paused.active = ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. జరుగుతున్న ఆటోమేటిక్ డౌన్‌లోడ్ { $saved } సేవ్ అయిన స్థితిలో పాజ్ అయింది.
 
@@ -8657,3 +8657,111 @@ journal.window.signin.store.locked = మీ జర్నల్ నడుస్�
 journal.window.signin.store.unavailable = మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లోని కీ స్టోర్‌ను ఇప్పుడు మీ జర్నల్ తెరవలేకపోతోంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.system.health.index.checking = సెర్చ్‌ను తనిఖీ చేస్తోంది…
+
+journal.window.settings.region.current = వారాలు { $day } మొదలవుతాయి.
+
+journal.window.settings.region.device = జర్నల్ కంప్యూటర్ సెట్టింగ్‌ను ఉపయోగించండి ({ $country })
+
+journal.window.settings.region.invalid = { $example } లేదా { $kosovo } లాంటి రెండక్షరాల ISO దేశం కోడ్‌ను ఉపయోగించండి. జర్నల్ కంప్యూటర్ సెట్టింగ్‌ను ఉపయోగించడానికి { $reset } పంపండి.
+
+journal.window.settings.region.label = దేశం లేదా ప్రాంతం
+
+journal.window.settings.region.preview = ఈ ఎంపికతో, వారాలు { $day } మొదలవుతాయి.
+
+journal.window.settings.region.reload = దేశం సేవ్ అయింది. మిగతా మార్పులను సేవ్ చేసి, తర్వాత మళ్ళీ లోడ్ చేయండి.
+
+journal.window.settings.region.save = దేశాన్ని సేవ్ చేయండి
+
+journal.window.settings.region.unavailable = దేశాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించడానికి మళ్ళీ లోడ్ చేయండి.
+
+journal.window.settings.region.unknown = ఆటోమేటిక్ (దేశం తెలియదు)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = బదులుగా Parakeet { $language } భాషను ట్రాన్స్క్రిప్ట్ చేస్తుంది. దాని మాటల ఫైళ్లు మీ జర్నల్ కంప్యూటర్‌లో లేకపోతే, అవి ముందు డౌన్‌లోడ్ అవుతాయి.
+
+journal.window.settings.spoken.language.found.computer = మీ జర్నల్ కంప్యూటర్‌లో లేదా సెటప్ కోసం మీరు ఉపయోగించిన బ్రౌజర్‌లో సెట్ చేసిన భాషలలో ఇది ఉన్నందున మీ జర్నల్ { $language } భాషను ఎంచుకుంది. Parakeet { $language }, ఇంగ్లీష్ సహా మరో 24 యూరోపియన్ భాషలను ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు { $language } మాట్లాడకపోతే, మీ భాషను ఇక్కడ ఎంచుకోండి.
+
+journal.window.settings.spoken.language.found.recordings = మీ ఇటీవలి రికార్డింగ్‌లలో కొన్ని ఈ భాషలో ఉన్నందున మీ జర్నల్ { $language } భాషను ఎంచుకుంది. Parakeet { $language }, ఇంగ్లీష్ సహా మరో 24 యూరోపియన్ భాషలను ట్రాన్స్క్రిప్ట్ చేస్తుంది. మీరు { $language } మాట్లాడకపోతే, మీ భాషను ఇక్కడ ఎంచుకోండి.
+
+journal.window.settings.spoken.readiness.manual.optional = మీ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. { $language } మాటల ప్యాక్‌ను ఉపయోగించడానికి, కింద మాటల ప్యాక్‌లలో దాన్ని ఇన్‌స్టాల్ చేయండి.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet { $language } భాషను ట్రాన్స్క్రిప్ట్ చేస్తుంది. దాని మాటల ఫైళ్లు (సుమారు { $size }) ముందు మీ జర్నల్ కంప్యూటర్‌కు డౌన్‌లోడ్ అవుతాయి, అవి వచ్చే వరకు రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = ప్రస్తుతానికి, మీ జర్నల్ కంప్యూటర్‌లో Parakeet { $language } భాషను ట్రాన్స్క్రిప్ట్ చేస్తుంది.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = మాటల ప్యాక్‌లు, { $slot1 } - లోకల్ ప్రాసెసింగ్
+
+journal.window.settings.transcribe.language.name.ar = అరబిక్
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } mac లో నడవదు. మరో backend ఎంచుకోండి.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] ఈ తేదీ పరిధిలోని లైక్‌ను ఎంచుకోండి
+   *[other] అన్ని పేజీలలోని మొత్తం { $count } లైక్‌లను ఎంచుకోండి
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] { $count } లైక్ రీస్టోర్ అయింది.
+   *[other] { $count } లైక్‌లు రీస్టోర్ అయ్యాయి.
+}
+
+journal.window.sources.bluesky.likes.clear = ఎంపికను క్లియర్ చేయండి
+
+journal.window.sources.bluesky.likes.dates = ముగింపు తేదీ లేదా అంతకంటే ముందటి ప్రారంభ తేదీని ఎంచుకోండి.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] మీరు ఈ లైక్‌లను ట్రాష్ నుండి { $count } రోజు వరకు రీస్టోర్ చేయవచ్చు.
+   *[other] మీరు ఈ లైక్‌లను ట్రాష్ నుండి { $count } రోజుల వరకు రీస్టోర్ చేయవచ్చు.
+}
+
+journal.window.sources.bluesky.likes.empty = ఈ తేదీ పరిధిలో సేవ్ చేసిన లైక్‌లు ఏవీ లేవు.
+
+journal.window.sources.bluesky.likes.error = ఈ లైక్‌లను లోడ్ చేయలేకపోయింది. ఈ విండోను మూసివేసి, మీ సేవ్ చేసిన లైక్‌లను మళ్ళీ సమీక్షించండి.
+
+journal.window.sources.bluesky.likes.from = నుండి
+
+journal.window.sources.bluesky.likes.future = కొత్త లైక్‌లు ఇంకా మీ జర్నల్‌లోకి వస్తాయి. దాన్ని ఆపడానికి, ఈ ఖాతా నుండి మీరు తీసుకువచ్చే వాటిని మార్చండి.
+
+journal.window.sources.bluesky.likes.loading = సేవ్ చేసిన లైక్‌లు లోడ్ అవుతున్నాయి…
+
+journal.window.sources.bluesky.likes.local = ఇది మీ జర్నల్‌ను మాత్రమే మారుస్తుంది. Bluesky లోని మీ లైక్‌లు అలాగే ఉంటాయి. మీ జర్నల్‌లోని సారాంశాలు వాటిని ఇంకా ప్రస్తావించవచ్చు.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] { $count } లైక్‌ను ట్రాష్‌కు తరలించండి
+   *[other] { $count } లైక్‌లను ట్రాష్‌కు తరలించండి
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] { $count } లైక్ ట్రాష్‌కు తరలింది.
+   *[other] { $count } లైక్‌లు ట్రాష్‌కు తరలాయి.
+}
+
+journal.window.sources.bluesky.likes.moving = లైక్‌లను ట్రాష్‌కు తరలిస్తోంది · { $total } లో { $done }
+
+journal.window.sources.bluesky.likes.next = పాతవి
+
+journal.window.sources.bluesky.likes.page = { $total } లో { $first }–{ $last }
+
+journal.window.sources.bluesky.likes.previous = కొత్తవి
+
+journal.window.sources.bluesky.likes.recovering = లైక్‌లను రీస్టోర్ చేస్తోంది · { $total } లో { $done }
+
+journal.window.sources.bluesky.likes.retry = మీరు ఈ వ్యూ నుండి బయటకు వెళ్ళవచ్చు. మీ జర్నల్ Bluesky ను తనిఖీ చేస్తుంటే, ముందు అది తనిఖీ పూర్తి చేస్తుంది.
+
+journal.window.sources.bluesky.likes.review = సేవ్ చేసిన లైక్‌లను సమీక్షించండి
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] మారిన లేదా అందుబాటులో లేని { $count } లైక్‌ను దాటవేసింది.
+   *[other] మారిన లేదా అందుబాటులో లేని { $count } లైక్‌లను దాటవేసింది.
+}
+
+journal.window.sources.bluesky.likes.through = వరకు
+
+journal.window.sources.bluesky.likes.title = { $account } నుండి సేవ్ చేసిన లైక్‌లు
+
+journal.window.sources.bluesky.likes.trash = ట్రాష్ తెరవండి
+
+journal.window.sources.bluesky.likes.undo = ఈ లైక్‌లను రీస్టోర్ చేయండి
+
+journal.window.sources.bluesky.likes.unknown = పోస్ట్ అందుబాటులో లేదు
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = మీ AI ప్రొవైడర్ వినియోగ పరిమితికి చేరింది. మీ ప్లాన్, లేదా ఆలోచన వ్యూలో మీ కీని సరిచూడండి

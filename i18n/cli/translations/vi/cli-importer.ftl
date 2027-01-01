@@ -3480,3 +3480,5 @@ journal.cli.importer.body.apple.space.estimate = lần nhập này có thể c�
 journal.cli.think.plan.muted = bỏ qua { $name } vì khía cạnh đã tắt tiếng: { $facets }
 
 journal.cli.think.plan.no.active = bỏ qua { $name } vì không có khía cạnh nào đang hoạt động
+
+journal.cli.doctor.parakeet.not.used = nhật ký này không dùng Parakeet trên máy tính này

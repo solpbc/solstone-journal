@@ -2461,9 +2461,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = आपके ड�
 
 journal.window.home.visible.text.it.appears.here.as.text = यह यहाँ टेक्स्ट के रूप में दिखता है।
 
-journal.window.home.visible.text.leave.out.of.this.week = इस हफ़्ते में शामिल न करें
+journal.window.home.visible.text.leave.out.of.this.week = हफ़्ते के पेजों में शामिल न करें
 
-journal.window.home.visible.text.left.out.of.this.week = इस हफ़्ते में शामिल नहीं है ·
+journal.window.home.visible.text.left.out.of.this.week = हफ़्ते के पेजों में शामिल नहीं है ·
 
 journal.window.home.visible.text.loading.your.week = आपका हफ़्ता लोड हो रहा है…
 
@@ -2481,7 +2481,7 @@ journal.window.home.visible.text.often.around.events.only = अकसर सा�
 
 journal.window.home.visible.text.on.your.calendar.only = सिर्फ़ आपके कैलेंडर में
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = बदलाव सिर्फ़ इस हफ़्ते के पेज पर होगा। याद आपके जर्नल में रहेगी।
+journal.window.home.visible.text.only.this.week.changes.the.memory = याद आपके जर्नल में रहेगी।
 
 journal.window.home.visible.text.opens.where.it.came.from.so = यह वहीं खुलेगा जहाँ से आया है, ताकि आप इसे जाँच सकें।
 
@@ -2616,7 +2616,7 @@ journal.window.home.week.leave.out.apply.failed = इसे शामिल न 
 
 journal.window.home.week.leave.out.undo.failed = यह वापस नहीं लाया जा सका। कोई बदलाव नहीं हुआ।
 
-journal.window.home.week.left.out.unreadable = शामिल न की गई यादों की जाँच नहीं हो सकी, इसलिए सब कुछ दिख रहा है।
+journal.window.home.week.left.out.unreadable = आपका जर्नल जाँच नहीं सकता कि आपने क्या शामिल नहीं किया। सहेजी गई यादें और कही बातें अभी छिपी हैं।
 
 journal.window.home.week.load.failed = इस हफ़्ते का डेटा लोड नहीं हो सका। फिर कोशिश करने के लिए दोबारा लोड करें।
 
@@ -2660,7 +2660,7 @@ journal.window.home.week.peek.thinking = इसे विश्लेषण म�
 
 journal.window.home.week.said.heading = आपकी कही बातें
 
-journal.window.home.week.said.leave.out.scope = बदलाव सिर्फ़ इस हफ़्ते के पेज पर होगा। आपकी कही बात आपके जर्नल में रहेगी।
+journal.window.home.week.said.leave.out.scope = आपकी कही बात आपके जर्नल में रहेगी।
 
 journal.window.home.week.said.open = जहाँ आपने यह बात कही थी, वह हिस्सा खोलें →
 
@@ -3097,9 +3097,9 @@ journal.window.search.agent.document.transcript = दस्तावेज़ �
 
 journal.window.search.agent.documents = दस्तावेज़
 
-journal.window.search.agent.entity.attached = आपके जर्नल के लोगों और प्रोजेक्ट से
+journal.window.search.agent.entity.attached = नोट
 
-journal.window.search.agent.entity.detected = आपके जर्नल के लोगों और प्रोजेक्ट से
+journal.window.search.agent.entity.detected = नोट
 
 journal.window.search.agent.event = इवेंट
 
@@ -3125,7 +3125,7 @@ journal.window.search.agent.note.transcript = नोट का टेक्स�
 
 journal.window.search.agent.objects = वस्तुएँ
 
-journal.window.search.agent.observation = आपके जर्नल के लोगों और प्रोजेक्ट से
+journal.window.search.agent.observation = नोट
 
 journal.window.search.agent.possible.names = संभावित नाम
 
@@ -5286,3 +5286,15 @@ journal.window.shared.app.trash.days = { $quantity ->
     [one] ट्रैश { $days } दिन बाद आइटम पूरी तरह मिटाने के लिए सेट है।
    *[other] ट्रैश { $days } दिन बाद आइटम पूरी तरह मिटाने के लिए सेट है।
 }
+
+journal.window.home.health.imported.headline = आपने जो इंपोर्ट किया, वह आपके जर्नल में है।
+
+journal.window.home.week.calendar.empty = इस हफ़्ते दिखाने के लिए कोई याद नहीं है।
+
+journal.window.home.week.navigation.calendar = कैलेंडर हफ़्ते के हिसाब से देखें
+
+journal.window.home.week.navigation.saved = सहेजा गया पेज खोलें: { $week }
+
+journal.window.home.week.search.pending = आपका बदलाव सहेज लिया गया, लेकिन खोज में अभी भी पुराने परिणाम दिख सकते हैं। फिर कोशिश करें या मदद लें।
+
+journal.window.home.week.trash.pending = जब तक आपका जर्नल यह नहीं जाँच पाता कि ट्रैश में क्या बदला, तब तक कुछ सहेजी गई यादें और कही बातें छिपी रहेंगी।

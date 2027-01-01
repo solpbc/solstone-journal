@@ -3297,3 +3297,15 @@ journal.cli.segment.relocation.glow = esto es un glow, y un glow no se puede mov
 journal.cli.segment.relocation.successor = la grabación siguiente ya no sigue a esta, así que la siguiente se dejó como estaba
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = el traslado se detuvo: la copia de seguridad cifrada no está activada en el portal de servicios.
+
+journal.cli.talent.hook.week.arguments = usa think --weekly con una sola fecha --day.
+
+journal.cli.talent.hook.week.changed = el primer día de la semana cambió. revisa el país en configuración antes de volver a ejecutar la tarea semanal.
+
+journal.cli.talent.hook.week.repair = esta corrección semanal ya no está pendiente. revisa la página guardada antes de solicitar otra corrección.
+
+journal.cli.talent.hook.week.start = { $day } cae en medio de una semana. usa { $start } como primer día o revisa el país en configuración.
+
+journal.cli.talent.hook.week.unreadable = tu diario no pudo revisar la semana guardada para { $day }. revisa los archivos en reflections/weekly antes de volver a intentarlo.
+
+journal.cli.talent.hook.week.wait = tu diario no pudo actualizar la semana que empieza el { $day }. revisa la página guardada y las correcciones pendientes antes de volver a intentarlo.

@@ -578,3 +578,9 @@ journal.windows.updates.prefs.save.failed = non è stato possibile salvare le im
 journal.windows.open.page.again = riprova ad aprire la pagina
 
 journal.windows.page.unopened = la pagina del tuo diario non si è ancora aperta nel browser. se vedi una scheda vuota, puoi chiuderla.
+
+journal.windows.page.failed = non è stato possibile aprire il tuo diario nel browser.
+
+journal.windows.page.pending = in attesa che il browser apra la pagina…
+
+journal.windows.status.retrying = non è stato possibile controllare lo stato del tuo diario. questa finestra continuerà a riprovare.

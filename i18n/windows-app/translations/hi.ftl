@@ -577,3 +577,9 @@ journal.windows.updates.prefs.save.failed = अपडेट सेटिंग�
 journal.windows.open.page.again = पेज फिर खोलने की कोशिश करें
 
 journal.windows.page.unopened = आपके जर्नल का पेज अभी तक आपके ब्राउज़र में नहीं खुला है। अगर कोई खाली टैब दिखे, तो उसे बंद कर सकते हैं।
+
+journal.windows.page.failed = आपका जर्नल आपके ब्राउज़र में नहीं खुल सका।
+
+journal.windows.page.pending = आपके ब्राउज़र से पेज खुलने की प्रतीक्षा है…
+
+journal.windows.status.retrying = आपके जर्नल की स्थिति की जाँच नहीं हो सकी। यह विंडो कोशिश करती रहेगी।

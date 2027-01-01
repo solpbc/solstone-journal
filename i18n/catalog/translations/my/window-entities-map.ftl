@@ -5011,3 +5011,5 @@ journal.window.entities.trust.merge.swap.same.name.picked = ယင်းအစ�
 journal.window.facets.activities.unnamed.voices = { $count_quantity ->
    *[other] အမည်မတပ်ရသေးသည့် အသံ { $count } ခု
 }
+
+journal.window.map.search.unmatched = သင့်ဂျာနယ်သည် ထိုရှာဖွေမှုရလဒ်ကို မြေပုံပေါ်ရှိ နေရာတစ်ခုနှင့် ကိုက်ညီအောင် ရှာမရပါ။ တစ်နေ့တာလုံးကို ပြထားသည်။

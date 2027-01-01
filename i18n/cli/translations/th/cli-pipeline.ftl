@@ -3968,3 +3968,5 @@ journal.cli.signin.store.unavailable = ตอนนี้ journal เปิด�
 journal.cli.think.plan.muted = ข้าม { $name } สำหรับ facet ที่ปิดเสียงอยู่: { $facets }
 
 journal.cli.think.plan.no.active = ข้าม { $name } เนื่องจากไม่มี facet ที่ใช้งานอยู่
+
+journal.cli.transcribe.parakeet.not.installed = ไม่มีไฟล์เสียงพูดของ Parakeet บนคอมพิวเตอร์เครื่องนี้ ดาวน์โหลดด้วย { $command } แล้วรันคำสั่งนี้อีกครั้ง

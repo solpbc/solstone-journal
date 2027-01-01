@@ -5418,3 +5418,5 @@ journal.window.facets.activities.unnamed.voices = { $count_quantity ->
     [one] { $count } unbenannte Stimme
    *[other] { $count } unbenannte Stimmen
 }
+
+journal.window.map.search.unmatched = dein Journal konnte dieses Suchergebnis keinem einzelnen Punkt auf der Karte zuordnen. hier ist der ganze Tag.

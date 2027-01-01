@@ -3564,3 +3564,7 @@ journal.cli.host.experiences.list.facet.failed = { $facet } ఫాసెట్ �
 journal.cli.host.experiences.list.facets.failed = ఫాసెట్‌ల జాబితా చూడడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.host.experiences.list.failed = అనుభవాల జాబితా చూడడం సాధ్యం కాలేదు: { $error }
+
+journal.cli.doctor.parakeet.not.used = ఈ జర్నల్ ఈ కంప్యూటర్‌లో Parakeet ఉపయోగించదు
+
+journal.cli.host.install.models.parakeet.not.used = ఈ జర్నల్ ఈ కంప్యూటర్‌లో Parakeet ఉపయోగించదు, కాబట్టి అది డౌన్‌లోడ్ కాలేదు. ఎలాగైనా డౌన్‌లోడ్ చేయడానికి { $force } చేర్చండి.

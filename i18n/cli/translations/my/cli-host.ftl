@@ -3465,3 +3465,7 @@ journal.cli.host.experiences.list.facet.failed = ကဏ္ဍ { $facet } အတ�
 journal.cli.host.experiences.list.facets.failed = ကဏ္ဍများကို စာရင်းထုတ်မရပါ: { $error }
 
 journal.cli.host.experiences.list.failed = အတွေ့အကြုံများကို စာရင်းထုတ်မရပါ: { $error }
+
+journal.cli.doctor.parakeet.not.used = ဤဂျာနယ်သည် ဤကွန်ပျူတာတွင် Parakeet ကို အသုံးမပြုပါ
+
+journal.cli.host.install.models.parakeet.not.used = ဤဂျာနယ်သည် ဤကွန်ပျူတာတွင် Parakeet ကို အသုံးမပြုသောကြောင့် ဒေါင်းလုဒ်မလုပ်ခဲ့ပါ။ မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်ရန် { $force } ထည့်ပါ။

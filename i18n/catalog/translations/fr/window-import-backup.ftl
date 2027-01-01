@@ -5437,3 +5437,5 @@ journal.window.backup.linked.chronicle = la sauvegarde s’est arrêtée, car ch
 journal.window.backup.linked.folders = la dernière sauvegarde a enregistré les liens vers ces dossiers, mais a exclu leur contenu : { $folders }
 
 journal.window.import.detail.merge.choices.hidden = les lieux ou noms que tu as masqués dans l’archive sont aussi masqués ici.
+
+journal.window.backup.copy.action.labels.confirm.key = confirmer la clé

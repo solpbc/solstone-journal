@@ -4158,3 +4158,5 @@ journal.cli.signin.store.unavailable = il tuo diario ora non riesce ad aprire l'
 journal.cli.think.plan.muted = salta { $name } per le faccette silenziate: { $facets }
 
 journal.cli.think.plan.no.active = salta { $name } perché nessuna faccetta è attiva
+
+journal.cli.transcribe.parakeet.not.installed = i file del parlato di Parakeet non sono su questo computer. scaricali con { $command }, poi esegui di nuovo questo comando.

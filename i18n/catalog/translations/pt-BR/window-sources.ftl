@@ -3513,3 +3513,79 @@ journal.window.tiles.suggested.action.dismiss.named = dispensar { $name }
 journal.window.sources.bluesky.activity.article.untitled = { $account } publicou um artigo sem título.
 
 journal.window.sources.bluesky.activity.credited.article.untitled = { $account } publicou um artigo sem título, com crédito para { $writer }.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] selecionar { $count } curtida neste intervalo de datas
+    [many] selecionar todas as curtidas em todas as páginas ({ $count })
+   *[other] selecionar todas as { $count } curtidas em todas as páginas
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] { $count } curtida recuperada.
+    [many] { $count } de curtidas recuperadas.
+   *[other] { $count } curtidas recuperadas.
+}
+
+journal.window.sources.bluesky.likes.clear = limpar seleção
+
+journal.window.sources.bluesky.likes.dates = escolha uma data inicial igual ou anterior à data final.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] você pode recuperar estas curtidas da lixeira por { $count } dia.
+    [many] você pode recuperar estas curtidas da lixeira por { $count } de dias.
+   *[other] você pode recuperar estas curtidas da lixeira por { $count } dias.
+}
+
+journal.window.sources.bluesky.likes.empty = nenhuma curtida salva neste intervalo de datas.
+
+journal.window.sources.bluesky.likes.error = não foi possível carregar estas curtidas. feche esta janela e revise suas curtidas salvas de novo.
+
+journal.window.sources.bluesky.likes.from = de
+
+journal.window.sources.bluesky.likes.future = as novas curtidas vão continuar entrando no seu diário. para parar isso, altere o que entra desta conta.
+
+journal.window.sources.bluesky.likes.loading = carregando curtidas salvas…
+
+journal.window.sources.bluesky.likes.local = isto altera apenas o seu diário. suas curtidas no Bluesky continuam como estão. os resumos no seu diário ainda podem mencioná-las.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] mover { $count } curtida para a lixeira
+    [many] mover { $count } de curtidas para a lixeira
+   *[other] mover { $count } curtidas para a lixeira
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] { $count } curtida movida para a lixeira.
+    [many] { $count } de curtidas movidas para a lixeira.
+   *[other] { $count } curtidas movidas para a lixeira.
+}
+
+journal.window.sources.bluesky.likes.moving = movendo curtidas para a lixeira · { $done } de { $total }
+
+journal.window.sources.bluesky.likes.next = mais antigas
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } de { $total }
+
+journal.window.sources.bluesky.likes.previous = mais novas
+
+journal.window.sources.bluesky.likes.recovering = recuperando curtidas · { $done } de { $total }
+
+journal.window.sources.bluesky.likes.retry = você pode sair desta página. se seu diário estiver verificando o Bluesky, ele vai terminar a verificação primeiro.
+
+journal.window.sources.bluesky.likes.review = revisar curtidas salvas
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] { $count } curtida pulada porque mudou ou estava indisponível.
+    [many] { $count } de curtidas puladas porque mudaram ou estavam indisponíveis.
+   *[other] { $count } curtidas puladas porque mudaram ou estavam indisponíveis.
+}
+
+journal.window.sources.bluesky.likes.through = até
+
+journal.window.sources.bluesky.likes.title = curtidas salvas de { $account }
+
+journal.window.sources.bluesky.likes.trash = abrir lixeira
+
+journal.window.sources.bluesky.likes.undo = recuperar estas curtidas
+
+journal.window.sources.bluesky.likes.unknown = publicação indisponível

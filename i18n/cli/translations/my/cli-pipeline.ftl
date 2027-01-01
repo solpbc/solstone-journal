@@ -3970,3 +3970,5 @@ journal.cli.signin.store.unavailable = သင့်ဂျာနယ်သည် �
 journal.cli.think.plan.muted = ရပ်နားထားသည့် ကဏ္ဍများကြောင့် { $name } ကို ကျော်မည်: { $facets }
 
 journal.cli.think.plan.no.active = အသုံးပြုနေသည့် ကဏ္ဍ မရှိသဖြင့် { $name } ကို ကျော်မည်
+
+journal.cli.transcribe.parakeet.not.installed = Parakeet ၏ စကားသံဖိုင်များ ဤကွန်ပျူတာတွင် မရှိပါ။ { $command } ဖြင့် ဒေါင်းလုဒ်လုပ်ပြီးနောက် ဤကွန်မန်းကို ပြန်လုပ်ဆောင်ပါ။

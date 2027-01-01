@@ -4926,3 +4926,5 @@ journal.window.backup.linked.chronicle = chronicle သည် လင့်ခ်�
 journal.window.backup.linked.folders = နောက်ဆုံး အရန်သိမ်းခြင်းက ဤဖိုင်တွဲများ၏ လင့်ခ်များကို သိမ်းခဲ့သော်လည်း ယင်းတို့၏ အကြောင်းအရာများကို ချန်ထားခဲ့သည်: { $folders }
 
 journal.window.import.detail.merge.choices.hidden = စုစည်းဖိုင်တွင် ဖျောက်ထားသည့် နေရာများ သို့မဟုတ် အမည်များကို ဤနေရာတွင်လည်း ဖျောက်ထားသည်။
+
+journal.window.backup.copy.action.labels.confirm.key = ကီး အတည်ပြု

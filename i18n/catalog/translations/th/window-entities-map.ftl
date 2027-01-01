@@ -5005,3 +5005,5 @@ journal.window.entities.trust.merge.swap.same.name.picked = เก็บรา�
 journal.window.facets.activities.unnamed.voices = { $count_quantity ->
        *[other] เสียงที่ยังไม่มีชื่อ { $count } เสียง
     }
+
+journal.window.map.search.unmatched = journal ของคุณจับคู่ผลการค้นหานั้นกับจุดใดจุดหนึ่งบนแผนที่ไม่ได้ จึงแสดงข้อมูลทั้งวัน

@@ -3448,3 +3448,5 @@ journal.cli.journal.archive.import.hidden.partial = आर्काइव्ह�
 journal.cli.journal.archive.space.floor = या कॉपीमुळे तुमच्या जर्नलसाठी खूप कमी जागा उरू शकते. एक्सपोर्ट तरीही सुरू राहील.
 
 journal.cli.journal.archive.space.short = ही कॉपी कदाचित तुम्ही निवडलेल्या डिस्कवर बसणार नाही. एक्सपोर्ट तरीही सुरू राहील.
+
+journal.cli.transcribe.parakeet.not.installed = Parakeet च्या स्पीच फाइल या कॉम्प्युटरवर नाहीत. त्या { $command } वापरून डाउनलोड करा, नंतर हे पुन्हा चालवा.

@@ -599,3 +599,9 @@ journal.windows.your.devices = perangkat Anda
 journal.windows.open.page.again = coba buka halaman lagi
 
 journal.windows.page.unopened = halaman jurnal Anda belum terbuka di browser. jika melihat tab kosong, Anda dapat menutupnya.
+
+journal.windows.page.failed = tidak dapat membuka jurnal Anda di browser.
+
+journal.windows.page.pending = menunggu browser Anda membuka halaman…
+
+journal.windows.status.retrying = tidak dapat memeriksa status jurnal Anda. jendela ini akan terus mencoba.

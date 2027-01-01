@@ -3286,13 +3286,13 @@ journal.window.settings.speech.packs.error.unavailable = não foi possível aces
 
 journal.window.settings.speech.packs.heading = pacotes de fala
 
-journal.window.settings.speech.packs.intro = os arquivos de idioma opcionais ficam no computador do seu diário. suas preferências de download acompanham o seu diário.
+journal.window.settings.speech.packs.intro = os pacotes de fala transformam gravações em texto no computador do seu diário. os arquivos dos pacotes ficam lá, e suas preferências de download acompanham o seu diário.
 
 journal.window.settings.speech.packs.metered.active = conexão limitada detectada no computador do seu diário. os downloads automáticos ficam em pausa até que ele esteja em uma rede sem limite de dados.
 
 journal.window.settings.speech.packs.metered.unknown = o computador do seu diário não consegue saber se a conexão dele é limitada. desative os downloads automáticos se essa conexão tiver limite de dados.
 
-journal.window.settings.speech.packs.policy.auto.help = quando ativado, o computador do seu diário baixa um pacote de fala opcional na primeira vez que uma gravação precisa dele. quando desativado, as gravações que precisam de um pacote esperam até você instalá-lo aqui. os pacotes instalados continuam funcionando offline.
+journal.window.settings.speech.packs.policy.auto.help = quando ativado, o computador do seu diário baixa um pacote de fala quando o seu diário precisa dele. quando desativado, você instala os pacotes aqui por conta própria. até lá, o Parakeet transcreve idiomas europeus (os próprios arquivos dele são baixados primeiro se não estiverem lá), e as gravações em outros idiomas esperam. os pacotes instalados continuam funcionando offline.
 
 journal.window.settings.speech.packs.policy.auto.label = baixar pacotes de fala automaticamente
 
@@ -3416,7 +3416,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
        *[other] { $count } gravações em espera neste diário
     }
 
-journal.window.settings.spoken.language.help = vale para as gravações conforme chegam ao seu diário, inclusive gravações de outros dispositivos ou importações. as gravações que já estão esperando e as transcrições prontas mantêm o idioma atual. isto informa à transcrição qual idioma esperar e mantém as palavras como foram ouvidas, sem traduzir.
+journal.window.settings.spoken.language.help = vale para as gravações conforme chegam ao seu diário, inclusive gravações de outros dispositivos ou importações. as transcrições prontas mantêm o idioma atual, assim como a maioria das gravações esperando por um pacote de fala. isto informa à transcrição qual idioma esperar e mantém as palavras como foram ouvidas, sem traduzir. se você mistura inglês com um idioma europeu que não tem pacote de fala, como sueco, escolha esse idioma: o modelo de fala Parakeet transcreve os dois. o cartão abaixo diz se o idioma que você escolheu usa um pacote de fala.
 
 journal.window.settings.spoken.language.option.follow = { $language } (seguir o idioma do seu diário)
 
@@ -3675,7 +3675,7 @@ journal.window.settings.tooltip.remove = remover
 
 journal.window.settings.tooltip.show.token = mostrar token
 
-journal.window.settings.transcribe.backend.description.local.multilingual = roda no computador do seu diário: o Parakeet cuida do inglês e de outros 24 idiomas europeus, e pacotes de fala locais opcionais rodam quando você escolhe outro idioma compatível.
+journal.window.settings.transcribe.backend.description.local.multilingual = roda no computador do seu diário. um idioma que tem um pacote de fala usa esse pacote. o Parakeet transcreve os outros idiomas europeus e pode assumir quando o pacote de um idioma europeu não está pronto.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = reconhecimento de fala no dispositivo com { $slot1 }: um auxiliar { $slot2 } no mac, o auxiliar { $slot3 } incluído no linux e no windows.
 
@@ -4750,3 +4750,39 @@ journal.window.settings.transcribe.languages.body.with.local = a transcrição f
 journal.window.settings.transcribe.languages.detail.local = somente no computador do seu diário: { $languages }.
 
 journal.window.settings.clues.card.more = mais { $count } em uso
+
+journal.window.settings.region.current = o primeiro dia da semana é { $day }.
+
+journal.window.settings.region.device = usar a configuração do computador do diário ({ $country })
+
+journal.window.settings.region.invalid = use um código ISO de país de duas letras, como { $example } ou { $kosovo }. envie { $reset } para usar a configuração do computador do diário.
+
+journal.window.settings.region.label = país ou região
+
+journal.window.settings.region.preview = com esta escolha, o primeiro dia da semana será { $day }.
+
+journal.window.settings.region.reload = país salvo. salve quaisquer outras alterações e depois recarregue.
+
+journal.window.settings.region.save = salvar país
+
+journal.window.settings.region.unavailable = não foi possível carregar os países. recarregue para tentar novamente.
+
+journal.window.settings.region.unknown = automático (país desconhecido)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = o Parakeet vai transcrever { $language } em vez disso. se os arquivos de fala dele não estiverem no computador do seu diário, eles serão baixados primeiro.
+
+journal.window.settings.spoken.language.found.computer = seu diário escolheu { $language } porque está entre os idiomas definidos no computador do seu diário ou no navegador que você usou na configuração inicial. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
+
+journal.window.settings.spoken.language.found.recordings = seu diário escolheu { $language } porque algumas das suas gravações recentes estão nesse idioma. o Parakeet transcreve { $language } e outros 24 idiomas europeus, incluindo inglês. se você não fala { $language }, escolha seu idioma aqui.
+
+journal.window.settings.spoken.readiness.manual.optional = os downloads automáticos de pacotes de fala estão desativados no seu diário. para usar o pacote de fala em { $language }, instale-o em "pacotes de fala" abaixo.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = o Parakeet transcreve { $language }. os arquivos de fala dele (cerca de { $size }) são baixados primeiro no computador do seu diário, e as gravações esperam até que eles estejam lá.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = por enquanto, o Parakeet transcreve { $language } no computador do seu diário.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = pacotes de fala e { $slot1 } - processamento local
+
+journal.window.settings.transcribe.language.name.ar = Árabe
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = o { $slot1 } não pode rodar em um mac. escolha o outro mecanismo.

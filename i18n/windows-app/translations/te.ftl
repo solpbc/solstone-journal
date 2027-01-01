@@ -559,3 +559,9 @@ journal.windows.updates.prefs.save.failed = మీ అప్‌డేట్ స�
 journal.windows.open.page.again = పేజీని మళ్ళీ తెరవడానికి ప్రయత్నించండి
 
 journal.windows.page.unopened = మీ జర్నల్ పేజీ ఇంకా మీ బ్రౌజర్‌లో తెరుచుకోలేదు. ఖాళీ ట్యాబ్ కనిపిస్తే, దాన్ని మూసివేయవచ్చు.
+
+journal.windows.page.failed = మీ బ్రౌజర్‌లో మీ జర్నల్‌ను తెరవలేకపోయింది.
+
+journal.windows.page.pending = పేజీని మీ బ్రౌజర్ తెరవడం కోసం వేచి ఉంది…
+
+journal.windows.status.retrying = మీ జర్నల్ స్థితిని తనిఖీ చేయలేకపోయింది. ఈ విండో మళ్ళీ ప్రయత్నిస్తూనే ఉంటుంది.

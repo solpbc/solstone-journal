@@ -3597,9 +3597,9 @@ journal.window.home.visible.text.from.your.devices.and.apps = तुमच्य
 
 journal.window.home.visible.text.it.appears.here.as.text = ते येथे मजकूर म्हणून दिसते.
 
-journal.window.home.visible.text.leave.out.of.this.week = या आठवड्यातून वगळा
+journal.window.home.visible.text.leave.out.of.this.week = आठवड्याच्या पानांमधून वगळा
 
-journal.window.home.visible.text.left.out.of.this.week = या आठवड्यातून वगळले ·
+journal.window.home.visible.text.left.out.of.this.week = आठवड्याच्या पानांमधून वगळले ·
 
 journal.window.home.visible.text.loading.your.week = तुमचा आठवडा लोड होत आहे…
 
@@ -3617,7 +3617,7 @@ journal.window.home.visible.text.often.around.events.only = नेहमी ज�
 
 journal.window.home.visible.text.on.your.calendar.only = फक्त तुमच्या कॅलेंडरवर
 
-journal.window.home.visible.text.only.this.week.changes.the.memory = फक्त हा आठवडा बदलतो. आठवण तुमच्या जर्नलमध्येच राहते.
+journal.window.home.visible.text.only.this.week.changes.the.memory = आठवण तुमच्या जर्नलमध्येच राहते.
 
 journal.window.home.visible.text.opens.where.it.came.from.so = ते जिथून आले तिथे उघडते, ज्यामुळे तुम्ही ते तपासू शकता.
 
@@ -3756,7 +3756,7 @@ journal.window.home.week.leave.out.apply.failed = हे वगळता आल�
 
 journal.window.home.week.leave.out.undo.failed = हे परत आणता आले नाही. काहीही बदलले नाही.
 
-journal.window.home.week.left.out.unreadable = तुमच्या वगळलेल्या आठवणी तपासता आल्या नाहीत, त्यामुळे सर्वकाही दिसत आहे.
+journal.window.home.week.left.out.unreadable = तुम्ही काय वगळले ते तुमचे जर्नल तपासू शकत नाही. सेव्ह केलेल्या आठवणी आणि कोट्स सध्या लपवलेले आहेत.
 
 journal.window.home.week.load.failed = हा आठवडा लोड करता आला नाही. पुन्हा प्रयत्न करण्यासाठी पुन्हा लोड करा.
 
@@ -3800,7 +3800,7 @@ journal.window.home.week.peek.thinking = विचारप्रक्रिय
 
 journal.window.home.week.said.heading = तुम्ही म्हटलेले
 
-journal.window.home.week.said.leave.out.scope = फक्त हा आठवडा बदलतो. तुम्ही जे म्हटले ते तुमच्या जर्नलमध्येच राहते.
+journal.window.home.week.said.leave.out.scope = तुम्ही जे म्हटले ते तुमच्या जर्नलमध्येच राहते.
 
 journal.window.home.week.said.open = तुम्ही जिथे म्हटले तिथे उघडा →
 
@@ -4228,3 +4228,15 @@ journal.window.home.setup.thinking.title = विचारप्रक्रि�
 journal.window.signin.store.locked = तुमचे जर्नल चालवणाऱ्या कॉम्प्युटरवरील कीरिंग लॉक आहे. ते अनलॉक करा आणि पुन्हा प्रयत्न करा.
 
 journal.window.signin.store.unavailable = तुमचे जर्नल आत्ता ते ज्या कॉम्प्युटरवर चालत आहे त्यावरील की स्टोअर उघडू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.
+
+journal.window.home.health.imported.headline = तुम्ही जे इंपोर्ट केले ते तुमच्या जर्नलमध्ये आहे.
+
+journal.window.home.week.calendar.empty = या आठवड्यासाठी दाखवण्यासारख्या आठवणी नाहीत.
+
+journal.window.home.week.navigation.calendar = कॅलेंडर आठवड्यानुसार पहा
+
+journal.window.home.week.navigation.saved = { $week }: सेव्ह केलेले पान उघडा
+
+journal.window.home.week.search.pending = तुमचा बदल सेव्ह झाला, पण शोधात अजूनही जुने परिणाम दिसू शकतात. पुन्हा प्रयत्न करा किंवा मदत घ्या.
+
+journal.window.home.week.trash.pending = जोपर्यंत तुमचे जर्नल ट्रॅशमध्ये काय बदलले ते तपासू शकत नाही, तोपर्यंत काही सेव्ह केलेल्या आठवणी आणि कोट्स लपवलेले आहेत.

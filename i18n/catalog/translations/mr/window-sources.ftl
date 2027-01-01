@@ -3412,3 +3412,73 @@ journal.window.tiles.update.receipt.dismissed = { $name } ची नवीन �
 journal.window.tiles.update.wasm.hint = ही नवीन आवृत्ती WebAssembly वापरत असल्याचे दिसते, ज्याला solstone ॲपच्या टाइल व्ह्यूमध्ये सपोर्ट नाही.
 
 journal.window.tiles.wasm.hint = ही टाइल WebAssembly वापरत असल्याचे दिसते, ज्याला solstone ॲपच्या टाइल व्ह्यूमध्ये सपोर्ट नाही.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] या तारखांच्या श्रेणीतील लाइक निवडा
+   *[other] सर्व पानांवरील सर्व { $count } लाइक निवडा
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] { $count } लाइक परत मिळवले.
+   *[other] { $count } लाइक परत मिळवली.
+}
+
+journal.window.sources.bluesky.likes.clear = निवड काढा
+
+journal.window.sources.bluesky.likes.dates = सुरुवातीची तारीख शेवटच्या तारखेच्या दिवशी किंवा त्याआधीची निवडा.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] तुम्ही ही लाइक { $count } दिवसासाठी ट्रॅशमधून परत मिळवू शकता.
+   *[other] तुम्ही ही लाइक { $count } दिवसांसाठी ट्रॅशमधून परत मिळवू शकता.
+}
+
+journal.window.sources.bluesky.likes.empty = या तारखांच्या श्रेणीत कोणतीही सेव्ह केलेली लाइक नाहीत.
+
+journal.window.sources.bluesky.likes.error = ही लाइक लोड करता आली नाहीत. ही विंडो बंद करा आणि तुमची सेव्ह केलेली लाइक पुन्हा तपासा.
+
+journal.window.sources.bluesky.likes.from = पासून
+
+journal.window.sources.bluesky.likes.future = नवीन लाइक अजूनही तुमच्या जर्नलमध्ये जातील. ते थांबवण्यासाठी, या खात्यातून काय आणायचे ते बदला.
+
+journal.window.sources.bluesky.likes.loading = सेव्ह केलेली लाइक लोड होत आहेत…
+
+journal.window.sources.bluesky.likes.local = यामुळे फक्त तुमचे जर्नल बदलते. Bluesky वरील तुमची लाइक जशी आहेत तशीच राहतात. तुमच्या जर्नलमधील सारांशांमध्ये त्यांचा उल्लेख अजूनही येऊ शकतो.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] { $count } लाइक ट्रॅशमध्ये हलवा
+   *[other] { $count } लाइक ट्रॅशमध्ये हलवा
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] { $count } लाइक ट्रॅशमध्ये हलवले.
+   *[other] { $count } लाइक ट्रॅशमध्ये हलवली.
+}
+
+journal.window.sources.bluesky.likes.moving = लाइक ट्रॅशमध्ये हलवत आहे · { $total } पैकी { $done }
+
+journal.window.sources.bluesky.likes.next = जुनी
+
+journal.window.sources.bluesky.likes.page = { $total } पैकी { $first }–{ $last }
+
+journal.window.sources.bluesky.likes.previous = नवीन
+
+journal.window.sources.bluesky.likes.recovering = लाइक परत मिळवत आहे · { $total } पैकी { $done }
+
+journal.window.sources.bluesky.likes.retry = तुम्ही हा व्ह्यू सोडू शकता. तुमचे जर्नल Bluesky तपासत असल्यास, ते आधी तपासणी पूर्ण करेल.
+
+journal.window.sources.bluesky.likes.review = सेव्ह केलेली लाइक तपासा
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] बदललेले किंवा उपलब्ध नसलेले { $count } लाइक वगळले.
+   *[other] बदललेली किंवा उपलब्ध नसलेली { $count } लाइक वगळली.
+}
+
+journal.window.sources.bluesky.likes.through = पर्यंत
+
+journal.window.sources.bluesky.likes.title = { $account } कडील सेव्ह केलेली लाइक
+
+journal.window.sources.bluesky.likes.trash = ट्रॅश उघडा
+
+journal.window.sources.bluesky.likes.undo = ही लाइक परत मिळवा
+
+journal.window.sources.bluesky.likes.unknown = पोस्ट उपलब्ध नाही

@@ -7009,7 +7009,7 @@ journal.window.settings.transcribe.language.name.mr = marathi
 journal.window.settings.transcribe.language.name.vi = vietnamita
 journal.window.settings.transcribe.language.name.ko = coreano
 
-journal.window.settings.transcribe.backend.description.local.multilingual = funziona sul computer del tuo diario: Parakeet gestisce l'inglese e altre 24 lingue europee, mentre i pacchetti del parlato locali opzionali vengono eseguiti quando scegli un'altra lingua supportata.
+journal.window.settings.transcribe.backend.description.local.multilingual = funziona sul computer del tuo diario. una lingua che ha un pacchetto del parlato lo usa. Parakeet trascrive le altre lingue europee e può intervenire quando il pacchetto di una lingua europea non è pronto.
 
 journal.window.settings.field.label.spoken.language = lingua parlata
 
@@ -7017,7 +7017,7 @@ journal.window.settings.spoken.language.option.follow = { $language } (segui la 
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (non disponibile)
 
-journal.window.settings.spoken.language.help = si applica alle registrazioni man mano che arrivano nel tuo diario, comprese quelle provenienti da altri dispositivi o da importazioni. le registrazioni già in attesa e le trascrizioni completate mantengono la loro lingua attuale. questa impostazione indica alla trascrizione quale lingua aspettarsi e conserva le parole così come sono state pronunciate, senza tradurre.
+journal.window.settings.spoken.language.help = si applica alle registrazioni man mano che arrivano nel tuo diario, comprese quelle provenienti da altri dispositivi o da importazioni. le trascrizioni completate mantengono la loro lingua attuale, così come la maggior parte delle registrazioni in attesa di un pacchetto del parlato. questa impostazione indica alla trascrizione quale lingua aspettarsi e conserva le parole così come sono state pronunciate, senza tradurre. se mescoli l'inglese con una lingua europea che non ha un pacchetto del parlato, come lo svedese, scegli quella lingua: il modello del parlato Parakeet trascrive entrambe le lingue. la scheda qui sotto indica se la lingua che hai scelto usa un pacchetto del parlato.
 
 journal.window.settings.spoken.language.profile.link = resoconti e riepiloghi usano { $link_start }la lingua del tuo diario nel profilo{ $link_end }.
 
@@ -7089,11 +7089,11 @@ journal.window.settings.spoken.readiness.open.thinking = apri il ragionamento
 
 journal.window.settings.speech.packs.heading = pacchetti del parlato
 
-journal.window.settings.speech.packs.intro = i file linguistici opzionali restano sul computer del tuo diario. le tue preferenze di download viaggiano con il tuo diario.
+journal.window.settings.speech.packs.intro = i pacchetti del parlato trasformano le registrazioni in testo sul computer del tuo diario. i file dei pacchetti restano lì e le tue preferenze di download viaggiano con il tuo diario.
 
 journal.window.settings.speech.packs.policy.auto.label = scarica automaticamente i pacchetti del parlato
 
-journal.window.settings.speech.packs.policy.auto.help = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivato, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
+journal.window.settings.speech.packs.policy.auto.help = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato quando il tuo diario ne ha bisogno. quando è disattivato, installi tu i pacchetti qui. finché non lo fai, Parakeet trascrive le lingue europee (i suoi file vengono scaricati prima se non sono presenti) e le registrazioni in altre lingue restano in attesa. i pacchetti installati continuano a funzionare offline.
 
 journal.window.settings.speech.packs.policy.auto.paused.active = i download automatici sono disattivati. il download automatico attivo si è messo in pausa con { $saved } salvati.
 
@@ -8877,3 +8877,117 @@ journal.window.signin.store.locked = il portachiavi sul computer che esegue il t
 journal.window.signin.store.unavailable = il tuo diario ora non riesce ad aprire l'archivio delle chiavi sul computer che lo esegue. riprova tra un momento.
 
 journal.window.system.health.index.checking = controllo della ricerca in corso…
+
+journal.window.settings.region.current = le settimane iniziano di { $day }.
+
+journal.window.settings.region.device = usa l'impostazione del computer del tuo diario ({ $country })
+
+journal.window.settings.region.invalid = usa un codice paese ISO di due lettere come { $example } oppure { $kosovo }. invia { $reset } per usare l'impostazione del computer del tuo diario.
+
+journal.window.settings.region.label = paese o regione
+
+journal.window.settings.region.preview = con questa scelta, le settimane inizieranno di { $day }.
+
+journal.window.settings.region.reload = paese salvato. salva eventuali altre modifiche, poi ricarica.
+
+journal.window.settings.region.save = salva il paese
+
+journal.window.settings.region.unavailable = non è stato possibile caricare i paesi. ricarica per riprovare.
+
+journal.window.settings.region.unknown = automatico (paese sconosciuto)
+
+journal.window.settings.speech.packs.remove.confirm.parakeet = al suo posto, Parakeet trascriverà { $language }. se i suoi file del parlato non sono sul computer del tuo diario, vengono scaricati prima.
+
+journal.window.settings.spoken.language.found.computer = il tuo diario ha scelto { $language } perché è tra le lingue impostate sul computer del tuo diario o nel browser che hai usato per la configurazione iniziale. Parakeet trascrive { $language } e altre 24 lingue europee, incluso l'inglese. se non parli { $language }, scegli la tua lingua qui.
+
+journal.window.settings.spoken.language.found.recordings = il tuo diario ha scelto { $language } perché alcune delle tue registrazioni recenti sono in questa lingua. Parakeet trascrive { $language } e altre 24 lingue europee, incluso l'inglese. se non parli { $language }, scegli la tua lingua qui.
+
+journal.window.settings.spoken.readiness.manual.optional = i download automatici dei pacchetti del parlato sono disattivati per il tuo diario. per usare il pacchetto del parlato per { $language }, installalo sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.parakeet.downloads = Parakeet trascrive { $language }. i suoi file del parlato (circa { $size }) vengono scaricati prima sul computer del tuo diario e le registrazioni restano in attesa finché non sono presenti.
+
+journal.window.settings.spoken.readiness.parakeet.stands.in = per ora, Parakeet trascrive { $language } sul computer del tuo diario.
+
+journal.window.settings.transcribe.backend.label.speech.packs.and.parakeet = pacchetti del parlato e { $slot1 } - elaborazione locale
+
+journal.window.settings.transcribe.language.name.ar = arabo
+
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on.mac = { $slot1 } non può girare su un mac. scegli l'altro backend.
+
+journal.window.sources.bluesky.likes.all = { $quantity ->
+    [one] seleziona il mi piace in questo intervallo di date
+    [many] seleziona tutti i { $count } mi piace in tutte le pagine
+   *[other] seleziona tutti i { $count } mi piace in tutte le pagine
+}
+
+journal.window.sources.bluesky.likes.back = { $quantity ->
+    [one] recuperato { $count } mi piace.
+    [many] recuperati { $count } di mi piace.
+   *[other] recuperati { $count } mi piace.
+}
+
+journal.window.sources.bluesky.likes.clear = cancella la selezione
+
+journal.window.sources.bluesky.likes.dates = scegli una data di inizio uguale o precedente alla data di fine.
+
+journal.window.sources.bluesky.likes.days = { $quantity ->
+    [one] puoi recuperare questi mi piace dal cestino per { $count } giorno.
+    [many] puoi recuperare questi mi piace dal cestino per { $count } di giorni.
+   *[other] puoi recuperare questi mi piace dal cestino per { $count } giorni.
+}
+
+journal.window.sources.bluesky.likes.empty = nessun mi piace salvato in questo intervallo di date.
+
+journal.window.sources.bluesky.likes.error = non è stato possibile caricare questi mi piace. chiudi questa finestra e rivedi i tuoi mi piace salvati.
+
+journal.window.sources.bluesky.likes.from = da
+
+journal.window.sources.bluesky.likes.future = i nuovi mi piace continueranno ad arrivare nel tuo diario. per impedirlo, cambia cosa importare da questo account.
+
+journal.window.sources.bluesky.likes.loading = caricamento dei mi piace salvati in corso…
+
+journal.window.sources.bluesky.likes.local = questa azione modifica solo il tuo diario. i tuoi mi piace su Bluesky restano come sono. i riepiloghi nel tuo diario potrebbero comunque menzionarli.
+
+journal.window.sources.bluesky.likes.move = { $quantity ->
+    [one] sposta { $count } mi piace nel cestino
+    [many] sposta { $count } di mi piace nel cestino
+   *[other] sposta { $count } mi piace nel cestino
+}
+
+journal.window.sources.bluesky.likes.moved = { $quantity ->
+    [one] spostato { $count } mi piace nel cestino.
+    [many] spostati { $count } di mi piace nel cestino.
+   *[other] spostati { $count } mi piace nel cestino.
+}
+
+journal.window.sources.bluesky.likes.moving = spostamento dei mi piace nel cestino in corso · { $done } su { $total }
+
+journal.window.sources.bluesky.likes.next = più vecchi
+
+journal.window.sources.bluesky.likes.page = { $first }–{ $last } di { $total }
+
+journal.window.sources.bluesky.likes.previous = più recenti
+
+journal.window.sources.bluesky.likes.recovering = recupero dei mi piace in corso · { $done } su { $total }
+
+journal.window.sources.bluesky.likes.retry = puoi uscire da questa vista. se il tuo diario sta controllando Bluesky, finirà prima il controllo.
+
+journal.window.sources.bluesky.likes.review = rivedi i mi piace salvati
+
+journal.window.sources.bluesky.likes.skipped = { $quantity ->
+    [one] saltato { $count } mi piace che è cambiato o non era disponibile.
+    [many] saltati { $count } di mi piace che sono cambiati o non erano disponibili.
+   *[other] saltati { $count } mi piace che sono cambiati o non erano disponibili.
+}
+
+journal.window.sources.bluesky.likes.through = fino a
+
+journal.window.sources.bluesky.likes.title = mi piace salvati da { $account }
+
+journal.window.sources.bluesky.likes.trash = apri il cestino
+
+journal.window.sources.bluesky.likes.undo = recupera questi mi piace
+
+journal.window.sources.bluesky.likes.unknown = post non disponibile
+
+journal.window.system.health.backlog.day.your.ai.provider.s.usage.limit.was.reached.check.your.plan.or.key = limite d'uso del fornitore di IA raggiunto. controlla piano o chiave nella vista di ragionamento

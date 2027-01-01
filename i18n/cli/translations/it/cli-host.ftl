@@ -3713,3 +3713,7 @@ journal.cli.host.experiences.list.facet.failed = non è stato possibile elencare
 journal.cli.host.experiences.list.facets.failed = non è stato possibile elencare le faccette: { $error }
 
 journal.cli.host.experiences.list.failed = non è stato possibile elencare le esperienze: { $error }
+
+journal.cli.doctor.parakeet.not.used = questo diario non usa Parakeet su questo computer
+
+journal.cli.host.install.models.parakeet.not.used = questo diario non usa Parakeet su questo computer, quindi non è stato scaricato. aggiungi { $force } per scaricarlo comunque.

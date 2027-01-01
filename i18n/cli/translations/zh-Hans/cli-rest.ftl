@@ -3067,3 +3067,15 @@ journal.cli.segment.relocation.glow = 这是一个 glow，glow 不能移动到�
 journal.cli.segment.relocation.successor = 下一份录下的文件不再紧随这一份之后，因此未改动下一份文件
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = 移出本机已停止：服务门户中尚未开启加密备份。
+
+journal.cli.talent.hook.week.arguments = 使用 think --weekly 并搭配单个 --day 日期。
+
+journal.cli.talent.hook.week.changed = 每周的第一天已更改。再次运行每周任务前，先在设置中检查国家/地区。
+
+journal.cli.talent.hook.week.repair = 这项每周更正已不再等待处理。再次请求更正前，先检查已保存的页面。
+
+journal.cli.talent.hook.week.start = { $day } 位于一周的中间。使用 { $start } 作为第一天，或在设置中检查国家/地区。
+
+journal.cli.talent.hook.week.unreadable = 你的 journal 无法检查 { $day } 对应的已保存周页面。重试前，先检查 reflections/weekly 中的文件。
+
+journal.cli.talent.hook.week.wait = 你的 journal 无法更新从 { $day } 开始的那一周。重试前，先检查已保存的页面及任何待处理的更正。

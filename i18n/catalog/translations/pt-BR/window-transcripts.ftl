@@ -1385,9 +1385,9 @@ journal.window.search.agent.document.transcript = transcrição de documento
 
 journal.window.search.agent.documents = documentos
 
-journal.window.search.agent.entity.attached = das pessoas e dos projetos do seu diário
+journal.window.search.agent.entity.attached = nota
 
-journal.window.search.agent.entity.detected = das pessoas e dos projetos do seu diário
+journal.window.search.agent.entity.detected = nota
 
 journal.window.search.agent.event = evento
 
@@ -1413,7 +1413,7 @@ journal.window.search.agent.note.transcript = transcrição de nota
 
 journal.window.search.agent.objects = objetos
 
-journal.window.search.agent.observation = das pessoas e dos projetos do seu diário
+journal.window.search.agent.observation = nota
 
 journal.window.search.agent.possible.names = nomes possíveis
 
@@ -3968,3 +3968,5 @@ journal.window.search.hit.also.matched = também correspondeu aqui: { $kinds }
 journal.window.transcripts.browse.gap.source = nada desta fonte { $span }
 
 journal.window.transcripts.browse.gap.span = nada { $span }
+
+journal.window.map.search.unmatched = seu diário não conseguiu associar esse resultado de busca a um único ponto no mapa. aqui está o dia inteiro.

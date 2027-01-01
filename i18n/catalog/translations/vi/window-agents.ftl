@@ -3642,3 +3642,5 @@ journal.window.agents.activity.partial = { $quantity ->
 journal.window.backup.linked.chronicle = sao lưu đã dừng vì chronicle là thư mục liên kết. sao lưu không thể gồm nội dung bên trong.
 
 journal.window.backup.linked.folders = bản sao lưu gần nhất đã lưu liên kết tới các thư mục này nhưng không đưa nội dung bên trong vào: { $folders }
+
+journal.window.backup.copy.action.labels.confirm.key = xác nhận khóa

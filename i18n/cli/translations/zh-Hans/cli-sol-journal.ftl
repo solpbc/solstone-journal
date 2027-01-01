@@ -3834,3 +3834,7 @@ journal.cli.sol.speakers.voice.code = 声音代码
 journal.cli.sol.speakers.voice.empty = 这个声音没有可用的样本。
 
 journal.cli.sol.speakers.voice.required = 运行 `solstone call speakers presence { $cluster_id }`，然后带上 `--lines-digest CODE` 重试命名或关闭这个声音。
+
+journal.cli.sol.settings.region.help = 使用 { $flag } 并传入两位 ISO 国家/地区代码（例如 { $example } 或 { $kosovo }）。使用 { $reset } 即可重新跟随 journal 所在电脑的设置。
+
+journal.cli.sol.settings.region.unconfirmed = 无法确认国家/地区。使用 { $command } 检查。如果国家/地区没有更改，更新你的 journal 后仅重试更改国家/地区。
