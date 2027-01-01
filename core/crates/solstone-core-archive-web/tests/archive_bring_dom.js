@@ -235,6 +235,23 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     assert.ok(at.text().includes(`&quot;${main}&quot;`) && !at.text().includes('&quot;/&quot;'), at.text());
     await at.press('send');
     assert.deepStrictEqual(at.sent.at(-1), ['bundles', { drive: 'd2', name: main }]);
+
+    // The same disk in the file picker.
+    const files = await bring({ browse: { entries: [{ name: '/', path: '/', what: 'folder', is: 'drive' }] }, 'browse?at=%2F': { at: '/', name: '/', entries: [] }, look: { ...LOOK, name: '/', what: 'folder' } });
+    await files.press('browse');
+    assert.ok(files.text().includes(main) && files.shows().includes(`open &quot;${main}&quot;`) && !files.text().split(' ').includes('/'), files.text());
+    assert.ok(files.says('bring.drive') && !files.says('bring.folder'), files.text());
+    await files.pick(0);
+    await files.press('look');
+    assert.ok(files.text().includes(`&quot;${main}&quot;`) && !files.text().includes('&quot;/&quot;'), files.text());
+    files.journal.look = () => new Promise(() => {});
+    await files.press('back');
+    await files.press('look');
+    assert.ok(files.text().includes(`&quot;${main}&quot;`) && !files.text().includes('&quot;/&quot;'), files.text());
+    const inside = await bring({ browse: { entries: [{ name: '/', path: '/', what: 'folder', is: 'drive' }] }, '/': { at: '/', entries: [] } });
+    await inside.press('browse');
+    await inside.press('0', 'data-bring-open');
+    assert.ok(inside.text().includes(main) && !inside.text().split(' ').includes('/'), inside.text());
   });
 
   await test('a drive that can only be read can come in, and one that can\'t be read can\'t', async () => {

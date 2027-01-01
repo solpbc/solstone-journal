@@ -101,7 +101,7 @@
   function crumbs(bundle, name, steps) {
     const all = [[look.folderAt(bundle), name], ...steps.map((one) => [look.folderAt(bundle, one.open), nameOf(one)])];
     return `<nav class="archive-crumbs" aria-label="${text('journal.window.archive.inside.where')}">${all.map(([url, label], n) => (n === all.length - 1
-      ? `<b aria-current="page" class="archive-path">${esc(label)}</b>` : look.linkTo(url, esc(label)))).join('<span class="archive-step" aria-hidden="true">›</span>')}</nav>`;
+      ? `<b aria-current="page" class="archive-path">${esc(label)}</b>` : look.linkTo(url, esc(label)))).join(look.STEP)}</nav>`;
   }
 
   const again = () => `<div class="archive-actions"><button type="button" class="archive-button" data-inside="again">${text('journal.window.archive.setup.again')}</button></div>`;
@@ -134,7 +134,7 @@
         ${fact(one.taken ? 'journal.window.archive.file.taken' : 'journal.window.archive.file.dated', date ? esc(look.day(date)) : '')}
         ${fact('journal.window.archive.file.size', Number.isFinite(one.size) ? look.size(one.size) : '')}
         ${fact('journal.window.archive.file.pixels', list(one.pixels).length === 2 ? `${look.number(one.pixels[0])} × ${look.number(one.pixels[1])}` : '')}
-        ${fact('journal.window.archive.file.was', `${bundleLink(bundle, name)}${steps.length ? `<span class="archive-step" aria-hidden="true">›</span>${look.where(steps)}` : ''}`)}
+        ${fact('journal.window.archive.file.was', `${bundleLink(bundle, name)}${steps.length ? `${look.STEP}${look.where(steps)}` : ''}`)}
         ${shown.length ? fact('journal.window.archive.file.also', `<ul>${shown.map((other) => `<li>${look.linkTo(look.fileAt(other.bundle, other.id), esc(look.steps(other.path).join(' › ')))}${other.bundle === bundle ? '' : `<span>${esc((one.names && one.names[other.bundle]) || look.nameless())}</span>`}</li>`).join('')}</ul>${also.length > shown.length ? text('journal.window.archive.file.also.more', counted(also.length - shown.length)) : ''}`) : ''}
       </dl>${look.unsearched(one).map((line) => `<p class="archive-note archive-note--told">${line}</p>`).join('')}`;
   }

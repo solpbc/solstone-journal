@@ -83,17 +83,17 @@
     // A name that isn't proper text can't be asked for, only what it's in.
     if (!entry.path) return `<li class="archive-entry is-off"><div><b>${esc(entry.name)}</b><span>${text('journal.window.archive.bring.whole')}</span></div></li>`;
     const on = state.picks.has(entry.path);
-    const about = entry.what === 'folder' ? text('journal.window.archive.bring.folder')
+    const about = entry.is === 'drive' ? text('journal.window.archive.bring.drive') : entry.what === 'folder' ? text('journal.window.archive.bring.folder')
       : isImage(entry) ? text('journal.window.archive.bring.image', [['size', size(entry.size)]])
         : size(entry.size);
-    return `<li class="archive-entry"><label><input type="checkbox" data-bring-pick="${n}"${on ? ' checked' : ''}><span><b>${esc(entry.name)}</b><span>${about}</span></span></label>
-      ${entry.what === 'folder' ? `<button type="button" class="archive-button" data-bring-open="${n}" aria-label="${text('journal.window.archive.bring.open.named', [['folder', entry.name]])}">${text('journal.window.archive.bring.open')}</button>` : ''}</li>`;
+    return `<li class="archive-entry"><label><input type="checkbox" data-bring-pick="${n}"${on ? ' checked' : ''}><span><b>${esc(nameOf(entry))}</b><span>${about}</span></span></label>
+      ${entry.what === 'folder' ? `<button type="button" class="archive-button" data-bring-open="${n}" aria-label="${text('journal.window.archive.bring.open.named', [['folder', nameOf(entry)]])}">${text('journal.window.archive.bring.open')}</button>` : ''}</li>`;
   }
 
   function browse(state) {
     const at = state.at;
     const start = !at || !at.at;
-    const title = start ? text('journal.window.archive.bring.browse') : esc(String(at.name || at.at.split('/').filter(Boolean).pop() || at.at));
+    const title = start ? text('journal.window.archive.bring.browse') : esc(nameOf({ name: String(at.name || at.at.split('/').filter(Boolean).pop() || at.at) }));
     const entries = list(at && at.entries);
     const picked = state.picks.size;
     return `${head(title, start ? text('journal.window.archive.bring.browse.start') : '')}
@@ -449,7 +449,7 @@
       const n = event.target.getAttribute?.('data-bring-pick');
       const one = n && state.at ? state.at.entries[Number(n)] : null;
       if (!one || !one.path) return;
-      if (event.target.checked) state.picks.set(one.path, one.name);
+      if (event.target.checked) state.picks.set(one.path, nameOf(one));
       else state.picks.delete(one.path);
       draw();
     });

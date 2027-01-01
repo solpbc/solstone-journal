@@ -1,6 +1,6 @@
 {
   "description": "When an owner brings something into the archive: an old drive, or files and folders on the computer their journal is on. An export comes in numbered parts.",
-  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $name } is the name the parts share. { $parts } is numbers, such as 1, 2, 3.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $name } is the name the parts share. { $parts } is numbers, such as 1, 2, 3. Keep the quotation marks your language uses around a name.",
   "bundles": [
     "journal-window"
   ],

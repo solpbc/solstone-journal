@@ -366,7 +366,9 @@
   // the Trash: until then nothing on one changes.
   function remove(state) {
     const { bundle, leaving } = state;
-    const names = list(leaving.places).map((id) => (list(bundle.places).find((one) => one.place === id) || {}).name || plain('journal.window.archive.setup.nameless'));
+    const own = list(leaving.places).map((id) => (list(bundle.places).find((one) => one.place === id) || {}).name);
+    const names = own.map((name) => name || plain('journal.window.archive.setup.nameless'));
+    const frees = ['size', size(many(leaving.frees))];
     const until = [['day', day(leaving.erased_at)]];
     if (state.asking === 'remove_yes') {
       return `${head(named('journal.window.archive.remove.sure.title', nameOf(bundle)))}
@@ -375,7 +377,7 @@
     }
     return `${head(named('journal.window.archive.remove.title', nameOf(bundle)))}
       <div class="archive-card"><p>${text('journal.window.archive.remove.trash', until)}</p>
-        ${names.length ? `<p>${text('journal.window.archive.remove.drives', [['places', global.JournalI18n.list(names)], ['size', size(many(leaving.frees))]])}</p>` : ''}
+        ${names.length ? `<p>${own.length === 1 && own[0] ? text('journal.window.archive.remove.drive', [['place', own[0]], frees]) : text('journal.window.archive.remove.drives', [['places', global.JournalI18n.list(names)], frees])}</p>` : ''}
         ${many(leaving.imports_stay) ? `<p>${text('journal.window.archive.remove.stay', counted(many(leaving.imports_stay)))}</p>` : ''}
         ${leaving.bringing ? `<p>${text('journal.window.archive.remove.coming')}</p>` : ''}
         <p>${text('journal.window.archive.remove.last')}</p></div>

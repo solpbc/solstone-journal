@@ -359,13 +359,13 @@ function words(now) {
 
   await test('only what is on its way is called that', () => {
     const IN = { place_has_it: true, counts_from: '2027-01-18' };
-    const next = (over) => words(on({ next: { do: 'wait' }, ...over }))[1];
+    const next = (over) => page().stars.next(on({ next: { do: 'wait' }, ...over }))[0];
     const coming = next({ stars: undefined, reason: undefined, waiting: waiting() });
-    assert.ok(/on its way/.test(coming), coming);
+    assert.strictEqual(coming, 'journal.window.archive.next.wait');
     assert.strictEqual(next({ stars: 0, reason: { code: 'nowhere', bundle: 'b7' }, waiting: waiting() }), coming);
     // The first is in, and it's another one that isn't yet.
     const keep = next({ stars: undefined, reason: undefined, waiting: waiting({ count: 2, bytes: 115 * GB, saved: { count: 1, bytes: 3 * GB } }, IN) });
-    assert.ok(/keep your originals/.test(keep), keep);
+    assert.strictEqual(keep, 'journal.window.archive.next.keep');
     // The drive is being read again while something else comes in.
     for (const code of ['unreadable', 'not_checked']) assert.strictEqual(next({ stars: 0, reason: { code, bundle: 'b3', name: 'google, march 2024', place: 'p1' }, waiting: waiting() }), keep);
   });

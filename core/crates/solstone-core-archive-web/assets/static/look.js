@@ -59,7 +59,9 @@
   // Words with markup in them: each part goes where its stand-in is, in any language.
   const STANDS = ['\ue000', '\ue001'];
   const around = (words, parts) => parts.reduce((html, part, n) => html.replace(STANDS[n], () => part), words);
-  const where = (names) => names.map((name) => `<span class="archive-path">${esc(name)}</span>`).join('<span class="archive-step" aria-hidden="true">›</span>');
+  // The arrow is only to look at. The spaces keep the names apart for a screen reader.
+  const STEP = ' <span class="archive-step" aria-hidden="true">›</span> ';
+  const where = (names) => names.map((name) => `<span class="archive-path">${esc(name)}</span>`).join(STEP);
 
   // ── a small picture ──
   // It's asked for as it comes into view. One that can't be shown leaves the name.
@@ -326,6 +328,6 @@
 
   global.SolArchiveLook = {
     API, SOON_MS, LATER_MS, esc, text, plain, icon, size, number, counted, list, many, codeOf, nameless, head, day, group, shares,
-    at, linkTo, STANDS, around, folderAt, fileAt, steps, nameIn, where, picture, isWait, waits, named, unsearched, shut, readies, feed, moreButton, mark, canvas,
+    at, linkTo, STANDS, around, folderAt, fileAt, steps, nameIn, STEP, where, picture, isWait, waits, named, unsearched, shut, readies, feed, moreButton, mark, canvas,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

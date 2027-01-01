@@ -1,0 +1,25 @@
+{
+  "description": "Removing a bundle from the archive. It goes to the journal's Trash, and can be brought back from there until the Trash erases it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $place } is the name of a drive. { $size } is a size, such as 51 GB. Keep the quotation marks your language uses around a name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8077b254648d891fead00539a79714ff306bf6a68ecc02565755a970aa81398a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -35805,6 +35805,8 @@ journal.window.archive.remove.title = remove "{ $bundle }" from the archive?
 
 journal.window.archive.remove.trash = it goes to the trash, and you can recover it from there until { $day }. until then, nothing on a drive changes.
 
+journal.window.archive.remove.drive = after that, the bundle is deleted from "{ $place }" the next time the archive uses the drive. that frees { $size }.
+
 journal.window.archive.remove.drives = after that, the bundle is deleted from { $places } the next time the archive uses the drive. that frees { $size }.
 
 journal.window.archive.remove.stay = { $count_quantity ->

@@ -3222,6 +3222,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e646f6e652e7469746c6
 
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e646f6e652e756e6461746564 = you can recover it from there.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e6472697665 = after that, the bundle is deleted from "{ $place }" the next time the archive uses the drive. that frees { $size }.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e647269766573 = after that, the bundle is deleted from { $places } the next time the archive uses the drive. that frees { $size }.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e676f = remove it from the archive…

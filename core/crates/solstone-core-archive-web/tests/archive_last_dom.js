@@ -449,6 +449,7 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
     await at.press('[data-bundle="remove"]');
     assert.ok(at.says('remove.title', [['bundle', 'google, march 2024']]) && at.says('remove.trash', DAY) && at.says('remove.last') && at.says('remove.coming'));
     assert.ok(at.text('.archive-card').includes('blue drive') && at.text('.archive-card').includes('20 GB') && /2/.test(at.text()));
+    assert.ok(at.says('remove.drive', [['place', 'blue drive'], ['size', '20 GB']]));
     await at.press('[data-bundle="no"]');
     assert.ok(at.all('[data-bundle="remove"]').length === 1 && !at.sent.length);
     await at.press('[data-bundle="remove"]');
@@ -462,6 +463,14 @@ const FOUND = { at: '2026-12-20', unreadable: [], no_key: [], no_record: [] };
     const plain = await removes({ 'bundles/b3/parts': { ...PARTS, parts: [CALENDAR] }, 'bundles/b3/remove': { ...LEAVES, imports_stay: 0, places: [] } });
     await plain.press('[data-bundle="remove"]');
     assert.ok(!plain.says('remove.coming') && plain.all('.archive-card p').length === 2);
+    // One drive with a name is called by it. Without one, or with more of them, they're listed.
+    for (const places of [['p7'], ['p1', 'p7']]) {
+      const more = await removes({ 'bundles/b3/remove': { ...LEAVES, places } });
+      await more.press('[data-bundle="remove"]');
+      const words = more.window.JournalI18n;
+      const names = places.map((id) => (id === 'p1' ? 'blue drive' : words.render('journal.window.archive.setup.nameless')));
+      assert.ok(more.says('remove.drives', [['places', words.list(names)], ['size', '20 GB']]), more.text('.archive-card'));
+    }
   });
 
   await test('where nobody knows what is on its way, the question says that it would end', async () => {

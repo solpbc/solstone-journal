@@ -273,7 +273,6 @@
       leave() {
         if (gone) return;
         up(urlFor(''));
-        read({ fresh: true });
       },
     };
     // The next page gets a box of its own, so nothing of this one answers in it.

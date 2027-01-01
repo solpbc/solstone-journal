@@ -1,6 +1,6 @@
 {
   "description": "The one next step beside the stars, in bold, after the sentence with the reason. The old drive a bundle is being copied from was unplugged.",
-  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $source } is the name of the old drive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $source } is the name of the old drive. Keep the quotation marks your language uses around a name.",
   "bundles": [
     "journal-window"
   ],
