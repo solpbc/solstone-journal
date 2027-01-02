@@ -2702,6 +2702,12 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6b6565702
    *[other] { $count } of them kept changing while your journal read them.
 }
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6b6579 = this goes on by itself once you've confirmed the new key and the drive is there.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6b65792e7469746c65 = "{ $place }" doesn't know about your new recovery key yet
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6e657765722e7469746c65 = this journal can't open "{ $place }"
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6e6f7468696e67 = nothing is saved yet. check the original, and its cable if it has one, then try again.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e6e6f7468696e672e7469746c65 = not one file could be read
@@ -2855,6 +2861,26 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e77686174 = this f
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e776861742e796f752e676574 = what you get
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e77696e646f7773 = on windows, first copy this folder to the top of the c: disk. then use a linux terminal (WSL), and get age inside it. for step 1, type "cd /mnt/c/solstone-archive". your files end up in the linux home folder, so copy them out when you're done.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e61776179 = "{ $place }" won't know about the new key until the archive uses the drive again. save the key you have now, and keep it until the drive knows the new one.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e626f6479 = save and confirm the new key on the next screen before leaving.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e63617074696f6e = do this if someone else could have it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e636f70696573 = the old key still opens any copy someone already made of a drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e6661696c6564 = choose "view recovery key" and save the key it shows, then confirm it. it's your recovery key now.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e68657265 = "{ $place }" switches to the new key by itself once you've confirmed it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e6f6e6c79 = backup is off. your recovery key is for the archive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e7469746c65 = your recovery key
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e756e636f6e6669726d6564 = you haven't confirmed this key yet. view it and save it somewhere safe, then confirm it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e756e72656164 = your journal couldn't check your archive, and is trying again. save the key you have now, and keep any older ones, in case a drive still needs one.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e64726976652e6279 = check it by
 
@@ -3593,7 +3619,13 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6b65792e616761696e = ch
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6b65792e6279 = check your recovery key by { $day }.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6b65792e636f6e6669726d = confirm it in backup.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6b65792e6d6f76696e67 = your journal is updating it now.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6b65792e6e616d6564 = test your recovery key.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6b65792e736565 = see what to do.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6e6578742e6c6f6f6b = see where it's all kept.
 
@@ -3677,6 +3709,12 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e7768696c65 = { $strong }w
 m6a6f75726e616c2e77696e646f772e617263686976652e6f66662e796573 = turn it off
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f6c64 = this couldn't be updated, so it may be out of date.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f6c642e6661696c6564 = your journal couldn't update the drive for your new recovery key. check that the drive works and has some room left, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f6c642e6e65776572 = this journal was restored from a backup made before your recovery key changed, so it can't open "{ $place }". a newer recovery key still does, so keep the drive and every key you have.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f6c642e70617274 = part of "{ $place }" may still need an earlier recovery key. keep every key you have.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e61776179 = what you want is on it. this page goes on once it's there.
 
@@ -4331,6 +4369,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e7175696574 = this dri
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e636865636b = your journal can't check that what it saves here is really there, so the archive can't use it.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6e65776572 = it's locked with a newer recovery key than this journal has, so this journal can't use it. keep it, and every recovery key you have.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f74686572 = the archive can't use this drive.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f746865722e6a6f75726e616c = another journal's archive is on this drive, or one locked with another recovery key. pick a different drive.
@@ -4377,8 +4417,6 @@ m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e6f74686572 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e736f6d65 = the archive can only use one drive for now. plug in "{ $place }" and pick that one.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e7469746c65 = your archive is on "{ $place }"
-
-m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e77696e646f7773 = your journal is on a windows computer, and the archive can't use a drive there yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73746172732e6e6f6e65 = no stars right now.
 
@@ -4527,7 +4565,15 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7768792e66697273742e696e = your f
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e66697273742e6e6577 = everything in the archive is new, so there are no stars yet.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c696572 = "{ $place }" doesn't know about your new recovery key yet. keep the one you replaced on { $day } until it does.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c6965722e736f6d65 = "{ $place }" doesn't know about your new recovery key yet. keep your old one until it does.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6e65776572 = "{ $place }" is locked with a newer recovery key than this journal has.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6f766572647565 = your recovery key check is overdue, so the stars have stopped.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e756e636f6e6669726d6564 = your new recovery key isn't confirmed, so there are no stars.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e756e746573746564 = your recovery key hasn't been tested, so there are no stars yet.
 

@@ -610,6 +610,142 @@
     if (name === 'intro') {
       setElementHidden('[data-teardown-done-banner]', !hostedBackupDeleted);
     }
+    drawArchiveKey();
+  }
+
+  // The archive keeps whole copies on a drive, and the same key opens them. It
+  // is asked only where the shell lists it, and nothing here changes without it.
+  let archive = null;
+  let archiveRead = null;
+  // It couldn't be read, which isn't the same as none. Said for as long as
+  // nothing is known, and asked again until it is.
+  let archiveUnread = false;
+  let stopArchiveReads = null;
+  const KEY_PANELS = ['intro', 'destination'];
+  const archiveWords = (id, args) => window.JournalI18n.render(id, args);
+
+  async function readArchive() {
+    const shell = await window.solShellReady;
+    if (!workspaceCurrent() || !shell?.app_names?.includes('archive')) return;
+    const read = archiveRead ||= archiveNow().then((now) => ({ now }), (error) => ({ failed: error?.status !== 404 }));
+    const { now, failed = false } = await read;
+    // Everyone who waited for it gets here. The first one draws.
+    if (!workspaceCurrent() || archiveRead !== read) return;
+    archiveRead = null;
+    archiveUnread = failed;
+    if (now) {
+      const keep = now.keep_key || [];
+      const ahead = now.newer_key || [];
+      // One that was turned off counts too: it can have bundles, and its key.
+      const all = [now.drives, now.was && [now.was], now.unused, ahead, ...keep.map(({ places }) => places)].flatMap((drives) => drives || []);
+      archive = { drives: all.filter((drive, at) => all.findIndex((one) => idOf(one) === idOf(drive)) === at), keep, ahead };
+    }
+    drawArchiveKey();
+    followArchive();
+  }
+
+  // It's read again while the question is open, so a drive that gets plugged in
+  // is seen, while nothing is known, and while a drive here is to get the key.
+  function followArchive() {
+    const isOn = (drive) => !drive.state && drive.opens !== true;
+    const asked = root.querySelector('[data-rotate-gate]')?.hidden === false;
+    const waits = root.querySelector('[data-archive-key]')?.hidden === false && archive?.keep.some(({ places }) => (places || []).some(isOn));
+    if (asked || archiveUnread || waits) stopArchiveReads ||= window.AppServices.visibleInterval(readArchive, 3000);
+    else { stopArchiveReads?.(); stopArchiveReads = null; }
+  }
+
+  // What was read, or only asked, before the key changed is no answer to what's
+  // true after it, so nothing is said from it anymore.
+  function readArchiveAnew() {
+    archive = null;
+    archiveRead = null;
+    return readArchive();
+  }
+
+  // Which drives there are, and which key each of them knows.
+  async function archiveNow() {
+    const now = await ctx.read('/app/archive/api/now', { fresh: true });
+    if (!now || now.archive !== 'on') return now;
+    return { ...now, drives: (await ctx.read('/app/archive/api/places', { fresh: true }))?.places };
+  }
+
+  // The day of an instant where the owner is. Always a date, and never "today"
+  // or only a weekday: which key it was has to be clear much later, too.
+  const dayOf = (at) => {
+    const { year, month, day } = window.JournalClock.parts(at);
+    const two = (value) => String(value).padStart(2, '0');
+    return window.JournalI18n.dateInSentence(window.JournalFormat.dayFull(`${year}${two(month)}${two(day)}`));
+  };
+
+  const driveName = (drive) => ['place', drive.name || archiveWords('journal.window.archive.setup.nameless')];
+  const idOf = (drive) => drive.id || drive.place;
+  // The same sentence as in the archive, for each drive that only knows an
+  // earlier key, and for one that has a newer key than this journal.
+  const newerKeys = () => archive.ahead.map((drive) => archiveWords('journal.window.archive.old.newer', [driveName(drive)]));
+  const olderKeys = (id) => [...new Set(archive.keep.flatMap(({ before, places }) => (places || []).filter((drive) => !id || idOf(drive) === id)
+    .map((drive) => (drive.opens === true ? archiveWords('journal.window.archive.old.part', [driveName(drive)]) : before ? archiveWords('journal.window.archive.why.key.earlier', [driveName(drive), ['day', dayOf(before)]]) : archiveWords('journal.window.archive.why.key.earlier.some', [driveName(drive)])))))];
+
+  // What replacing the key means for each drive. One that's there gets the new
+  // key by itself. Any other knows only the key of now until it's used again.
+  function archiveDrives() {
+    return [...newerKeys(), ...archive.drives.filter((drive) => !archive.ahead.some((one) => one.place === idOf(drive))).flatMap((drive) => {
+      const behind = olderKeys(idOf(drive));
+      // Something left over can need an old one where the key of now opens the rest.
+      const opens = archive.keep.every(({ places }) => (places || []).every((one) => idOf(one) !== idOf(drive) || one.opens === true));
+      // To keep every key comes last, so nothing after it sounds like an end to that.
+      return [...(opens ? [archiveWords(drive.there === true && !drive.state ? 'journal.window.archive.change.here' : 'journal.window.archive.change.away', [driveName(drive)])] : []), ...behind];
+    })];
+  }
+
+  function paragraphs(lines, name) {
+    return lines.map((words) => {
+      const line = document.createElement('p');
+      line.className = name;
+      line.textContent = words;
+      return line;
+    });
+  }
+
+  function drawArchiveKey() {
+    const section = root.querySelector('[data-archive-key]');
+    const change = root.querySelector('.backup-rotate-key');
+    if (!section || !change) return;
+    const unread = archiveUnread && !archive;
+    const has = unread || Boolean(archive?.drives.length);
+    const shown = shownPanel()?.getAttribute('data-backup-panel');
+    const own = has && !managedMode() && state.recovery_key_set === true && KEY_PANELS.includes(shown);
+    section.hidden = !own;
+    // What's in storage is only about a backup.
+    setElementHidden('[data-rotate-leak]', own);
+    // There is one place to change the key. Without a backup it stands here.
+    if (own && change.parentElement !== section) section.append(change);
+    else if (managedMode() && change.parentElement === section) root.querySelector('[data-key-waiting]').insertAdjacentElement('afterend', change);
+    const words = (selector, text) => { const element = root.querySelector(selector); if (element) element.textContent = text; };
+    const drives = root.querySelector('[data-rotate-archive]');
+    const copies = root.querySelector('[data-rotate-copies]');
+    copies.hidden = !has;
+    for (const line of ['rotate_key_caption', 'rotate_confirm_body']) words(`[data-copy="management.${line}"]`, copy.management[line]);
+    if (!has) {
+      // The question goes with the section it's open in.
+      if (change.parentElement === section) resetRotateGate();
+      drives.hidden = true;
+      return;
+    }
+    copies.textContent = archiveWords('journal.window.archive.change.copies');
+    if (own) {
+      words('[data-archive-key-go]', archiveWords('journal.window.archive.setup.done.go'));
+      words('[data-archive-key-title]', archiveWords('journal.window.archive.change.title'));
+      words('[data-archive-key-why]', state.recovery_key_confirmed === false ? archiveWords('journal.window.archive.change.unconfirmed') : unread ? '' : archiveWords('journal.window.archive.change.only'));
+      root.querySelector('[data-archive-key-older]').replaceChildren(...paragraphs(unread ? [archiveWords('journal.window.archive.change.unread')] : [...newerKeys(), ...olderKeys()], 'backup-note'));
+      words('[data-copy="management.rotate_key_caption"]', `${archiveWords('journal.window.archive.change.caption')} ${archiveWords('journal.window.archive.change.copies')}`);
+      words('[data-copy="management.rotate_confirm_body"]', archiveWords('journal.window.archive.change.body'));
+    }
+    const said = unread ? [archiveWords('journal.window.archive.change.unread')] : archiveDrives();
+    drives.hidden = false;
+    // It is read out, so it's drawn again only when it says something else.
+    if (drives.getAttribute('data-said') === JSON.stringify(said)) return;
+    drives.setAttribute('data-said', JSON.stringify(said));
+    drives.replaceChildren(...paragraphs(said, 'backup-warning'));
   }
 
   // Decided once, from the turn-off's own result: what runs after it replaces
@@ -760,7 +896,9 @@
     const theirs = state.mode === 'operated' && hostedStorageReasons.has(reason);
     const why = reason === 'failed' || theirs ? '' : knownReasonLabel(reason);
     const keys = own ? null : keysLeft(reason, left);
-    return [why, keys && window.JournalI18n.render(`journal.window.backup.copy.management.rotate.failed.${keys}`)]
+    // Without a backup there's nothing for the new key to restore.
+    const alone = keys === 'replaced' && !managedMode();
+    return [why, keys && (alone ? archiveWords('journal.window.archive.change.failed') : window.JournalI18n.render(`journal.window.backup.copy.management.rotate.failed.${keys}`))]
       .filter(Boolean).join(' ') || copy.error_intro || '';
   }
 
@@ -1604,6 +1742,8 @@
   function showRotateGate() {
     const gate = root.querySelector('[data-rotate-gate]');
     if (gate) gate.hidden = false;
+    readArchive();
+    followArchive();
     setElementHidden('[data-action="rotate-key"]', true);
     root.querySelector('[data-action="rotate-key-cancel"]')?.focus?.();
   }
@@ -1611,6 +1751,7 @@
   function resetRotateGate() {
     const gate = root.querySelector('[data-rotate-gate]');
     if (gate) gate.hidden = true;
+    followArchive();
     setElementHidden('[data-action="rotate-key"]', false);
   }
 
@@ -2273,6 +2414,7 @@
     renderRestored();
     placeWayOut();
     renderCleanup();
+    drawArchiveKey();
     renderHostedLocation();
     renderByoLocation();
     renderPaused();
@@ -2612,6 +2754,7 @@
     for (const cleanup of realtimeCleanup) cleanup();
     stopPolling();
     stopDoubtPoll?.();
+    stopArchiveReads?.();
     dropShownKey();
     forgetTyped();
   }
@@ -3012,6 +3155,9 @@
   async function operationEnded(payload) {
     readBackupErase();
     const operation = payload.operation;
+    // The drives may need the key that was replaced now, also when the change
+    // ended in trouble after the new one was already in use.
+    if (operation?.kind === 'rotate') readArchiveAnew();
     if (operation?.kind === 'teardown') {
       showTeardownEnd(operation);
     } else if (turnOnRefused(payload)) {
@@ -3035,7 +3181,8 @@
         && payload.recovery_key_confirmed === false) {
       // The new key opens by itself only for the owner who asked for it here
       // and is still looking. Anyone else has the button that shows it.
-      const asked = rotatedHere && panel('management')?.hidden === false && !window.solContinuity.resting();
+      const asked = rotatedHere && (panel('management')?.hidden === false || root.querySelector('[data-archive-key]')?.hidden === false)
+        && !window.solContinuity.resting();
       rotatedHere = false;
       if (!asked) return;
       try {
@@ -3698,7 +3845,11 @@
         const input = root.querySelector('[data-confirm-input]');
         const typed = markOf(input.value);
         // Once it has matched, the key has no more use here.
-        const matched = () => { if (markOf(input.value) === typed) input.value = ''; };
+        const matched = () => {
+          if (markOf(input.value) === typed) input.value = '';
+          // What was read before doesn't know of the key that was replaced.
+          readArchiveAnew();
+        };
         const still = window.solContinuity.visit();
         await once(`confirm ${typed}`, root.querySelector('[data-confirm-submit]'), async function () {
           try {
@@ -3720,6 +3871,15 @@
               else showPanel('management');
             } else {
               showPanel('destination');
+              const on = shownPanel();
+              const at = document.activeElement;
+              await readArchive();
+              // Nobody who has gone on by then is taken somewhere else.
+              if (shownPanel() !== on || document.activeElement !== at) return;
+              // Without a backup it was asked for on the archive's account, and that's
+              // where it goes on. Nobody has to turn a backup on for it.
+              const own = root.querySelector('[data-archive-key]');
+              if (archive && own && !own.hidden) own.querySelector('h2').focus();
             }
           } catch (err) {
             tell(err);
@@ -3858,6 +4018,7 @@
     bindModeSwitching();
     ctx.keep({ blocks: typedHere });
     wireRealtime();
+    readArchive();
     try {
       await refreshStatus();
     } catch (err) {

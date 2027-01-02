@@ -1,0 +1,21 @@
+{
+  "description": "On the page for backup, where an owner replaces their recovery key and has an archive too. { $place } is the owner's name for the archive's drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a7f158bd3cbfe8be01444b34cc19160c1a10ff64f701c575f573fe5c0a63894d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -26,6 +26,7 @@
     journals_own: 'journal.window.archive.setup.refused.own',
     cant_tell: 'journal.window.archive.setup.refused.which',
     not_ours: 'journal.window.archive.setup.refused.other.journal',
+    newer_key: 'journal.window.archive.setup.refused.newer',
     cant_write: 'journal.window.archive.setup.refused.write',
     cant_be_checked: 'journal.window.archive.setup.refused.check',
   };
@@ -40,6 +41,7 @@
     no_answer: 'journal.window.archive.setup.bad.answer',
     not_sent: 'journal.window.shared.write.not.sent',
     not_ours: 'journal.window.archive.setup.refused.other.journal',
+    newer_key: 'journal.window.archive.setup.refused.newer',
     journals_own: 'journal.window.archive.setup.refused.own',
     cant_tell: 'journal.window.archive.setup.refused.which',
     cant_be_checked: 'journal.window.archive.setup.refused.check',

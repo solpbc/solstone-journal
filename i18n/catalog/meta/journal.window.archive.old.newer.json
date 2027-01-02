@@ -1,0 +1,21 @@
+{
+  "description": "A card on the page of one of the archive's drives, or on the page about the recovery key. The recovery key was replaced, or this journal has an older one than the drive. { $place } is the owner's name for the archive's drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d91f1c6c43946e1f9134a9753b52476464ff6f794b3a93d8f76041b74e2da695",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

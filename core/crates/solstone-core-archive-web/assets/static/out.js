@@ -152,6 +152,7 @@
       came(out) ? so : line('journal.window.archive.out.plug.none'), came(out) ? line(rest) : '',
       keep ? line('journal.window.archive.out.plug.keep') : '', do_(again('journal.window.archive.out.plug.again'), keep));
     if (it.why === 'plug_in_place') return back(source.name, 'journal.window.archive.out.plug');
+    if (it.why === 'newer_key') return needs(text('journal.window.archive.bundle.wait.newer.title', [['place', source.name]]), line('journal.window.archive.old.newer', [['place', source.name]]), so, keep ? do_(keep) : '');
     // The disk is there, and its own folder on it was moved or deleted. Before it
     // began that's the one the owner picked.
     if (it.why === 'plug_in_target' && it.there) {
@@ -365,7 +366,7 @@
       const part = own.find((one) => one.place === id);
       const other = places.get(id) || copies.find((one) => one.place === id) || turned.find((one) => one.id === id);
       const name = (out.waits && out.waits.place_name) || (part && part.name) || (other && other.name) || nameless();
-      return { id, name, internal: Boolean((part || other || {}).kind === 'internal'), known: Boolean(part || other), unsure: out.what !== 'lost' && (state.sure !== inUse() || !(part || other)),
+      return { id, name, internal: Boolean((part || other || {}).kind === 'internal'), known: Boolean(part || other), unsure: Boolean(out.waits && out.waits.why === 'newer_key') || (out.what !== 'lost' && (state.sure !== inUse() || !(part || other))),
         // What the bundle says of its own copy can be newer than the strip.
         lost: turned.length > 0 || Boolean(copy && copy.state === 'lost') || (!part && (out.what === 'lost' || Boolean(other && other.state === 'lost'))) };
     }

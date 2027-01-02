@@ -75,11 +75,11 @@
   }
 
   // Where it's read from, when that matters right now.
-  function source(from, place) {
+  function source(from, place, now) {
     if (from.is === 'source') return text('journal.window.archive.parts.source');
     if (from.there) return '';
     // No drive is named, so nothing is said about one being unplugged.
-    return from.place ? text('journal.window.archive.parts.away', [['place', place]]) : text('journal.window.archive.parts.part');
+    return from.place && !global.SolArchiveStars.ahead(now, from.place) ? text('journal.window.archive.parts.away', [['place', place]]) : text('journal.window.archive.parts.part');
   }
 
   function skipped(answer) {
@@ -121,7 +121,7 @@
       }
       const { all, locked, done } = tally(state.answer);
       if (!all) return `<p class="archive-note">${locked ? text('journal.window.archive.parts.locked', counted(locked)) : text('journal.window.archive.parts.none')}</p>`;
-      const where = done < all ? source(from(), placeName()) : '';
+      const where = done < all ? source(from(), placeName(), host.now()) : '';
       return `<p class="archive-lede">${text(from().is === 'source' ? 'journal.window.archive.parts.what.coming' : 'journal.window.archive.parts.what')}</p>
         ${where ? `<p class="archive-card archive-card--note" role="status">${where}</p>` : ''}
         ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}`;

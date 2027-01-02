@@ -1,0 +1,16 @@
+{
+  "description": "On the page for backup, where an owner replaces their recovery key and has an archive too.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3afafab8e5dac5bc59934d79a43ad73fc8447f474bb99a485cd29202af284aa",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

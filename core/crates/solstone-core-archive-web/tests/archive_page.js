@@ -173,7 +173,7 @@ function open(search, journal) {
     readOutcome: () => 'failed',
   });
   vm.runInContext(writesSource, context, { filename: 'writes.js' });
-  for (const file of ['stars.js', 'look.js', 'key.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'take.js', 'out.js', 'lost.js', 'off.js', 'kept.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
+  for (const file of ['stars.js', 'look.js', 'key.js', 'oldkey.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'take.js', 'out.js', 'lost.js', 'off.js', 'kept.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
 
   const handlers = [];
   const timers = new Map();

@@ -359,17 +359,21 @@ function fixture(document) {
   const backupNow = add(management, 'button', { 'data-action': 'backup-now' });
   const viewKey = add(management, 'button', { 'data-action': 'view-key' });
   add(management, 'p', { 'data-key-waiting': '', hidden: '' });
-  const rotateKey = add(management, 'button', { 'data-action': 'rotate-key', disabled: '' });
+  const change = add(management, 'details', { class: 'backup-rotate-key' });
+  add(change, 'p', { 'data-copy': 'management.rotate_key_caption' });
+  const rotateKey = add(change, 'button', { 'data-action': 'rotate-key', disabled: '' });
   rotateKey.disabled = true;
-  add(management, 'p', { 'data-copy': 'management.rotate_key_caption' });
-  add(management, 'summary', { 'data-copy': 'management.rotate_confirm_leak_title' });
-  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak' });
-  add(management, 'p', { 'data-copy': 'management.rotate_failed_changing', 'data-rotate-unfinished': '', hidden: '' });
-  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak_wait', 'data-rotate-wait': '', hidden: '' });
-  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak_own', 'data-rotate-own': '' });
-  add(management, 'p', { 'data-copy': 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted': '', hidden: '' });
-  const rotateGate = add(management, 'div', { 'data-rotate-gate': '', hidden: '' });
+  const leak = add(change, 'details', { 'data-rotate-leak': '' });
+  add(leak, 'summary', { 'data-copy': 'management.rotate_confirm_leak_title' });
+  add(leak, 'p', { 'data-copy': 'management.rotate_confirm_leak' });
+  add(leak, 'p', { 'data-copy': 'management.rotate_failed_changing', 'data-rotate-unfinished': '', hidden: '' });
+  add(leak, 'p', { 'data-copy': 'management.rotate_confirm_leak_wait', 'data-rotate-wait': '', hidden: '' });
+  add(leak, 'p', { 'data-copy': 'management.rotate_confirm_leak_own', 'data-rotate-own': '' });
+  add(leak, 'p', { 'data-copy': 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted': '', hidden: '' });
+  add(leak, 'p', { 'data-rotate-copies': '', hidden: '' });
+  const rotateGate = add(change, 'div', { 'data-rotate-gate': '', hidden: '' });
   add(rotateGate, 'p', { 'data-copy': 'management.rotate_confirm_body' });
+  add(rotateGate, 'div', { 'data-rotate-archive': '', role: 'status', hidden: '' });
   const rotateConfirm = add(rotateGate, 'button', { 'data-action': 'rotate-key-confirm' });
   const rotateCancel = add(rotateGate, 'button', { 'data-action': 'rotate-key-cancel' });
   add(management, 'p', { 'data-last-prune': '' });
@@ -469,6 +473,12 @@ function fixture(document) {
   const existingConfirm = add(existingGate, 'button', { type: 'button', 'data-action': 'existing-confirm' });
   const existingCancel = add(existingGate, 'button', { type: 'button', 'data-action': 'existing-cancel' });
   add(destination, 'div', { 'data-mode-panel': 'hosted', hidden: '' });
+  const archiveKey = add(panels, 'section', { 'data-archive-key': '', hidden: '' });
+  add(archiveKey, 'h2', { 'data-archive-key-title': '' });
+  add(archiveKey, 'p', { 'data-archive-key-why': '' });
+  add(archiveKey, 'div', { 'data-archive-key-older': '' });
+  add(archiveKey, 'a', { 'data-archive-key-go': '', href: '/app/archive/' });
+  add(archiveKey, 'button', { 'data-action': 'view-key' });
 
   return { confirmForm, inUse, existingGate, existingRepository, existingConfirm, existingCancel, pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, destinationByo, destinationHosted, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
 }
@@ -604,6 +614,7 @@ function createHarness(options = {}) {
     URLSearchParams, AbortController, DOMException, Headers, Response,
     SolQuestion: { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } },
     logError() {},
+    solShellReady: Promise.resolve(options.shell || null),
   };
   const eventListeners = new Set();
   const connectionListeners = new Set();
@@ -672,6 +683,7 @@ function createHarness(options = {}) {
     },
   };
   vm.runInContext(fs.readFileSync(path.join(shellAssets, 'focus.js'), 'utf8'), context, { filename: 'focus.js' });
+  if (options.shell) for (const name of ['journal_clock.js', 'date_format.js']) vm.runInContext(fs.readFileSync(path.join(shellAssets, name), 'utf8'), context, { filename: name });
   const shellListeners = [...windowListeners];
   const source = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets', 'backup-status.js'), 'utf8'), context, { filename: 'backup-status.js' });
@@ -801,6 +813,13 @@ testCase('the recovery key field takes no help from the browser', () => {
   const workspace = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
   const field = workspace.match(/<textarea\b[^>]*data-confirm-input[^>]*>/)[0];
   for (const off of ['writingsuggestions="false"', 'spellcheck="false"', 'autocomplete="off"']) assert.ok(field.includes(off), off);
+});
+
+// The question to replace the key moves into this section when there's no backup,
+// and its buttons take their look from the panel they're in.
+testCase('the archive section of the backup page is a panel like the others', () => {
+  const workspace = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
+  assert.match(workspace, /<section class="backup-panel" data-archive-key hidden>/);
 });
 
 testCase('the backup page offers no whole-journal restore', () => {
@@ -3435,7 +3454,370 @@ asyncCase('before the key is replaced, its limit is said, and storage of their o
   // the question itself goes away with the answer.
   const page = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
   const part = page.slice(page.indexOf('data-place="new-key"'), page.indexOf('rotate-key-confirm'));
-  assert.deepStrictEqual(part.match(/management\.rotate_\w+|data-rotate-\w+|data-action="rotate-key"|<\/?details/g), ['management.rotate_key_summary', 'management.rotate_key_caption', '<details', 'management.rotate_confirm_leak_title', 'management.rotate_confirm_leak', 'management.rotate_failed_changing', 'data-rotate-unfinished', 'management.rotate_confirm_leak_wait', 'data-rotate-wait', 'management.rotate_confirm_leak_own', 'data-rotate-own', 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted', '</details', 'data-action="rotate-key"', 'data-rotate-gate', 'management.rotate_confirm_title', 'management.rotate_confirm_body']);
+  assert.deepStrictEqual(part.match(/management\.rotate_\w+|data-rotate-\w+|data-action="rotate-key"|<\/?details/g), ['management.rotate_key_summary', 'management.rotate_key_caption', '<details', 'data-rotate-leak', 'management.rotate_confirm_leak_title', 'management.rotate_confirm_leak', 'management.rotate_failed_changing', 'data-rotate-unfinished', 'management.rotate_confirm_leak_wait', 'data-rotate-wait', 'management.rotate_confirm_leak_own', 'data-rotate-own', 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted', 'data-rotate-copies', '</details', 'data-action="rotate-key"', 'data-rotate-gate', 'management.rotate_confirm_title', 'management.rotate_confirm_body', 'data-rotate-archive']);
+});
+
+// The archive's drives open with the same key. Its answer is asked for only
+// where the shell lists it.
+const DRIVE = { id: 'p1', name: 'blue drive', kind: 'external', there: true };
+const AHEAD = [{ place: 'p1', name: 'blue drive', there: true }];
+async function withArchive(saved, now, { lists = true, make = rotates, places = [DRIVE], before = () => {} } = {}) {
+  const journal = backupJournal(saved, make);
+  before(journal);
+  const { respond } = journal;
+  Object.assign(journal, { now, places, asked: 0 });
+  journal.respond = (call) => {
+    if (!call.url.startsWith('/app/archive/')) return respond(call);
+    journal.asked += 1;
+    const { now, wait } = journal;
+    if (wait && call.url.endsWith('/now')) return wait.then(() => (journal.down ? response({ reason_code: 'busy' }, 503) : response(now)));
+    if (journal.down) return response({ reason_code: 'busy' }, 503);
+    if (call.url === '/app/archive/api/places') return response({ places: journal.places });
+    assert.strictEqual(call.url, '/app/archive/api/now');
+    return journal.now ? response(journal.now) : response({ reason_code: 'not_on' }, 404);
+  };
+  const h = await openBackup(journal, { shell: { app_names: lists ? ['archive', 'backup'] : ['backup'] } });
+  await settle(40);
+  return Object.assign(h, {
+    journal, section: h.root.querySelector('[data-archive-key]'), change: h.root.querySelector('.backup-rotate-key'),
+    said: () => h.root.querySelector('[data-rotate-archive]').children.map((line) => line.textContent), body: () => h.root.querySelector('[data-copy="management.rotate_confirm_body"]').textContent,
+  });
+}
+const keyOnly = (over = {}) => ({ ...status(), recovery_key_set: true, recovery_key_confirmed: true, ...over });
+const ON = { archive: 'on' };
+const OFF = { archive: 'can_turn_on', was: { place: 'p1', name: 'blue drive', bundles: 3 } };
+const CHANGED = '2025-01-10T17:30:00Z';
+const shipped = createHarness();
+const say = (id, args) => shipped.window.JournalI18n.render(`journal.window.archive.${id}`, args);
+const blue = ['place', 'blue drive'];
+const HERE = say('change.here', [blue]);
+const AWAY = say('change.away', [blue]);
+const OLDER = say('why.key.earlier', [blue, ['day', "fri jan 10 '25"]]);
+const NEWER = say('old.newer', [blue]);
+const KEEP_KEY = [{ before: CHANGED, places: [{ place: 'p1', name: 'blue drive' }] }];
+
+asyncCase('without an archive, nothing is asked about one and the page stays as it was', async () => {
+  for (const [now, lists, places] of [[ON, false], [null, true], [{ archive: 'can_turn_on' }, true], [ON, true, []]]) {
+    const h = await withArchive(on(), now, { lists, places });
+    const before = h.body();
+    h.rotateKey.disabled = false;
+    click(h.rotateKey);
+    await settle(40);
+    assert.strictEqual(h.journal.asked > 0, lists);
+    assert.ok(h.section.hidden && h.change.parentElement === h.management);
+    assert.ok(h.root.querySelector('[data-rotate-archive]').hidden && h.body() === before && !/archive|key you have now/.test(before) && h.root.querySelector('[data-rotate-copies]').hidden);
+  }
+});
+
+asyncCase('with a backup too, the question says what each drive knows, and nothing else changes', async () => {
+  const h = await withArchive(on(), ON, { places: [{ ...DRIVE, there: false }] });
+  const words = (name) => h.root.querySelector(`[data-copy="management.${name}"]`).textContent;
+  assert.ok(h.section.hidden && h.change.parentElement === h.management, 'it stays where it was');
+  h.rotateKey.disabled = false;
+  click(h.rotateKey);
+  await settle(40);
+  const none = await withArchive(on(), null);
+  for (const name of ['rotate_key_caption', 'rotate_confirm_body']) assert.strictEqual(words(name), none.root.querySelector(`[data-copy="management.${name}"]`).textContent, name);
+  const copies = h.root.querySelector('[data-rotate-copies]');
+  assert.ok(!h.root.querySelector('[data-rotate-leak]').hidden && !copies.hidden && copies.textContent === say('change.copies'));
+  assert.deepStrictEqual(h.said(), [AWAY]);
+  assert.ok(!h.rotateConfirm.hidden && !h.rotateConfirm.disabled, 'a drive that is away never stops it');
+  h.journal.places = [DRIVE];
+  await h.runTimer(3000);
+  await settle(40);
+  assert.deepStrictEqual(h.said(), [HERE]);
+  click(h.rotateCancel);
+  const { asked } = h.journal;
+  await settle();
+  assert.strictEqual(h.journal.asked, asked);
+});
+
+asyncCase('changing where the backup goes keeps the key where it was', async () => {
+  const h = await withArchive(on(), ON);
+  await h.press('destination-edit');
+  assert.strictEqual(h.panelShown(), 'destination');
+  assert.ok(h.section.hidden && h.change.parentElement === h.management);
+});
+
+asyncCase('each drive has one sentence: it gets the new key, or only knows the one of now or an earlier one', async () => {
+  const said = async (now, places) => (await withArchive(on(), now, { places })).said();
+  const red = { ...DRIVE, id: 'p3', name: 'red drive' };
+  const redly = (words) => words.replace('blue drive', 'red drive');
+  assert.deepStrictEqual(await said(ON, [DRIVE, { ...red, there: false }]), [HERE, redly(AWAY)]);
+  // One that's lost can turn up, and one that isn't used gets it when it is again.
+  assert.deepStrictEqual(await said(ON, [{ ...DRIVE, state: 'lost', there: true }]), [AWAY]);
+  assert.deepStrictEqual(await said(OFF), [AWAY]);
+  // One that missed a change already needs the key from before that.
+  assert.deepStrictEqual(await said({ ...ON, keep_key: KEEP_KEY }, [{ ...DRIVE, there: false }, red]), [OLDER, redly(HERE)]);
+  assert.deepStrictEqual(await said({ ...OFF, keep_key: KEEP_KEY }), [OLDER]);
+  assert.deepStrictEqual(await said({ ...ON, keep_key: [{ before: null, places: [{ place: 'p1', name: '' }] }] }), [say('why.key.earlier.some', [['place', say('setup.nameless')]])]);
+  // One with a newer key than this journal isn't said to get anything.
+  assert.deepStrictEqual(await said({ ...ON, newer_key: AHEAD }, [{ ...DRIVE, there: false, key: { is: 'newer' } }, red]), [NEWER, redly(HERE)]);
+  assert.deepStrictEqual(await said({ ...OFF, newer_key: AHEAD }), [NEWER]);
+  assert.deepStrictEqual(await said({ archive: 'can_turn_on', newer_key: AHEAD }), [NEWER], 'also when nothing else names it');
+  // One that was turned off, or lost, still has bundles that its key opens, and
+  // the key of now can't be shown anymore once it's replaced.
+  const grey = { place: 'p2', name: 'grey drive', there: false, state: 'off' };
+  const greyly = (words) => words.replace('blue drive', 'grey drive');
+  assert.deepStrictEqual(await said({ ...ON, unused: [{ ...grey, opens: true }] }), [HERE, greyly(AWAY)]);
+  assert.deepStrictEqual(await said({ ...ON, unused: [grey], keep_key: [{ before: CHANGED, places: [grey] }] }), [HERE, greyly(OLDER)]);
+  assert.deepStrictEqual(await said({ ...ON, keep_key: [{ before: CHANGED, places: [grey] }] }), [HERE, greyly(OLDER)]);
+  assert.deepStrictEqual(await said({ ...OFF, unused: [{ ...OFF.was, state: 'off', opens: true }, { ...grey, opens: true }] }), [AWAY, greyly(AWAY)]);
+  assert.deepStrictEqual(await said({ archive: 'can_turn_on', unused: [{ ...grey, state: 'lost', opens: true }] }), [greyly(AWAY)]);
+  // Where the key of now opens everything, that one is to be kept as well.
+  const left = [{ before: CHANGED, places: [{ place: 'p1', name: 'blue drive', opens: true }] }];
+  assert.deepStrictEqual(await said({ ...ON, keep_key: left }, [{ ...DRIVE, there: false }]), [AWAY, say('old.part', [blue])]);
+  assert.deepStrictEqual(await said({ ...ON, keep_key: [...left, { ...left[0], before: '2024-06-02T17:30:00Z' }] }), [HERE, say('old.part', [blue])], 'once for one drive');
+  // It's a date, also when that was today.
+  const [line] = await said({ ...ON, keep_key: [{ before: new Date().toISOString(), places: KEEP_KEY[0].places }] });
+  assert.match(line, / on [a-z]{3} [a-z]{3} \d/);
+});
+
+asyncCase('without a backup, what a drive still needs is said beside the key of now', async () => {
+  const beside = async (now) => (await withArchive(keyOnly(), now)).root.querySelector('[data-archive-key-older]').children.map((line) => line.textContent);
+  assert.deepStrictEqual(await beside(ON), []);
+  assert.deepStrictEqual(await beside({ ...ON, keep_key: KEEP_KEY }), [OLDER]);
+  assert.deepStrictEqual(await beside({ ...ON, newer_key: AHEAD }), [NEWER]);
+  assert.strictEqual((await beside({ ...ON, keep_key: [...KEEP_KEY, { before: '2024-06-02T17:30:00Z', places: KEEP_KEY[0].places }] })).length, 2);
+});
+
+asyncCase('without a backup the key can be seen and replaced, and the new one is shown and confirmed', async () => {
+  const h = await withArchive(keyOnly(), ON, { make: (url, body, journal) => { if (url.endsWith('/rotate')) journal.saved = keyOnly({ operation: running('rotate', 'rotating') }); } });
+  assert.strictEqual(h.panelShown(), 'destination');
+  assert.ok(!h.section.hidden && h.change.parentElement === h.section);
+  assert.ok(allText(h.section).includes(say('change.only')) && h.change.querySelector('[data-copy="management.rotate_key_caption"]').textContent === `${say('change.caption')} ${say('change.copies')}`);
+  assert.ok(!allText(h.section).includes('your backups'));
+  // What's in storage and when it restores again is only about a backup.
+  assert.ok(h.root.querySelector('[data-rotate-leak]').hidden && h.body() === say('change.body'), h.body());
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(h.journal.sent('recovery-key/rotate'), 1);
+  h.journal.saved = keyOnly({ operation: running('rotate', 'done'), recovery_key_confirmed: false });
+  await h.runTimer(800);
+  await settle(40);
+  assert.ok(h.keyShown() && h.section.hidden, 'the new key has the page to itself');
+});
+
+asyncCase('without a backup, a change that failed halfway says to save the new key and nothing about a backup', async () => {
+  const failed = { recovery_key_revocation_unresolved: false, recovery_key_confirmed: false, operation: { kind: 'rotate', phase: 'error', reason_code: 'failed', detail: 'recovery_key_replaced', standing: 'trouble' } };
+  const said = async (saved) => (await withArchive(saved, ON)).root.querySelector('[data-operation-error]').textContent;
+  assert.ok((await said(keyOnly(failed))).endsWith(say('change.failed')));
+  assert.ok((await said(on(failed))).endsWith('it can restore once a backup made with it has finished.'));
+  // However it ended, the key that was replaced is named right away, not only once the new one is confirmed.
+  for (const ended of [failed, { recovery_key_confirmed: false, operation: running('rotate', 'done') }]) {
+    const h = await withArchive(keyOnly(), ON);
+    // The question's own read never comes back. Its answer would be from before the change.
+    h.journal.wait = new Promise(() => {});
+    h.rotateKey.disabled = false;
+    click(h.rotateKey);
+    await settle(40);
+    await h.press('rotate-key-confirm');
+    h.journal.wait = null;
+    h.journal.saved = keyOnly(ended);
+    h.journal.now = { ...ON, keep_key: [{ before: CHANGED, places: [{ place: 'p1', name: 'blue drive' }] }] };
+    await h.runTimer(800);
+    await settle(40);
+    assert.ok(allText(h.section).includes(OLDER), allText(h.section));
+  }
+});
+
+asyncCase('a key that nobody has confirmed says so, and so does an archive with only a lost drive', async () => {
+  const h = await withArchive(keyOnly({ recovery_key_confirmed: false }), OFF);
+  assert.strictEqual(h.panelShown(), 'intro');
+  assert.ok(!h.section.hidden && allText(h.section).includes(say('change.unconfirmed')));
+  const lost = await withArchive(keyOnly(), ON, { places: [{ ...DRIVE, state: 'lost', there: false }] });
+  assert.ok(!lost.section.hidden && lost.change.parentElement === lost.section);
+});
+
+// It was asked for on the archive's account, so that's where it goes on.
+testCase('the section about the key can take the focus and leads to the archive', () => {
+  const page = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
+  const section = page.slice(page.indexOf('data-archive-key hidden'), page.indexOf('backup-state-markers'));
+  // What's said about the drives is read out with the question.
+  assert.ok(/aria-describedby="backup-rotate-body backup-rotate-archive"/.test(page) && /id="backup-rotate-archive" data-rotate-archive/.test(page));
+  assert.ok(/<h2 data-archive-key-title tabindex="-1">/.test(section) && /<a class="backup-link" href="\/app\/archive\/"[^>]* data-archive-key-go>/.test(section));
+});
+
+asyncCase('without a backup, confirming the key leads on to the archive and not to turning a backup on', async () => {
+  for (const [now, at] of [[ON, true], [null, false]]) {
+    const kept = { ...now, keep_key: [{ before: CHANGED, places: [{ place: 'p1', name: 'blue drive' }] }] };
+    // The drive needs the key that was just replaced, and nobody reloads.
+    const h = await withArchive(keyOnly({ recovery_key_confirmed: false }), now, { make: (url, body, journal) => { journal.saved = keyOnly(); if (now) journal.now = kept; } });
+    assert.ok(!allText(h.section).includes(OLDER));
+    await h.press('view-key');
+    add(h.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+    await h.press('continue-confirm');
+    await submit(h.confirmForm);
+    await settle(40);
+    assert.strictEqual(h.panelShown(), 'destination');
+    assert.strictEqual(h.document.activeElement === h.section.querySelector('h2'), at);
+    const go = h.section.querySelector('[data-archive-key-go]');
+    assert.strictEqual(h.section.hidden, !at);
+    assert.strictEqual(allText(h.section).includes(OLDER), at);
+    if (at) assert.deepStrictEqual([go.textContent, go.getAttribute('href')], ['go to the archive', '/app/archive/']);
+  }
+});
+
+asyncCase('without a backup, the sentence about a drive goes by itself once it has the new key', async () => {
+  const retries = (page) => page.pendingTimers().filter((delay) => delay === 3000).length;
+  const h = await withArchive(keyOnly(), { ...ON, keep_key: KEEP_KEY });
+  assert.ok(allText(h.section).includes(OLDER) && retries(h) === 1);
+  h.journal.now = ON;
+  await h.runTimer(3000);
+  await settle(40);
+  assert.deepStrictEqual([allText(h.section).includes(OLDER), retries(h)], [false, 0]);
+  // Nothing happens to one that isn't used, or where only something is left over.
+  for (const over of [{ state: 'off' }, { opens: true }]) assert.strictEqual(retries(await withArchive(keyOnly(), { ...ON, keep_key: [{ before: CHANGED, places: [{ ...KEEP_KEY[0].places[0], ...over }] }] })), 0);
+  // With a backup the section isn't there, so nobody asks for it.
+  assert.strictEqual(retries(await withArchive(on(), { ...ON, keep_key: KEEP_KEY })), 0);
+});
+
+asyncCase('after the key was confirmed, the page goes on before the archive has answered', async () => {
+  let answer;
+  const h = await withArchive(keyOnly({ recovery_key_confirmed: false }), ON, { make: (url, body, journal) => { journal.saved = keyOnly(); journal.wait = new Promise((done) => { answer = done; }); } });
+  await h.press('view-key');
+  add(h.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await h.press('continue-confirm');
+  await submit(h.confirmForm);
+  await settle(40);
+  assert.strictEqual(h.panelShown(), 'destination');
+  // Somebody who has gone on to something else by then stays there.
+  const typing = h.root.querySelector('[data-destination-form]');
+  typing.focus();
+  assert.strictEqual(h.document.activeElement, typing);
+  h.journal.wait = null;
+  answer();
+  await settle(40);
+  assert.ok(!h.section.hidden && h.document.activeElement === typing);
+});
+
+asyncCase('when the archive cannot be read after the key was confirmed, nothing from before the change is said', async () => {
+  const h = await withArchive(keyOnly({ recovery_key_confirmed: false }), ON, { make: (url, body, journal) => { journal.saved = keyOnly(); journal.now = null; } });
+  await h.press('view-key');
+  add(h.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await h.press('continue-confirm');
+  await submit(h.confirmForm);
+  await settle(40);
+  assert.deepStrictEqual([h.panelShown(), h.section.hidden], ['destination', true]);
+});
+
+asyncCase('an archive that could not be read is not an archive that is not there', async () => {
+  const UNREAD = say('change.unread');
+  const ASKED = [UNREAD];
+  const down = (journal) => { journal.down = true; };
+  // Without a backup this is the one place for the key, so it's there, and says why it knows no more.
+  const h = await withArchive(keyOnly(), ON, { before: down });
+  assert.ok(!h.section.hidden && h.change.parentElement === h.section && allText(h.section).includes(UNREAD) && !allText(h.section).includes(say('change.only')), allText(h.section));
+  h.rotateKey.disabled = false;
+  click(h.rotateKey);
+  await settle(40);
+  assert.deepStrictEqual(h.said(), ASKED);
+  assert.ok(!h.rotateConfirm.disabled && h.body() === say('change.body'));
+  // It asks again by itself.
+  h.journal.down = false;
+  await h.runTimer(3000);
+  await settle(40);
+  assert.ok(!allText(h.section).includes(UNREAD) && h.said()[0] === HERE, h.said().join('|'));
+  // Also while no question is open.
+  const quiet = await withArchive(keyOnly(), ON, { before: down });
+  const retries = (page) => page.pendingTimers().filter((delay) => delay === 3000).length;
+  assert.ok(allText(quiet.section).includes(UNREAD));
+  assert.strictEqual(retries(quiet), 1);
+  quiet.journal.down = false;
+  await quiet.runTimer(3000);
+  await settle(40);
+  assert.ok(!allText(quiet.section).includes(UNREAD) && !quiet.section.hidden, allText(quiet.section));
+  assert.strictEqual(retries(quiet), 0, 'it stops asking once it knows');
+  const left = await withArchive(keyOnly(), ON, { before: down });
+  left.detach();
+  assert.strictEqual(retries(left), 0, 'nobody asks for a page that is gone');
+  // One that fails only once the page is gone starts nothing.
+  let fail;
+  const late = await withArchive(keyOnly(), ON, { before: (journal) => { journal.wait = new Promise((done) => { fail = done; }); journal.down = true; } });
+  late.detach();
+  fail();
+  await settle(40);
+  assert.strictEqual(retries(late), 0);
+  // No archive after all: the question goes with its section, and the focus never went there.
+  const none = await withArchive(keyOnly(), { archive: 'can_turn_on' }, { before: down });
+  none.rotateKey.disabled = false;
+  click(none.rotateKey);
+  await settle(40);
+  none.journal.down = false;
+  await none.runTimer(3000);
+  await settle(40);
+  assert.deepStrictEqual([none.section.hidden, none.root.querySelector('[data-rotate-gate]').hidden, retries(none)], [true, true, 0]);
+  // What the question says is about a backup again.
+  for (const name of ['rotate.key.caption', 'rotate.confirm.body']) assert.strictEqual(none.root.querySelector(`[data-copy="management.${name.replaceAll('.', '_')}"]`).textContent, messageOf(none, `journal.window.backup.copy.management.${name}`));
+  // A new key that nobody has saved yet is said first.
+  const unsaved = await withArchive(keyOnly({ recovery_key_confirmed: false }), ON, { before: down });
+  assert.ok(allText(unsaved.section).includes(say('change.unconfirmed')) && allText(unsaved.section).includes(UNREAD));
+  // What was read before still holds while one read fails.
+  h.journal.down = true;
+  await h.runTimer(3000);
+  await settle(40);
+  assert.strictEqual(h.said()[0], HERE);
+  // With a backup the question says it, and it goes when there turns out to be no archive.
+  const both = await withArchive(on(), { archive: 'can_turn_on' }, { before: down });
+  const own = both.root.querySelector('[data-copy="management.rotate_confirm_body"]');
+  both.rotateKey.disabled = false;
+  click(both.rotateKey);
+  await settle(40);
+  assert.ok(both.section.hidden && !both.root.querySelector('[data-rotate-leak]').hidden);
+  assert.deepStrictEqual(both.said(), ASKED);
+  both.journal.down = false;
+  await both.runTimer(3000);
+  await settle(40);
+  assert.ok(both.root.querySelector('[data-rotate-archive]').hidden && own.textContent.startsWith('save and confirm the new key'), own.textContent);
+  // After the key was confirmed, what was read before it changed isn't said, and the section stays.
+  const after = await withArchive(keyOnly({ recovery_key_confirmed: false }), ON, { make: (url, body, journal) => { journal.saved = keyOnly(); journal.down = true; } });
+  await after.press('view-key');
+  add(after.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await after.press('continue-confirm');
+  await submit(after.confirmForm);
+  await settle(40);
+  assert.deepStrictEqual([after.panelShown(), after.section.hidden, allText(after.section).includes(UNREAD)], ['destination', false, true]);
+  assert.ok(after.document.activeElement !== after.section.querySelector('h2'), 'the focus waits until there is an archive to go to');
+  // The first key for a first backup: there's no archive, so the focus doesn't go to its section either.
+  const first = await withArchive(keyOnly({ recovery_key_confirmed: false }), { archive: 'can_turn_on' }, { make: (url, body, journal) => { journal.saved = keyOnly(); } });
+  await first.press('view-key');
+  add(first.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await first.press('continue-confirm');
+  await submit(first.confirmForm);
+  await settle(40);
+  assert.deepStrictEqual([first.panelShown(), first.section.hidden], ['destination', true]);
+  assert.ok(first.document.activeElement !== first.section.querySelector('h2'), 'never to a section that is hidden');
+});
+
+asyncCase('an answer asked for before the key changed is not used after it', async () => {
+  const kept = { ...ON, keep_key: [{ before: CHANGED, places: [{ place: 'p1', name: 'blue drive' }] }] };
+  const h = await withArchive(keyOnly({ recovery_key_confirmed: false }), ON, { make: (url, body, journal) => { journal.saved = keyOnly(); journal.now = kept; } });
+  // A read is out, and hangs until the new key was confirmed.
+  let answer;
+  h.journal.wait = new Promise((done) => { answer = done; });
+  h.rotateKey.disabled = false;
+  click(h.rotateKey);
+  await settle(40);
+  h.journal.wait = null;
+  await h.press('view-key');
+  add(h.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await h.press('continue-confirm');
+  await submit(h.confirmForm);
+  await settle(40);
+  const says = () => allText(h.section).includes(OLDER);
+  assert.ok(says(), allText(h.section));
+  answer();
+  await settle(40);
+  assert.ok(says(), 'the late answer changes nothing');
+});
+
+asyncCase('once the key was replaced, the drives are asked about again', async () => {
+  const h = await withArchive(keyOnly(), ON, { make: (url, body, journal) => { if (url.endsWith('/rotate')) journal.saved = keyOnly({ operation: running('rotate', 'rotating') }); } });
+  await h.press('rotate-key-confirm');
+  const { asked } = h.journal;
+  h.journal.saved = keyOnly({ operation: running('rotate', 'done'), recovery_key_confirmed: false });
+  await h.runTimer(800);
+  await settle(40);
+  assert.ok(h.journal.asked > asked);
 });
 
 const holds = (harness) => harness.window.SolViews.current().ctx.kept;

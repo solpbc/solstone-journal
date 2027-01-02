@@ -1,0 +1,16 @@
+{
+  "description": "Turning the archive on with another drive, while the archive is still on the first one.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ad6116663b17a0f28a935eb0f302c77bcfacba3d515e17d5c906408de5d5f520",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

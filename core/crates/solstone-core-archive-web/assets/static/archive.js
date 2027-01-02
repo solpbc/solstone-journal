@@ -80,7 +80,7 @@
     const to = s.to(now);
     const see = next[0] === 'journal.window.archive.next.look' || to.page !== 'kept' ? '' : ` ${global.JournalI18n.render('journal.window.archive.strip.open')}`;
     return `<div class="archive-strip" data-archive-strip>
-        <a class="archive-strip-link" href="${esc(addressOf(to))}" data-archive-to data-archive-look aria-label="${esc(`${whole}${see}`)}">
+        <a class="archive-strip-link" href="${esc(to.url || addressOf(to))}" data-archive-to${to.url ? '' : ' data-archive-look'} aria-label="${esc(`${whole}${see}`)}">
           ${starRow(now.stars || 0)}
           ${barRow(now)}
           <span class="archive-strip-words"><span>${esc(s.say(why))}</span> <b>${esc(s.say(next))}</b></span>
@@ -123,12 +123,12 @@
   }
 
   // Before it is on: what it is for, what it takes, and the way to turn it on.
-  function about(was) {
-    if (was && was.bundles && was.since) return global.SolArchiveOff.about(was);
+  function about(was, now) {
+    if (was && was.bundles && was.since) return global.SolArchiveOff.about(was, now);
     const point = (title, line) => `<li><h2>${text(title)}</h2><p>${text(line)}</p></li>`;
     return `<h1 class="page-title" tabindex="-1">${text('journal.window.view.archive.label')}</h1>
       <p class="archive-lede">${text('journal.window.archive.about.lede')}</p>
-      <p class="archive-card archive-what">${text('journal.window.archive.about.what')}</p>
+      ${global.SolArchiveOldKey.allCard(now)}<p class="archive-card archive-what">${text('journal.window.archive.about.what')}</p>
       <ul class="archive-points">
         ${point('journal.window.archive.about.whole.title', 'journal.window.archive.about.whole')}
         ${point('journal.window.archive.about.alongside.title', 'journal.window.archive.about.alongside')}
@@ -161,7 +161,7 @@
       <div class="archive-place-name"><h2>${global.SolArchiveLook.linkTo(global.SolArchiveDrive.at(part.place), esc(part.name))}</h2><p>${text(kind)}</p></div>
       ${part.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', s.day(part.checked)]])}</p>` : ''}
       ${barRow({ bar: { of: all, parts: [part] } })}
-      <p class="archive-place-held">${held}</p>${part.there ? '' : `
+      <p class="archive-place-held">${held}</p>${part.there || stars().ahead(now, part.place) ? '' : `
       <p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>`}
     </div>`;
   }
@@ -373,7 +373,7 @@
       else if (asks) {
         put('body', `${['front', 'kept', 'inside', 'parts', 'drive', 'out', 'lost', 'off'].includes(asks) ? '' : `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>`}<div data-archive-panel="${asks}"></div>`);
         panel = { page: asks, ...PANELS[asks].mount(root.querySelector('[data-archive-panel]'), ctx, { ...HOST, bundle }) };
-      } else put('body', about(now.was));
+      } else put('body', about(now.was, now));
       entitle();
       measure();
       arrive();

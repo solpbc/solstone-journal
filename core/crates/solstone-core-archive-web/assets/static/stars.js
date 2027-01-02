@@ -42,6 +42,10 @@
   };
   const day = (date) => global.JournalI18n.dateInSentence(global.JournalFormat.day(dayKey(date)));
 
+  // Always a date, and never "today" or only a weekday: which key it was has to
+  // be clear much later, too.
+  const dated = (date) => global.JournalI18n.dateInSentence(global.JournalFormat.dayFull(dayKey(date)));
+
   const parts = (now) => (Array.isArray(now.bar && now.bar.parts) ? now.bar.parts : []);
   const placeOf = (now, id) => parts(now).find((part) => part.place === id) || (parts(now).length === 1 ? parts(now)[0] : null);
 
@@ -63,10 +67,26 @@
     return { mine, inside, coming: all - mine - inside, bytes: Math.max(0, count(waiting.bytes) - count(saved.bytes)), first };
   }
 
+  const BACKUP = '/app/backup/';
+  // A new key that nobody has confirmed yet. That's done where it was made.
+  const isUnconfirmed = (now) => Boolean(now.key && now.key.state === 'none');
+  // Every drive that only knows an earlier recovery key, with the one sentence
+  // that is said of it anywhere.
+  const needsOld = (place, before) => (before ? ['journal.window.archive.why.key.earlier', { place, day: dated(before) }] : ['journal.window.archive.why.key.earlier.some', { place }]);
+  const nameOf = (one) => one.name || global.JournalI18n.render('journal.window.archive.setup.nameless');
+  const once = (rows) => rows.filter((row, at) => rows.findIndex((one) => one.place === row.place && JSON.stringify(one.words) === JSON.stringify(row.words)) === at);
+  // Where the new one opens everything already, something left over can still
+  // need the one from before.
+  const behind = (now) => once((Array.isArray(now.keep_key) ? now.keep_key : []).flatMap(({ before, places }) => (places || [])
+    .map((one) => ({ place: one.place, rest: one.opens === true || Boolean(one.state), words: one.opens === true ? ['journal.window.archive.old.part', { place: nameOf(one) }] : needsOld(nameOf(one), before) }))));
+  // The ones that have a newer key than this journal.
+  const newer = (now) => (Array.isArray(now && now.newer_key) ? now.newer_key : []);
+  const ahead = (now, id) => newer(now).some((one) => one.place === id);
+
   // Each answers [message id, arguments]. A name that isn't known changes the
   // sentence, and is never left as a gap in it.
   const WHY = {
-    key_untested: () => ['journal.window.archive.why.key.untested'],
+    key_untested: (now) => [isUnconfirmed(now) ? 'journal.window.archive.why.key.unconfirmed' : 'journal.window.archive.why.key.untested'],
     key_overdue: () => ['journal.window.archive.why.key.overdue'],
     nowhere(now) {
       const bundle = bundleName(now, now.reason.bundle);
@@ -75,6 +95,15 @@
     place_locked(now) {
       const place = placeOf(now, now.reason.place);
       return place ? ['journal.window.archive.why.locked', { place: place.name }] : ['journal.window.archive.why.unknown'];
+    },
+    earlier_key(now) {
+      const it = behind(now).find((one) => one.place === now.reason.place);
+      const place = placeOf(now, now.reason.place);
+      return it ? it.words : place ? needsOld(place.name) : ['journal.window.archive.why.unknown'];
+    },
+    newer_key(now) {
+      const place = placeOf(now, now.reason.place);
+      return place ? ['journal.window.archive.why.key.newer', { place: place.name }] : ['journal.window.archive.why.unknown'];
     },
     unreadable(now) {
       const bundle = bundleName(now, now.reason.bundle);
@@ -109,6 +138,9 @@
     return Boolean(place && !place.checked);
   }
 
+  // The journal is giving the drive the recovery key of now.
+  const isMoving = (now) => (now.reason ? now.reason.code === 'earlier_key' : Boolean(now.doing && now.doing.what === 'renew'));
+
   // The reasons that are about a bundle no drive has yet.
   const ABSENT = ['journal.window.archive.why.first', 'journal.window.archive.why.nowhere', 'journal.window.archive.why.nowhere.unnamed'];
 
@@ -117,6 +149,10 @@
     // Nothing counts yet: nothing was put in, or the first is on its way, or it
     // is in and too new to count. Something that's wrong is said all the same.
     if (now.stars === undefined && !Object.hasOwn(WHY, code)) {
+      const [old] = behind(now).filter((one) => !one.rest);
+      if (old) return old.words;
+      const [one] = newer(now).filter((it) => !it.state);
+      if (one) return ['journal.window.archive.why.key.newer', { place: nameOf(one) }];
       const { mine, inside, coming, first } = waits(now);
       if (!mine && !inside && !coming) return ['journal.window.archive.why.empty'];
       if (first.place_has_it === true && first.counts_from) return ['journal.window.archive.why.first.in', { day: day(first.counts_from) }];
@@ -142,7 +178,7 @@
       if (step.by) return ['journal.window.archive.next.key.by', { day: day(step.by) }];
       const code = now.reason && now.reason.code;
       if (code === 'key_overdue') return ['journal.window.archive.next.key.again'];
-      if (code === 'key_untested') return ['journal.window.archive.next.key'];
+      if (code === 'key_untested') return [isUnconfirmed(now) ? 'journal.window.archive.next.key.confirm' : 'journal.window.archive.next.key'];
       return ['journal.window.archive.next.key.named'];
     },
     bring_in(now) {
@@ -161,8 +197,10 @@
     // "it" is what the reason before it was about, so that has to be what's on
     // its way. Otherwise what's left is time, and the original isn't to go
     // meanwhile, nor afterwards with one drive.
-    wait: (now) => (isLost(now) ? [count(now.reason.count) === 1 ? 'journal.window.archive.next.again.way.one' : 'journal.window.archive.next.again.way'] : isBack(now) && !count(now.waiting && now.waiting.count) ? ['journal.window.archive.next.stay'] : [ABSENT.includes(why(now)[0]) ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep']),
+    wait: (now) => (isMoving(now) ? ['journal.window.archive.next.key.moving'] : isLost(now) ? [count(now.reason.count) === 1 ? 'journal.window.archive.next.again.way.one' : 'journal.window.archive.next.again.way'] : isBack(now) && !count(now.waiting && now.waiting.count) ? ['journal.window.archive.next.stay'] : [ABSENT.includes(why(now)[0]) ? 'journal.window.archive.next.wait' : 'journal.window.archive.next.keep']),
     add_drive: () => ['journal.window.archive.next.add'],
+    renew_failed: () => ['journal.window.archive.next.key.see'],
+    newer_key: () => ['journal.window.archive.next.key.see'],
     bring_in_again(now, step) {
       const bundle = bundleName(now, step.bundle);
       return bundle ? ['journal.window.archive.next.again', { bundle }] : ['journal.window.archive.next.again.unnamed'];
@@ -205,12 +243,13 @@
   function to(now) {
     const step = now.next || {};
     const reason = now.reason || {};
-    if (step.do === 'test_key') return { page: 'key' };
+    if (step.do === 'test_key') return isUnconfirmed(now) ? { url: BACKUP } : { page: 'key' };
     if (step.do === 'bring_in') return { page: 'bring' };
     if (step.do === 'add_drive') return { page: count(reason.count) ? 'lost' : 'setup' };
     if (['bring_in_again', 'remove_lost'].includes(step.do) || (step.do === 'wait' && isLost(now))) return { page: 'lost' };
     if (step.do === 'see_files' && (step.bundle || reason.bundle)) return { page: 'bundle', id: step.bundle || reason.bundle };
-    const place = ['check_place', 'plug_in', 'plug_in_place'].includes(step.do) && placeOf(now, step.place);
+    const about = ['renew_failed', 'newer_key'].includes(step.do) || (step.do === 'wait' && isMoving(now));
+    const place = (about || ['check_place', 'plug_in', 'plug_in_place'].includes(step.do)) && placeOf(now, step.place || reason.place);
     if (place && !step.bundle) return { page: 'drive', id: place.place };
     if (step.bundle && Object.hasOwn(NEXT, step.do)) return { page: 'bundle', id: step.bundle };
     return { page: 'kept' };
@@ -320,7 +359,7 @@
     return global.JournalI18n.render('journal.window.archive.stars.of', [['count', String(now.stars)]]);
   }
 
-  const api = { STARS, KINDS, short, size, day, dayKey, parts, waits, why, next, to, out, way, bar, moving, say, spoken };
+  const api = { STARS, KINDS, short, size, day, dayKey, parts, waits, behind, newer, ahead, nameOf, why, next, to, out, way, bar, moving, say, spoken };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchiveStars = api;
 })(typeof window !== 'undefined' ? window : globalThis);

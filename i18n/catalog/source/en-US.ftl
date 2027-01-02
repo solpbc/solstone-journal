@@ -34708,8 +34708,6 @@ journal.window.archive.setup.looking = looking for drives…
 
 journal.window.archive.setup.failed = couldn't look for drives
 
-journal.window.archive.setup.windows = your journal is on a windows computer, and the archive can't use a drive there yet.
-
 journal.window.archive.setup.none.title = the archive needs a drive your journal isn't on
 
 journal.window.archive.setup.none = one you can unplug and keep, with room for what you want to put in. if the archive shared your journal's disk, one failure could take both.
@@ -36731,6 +36729,54 @@ journal.window.archive.out.folder.picked.title = your journal can't find "{ $fol
 journal.window.archive.next.remove.damaged = a new one is in. look through it, then remove the damaged one.
 
 journal.window.archive.lost.found.go.named = i found "{ $place }"
+
+journal.window.archive.why.key.earlier = "{ $place }" doesn't know about your new recovery key yet. keep the one you replaced on { $day } until it does.
+
+journal.window.archive.why.key.earlier.some = "{ $place }" doesn't know about your new recovery key yet. keep your old one until it does.
+
+journal.window.archive.why.key.newer = "{ $place }" is locked with a newer recovery key than this journal has.
+
+journal.window.archive.why.key.unconfirmed = your new recovery key isn't confirmed, so there are no stars.
+
+journal.window.archive.next.key.confirm = confirm it in backup.
+
+journal.window.archive.next.key.moving = your journal is updating it now.
+
+journal.window.archive.next.key.see = see what to do.
+
+journal.window.archive.old.failed = your journal couldn't update the drive for your new recovery key. check that the drive works and has some room left, then try again.
+
+journal.window.archive.old.newer = this journal was restored from a backup made before your recovery key changed, so it can't open "{ $place }". a newer recovery key still does, so keep the drive and every key you have.
+
+journal.window.archive.bundle.wait.key.title = "{ $place }" doesn't know about your new recovery key yet
+
+journal.window.archive.bundle.wait.key = this goes on by itself once you've confirmed the new key and the drive is there.
+
+journal.window.archive.bundle.wait.newer.title = this journal can't open "{ $place }"
+
+journal.window.archive.setup.refused.newer = it's locked with a newer recovery key than this journal has, so this journal can't use it. keep it, and every recovery key you have.
+
+journal.window.archive.change.title = your recovery key
+
+journal.window.archive.change.only = backup is off. your recovery key is for the archive.
+
+journal.window.archive.change.unconfirmed = you haven't confirmed this key yet. view it and save it somewhere safe, then confirm it.
+
+journal.window.archive.change.caption = do this if someone else could have it.
+
+journal.window.archive.change.copies = the old key still opens any copy someone already made of a drive.
+
+journal.window.archive.change.body = save and confirm the new key on the next screen before leaving.
+
+journal.window.archive.change.here = "{ $place }" switches to the new key by itself once you've confirmed it.
+
+journal.window.archive.change.away = "{ $place }" won't know about the new key until the archive uses the drive again. save the key you have now, and keep it until the drive knows the new one.
+
+journal.window.archive.change.unread = your journal couldn't check your archive, and is trying again. save the key you have now, and keep any older ones, in case a drive still needs one.
+
+journal.window.archive.change.failed = choose "view recovery key" and save the key it shows, then confirm it. it's your recovery key now.
+
+journal.window.archive.old.part = part of "{ $place }" may still need an earlier recovery key. keep every key you have.
 
 journal.window.archive.text.title = what's missing from "{ $name }"
 

@@ -27,12 +27,15 @@
       far ? line('journal.window.archive.off.busy', [['done', size(far.done)], ['size', size(far.of)], ['place', place]]) : line('journal.window.archive.off.busy.some', [['place', place]]));
   }
 
+  const notes = (now) => global.SolArchiveOldKey.notes(now);
+
   // The archive once it's off: which drive it's on, and how to go on.
-  function about(was) {
+  function about(was, now) {
+    const shut = stars().ahead(now, was.place);
     return `${head(text('journal.window.archive.off.done.title'), text('journal.window.archive.off.done.lede', [['day', look.day(was.since)]]))}
       <div class="archive-card"><h2>${text('journal.window.archive.off.done.has', counted(many(was.bundles), [['place', was.name || look.plain('journal.window.archive.setup.nameless')]]))}</h2>
-        ${line('journal.window.archive.off.done.what', [['size', size(many(was.bytes))]])}${line('journal.window.archive.off.key')}
-        <div class="archive-actions"><a class="archive-button archive-button--main" href="/app/archive/?page=setup" data-archive-page="setup">${text('journal.window.archive.off.done.again')}</a></div></div>
+        ${shut ? '' : line('journal.window.archive.off.done.what', [['size', size(many(was.bytes))]])}${line('journal.window.archive.off.key')}${global.SolArchiveOldKey.all(now)}
+        <div class="archive-actions"><a class="archive-button archive-button--main" href="/app/archive/?page=setup" data-archive-page="setup">${text(shut ? 'journal.window.archive.about.on' : 'journal.window.archive.off.done.again')}</a></div></div>
       <p class="archive-note">${text('journal.window.archive.off.done.imports')}</p>`;
   }
 
@@ -85,7 +88,7 @@
       return ['ask', `${top}${title}${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
         ${coming(state.coming, name)}${state.out ? needs(text('journal.window.archive.off.out.title'), line('journal.window.archive.off.out')) : ''}
         <div class="archive-card">${many(place.holds) ? strong('journal.window.archive.off.nothing', counted(many(place.holds), [['place', name]])) : strong('journal.window.archive.off.nothing.none')}
-          ${strong('journal.window.archive.off.while')}${strong('journal.window.archive.off.open')}${line('journal.window.archive.off.key')}</div>
+          ${strong('journal.window.archive.off.while')}${global.SolArchiveStars.ahead(host.now(), place.id) ? '' : strong('journal.window.archive.off.open')}${line('journal.window.archive.off.key')}${notes(host.now())}</div>
         <div class="archive-actions"><button type="button" class="archive-button" data-off="yes">${text('journal.window.archive.off.yes')}</button><a class="archive-button archive-button--main" href="${esc(KEPT)}" data-archive-page="kept">${text('journal.window.archive.off.no')}</a></div>`];
     }
     function draw() {

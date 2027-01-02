@@ -833,3 +833,11 @@
     align-items: center;
   }
 }
+
+[data-rotate-archive][hidden] {
+  display: none;
+}
+
+[data-rotate-archive] {
+  margin-top: 0.85rem;
+}

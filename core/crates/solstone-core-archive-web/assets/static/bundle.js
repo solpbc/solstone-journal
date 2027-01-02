@@ -33,6 +33,8 @@
     closed_folders: [['journal.window.archive.bundle.wait.closed.title', 'count'], ['journal.window.archive.bundle.wait.closed']],
     plug_in_place: [['journal.window.archive.bundle.wait.place.title', 'place'], ['journal.window.archive.bundle.wait.place']],
     place_failing: [['journal.window.archive.bundle.wait.failing.title', 'place'], ['journal.window.archive.bundle.wait.failing']],
+    new_key: [['journal.window.archive.bundle.wait.key.title', 'place'], ['journal.window.archive.bundle.wait.key']],
+    newer_key: [['journal.window.archive.bundle.wait.newer.title', 'place'], ['journal.window.archive.old.newer', 'place']],
     make_room: [['journal.window.archive.bundle.wait.room.title', 'place'], ['journal.window.archive.bundle.wait.room', 'size']],
     password: [['journal.window.archive.bundle.wait.password.title'], ['journal.window.archive.bundle.wait.password']],
     missing_part: [['journal.window.archive.bundle.wait.part.title'], ['journal.window.archive.bundle.wait.part', 'names']],
@@ -82,6 +84,7 @@
     needs_password: 'journal.window.archive.parts.why.password',
     key_changing: 'journal.window.archive.setup.bad.key',
     keys_need_another_recovery_key: 'journal.window.archive.bundle.last.locked',
+    newer_key: 'journal.window.archive.bundle.last.locked',
     file_changed: 'journal.window.archive.bundle.last.changed',
     cannot_open: 'journal.window.archive.bring.refused.open',
     source_in_journal: 'journal.window.archive.bring.refused.journal',
@@ -192,9 +195,12 @@
       place: () => [['place', placeName(bundle, now, bundle.saving && bundle.saving.place)]],
     };
     const words = ([id, names]) => text(id, names ? given[names]() : undefined);
+    // It was tried, and couldn't be done. The drive's page has the way on.
+    const stuck = why === 'new_key' && now && now.next && now.next.do === 'renew_failed' && global.SolArchiveStars.to(now);
     const code = WAITS[why] ? '' : it.code || why || '';
     return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${words(title)}</span></h2>
-      <p>${words(line)}</p>
+      <p>${stuck ? text('journal.window.archive.old.failed') : words(line)}</p>
+      ${stuck && stuck.page === 'drive' ? `<p>${global.SolArchiveLook.linkTo(`/app/archive/?place=${encodeURIComponent(stuck.id)}`, text('journal.window.archive.next.key.see'))}</p>` : ''}
       ${ORIGINAL.includes(why) ? '' : hold(bundle)}
       ${changed ? `<p>${text('journal.window.archive.bundle.wait.keep.changing', counted(changed))}</p>` : ''}
       ${why === 'plug_in_source' && many(left.count) ? `<p>${text('journal.window.archive.bundle.wait.source.left', counted(many(left.count)))}</p>` : ''}
@@ -262,7 +268,7 @@
         return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.bundle.lost.title')}</span></h2><p>${text('journal.window.archive.bundle.lost', [['place', (one && one.name) || plain('journal.window.archive.setup.nameless')]])}</p>
           <p>${look.linkTo(global.SolArchiveLost.at(), text('journal.window.archive.bundle.lost.go'))}</p></div>`;
       }
-      case 'in_archive': return list(bundle.places).map((one) => place(one, bundle.id)).join('');
+      case 'in_archive': return list(bundle.places).map((one) => place(one, bundle.id, now)).join('');
       default: return `<div class="archive-card"><p>${text('journal.window.archive.bundle.unknown')}</p></div>`;
     }
   }
@@ -285,14 +291,14 @@
     return `<p class="archive-place-held archive-place-bad">${said} ${look.linkTo(to, text(go))}</p>`;
   }
 
-  function place(one, id) {
+  function place(one, id, now) {
     const how = held(one);
     return `<div class="archive-card archive-place">${icon('hard-drive')}
       <div class="archive-place-name"><h2>${esc(one.name || plain('journal.window.archive.setup.nameless'))}</h2>
         ${how ? `<p>${how}</p>` : ''}</div>
       ${one.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', day(one.checked)]])}</p>` : ''}
       ${unread(one, id)}
-      ${one.there === false ? `<p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>` : ''}</div>`;
+      ${one.there === false && !global.SolArchiveStars.ahead(now, one.place) ? `<p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>` : ''}</div>`;
   }
 
   function last(bundle, state) {

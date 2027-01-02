@@ -75,10 +75,12 @@
         <p class="archive-key-say" id="archive-key-say" role="alert"></p>
         <div class="archive-actions"><button type="submit" class="archive-button archive-button--main">${text('journal.window.archive.key.test')}</button>${button('lost', text('journal.window.archive.key.lost'))}</div>
       </form>
-      ${groups.length ? '' : keep()}
+      ${old(now)}${groups.length ? '' : keep()}
       <p class="archive-note">${text(groups.length ? 'journal.window.archive.key.later.again' : 'journal.window.archive.key.later.why')}</p>
       <div class="archive-actions">${onward(text('journal.window.archive.key.later'))}</div>`;
   }
+
+  const old = (now) => global.SolArchiveOldKey.card(now);
 
   // When the key is asked for again, once the journal has said so.
   function passed(now) {
@@ -89,10 +91,11 @@
   function html(state, now) {
     switch (stage(state, now)) {
       case 'passed': return `${head(text('journal.window.archive.key.passed'), passed(now))}
-        ${keep()}<div class="archive-actions">${onward(text('journal.window.archive.setup.done.go'), true)}</div>`;
+        ${old(now)}${keep()}<div class="archive-actions">${onward(text('journal.window.archive.setup.done.go'), true)}</div>`;
       case 'tested': return `${head(text('journal.window.archive.key.tested.title'), now.key && now.key.tested && now.key.due
         ? text('journal.window.archive.key.tested', [['day', day(now.key.tested)], ['due', day(now.key.due)]]) : text('journal.window.archive.key.passed.what'))}
-        ${keep()}`;
+        ${old(now)}${keep()}
+        <div class="archive-actions"><a class="archive-button" href="/app/backup/">${text('journal.window.backup.copy.management.rotate.key.summary')}</a></div>`;
       case 'lost': return `${head(text('journal.window.archive.key.lost.title'), text('journal.window.archive.key.lost.what'))}
         <p class="archive-card">${text('journal.window.archive.key.lost.both')}</p>
         <p class="archive-key-say" id="archive-key-say" role="alert"></p>
