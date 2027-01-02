@@ -2231,7 +2231,8 @@ set = "component"
 areas = ["core"]
 platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
-timeout = "standard"
+# One of its tests runs `cargo build`, and waits for whatever else is being built.
+timeout = "slow"
 serial_group = "local-services"
 default_full = true
 required_features = ["full-tests"]
