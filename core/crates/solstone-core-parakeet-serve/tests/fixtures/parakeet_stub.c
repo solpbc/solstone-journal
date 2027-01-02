@@ -51,6 +51,21 @@ static void sleep_ms_env(const char* env_name) {
     nanosleep(&ts, NULL);
 }
 
+/* Returns once the file named by `env_name` is gone, so a test decides how long
+ * a call takes. */
+static void hold_while_file_env(const char* env_name) {
+    const char* path = getenv(env_name);
+    if (!path || !*path) {
+        return;
+    }
+    struct timespec ts = {0, 2 * 1000000L};
+    FILE* f;
+    while ((f = fopen(path, "r")) != NULL) {
+        fclose(f);
+        nanosleep(&ts, NULL);
+    }
+}
+
 __attribute__((constructor))
 static void stub_on_load(void) {
     const char* marker = getenv("STUB_CTOR_MARKER");
@@ -125,6 +140,7 @@ struct parakeet_ctx* parakeet_capi_load(const char* gguf_path) {
     (void)gguf_path;
     append_trace("load_begin");
     sleep_ms_env("STUB_LOAD_SLEEP_MS");
+    hold_while_file_env("STUB_LOAD_HOLD_FILE");
     const char* fail = getenv("STUB_FAIL_LOAD");
     if (fail && strcmp(fail, "1") == 0) {
         snprintf(g_load_error, sizeof(g_load_error), "stub load failure");

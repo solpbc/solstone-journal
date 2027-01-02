@@ -159,6 +159,14 @@ async fn wait_ready(
     }
 }
 
+async fn wait_until(what: &str, done: impl Fn() -> bool) {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !done() {
+        assert!(Instant::now() < deadline, "waited too long for {what}");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+}
+
 #[test]
 fn version_help_probe_abi_symbol_and_hash_gates() {
     let ver = Command::new(helper_bin())
@@ -560,20 +568,32 @@ async fn load_failure_after_set_threads_calls_shutdown_backend_and_shutdown_duri
     assert!(log.contains("set_threads:2"));
     assert!(log.contains("shutdown_backend"));
 
-    // ShutdownRequest sent during slow load returns ShutdownAck and exits 0 after cleanup.
-    let slow_trace = dir.path().join("slow_trace.log");
+    // ShutdownRequest sent during a load returns ShutdownAck and exits 0 after cleanup.
+    // The load is held until the helper has taken the request.
+    let held_trace = dir.path().join("held_trace.log");
+    let hold = dir.path().join("hold_load");
+    fs::write(&hold, b"").unwrap();
+    let socket = resolve_unix_socket_path(&journal).unwrap().path;
     let mut cmd = base_serve_cmd(&journal, &model, &lib, "cpu", "2");
-    cmd.env("STUB_LOAD_SLEEP_MS", "350")
-        .env("STUB_TRACE_FILE", &slow_trace);
+    cmd.env("STUB_LOAD_HOLD_FILE", &hold)
+        .env("STUB_TRACE_FILE", &held_trace);
     let guard = ChildGuard::new(cmd.spawn().unwrap());
     let mut client = wait_connect(&journal, Duration::from_secs(5)).await;
+    // The socket answers before the worker opens the library, and a shutdown that
+    // early rightly finds nothing to clean up.
+    wait_until("the load to begin", || {
+        fs::read_to_string(&held_trace).is_ok_and(|log| log.contains("load_begin"))
+    })
+    .await;
     assert_eq!(
         client.health(Duration::from_secs(2)).await.unwrap().status,
         HealthStatus::Loading
     );
     client.shutdown(Duration::from_secs(2)).await.unwrap();
+    wait_until("the helper to let go of its socket", || !socket.exists()).await;
+    fs::remove_file(&hold).unwrap();
     assert!(guard.wait_exit(Duration::from_secs(5)).success());
-    let log = fs::read_to_string(&slow_trace).unwrap();
+    let log = fs::read_to_string(&held_trace).unwrap();
     assert!(log.contains("free"));
     assert!(log.contains("shutdown_backend"));
 }

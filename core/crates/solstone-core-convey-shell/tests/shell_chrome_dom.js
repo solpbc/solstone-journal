@@ -4174,6 +4174,11 @@ asyncCase('status_pane keeps /api/shell/badges single-flight and coalesces SSE b
       },
     },
   });
+  // The page's clock stands still, so a burst is one instant. Scheduling reads the
+  // clock more than once, and a millisecond between two reads re-arms the timer
+  // a millisecond sooner: still one live timer, but two in the list below.
+  const now = Date.now();
+  harness.context.Date = class extends Date { static now() { return now; } };
   const baseFetch = harness.window.fetch;
   harness.window.fetch = (url, opts) => {
     if (String(url) === '/api/shell/badges') {

@@ -4877,7 +4877,9 @@ mod tests {
             if name == day_s {
                 let n = hooks_c.fetch_add(1, Ordering::SeqCst) + 1;
                 let _ = parked_tx.send(n);
-                true
+                // Only the two expected folds are held. One too many runs on
+                // and fails the count below, where a held one would hang.
+                n <= 2
             } else {
                 false
             }
@@ -4908,6 +4910,10 @@ mod tests {
             1,
             "first fold parks after its identity read"
         );
+        // Nobody waits yet, so these are the holders of a fold's entry without
+        // a waiter. One that joins a fold holds its entry too.
+        let in_flight = || inv_arc.lock().unwrap().in_flight[day].clone();
+        let without_waiter = Arc::strong_count(&in_flight());
 
         let spawn_waiter = || {
             let waiter_root = root.clone();
@@ -4944,10 +4950,19 @@ mod tests {
 
         let second = parked_rx.recv_timeout(Duration::from_secs(5)).unwrap();
         assert_eq!(second, 2, "more than one further fold started: {second}");
-        let waiting =
-            test_support::wait_waiter_count(identity, |count| count == 1, Duration::from_secs(5));
-        assert_eq!(
-            waiting, 1,
+        // A count of one can also be a waiter that hasn't woken from the first
+        // fold yet. Let the second fold go then, and that waiter can find the day
+        // out of date, miss the second fold and rightly start a third. So wait
+        // until it holds the second fold's entry.
+        let second_fold = in_flight();
+        let joined = || Arc::strong_count(&second_fold) > without_waiter;
+        let waiting = test_support::wait_waiter_count(
+            identity,
+            |count| count == 1 && joined(),
+            Duration::from_secs(5),
+        );
+        assert!(
+            waiting == 1 && joined(),
             "second fold did not single-flight: hooks={second} waiters={waiting}"
         );
 
