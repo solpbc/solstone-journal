@@ -1,0 +1,21 @@
+{
+  "description": "First line of the part about that earlier change. { $where } is the address of the storage, like s3:storage.example/bucket. It stays as it is.",
+  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "where",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d9bac3c192f85b2ce98d4af8694f02cf620a4435194f95c9cdc2b53fe4358aa8",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

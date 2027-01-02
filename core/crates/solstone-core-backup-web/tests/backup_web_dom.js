@@ -372,6 +372,7 @@ function fixture(document) {
   add(leak, 'p', { 'data-copy': 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted': '', hidden: '' });
   add(leak, 'p', { 'data-rotate-copies': '', hidden: '' });
   const rotateGate = add(change, 'div', { 'data-rotate-gate': '', hidden: '' });
+  add(rotateGate, 'div', { 'data-rotate-left': '', hidden: '' });
   add(rotateGate, 'p', { 'data-copy': 'management.rotate_confirm_body' });
   add(rotateGate, 'div', { 'data-rotate-archive': '', role: 'status', hidden: '' });
   const rotateConfirm = add(rotateGate, 'button', { 'data-action': 'rotate-key-confirm' });
@@ -3474,7 +3475,7 @@ asyncCase('before the key is replaced, its limit is said, and storage of their o
   // the question itself goes away with the answer.
   const page = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
   const part = page.slice(page.indexOf('data-place="new-key"'), page.indexOf('rotate-key-confirm'));
-  assert.deepStrictEqual(part.match(/management\.rotate_\w+|data-rotate-\w+|data-action="rotate-key"|<\/?details/g), ['management.rotate_key_summary', 'management.rotate_key_caption', '<details', 'data-rotate-leak', 'management.rotate_confirm_leak_title', 'management.rotate_confirm_leak', 'management.rotate_failed_changing', 'data-rotate-unfinished', 'management.rotate_confirm_leak_wait', 'data-rotate-wait', 'management.rotate_confirm_leak_own', 'data-rotate-own', 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted', 'data-rotate-copies', '</details', 'data-action="rotate-key"', 'data-rotate-gate', 'management.rotate_confirm_title', 'management.rotate_confirm_body', 'data-rotate-archive']);
+  assert.deepStrictEqual(part.match(/management\.rotate_\w+|data-rotate-\w+|data-action="rotate-key"|<\/?details/g), ['management.rotate_key_summary', 'management.rotate_key_caption', '<details', 'data-rotate-leak', 'management.rotate_confirm_leak_title', 'management.rotate_confirm_leak', 'management.rotate_failed_changing', 'data-rotate-unfinished', 'management.rotate_confirm_leak_wait', 'data-rotate-wait', 'management.rotate_confirm_leak_own', 'data-rotate-own', 'management.rotate_confirm_leak_hosted', 'data-rotate-hosted', 'data-rotate-copies', '</details', 'data-action="rotate-key"', 'data-rotate-gate', 'management.rotate_confirm_title', 'data-rotate-left', 'management.rotate_confirm_body', 'data-rotate-archive']);
 });
 
 // The archive's drives open with the same key. Its answer is asked for only
@@ -3653,7 +3654,7 @@ testCase('the section about the key can take the focus and leads to the archive'
   const page = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
   const section = page.slice(page.indexOf('data-archive-key hidden'), page.indexOf('backup-state-markers'));
   // What's said about the drives is read out with the question.
-  assert.ok(/aria-describedby="backup-rotate-body backup-rotate-archive"/.test(page) && /id="backup-rotate-archive" data-rotate-archive/.test(page));
+  assert.ok(/aria-describedby="backup-rotate-left backup-rotate-body backup-rotate-archive"/.test(page) && /id="backup-rotate-left" data-rotate-left hidden/.test(page) && /id="backup-rotate-archive" data-rotate-archive/.test(page));
   assert.ok(/<h2 data-archive-key-title tabindex="-1">/.test(section) && /<a class="backup-link" href="\/app\/archive\/"[^>]* data-archive-key-go>/.test(section));
 });
 
@@ -3924,6 +3925,111 @@ testCase('the page names its parts, and no control that starts or confirms somet
   const named = [...html.matchAll(/data-place="([^"]+)"/g)].map((match) => match[1]);
   assert.ok(named.length > 5 && new Set(named).size === named.length);
   for (const [tag] of html.matchAll(/<[^>]*data-place-part="[^"]+"[^>]*>/g)) assert.ok(tag.startsWith('<a '), tag);
+});
+
+// A key change that stopped at storage the journal has left since.
+const LEFT = { recovery_key_left_behind: 'answer-1', recovery_key_left_behind_where: 's3:host/earlier' };
+const rotateWords = (h, name, args) => h.window.JournalI18n.render(`journal.window.backup.copy.management.rotate.${name}`, args);
+const leftPart = (h) => h.root.querySelector('[data-rotate-left]');
+const leftSaid = (h) => (leftPart(h).hidden ? null : leftPart(h).children.map((line) => line.textContent));
+const sentAnswers = (journal) => journal.posts.filter(([url]) => url.endsWith('/recovery-key/rotate')).map(([, body]) => body ?? null);
+async function askRotate(h) {
+  h.rotateKey.disabled = false;
+  click(h.rotateKey);
+  await settle(40);
+}
+
+asyncCase('a key change that never finished elsewhere is named in the question, and the yes goes with it', async () => {
+  for (const [where, line] of [['s3:host/earlier', 'left.at'], ['operated', 'left.hosted'], ['', 'left.earlier'], [null, 'left.earlier']]) {
+    const journal = backupJournal(on({ ...LEFT, recovery_key_left_behind_where: where }), rotates);
+    const h = await openBackup(journal);
+    assert.strictEqual(leftSaid(h), null, 'not before the question is open');
+    await askRotate(h);
+    assert.deepStrictEqual(leftSaid(h), [rotateWords(h, line, line === 'left.at' ? [['where', where]] : undefined), rotateWords(h, 'left.body')]);
+    assert.strictEqual(leftSaid(h)[0].includes('s3:host/earlier'), line === 'left.at');
+    assert.ok(!/operated"|null|undefined/.test(leftSaid(h).join()));
+    await h.press('rotate-key-confirm');
+    assert.deepStrictEqual(sentAnswers(journal), [{ leave_behind: 'answer-1' }]);
+  }
+});
+
+asyncCase('without one the question has no such part, and the key is replaced as before', async () => {
+  for (const none of [{}, { recovery_key_left_behind: null, recovery_key_left_behind_where: null }]) {
+    const journal = backupJournal(on(none), rotates);
+    const h = await openBackup(journal);
+    await askRotate(h);
+    assert.strictEqual(leftSaid(h), null);
+    await h.press('rotate-key-confirm');
+    assert.deepStrictEqual(sentAnswers(journal), [null]);
+  }
+});
+
+asyncCase('the yes belongs to what was read: a later status changes neither the question nor the answer', async () => {
+  for (const later of [{ recovery_key_left_behind: 'answer-2', recovery_key_left_behind_where: 's3:host/other' }, { recovery_key_left_behind: null, recovery_key_left_behind_where: null }]) {
+    const journal = backupJournal(on({ ...LEFT, operation: running('backup', 'backing_up') }), rotates);
+    const h = await openBackup(journal);
+    await askRotate(h);
+    const before = leftSaid(h);
+    const reads = journal.reads;
+    journal.saved = on({ ...later, operation: running('backup', 'done') });
+    await h.runTimer(800);
+    await settle(40);
+    assert.ok(journal.reads > reads, 'the status was read again');
+    assert.deepStrictEqual(leftSaid(h), before);
+    await h.press('rotate-key-confirm');
+    assert.deepStrictEqual(sentAnswers(journal), [{ leave_behind: 'answer-1' }]);
+  }
+});
+
+asyncCase('an answer that came too late says so, and the question is asked anew', async () => {
+  const journal = backupJournal(on(LEFT), rotates);
+  const h = await openBackup(journal);
+  await askRotate(h);
+  await h.press('rotate-key-cancel');
+  await askRotate(h);
+  await h.press('rotate-key-confirm');
+  const refused = { kind: 'rotate', phase: 'error', reason_code: 'backup_setup_changed', detail: null, standing: 'trouble' };
+  journal.saved = on({ recovery_key_left_behind: 'answer-2', recovery_key_left_behind_where: 'operated', operation: refused });
+  await h.runTimer(800);
+  await settle(40);
+  const error = () => h.root.querySelector('[data-operation-error]').textContent;
+  assert.strictEqual(error(), rotateWords(h, 'failed.left'));
+  await askRotate(h);
+  assert.strictEqual(leftSaid(h)[0], rotateWords(h, 'left.hosted'));
+  await h.press('rotate-key-confirm');
+  assert.deepStrictEqual(sentAnswers(journal), [{ leave_behind: 'answer-1' }, { leave_behind: 'answer-2' }]);
+  // With nothing left behind, the reason is another one.
+  const other = await openBackup(backupJournal(on({ operation: refused })));
+  assert.notStrictEqual(other.root.querySelector('[data-operation-error]').textContent, rotateWords(h, 'failed.left'));
+});
+
+asyncCase('a backup that was given up is refused with its own words, hosted or not', async () => {
+  for (const [kind, name] of [['enable', 'left.refused.enable'], ['enable_hosted', 'left.refused.hosted']]) {
+    const h = await openBackup(backupJournal(on({ enabled: false, operation: { kind, phase: 'error', reason_code: 'backup_setup_changed', detail: null, standing: 'trouble' } })));
+    assert.strictEqual(h.root.querySelector('[data-operation-error]').textContent, rotateWords(h, name), kind);
+  }
+  const journal = backupJournal(on());
+  const h = await openBackup(journal);
+  click(h.destinationEdit);
+  typeDestination(h, 's3:host/earlier');
+  await submit(h.destinationForm);
+  journal.refusal = [502, { error: 'x', reason_code: 'backup_setup_changed' }];
+  click(h.switchConfirm);
+  await settle();
+  assert.strictEqual(h.destinationStatus.textContent, rotateWords(h, 'left.refused'));
+});
+
+asyncCase('without a backup it can be left behind too, and nothing says that replacing the key again finishes it', async () => {
+  const half = { ...LEFT, recovery_key_revocation_unresolved: true, recovery_key_revocation_pending: true };
+  const h = await withArchive(keyOnly(half), ON, { make: (url, body, journal) => { if (url.endsWith('/rotate')) journal.saved = keyOnly({ operation: running('rotate', 'rotating') }); } });
+  await askRotate(h);
+  assert.deepStrictEqual(leftSaid(h), [rotateWords(h, 'left.at', [['where', 's3:host/earlier']]), rotateWords(h, 'left.body')]);
+  await h.press('rotate-key-confirm');
+  assert.deepStrictEqual(sentAnswers(h.journal), [{ leave_behind: 'answer-1' }]);
+  const failed = { operation: { kind: 'rotate', phase: 'error', reason_code: 'failed', detail: null, standing: 'trouble' }, recovery_key_revocation_unresolved: true };
+  const said = async (more) => (await withArchive(keyOnly({ ...failed, ...more }), ON)).root.querySelector('[data-operation-error]').textContent;
+  assert.ok((await said({})).includes(rotateWords(h, 'failed.changing')));
+  assert.ok(!(await said(LEFT)).includes(rotateWords(h, 'failed.changing')) && await said(LEFT));
 });
 
 asyncCase('an earlier key change is no proof of this one, which is not sent again unasked', async () => {

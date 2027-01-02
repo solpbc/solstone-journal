@@ -725,6 +725,10 @@
   color: var(--ink);
 }
 
+.backup-rotate-left {
+  overflow-wrap: anywhere;
+}
+
 .backup-teardown-done {
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;

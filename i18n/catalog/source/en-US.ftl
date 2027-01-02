@@ -960,6 +960,22 @@ journal.window.backup.copy.management.rotate.confirm.leak.wait = finish this fir
 
 journal.window.backup.copy.management.rotate.confirm.leak.hosted = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
 
+journal.window.backup.copy.management.rotate.left.at = a key change never finished at your earlier storage, "{ $where }".
+
+journal.window.backup.copy.management.rotate.left.hosted = a key change never finished in your earlier encrypted backup, operated by sol pbc.
+
+journal.window.backup.copy.management.rotate.left.earlier = a key change never finished at your earlier storage.
+
+journal.window.backup.copy.management.rotate.left.body = you can replace your key here. if your earlier backup still exists, your journal then gives it up: it can't use that backup again, your new key won't open it, and someone with an old key still could. if you might still need it, get help first.
+
+journal.window.backup.copy.management.rotate.left.refused = your journal can't back up to this storage, so nothing was saved. it may have a backup that needs an earlier recovery key, or it couldn't be checked. try again, or choose another bucket or folder. if that doesn't work, get help.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = your journal can't back up to this storage. it has a backup that your journal gave up when you replaced your recovery key. choose another bucket or folder.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = your journal can't go back to your earlier encrypted backup, operated by sol pbc, or it couldn't be checked. try again, and if that doesn't work, get help.
+
+journal.window.backup.copy.management.rotate.failed.left = your recovery key wasn't replaced, because your backup's setup changed or couldn't be checked. choose "replace recovery key" again and read what it says first. if this happens again, get help.
+
 journal.window.backup.copy.management.rotate.confirm.title = replace your recovery key?
 
 journal.window.backup.copy.management.teardown.cancel.action = keep backup

@@ -40719,6 +40719,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.backup.copy.management.rotate.failed.left",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674",
+      "namespace": "journal.window.backup.copy.management.rotate.failed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.backup.copy.management.rotate.failed.replaced",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564",
       "namespace": "journal.window.backup.copy.management.rotate.failed",
@@ -40758,6 +40770,98 @@
       "id": "journal.window.backup.copy.management.rotate.key.summary",
       "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279",
       "namespace": "journal.window.backup.copy.management.rotate.key",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.at",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174",
+      "namespace": "journal.window.backup.copy.management.rotate.left",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "where",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479",
+      "namespace": "journal.window.backup.copy.management.rotate.left",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.earlier",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572",
+      "namespace": "journal.window.backup.copy.management.rotate.left",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.hosted",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564",
+      "namespace": "journal.window.backup.copy.management.rotate.left",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.refused",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564",
+      "namespace": "journal.window.backup.copy.management.rotate.left",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.refused.enable",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65",
+      "namespace": "journal.window.backup.copy.management.rotate.left.refused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.backup.copy.management.rotate.left.refused.hosted",
+      "resource": "m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564",
+      "namespace": "journal.window.backup.copy.management.rotate.left.refused",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

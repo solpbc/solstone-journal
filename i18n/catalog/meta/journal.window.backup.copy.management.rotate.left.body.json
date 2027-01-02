@@ -1,0 +1,16 @@
+{
+  "description": "Follows the line that says where the earlier change never finished. The buttons below are \"replace key\" and \"keep current key\".",
+  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d0c1e1df5373b6da2b2582ef926ef0164701f804c5bd4d272e723bf12f84702c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

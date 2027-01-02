@@ -1,0 +1,16 @@
+{
+  "description": "After the owner changed to other storage of their own and the journal refused, mostly because they had given that storage up earlier.",
+  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "42add468116af446b75db9a2b426ca662ad826ca0fa0de1d0d7a32a470da3c4c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

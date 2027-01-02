@@ -1,0 +1,16 @@
+{
+  "description": "After the owner said yes to the question and the journal refused. Quote the button exactly as it's translated.",
+  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89d5ff8d8aa114bc8d14c40213c10833736bf78f386453e45939e6b867348e2d",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

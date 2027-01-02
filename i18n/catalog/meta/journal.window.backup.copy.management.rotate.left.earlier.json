@@ -1,0 +1,16 @@
+{
+  "description": "First line of the part about that earlier change, when its address can't be shown.",
+  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d6b32565e3892d63b9cc6a91cdd291b15ff997eafca4cab5c5a6967547139c8e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

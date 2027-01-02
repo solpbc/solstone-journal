@@ -1,0 +1,16 @@
+{
+  "description": "First line of the part about that earlier change, when sol pbc kept the backup then. Use the same words for that backup as elsewhere in this view.",
+  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f0cf57ecc8048f51301d19989314a0f3732cb2bb0371979022568ce82fcf6f1c",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

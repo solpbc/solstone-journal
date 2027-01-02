@@ -435,6 +435,7 @@
   let watching = false;
   // The key change that is running, or ran last, was asked for here.
   let rotatedHere = false;
+  let leftAsked = null;
   let statusRead = null;
   let statusDrawn = 0;
   let readAtRest = null;
@@ -885,13 +886,15 @@
   // finished in the terminal since. "keep the one you saved" needs both the try
   // itself to say it left the key alone, and an owner who has confirmed that key.
   function keysLeft(reason, left) {
-    if (state.recovery_key_revocation_unresolved === true) return 'changing';
+    // One that's left behind isn't finished by replacing the key again.
+    if (state.recovery_key_revocation_unresolved === true) return leftBehind() === null ? 'changing' : null;
     if (reason === 'recovery_key_refused' || typeof state.recovery_key_confirmed !== 'boolean') return null;
     if (!state.recovery_key_confirmed) return 'replaced';
     return left === 'recovery_key_unchanged' ? 'unchanged' : null;
   }
 
   function rotationWords(reason, left) {
+    if (reason === 'backup_setup_changed' && leftBehind() !== null) return rotateWords('failed.left');
     const own = ['journal_busy', 'pds_recovery_bound', 'backup_setup_changed'].includes(reason);
     const theirs = state.mode === 'operated' && hostedStorageReasons.has(reason);
     const why = reason === 'failed' || theirs ? '' : knownReasonLabel(reason);
@@ -908,6 +911,8 @@
   function operationWords({ kind, reason_code: reason, detail }) {
     if (kind === 'offload_restore') return offloadRestoreReasonLabel(reason);
     if (kind === 'rotate') return rotationWords(reason, detail);
+    if (reason === 'backup_setup_changed' && kind === 'enable') return rotateWords('left.refused.enable');
+    if (reason === 'backup_setup_changed' && kind === 'enable_hosted') return rotateWords('left.refused.hosted');
     // It stays held until the journal restarts, so trying again now can't work.
     if (kind === 'teardown' && reason === 'unknown') {
       return window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.teardown.unknown');
@@ -1740,8 +1745,25 @@
     }
   }
 
+  const rotateWords = (name, args) => window.JournalI18n.render(`journal.window.backup.copy.management.rotate.${name}`, args);
+  const leftBehind = () => (typeof state.recovery_key_left_behind === 'string' ? state.recovery_key_left_behind : null);
+
+  // An earlier key change can have stopped at storage the journal has left. Giving
+  // that one up is the owner's choice. The answer belongs to what they read, so it's
+  // kept from when the question opened, whatever the status says by then.
+  function drawLeftBehind() {
+    leftAsked = leftBehind();
+    const part = root.querySelector('[data-rotate-left]');
+    if (!part) return;
+    part.hidden = leftAsked === null;
+    const where = state.recovery_key_left_behind_where;
+    const at = where === 'operated' ? rotateWords('left.hosted') : where ? rotateWords('left.at', [['where', where]]) : rotateWords('left.earlier');
+    part.replaceChildren(...(leftAsked === null ? [] : paragraphs([at, rotateWords('left.body')], 'backup-warning backup-rotate-left')));
+  }
+
   function showRotateGate() {
     const gate = root.querySelector('[data-rotate-gate]');
+    drawLeftBehind();
     if (gate) gate.hidden = false;
     readArchive();
     followArchive();
@@ -3223,14 +3245,14 @@
     return payload;
   }
 
-  async function rotateKey(tell) {
+  async function rotateKey(tell, left = null) {
     // Still asked for here while nobody knows what became of it.
     const told = (err) => {
       if (err && err.unsettled !== 'unconfirmed') rotatedHere = false;
     };
     rotatedHere = true;
     try {
-      await startOperation('/app/backup/recovery-key/rotate', null, 'rotate', (err) => {
+      await startOperation('/app/backup/recovery-key/rotate', left === null ? null : { leave_behind: left }, 'rotate', (err) => {
         told(err);
         tell(err);
       });
@@ -3460,6 +3482,7 @@
 
   function editRefusal(err) {
     const code = err && err.reason_code;
+    if (code === 'backup_setup_changed') return rotateWords('left.refused');
     return (editCopy.refusals || {})[code] || knownReasonLabel(code) || (err && err.error) || copy.error_intro || '';
   }
 
@@ -3759,7 +3782,7 @@
     if (action === 'rotate-key-cancel') resetRotateGate();
     if (action === 'rotate-key-confirm') {
       resetRotateGate();
-      await rotateKey(tell);
+      await rotateKey(tell, leftAsked);
     }
     if (action === 'teardown-open') await openTeardownGate();
     if (action === 'teardown-cancel') {
