@@ -514,6 +514,8 @@ new message (`cargo run --locked --manifest-path tools/i18n/Cargo.toml -- <comma
 When you edit English prose, run `lock` without `--acknowledge` for any draft locale so existing draft translations stay marked stale until updated; production targets exclude draft locales and keep passing. Run
 `make journal-window-catalog` and commit the generated resources.
 
+Translators work from a sidecar's `description` and `context`. Write both from where and when the code shows that message, not from a neighboring message's sidecar. When a code change alters where or when a message shows, update both and check its existing translations, because editing those two fields doesn't mark them stale.
+
 Use the window catalog for stored backup diagnostics and for notices about backup, agent access, device access and updates. Render the English text when writing a backup record or broadcasting a notice on Callosum. Keep the English detail in saved agent service and activity records for older readers. On the OAuth authorization page, render consent and status messages in the language of the request.
 
 Use the window catalog for device ingest notices and for journal-written labels in calendar and Obsidian entries. Keep the source event and the note text as received. For a new Obsidian transcript, store its display receipt in the segment’s `talents/note_transcript.md.display`. Read older transcripts as written.
