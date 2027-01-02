@@ -764,14 +764,16 @@
     }
 
     // Getting started leads the page while a new owner has it, whichever read
-    // finished first. Only status with something wrong to say goes above it.
+    // finished first. Only status with something wrong to say goes above it, and
+    // not reaching the journal is the first thing to say.
     function keepGettingStartedFirst() {
       if (!surface || typeof surface.querySelector !== 'function') return;
       const card = surface.querySelector('[data-home-surface="getting-started"]');
       const status = surface.querySelector('[data-home-surface="vitals"]');
       if (!card || !status) return;
       const cards = Array.from(surface.children);
-      const place = status.getAttribute('data-verdict') === 'attention' ? cards.indexOf(status) + 1 : 0;
+      const first = ['attention', 'unreachable'].includes(status.getAttribute('data-verdict'));
+      const place = first ? cards.indexOf(status) + 1 : 0;
       if (cards[place] !== card) surface.insertBefore(card, cards[place] || null);
     }
 

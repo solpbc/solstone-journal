@@ -1709,6 +1709,8 @@ async function runTests() {
   renderVitals({ ...activePulse, health_glance: { verdict: 'attention', severity: 'amber', headline: '1 thing needs attention',
     issues: [{ text: 'the disk is almost full', severity: 'amber', href: '/app/health/' }] } });
   assert.deepStrictEqual(standing(), ['vitals', 'getting-started'], 'a problem stands above the card');
+  renderVitals({ ...activePulse, health_glance: { verdict: 'unreachable', severity: 'amber', headline: 'offline', issues: [] } });
+  assert.deepStrictEqual(standing(), ['vitals', 'getting-started'], 'so does a journal that does not answer');
   renderVitals(activePulse);
   assert.deepStrictEqual(standing(), ['getting-started', 'vitals'], 'the card leads again once it clears');
 

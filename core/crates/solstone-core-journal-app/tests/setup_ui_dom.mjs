@@ -2342,6 +2342,28 @@ if (root().querySelector('.setup-band') || root().querySelector('.setup-progress
   throw new Error('firstrun retained setup band or progress on home');
 }
 
+// A page rebuilt while a button is held would lose the press. It waits for the release.
+{
+  const fire = event => windowListeners.filter(l => l.event === event).forEach(l => l.handler({ type: event }));
+  const button = () => $('pane').querySelector('[data-intent="open-journal"]') ?? $('pane').querySelector('button');
+  const progress = bytes => paint(view({
+    phase: 'home', step: 5, downloads: { thinking: { state: 'downloading', attempt_id: 'held', bytes_done: bytes, bytes_total: 40000000 } },
+  }));
+  progress(2000000);
+  const pressed = button();
+  fire('pointerdown');
+  progress(3000000);
+  progress(4000000);
+  if (button() !== pressed) throw new Error('the page was rebuilt under a press');
+  fire('pointerup');
+  if (button() !== pressed) throw new Error('the page was rebuilt before the click');
+  await new Promise(resolve => setTimeout(resolve, 5));
+  if (!$('pane').textContent.includes('4 MB of 40 MB')) throw new Error('held progress was lost');
+  progress(5000000);
+  if (!$('pane').textContent.includes('5 MB of 40 MB')) throw new Error('the page stayed held after the release');
+  pass('a press is never lost to progress');
+}
+
 // Local thinking nobody chose isn't waiting to start, so home says nothing about it.
 const idleHome = offered => paint(view({
   phase: 'home', step: 5, thinking_retry: offered, downloads: { thinking: { state: 'idle' } },

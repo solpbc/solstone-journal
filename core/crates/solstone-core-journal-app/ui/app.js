@@ -251,8 +251,41 @@ listeners['sign-in-launch'].push(data => {
   render();
 });
 
+// Any message can rebuild the page, and one that lands between pressing a button
+// and letting go takes the button away with the press. They wait for the release,
+// in order, and never longer than a moment.
+const held = [];
+let pressTimer = null;
+function letGo() {
+  pressTimer = null;
+  if (!held.length) return;
+  try {
+    window.journalApp.take(held.shift());
+  } finally {
+    letGo();
+  }
+}
+window.addEventListener('pointerdown', () => {
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(letGo, 1000);
+}, true);
+for (const end of ['pointerup', 'pointercancel', 'blur']) {
+  // The click comes straight after the release, so the page is rebuilt after that.
+  // Blur counts only when the window loses focus: a press moves focus between
+  // controls too, and not capturing leaves those out.
+  window.addEventListener(end, () => {
+    if (pressTimer === null) return;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(letGo, 0);
+  });
+}
+
 window.journalApp = {
   receive(message) {
+    if (pressTimer === null) this.take(message);
+    else held.push(message);
+  },
+  take(message) {
     if (message.type === 'reply') {
       const entry = waiting.get(message.id);
       if (!entry) return;

@@ -288,6 +288,13 @@ pub struct Session {
     pub page_asked_for: Option<String>,
 }
 
+impl Session {
+    /// What a read of the setup state answers to: the owner's press, or the quiet refresh.
+    pub fn read_generation(&self) -> u64 {
+        self.inflight.or(self.refreshing).unwrap_or(0)
+    }
+}
+
 impl Default for Session {
     fn default() -> Self {
         Self {
@@ -5277,7 +5284,7 @@ mod tests {
         let refresh = reduce(&home, &Event::Refresh);
         assert_eq!(refresh.effects, vec![Effect::FetchState]);
         assert_eq!(view(&refresh.session)["busy"], false);
-        let read = refresh.session.refreshing.unwrap();
+        let read = refresh.session.read_generation();
 
         // One read at a time.
         assert!(reduce(&refresh.session, &Event::Refresh).effects.is_empty());

@@ -291,10 +291,7 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
                 return;
             };
             let proxy = context.proxy.clone();
-            let current_gen = {
-                let session = context.session.borrow();
-                session.inflight.or(session.refreshing).unwrap_or(0)
-            };
+            let current_gen = context.session.borrow().read_generation();
             std::thread::spawn(move || {
                 let result = Convey::new(Some(port)).setup_state();
                 proxy.send_event(UserEvent::Flow(crate::setup_flow::Event::StateLoaded {
