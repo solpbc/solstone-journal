@@ -1998,7 +1998,7 @@ journal.window.backup.copy.management.retention.labels.weekly = 주별
 
 journal.window.backup.copy.management.rotate.confirm.action = 키 교체
 
-journal.window.backup.copy.management.rotate.confirm.body = 떠나기 전에 다음 화면에서 새 키를 저장하고 확인하세요. 이전 키를 교체하고 나면 다음 백업이 끝날 때까지 어느 키로도 새 컴퓨터에서 내 저널을 복원할 수 없습니다. 백업이 일시 중지되어 있다면 재개해서 백업을 만드세요.
+journal.window.backup.copy.management.rotate.confirm.body = 다음 화면에서 나가기 전에 새 키를 저장하고 확인하세요. 이전 키를 교체하고 나면 다음 백업이 끝날 때까지 어느 키로도 새 컴퓨터에서 내 저널을 복원할 수 없습니다. 백업이 일시 중지되어 있다면 재개해서 백업을 만드세요.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = 현재 키 유지
 
@@ -3649,9 +3649,9 @@ journal.window.backup.copy.action.labels.confirm.key = 키 확인
 
 journal.window.backup.copy.management.rotate.confirm.leak = 이미 백업을 열었거나 복사한 사람은 복사한 내용을 여전히 읽을 수 있습니다. 그 사람이 백업이 저장된 곳에도 접근할 수 있다면 백업의 나머지 부분과 그 이후의 모든 백업을 읽을 수 있고, 모두 삭제할 수도 있습니다.
 
-journal.window.backup.copy.management.rotate.confirm.leak.hosted = 서비스 포털에 나로 로그인할 수 있는 사람은 누구나 백업이 저장된 곳에 접근할 수 있습니다. 다른 사람이 그럴 수 있다면 키를 교체하기 전에 서비스 포털에서 그 사람을 차단하세요. 로그인 코드가 이메일로 가므로 내 이메일은 본인만 열 수 있는지 확인하세요. 그런 다음 서비스 포털에서 내 것이 아닌 이메일이나 패스키를 모두 제거하고, 다른 모든 기기에서 로그아웃하세요. 제거할 수 없는 항목이 있으면 그래도 키를 교체하고 도움을 받으세요. 이 단계 전에 이미 교체했더라도 이제 키를 교체하세요. 이미 백업을 연 사람은 최대 3일 동안 더 백업이 저장된 곳에 접근할 수 있으며, 다음 백업에서 새 키를 찾아낼 수도 있습니다. 누군가 백업을 열었을 수 있다면 3일 뒤에 키를 한 번 더 교체하세요.
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = 서비스 포털에 나로 로그인할 수 있는 사람은 누구나 백업이 저장된 곳에 접근할 수 있습니다. 다른 사람도 그렇게 로그인할 수 있다면 키를 교체하기 전에 먼저 그 사람이 서비스 포털에 접근하지 못하게 하세요. 로그인 코드가 이메일로 가므로 본인만 이메일을 열어 볼 수 있는지 확인하세요. 그런 다음 서비스 포털에서 내 것이 아닌 이메일이나 패스키를 모두 제거하고 다른 기기에서 모두 로그아웃하세요. 제거할 수 없는 항목이 있으면 그래도 키를 교체하고 도움을 받으세요. 이제 키를 교체하세요. 이 절차를 시작하기 전에 이미 교체한 경우에도 마찬가지입니다. 이미 백업을 연 사람은 최대 3일 더 백업이 저장된 곳에 접근할 수 있으며, 다음 백업에서 새 키를 찾아낼 수도 있습니다. 누군가 백업을 열었을 수 있다면 3일 뒤에 키를 한 번 더 교체하세요.
 
-journal.window.backup.copy.management.rotate.confirm.leak.own = 그 사람이 내 저장소에 접근하지 못하게 하려면, 먼저 키 교체를 끝내고 새 키를 저장하세요. 그런 다음 저장소 제공업체에서 새 자격 증명을 만들고, 여기서 "백업 위치 변경"으로 입력한 뒤, 그곳에서 이전 자격 증명을 바로 삭제하세요.
+journal.window.backup.copy.management.rotate.confirm.leak.own = 그 사람이 내 저장소에 접근하지 못하게 하려면 먼저 키 교체를 끝내고 새 키를 저장하세요. 그런 다음 저장소 제공업체에서 새 자격 증명을 만드세요. 여기서 "백업 위치 변경"을 선택해 새 자격 증명을 입력한 뒤, 저장소 제공업체에서 이전 자격 증명을 바로 삭제하세요.
 
 journal.window.backup.copy.management.rotate.confirm.leak.title = 이전 키가 다른 사람에게 있을 수 있다면 키 교체만으로는 충분하지 않을 수 있습니다
 
