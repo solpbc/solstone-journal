@@ -5421,7 +5421,7 @@ journal.window.backup.status.step.leave.damaged = la revisión encontró daño e
 
 journal.window.backup.status.step.leave.replaced.storage = esta revisión fue del almacenamiento que usabas antes. algunos originales anteriores podrían estar solo ahí, así que déjalo como está y busca ayuda con esto.
 
-journal.window.backup.status.step.link.again = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda la anterior, esto inicia una nueva. si se rechaza de nuevo, busca ayuda.
+journal.window.backup.status.step.link.again = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda tu copia de seguridad anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
 
 journal.window.backup.status.step.moved.computer = si moviste tu diario a otra computadora, no hay nada que hacer aquí. si quieres hacer la copia de seguridad desde esta, o no sabes de otra copia, busca ayuda antes de configurar la copia de seguridad de nuevo.
 
@@ -5499,7 +5499,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = el de
 
 journal.window.backup.copy.management.rotate.failed.changing = no terminó el cambio a una clave de recuperación nueva. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. vuelve a reemplazar la clave para terminar con esa misma clave nueva. si no funciona, pide ayuda.
 
-journal.window.backup.copy.management.rotate.failed.replaced = elige "ver la clave de recuperación" y guarda la que muestra. ahora es tu clave y puede restaurar cuando termine una copia hecha con ella.
+journal.window.backup.copy.management.rotate.failed.replaced = elige "ver la clave de recuperación" y guarda la que muestra. ahora es tu clave y puede restaurar tu diario cuando termine una copia de seguridad hecha con ella.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = no se reemplazó tu clave de recuperación. conserva la que guardaste.
 
@@ -5673,7 +5673,7 @@ journal.window.backup.copy.management.rotate.failed.left = no se reemplazó tu c
 
 journal.window.backup.copy.management.rotate.left.at = un cambio de clave nunca terminó en tu almacenamiento anterior, "{ $where }".
 
-journal.window.backup.copy.management.rotate.left.body = puedes reemplazar tu clave aquí. si tu copia de seguridad anterior todavía existe, tu diario la abandona: no podrá volver a usarla, tu clave nueva no la abrirá y alguien con una clave anterior todavía podría abrirla. si todavía pudieras necesitarla, busca ayuda primero.
+journal.window.backup.copy.management.rotate.left.body = puedes reemplazar tu clave aquí. si tu copia de seguridad anterior todavía existe, al hacerlo tu diario la abandona: no podrá volver a usarla, tu clave nueva no la abrirá y alguien con una clave anterior todavía podría abrirla. si todavía pudieras necesitarla, busca ayuda primero.
 
 journal.window.backup.copy.management.rotate.left.earlier = un cambio de clave nunca terminó en tu almacenamiento anterior.
 

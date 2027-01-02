@@ -5579,7 +5579,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = kunci pemulihan Anda tidak diganti, karena pengaturan cadangan Anda berubah atau tidak dapat diperiksa. pilih "ganti kunci pemulihan" lagi dan baca penjelasan yang ditampilkan terlebih dahulu. jika ini terjadi lagi, minta bantuan.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkan. itulah kunci pemulihan Anda sekarang, dan dapat memulihkan setelah pencadangan dengan kunci itu selesai.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkan. itulah kunci pemulihan Anda sekarang, dan dapat memulihkan jurnal Anda setelah pencadangan dengan kunci itu selesai.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = kunci pemulihan Anda tidak diganti. pertahankan kunci yang sudah Anda simpan.
 
@@ -27760,7 +27760,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e7361666172692e6e616d65 = Safari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = gambar layar dan aplikasi aktif di desktop; berbagi layar di ponsel
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = gambar layar dan aplikasi aktif di desktop; berbagi layar di perangkat seluler
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e73686f74732e64657363 = tangkapan layar dari perangkat Anda
 

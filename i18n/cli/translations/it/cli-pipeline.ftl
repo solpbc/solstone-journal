@@ -3821,7 +3821,7 @@ journal.cli.backup.step.find.storage = controlla che il bucket e la cartella sia
 
 journal.cli.backup.step.if.this.stays = se resta così, chiedi aiuto.
 
-journal.cli.backup.step.link.again = se è una vecchia copia del diario, fermala e non collegarla. altrimenti apri backup nel diario e scegli "configura il backup" per ricollegarlo. se sol pbc non conserva più il vecchio backup, questo ne avvia uno nuovo. se viene rifiutato di nuovo, chiedi aiuto.
+journal.cli.backup.step.link.again = se è una vecchia copia del diario, fermala e non collegarla. altrimenti apri backup nel diario e scegli "configura il backup" per ricollegarlo. se sol pbc non conserva più il vecchio backup, questo ne avvia uno nuovo. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
 
 journal.cli.backup.step.support = chiedi aiuto: { $support_link }
 

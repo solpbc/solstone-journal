@@ -5671,9 +5671,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = chi ha già aperto o copiato il tuo backup può ancora leggere ciò che ha copiato. se riesce anche ad accedere al luogo in cui è archiviato, può leggere il resto e ogni backup successivo, e potrebbe riuscire a eliminare tutto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = chiunque possa accedere al portale dei servizi come te può raggiungere il luogo in cui è archiviato il tuo backup. se qualcun altro potesse farlo, bloccagli l'accesso lì prima di sostituire la chiave. assicurati che solo tu possa aprire la tua email, perché i codici di accesso arrivano lì. poi rimuovi qualsiasi email o passkey nel portale dei servizi che non sia tua ed esci da ogni altro dispositivo. se non riesci a rimuoverne una, sostituisci comunque la chiave e chiedi aiuto. ora sostituisci la chiave, anche se lo hai già fatto prima di questi passaggi. chi ha già aperto il tuo backup potrebbe ancora riuscire a raggiungere il luogo in cui è archiviato per un massimo di altri tre giorni e potrebbe trovare la nuova chiave nel prossimo backup. se è possibile che qualcuno lo abbia aperto, sostituisci la chiave ancora una volta dopo tre giorni.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = chiunque possa accedere al portale dei servizi come te può raggiungere il luogo in cui è archiviato il tuo backup. se qualcun altro potesse farlo, bloccagli l'accesso lì prima di sostituire la chiave. assicurati che solo tu possa aprire la tua email, perché i codici di accesso arrivano lì. poi rimuovi qualsiasi email o passkey nel portale dei servizi che non sia tua ed esci da ogni altro dispositivo. se non riesci a rimuoverne una, sostituisci comunque la chiave e chiedi aiuto. ora sostituisci la chiave, anche se lo hai già fatto prima di questi passaggi. chi ha già aperto il tuo backup potrebbe ancora, per un massimo di altri tre giorni, riuscire a raggiungere il luogo in cui è archiviato e potrebbe trovare la nuova chiave nel prossimo backup. se è possibile che qualcuno lo abbia aperto, sostituisci la chiave ancora una volta dopo tre giorni.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = per impedirgli di accedere al tuo spazio di archiviazione, finisci prima di sostituire la chiave e salva quella nuova. poi crea nuove credenziali presso il tuo fornitore di archiviazione, inseriscile qui con "cambia la destinazione" ed elimina subito quelle vecchie lì.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = per impedirgli di accedere al tuo spazio di archiviazione, prima finisci di sostituire la chiave e salva quella nuova. poi crea nuove credenziali presso il tuo fornitore di archiviazione, inseriscile qui con "cambia la destinazione" ed elimina subito quelle vecchie lì.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = se qualcun altro potesse avere la tua vecchia chiave, sostituirla potrebbe non bastare
 
@@ -5685,7 +5685,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = la tua chiave di ripristino non è stata sostituita perché la configurazione del tuo backup è cambiata o non è stato possibile controllarla. scegli di nuovo "sostituisci la chiave di ripristino" e leggi prima cosa dice. se succede di nuovo, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = scegli "vedi la chiave di ripristino" e salva quella mostrata. ora è la tua chiave e può ripristinare al termine di un backup fatto con essa.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = scegli "vedi la chiave di ripristino" e salva quella mostrata. ora è la tua chiave e può ripristinare il tuo diario al termine di un backup fatto con essa.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = la tua chiave di ripristino non è stata sostituita. tieni quella che hai salvato.
 
@@ -5695,7 +5695,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = un cambio di chiave non è mai terminato nel tuo spazio di archiviazione precedente, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = puoi sostituire la chiave qui. se il tuo backup precedente esiste ancora, il tuo diario lo abbandona: non potrà più usare quel backup, la nuova chiave non lo aprirà e chi ha una vecchia chiave potrebbe ancora farlo. se potessi averne ancora bisogno, chiedi prima aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = puoi sostituire la chiave qui. se il tuo backup precedente esiste ancora, a quel punto il tuo diario lo abbandona: non potrà più usare quel backup, la nuova chiave non lo aprirà e chi ha una vecchia chiave potrebbe ancora farlo. se è possibile che tu ne abbia ancora bisogno, chiedi prima aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = un cambio di chiave non è mai terminato nel tuo spazio di archiviazione precedente.
 
@@ -6705,7 +6705,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = questo controllo riguardava lo spazio di archiviazione che usavi prima. alcuni originali meno recenti potrebbero essere solo lì, quindi lascialo com'è e chiedi aiuto per questo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = se è una vecchia copia del diario, fermala e non collegarla. altrimenti apri backup e scegli "configura il backup" per ricollegarlo. se sol pbc non conserva più il tuo vecchio backup, questo ne avvia uno nuovo. se viene rifiutato di nuovo, chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = se è una vecchia copia del diario, fermala e non collegarla. altrimenti apri backup e scegli "configura il backup" per ricollegarlo. se sol pbc non conserva più il tuo vecchio backup, questo ne avvia uno nuovo. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo computer o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
 

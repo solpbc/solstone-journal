@@ -3639,7 +3639,7 @@ journal.cli.backup.step.find.storage = ตรวจสอบว่าบัก�
 
 journal.cli.backup.step.if.this.stays = หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
 
-journal.cli.backup.step.link.again = หากนี่เป็นสำเนาเก่าของ journal ของคุณ ให้หยุดไว้และอย่าเชื่อมโยง หากไม่ใช่ ให้เปิดหน้าสำรองข้อมูลใน journal แล้วเลือก "ตั้งค่าการสำรองข้อมูล" เพื่อเชื่อมโยงอีกครั้ง หาก sol pbc ไม่ได้เก็บข้อมูลสำรองเก่าไว้แล้ว จะเริ่มชุดใหม่ หากถูกปฏิเสธอีก ให้ขอความช่วยเหลือ
+journal.cli.backup.step.link.again = หากนี่เป็นสำเนาเก่าของ journal ของคุณ ให้หยุดการทำงานของสำเนานั้นและอย่าเชื่อมโยง หากไม่ใช่ ให้เปิดหน้าสำรองข้อมูลใน journal แล้วเลือก "ตั้งค่าการสำรองข้อมูล" เพื่อเชื่อมโยงอีกครั้ง หาก sol pbc ไม่ได้เก็บข้อมูลสำรองเก่าไว้แล้ว จะเริ่มชุดใหม่ หากการเชื่อมโยงถูกปฏิเสธอีก ให้ขอความช่วยเหลือ
 
 journal.cli.backup.step.support = ขอความช่วยเหลือ: { $support_link }
 
@@ -3971,6 +3971,6 @@ journal.cli.think.plan.no.active = ข้าม { $name } เนื่องจ�
 
 journal.cli.transcribe.parakeet.not.installed = ไม่มีไฟล์เสียงพูดของ Parakeet บนคอมพิวเตอร์เครื่องนี้ ดาวน์โหลดด้วย { $command } แล้วรันคำสั่งนี้อีกครั้ง
 
-journal.cli.setup.clean.confirm.label.recognition.files = ไฟล์การรู้จำเสียงพูดและข้อความ
+journal.cli.setup.clean.confirm.label.recognition.files = ไฟล์การรู้จำเสียงพูดและการรู้จำข้อความ
 
 journal.cli.setup.clean.reason.journal.running = journal ของคุณยังทำงานอยู่ ให้ออกจากแอป journal หรือหยุด journal หากเริ่มไว้ในเทอร์มินัล แล้วรันคำสั่งนี้อีกครั้ง

@@ -693,7 +693,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = wenn die Sicherung
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = bleibt das so, hol dir Hilfe.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = ist das eine alte Journal-Kopie, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung in deinem Journal und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc deine alte Sicherung nicht mehr, startet eine neue. erneut abgelehnt? hol dir Hilfe.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = ist das eine alte Journal-Kopie, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung in deinem Journal und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc deine alte Sicherung nicht mehr, startet eine neue. Verknüpfung erneut abgelehnt? hol dir Hilfe.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = Hilfe: { "https://support.solstone.app/" }
 

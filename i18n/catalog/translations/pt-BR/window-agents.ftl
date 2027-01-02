@@ -3591,7 +3591,7 @@ journal.window.backup.status.step.leave.damaged = a verificação encontrou dano
 
 journal.window.backup.status.step.leave.replaced.storage = esta verificação foi do armazenamento que você usava antes. alguns originais mais antigos podem estar só lá, então deixe-o como está e procure ajuda com este problema.
 
-journal.window.backup.status.step.link.again = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra backup e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
+journal.window.backup.status.step.link.again = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra a página de backup e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
 
 journal.window.backup.status.step.moved.computer = se você moveu seu diário para outro computador, não há nada para fazer aqui. se você quiser fazer backup a partir deste, ou não souber de outra cópia, procure ajuda antes de configurar o backup de novo.
 
@@ -3647,7 +3647,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = o des
 
 journal.window.backup.copy.management.rotate.failed.changing = a substituição por uma nova chave de recuperação não terminou. escolha "ver a chave de recuperação" e salve a nova chave, e guarde a antiga também. substitua a chave novamente para terminar com a mesma nova chave. se isso não funcionar, procure ajuda.
 
-journal.window.backup.copy.management.rotate.failed.replaced = escolha "ver a chave de recuperação" e salve a chave que aparecer. ela é sua chave de recuperação agora e pode restaurar depois que um backup feito com ela terminar.
+journal.window.backup.copy.management.rotate.failed.replaced = escolha "ver a chave de recuperação" e salve a chave que aparecer. ela é sua chave de recuperação agora e pode restaurar seu diário depois que um backup feito com ela terminar.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = sua chave de recuperação não foi substituída. guarde a que você salvou.
 
@@ -3788,7 +3788,7 @@ journal.window.agents.permission.unsaved.count =
 
 journal.window.backup.copy.management.rotate.confirm.leak = alguém que já abriu ou copiou seu backup ainda pode ler o que copiou. se essa pessoa também conseguir chegar ao lugar onde ele está armazenado, pode ler o restante dele e todos os backups mais novos, e talvez consiga excluir tudo.
 
-journal.window.backup.copy.management.rotate.confirm.leak.hosted = o lugar onde seu backup está armazenado pode ser acessado por qualquer pessoa que consiga entrar no portal de serviços como você. se outra pessoa puder fazer isso, bloqueie o acesso dela lá antes de substituir sua chave. certifique-se de que só você consegue abrir seu e-mail, porque os códigos de acesso vão para lá. depois, remova do portal de serviços qualquer e-mail ou chave de acesso que não pertença a você e encerre a sessão em todos os outros dispositivos. se não conseguir remover algum deles, substitua sua chave mesmo assim e procure ajuda. agora, substitua sua chave, mesmo que você já tenha feito isso antes destas etapas. alguém que já abriu seu backup ainda pode chegar ao lugar onde ele está armazenado por até mais três dias e poderia encontrar sua nova chave no próximo backup. se alguém pode ter aberto seu backup, substitua sua chave mais uma vez depois de três dias.
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = o lugar onde seu backup está armazenado pode ser acessado por qualquer pessoa que consiga entrar no portal de serviços como você. se outra pessoa puder fazer isso, bloqueie o acesso dela lá antes de substituir sua chave. certifique-se de que só você consegue abrir seu e-mail, porque os códigos de acesso vão para lá. depois, remova do portal de serviços qualquer e-mail ou chave de acesso que não pertença a você e encerre a sessão em todos os outros dispositivos. se não conseguir remover algum deles, substitua sua chave mesmo assim e procure ajuda. agora, substitua sua chave, mesmo que você já tenha feito isso antes destas etapas. alguém que já abriu seu backup ainda pode, por até mais três dias, chegar ao lugar onde ele está armazenado e poderia encontrar sua nova chave no próximo backup. se alguém pode ter aberto seu backup, substitua sua chave mais uma vez depois de três dias.
 
 journal.window.backup.copy.management.rotate.confirm.leak.own = para manter essa pessoa fora do seu armazenamento, primeiro termine de substituir sua chave e salve a nova. depois, crie novas credenciais no seu provedor de armazenamento, use "alterar destino" para inseri-las aqui e exclua as antigas lá imediatamente.
 
@@ -3800,13 +3800,13 @@ journal.window.backup.copy.management.rotate.failed.left = sua chave de recupera
 
 journal.window.backup.copy.management.rotate.left.at = uma substituição de chave nunca terminou no seu armazenamento anterior, "{ $where }".
 
-journal.window.backup.copy.management.rotate.left.body = você pode substituir sua chave aqui. se seu backup anterior ainda existir, seu diário vai abrir mão dele: não poderá mais usar esse backup, sua nova chave não o abrirá, e alguém com uma chave antiga ainda poderá abri-lo. se você talvez ainda precise dele, procure ajuda primeiro.
+journal.window.backup.copy.management.rotate.left.body = você pode substituir sua chave aqui. se seu backup anterior ainda existir, ao fazer isso, seu diário vai abrir mão dele: não poderá mais usar esse backup, sua nova chave não o abrirá, e alguém com uma chave antiga ainda poderá abri-lo. caso você ainda possa precisar dele, procure ajuda primeiro.
 
 journal.window.backup.copy.management.rotate.left.earlier = uma substituição de chave nunca terminou no seu armazenamento anterior.
 
 journal.window.backup.copy.management.rotate.left.hosted = uma substituição de chave nunca terminou no seu backup criptografado anterior, operado por sol pbc.
 
-journal.window.backup.copy.management.rotate.left.refused = seu diário não consegue fazer backup neste armazenamento, então nada foi salvo. ele pode ter um backup que precisa de uma chave de recuperação anterior, ou não foi possível verificá-lo. tente novamente ou escolha outro bucket ou outra pasta. se isso não funcionar, procure ajuda.
+journal.window.backup.copy.management.rotate.left.refused = seu diário não consegue fazer backup neste armazenamento, então nada foi salvo. esse armazenamento pode ter um backup que precisa de uma chave de recuperação anterior, ou não foi possível verificá-lo. tente novamente ou escolha outro bucket ou outra pasta. se isso não funcionar, procure ajuda.
 
 journal.window.backup.copy.management.rotate.left.refused.enable = seu diário não consegue fazer backup neste armazenamento. ele tem um backup do qual seu diário abriu mão quando você substituiu sua chave de recuperação. escolha outro bucket ou outra pasta.
 

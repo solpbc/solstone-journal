@@ -3725,7 +3725,7 @@ journal.cli.backup.step.find.storage = prüfe, ob Bucket und Ordner noch da sind
 
 journal.cli.backup.step.if.this.stays = bleibt das so, hol dir Hilfe.
 
-journal.cli.backup.step.link.again = ist das eine alte Journal-Kopie, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung in deinem Journal und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc deine alte Sicherung nicht mehr, startet eine neue. erneut abgelehnt? hol dir Hilfe.
+journal.cli.backup.step.link.again = ist das eine alte Journal-Kopie, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung in deinem Journal und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc deine alte Sicherung nicht mehr, startet eine neue. Verknüpfung erneut abgelehnt? hol dir Hilfe.
 
 journal.cli.backup.step.support = Hilfe: { $support_link }
 

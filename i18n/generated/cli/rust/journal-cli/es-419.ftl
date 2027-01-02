@@ -700,7 +700,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = cuando la copia de
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = si sigue igual, busca ayuda.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad en tu diario y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda la anterior, esto inicia una nueva. si se rechaza de nuevo, busca ayuda.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad en tu diario y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda tu copia de seguridad anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = busca ayuda: { "https://support.solstone.app/" }
 
@@ -4368,7 +4368,7 @@ m6a6f75726e616c2e636c692e686f73742e6f70656e2e736f636b65742e6c696e75782e6f6c642e7
 
 m6a6f75726e616c2e636c692e686f73742e6f70656e2e736f636b65742e6d61632e646f776e2e69736e2e742e72756e6e696e672e666f722e74686973 = tu diario no está en ejecución para esta cuenta en esta computadora, así que no hay nada que abrir. abre la app del diario para iniciarlo.
 
-m6a6f75726e616c2e636c692e686f73742e6f70656e2e736f636b65742e6d61632e6f6c642e72756e6e696e672e6f6c6465722e7468616e2e746869732e636f6d6d616e64 = el diario en ejecución es más antiguo que este comando. cierra la app del diario, ábrela de nuevo y vuelve a intentarlo.
+m6a6f75726e616c2e636c692e686f73742e6f70656e2e736f636b65742e6d61632e6f6c642e72756e6e696e672e6f6c6465722e7468616e2e746869732e636f6d6d616e64 = el diario en ejecución es más antiguo que este comando. sal de la app del diario, ábrela de nuevo y vuelve a intentarlo.
 
 m6a6f75726e616c2e636c692e686f73742e6f70656e2e736f636b65742e77696e646f77732e646f776e2e69736e2e742e72756e6e696e672e666f722e74686973 = tu diario no está en ejecución para esta cuenta en esta computadora, así que no hay nada que abrir. inícialo desde la app del diario y vuelve a intentarlo.
 
@@ -4926,7 +4926,7 @@ m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e756e726
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e68656c70 = uso: { "solstone journal supervisor [-h] [--no-daily] [--no-cortex] [--no-spl]" }{ "\u000a" }{ "                          " }{ "[--no-convey] [--no-schedule]" }{ "\u000a" }{ "                          " }{ "[--journal JOURNAL] [--direct-port DIRECT_PORT]" }{ "\u000a" }{ "                          " }{ "[-v] [-d]" }{ "\u000a" }{ "                          " }{ "[port]" }{ "\u000a" }{ "\u000a" }Supervisa el estado del sistema del diario{ "\u000a" }{ "\u000a" }argumentos posicionales:{ "\u000a" }{ "  " }{ "port" }{ "               " }Puerto de { "Convey" } (0 = seleccionar automáticamente un puerto disponible){ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "         " }muestra esta ayuda y termina{ "\u000a" }{ "  " }{ "--no-daily" }{ "         " }Desactiva el procesamiento diario de medianoche{ "\u000a" }{ "  " }{ "--no-cortex" }{ "        " }No inicia el servidor { "Cortex" } (ejecútalo a mano para{ "\u000a" }{ "                     " }depurarlo){ "\u000a" }{ "  " }{ "--no-spl" }{ "           " }No inicia el servidor de retransmisión de la red privada{ "\u000a" }{ "  " }{ "--no-convey" }{ "        " }No inicia la aplicación web { "Convey" }{ "\u000a" }{ "  " }{ "--no-schedule" }{ "      " }No inicializa ni ejecuta el motor de programación{ "\u000a" }{ "  " }{ "--journal JOURNAL" }{ "  " }Usa esta ruta como raíz del diario en lugar de la{ "\u000a" }{ "                     " }resolución normal del diario.{ "\u000a" }{ "  " }{ "--direct-port" } { "DIRECT_PORT" }{ "\u000a" }{ "                     " }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "      " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "        " }Activa el registro de depuración{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e70726f6772616d2e666f6c646572 = Al reinstalar o desinstalar se elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `{ "solstone journal service stop" }`, luego `{ "solstone journal service uninstall" }` y espera a que termine correctamente. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `{ "solstone journal setup --accept-existing-journal --journal \"D:\\journal\"" }`, reemplazando { "D:\\journal" } por su nueva ubicación.
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e70726f6772616d2e666f6c646572 = Al reinstalar o desinstalar se elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, sal de la app del diario. Si la configuración inicial terminó, ejecuta `{ "solstone journal service stop" }`, luego `{ "solstone journal service uninstall" }` y espera a que termine correctamente. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `{ "solstone journal setup --accept-existing-journal --journal \"D:\\journal\"" }`, reemplazando { "D:\\journal" } por su nueva ubicación.
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e6a6f75726e616c2e746f6b656e2e6d69736d61746368 = no se pudo verificar esta instalación.{ "\u000a" }ejecuta `{ "solstone journal setup" }` para revisarla. si la configuración inicial termina con éxito, vuelve a intentarlo.{ "\u000a" }detalles: la asociación de instalación guardada es para otro diario
 
@@ -10044,7 +10044,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e707265666c696768742e70726570617
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561646d69742e6661696c6564 = no se pudo admitir la instalación de nuevo después de quitar su servicio: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = tu diario sigue en ejecución. cierra la app del diario, o detén tu diario si lo iniciaste en una terminal, y luego vuelve a ejecutar este comando
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = tu diario sigue en ejecución. sal de la app del diario, o detén tu diario si lo iniciaste en una terminal, y luego vuelve a ejecutar este comando
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6d616e69666573742e707265736572766564 = el manifiesto del diario se conserva
 

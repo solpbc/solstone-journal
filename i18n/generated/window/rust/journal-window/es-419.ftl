@@ -98,7 +98,7 @@ m6a6f75726e616c2e73657475702e6964656e746974792e6d61726b2e6a69642e696e76616c6964 
 
 m6a6f75726e616c2e73657475702e6964656e746974792e6e6f2e63616e646964617465 = no hay un candidato de identidad de vinculación preparado
 
-m6a6f75726e616c2e73657475702e6964656e746974792e70726f6772616d2e666f6c646572 = Reinstalar o desinstalar elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `solstone journal service stop`, luego `solstone journal service uninstall` y espera a que tenga éxito. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `solstone journal setup --accept-existing-journal --journal "D:\journal"`, reemplazando D:\journal por su nueva ubicación.
+m6a6f75726e616c2e73657475702e6964656e746974792e70726f6772616d2e666f6c646572 = Reinstalar o desinstalar elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, sal de la app del diario. Si la configuración inicial terminó, ejecuta `solstone journal service stop`, luego `solstone journal service uninstall` y espera a que tenga éxito. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `solstone journal setup --accept-existing-journal --journal "D:\journal"`, reemplazando D:\journal por su nueva ubicación.
 
 m6a6f75726e616c2e73657475702e6964656e746974792e7265636f766572 = no se pudo verificar esta instalación.{ "\u000a\u000a" }detalles: { $error }{ "\u000a\u000a" }para recuperar la instalación, detén el servicio, quita los artefactos de configuración inicial de esta instalación y ejecuta `{ "solstone journal setup" }` de nuevo:{ $stop_service }{ $steps }{ "\u000a\u000a" }tu diario en sí queda intacto. ninguno de estos guarda tus recuerdos.
 
@@ -5685,7 +5685,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = no se reemplazó tu clave de recuperación porque la configuración de tu copia de seguridad cambió o no se pudo revisar. elige "reemplazar la clave de recuperación" de nuevo y lee primero lo que dice. si esto vuelve a pasar, busca ayuda.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = elige "ver la clave de recuperación" y guarda la que muestra. ahora es tu clave y puede restaurar cuando termine una copia hecha con ella.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = elige "ver la clave de recuperación" y guarda la que muestra. ahora es tu clave y puede restaurar tu diario cuando termine una copia de seguridad hecha con ella.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = no se reemplazó tu clave de recuperación. conserva la que guardaste.
 
@@ -5695,7 +5695,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = un cambio de clave nunca terminó en tu almacenamiento anterior, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = puedes reemplazar tu clave aquí. si tu copia de seguridad anterior todavía existe, tu diario la abandona: no podrá volver a usarla, tu clave nueva no la abrirá y alguien con una clave anterior todavía podría abrirla. si todavía pudieras necesitarla, busca ayuda primero.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = puedes reemplazar tu clave aquí. si tu copia de seguridad anterior todavía existe, al hacerlo tu diario la abandona: no podrá volver a usarla, tu clave nueva no la abrirá y alguien con una clave anterior todavía podría abrirla. si todavía pudieras necesitarla, busca ayuda primero.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = un cambio de clave nunca terminó en tu almacenamiento anterior.
 
@@ -6705,7 +6705,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = esta revisión fue del almacenamiento que usabas antes. algunos originales anteriores podrían estar solo ahí, así que déjalo como está y busca ayuda con esto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda la anterior, esto inicia una nueva. si se rechaza de nuevo, busca ayuda.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda tu copia de seguridad anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = si moviste tu diario a otra computadora, no hay nada que hacer aquí. si quieres hacer la copia de seguridad desde esta, o no sabes de otra copia, busca ayuda antes de configurar la copia de seguridad de nuevo.
 

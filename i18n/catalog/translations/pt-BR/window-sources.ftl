@@ -518,7 +518,7 @@ journal.window.sources.catalog.device.safari.desc = páginas de sites que você 
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = imagens da tela e apps ativos no computador; compartilhamento da tela no celular
+journal.window.sources.catalog.device.screen.desc = imagens da tela e apps ativos no computador; compartilhamento da tela em dispositivos móveis
 
 journal.window.sources.catalog.device.screenshots.desc = capturas de tela do seu dispositivo
 

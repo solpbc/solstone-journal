@@ -584,7 +584,7 @@ journal.window.sources.catalog.device.safari.desc = halaman dari situs yang Anda
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = gambar layar dan aplikasi aktif di desktop; berbagi layar di ponsel
+journal.window.sources.catalog.device.screen.desc = gambar layar dan aplikasi aktif di desktop; berbagi layar di perangkat seluler
 
 journal.window.sources.catalog.device.screenshots.desc = tangkapan layar dari perangkat Anda
 

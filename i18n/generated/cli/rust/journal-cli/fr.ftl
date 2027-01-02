@@ -9916,7 +9916,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d616
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- autorisations macos pour le microphone ou l’enregistrement de l’écran
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, sauf les éléments à retirer indiqués ci-dessus
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, sauf les éléments à supprimer indiqués ci-dessus
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- une installation restante du journal via pip, uv ou pipx
 

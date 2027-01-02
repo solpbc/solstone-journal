@@ -314,7 +314,7 @@ journal.window.backup.copy.management.rotate.confirm.cancel = garder la clé act
 
 journal.window.backup.copy.management.rotate.confirm.title = remplacer ta clé de récupération ?
 
-journal.window.backup.copy.management.rotate.key.caption = une fois ta clé remplacée, l’ancienne ne permet plus de restaurer ta sauvegarde. tu n’en as pas besoin pour en créer une ici. ta sauvegarde reste intacte, et la suivante n’ajoute que ce qui est nouveau. si tu en as laissé une sur un ancien stockage, garde la clé que tu avais alors.
+journal.window.backup.copy.management.rotate.key.caption = une fois ta clé remplacée, l’ancienne ne permet plus de restaurer ta sauvegarde. tu n’as pas besoin de l’ancienne pour en créer une nouvelle ici. ta sauvegarde reste intacte, et la suivante n’ajoute que ce qui est nouveau. si tu en as laissé une sur un ancien stockage, garde la clé que tu avais alors.
 
 journal.window.backup.copy.management.rotate.key.summary = remplacer ta clé de récupération
 
@@ -5282,7 +5282,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = la de
 
 journal.window.backup.copy.management.rotate.failed.changing = le remplacement par une nouvelle clé de récupération ne s’est pas terminé. choisis "voir la clé de récupération" et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. remplace à nouveau la clé pour terminer avec la même nouvelle clé. si cela ne fonctionne pas, demande de l’aide.
 
-journal.window.backup.copy.management.rotate.failed.replaced = choisis "voir la clé de récupération" et enregistre-la. c’est ta clé actuelle ; elle peut restaurer dès la fin d’une sauvegarde faite avec elle.
+journal.window.backup.copy.management.rotate.failed.replaced = choisis "voir la clé de récupération" et enregistre-la. c’est ta clé actuelle ; elle peut restaurer ton journal dès la fin d’une sauvegarde faite avec elle.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = ta clé de récupération n’a pas été remplacée. garde celle que tu as enregistrée.
 
@@ -5442,7 +5442,7 @@ journal.window.backup.copy.action.labels.confirm.key = confirmer la clé
 
 journal.window.backup.copy.management.rotate.confirm.leak = une personne qui a déjà ouvert ou copié ta sauvegarde peut toujours lire ce qu’elle a copié. si elle peut aussi accéder à l’endroit où ta sauvegarde est stockée, elle peut lire le reste ainsi que toutes les sauvegardes plus récentes, et pourrait tout supprimer.
 
-journal.window.backup.copy.management.rotate.confirm.leak.hosted = l’endroit où ta sauvegarde est stockée est accessible à toute personne qui peut se connecter au portail des services à ta place. si quelqu’un d’autre le peut, bloque-lui l’accès au portail avant de remplacer ta clé. assure-toi que personne d’autre que toi ne peut ouvrir tes e-mails, car les codes de connexion y sont envoyés. ensuite, retire du portail toute adresse e-mail ou clé d’accès qui ne t’appartient pas, et déconnecte tous les autres appareils. si tu ne peux pas en retirer une, remplace quand même ta clé et demande de l’aide. maintenant, remplace ta clé, même si tu l’as déjà fait avant ces étapes. une personne qui a déjà ouvert ta sauvegarde peut encore accéder à l’endroit où ta sauvegarde est stockée pendant trois jours supplémentaires au maximum, et pourrait trouver ta nouvelle clé dans ta prochaine sauvegarde. si une personne a pu l’ouvrir, remplace ta clé une nouvelle fois au bout de trois jours.
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = l’endroit où ta sauvegarde est stockée est accessible à toute personne qui peut se connecter au portail des services à ta place. si quelqu’un d’autre le peut, bloque-lui l’accès au portail avant de remplacer ta clé. assure-toi que personne d’autre que toi ne peut ouvrir tes e-mails, car les codes de connexion y sont envoyés. ensuite, retire du portail toute adresse e-mail ou clé d’accès qui ne t’appartient pas, et déconnecte tous les autres appareils. si tu ne peux pas en retirer une, remplace quand même ta clé et demande de l’aide. maintenant, remplace ta clé, même si tu l’as déjà fait avant ces étapes. une personne qui a déjà ouvert ta sauvegarde peut encore, pendant trois jours supplémentaires au maximum, accéder à l’endroit où ta sauvegarde est stockée, et pourrait trouver ta nouvelle clé dans ta prochaine sauvegarde. si une personne a pu l’ouvrir, remplace ta clé une nouvelle fois au bout de trois jours.
 
 journal.window.backup.copy.management.rotate.confirm.leak.own = pour l’empêcher d’accéder à ton stockage, commence par terminer le remplacement de ta clé et enregistre la nouvelle. crée ensuite de nouveaux identifiants chez ton fournisseur de stockage, saisis-les ici avec "changer de destination", et supprime aussitôt les anciens chez ce fournisseur.
 

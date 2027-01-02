@@ -4713,7 +4713,7 @@ journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = pr
 
 journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = seu diário não conseguiu ler o que é necessário para removê-los.
 
-journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = seu diário não consegue usar seu backup agora. abra backup para verificar.
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = seu diário não consegue usar seu backup agora. abra a página de backup para verificar.
 
 journal.window.settings.trash.aside.count = { $quantity ->
         [one] a restauração do seu diário separou { $count } arquivo que não consegue associar a uma gravação, e ele pode ser uma cópia de algo que você apagou.

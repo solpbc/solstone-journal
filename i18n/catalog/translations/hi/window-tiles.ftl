@@ -277,6 +277,6 @@ journal.window.tiles.offers.action.restore = वापस लाएँ
 
 journal.window.tiles.offers.action.restore.named = { $name } को वापस लाएँ
 
-journal.window.tiles.offers.dismissed.heading = हटाई गई
+journal.window.tiles.offers.dismissed.heading = बंद की गई
 
 journal.window.tiles.offers.restored = { $name } फिर से "आज़माने के लिए टाइलें" के नीचे है।

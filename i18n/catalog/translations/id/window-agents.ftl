@@ -1990,7 +1990,7 @@ journal.window.backup.copy.management.rotate.confirm.title = ganti kunci pemulih
 
 journal.window.backup.copy.management.rotate.failed.changing = penggantian ke kunci pemulihan baru belum selesai. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikannya dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
 
-journal.window.backup.copy.management.rotate.failed.replaced = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkan. itulah kunci pemulihan Anda sekarang, dan dapat memulihkan setelah pencadangan dengan kunci itu selesai.
+journal.window.backup.copy.management.rotate.failed.replaced = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkan. itulah kunci pemulihan Anda sekarang, dan dapat memulihkan jurnal Anda setelah pencadangan dengan kunci itu selesai.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = kunci pemulihan Anda tidak diganti. pertahankan kunci yang sudah Anda simpan.
 

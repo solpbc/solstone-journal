@@ -5633,7 +5633,7 @@ journal.window.tiles.offers.action.restore = rétablir
 
 journal.window.tiles.offers.action.restore.named = rétablir { $name }
 
-journal.window.tiles.offers.dismissed.heading = écartées
+journal.window.tiles.offers.dismissed.heading = ignorées
 
 journal.window.tiles.offers.restored = { $name } est de nouveau sous "tuiles à essayer".
 

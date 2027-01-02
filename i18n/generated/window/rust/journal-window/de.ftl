@@ -5616,7 +5616,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = aktuellen Schlüssel behalten
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = wer deine Sicherung bereits geöffnet oder kopiert hat, kann weiterhin lesen, was kopiert wurde. falls diese Person auch auf den Speicherort zugreifen kann, kann sie den Rest davon und jede neuere Sicherung lesen und möglicherweise alles löschen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = wer deine Sicherung bereits geöffnet oder kopiert hat, kann weiterhin lesen, was kopiert wurde. falls diese Person auch auf den Speicherort zugreifen kann, kann sie den Rest deiner Sicherung und jede neuere Sicherung lesen und möglicherweise alles löschen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = der Speicherort deiner Sicherung ist für alle erreichbar, die sich im Diensteportal als du anmelden können. falls jemand anderes das könnte, sperre diese Person dort aus, bevor du deinen Schlüssel ersetzt. stelle sicher, dass nur du deine E-Mails öffnen kannst, da die Anmeldecodes dorthin gehen. entferne dann im Diensteportal jede E-Mail-Adresse und jeden Passkey, die nicht dir gehören, und melde jedes andere Gerät ab. falls du etwas davon nicht entfernen kannst, ersetze deinen Schlüssel trotzdem und hol dir Hilfe. ersetze jetzt deinen Schlüssel, auch wenn du das vor diesen Schritten schon getan hast. wer deine Sicherung bereits geöffnet hat, kann möglicherweise noch bis zu drei weitere Tage lang auf den Speicherort zugreifen und in deiner nächsten Sicherung deinen neuen Schlüssel finden. falls jemand sie möglicherweise geöffnet hat, ersetze deinen Schlüssel nach drei Tagen noch einmal.
 
@@ -5632,11 +5632,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = dein Wiederherstellungsschlüssel wurde nicht ersetzt, weil sich die Einrichtung deiner Sicherung geändert hat oder nicht geprüft werden konnte. wähle erneut "Wiederherstellungsschlüssel ersetzen" und lies zuerst, was dort steht. falls das wieder passiert, hol dir Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = wähle "Wiederherstellungsschlüssel anzeigen" und speichere ihn. er ist jetzt dein Wiederherstellungsschlüssel und kann wiederherstellen, sobald eine Sicherung damit fertig ist.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = wähle "Wiederherstellungsschlüssel anzeigen" und speichere ihn. er ist jetzt dein Wiederherstellungsschlüssel und kann dein Journal wiederherstellen, sobald eine Sicherung damit fertig ist.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = sobald du deinen Schlüssel ersetzt, kann der alte deine Sicherung nicht mehr wiederherstellen. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine Sicherung bleibt intakt, und die nächste fügt nur hinzu, was neu ist. falls bei einem früheren Speicher noch eine liegt, behalte den Schlüssel von damals.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = sobald du deinen Schlüssel ersetzt, kann der alte deine Sicherung nicht mehr wiederherstellen. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine Sicherung bleibt intakt, und die nächste fügt nur hinzu, was neu ist. falls in einem früheren Speicher noch eine liegt, behalte den Schlüssel von damals.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = Wiederherstellungsschlüssel ersetzen
 
@@ -6641,7 +6641,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = diese Stichprobe betraf den Speicher, den du früher genutzt hast. manche ältere Originale liegen möglicherweise nur dort, also lass ihn unverändert und hol dir dazu Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = ist das eine alte Kopie deines Journals, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc die alte Sicherung nicht mehr, startet eine neue. erneut abgelehnt? hol dir Hilfe.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = ist das eine alte Kopie deines Journals, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc die alte Sicherung nicht mehr, startet eine neue. Verknüpfung erneut abgelehnt? hol dir Hilfe.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = wenn du dein Journal auf einen anderen Computer verschoben hast, ist hier nichts zu tun. willst du von diesem aus sichern oder kennst du keine andere Kopie, hol dir Hilfe, bevor du die Sicherung erneut einrichtest.
 

@@ -5671,7 +5671,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = alguém que já abriu ou copiou seu backup ainda pode ler o que copiou. se essa pessoa também conseguir chegar ao lugar onde ele está armazenado, pode ler o restante dele e todos os backups mais novos, e talvez consiga excluir tudo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = o lugar onde seu backup está armazenado pode ser acessado por qualquer pessoa que consiga entrar no portal de serviços como você. se outra pessoa puder fazer isso, bloqueie o acesso dela lá antes de substituir sua chave. certifique-se de que só você consegue abrir seu e-mail, porque os códigos de acesso vão para lá. depois, remova do portal de serviços qualquer e-mail ou chave de acesso que não pertença a você e encerre a sessão em todos os outros dispositivos. se não conseguir remover algum deles, substitua sua chave mesmo assim e procure ajuda. agora, substitua sua chave, mesmo que você já tenha feito isso antes destas etapas. alguém que já abriu seu backup ainda pode chegar ao lugar onde ele está armazenado por até mais três dias e poderia encontrar sua nova chave no próximo backup. se alguém pode ter aberto seu backup, substitua sua chave mais uma vez depois de três dias.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = o lugar onde seu backup está armazenado pode ser acessado por qualquer pessoa que consiga entrar no portal de serviços como você. se outra pessoa puder fazer isso, bloqueie o acesso dela lá antes de substituir sua chave. certifique-se de que só você consegue abrir seu e-mail, porque os códigos de acesso vão para lá. depois, remova do portal de serviços qualquer e-mail ou chave de acesso que não pertença a você e encerre a sessão em todos os outros dispositivos. se não conseguir remover algum deles, substitua sua chave mesmo assim e procure ajuda. agora, substitua sua chave, mesmo que você já tenha feito isso antes destas etapas. alguém que já abriu seu backup ainda pode, por até mais três dias, chegar ao lugar onde ele está armazenado e poderia encontrar sua nova chave no próximo backup. se alguém pode ter aberto seu backup, substitua sua chave mais uma vez depois de três dias.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = para manter essa pessoa fora do seu armazenamento, primeiro termine de substituir sua chave e salve a nova. depois, crie novas credenciais no seu provedor de armazenamento, use "alterar destino" para inseri-las aqui e exclua as antigas lá imediatamente.
 
@@ -5685,7 +5685,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = sua chave de recuperação não foi substituída, porque a configuração do seu backup mudou ou não pôde ser verificada. escolha "substituir a chave de recuperação" novamente e leia primeiro o que aparecer. se isso acontecer de novo, procure ajuda.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = escolha "ver a chave de recuperação" e salve a chave que aparecer. ela é sua chave de recuperação agora e pode restaurar depois que um backup feito com ela terminar.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = escolha "ver a chave de recuperação" e salve a chave que aparecer. ela é sua chave de recuperação agora e pode restaurar seu diário depois que um backup feito com ela terminar.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = sua chave de recuperação não foi substituída. guarde a que você salvou.
 
@@ -5695,13 +5695,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = uma substituição de chave nunca terminou no seu armazenamento anterior, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = você pode substituir sua chave aqui. se seu backup anterior ainda existir, seu diário vai abrir mão dele: não poderá mais usar esse backup, sua nova chave não o abrirá, e alguém com uma chave antiga ainda poderá abri-lo. se você talvez ainda precise dele, procure ajuda primeiro.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = você pode substituir sua chave aqui. se seu backup anterior ainda existir, ao fazer isso, seu diário vai abrir mão dele: não poderá mais usar esse backup, sua nova chave não o abrirá, e alguém com uma chave antiga ainda poderá abri-lo. caso você ainda possa precisar dele, procure ajuda primeiro.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = uma substituição de chave nunca terminou no seu armazenamento anterior.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = uma substituição de chave nunca terminou no seu backup criptografado anterior, operado por sol pbc.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = seu diário não consegue fazer backup neste armazenamento, então nada foi salvo. ele pode ter um backup que precisa de uma chave de recuperação anterior, ou não foi possível verificá-lo. tente novamente ou escolha outro bucket ou outra pasta. se isso não funcionar, procure ajuda.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = seu diário não consegue fazer backup neste armazenamento, então nada foi salvo. esse armazenamento pode ter um backup que precisa de uma chave de recuperação anterior, ou não foi possível verificá-lo. tente novamente ou escolha outro bucket ou outra pasta. se isso não funcionar, procure ajuda.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = seu diário não consegue fazer backup neste armazenamento. ele tem um backup do qual seu diário abriu mão quando você substituiu sua chave de recuperação. escolha outro bucket ou outra pasta.
 
@@ -6705,7 +6705,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = esta verificação foi do armazenamento que você usava antes. alguns originais mais antigos podem estar só lá, então deixe-o como está e procure ajuda com este problema.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra backup e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra a página de backup e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se você moveu seu diário para outro computador, não há nada para fazer aqui. se você quiser fazer backup a partir deste, ou não souber de outra cópia, procure ajuda antes de configurar o backup de novo.
 
@@ -24419,7 +24419,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169747061757365642e6261636b75702e69732e7061757365642e736f2e746869732e68617070656e73 = o backup está em pausa, então isso acontece quando você o retomar.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = seu diário não consegue usar seu backup agora. abra backup para verificar.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = seu diário não consegue usar seu backup agora. abra a página de backup para verificar.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7761697473626f74682e7265636f7665722e7468652e7365676d656e74732e616e642e696d706f7274732e6974 = primeiro recupere os segmentos e as importações de onde os dados de voz foram limpos. eles estão na lixeira.
 
@@ -30490,7 +30490,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e7361666172692e6e616d65 = Safari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = imagens da tela e apps ativos no computador; compartilhamento da tela no celular
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = imagens da tela e apps ativos no computador; compartilhamento da tela em dispositivos móveis
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e73686f74732e64657363 = capturas de tela do seu dispositivo
 

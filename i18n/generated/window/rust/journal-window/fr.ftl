@@ -5671,7 +5671,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = une personne qui a déjà ouvert ou copié ta sauvegarde peut toujours lire ce qu’elle a copié. si elle peut aussi accéder à l’endroit où ta sauvegarde est stockée, elle peut lire le reste ainsi que toutes les sauvegardes plus récentes, et pourrait tout supprimer.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = l’endroit où ta sauvegarde est stockée est accessible à toute personne qui peut se connecter au portail des services à ta place. si quelqu’un d’autre le peut, bloque-lui l’accès au portail avant de remplacer ta clé. assure-toi que personne d’autre que toi ne peut ouvrir tes e-mails, car les codes de connexion y sont envoyés. ensuite, retire du portail toute adresse e-mail ou clé d’accès qui ne t’appartient pas, et déconnecte tous les autres appareils. si tu ne peux pas en retirer une, remplace quand même ta clé et demande de l’aide. maintenant, remplace ta clé, même si tu l’as déjà fait avant ces étapes. une personne qui a déjà ouvert ta sauvegarde peut encore accéder à l’endroit où ta sauvegarde est stockée pendant trois jours supplémentaires au maximum, et pourrait trouver ta nouvelle clé dans ta prochaine sauvegarde. si une personne a pu l’ouvrir, remplace ta clé une nouvelle fois au bout de trois jours.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = l’endroit où ta sauvegarde est stockée est accessible à toute personne qui peut se connecter au portail des services à ta place. si quelqu’un d’autre le peut, bloque-lui l’accès au portail avant de remplacer ta clé. assure-toi que personne d’autre que toi ne peut ouvrir tes e-mails, car les codes de connexion y sont envoyés. ensuite, retire du portail toute adresse e-mail ou clé d’accès qui ne t’appartient pas, et déconnecte tous les autres appareils. si tu ne peux pas en retirer une, remplace quand même ta clé et demande de l’aide. maintenant, remplace ta clé, même si tu l’as déjà fait avant ces étapes. une personne qui a déjà ouvert ta sauvegarde peut encore, pendant trois jours supplémentaires au maximum, accéder à l’endroit où ta sauvegarde est stockée, et pourrait trouver ta nouvelle clé dans ta prochaine sauvegarde. si une personne a pu l’ouvrir, remplace ta clé une nouvelle fois au bout de trois jours.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = pour l’empêcher d’accéder à ton stockage, commence par terminer le remplacement de ta clé et enregistre la nouvelle. crée ensuite de nouveaux identifiants chez ton fournisseur de stockage, saisis-les ici avec "changer de destination", et supprime aussitôt les anciens chez ce fournisseur.
 
@@ -5685,11 +5685,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = ta clé de récupération n’a pas été remplacée, car la configuration de ta sauvegarde a changé ou n’a pas pu être vérifiée. choisis de nouveau "remplacer la clé de récupération" et lis d’abord ce qui s’affiche. si cela se reproduit, demande de l’aide.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choisis "voir la clé de récupération" et enregistre-la. c’est ta clé actuelle ; elle peut restaurer dès la fin d’une sauvegarde faite avec elle.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choisis "voir la clé de récupération" et enregistre-la. c’est ta clé actuelle ; elle peut restaurer ton journal dès la fin d’une sauvegarde faite avec elle.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = ta clé de récupération n’a pas été remplacée. garde celle que tu as enregistrée.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = une fois ta clé remplacée, l’ancienne ne permet plus de restaurer ta sauvegarde. tu n’en as pas besoin pour en créer une ici. ta sauvegarde reste intacte, et la suivante n’ajoute que ce qui est nouveau. si tu en as laissé une sur un ancien stockage, garde la clé que tu avais alors.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = une fois ta clé remplacée, l’ancienne ne permet plus de restaurer ta sauvegarde. tu n’as pas besoin de l’ancienne pour en créer une nouvelle ici. ta sauvegarde reste intacte, et la suivante n’ajoute que ce qui est nouveau. si tu en as laissé une sur un ancien stockage, garde la clé que tu avais alors.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = remplacer ta clé de récupération
 
@@ -37806,7 +37806,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = suggestion ignorée.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = écartées
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = ignorées
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = tuiles à essayer
 

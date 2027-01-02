@@ -300,7 +300,7 @@ journal.window.backup.copy.management.rotate.confirm.cancel = aktuellen Schlüss
 
 journal.window.backup.copy.management.rotate.confirm.title = deinen Wiederherstellungsschlüssel ersetzen?
 
-journal.window.backup.copy.management.rotate.key.caption = sobald du deinen Schlüssel ersetzt, kann der alte deine Sicherung nicht mehr wiederherstellen. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine Sicherung bleibt intakt, und die nächste fügt nur hinzu, was neu ist. falls bei einem früheren Speicher noch eine liegt, behalte den Schlüssel von damals.
+journal.window.backup.copy.management.rotate.key.caption = sobald du deinen Schlüssel ersetzt, kann der alte deine Sicherung nicht mehr wiederherstellen. du brauchst ihn nicht, um hier einen neuen zu erstellen. deine Sicherung bleibt intakt, und die nächste fügt nur hinzu, was neu ist. falls in einem früheren Speicher noch eine liegt, behalte den Schlüssel von damals.
 
 journal.window.backup.copy.management.rotate.key.summary = Wiederherstellungsschlüssel ersetzen
 
@@ -4959,7 +4959,7 @@ journal.window.backup.status.step.leave.damaged = die Stichprobe fand Schäden i
 
 journal.window.backup.status.step.leave.replaced.storage = diese Stichprobe betraf den Speicher, den du früher genutzt hast. manche ältere Originale liegen möglicherweise nur dort, also lass ihn unverändert und hol dir dazu Hilfe.
 
-journal.window.backup.status.step.link.again = ist das eine alte Kopie deines Journals, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc die alte Sicherung nicht mehr, startet eine neue. erneut abgelehnt? hol dir Hilfe.
+journal.window.backup.status.step.link.again = ist das eine alte Kopie deines Journals, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc die alte Sicherung nicht mehr, startet eine neue. Verknüpfung erneut abgelehnt? hol dir Hilfe.
 
 journal.window.backup.status.step.moved.computer = wenn du dein Journal auf einen anderen Computer verschoben hast, ist hier nichts zu tun. willst du von diesem aus sichern oder kennst du keine andere Kopie, hol dir Hilfe, bevor du die Sicherung erneut einrichtest.
 
@@ -5035,7 +5035,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = das Z
 
 journal.window.backup.copy.management.rotate.failed.changing = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle den Schlüssel erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
 
-journal.window.backup.copy.management.rotate.failed.replaced = wähle "Wiederherstellungsschlüssel anzeigen" und speichere ihn. er ist jetzt dein Wiederherstellungsschlüssel und kann wiederherstellen, sobald eine Sicherung damit fertig ist.
+journal.window.backup.copy.management.rotate.failed.replaced = wähle "Wiederherstellungsschlüssel anzeigen" und speichere ihn. er ist jetzt dein Wiederherstellungsschlüssel und kann dein Journal wiederherstellen, sobald eine Sicherung damit fertig ist.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 
@@ -5185,7 +5185,7 @@ journal.window.import.detail.merge.choices.hidden = Orte oder Namen, die du im A
 
 journal.window.backup.copy.action.labels.confirm.key = Schlüssel bestätigen
 
-journal.window.backup.copy.management.rotate.confirm.leak = wer deine Sicherung bereits geöffnet oder kopiert hat, kann weiterhin lesen, was kopiert wurde. falls diese Person auch auf den Speicherort zugreifen kann, kann sie den Rest davon und jede neuere Sicherung lesen und möglicherweise alles löschen.
+journal.window.backup.copy.management.rotate.confirm.leak = wer deine Sicherung bereits geöffnet oder kopiert hat, kann weiterhin lesen, was kopiert wurde. falls diese Person auch auf den Speicherort zugreifen kann, kann sie den Rest deiner Sicherung und jede neuere Sicherung lesen und möglicherweise alles löschen.
 
 journal.window.backup.copy.management.rotate.confirm.leak.hosted = der Speicherort deiner Sicherung ist für alle erreichbar, die sich im Diensteportal als du anmelden können. falls jemand anderes das könnte, sperre diese Person dort aus, bevor du deinen Schlüssel ersetzt. stelle sicher, dass nur du deine E-Mails öffnen kannst, da die Anmeldecodes dorthin gehen. entferne dann im Diensteportal jede E-Mail-Adresse und jeden Passkey, die nicht dir gehören, und melde jedes andere Gerät ab. falls du etwas davon nicht entfernen kannst, ersetze deinen Schlüssel trotzdem und hol dir Hilfe. ersetze jetzt deinen Schlüssel, auch wenn du das vor diesen Schritten schon getan hast. wer deine Sicherung bereits geöffnet hat, kann möglicherweise noch bis zu drei weitere Tage lang auf den Speicherort zugreifen und in deiner nächsten Sicherung deinen neuen Schlüssel finden. falls jemand sie möglicherweise geöffnet hat, ersetze deinen Schlüssel nach drei Tagen noch einmal.
 

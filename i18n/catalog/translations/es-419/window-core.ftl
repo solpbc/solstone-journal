@@ -3792,7 +3792,7 @@ journal.setup.cleanup.legacy.log = no se pudo limpiar el alias de registro hered
 
 journal.setup.cleanup.retired.support = no se pudo limpiar el estado del portal de soporte retirado: { $error }
 
-journal.setup.identity.program.folder = Reinstalar o desinstalar elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `solstone journal service stop`, luego `solstone journal service uninstall` y espera a que tenga éxito. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `solstone journal setup --accept-existing-journal --journal "D:\journal"`, reemplazando D:\journal por su nueva ubicación.
+journal.setup.identity.program.folder = Reinstalar o desinstalar elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, sal de la app del diario. Si la configuración inicial terminó, ejecuta `solstone journal service stop`, luego `solstone journal service uninstall` y espera a que tenga éxito. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `solstone journal setup --accept-existing-journal --journal "D:\journal"`, reemplazando D:\journal por su nueva ubicación.
 
 journal.window.content.objects.line = **Objetos:** { $summary }
 

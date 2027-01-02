@@ -752,7 +752,7 @@ journal.window.settings.consent.trash.copy.gonemoreone.more.is.no.longer.in.the 
 
 journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the = वह अब ट्रैश में नहीं है।
 
-journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = आपके जर्नल की B2 कुंजी फ़ाइलें मिटा नहीं सकती, इसलिए B2 ने प्रतियाँ छिपा दीं। वे आपके बकेट में तब तक रहती हैं जब तक आप वहीं से उन्हें मिटाएँ या लाइफ़साइकल का कोई नियम छिपी फ़ाइलें हटा दे।
+journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.uses.for = आपके जर्नल की B2 कुंजी फ़ाइलें मिटा नहीं सकती, इसलिए B2 ने प्रतियाँ छिपा दीं। वे आपके बकेट में तब तक रहती हैं जब तक आप वहीं से उन्हें मिटा न दें या लाइफ़साइकल का कोई नियम छिपी फ़ाइलें हटा न दे।
 
 journal.window.settings.consent.trash.copy.imported.things.you.imported = आपके इंपोर्ट किए आइटम
 
@@ -766,7 +766,7 @@ journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.arc
 
 journal.window.settings.consent.trash.copy.location.location = स्थान
 
-journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = आपके बकेट में फ़ाइलें मिटाने पर लॉक लग सकता है। प्रतियाँ तब तक वहीं रहती हैं जब तक लॉक हटने के बाद आप वे वर्शन मिटाएँ या प्रदाता के अपने नियम उन्हें हटा दें।
+journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = आपके बकेट में फ़ाइलें मिटाने पर लॉक लग सकता है। प्रतियाँ तब तक वहीं रहती हैं जब तक लॉक हटने के बाद आप वे वर्शन मिटा न दें या प्रदाता के अपने नियम उन्हें हटा न दें।
 
 journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = आपके जर्नल में दूसरी जगह इनसे बनी कुछ चीज़ों में इनका ज़िक्र अब भी हो सकता है।
 
@@ -882,7 +882,7 @@ journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because
 
 journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = प्रतियाँ हटने की पुष्टि के लिए अपने बकेट में वर्शनिंग, लाइफ़साइकल और लॉक की सेटिंग्स जाँचें।
 
-journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = आपका स्टोरेज मिटाई गई फ़ाइलों के पुराने वर्शन रखता है। प्रतियाँ बकेट में तब तक रहती हैं जब तक आप वे वर्शन मिटाएँ या प्रदाता के अपने नियम उन्हें हटा दें।
+journal.window.settings.consent.trash.copy.versions.your.storage.keeps.earlier.versions.of = आपका स्टोरेज मिटाई गई फ़ाइलों के पुराने वर्शन रखता है। प्रतियाँ बकेट में तब तक रहती हैं जब तक आप वे वर्शन मिटा न दें या प्रदाता के अपने नियम उन्हें हटा न दें।
 
 journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that = यह मौजूदा बैकअप का काम पूरा होने पर शुरू होता है।
 
@@ -4250,7 +4250,7 @@ journal.window.sources.catalog.device.safari.desc = Safari में आपक�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = डेस्कटॉप पर स्क्रीन फ़्रेम और सक्रिय ऐप; मोबाइल पर स्क्रीन शेयरिंग
+journal.window.sources.catalog.device.screen.desc = डेस्कटॉप पर स्क्रीन फ़्रेम और सक्रिय ऐप; मोबाइल पर स्क्रीन साझा करना
 
 journal.window.sources.catalog.device.screenshots.desc = आपके डिवाइस से स्क्रीनशॉट
 

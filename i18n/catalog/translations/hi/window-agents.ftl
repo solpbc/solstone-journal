@@ -1215,7 +1215,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = इसके चा
 
 journal.window.agents.visible.text.where.is.this.agent = यह एजेंट कहाँ है?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजेंट सिर्फ़ वही पढ़ता है जिसे आप देखने की अनुमति दें।
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजेंट सिर्फ़ वही पढ़ता है जो आप उसे देखने दें।
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = आप सेवा पोर्टल में मंज़ूरी देते हैं, फिर यह यहाँ चालू होता है।
 

@@ -1965,7 +1965,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- autorisations macos pour le microphone ou l’enregistrement de l’écran
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, sauf les éléments à retirer indiqués ci-dessus
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, sauf les éléments à supprimer indiqués ci-dessus
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- une installation restante du journal via pip, uv ou pipx
 

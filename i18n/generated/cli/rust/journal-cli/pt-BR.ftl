@@ -700,7 +700,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = quando o backup n�
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = se isto continuar, procure ajuda.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra backup no seu diário e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra a página de backup no seu diário e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = procure ajuda: { "https://support.solstone.app/" }
 

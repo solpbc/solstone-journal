@@ -5559,13 +5559,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = thay khóa
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = lưu và xác nhận khóa mới ở màn hình tiếp theo trước khi rời đi. sau khi thay khóa cũ, cả khóa cũ lẫn khóa mới đều không thể khôi phục nhật ký của bạn trên máy tính mới cho đến khi lần sao lưu tiếp theo hoàn tất. nếu sao lưu đang tạm dừng, hãy tiếp tục để tạo lần sao lưu mới.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = lưu và xác nhận khóa mới ở màn hình tiếp theo trước khi rời đi. sau khi thay khóa cũ, cả khóa cũ lẫn khóa mới đều không thể khôi phục nhật ký của bạn trên máy tính mới cho đến khi lần sao lưu tiếp theo hoàn tất. nếu sao lưu đang tạm dừng, hãy tiếp tục sao lưu để tạo lần sao lưu mới.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = giữ khóa hiện tại
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = người đã mở hoặc sao chép bản sao lưu của bạn vẫn có thể đọc phần đã sao chép. nếu người đó cũng truy cập được nơi lưu trữ bản sao lưu, họ có thể đọc phần còn lại và mọi bản sao lưu mới hơn, và có khả năng xóa tất cả.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = bất kỳ ai đăng nhập được vào trang quản lý dịch vụ với tư cách bạn đều có thể truy cập nơi lưu trữ bản sao lưu của bạn. nếu người khác có thể làm vậy, hãy chặn họ ở đó trước khi thay khóa. bảo đảm chỉ có bạn mới mở được email, vì mã đăng nhập được gửi tới đó. sau đó, gỡ mọi email hoặc passkey không phải của bạn trong trang quản lý dịch vụ, và đăng xuất mọi thiết bị khác. nếu có mục không gỡ được, vẫn thay khóa và nhờ trợ giúp. bây giờ hãy thay khóa, kể cả khi bạn đã thay trước khi làm các bước này. người đã mở bản sao lưu của bạn vẫn có khả năng truy cập nơi lưu trữ bản sao lưu trong tối đa ba ngày nữa, và có thể tìm thấy khóa mới trong lần sao lưu tiếp theo. nếu có khả năng ai đó đã mở bản sao lưu, hãy thay khóa một lần nữa sau ba ngày.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = bất kỳ ai đăng nhập được vào trang quản lý dịch vụ với tư cách bạn đều có thể truy cập nơi lưu trữ bản sao lưu của bạn. nếu người khác có thể làm vậy, hãy chặn họ ở đó trước khi thay khóa. bảo đảm chỉ có bạn mới mở được email, vì mã đăng nhập được gửi tới đó. sau đó, gỡ mọi địa chỉ email hoặc passkey không phải của bạn trong trang quản lý dịch vụ, và đăng xuất mọi thiết bị khác. nếu có mục không gỡ được, vẫn thay khóa và nhờ trợ giúp. bây giờ hãy thay khóa, kể cả khi bạn đã thay trước khi làm các bước này. người đã mở bản sao lưu của bạn vẫn có khả năng truy cập nơi lưu trữ bản sao lưu trong tối đa ba ngày nữa, và có thể tìm thấy khóa mới trong bản sao lưu tiếp theo. nếu có khả năng ai đó đã mở bản sao lưu, hãy thay khóa một lần nữa sau ba ngày.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = để ngăn người đó truy cập nơi lưu trữ của bạn, trước tiên hãy thay xong khóa và lưu khóa mới. sau đó, tạo thông tin xác thực mới tại nhà cung cấp lưu trữ của bạn, nhập vào đây bằng "đổi nơi lưu trữ", rồi xóa ngay thông tin xác thực cũ ở đó.
 
@@ -5579,7 +5579,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = khóa khôi phục của bạn không được thay, vì thiết lập sao lưu đã thay đổi hoặc không kiểm tra được. chọn lại "thay khóa khôi phục" và đọc nội dung hiện ra trước. nếu tình trạng này lặp lại, hãy nhờ trợ giúp.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = chọn "xem khóa khôi phục" và lưu khóa hiện ra. đó là khóa khôi phục hiện tại của bạn, có thể khôi phục sau khi lần sao lưu bằng khóa này hoàn tất.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = chọn "xem khóa khôi phục" và lưu khóa hiện ra. đó là khóa khôi phục hiện tại của bạn, có thể khôi phục nhật ký sau khi lần sao lưu bằng khóa này hoàn tất.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = khóa khôi phục của bạn chưa được thay thế. hãy giữ khóa đã lưu.
 
@@ -5589,7 +5589,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = một lần thay khóa không hoàn tất ở nơi lưu trữ cũ của bạn, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = bạn có thể thay khóa ở đây. nếu bản sao lưu cũ vẫn còn, nhật ký của bạn sẽ từ bỏ bản đó: không thể dùng lại được nữa, khóa mới sẽ không mở được, và người có khóa cũ vẫn có thể mở. nếu bạn vẫn có thể cần bản sao lưu đó, hãy nhờ trợ giúp trước.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = bạn có thể thay khóa ở đây. nếu bản sao lưu cũ vẫn còn, khi bạn thay khóa, nhật ký của bạn sẽ từ bỏ bản đó: nhật ký không thể dùng lại bản đó nữa, khóa mới sẽ không mở được, và người có khóa cũ vẫn có thể mở. nếu bạn vẫn có thể cần bản sao lưu đó, hãy nhờ trợ giúp trước.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = một lần thay khóa không hoàn tất ở nơi lưu trữ cũ của bạn.
 

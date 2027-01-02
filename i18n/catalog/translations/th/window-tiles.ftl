@@ -98,7 +98,7 @@ journal.window.tiles.add.file.too.large = ไฟล์นั้นใหญ่�
 
 journal.window.tiles.add.heading = เพิ่มไทล์
 
-journal.window.tiles.add.intro = ไทล์อ่าน journal ของคุณได้แต่แก้ไขไม่ได้ และจะทำงานเฉพาะเมื่อคุณเปิดในแอป solstone
+journal.window.tiles.add.intro = ไทล์อ่าน journal ของคุณได้ แต่แก้ไขไม่ได้ และจะทำงานเฉพาะเมื่อคุณเปิดในแอป solstone
 
 journal.window.tiles.add.pin.checkbox = ปักหมุดที่หน้าหลักในแอป solstone ด้วย
 
@@ -208,7 +208,7 @@ journal.window.tiles.suggested.heading = เอเจนต์ของคุณ
 
 journal.window.tiles.suggested.meta = แนะนำโดย { $agent } · ยังไม่ได้เพิ่ม
 
-journal.window.tiles.suggested.note = ไทล์อ่าน journal ของคุณได้แต่แก้ไขไม่ได้ และจะทำงานเฉพาะเมื่อคุณเปิด เอเจนต์เพิ่มหรือปักหมุดไทล์เองไม่ได้
+journal.window.tiles.suggested.note = ไทล์อ่าน journal ของคุณได้ แต่แก้ไขไม่ได้ และจะทำงานเฉพาะเมื่อคุณเปิด เอเจนต์เพิ่มหรือปักหมุดไทล์เองไม่ได้
 
 journal.window.tiles.suggested.receipt.added = เพิ่ม { $name } แล้ว
 
@@ -245,7 +245,7 @@ journal.window.view.tiles.label = ไทล์
 journal.window.view.tiles.source = สร้างบน Web Tiles ซึ่งเป็นมาตรฐานเปิด
 journal.window.tiles.offers.dismissed = ปิดคำแนะนำแล้ว
 journal.window.tiles.offers.heading = ไทล์ที่น่าลอง
-journal.window.tiles.offers.note = ไทล์อ่าน journal ของคุณได้แต่แก้ไขไม่ได้ และจะทำงานเฉพาะเมื่อคุณเปิด
+journal.window.tiles.offers.note = ไทล์อ่าน journal ของคุณได้ แต่แก้ไขไม่ได้ และจะทำงานเฉพาะเมื่อคุณเปิด
 journal.window.tiles.offers.public = journal ของคุณจะดาวน์โหลดไทล์สาธารณะนี้เมื่อคุณเพิ่ม
 journal.window.tiles.offers.unavailable = โหลดไทล์ที่น่าลองไม่ได้
 

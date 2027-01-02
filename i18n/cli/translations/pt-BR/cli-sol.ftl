@@ -3976,7 +3976,7 @@ journal.cli.backup.step.find.storage = verifique se seu bucket e sua pasta ainda
 
 journal.cli.backup.step.if.this.stays = se isto continuar, procure ajuda.
 
-journal.cli.backup.step.link.again = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra backup no seu diário e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
+journal.cli.backup.step.link.again = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra a página de backup no seu diário e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
 
 journal.cli.backup.step.support = procure ajuda: { $support_link }
 
