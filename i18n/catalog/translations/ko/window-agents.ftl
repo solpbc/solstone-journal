@@ -2917,7 +2917,7 @@ journal.window.backup.status.step.leave.damaged = 검사에서 백업 사본의 
 
 journal.window.backup.status.step.leave.replaced.storage = 이 검사는 이전에 사용하던 저장소에 대한 것입니다. 일부 이전 원본이 그곳에만 있을 수 있으므로 그대로 두고, 이 문제는 도움을 받으세요.
 
-journal.window.backup.status.step.link.again = 백업에서 "백업 설정"을 선택해 다시 연결하세요. sol pbc가 이전 사본을 더 이상 보유하고 있지 않으면 새 사본을 시작합니다. 연결이 다시 거부되면 도움을 받으세요.
+journal.window.backup.status.step.link.again = 이것이 내 저널의 이전 사본이라면 실행을 중지하고 연결하지 마세요. 그렇지 않다면 백업을 열고 "백업 설정"을 선택해 다시 연결하세요. sol pbc가 이전 백업을 더 이상 보유하고 있지 않으면 새 백업을 시작합니다. 연결이 다시 거부되면 도움을 받으세요.
 
 journal.window.backup.status.step.moved.computer = 내 저널을 다른 컴퓨터로 옮겼다면 여기서 할 일이 없습니다. 이 컴퓨터에서 백업하고 싶거나 다른 사본에 대해 모른다면, 백업을 다시 설정하기 전에 도움을 받으세요.
 
