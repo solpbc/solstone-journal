@@ -3891,6 +3891,8 @@ journal.window.signin.store.locked = 내 저널이 실행되는 컴퓨터의 키
 
 journal.window.home.health.imported.headline = 가져온 내용이 내 저널에 있습니다.
 
+journal.window.home.setup.thinking.blocked = 내 저널이 있는 컴퓨터에서는 여기에 쓸 모델을 실행할 수 없지만, 다른 방식이 있습니다.
+
 journal.window.home.week.calendar.empty = 그 주에 표시할 기억이 없습니다.
 
 journal.window.home.week.navigation.calendar = 달력 기준으로 한 주씩 보기
