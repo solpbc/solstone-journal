@@ -566,6 +566,170 @@ pub fn detach_reserved(
     )
 }
 
+/// A short run of distinct single-segment reservations. The caller holds
+/// the source, every target and entity trust together. Keep the Trash lock
+/// through the shared reference writes and the last publication.
+pub struct ReservedGroup<'a> {
+    pub choices: Vec<(String, Chosen)>,
+    pub operation: &'a str,
+    pub recovery: Option<&'a str>,
+    pub surface: Surface,
+}
+
+impl ReservedGroup<'_> {
+    /// False means nothing started. The individual path deals with interrupted
+    /// moves, changed choices, dependencies and anything with companions.
+    pub fn try_move(
+        self,
+        journal: &Path,
+        kind: &dyn Kind,
+        hold: &dyn Hold,
+        mut references: impl FnMut(&Item, &[String]) -> Result<(), String>,
+        commit_references: impl FnOnce(&[Item]) -> Result<(), String>,
+    ) -> Result<bool, TrashError> {
+        hold.check().map_err(TrashError::Held)?;
+        let _lock = lock(journal)?;
+        let mut items = Vec::with_capacity(self.choices.len());
+        for (id, chosen) in self.choices {
+            let [path] = chosen.paths.as_slice() else {
+                return Ok(false);
+            };
+            if !valid_id(&id) || !matches!(chosen.unit, Unit::Segment { .. }) {
+                return Ok(false);
+            }
+            let found = read_item(journal, &id)?;
+            let item = if self.recovery.is_some() {
+                let Some(item) = found else { return Ok(false) };
+                if item.state != State::Trashed
+                    || item.unit != chosen.unit
+                    || item.paths != chosen.paths
+                    || item.operation.as_deref() != Some(self.operation)
+                    || item.stretch.is_some()
+                    || item.linked
+                    || !item.needs.is_empty()
+                    || !path_lexists(&trash_entry(journal, &files_rel(&id, path))?)?
+                {
+                    return Ok(false);
+                }
+                item
+            } else {
+                if found.is_some()
+                    || kind.may_be_needed(&chosen.unit)
+                    || !kind.needs(journal, &chosen.unit).is_empty()
+                    || kind
+                        .current_paths(journal, &chosen.unit, &chosen.paths)
+                        .is_some()
+                    || !kind.present(journal, path)
+                    || trash_root(journal)
+                        .join(&id)
+                        .try_exists()
+                        .map_err(|e| TrashError::Io(e.to_string()))?
+                {
+                    return Ok(false);
+                }
+                let mut item = new_item(
+                    journal,
+                    id,
+                    chosen,
+                    Action::SegmentDelete,
+                    self.surface,
+                    Placed {
+                        operation: Some(self.operation.to_owned()),
+                        ..Default::default()
+                    },
+                )?;
+                item.refs = kind.refs(journal, &item.unit);
+                if !kind
+                    .companions(journal, &item)
+                    .map_err(TrashError::Io)?
+                    .is_empty()
+                    || kind.check_move(journal, &item).is_err()
+                {
+                    return Ok(false);
+                }
+                item.bytes = item
+                    .paths
+                    .iter()
+                    .map(|path| tree_bytes(&journal.join(path)))
+                    .sum();
+                item
+            };
+            if kind.check_claims(journal, &item, false).is_err() {
+                return Ok(false);
+            }
+            items.push(item);
+        }
+        if self.recovery.is_none() {
+            ensure_trash(journal)?;
+            independent_files(&mut items, |item| {
+                std::fs::create_dir(trash_root(journal).join(&item.id))
+                    .map_err(|e| TrashError::Io(e.to_string()))?;
+                publish_new(journal, item)
+            })?;
+        }
+        // A later move may change what the earlier recording contributed
+        // to an activity. Finish its snapshot and edits before proceeding.
+        for item in &mut items {
+            let files = if let Some(recovery) = self.recovery {
+                hold.moving(&item.paths[0]).map_err(TrashError::Held)?;
+                kind.check_claims(journal, item, false)
+                    .map_err(TrashError::Held)?;
+                item.state = State::Attaching;
+                item.pending = Some(Pending {
+                    action: Action::Recover,
+                    surface: self.surface,
+                    at: utc_z(Timestamp::now(), Precision::Millis),
+                    operation: Some(recovery.to_owned()),
+                    backups: false,
+                    rest: Vec::new(),
+                });
+                publish(journal, item)?;
+                move_back(journal, kind, item, hold)?
+            } else {
+                let files = move_out(journal, kind, item, hold)?;
+                if files.is_empty() && !any_moved(journal, item) {
+                    return Err(TrashError::Missing(describe(&item.unit).to_owned()));
+                }
+                files
+            };
+            references(item, &files).map_err(TrashError::Io)?;
+        }
+        commit_references(&items).map_err(TrashError::Io)?;
+        independent_files(&mut items, |item| {
+            if self.recovery.is_some() {
+                settle_attach(journal, item)
+            } else {
+                settle_detach(journal, item)
+            }
+        })?;
+        Ok(true)
+    }
+}
+
+// Overlap unrelated disk flushes. All workers join, even on a failed write.
+fn independent_files(
+    items: &mut [Item],
+    write: impl Fn(&mut Item) -> Result<(), TrashError> + Sync,
+) -> Result<(), TrashError> {
+    std::thread::scope(|scope| {
+        let mut workers = Vec::new();
+        for chunk in items.chunks_mut(items.len().div_ceil(8).max(1)) {
+            let write = &write;
+            workers.push(
+                std::thread::Builder::new()
+                    .spawn_scoped(scope, move || chunk.iter_mut().try_for_each(write))
+                    .map_err(|e| TrashError::Io(e.to_string()))?,
+            );
+        }
+        for worker in workers {
+            worker
+                .join()
+                .map_err(|_| TrashError::Io("trash publication worker stopped".into()))??;
+        }
+        Ok(())
+    })
+}
+
 /// What a set gives each item it moves: its operation, and for a stretch the
 /// stretch and the one moment the owner confirmed it, so every item of it
 /// shares one trash date and one erase date.
@@ -595,39 +759,14 @@ fn detach_as(
     label: Option<String>,
     placed: Placed,
 ) -> Result<Item, TrashError> {
-    if paths.is_empty() {
-        return Err(TrashError::Missing(describe(&unit).to_owned()));
-    }
-    let Placed {
-        operation,
-        stretch,
-        at,
-        erase_at: fixed_erase_at,
-    } = placed;
-    let now = at.unwrap_or_else(Timestamp::now);
-    let erase_at = fixed_erase_at.unwrap_or_else(|| {
-        now + SignedDuration::from_hours(24 * i64::from(erase_after_days(journal)))
-    });
-    let mut item = Item {
-        schema: SCHEMA,
+    let mut item = new_item(
+        journal,
         id,
-        state: State::Detaching,
-        unit,
+        Chosen { unit, paths, label },
         action,
         surface,
-        trashed_at: utc_z(now, Precision::Millis),
-        settled_at: None,
-        erase_at: utc_z(erase_at, Precision::Millis),
-        paths,
-        bytes: 0,
-        pending: None,
-        refs: Vec::new(),
-        needs: Vec::new(),
-        label,
-        operation,
-        linked: false,
-        stretch,
-    };
+        placed,
+    )?;
     let hold = kind.hold(journal, &item).map_err(TrashError::Held)?;
     hold.check().map_err(TrashError::Held)?;
     // What the thing holds is worked out again under its hold, so a writer that
@@ -697,6 +836,50 @@ fn detach_as(
             Err(TrashError::Unfinished(item.id.clone()))
         }
     }
+}
+
+fn new_item(
+    journal: &Path,
+    id: String,
+    chosen: Chosen,
+    action: Action,
+    surface: Surface,
+    placed: Placed,
+) -> Result<Item, TrashError> {
+    let Chosen { unit, paths, label } = chosen;
+    if paths.is_empty() {
+        return Err(TrashError::Missing(describe(&unit).to_owned()));
+    }
+    let Placed {
+        operation,
+        stretch,
+        at,
+        erase_at: fixed_erase_at,
+    } = placed;
+    let now = at.unwrap_or_else(Timestamp::now);
+    let erase_at = fixed_erase_at.unwrap_or_else(|| {
+        now + SignedDuration::from_hours(24 * i64::from(erase_after_days(journal)))
+    });
+    Ok(Item {
+        schema: SCHEMA,
+        id,
+        state: State::Detaching,
+        unit,
+        action,
+        surface,
+        trashed_at: utc_z(now, Precision::Millis),
+        settled_at: None,
+        erase_at: utc_z(erase_at, Precision::Millis),
+        paths,
+        bytes: 0,
+        pending: None,
+        refs: Vec::new(),
+        needs: Vec::new(),
+        label,
+        operation,
+        linked: false,
+        stretch,
+    })
 }
 
 /// Whether any of an item's paths is already in the trash.
@@ -905,6 +1088,133 @@ fn check_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), T
 // Index every possible dependency, including unfinished records. A linked
 // record can narrow its paths after publication, never add new ones.
 const TIMER_WATCH: &str = ".timer-watch";
+struct EraseAct<'a> {
+    action: Action,
+    surface: Surface,
+    operation: Option<&'a OperationId>,
+    backups: bool,
+}
+
+/// Share the timer's dependency check across one confirmed selection.
+/// An uncertain answer always takes the ordinary path.
+pub struct EraseBatch<'a> {
+    journal: &'a Path,
+    index: Option<TimerIndex>,
+    act: EraseAct<'a>,
+}
+
+impl<'a> EraseBatch<'a> {
+    pub fn new(
+        journal: &'a Path,
+        count: usize,
+        action: Action,
+        surface: Surface,
+        operation: &'a OperationId,
+        backups: bool,
+    ) -> Self {
+        Self {
+            journal,
+            index: if count >= 64 {
+                TimerIndex::start(journal).ok()
+            } else {
+                None
+            },
+            act: EraseAct {
+                action,
+                surface,
+                operation: Some(operation),
+                backups,
+            },
+        }
+    }
+
+    /// Share a media scrub across independent recordings. None means
+    /// nothing started. Once a mark is attempted each id gets its own
+    /// result, even if a sibling's claim, write or cleanup failed.
+    pub fn try_segments(
+        &self,
+        kinds: &[&dyn Kind],
+        ids: &[String],
+        eligible: impl Fn(&Item) -> bool,
+        flush: impl FnOnce(),
+    ) -> Option<Vec<Result<(), TrashError>>> {
+        let index = self.index.as_ref()?;
+        if !(2..=32).contains(&ids.len()) {
+            return None;
+        }
+        let journal = self.journal;
+        let guard = lock(journal).ok()?;
+        let mut items = Vec::new();
+        let mut paths = std::collections::BTreeSet::new();
+        for id in ids {
+            let item = read_item(journal, id).ok()??;
+            if item.state != State::Trashed
+                || item.linked
+                || !item.needs.is_empty()
+                || !matches!(item.unit, Unit::Segment { .. })
+                || item.paths.len() != 1
+                || !index.independent(journal, &item)
+                || !eligible(&item)
+                || !paths.insert(item.paths[0].clone())
+            {
+                return None;
+            }
+            items.push(item);
+        }
+        // No stretch can owe a mark for a plain item. Keep the same claim
+        // and epoch boundary immediately before every Erasing publication.
+        let mut results: Vec<_> = items
+            .iter_mut()
+            .map(|item| index.mark(journal, kinds, item, &self.act))
+            .collect();
+        drop(guard);
+        for (item, result) in items.iter().zip(&mut results) {
+            if result.is_ok() {
+                *result = prepare_unlink(journal, kinds, item);
+            }
+        }
+        flush();
+        for (item, result) in items.iter().zip(&mut results) {
+            if result.is_ok() {
+                *result = unlink_erased(journal, item);
+                if result.is_ok() && !index.independent(journal, item) {
+                    erase_linked_within(journal, kinds, item);
+                }
+            }
+        }
+        Some(results)
+    }
+
+    pub fn erase(&self, kinds: &[&dyn Kind], id: &str) -> Result<(), TrashError> {
+        match &self.index {
+            Some(index) => index.erase(self.journal, kinds, id, &self.act),
+            None => self.act.single(self.journal, kinds, id),
+        }
+    }
+}
+
+impl Drop for EraseBatch<'_> {
+    fn drop(&mut self) {
+        if self.index.is_some() {
+            maybe_settle_erasure(self.journal);
+        }
+    }
+}
+
+impl EraseAct<'_> {
+    fn single(&self, journal: &Path, kinds: &[&dyn Kind], id: &str) -> Result<(), TrashError> {
+        erase_with(
+            journal,
+            kinds,
+            id,
+            self.action,
+            self.surface,
+            self.operation,
+            self.backups,
+        )
+    }
+}
+
 struct TimerIndex {
     watch: String,
     homes: std::collections::BTreeSet<String>,
@@ -947,47 +1257,50 @@ impl TimerIndex {
                 .is_ok_and(|v| v == self.watch.as_bytes())
     }
 
-    fn due(
+    fn mark(
+        &self,
+        journal: &Path,
+        kinds: &[&dyn Kind],
+        item: &mut Item,
+        act: &EraseAct<'_>,
+    ) -> Result<(), TrashError> {
+        kind_for(kinds, &item.unit)?
+            .check_claims(journal, item, true)
+            .map_err(TrashError::Held)?;
+        erasure_epoch::begin_erasure(journal)?;
+        item.state = State::Erasing;
+        item.pending = Some(Pending {
+            action: act.action,
+            surface: act.surface,
+            at: utc_z(Timestamp::now(), Precision::Millis),
+            operation: act.operation.map(ToString::to_string),
+            backups: act.backups,
+            rest: Vec::new(),
+        });
+        publish(journal, item)?;
+        Ok(())
+    }
+
+    fn erase(
         &self,
         journal: &Path,
         kinds: &[&dyn Kind],
         id: &str,
-        backups: bool,
+        act: &EraseAct<'_>,
     ) -> Result<(), TrashError> {
         let guard = lock(journal)?;
         let mut item = whole_act(journal, id)?;
         if item.state != State::Trashed || !self.independent(journal, &item) {
             drop(guard);
-            return erase_with(
-                journal,
-                kinds,
-                id,
-                Action::Erase,
-                timer_surface(),
-                None,
-                backups,
-            );
+            return act.single(journal, kinds, id);
         }
-        kind_for(kinds, &item.unit)?
-            .check_claims(journal, &item, true)
-            .map_err(TrashError::Held)?;
-        erasure_epoch::begin_erasure(journal)?;
-        item.state = State::Erasing;
-        item.pending = Some(Pending {
-            action: Action::Erase,
-            surface: timer_surface(),
-            at: utc_z(Timestamp::now(), Precision::Millis),
-            operation: None,
-            backups,
-            rest: Vec::new(),
-        });
-        publish(journal, &item)?;
+        self.mark(journal, kinds, &mut item, act)?;
         drop(guard);
         finish_erase(journal, kinds, &item)?;
         if !self.independent(journal, &item) {
             erase_linked_within(journal, kinds, &item);
         }
-        // sweep settles the epoch once after the entire pass.
+        // The caller settles the epoch once after the entire pass.
         Ok(())
     }
 }
@@ -1166,6 +1479,7 @@ pub fn originals_within(
         unread.push((id.to_owned(), error));
         Ok(())
     })?;
+    let erasing: std::collections::BTreeSet<_> = erasing.iter().collect();
     let mut found = OriginalsWithin::default();
     let waiting: Vec<&Item> = items
         .iter()
@@ -2777,7 +3091,17 @@ pub fn sweep(journal: &Path, kinds: &[&dyn Kind], now: Timestamp) -> Swept {
                     Ok(())
                 }
                 Some(at) if at <= now => match &timer {
-                    Some(index) => index.due(journal, kinds, &item.id, backups.unwrap_or(false)),
+                    Some(index) => index.erase(
+                        journal,
+                        kinds,
+                        &item.id,
+                        &EraseAct {
+                            action: Action::Erase,
+                            surface: timer_surface(),
+                            operation: None,
+                            backups: backups.unwrap_or(false),
+                        },
+                    ),
                     None => erase_with(
                         journal,
                         kinds,
@@ -2853,6 +3177,23 @@ fn finish_detach(
     item: &mut Item,
     hold: &dyn Hold,
 ) -> Result<(), TrashError> {
+    let files = move_out(journal, kind, item, hold)?;
+    if files.is_empty() && !any_moved(journal, item) {
+        // Nothing of it was ever moved: there is nothing to keep or record.
+        abandon(journal, item);
+        return Ok(());
+    }
+    kind.references(journal, item, Change::Detached, &files)
+        .map_err(TrashError::Io)?;
+    settle_detach(journal, item)
+}
+
+fn move_out(
+    journal: &Path,
+    kind: &dyn Kind,
+    item: &Item,
+    hold: &dyn Hold,
+) -> Result<Vec<String>, TrashError> {
     let mut files = Vec::new();
     for path in &item.paths {
         let trashed = files_rel(&item.id, path);
@@ -2878,13 +3219,10 @@ fn finish_detach(
         }
         files.extend(tree_files(&held, path));
     }
-    if files.is_empty() && !any_moved(journal, item) {
-        // Nothing of it was ever moved: there is nothing to keep or record.
-        abandon(journal, item);
-        return Ok(());
-    }
-    kind.references(journal, item, Change::Detached, &files)
-        .map_err(TrashError::Io)?;
+    Ok(files)
+}
+
+fn settle_detach(journal: &Path, item: &mut Item) -> Result<(), TrashError> {
     let at = item.trashed_at().unwrap_or_else(Timestamp::now);
     removal(
         journal,
@@ -2908,6 +3246,18 @@ fn finish_attach(
     item: &Item,
     hold: &dyn Hold,
 ) -> Result<(), TrashError> {
+    let files = move_back(journal, kind, item, hold)?;
+    kind.references(journal, item, Change::Attached, &files)
+        .map_err(TrashError::Io)?;
+    settle_attach(journal, item)
+}
+
+fn move_back(
+    journal: &Path,
+    kind: &dyn Kind,
+    item: &Item,
+    hold: &dyn Hold,
+) -> Result<Vec<String>, TrashError> {
     let mut overwrote = false;
     let mut files = Vec::new();
     for path in &item.paths {
@@ -2967,8 +3317,10 @@ fn finish_attach(
         files.extend(tree_files(&journal_entry(journal, path)?, path));
     }
     hold.finish_moving();
-    kind.references(journal, item, Change::Attached, &files)
-        .map_err(TrashError::Io)?;
+    Ok(files)
+}
+
+fn settle_attach(journal: &Path, item: &Item) -> Result<(), TrashError> {
     record_pending(journal, item, Event::Recovered);
     remove_item_dir(journal, item)
 }
@@ -3021,6 +3373,11 @@ fn removal(
 
 /// Unlink the item's files, record, and remove the item. Safe to run again.
 fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), TrashError> {
+    prepare_unlink(journal, kinds, item)?;
+    unlink_erased(journal, item)
+}
+
+fn prepare_unlink(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), TrashError> {
     // Its kind lets go of what it leaves outside its files first. No kind
     // given: it stays erasing, and the sweep, which has every kind, finishes.
     let kind = kind_for(kinds, &item.unit)?;
@@ -3031,6 +3388,10 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
             item.id
         );
     }
+    Ok(())
+}
+
+fn unlink_erased(journal: &Path, item: &Item) -> Result<(), TrashError> {
     let pending = item.pending.clone().unwrap_or(Pending {
         action: Action::Erase,
         surface: timer_surface(),
@@ -3447,6 +3808,8 @@ mod tests {
     #[derive(Default)]
     struct Fake {
         conflict: bool,
+        refuse_erase: Option<String>,
+        fail_prepare: Option<String>,
         seen: RefCell<Vec<(Change, Vec<String>)>>,
         fail_references: std::cell::Cell<bool>,
         refuse_check_at: std::cell::Cell<u32>,
@@ -3456,7 +3819,16 @@ mod tests {
     }
 
     impl Kind for Fake {
+        fn prepare_erase(&self, _: &Path, item: &Item) -> Result<(), String> {
+            if self.fail_prepare.as_ref() == Some(&item.id) {
+                return Err("not saved".into());
+            }
+            Ok(())
+        }
         fn check_claims(&self, journal: &Path, item: &Item, erase: bool) -> Result<(), String> {
+            if erase && self.refuse_erase.as_ref() == Some(&item.id) {
+                return Err("held".into());
+            }
             if self.conflict && !erase && item.state == State::Detaching {
                 assert!(read_item(journal, &item.id).unwrap().is_none());
                 return Err("another item holds the path".into());
@@ -3747,6 +4119,76 @@ mod tests {
         assert_eq!(swept.failed.len(), 1);
         assert_eq!(list(&root).unwrap(), [original]);
         assert!(!read_erasure_epoch(&root).unwrap().erasing);
+    }
+
+    #[test]
+    fn selected_segments_keep_individual_claims_epoch_and_replay() {
+        let (_dir, root) = journal();
+        let original = trash(&root, &Fake::default());
+        let mut ids = vec![original.id.clone()];
+        for id in ["claimed", "unsaved", "last"] {
+            let mut entry = original.clone();
+            entry.id = id.into();
+            ids.push(entry.id.clone());
+            entry.paths = vec![format!("other-{id}")];
+            let held = trash_root(&root).join(&entry.id).join(FILES_DIR);
+            fs::create_dir_all(&held).unwrap();
+            fs::write(held.join(&entry.paths[0]), "saved").unwrap();
+            publish_new(&root, &entry).unwrap();
+        }
+        let kind = Fake {
+            refuse_erase: Some("claimed".into()),
+            fail_prepare: Some("unsaved".into()),
+            ..Default::default()
+        };
+        let op = OperationId::fresh(Timestamp::now());
+        let batch = EraseBatch::new(&root, 64, Action::EmptyTrash, web(), &op, true);
+        let result = batch
+            .try_segments(
+                &[&kind],
+                &ids,
+                |_| true,
+                || {
+                    assert!(read_erasure_epoch(&root).unwrap().erasing);
+                    for id in &ids {
+                        let item = read_item(&root, id).unwrap().unwrap();
+                        if id == "claimed" {
+                            assert_eq!(item.state, State::Trashed);
+                            continue;
+                        }
+                        assert_eq!(item.state, State::Erasing);
+                        let pending = item.pending.unwrap();
+                        assert!(pending.backups);
+                        assert_eq!(pending.operation.as_deref(), Some(op.as_str()));
+                        assert_eq!(pending.action, Action::EmptyTrash);
+                        assert!(trash_root(&root).join(id).join(FILES_DIR).exists());
+                    }
+                },
+            )
+            .unwrap();
+        assert!(
+            matches!(
+                result.as_slice(),
+                [
+                    Ok(()),
+                    Err(TrashError::Held(_)),
+                    Err(TrashError::Io(_)),
+                    Ok(())
+                ]
+            ),
+            "{result:?}"
+        );
+        drop(batch);
+        assert!(read_erasure_epoch(&root).unwrap().erasing);
+        assert_eq!(
+            read_item(&root, "unsaved").unwrap().unwrap().state,
+            State::Erasing
+        );
+        let swept = sweep(&root, &[&Fake::default()], Timestamp::now());
+        assert!(swept.failed.is_empty(), "{swept:?}");
+        assert!(!read_erasure_epoch(&root).unwrap().erasing);
+        assert!(read_item(&root, "unsaved").unwrap().is_none());
+        assert_eq!(list(&root).unwrap()[0].id, "claimed");
     }
 
     #[test]

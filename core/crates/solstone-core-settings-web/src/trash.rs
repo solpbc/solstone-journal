@@ -715,6 +715,9 @@ pub async fn backups(locale: &'static str, journal_root: PathBuf) -> Response {
     }
 }
 
+// A large review can name over 2 MiB of item ids in one confirmation.
+pub(crate) const SELECTION_LIMIT: usize = 8 * 1024 * 1024;
+
 /// What a trash act was asked to do.
 #[derive(serde::Deserialize)]
 struct Selection {
@@ -780,70 +783,72 @@ pub async fn recover(locale: &'static str, journal_root: PathBuf, body: Bytes) -
         return unreadable_selection(locale);
     };
     let surface = page_surface(selection.page.as_deref());
-    let ids = recover_order(&journal_root, selection.ids.unwrap_or_default());
+    let ids = selection.ids.unwrap_or_default();
     // The places this request has put things back in, and the ones something
     // stopped on its way back will take on the next sweep, by item.
     let mut filled = std::collections::BTreeSet::new();
     let mut coming: Option<Vec<Returning>> = None;
-    run(locale, journal_root, ids, move |root, id, operation| {
-        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
-            // Worked out before anything moves: a merge's record goes with it.
-            let going: Vec<_> = items_of(root, id)?
-                .into_iter()
-                .map(|item| {
-                    let places = lands_on(root, &item);
-                    (item, places)
-                })
-                .collect();
-            // Read again for the next one after a stop here, or when it couldn't
-            // be read: what may be coming back isn't taken for nothing.
-            let mut returning = match coming.take() {
-                Some(returning) => returning,
-                None => coming_back(root, kinds)?,
-            };
-            let refused = |code: &str| TrashError::Held(json!({"code": code}).to_string());
-            if returning.iter().any(|stopped| stopped.holds_up(&going)) {
-                coming = Some(returning);
-                return Err(refused("busy"));
-            }
-            if going
-                .iter()
-                .any(|(item, places)| takes_a_place(root, kinds, item, places, &filled))
-            {
-                coming = Some(returning);
-                return Err(refused(SAME_PLACE));
-            }
-            let recovered = match stretch_of(root, id) {
-                // A stretch comes back whole, as one act, or not at all.
-                Some(stretch) => solstone_core_trash::recover_stretch(
-                    root,
-                    kinds,
-                    &stretch,
-                    Action::Recover,
-                    surface,
-                    operation,
-                )
-                .map(|items| items.into_iter().map(|item| item.id).collect()),
-                None => solstone_core_trash::attach_in(
-                    root,
-                    kinds,
-                    id,
-                    Action::Recover,
-                    surface,
-                    operation,
-                )
-                .map(|_| vec![id.to_owned()]),
-            };
-            for (item, places) in going {
-                if matches!(solstone_core_trash::item(root, &item.id), Ok(None)) {
-                    filled.extend(places);
+    run(locale, journal_root, move |root, operation| {
+        act_on_ids(locale, recover_order(root, ids), |id, _| {
+            solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+                // Worked out before anything moves: a merge's record goes with it.
+                let going: Vec<_> = items_of(root, id)?
+                    .into_iter()
+                    .map(|item| {
+                        let places = lands_on(root, &item);
+                        (item, places)
+                    })
+                    .collect();
+                // Read again for the next one after a stop here, or when it couldn't
+                // be read: what may be coming back isn't taken for nothing.
+                let mut returning = match coming.take() {
+                    Some(returning) => returning,
+                    None => coming_back(root, kinds)?,
+                };
+                let refused = |code: &str| TrashError::Held(json!({"code": code}).to_string());
+                if returning.iter().any(|stopped| stopped.holds_up(&going)) {
+                    coming = Some(returning);
+                    return Err(refused("busy"));
                 }
-            }
-            if let Ok(back) = &recovered {
-                returning.retain(|stopped| !back.contains(&stopped.item.id));
-                coming = Some(returning);
-            }
-            recovered
+                if going
+                    .iter()
+                    .any(|(item, places)| takes_a_place(root, kinds, item, places, &filled))
+                {
+                    coming = Some(returning);
+                    return Err(refused(SAME_PLACE));
+                }
+                let recovered = match stretch_of(root, id) {
+                    // A stretch comes back whole, as one act, or not at all.
+                    Some(stretch) => solstone_core_trash::recover_stretch(
+                        root,
+                        kinds,
+                        &stretch,
+                        Action::Recover,
+                        surface,
+                        operation,
+                    )
+                    .map(|items| items.into_iter().map(|item| item.id).collect()),
+                    None => solstone_core_trash::attach_in(
+                        root,
+                        kinds,
+                        id,
+                        Action::Recover,
+                        surface,
+                        operation,
+                    )
+                    .map(|_| vec![id.to_owned()]),
+                };
+                for (item, places) in going {
+                    if matches!(solstone_core_trash::item(root, &item.id), Ok(None)) {
+                        filled.extend(places);
+                    }
+                }
+                if let Ok(back) = &recovered {
+                    returning.retain(|stopped| !back.contains(&stopped.item.id));
+                    coming = Some(returning);
+                }
+                recovered
+            })
         })
     })
     .await
@@ -1046,11 +1051,13 @@ pub async fn erase(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
     let Some(selection) = parse(&body) else {
         return unreadable_selection(locale);
     };
-    let ids = erase_order(&journal_root, selection.ids.unwrap_or_default());
-    let backups = selection.backups;
-    run(locale, journal_root, ids, move |root, id, operation| {
-        erase_one(root, id, Action::Erase, operation, backups)
-    })
+    erase_selected(
+        locale,
+        journal_root,
+        selection.ids.unwrap_or_default(),
+        Action::Erase,
+        selection.backups,
+    )
     .await
 }
 
@@ -1084,6 +1091,8 @@ fn erase_one(
     action: Action,
     operation: &OperationId,
     backups: bool,
+    batch: &solstone_core_trash::EraseBatch<'_>,
+    erased_ids: &mut Vec<String>,
 ) -> Result<Vec<String>, TrashError> {
     solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     solstone_core_import::trash_kinds::with_kinds(root, |kinds| match stretch_of(root, id) {
@@ -1103,20 +1112,15 @@ fn erase_one(
                 Err(error) => Err(error),
             }
         }
-        None => erased(
-            root,
-            id,
-            solstone_core_trash::erase_with(
-                root,
-                kinds,
-                id,
-                action,
-                page_surface(None),
-                Some(operation),
-                backups,
-            ),
-        )
-        .map(|()| vec![id.to_owned()]),
+        None => {
+            let result = batch.erase(kinds, id);
+            // A missing item or a deferred erase can count as done, but neither
+            // proves this act erased it. The history view only covers recent rows.
+            if result.is_ok() {
+                erased_ids.push(id.to_owned());
+            }
+            erased(root, id, result).map(|()| vec![id.to_owned()])
+        }
     })
 }
 
@@ -1156,55 +1160,111 @@ pub async fn empty(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
             Err(error) => return unreadable(locale, error.to_string()),
         },
     };
-    let ids = erase_order(&journal_root, confirmed);
-    run(locale, journal_root, ids, move |root, id, operation| {
-        erase_one(root, id, Action::EmptyTrash, operation, backups)
+    erase_selected(locale, journal_root, confirmed, Action::EmptyTrash, backups).await
+}
+
+async fn erase_selected(
+    locale: &'static str,
+    journal_root: PathBuf,
+    ids: Vec<String>,
+    action: Action,
+    backups: bool,
+) -> Response {
+    run(locale, journal_root, move |root, operation| {
+        let ids = erase_order(root, ids);
+        let batch = solstone_core_trash::EraseBatch::new(
+            root,
+            ids.len(),
+            action,
+            page_surface(None),
+            operation,
+            backups,
+        );
+        let mut erased_ids = Vec::new();
+        let mut pending = std::collections::BTreeMap::new();
+        let mut ids = ids;
+        let mut unique = std::collections::BTreeSet::new();
+        ids.retain(|id| unique.insert(id.clone()));
+        let mut answer = act_on_ids(locale, ids, |id, rest| {
+            if pending.is_empty() && id.starts_with("likes-") {
+                let group = &rest[..rest.len().min(32)];
+                if let Some(results) =
+                    solstone_core_import::trash_kinds::erase_likes(root, &batch, group)
+                {
+                    pending.extend(group.iter().cloned().zip(results));
+                }
+            }
+            if let Some(result) = pending.remove(id) {
+                if result.is_ok() {
+                    erased_ids.push(id.to_owned());
+                }
+                return erased(root, id, result).map(|()| vec![id.to_owned()]);
+            }
+
+            erase_one(
+                root,
+                id,
+                action,
+                operation,
+                backups,
+                &batch,
+                &mut erased_ids,
+            )
+        });
+        answer["erased"] = json!(erased_ids);
+        answer
     })
     .await
 }
 
 /// Run one act per id, each on its own: one that fails never stops the rest.
-/// The ids are one owner act, so every item records under one operation.
+fn act_on_ids(
+    locale: &'static str,
+    ids: Vec<String>,
+    mut act: impl FnMut(&str, &[String]) -> Result<Vec<String>, TrashError>,
+) -> Value {
+    let mut reported = std::collections::BTreeSet::new();
+    let mut done = Vec::new();
+    let mut failed = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for (at, id) in ids.iter().enumerate() {
+        if !seen.insert(id.clone()) {
+            continue;
+        }
+        match act(id, &ids[at..]) {
+            Ok(ids) => {
+                // A stretch answers for every item it is, once.
+                for done_id in ids {
+                    if reported.insert(done_id.clone()) {
+                        seen.insert(done_id.clone());
+                        done.push(done_id);
+                    }
+                }
+                if reported.insert(id.clone()) {
+                    done.push(id.clone());
+                }
+            }
+            Err(error) => {
+                log::warn!("trash item {id}: {error}");
+                let mut row = json!({"id": id, "reason": owner_reason(locale, &error)});
+                if let Some(detail) = refusal(&error) {
+                    row["reason"] = detail.get("code").cloned().unwrap_or(Value::Null);
+                    row["detail"] = detail;
+                }
+                failed.push(row);
+            }
+        }
+    }
+    json!({"done": done, "failed": failed})
+}
+
 async fn run(
     locale: &'static str,
     journal_root: PathBuf,
-    ids: Vec<String>,
-    mut act: impl FnMut(&Path, &str, &OperationId) -> Result<Vec<String>, TrashError> + Send + 'static,
+    act: impl FnOnce(&Path, &OperationId) -> Value + Send + 'static,
 ) -> Response {
     let outcome = tokio::task::spawn_blocking(move || {
-        let operation = OperationId::fresh(jiff::Timestamp::now());
-        let mut done = Vec::new();
-        let mut failed = Vec::new();
-        let mut seen = std::collections::BTreeSet::new();
-        for id in ids {
-            if !seen.insert(id.clone()) {
-                continue;
-            }
-            match act(&journal_root, &id, &operation) {
-                Ok(ids) => {
-                    // A stretch answers for every item it is, once.
-                    for done_id in ids {
-                        if !done.contains(&done_id) {
-                            seen.insert(done_id.clone());
-                            done.push(done_id);
-                        }
-                    }
-                    if !done.contains(&id) {
-                        done.push(id);
-                    }
-                }
-                Err(error) => {
-                    log::warn!("trash item {id}: {error}");
-                    let mut row = json!({"id": id, "reason": owner_reason(locale, &error)});
-                    if let Some(detail) = refusal(&error) {
-                        row["reason"] = detail.get("code").cloned().unwrap_or(Value::Null);
-                        row["detail"] = detail;
-                    }
-                    failed.push(row);
-                }
-            }
-        }
-        json!({"done": done, "failed": failed})
+        act(&journal_root, &OperationId::fresh(jiff::Timestamp::now()))
     })
     .await;
     match outcome {
@@ -1709,6 +1769,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn large_selection_reaches_confirmation_and_both_erase_routes() {
+        let root = journal();
+        // Whitespace takes the request past the default body limit without
+        // requiring thousands of real files in a routing test.
+        let body = format!("{}{}", " ".repeat(2_542_000), r#"{"ids":[]}"#);
+        for action in ["originals", "erase", "empty"] {
+            let path = format!("/app/settings/api/trash/{action}");
+            let (status, _) = call(root.path(), Method::POST, &path, &body).await;
+            assert_eq!(status, StatusCode::OK);
+        }
+    }
+
+    #[tokio::test]
     async fn erase_and_empty_unlink_and_say_what_they_did() {
         let root = journal();
         let first = trash_one(root.path());
@@ -1716,10 +1789,19 @@ mod tests {
             root.path(),
             Method::POST,
             "/app/settings/api/trash/erase",
-            &json!({"ids": [first]}).to_string(),
+            &json!({"ids": vec![&first; 64]}).to_string(),
         )
         .await;
         assert_eq!(body["done"], json!([first]));
+        assert_eq!(body["erased"], json!([first]));
+        let (_, gone) = call(
+            root.path(),
+            Method::POST,
+            "/app/settings/api/trash/erase",
+            &json!({"ids": [first]}).to_string(),
+        )
+        .await;
+        assert_eq!(gone["erased"], json!([]));
         fs::remove_dir_all(root.path().join(SEGMENT)).unwrap();
         fs::create_dir_all(root.path().join(SEGMENT)).unwrap();
         fs::write(root.path().join(SEGMENT).join("audio.flac"), b"raw").unwrap();

@@ -53,6 +53,15 @@ impl<'a> Recordings<'a> {
         Ok(())
     }
 
+    /// Same exclusion as a single recording, with the segment locks in path
+    /// order. The caller holds the source for all targets.
+    pub fn hold_batch(&self, journal: &Path, targets: &[Target]) -> Result<SegmentHold, Unheld> {
+        self.batch
+            .as_ref()
+            .ok_or_else(|| Unheld::Failed("missing activity lease".into()))?
+            .hold(journal, targets)
+    }
+
     /// Move one recording to the trash, as the owner's `action` from `surface`.
     pub fn trash(
         &self,
@@ -106,6 +115,10 @@ fn target_of(item: &Item) -> Option<Target> {
 impl Hold for SegmentHold {
     fn check(&self) -> Result<(), String> {
         SegmentHold::check(self)
+    }
+
+    fn moving(&self, path: &str) -> Result<(), String> {
+        self.check_path(path)
     }
 }
 
@@ -237,12 +250,12 @@ impl Kind for Recordings<'_> {
             _ => None,
         };
         let segment = match &self.batch {
-            Some(batch) => batch
-                .hold(journal, &target)
-                .map_err(|reason| match reason {
+            Some(batch) => batch.hold(journal, std::slice::from_ref(&target)).map_err(
+                |reason| match reason {
                     Unheld::Busy(_) => "busy",
                     Unheld::Failed(_) => "storage",
-                })?,
+                },
+            )?,
             None => SegmentHold::acquire(journal, &target)?,
         };
         let entity = solstone_core_entity::faceprints::hold_source_removal(journal)?;

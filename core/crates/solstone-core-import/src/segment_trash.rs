@@ -293,7 +293,7 @@ pub fn trash_segment(
 
 /// The trash's kind for segments: a recording's, with the import it needs.
 pub struct ImportSegments<'a> {
-    recordings: Recordings<'a>,
+    pub(crate) recordings: Recordings<'a>,
     /// Which imports list which segments, read once per use.
     returning_note: std::cell::Cell<bool>,
     listing: RefCell<Option<BTreeMap<String, BTreeSet<String>>>>,

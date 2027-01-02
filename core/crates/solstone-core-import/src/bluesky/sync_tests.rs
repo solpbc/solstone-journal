@@ -2472,3 +2472,160 @@ fn saved_likes_resume_after_sync_and_validate_published_moves_on_sweep() {
     assert_eq!(job()["done"], 2);
     assert!(trash::list(root).unwrap().is_empty());
 }
+
+#[test]
+fn saved_likes_group_replays_unsettled_files_after_source_rollback() {
+    use crate::bluesky::likes::{self, Choice, Review};
+    use solstone_core_trash as trash;
+    for fail_at in [None, Some(1), Some(0)] {
+        let journal = utc_journal();
+        let root = journal.path();
+        let did = "did:plc:alice";
+        let server = Pds::new(did);
+        store::confirm(
+            root,
+            &server.identity,
+            Selection {
+                kinds: [Kind::Like].into_iter().collect(),
+                future_only: false,
+                since: None,
+            },
+        )
+        .unwrap();
+        *server.pages.lock().unwrap() = (1..=4).map(|n| json!({
+            "uri": format!("at://{did}/app.bsky.feed.like/{n}"), "cid": format!("like-{n}"),
+            "value": {"$type":"app.bsky.feed.like","createdAt":format!("2026-01-01T01:02:0{n}Z"),
+                "subject":{"uri":"at://did:plc:bob/app.bsky.feed.post/test","cid":"post"}}
+        })).collect();
+        server.run(root).unwrap();
+        store::disconnect(root, did).unwrap();
+        Review::open(root, did.into())
+            .unwrap()
+            .confirm(
+                root,
+                Choice {
+                    start: 0,
+                    end: 4,
+                    all: true,
+                    exceptions: vec![0],
+                },
+            )
+            .unwrap();
+        let db = store::open(root).unwrap();
+        let status = || likes::status(&db, did).unwrap().unwrap();
+        let op = status()["operation"].as_str().unwrap().to_owned();
+        let count = |sql| db.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
+        let sibling: String = db
+            .query_row(
+                "SELECT id FROM items WHERE id NOT IN (SELECT id FROM like_moves)",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let (day, segment) = item_coord(root, &sibling);
+        let sibling = root
+            .join("chronicle")
+            .join(day)
+            .join(format!("{}{sibling}", landing::PREFIX))
+            .join(segment)
+            .join(landing::SNAPSHOT);
+        let original = std::fs::read(&sibling).unwrap();
+        let expected = db
+            .prepare("SELECT id FROM like_moves")
+            .unwrap()
+            .query_map([], |r| r.get::<_, String>(0))
+            .unwrap()
+            .map(|id| {
+                let id = id.unwrap();
+                let (day, segment) = item_coord(root, &id);
+                format!(
+                    "{day}/{}{id}/{segment}/social_transcript.md",
+                    landing::PREFIX
+                )
+            })
+            .collect::<std::collections::BTreeSet<_>>();
+        for held in [1, 0] {
+            // Drop fixture import hints so only this change can satisfy the assertion.
+            let todo = root.join("indexer/todo");
+            let old = root.join(format!("before-{held}"));
+            std::fs::rename(&todo, &old).unwrap();
+            if held == 0 {
+                likes::recover(root, did, &op).unwrap();
+            }
+            if fail_at == Some(held) {
+                // Abort on the second change. Only the grouped path can
+                // leave all three files moved and zero source rows changed.
+                db.execute_batch(&format!(
+                    "CREATE TRIGGER stop_second AFTER UPDATE OF held ON items
+                     WHEN NEW.held={held} AND (SELECT count(*) FROM items WHERE held={held}
+                         AND id IN (SELECT id FROM like_moves))=2
+                     BEGIN SELECT RAISE(ABORT,'source unavailable'); END;"
+                ))
+                .unwrap();
+                assert!(likes::resume(root).is_err());
+                assert_eq!(status()["stalled"], true);
+                assert_eq!(status()["done"], 0);
+                assert_eq!(
+                    count("SELECT count(*) FROM items WHERE held"),
+                    3 * (1 - held)
+                );
+                let moving = trash::moving(root).unwrap();
+                assert_eq!(moving.len(), 3);
+                for item in moving {
+                    assert_eq!(
+                        item.state,
+                        if held == 1 {
+                            trash::State::Detaching
+                        } else {
+                            trash::State::Attaching
+                        }
+                    );
+                    assert_eq!(
+                        root.join(&item.paths[0]).join(landing::SNAPSHOT).is_file(),
+                        held == 0
+                    );
+                }
+                db.execute_batch("DROP TRIGGER stop_second").unwrap();
+                likes::retry(root, &op).unwrap();
+                let swept = crate::trash_kinds::sweep(root, jiff::Timestamp::now());
+                assert!(swept.failed.is_empty(), "{swept:?}");
+            }
+            likes::resume(root).unwrap();
+            assert_eq!(status()["done"], 3);
+            assert!(trash::moving(root).unwrap().is_empty());
+            assert_eq!(count("SELECT count(*) FROM items WHERE held"), 3 * held);
+            assert_eq!(
+                count("SELECT sum(revision) FROM like_changes"),
+                3 * (2 - held)
+            );
+            assert_eq!(std::fs::read(&sibling).unwrap(), original);
+            let asks: Value = serde_json::from_slice(
+                &std::fs::read(root.join("health/owner-asks.json")).unwrap(),
+            )
+            .unwrap();
+            let groups = asks["asks"].as_object().unwrap();
+            assert_eq!(groups.len() as i64, 2 - held);
+            assert!(
+                groups
+                    .values()
+                    .all(|ask| ask["items"].as_array().unwrap().len() == 3)
+            );
+            let events = std::fs::read_dir(root.join("config/removals"))
+                .unwrap()
+                .flatten()
+                .filter(|e| e.path().extension().is_some_and(|v| v == "json"))
+                .count();
+            assert_eq!(events as i64, 3 * (2 - held));
+            let hints = std::fs::read_dir(&todo)
+                .unwrap()
+                .flatten()
+                .filter_map(|e| {
+                    serde_json::from_slice::<Value>(&std::fs::read(e.path()).ok()?).ok()
+                })
+                .filter_map(|v| v["key"].as_str().map(str::to_owned))
+                .filter(|s| s.ends_with("/social_transcript.md"))
+                .collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(hints, expected);
+        }
+    }
+}

@@ -663,6 +663,18 @@ impl SegmentHold {
         }
     }
 
+    pub(crate) fn check_path(&self, path: &str) -> Result<(), String> {
+        if self.targets.len() > 1
+            && let Some(target) = self
+                .targets
+                .iter()
+                .find(|target| segment_rel(target) == path)
+        {
+            return self.check_one(Some(target));
+        }
+        self.check()
+    }
+
     /// Lock one segment under this hold, for the length of its move.
     pub fn lock_one(&self, target: &Target) -> Result<solstone_core_journal_io::FileLock, String> {
         let guard = WholeSegmentActivity::admitted(&self.admitted);
@@ -702,7 +714,7 @@ impl SegmentBatch {
         admit_whole_segment_activity(journal).map(Self)
     }
 
-    pub(crate) fn hold(&self, journal: &Path, target: &Target) -> Result<SegmentHold, Unheld> {
+    pub(crate) fn hold(&self, journal: &Path, targets: &[Target]) -> Result<SegmentHold, Unheld> {
         let root = JournalRoot::open(journal).map_err(|error| binding_hold("open", error))?;
         if root.identity() != self.0.activity.journal_root().identity() {
             return Err(binding_hold("lease check", "another journal").into());
@@ -711,7 +723,7 @@ impl SegmentBatch {
             activity: Arc::clone(&self.0.activity),
             census_clear: self.0.census_clear,
         };
-        SegmentHold::hold_admitted(admitted, std::slice::from_ref(target))
+        SegmentHold::hold_admitted(admitted, targets)
     }
 }
 
@@ -1919,13 +1931,17 @@ mod tests {
         {
             let batch = SegmentBatch::acquire(&bed.root).unwrap();
             let first = target("20261001", "import.audio", "120001_7");
-            assert!(batch.hold(&other.root, &first).is_err());
+            assert!(
+                batch
+                    .hold(&other.root, std::slice::from_ref(&first))
+                    .is_err()
+            );
             let ((), fired) = run_with_media_hook(
                 MediaPrimitive::AfterFirstEnumeration,
                 || Err(std::io::Error::other("unexpected census")),
                 || {
                     for item in [first, target("20261002", "import.audio", "120002_7")] {
-                        let hold = batch.hold(&bed.root, &item).unwrap();
+                        let hold = batch.hold(&bed.root, std::slice::from_ref(&item)).unwrap();
                         hold.check().unwrap();
                     }
                 },

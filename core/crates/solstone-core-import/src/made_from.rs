@@ -128,6 +128,10 @@ pub enum SearchNow {
 /// The journal's [`MadeFrom`].
 #[derive(Default)]
 pub struct MadeFromIt {
+    // Only replayable, whole-day work may wait until the end of a group.
+    // Hints for individual derived mutations still go out as they happen.
+    erased_media: RefCell<Option<Vec<(String, String, String)>>>,
+    grouped: RefCell<Option<Vec<owner_ask::TrashAsk>>>,
     /// Journal-relative paths whose search entries changed.
     touched: RefCell<BTreeSet<String>>,
     /// Facets whose activities on a day couldn't be re-made, by day.
@@ -184,6 +188,52 @@ impl MadeFromIt {
             log::warn!("trash: search update for {path} could not be queued: {error}");
         }
         self.touched.borrow_mut().insert(path);
+    }
+
+    pub(crate) fn group_media(&self) {
+        *self.erased_media.borrow_mut() = Some(Vec::new());
+    }
+
+    pub(crate) fn flush_media(&self, journal: &Path) {
+        if let Some(coords) = self.erased_media.take()
+            && let Err(error) = self.scrub_media(journal, &coords)
+        {
+            log::warn!("trash: media scrub: {error}");
+        }
+    }
+
+    fn scrub_media(
+        &self,
+        journal: &Path,
+        coords: &[(String, String, String)],
+    ) -> Result<(), String> {
+        for path in solstone_core_facets::scrub_erased_media_coords(journal, coords)? {
+            self.touch(journal, path);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn start_group(&self) {
+        *self.grouped.borrow_mut() = Some(Vec::new());
+    }
+
+    pub(crate) fn finish_group(&self, journal: &Path) {
+        let Some(entries) = self.grouped.take() else {
+            return;
+        };
+        if entries.is_empty() {
+            return;
+        }
+        let result = owner_ask::record_trash_days(journal, &entries);
+        for day in entries.iter().map(|e| &e.day).collect::<BTreeSet<_>>() {
+            if let Err(error) = &result {
+                log::warn!("trash: {day}: {error}");
+                self.skipped.borrow_mut().insert(format!("{day}/ask"));
+            } else {
+                owner_ask::wake(journal, day);
+            }
+            self.touch_day(journal, day);
+        }
     }
 
     fn touch_day(&self, journal: &Path, day: &str) {
@@ -1257,13 +1307,10 @@ impl MadeFrom for MadeFromIt {
             .iter()
             .map(|t| (t.day.clone(), t.stream.clone(), t.dir.clone()))
             .collect();
-        match solstone_core_facets::scrub_erased_media_coords(journal, &erased_coords) {
-            Ok(paths) => {
-                for path in paths {
-                    self.touch(journal, path);
-                }
-            }
-            Err(error) => failed.push(format!("media scrub: {error}")),
+        if let Some(group) = self.erased_media.borrow_mut().as_mut() {
+            group.extend(erased_coords);
+        } else if let Err(error) = self.scrub_media(journal, &erased_coords) {
+            failed.push(format!("media scrub: {error}"));
         }
         let receipt_store =
             solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(journal);
@@ -1600,6 +1647,17 @@ impl MadeFrom for MadeFromIt {
             let activities = asked.remove(day).unwrap_or_default();
             // Reported, never a failed change: a damaged store would otherwise
             // hold every delete part-way in.
+            if activities.is_empty()
+                && let Some(group) = self.grouped.borrow_mut().as_mut()
+            {
+                group.push(owner_ask::TrashAsk {
+                    day: day.clone(),
+                    operation: operation.clone(),
+                    item: item.id.clone(),
+                    now_ms: jiff::Timestamp::now().as_millisecond(),
+                });
+                continue;
+            }
             if let Err(error) = self.ask(journal, day, &operation, &item.id, &activities) {
                 log::warn!("trash: {day}: {error}");
                 self.skipped.borrow_mut().insert(format!("{day}/ask"));

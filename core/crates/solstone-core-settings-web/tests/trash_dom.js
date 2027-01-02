@@ -148,7 +148,18 @@ const reads = ['leftTrash', 'drawnAlready'].map((name) => {
   assert.ok(at > 0, `${name} is sliced`);
   return html.slice(at, html.indexOf('\n}\n', at) + 3);
 }).join('');
-vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,renderTrashLeft,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
+vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashOutcome,trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,renderTrashLeft,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
+{
+  const chosen = Array.from({ length: 203 }, (_, i) => ({ id: 'likes-' + String(i).padStart(32, '0') }));
+  const done = chosen.map(row => row.id);
+  const erased = done.slice(0, 201);
+  const read = { items: [chosen[202]], entries: [{ id: done[201], event: 'recovered' }] };
+  const outcome = sandbox.api.trashOutcome('erase', chosen, chosen, { done, erased }, read);
+  assert.strictEqual(outcome.made.length, 201);
+  assert.strictEqual(outcome.other[0].id, done[201]);
+  assert.strictEqual(outcome.gone[0].id, done[202]);
+}
+
 const { api } = sandbox;
 const C = api.TRASH_COPY;
 const counted = (id, name, n) => window.JournalI18n.renderEnglish(
@@ -394,6 +405,12 @@ for (const lang of ['de', 'en']) {
   assert.strictEqual(landing('recover', ['c', 'd'], ['a', 'c', 'd']), ' c heading', 'the last row taken: the one before it, a refused one included');
   assert.strictEqual(landing('erase', ['a'], ['a', 'c']), 'result heading', 'nothing taken: the result line');
   assert.strictEqual(landing('empty', [], ['a', 'c']), 'empty result heading', 'an empty that left rows: its button');
+  const survivors = Array.from({ length: 1024 }, (_, i) => seg(String(i)));
+  answers['/app/settings/api/trash'] = { erase_after_days: 7, items: survivors };
+  await api.loadTrash();
+  const order = survivors.map(row => row.id);
+  order.splice(512, 0, 'taken');
+  assert.strictEqual(landing('erase', ['taken'], order), '512 511 heading');
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [] };
   await api.loadTrash();
   assert.strictEqual(landing('empty', [], ['a', 'c']), 'heading', 'an empty that took everything: the heading');

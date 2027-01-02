@@ -65,16 +65,52 @@ pub fn with_kinds_search<T>(journal: &Path, act: impl FnOnce(&[&dyn Kind]) -> T)
 /// refreshing search, as with ordinary single moves.
 pub(crate) fn with_segment_batch<T>(
     journal: &Path,
-    act: impl FnOnce(&[&dyn Kind]) -> T,
+    act: impl FnOnce(&ImportSegments<'_>, &MadeFromIt) -> T,
 ) -> Result<T, solstone_core_retention::door::Unheld> {
     let made = MadeFromIt::new();
     let index = RetentionIndex::new(journal);
     let mut segments = ImportSegments::new(&index, &made);
     segments.begin_batch(journal)?;
-    let result = act(&[&segments]);
+    let result = act(&segments, &made);
     drop(segments);
     let _ = made.refresh_search(journal);
     Ok(result)
+}
+
+/// Only group whole Bluesky likes. A failed preparation leaves the
+/// same individual Erasing receipt for the ordinary sweep.
+pub fn erase_likes(
+    journal: &Path,
+    batch: &solstone_core_trash::EraseBatch<'_>,
+    ids: &[String],
+) -> Option<Vec<Result<(), solstone_core_trash::TrashError>>> {
+    let made = MadeFromIt::new();
+    made.group_media();
+    let results = with_made(journal, &made, false, |kinds| {
+        batch.try_segments(
+            kinds,
+            ids,
+            |item| {
+                let solstone_core_removals::Unit::Segment {
+                    day,
+                    stream,
+                    segment,
+                } = &item.unit
+                else {
+                    return false;
+                };
+                item.id.starts_with("likes-")
+                    && stream.starts_with(crate::bluesky::landing::PREFIX)
+                    && item.paths
+                        == [solstone_core_retention::layout::segment_rel(
+                            day, stream, segment,
+                        )]
+            },
+            || made.flush_media(journal),
+        )
+    });
+    let _ = made.refresh_search(journal);
+    results
 }
 
 fn with_kinds_as<T>(

@@ -4880,7 +4880,8 @@ async function readTrashed() {
 // What a recover replaced is there as erased, under the id of what came back.
 function leftTrash({ items, entries }, rows, event) {
   const flat = id => String(id).replaceAll('-', '');
-  return !rows.some(row => items.some(item => item.id === row.id))
+  const present = new Set(items.map(item => item.id));
+  return !rows.some(row => present.has(row.id))
     && rows.flatMap(row => row.ids || [row.id])
       .every(id => entries.some(entry => entry.event === event && (event !== 'erased' || entry.action !== 'recover')
         && flat(entry.id).includes(flat(id))));
@@ -18203,24 +18204,31 @@ async function readTrash(again) {
 
 // What became of each row an act was for, by the journal's answer and by what
 // was read of the trash after it. The journal answers an erase of something that
-// had left the trash already as done, so only the history says that a row was
-// erased. Its answer to a recover does say that the row was recovered.
+// had left the trash already as done, so only a finished erase or history proves
+// it was erased. Its answer to a recover does say that the row was recovered.
 function trashOutcome(act, chosen, sent, answer, read) {
   const recovering = act === 'recover';
   const parts = item => [item.id, ...(item.ids || [])];
-  const done = answer?.done || [];
-  const known = chosen.flatMap(parts);
-  const rows = [...chosen, ...done.filter(id => !known.includes(id)).map(id => ({ id }))];
-  const answered = item => done.includes(item.id) || Boolean(item.ids?.length && item.ids.every(id => done.includes(id)));
-  const says = (item, event) => Boolean(read) && leftTrash(read, [item], event);
-  const made = rows.filter(item => (recovering && answered(item)) || says(item, recovering ? 'recovered' : 'erased'));
-  const other = rows.filter(item => !made.includes(item) && says(item, recovering ? 'erased' : 'recovered'));
-  const rest = rows.filter(item => !made.includes(item) && !other.includes(item));
-  const gone = rest.filter(item => !answer || answered(item) || !sent.includes(item));
-  const failed = rest.filter(item => !gone.includes(item)).flatMap(item => {
-    const entry = answer.failed?.find(refused => parts(item).includes(refused.id));
-    return entry ? [{ ...entry, id: item.id }] : [];
-  });
+  const done = new Set(answer?.done || []);
+  const erased = new Set(answer?.erased || []);
+  const known = new Set(chosen.flatMap(parts));
+  const rows = [...chosen, ...[...done].filter(id => !known.has(id)).map(id => ({ id }))];
+  const submitted = new Set(sent);
+  const refused = new Map((answer?.failed || []).map(entry => [entry.id, entry]));
+  const present = new Set((read?.items || []).map(item => item.id));
+  const history = { items: [], entries: read?.entries || [] };
+  const made = [], other = [], gone = [], failed = [];
+  for (const item of rows) {
+    const answered = done.has(item.id) || Boolean(item.ids?.length && item.ids.every(id => done.has(id)));
+    const says = event => read && !present.has(item.id) && leftTrash(history, [item], event);
+    if ((recovering ? answered : erased.has(item.id)) || says(recovering ? 'recovered' : 'erased')) made.push(item);
+    else if (says(recovering ? 'erased' : 'recovered')) other.push(item);
+    else if (!answer || answered || !submitted.has(item)) gone.push(item);
+    else {
+      const entry = parts(item).map(id => refused.get(id)).find(Boolean);
+      if (entry) failed.push({ ...entry, id: item.id });
+    }
+  }
   return { rows, made, other, gone, failed, left: new Set([...made, ...other, ...gone].map(item => item.id)) };
 }
 
@@ -18232,7 +18240,8 @@ function trashResultLine(act, chosen, answer, listedIds, { other = [], gone: lef
   const still = failed.filter(entry => listedIds && listedIds.has(entry.id));
   // Without a reloaded list there's nothing to check these against.
   const gone = [...left, ...(listedIds ? failed.filter(entry => !listedIds.has(entry.id)) : [])];
-  const doneItems = chosen.filter(item => done.includes(item.id));
+  const doneIds = new Set(done);
+  const doneItems = chosen.filter(item => doneIds.has(item.id));
   const n = done.length + still.length;
   const recovering = act === 'recover';
   const lines = [];
@@ -18374,7 +18383,8 @@ function trashLandings(act, chosen, order, loaded) {
   const at = order.findIndex(id => picked.has(id) && !listed.has(id));
   if (at < 0) return [result, heading];
   const boxes = Array.from(document.querySelectorAll('#trashList input[type="checkbox"]'));
-  const box = id => (listed.has(id) ? boxes.find(el => el.dataset.trashId === id) : null);
+  const byId = new Map(boxes.map(el => [el.dataset.trashId, el]));
+  const box = id => (listed.has(id) ? byId.get(id) : null);
   const after = order.slice(at + 1).map(box).find(Boolean);
   const before = order.slice(0, at).reverse().map(box).find(Boolean);
   return [after, before, heading];
@@ -18472,7 +18482,7 @@ async function runTrashAct(act, chosen, choice = null, opener = null, replacing 
     refused: [400],
     check: async () => (read = await readTrashed()),
     shown: now => leftTrash(now, sent, event),
-    limitMs: 300000,
+    limitMs: Math.max(300000, ids.length * 100),
     late: change => draw(change, true),
   });
   await draw(change);

@@ -279,9 +279,13 @@ pub(crate) fn hold(root: &Path, item: &Item) -> Result<Option<FileLock>> {
     };
     let id = stream.strip_prefix(PREFIX).ok_or(Error::Changed)?;
     let did: String = db.query_row("SELECT did FROM items WHERE id=?", [id], |r| r.get(0))?;
+    hold_account(root, &did).map(Some)
+}
+
+fn hold_account(root: &Path, did: &str) -> Result<FileLock> {
     let lock = root
         .join("imports/bluesky-source")
-        .join(store::identity_key(&did));
+        .join(store::identity_key(did));
     hold_lock(
         lock,
         LockOptions {
@@ -289,7 +293,6 @@ pub(crate) fn hold(root: &Path, item: &Item) -> Result<Option<FileLock>> {
             ..Default::default()
         },
     )
-    .map(Some)
     .map_err(|error| match error {
         LockError::Timeout(_) => Error::Busy,
         _ => Error::Storage,
@@ -317,6 +320,173 @@ pub(crate) fn check_move(root: &Path, item: &Item) -> Result<()> {
     Ok(())
 }
 
+type Row = (Entry, String, String, Option<String>);
+
+fn group(
+    root: &Path,
+    db: &Connection,
+    did: &str,
+    rows: &[Row],
+    segments: &crate::segment_trash::ImportSegments<'_>,
+    made: &crate::made_from::MadeFromIt,
+) -> Result<bool> {
+    use solstone_core_retention::{Target, made_from::MadeFrom, recording_trash};
+    let Some((_, _, operation, recovery)) = rows.first() else {
+        return Ok(false);
+    };
+    if rows.len() < 2 {
+        return Ok(false);
+    }
+    let _source = hold_account(root, did)?;
+    let mut choices = Vec::new();
+    let mut targets = Vec::new();
+    for (entry, id, op, back) in rows {
+        if op != operation || back != recovery || !id.starts_with("likes-") {
+            return Ok(false);
+        }
+        let chosen = entry.chosen()?;
+        let Unit::Segment {
+            day,
+            stream,
+            segment,
+        } = &chosen.unit
+        else {
+            return Ok(false);
+        };
+        let owner: Option<String> = db
+            .query_row("SELECT did FROM items WHERE id=?", [&entry.id], |r| {
+                r.get(0)
+            })
+            .optional()?;
+        if owner.as_deref() != Some(did) {
+            return Ok(false);
+        }
+        targets.push(Target {
+            day: day.clone(),
+            stream: stream.clone(),
+            dir: segment.clone(),
+        });
+        choices.push((id.clone(), chosen));
+    }
+    if recovery.is_none() {
+        made.before_delete(root)
+    }
+    let hold = segments
+        .recordings
+        .hold_batch(root, &targets)
+        .map_err(unheld)?;
+    // A watched folder needs an additional source lock before any segment
+    // lock. Let the single-item path handle it in the usual order.
+    for ((id, chosen), target) in choices.iter().zip(&targets) {
+        let Some(path) = chosen.paths.first() else {
+            return Ok(false);
+        };
+        let marker = Path::new("talents").join(solstone_core_format::folder::FOLDER_ACTIVITY_FILE);
+        if solstone_core_segment::is_folder_stream(root, &target.stream)
+            || root.join(path).join(&marker).try_exists()?
+            || (recovery.is_some()
+                && trash::held_file(root, id, path)
+                    .map_err(|_| Error::Storage)?
+                    .join(&marker)
+                    .try_exists()?)
+        {
+            return Ok(false);
+        }
+    }
+    let _entity =
+        solstone_core_entity::faceprints::hold_source_removal(root).map_err(|_| Error::Storage)?;
+    let request = trash::ReservedGroup {
+        choices,
+        operation,
+        recovery: recovery.as_deref(),
+        surface: SURFACE,
+    };
+    let detached = recovery.is_none();
+    let mut remaining = targets.iter();
+    let files = std::cell::RefCell::new(Vec::new());
+    made.start_group();
+    let result = request.try_move(
+        root,
+        segments,
+        &hold,
+        |item, paths| {
+            let target = remaining.next().ok_or("missing recording")?;
+            let change = if detached {
+                recording_trash::recording_left(root, target, paths.to_vec(), item)?;
+                trash::Change::Detached
+            } else {
+                recording_trash::put_back_in_stream(root, item, target)?;
+                trash::Change::Attached
+            };
+            files.borrow_mut().extend_from_slice(paths);
+            made.recordings_changed(root, item, change, std::slice::from_ref(target))
+        },
+        |items| {
+            made.finish_group(root);
+            recording_trash::queue_days(root, &targets)?;
+            enqueue_files(root, &files.borrow())?;
+            let commit = || -> Result<()> {
+                let tx = db.unchecked_transaction()?;
+                for ((entry, _, _, _), item) in rows.iter().zip(items) {
+                    super::landing::change_held(&tx, &entry.id, detached, Some(item))?;
+                }
+                tx.commit()?;
+                Ok(())
+            };
+            commit().map_err(|e| e.code().to_owned())
+        },
+    );
+    // A failed group still owes its earlier items their day notifications.
+    made.finish_group(root);
+    match result {
+        Ok(true) if detached => {
+            let tx = db.unchecked_transaction()?;
+            for (_, id, _, _) in rows {
+                tx.execute(
+                    "UPDATE like_moves SET state='moved' WHERE trash_id=? AND state='waiting'",
+                    [id],
+                )?;
+            }
+            tx.commit()?;
+            Ok(true)
+        }
+        Ok(moved) => Ok(moved),
+        Err(error) if error.busy() => Err(Error::Busy),
+        Err(_) => Err(Error::Storage),
+    }
+}
+
+fn enqueue_files(root: &Path, files: &[String]) -> std::result::Result<(), String> {
+    std::thread::scope(|scope| {
+        let mut workers = Vec::new();
+        for chunk in files.chunks(files.len().div_ceil(8).max(1)) {
+            workers.push(
+                std::thread::Builder::new()
+                    .spawn_scoped(scope, move || {
+                        chunk.iter().try_for_each(|path| {
+                            solstone_core_indexer_store::todo::enqueue_path(root, Path::new(path))
+                        })
+                    })
+                    .map_err(|e| e.to_string())?,
+            );
+        }
+        for worker in workers {
+            worker
+                .join()
+                .map_err(|_| "search queue worker stopped")?
+                .map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    })
+}
+
+fn unheld(reason: solstone_core_retention::door::Unheld) -> Error {
+    match reason {
+        solstone_core_retention::door::Unheld::Busy(_) => Error::Busy,
+        solstone_core_retention::door::Unheld::Failed(_) => Error::Storage,
+    }
+}
+
 fn batch(root: &Path, db: &Connection, did: &str) -> Result<bool> {
     let mut query = db.prepare(
         "SELECT m.id,cid,day,segment,revision,trash_id,operation,recovery
@@ -338,63 +508,66 @@ fn batch(root: &Path, db: &Connection, did: &str) -> Result<bool> {
     if rows.is_empty() {
         return Ok(false);
     }
-    crate::trash_kinds::with_segment_batch(root, |kinds| {
-        for (entry, id, operation, recovery) in rows {
-            let chosen = entry.chosen()?;
-            let outcome = if let Some(recovery) = recovery.as_deref() {
-                match trash::item(root, &id).map_err(|_| Error::Storage)? {
-                    Some(item)
-                        if item.unit == chosen.unit
-                            && item.operation.as_deref() == Some(&operation) =>
-                    {
-                        trash::attach_in(
-                            root,
-                            kinds,
-                            &id,
-                            Action::Recover,
-                            SURFACE,
-                            &OperationId::recorded(recovery),
-                        )
+    crate::trash_kinds::with_segment_batch(root, |segments, made| {
+        let kinds: &[&dyn trash::Kind] = &[segments];
+        for rows in rows.chunks(32) {
+            if group(root, db, did, rows, segments, made)? {
+                continue;
+            }
+            for (entry, id, operation, recovery) in rows {
+                let chosen = entry.chosen()?;
+                let outcome = if let Some(recovery) = recovery.as_deref() {
+                    match trash::item(root, id).map_err(|_| Error::Storage)? {
+                        Some(item)
+                            if item.unit == chosen.unit
+                                && item.operation.as_deref() == Some(operation.as_str()) =>
+                        {
+                            trash::attach_in(
+                                root,
+                                kinds,
+                                id,
+                                Action::Recover,
+                                SURFACE,
+                                &OperationId::recorded(recovery),
+                            )
+                        }
+                        _ => Err(TrashError::NotInTrash),
                     }
-                    _ => Err(TrashError::NotInTrash),
-                }
-            } else {
-                trash::detach_reserved(
-                    root,
-                    kinds,
-                    &id,
-                    chosen,
-                    Action::SegmentDelete,
-                    SURFACE,
-                    &OperationId::recorded(operation),
-                )
-            };
-            let state = match outcome {
-                Ok(_) if recovery.is_some() => "back",
-                Ok(_) => "moved",
-                Err(error) if error.busy() => return Err(Error::Busy),
-                Err(TrashError::Held(reason)) if reason == "busy" => return Err(Error::Busy),
-                Err(TrashError::Held(reason)) if reason == "changed" || reason == "invalid" => {
-                    "skipped"
-                }
-                // An unavailable hold (including entity trust) needn't mean
-                // the like changed. Keep the remaining choices for Retry.
-                Err(TrashError::Held(_) | TrashError::Unfinished(_) | TrashError::Io(_)) => {
-                    return Err(Error::Storage);
-                }
-                Err(_) => "skipped",
-            };
-            db.execute(
-                "UPDATE like_moves SET state=? WHERE trash_id=? AND state='waiting'",
-                params![state, id],
-            )?;
+                } else {
+                    trash::detach_reserved(
+                        root,
+                        kinds,
+                        id,
+                        chosen,
+                        Action::SegmentDelete,
+                        SURFACE,
+                        &OperationId::recorded(operation.as_str()),
+                    )
+                };
+                let state = match outcome {
+                    Ok(_) if recovery.is_some() => "back",
+                    Ok(_) => "moved",
+                    Err(error) if error.busy() => return Err(Error::Busy),
+                    Err(TrashError::Held(reason)) if reason == "busy" => return Err(Error::Busy),
+                    Err(TrashError::Held(reason)) if reason == "changed" || reason == "invalid" => {
+                        "skipped"
+                    }
+                    // An unavailable hold (including entity trust) needn't mean
+                    // the like changed. Keep the remaining choices for Retry.
+                    Err(TrashError::Held(_) | TrashError::Unfinished(_) | TrashError::Io(_)) => {
+                        return Err(Error::Storage);
+                    }
+                    Err(_) => "skipped",
+                };
+                db.execute(
+                    "UPDATE like_moves SET state=? WHERE trash_id=? AND state='waiting'",
+                    params![state, id],
+                )?;
+            }
         }
         Ok(true)
     })
-    .map_err(|reason| match reason {
-        solstone_core_retention::door::Unheld::Busy(_) => Error::Busy,
-        solstone_core_retention::door::Unheld::Failed(_) => Error::Storage,
-    })?
+    .map_err(unheld)?
 }
 
 /// Works even with only disconnected accounts. A second runner never repeats

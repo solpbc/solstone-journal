@@ -1063,8 +1063,15 @@ pub fn refresh_now(journal: &Path, paths: &[String], wait: Duration) -> Result<u
     )?;
     let mut hides = crate::hide::HideCache::default();
     let mut edges = solstone_core_indexer::edges::candidates::EdgeResolver::new(journal);
+    // Keep an existing WAL open during a large refresh. Each source still
+    // commits separately under the writer lease, but closing its connection
+    // no longer has to checkpoint and unlink the WAL after every file.
+    let mut keep_open = None;
     let mut done = 0;
     for path in paths {
+        if paths.len() >= 32 && keep_open.is_none() && crate::db::db_path(journal).is_file() {
+            keep_open = crate::db::open_index_admitted(journal, &admission, &|| Ok(())).ok();
+        }
         let rel = path.strip_prefix("chronicle/").unwrap_or(path);
         crate::scan::reconcile_path_admitted(
             journal,

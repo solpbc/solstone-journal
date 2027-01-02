@@ -307,6 +307,9 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
         // Bluesky record landing relocates and repairs only its own unbound
         // import.bluesky.<sha256> stream when an edited record moves dates
         ("solstone-core-import/src/bluesky/landing.rs", "land"),
+        // Saved-like recovery reconstructs import.bluesky.<digest> from the
+        // validated selection and matches the receipt's unit and path first.
+        ("solstone-core-import/src/bluesky/likes.rs", "group"),
         // Strava placement reads the fixed stream name import.strava
         ("solstone-core-import-sources/src/strava.rs", "place"),
         // Apple body repair reads the fixed stream name import.apple_health and

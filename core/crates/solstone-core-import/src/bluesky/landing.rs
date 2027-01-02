@@ -322,6 +322,17 @@ pub(crate) fn trash_item_changed(
     };
     let mut db = super::store::open(root)?;
     let tx = db.transaction()?;
+    change_held(&tx, id, held, item)?;
+    tx.commit()?;
+    Ok(())
+}
+
+pub(super) fn change_held(
+    tx: &Connection,
+    id: &str,
+    held: bool,
+    item: Option<&solstone_core_trash::Item>,
+) -> Result<()> {
     // An unchanged sync does not invalidate a review. A round trip through Trash does.
     tx.execute(
         "INSERT INTO like_changes SELECT id,1 FROM items
@@ -341,7 +352,7 @@ pub(crate) fn trash_item_changed(
                 params![id, item.id, operation],
             )? == 0
             {
-                retire_move(&tx, id, Some(&item.id))?;
+                retire_move(tx, id, Some(&item.id))?;
             }
         }
         // The record may have changed while it was detached. Rescan its
@@ -352,7 +363,7 @@ pub(crate) fn trash_item_changed(
             [id],
         )?;
     }
-    tx.commit()?;
+
     Ok(())
 }
 

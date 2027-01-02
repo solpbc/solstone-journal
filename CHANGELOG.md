@@ -24,6 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - encrypted backups operated by sol pbc used to include the credential your journal uses to reach that backup storage, and replacing your recovery key left it unchanged. someone who had already opened your backup could use it to read newer backups or delete the backup even after you replaced your recovery key. new backups leave that credential out (journal exports still keep it), your journal replaces an older credential on its own at the next backup, and replacing your recovery key now switches to a new credential automatically.
+- if you saved thousands of likes from Bluesky, moving them to trash could take a long time. moving them, recovering them and erasing them from trash are now faster.
 - if you hadn't chosen where the thinking happens, an older recording could stay without a transcript after an update. your journal now tries again when speech recognition is ready.
 - if you tried to delete something in the memories view while your journal was busy, the view didn't say why it couldn't. it now says your journal is busy with another job.
 - when a view in your journal took a long time to load, you could wait an hour for a new transcript. your journal can now start transcribing while the view loads.

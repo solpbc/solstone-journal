@@ -444,65 +444,103 @@ pub fn record_for_trash(
     activities: &[AskedActivity],
     now_ms: i64,
 ) -> Result<OwnerAsk, AskError> {
+    let entry = TrashAsk {
+        day: day.to_owned(),
+        operation: operation.to_owned(),
+        item: item.to_owned(),
+        now_ms,
+    };
     if !valid_day(day) {
         return Err(AskError::InvalidDay);
     }
     if activities.iter().any(|asked| !valid_activity(day, asked)) {
         return Err(AskError::InvalidActivity);
     }
+    mutate(journal, |asks| merge_trash(asks, &entry, activities))
+}
+
+/// An item whose day needs another pass, without individual activity edits.
+pub struct TrashAsk {
+    pub day: String,
+    pub operation: String,
+    pub item: String,
+    pub now_ms: i64,
+}
+
+pub fn record_trash_days(journal: &Path, entries: &[TrashAsk]) -> Result<(), AskError> {
+    if entries.iter().any(|entry| !valid_day(&entry.day)) {
+        return Err(AskError::InvalidDay);
+    }
+    mutate(journal, |asks| {
+        let mut changed = false;
+        for entry in entries {
+            changed |= merge_trash(asks, entry, &[])?.1;
+        }
+        Ok(((), changed))
+    })
+}
+
+fn merge_trash(
+    asks: &mut BTreeMap<String, OwnerAsk>,
+    entry: &TrashAsk,
+    activities: &[AskedActivity],
+) -> Result<(OwnerAsk, bool), String> {
+    let day = entry.day.as_str();
+    let operation = &entry.operation;
+    let item = entry.item.as_str();
+    let now_ms = entry.now_ms;
     let cause = format!("{TRASH_CAUSE}{operation}");
     let mut random = [0u8; 16];
-    getrandom::fill(&mut random).map_err(|error| AskError::Write(error.to_string()))?;
+    getrandom::fill(&mut random).map_err(|error| error.to_string())?;
     let fresh_id: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
-    mutate(journal, |asks| {
-        let existing = asks
-            .values()
-            .find(|ask| ask.day == day && ask.cause.as_deref() == Some(cause.as_str()))
-            .map(|ask| ask.id.clone());
-        let Some(id) = existing else {
-            let ask = OwnerAsk {
-                id: fresh_id.clone(),
-                day: day.to_owned(),
-                created_at_ms: now_ms,
-                line_recording: None,
-                to_seed: activities.iter().cloned().collect(),
-                seeded: BTreeSet::new(),
-                thaw: true,
-                thaw_done: false,
-                thaw_capped: false,
-                dropped: BTreeMap::new(),
-                week_pages: BTreeMap::new(),
-                week: WeekStep::default(),
-                cause: Some(cause.clone()),
-                items: BTreeSet::from([item.to_owned()]),
-                experiences: BTreeSet::new(),
-                extra: BTreeMap::new(),
-            };
-            asks.insert(fresh_id.clone(), ask.clone());
-            return Ok((ask, true));
+
+    let existing = asks
+        .values()
+        .find(|ask| ask.day == day && ask.cause.as_deref() == Some(cause.as_str()))
+        .map(|ask| ask.id.clone());
+    let Some(id) = existing else {
+        let ask = OwnerAsk {
+            id: fresh_id.clone(),
+            day: day.to_owned(),
+            created_at_ms: now_ms,
+            line_recording: None,
+            to_seed: activities.iter().cloned().collect(),
+            seeded: BTreeSet::new(),
+            thaw: true,
+            thaw_done: false,
+            thaw_capped: false,
+            dropped: BTreeMap::new(),
+            week_pages: BTreeMap::new(),
+            week: WeekStep::default(),
+            cause: Some(cause.clone()),
+            items: BTreeSet::from([item.to_owned()]),
+            experiences: BTreeSet::new(),
+            extra: BTreeMap::new(),
         };
-        let current = asks[&id].clone();
-        let mut next = current.clone();
-        for asked in activities {
-            if !next.seeded.contains(asked) {
-                next.to_seed.insert(asked.clone());
-            }
+        asks.insert(fresh_id.clone(), ask.clone());
+        return Ok((ask, true));
+    };
+    let current = asks[&id].clone();
+    let mut next = current.clone();
+    for asked in activities {
+        if !next.seeded.contains(asked) {
+            next.to_seed.insert(asked.clone());
         }
-        if next.items.insert(item.to_owned()) {
-            next.created_at_ms = next.created_at_ms.max(now_ms);
-            next.thaw = true;
-            next.thaw_done = false;
-            next.thaw_capped = false;
-            next.week = WeekStep::default();
-            next.week_pages.clear();
-            for asked in std::mem::take(&mut next.seeded) {
-                next.to_seed.insert(asked);
-            }
+    }
+    if next.items.insert(item.to_owned()) {
+        next.created_at_ms = next.created_at_ms.max(now_ms);
+        next.thaw = true;
+        next.thaw_done = false;
+        next.thaw_capped = false;
+        next.week = WeekStep::default();
+        next.week_pages.clear();
+        for asked in std::mem::take(&mut next.seeded) {
+            next.to_seed.insert(asked);
         }
-        let changed = next != current;
-        asks.insert(id, next.clone());
-        Ok((next, changed))
-    })
+    }
+    let changed = next != current;
+    asks.insert(id, next.clone());
+    Ok((next, changed))
 }
 
 pub use solstone_core_journal_io::trash_asks::{TrashPending, trash_pending};

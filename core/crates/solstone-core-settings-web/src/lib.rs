@@ -818,19 +818,22 @@ pub(crate) fn routes_with_services(
             "/app/settings/api/trash/erase",
             post(move |locale: Option<Extension<ResponseLocale>>, body| {
                 trash::erase(response_locale(locale), trash_erase_root.clone(), body)
-            }),
+            })
+            .layer(axum::extract::DefaultBodyLimit::max(trash::SELECTION_LIMIT)),
         )
         .route(
             "/app/settings/api/trash/originals",
             post(move |locale: Option<Extension<ResponseLocale>>, body| {
                 trash::originals(response_locale(locale), trash_originals_root.clone(), body)
-            }),
+            })
+            .layer(axum::extract::DefaultBodyLimit::max(trash::SELECTION_LIMIT)),
         )
         .route(
             "/app/settings/api/trash/empty",
             post(move |locale: Option<Extension<ResponseLocale>>, body| {
                 trash::empty(response_locale(locale), trash_empty_root.clone(), body)
-            }),
+            })
+            .layer(axum::extract::DefaultBodyLimit::max(trash::SELECTION_LIMIT)),
         )
         .route(
             "/app/settings/api/trash/backups",
