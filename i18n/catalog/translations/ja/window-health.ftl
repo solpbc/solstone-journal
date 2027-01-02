@@ -3101,6 +3101,8 @@ journal.window.home.setup.thinking.action.local = ジャーナルのコンピュ
 
 journal.window.home.setup.thinking.action.other = 別の方法を使う
 
+journal.window.home.setup.thinking.blocked = ジャーナルのコンピューターでは、このためのモデルを実行できませんが、ほかの方法があります。
+
 journal.window.home.setup.thinking.body = ジャーナルは、入ってきたものをすべて残します。思考は、それを読み、写真の説明を付け、日々のまとめの文章を書きます。
 
 journal.window.home.setup.thinking.fits = ジャーナルのコンピューターで、このためのモデルを実行できます。
