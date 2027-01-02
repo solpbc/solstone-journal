@@ -2358,9 +2358,9 @@ if (root().querySelector('.setup-band') || root().querySelector('.setup-progress
   fire('pointerup');
   if (button() !== pressed) throw new Error('the page was rebuilt before the click');
   await new Promise(resolve => setTimeout(resolve, 5));
-  if (!$('pane').textContent.includes('4 MB of 40 MB')) throw new Error('held progress was lost');
+  if (!$('pane').textContent.includes('4.0 MB of 40 MB')) throw new Error('held progress was lost');
   progress(5000000);
-  if (!$('pane').textContent.includes('5 MB of 40 MB')) throw new Error('the page stayed held after the release');
+  if (!$('pane').textContent.includes('5.0 MB of 40 MB')) throw new Error('the page stayed held after the release');
   pass('a press is never lost to progress');
 }
 
