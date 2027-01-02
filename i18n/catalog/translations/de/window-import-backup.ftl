@@ -5035,7 +5035,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = das Z
 
 journal.window.backup.copy.management.rotate.failed.changing = der Wechsel zu einem neuen Wiederherstellungsschlüssel wurde nicht abgeschlossen. wähle "Wiederherstellungsschlüssel anzeigen" und speichere den neuen; behalte den alten auch. wechsle den Schlüssel erneut aus, um mit demselben neuen Schlüssel abzuschließen. klappt das nicht, hol dir Hilfe.
 
-journal.window.backup.copy.management.rotate.failed.replaced = wähle "Wiederherstellungsschlüssel anzeigen" und speichere ihn. er gilt jetzt und stellt wieder her, sobald eine Sicherung damit fertig ist.
+journal.window.backup.copy.management.rotate.failed.replaced = wähle "Wiederherstellungsschlüssel anzeigen" und speichere ihn. er ist jetzt dein Wiederherstellungsschlüssel und kann wiederherstellen, sobald eine Sicherung damit fertig ist.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = dein Wiederherstellungsschlüssel wurde nicht ausgewechselt. behalte den gespeicherten.
 

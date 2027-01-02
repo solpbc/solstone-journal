@@ -502,7 +502,7 @@ m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365 = iniciando tu diari
 
 m6a6f75726e616c2e77696e646f77732e73746f70 = detener
 
-m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564 = couldn't confirm that your journal stopped. check its status here before you try again.
+m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564 = no se pudo confirmar si tu diario se detuvo. revisa su estado aquí antes de volver a intentarlo.
 
 m6a6f75726e616c2e77696e646f77732e7469746c65 = journal
 
@@ -594,7 +594,7 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379 = no se envían 
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65 = la versión { $downloaded } está descargada. el diario la instala la próxima vez que se inicie la app del diario.
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564 = your journal's run state may have changed. check run state before trying again.
+m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564 = el estado de ejecución de tu diario pudo haber cambiado. revisa "estado de ejecución" antes de volver a intentarlo.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b = reintentar la búsqueda
 

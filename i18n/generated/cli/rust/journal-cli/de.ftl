@@ -693,7 +693,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = wenn die Sicherung
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = bleibt das so, hol dir Hilfe.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = ist das eine alte Journal-Kopie, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung in deinem Journal und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc deine alte Sicherung nicht mehr, startet eine neue. erneut abgelehnt? hol dir Hilfe.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = Hilfe: { "https://support.solstone.app/" }
 
@@ -9586,7 +9586,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d616
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- macOS-Berechtigungen für Mikrofon oder Bildschirmaufnahme
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, except what is marked to remove above
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, außer dem, was oben zum Entfernen markiert ist
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- eine übrig gebliebene pip-, uv- oder pipx-Installation von journal
 
@@ -9602,7 +9602,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e706
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = { "rclone" }-Zwischenspeicher
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = speech and text recognition files
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = Dateien für Sprach- und Texterkennung
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = Hintergrunddienst
 
@@ -9714,7 +9714,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e707265666c696768742e70726570617
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561646d69742e6661696c6564 = die Installation konnte nach dem Entfernen ihres Dienstes nicht erneut zugelassen werden: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = your journal is still running. quit the journal app, or stop your journal if you started it in a terminal, then run this command again
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = dein Journal läuft noch. beende die Journal-App, oder stoppe dein Journal, falls du es in einem Terminal gestartet hast, und führe diesen Befehl dann erneut aus
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6d616e69666573742e707265736572766564 = Journal-Manifest bleibt erhalten
 

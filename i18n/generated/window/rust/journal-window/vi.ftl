@@ -1455,8 +1455,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d61727
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e776974682e74696c6573 = { $read } · { $tiles }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e756e73617665642e636f756e74 = { $i18nCategory ->
-    [one] { $count } change isn't saved yet
-   *[other] { $count } changes aren't saved yet
+   *[other] { $count } thay đổi chưa lưu
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { $categories }{ " " }trên toàn bộ nhật ký của bạn
@@ -1907,7 +1906,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768656e2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e77686572652e69732e746869732e6167656e74 = tác nhân này ở đâu?
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = an agent reads only what you let it see.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = tác nhân chỉ đọc được những gì bạn cho phép xem.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f752e617070726f76652e69742e696e2e7468652e7365727669636573 = bạn phê duyệt trong trang quản lý dịch vụ, rồi mục này sẽ bật ở đây.
 
@@ -5518,7 +5517,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = tạm dừng sao lưu
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = không có lần sao lưu nào chạy cho đến khi bạn tiếp tục. bản sao lưu của bạn vẫn giữ nguyên.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = tạm dừng không tắt sao lưu được mã hóa trong trang quản lý dịch vụ.
 
@@ -5536,47 +5535,47 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = thay khóa
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = lưu và xác nhận khóa mới ở màn hình tiếp theo trước khi rời đi. sau khi thay khóa cũ, cả khóa cũ lẫn khóa mới đều không thể khôi phục nhật ký của bạn trên máy tính mới cho đến khi lần sao lưu tiếp theo hoàn tất. nếu sao lưu đang tạm dừng, hãy tiếp tục để tạo lần sao lưu mới.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = giữ khóa hiện tại
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = người đã mở hoặc sao chép bản sao lưu của bạn vẫn có thể đọc phần đã sao chép. nếu người đó cũng truy cập được nơi lưu trữ bản sao lưu, họ có thể đọc phần còn lại và mọi bản sao lưu mới hơn, và có khả năng xóa tất cả.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = bất kỳ ai đăng nhập được vào trang quản lý dịch vụ với tư cách bạn đều có thể truy cập nơi lưu trữ bản sao lưu của bạn. nếu người khác có thể làm vậy, hãy chặn họ ở đó trước khi thay khóa. bảo đảm chỉ có bạn mới mở được email, vì mã đăng nhập được gửi tới đó. sau đó, gỡ mọi email hoặc passkey không phải của bạn trong trang quản lý dịch vụ, và đăng xuất mọi thiết bị khác. nếu có mục không gỡ được, vẫn thay khóa và nhờ trợ giúp. bây giờ hãy thay khóa, kể cả khi bạn đã thay trước khi làm các bước này. người đã mở bản sao lưu của bạn vẫn có khả năng truy cập nơi lưu trữ bản sao lưu trong tối đa ba ngày nữa, và có thể tìm thấy khóa mới trong lần sao lưu tiếp theo. nếu có khả năng ai đó đã mở bản sao lưu, hãy thay khóa một lần nữa sau ba ngày.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = để ngăn người đó truy cập nơi lưu trữ của bạn, trước tiên hãy thay xong khóa và lưu khóa mới. sau đó, tạo thông tin xác thực mới tại nhà cung cấp lưu trữ của bạn, nhập vào đây bằng "đổi nơi lưu trữ", rồi xóa ngay thông tin xác thực cũ ở đó.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = nếu người khác có thể đang giữ khóa cũ của bạn, chỉ thay khóa có thể không đủ
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this first. once it's done, you can read here how to keep someone out of your storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = hoàn tất việc thay khóa này trước. khi xong, bạn có thể xem ngay tại đây cách ngăn người khác truy cập nơi lưu trữ của bạn.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = thay khóa khôi phục của bạn?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = chưa hoàn tất việc đổi sang khóa khôi phục mới. chọn "xem khóa khôi phục" và lưu khóa mới, đồng thời giữ cả khóa cũ. thay khóa lại một lần nữa để hoàn tất với cùng khóa mới đó. nếu vẫn không được, hãy nhờ trợ giúp.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = your recovery key wasn't replaced, because your backup's setup changed or couldn't be checked. choose "replace recovery key" again and read what it says first. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = khóa khôi phục của bạn không được thay, vì thiết lập sao lưu đã thay đổi hoặc không kiểm tra được. chọn lại "thay khóa khôi phục" và đọc nội dung hiện ra trước. nếu tình trạng này lặp lại, hãy nhờ trợ giúp.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = chọn "xem khóa khôi phục" và lưu khóa hiện ra. đó là khóa khôi phục hiện tại của bạn, có thể khôi phục sau khi lần sao lưu bằng khóa này hoàn tất.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = khóa khôi phục của bạn chưa được thay thế. hãy giữ khóa đã lưu.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = sau khi bạn thay khóa, khóa cũ sẽ không còn khôi phục được bản sao lưu của bạn. bạn không cần khóa cũ để tạo khóa mới ở đây. bản sao lưu của bạn vẫn còn nguyên vẹn, và lần sao lưu tiếp theo chỉ thêm phần mới. nếu bạn còn để lại bản sao lưu ở nơi lưu trữ cũ, hãy giữ khóa bạn đã dùng khi đó.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = thay khóa khôi phục của bạn
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = a key change never finished at your earlier storage, "{ $where }".
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = một lần thay khóa không hoàn tất ở nơi lưu trữ cũ của bạn, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = you can replace your key here. if your earlier backup still exists, your journal then gives it up: it can't use that backup again, your new key won't open it, and someone with an old key still could. if you might still need it, get help first.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = bạn có thể thay khóa ở đây. nếu bản sao lưu cũ vẫn còn, nhật ký của bạn sẽ từ bỏ bản đó: không thể dùng lại được nữa, khóa mới sẽ không mở được, và người có khóa cũ vẫn có thể mở. nếu bạn vẫn có thể cần bản sao lưu đó, hãy nhờ trợ giúp trước.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = a key change never finished at your earlier storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = một lần thay khóa không hoàn tất ở nơi lưu trữ cũ của bạn.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = a key change never finished in your earlier encrypted backup, operated by sol pbc.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = một lần thay khóa không hoàn tất trong bản sao lưu được mã hóa cũ của bạn, do sol pbc vận hành.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = your journal can't back up to this storage, so nothing was saved. it may have a backup that needs an earlier recovery key, or it couldn't be checked. try again, or choose another bucket or folder. if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = nhật ký của bạn không thể sao lưu vào nơi lưu trữ này nên đã không lưu gì. nơi này có thể đang có bản sao lưu cần khóa khôi phục cũ, hoặc không kiểm tra được. thử lại, hoặc chọn bucket hoặc thư mục khác. nếu vẫn không được, hãy nhờ trợ giúp.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = your journal can't back up to this storage. it has a backup that your journal gave up when you replaced your recovery key. choose another bucket or folder.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = nhật ký của bạn không thể sao lưu vào nơi lưu trữ này. nơi này có bản sao lưu mà nhật ký đã từ bỏ khi bạn thay khóa khôi phục. chọn bucket hoặc thư mục khác.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = your journal can't go back to your earlier encrypted backup, operated by sol pbc, or it couldn't be checked. try again, and if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = nhật ký của bạn không thể quay lại bản sao lưu được mã hóa cũ của bạn, do sol pbc vận hành, hoặc không kiểm tra được. thử lại, và nếu vẫn không được, hãy nhờ trợ giúp.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6261636b75702e617474656d70742e756e6b6e6f776e = chưa rõ lần sao lưu gần nhất.
 
@@ -6554,7 +6553,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = lần kiểm tra này là cho nơi lưu trữ bạn đã dùng trước đây. một số bản gốc cũ có thể chỉ ở đó, nên hãy giữ nguyên và nhờ trợ giúp cho lỗi này.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = nếu đây là bản sao cũ của nhật ký, dừng bản đó và đừng kết nối. nếu không, mở sao lưu và chọn "thiết lập sao lưu" để kết nối lại. nếu sol pbc không còn giữ bản sao lưu cũ, thao tác này sẽ tạo bản mới. nếu kết nối vẫn bị từ chối, hãy nhờ trợ giúp.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = nếu bạn đã chuyển nhật ký sang máy tính khác, không cần làm gì ở đây. nếu muốn sao lưu từ máy này, hoặc không biết có bản sao khác, hãy nhờ trợ giúp trước khi thiết lập sao lưu lại.
 
@@ -15176,7 +15175,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6f74686572 = dùng cách khác
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = your journal's computer can't run a model for this, but there are other ways.
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = máy tính chạy nhật ký không thể chạy mô hình cho việc này, nhưng có cách khác.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626f6479 = nhật ký của bạn giữ mọi thứ đi vào. phần suy nghĩ đọc nội dung đó, mô tả ảnh và viết bài tổng hợp cho các ngày của bạn.
 
@@ -27707,7 +27706,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e63617465676f72792
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e63617465676f72792e706f70756c6172 = phổ biến
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e617564696f2e64657363 = microphone audio, plus computer sound on mac, windows, and linux
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e617564696f2e64657363 = âm thanh micrô, cùng âm thanh máy tính trên mac, windows và linux
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e62726f77736572732e64657363 = trang từ các trang web bạn chọn bằng tiện ích mở rộng solstone
 
@@ -27729,7 +27728,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e7361666172692e6e616d65 = Safari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = screen frames and active apps on desktop; screen sharing on mobile
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = khung hình màn hình và ứng dụng đang dùng trên máy tính; chia sẻ màn hình trên di động
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e73686f74732e64657363 = ảnh chụp màn hình từ thiết bị của bạn
 
@@ -32391,7 +32390,7 @@ m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e6e6f7465732e7265636f726
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e616d6564 = { $name } đã nói: "{ $quote }"
 
-m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Speaker { $speaker } said: "{ $quote }"
+m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = người nói { $speaker } đã nói: "{ $quote }"
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6f776e6572 = bạn đã nói: "{ $quote }"
 
@@ -34221,7 +34220,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = thêm ô
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = a tile can read your journal but can't change it, and runs only when you open it in the solstone app.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = ô có thể đọc nhật ký của bạn nhưng không thể thay đổi, và chỉ chạy khi bạn mở ô đó trong ứng dụng solstone.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e70696e2e636865636b626f78 = đồng thời ghim lên trang chính trong ứng dụng solstone
 
@@ -34325,21 +34324,21 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = đang tải ô…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = bring back
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = đưa trở lại
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = bring back { $name }
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = đưa { $name } trở lại
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = đã bỏ qua đề xuất.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = dismissed
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = đã bỏ qua
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = ô nên thử
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = ô có thể đọc nhật ký của bạn nhưng không thể thay đổi, và chỉ chạy khi bạn mở ô đó.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = nhật ký sẽ tải xuống ô công khai này khi bạn thêm.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } is back under "tiles to try".
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } đã trở lại mục "ô nên thử".
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = không tải được các ô nên thử.
 
@@ -34419,7 +34418,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6d657461 = do { $agent } đề xuất · chưa thêm
 
-m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it. agents can't add or pin tiles on their own.
+m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = ô có thể đọc nhật ký của bạn nhưng không thể thay đổi, và chỉ chạy khi bạn mở ô đó. tác nhân AI không thể tự thêm hoặc ghim ô.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e726563656970742e6164646564 = đã thêm { $name }.
 

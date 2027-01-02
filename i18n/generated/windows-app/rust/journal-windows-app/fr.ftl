@@ -502,7 +502,7 @@ m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365 = démarrage de ton 
 
 m6a6f75726e616c2e77696e646f77732e73746f70 = arrêter
 
-m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564 = couldn't confirm that your journal stopped. check its status here before you try again.
+m6a6f75726e616c2e77696e646f77732e73746f702e6661696c6564 = impossible de confirmer que ton journal s’est arrêté. vérifie son état ici avant de réessayer.
 
 m6a6f75726e616c2e77696e646f77732e7469746c65 = journal
 
@@ -594,7 +594,7 @@ m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379 = aucune donnée
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65 = la version { $downloaded } a été téléchargée. le journal l’installera au prochain démarrage de l’app journal.
 
-m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564 = your journal's run state may have changed. check run state before trying again.
+m6a6f75726e616c2e77696e646f77732e757064617465732e726573746f72652e6661696c6564 = l’état d’exécution de ton journal a peut-être changé. vérifie "état d’exécution" avant de réessayer.
 
 m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b = relancer la vérification
 

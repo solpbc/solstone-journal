@@ -686,7 +686,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = saat pencadangan t
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = jika ini berlanjut, minta bantuan.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = jika ini salinan lama jurnal Anda, hentikan dan jangan tautkan. jika tidak, buka halaman cadangan di jurnal Anda dan pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan cadangan lama Anda, ini memulai cadangan baru. jika tautan ditolak lagi, minta bantuan.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = minta bantuan: { "https://support.solstone.app/" }
 
@@ -9330,7 +9330,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d616
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- izin mikrofon atau perekaman layar macos
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, except what is marked to remove above
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, kecuali yang ditandai untuk dihapus di atas
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- instalasi jurnal pip, uv, atau pipx yang tersisa
 
@@ -9346,7 +9346,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e706
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = cache { "rclone" }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = speech and text recognition files
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = file pengenalan ucapan dan teks
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = layanan latar belakang
 
@@ -9458,7 +9458,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e707265666c696768742e70726570617
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561646d69742e6661696c6564 = tidak dapat meloloskan admisi instalasi lagi setelah mencopot layanannya: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = your journal is still running. quit the journal app, or stop your journal if you started it in a terminal, then run this command again
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = jurnal Anda masih berjalan. tutup aplikasi jurnal, atau hentikan jurnal jika Anda memulainya di terminal, lalu jalankan perintah ini lagi
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6d616e69666573742e707265736572766564 = manifes jurnal dipertahankan
 

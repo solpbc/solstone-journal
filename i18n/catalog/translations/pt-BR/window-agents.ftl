@@ -3800,7 +3800,7 @@ journal.window.backup.copy.management.rotate.failed.left = sua chave de recupera
 
 journal.window.backup.copy.management.rotate.left.at = uma substituição de chave nunca terminou no seu armazenamento anterior, "{ $where }".
 
-journal.window.backup.copy.management.rotate.left.body = você pode substituir sua chave aqui. se seu backup anterior ainda existir, seu diário vai abrir mão dele: não poderá mais usar esse backup, sua nova chave não o abrirá, e alguém com uma chave antiga ainda poderá. se você ainda puder precisar dele, procure ajuda primeiro.
+journal.window.backup.copy.management.rotate.left.body = você pode substituir sua chave aqui. se seu backup anterior ainda existir, seu diário vai abrir mão dele: não poderá mais usar esse backup, sua nova chave não o abrirá, e alguém com uma chave antiga ainda poderá abri-lo. se você talvez ainda precise dele, procure ajuda primeiro.
 
 journal.window.backup.copy.management.rotate.left.earlier = uma substituição de chave nunca terminou no seu armazenamento anterior.
 

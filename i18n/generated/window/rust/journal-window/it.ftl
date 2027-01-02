@@ -1525,8 +1525,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d61727
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e776974682e74696c6573 = { $read } · { $tiles }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e756e73617665642e636f756e74 = { $i18nCategory ->
-    [one] { $count } change isn't saved yet
-   *[other] { $count } changes aren't saved yet
+    [one] { $count } modifica non è ancora salvata
+    [many] { $count } di modifiche non sono ancora salvate
+   *[other] { $count } modifiche non sono ancora salvate
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { $categories }{ " " }in tutto il tuo diario
@@ -1981,7 +1982,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768656e2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e77686572652e69732e746869732e6167656e74 = dov'è questo agente?
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = an agent reads only what you let it see.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = un agente legge solo ciò che gli lasci vedere.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f752e617070726f76652e69742e696e2e7468652e7365727669636573 = lo approvi nel portale dei servizi, poi si attiva qui.
 
@@ -5622,7 +5623,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = metti in pausa il backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = non parte alcun backup finché non riprendi. il tuo backup resta com'era.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = mettere in pausa non disattiva il backup cifrato nel portale dei servizi.
 
@@ -5640,47 +5641,47 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = sostituisci la chiave
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = salva e conferma la nuova chiave nella prossima schermata prima di uscire. una volta sostituita la vecchia chiave, nessuna delle due chiavi potrà ripristinare il tuo diario su un nuovo computer finché non sarà terminato il prossimo backup. se il backup è in pausa, riprendilo per eseguirne uno.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = conserva la chiave attuale
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = chi ha già aperto o copiato il tuo backup può ancora leggere ciò che ha copiato. se riesce anche ad accedere al luogo in cui è archiviato, può leggere il resto e ogni backup successivo, e potrebbe riuscire a eliminare tutto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = chiunque possa accedere al portale dei servizi come te può raggiungere il luogo in cui è archiviato il tuo backup. se qualcun altro potesse farlo, bloccagli l'accesso lì prima di sostituire la chiave. assicurati che solo tu possa aprire la tua email, perché i codici di accesso arrivano lì. poi rimuovi qualsiasi email o passkey nel portale dei servizi che non sia tua ed esci da ogni altro dispositivo. se non riesci a rimuoverne una, sostituisci comunque la chiave e chiedi aiuto. ora sostituisci la chiave, anche se lo hai già fatto prima di questi passaggi. chi ha già aperto il tuo backup potrebbe ancora riuscire a raggiungere il luogo in cui è archiviato per un massimo di altri tre giorni e potrebbe trovare la nuova chiave nel prossimo backup. se è possibile che qualcuno lo abbia aperto, sostituisci la chiave ancora una volta dopo tre giorni.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = per impedirgli di accedere al tuo spazio di archiviazione, finisci prima di sostituire la chiave e salva quella nuova. poi crea nuove credenziali presso il tuo fornitore di archiviazione, inseriscile qui con "cambia la destinazione" ed elimina subito quelle vecchie lì.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = se qualcun altro potesse avere la tua vecchia chiave, sostituirla potrebbe non bastare
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this first. once it's done, you can read here how to keep someone out of your storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finisci prima questo. una volta fatto, potrai leggere qui come impedire a qualcuno di accedere al tuo spazio di archiviazione.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = vuoi sostituire la chiave di ripristino?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = la sostituzione della chiave di ripristino non è finita. scegli "vedi la chiave di ripristino", salva la nuova chiave e tieni anche quella vecchia. sostituisci di nuovo la chiave per finire con la stessa nuova chiave. se non funziona, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = your recovery key wasn't replaced, because your backup's setup changed or couldn't be checked. choose "replace recovery key" again and read what it says first. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = la tua chiave di ripristino non è stata sostituita perché la configurazione del tuo backup è cambiata o non è stato possibile controllarla. scegli di nuovo "sostituisci la chiave di ripristino" e leggi prima cosa dice. se succede di nuovo, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = scegli "vedi la chiave di ripristino" e salva quella mostrata. ora è la tua chiave e può ripristinare al termine di un backup fatto con essa.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = la tua chiave di ripristino non è stata sostituita. tieni quella che hai salvato.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = una volta sostituita la chiave, la vecchia non ripristina più il tuo backup. non ti serve per crearne una nuova qui. il tuo backup resta intatto e il prossimo aggiunge solo ciò che è nuovo. se ne hai lasciato uno in uno spazio di archiviazione precedente, conserva la chiave che avevi allora.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = sostituisci la tua chiave di ripristino
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = a key change never finished at your earlier storage, "{ $where }".
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = un cambio di chiave non è mai terminato nel tuo spazio di archiviazione precedente, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = you can replace your key here. if your earlier backup still exists, your journal then gives it up: it can't use that backup again, your new key won't open it, and someone with an old key still could. if you might still need it, get help first.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = puoi sostituire la chiave qui. se il tuo backup precedente esiste ancora, il tuo diario lo abbandona: non potrà più usare quel backup, la nuova chiave non lo aprirà e chi ha una vecchia chiave potrebbe ancora farlo. se potessi averne ancora bisogno, chiedi prima aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = a key change never finished at your earlier storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = un cambio di chiave non è mai terminato nel tuo spazio di archiviazione precedente.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = a key change never finished in your earlier encrypted backup, operated by sol pbc.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = un cambio di chiave non è mai terminato nel tuo backup cifrato precedente, gestito da sol pbc.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = your journal can't back up to this storage, so nothing was saved. it may have a backup that needs an earlier recovery key, or it couldn't be checked. try again, or choose another bucket or folder. if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = il tuo diario non può eseguire il backup su questo spazio di archiviazione, quindi non è stato salvato nulla. questo spazio potrebbe contenere un backup che richiede una chiave di ripristino precedente, oppure non è stato possibile controllarlo. riprova o scegli un altro bucket o un'altra cartella. se non funziona, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = your journal can't back up to this storage. it has a backup that your journal gave up when you replaced your recovery key. choose another bucket or folder.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = il tuo diario non può eseguire il backup su questo spazio di archiviazione. questo spazio contiene un backup che il tuo diario ha abbandonato quando hai sostituito la chiave di ripristino. scegli un altro bucket o un'altra cartella.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = your journal can't go back to your earlier encrypted backup, operated by sol pbc, or it couldn't be checked. try again, and if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = il tuo diario non può tornare al tuo backup cifrato precedente, gestito da sol pbc, oppure non è stato possibile controllarlo. riprova e, se non funziona, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6261636b75702e617474656d70742e756e6b6e6f776e = l'ultimo tentativo di backup non è noto.
 
@@ -6680,7 +6681,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = questo controllo riguardava lo spazio di archiviazione che usavi prima. alcuni originali meno recenti potrebbero essere solo lì, quindi lascialo com'è e chiedi aiuto per questo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = se è una vecchia copia del diario, fermala e non collegarla. altrimenti apri backup e scegli "configura il backup" per ricollegarlo. se sol pbc non conserva più il tuo vecchio backup, questo ne avvia uno nuovo. se viene rifiutato di nuovo, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo computer o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
 
@@ -16782,7 +16783,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6f74686572 = usa qualcos'altro
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = your journal's computer can't run a model for this, but there are other ways.
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = il computer del tuo diario non può eseguire un modello per questo, ma ci sono altri modi.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626f6479 = il tuo diario conserva tutto ciò che arriva. il ragionamento lo legge, descrive le tue foto e scrive il resoconto delle tue giornate.
 
@@ -30435,7 +30436,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e63617465676f72792
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e63617465676f72792e706f70756c6172 = popolari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e617564696f2e64657363 = microphone audio, plus computer sound on mac, windows, and linux
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e617564696f2e64657363 = audio dal microfono, più suono del computer su mac, windows e linux
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e62726f77736572732e64657363 = pagine dai siti che scegli con l'estensione di solstone
 
@@ -30457,7 +30458,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e7361666172692e6e616d65 = Safari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = screen frames and active apps on desktop; screen sharing on mobile
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = fotogrammi e app attive su desktop; schermo condiviso su mobile
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e73686f74732e64657363 = screenshot dal tuo dispositivo
 
@@ -35779,7 +35780,7 @@ m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e6e6f7465732e7265636f726
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e616d6564 = { $name } ha detto: "{ $quote }"
 
-m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Speaker { $speaker } said: "{ $quote }"
+m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Parlante { $speaker } ha detto: "{ $quote }"
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6f776e6572 = Hai detto: "{ $quote }"
 
@@ -37733,7 +37734,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = aggiungi un riquadro
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = a tile can read your journal but can't change it, and runs only when you open it in the solstone app.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = un riquadro può leggere il tuo diario ma non può modificarlo, e viene eseguito solo quando lo apri nell'app di solstone.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e70696e2e636865636b626f78 = fissa anche nella schermata di inizio dell'app di solstone
 
@@ -37839,21 +37840,21 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = caricamento dei riquadri…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = bring back
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = mostra di nuovo
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = bring back { $name }
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = mostra di nuovo { $name }
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = suggerimento ignorato.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = dismissed
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = ignorati
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = riquadri da provare
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = un riquadro può leggere il tuo diario ma non può modificarlo, e viene eseguito solo quando lo apri.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = il tuo diario scarica questo riquadro pubblico quando lo aggiungi.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } is back under "tiles to try".
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } è di nuovo in "riquadri da provare".
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = non è stato possibile caricare i riquadri da provare.
 
@@ -37935,7 +37936,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6d657461 = suggerito da { $agent } · non ancora aggiunto
 
-m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it. agents can't add or pin tiles on their own.
+m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = un riquadro può leggere il tuo diario ma non può modificarlo, e viene eseguito solo quando lo apri. gli agenti non possono aggiungere o fissare riquadri da soli.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e726563656970742e6164646564 = aggiunto { $name }.
 

@@ -686,7 +686,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = เมื่อส
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = หากนี่เป็นสำเนาเก่าของ journal ของคุณ ให้หยุดไว้และอย่าเชื่อมโยง หากไม่ใช่ ให้เปิดหน้าสำรองข้อมูลใน journal แล้วเลือก "ตั้งค่าการสำรองข้อมูล" เพื่อเชื่อมโยงอีกครั้ง หาก sol pbc ไม่ได้เก็บข้อมูลสำรองเก่าไว้แล้ว จะเริ่มชุดใหม่ หากถูกปฏิเสธอีก ให้ขอความช่วยเหลือ
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = ขอความช่วยเหลือ: { "https://support.solstone.app/" }
 
@@ -9330,7 +9330,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d616
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- สิทธิ์ใช้ไมโครโฟนหรือบันทึกหน้าจอบน macos
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, except what is marked to remove above
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/ ยกเว้นรายการที่ระบุให้นำออกด้านบน
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- journal ที่ติดตั้งด้วย pip, uv หรือ pipx ที่ยังค้างอยู่
 
@@ -9346,7 +9346,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e706
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = แคช { "rclone" }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = speech and text recognition files
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = ไฟล์การรู้จำเสียงพูดและข้อความ
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = บริการเบื้องหลัง
 
@@ -9458,7 +9458,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e707265666c696768742e70726570617
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561646d69742e6661696c6564 = ตรวจสอบสิทธิ์ของการติดตั้งอีกครั้งหลังนำบริการออกไม่ได้: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = your journal is still running. quit the journal app, or stop your journal if you started it in a terminal, then run this command again
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = journal ของคุณยังทำงานอยู่ ให้ออกจากแอป journal หรือหยุด journal หากเริ่มไว้ในเทอร์มินัล แล้วรันคำสั่งนี้อีกครั้ง
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6d616e69666573742e707265736572766564 = เก็บแมนิเฟสต์ journal ไว้
 

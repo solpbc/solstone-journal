@@ -300,7 +300,7 @@ journal.window.backup.copy.management.retention.labels.weekly = వారాన�
 
 journal.window.backup.copy.management.rotate.confirm.action = కీని భర్తీ చేయండి
 
-journal.window.backup.copy.management.rotate.confirm.body = వెళ్ళే ముందు తర్వాతి స్క్రీన్‌లో కొత్త కీని సేవ్ చేసి నిర్ధారించండి. పాత కీని భర్తీ చేసిన తర్వాత, తర్వాతి బ్యాకప్ పూర్తయ్యే వరకు ఆ రెండు కీలలో ఏదీ కొత్త కంప్యూటర్‌లో మీ జర్నల్‌ను రీస్టోర్ చేయలేదు. బ్యాకప్ పాజ్ అయి ఉంటే, బ్యాకప్ చేయడానికి దాన్ని కొనసాగించండి.
+journal.window.backup.copy.management.rotate.confirm.body = వెళ్ళే ముందు తర్వాతి స్క్రీన్‌లో కొత్త కీని సేవ్ చేసి నిర్ధారించండి. పాత కీని భర్తీ చేసిన తర్వాత, తర్వాతి బ్యాకప్ పూర్తయ్యే వరకు ఆ రెండు కీలలో ఏదీ కొత్త కంప్యూటర్‌లో మీ జర్నల్‌ను రీస్టోర్ చేయడం సాధ్యం కాదు. బ్యాకప్ పాజ్ అయి ఉంటే, బ్యాకప్ చేయడానికి దాన్ని కొనసాగించండి.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = ప్రస్తుత కీని ఉంచండి
 
@@ -5367,7 +5367,7 @@ journal.window.backup.copy.management.rotate.failed.left = మీ బ్యా�
 
 journal.window.backup.copy.management.rotate.left.at = మీ మునుపటి నిల్వ "{ $where }" వద్ద కీ మార్పు అసలు పూర్తి కాలేదు.
 
-journal.window.backup.copy.management.rotate.left.body = మీరు ఇక్కడ మీ కీని భర్తీ చేయవచ్చు. మీ మునుపటి బ్యాకప్ ఇంకా ఉంటే, ఆ తర్వాత మీ జర్నల్ దాన్ని వదులుకుంటుంది: అది ఆ బ్యాకప్‌ను మళ్ళీ వాడలేదు, మీ కొత్త కీ దాన్ని తెరవలేదు, పాత కీ ఉన్న వారు మాత్రం ఇంకా తెరవగలరు. అది మీకు ఇంకా అవసరం కావచ్చనిపిస్తే, ముందు సహాయం పొందండి.
+journal.window.backup.copy.management.rotate.left.body = మీరు ఇక్కడ మీ కీని భర్తీ చేయవచ్చు. మీ మునుపటి బ్యాకప్ ఇంకా ఉంటే, ఆ తర్వాత మీ జర్నల్ దాన్ని వదులుకుంటుంది: అది ఆ బ్యాకప్‌ను మళ్ళీ వాడటం సాధ్యం కాదు, మీ కొత్త కీ దాన్ని తెరవదు, పాత కీ ఉన్న వారు మాత్రం ఇంకా తెరవగలరు. అది మీకు ఇంకా అవసరం కావచ్చనిపిస్తే, ముందు సహాయం పొందండి.
 
 journal.window.backup.copy.management.rotate.left.earlier = మీ మునుపటి నిల్వ వద్ద కీ మార్పు అసలు పూర్తి కాలేదు.
 

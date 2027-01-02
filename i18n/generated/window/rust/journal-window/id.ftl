@@ -1455,8 +1455,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d61727
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e776974682e74696c6573 = { $read } · { $tiles }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e756e73617665642e636f756e74 = { $i18nCategory ->
-    [one] { $count } change isn't saved yet
-   *[other] { $count } changes aren't saved yet
+   *[other] { $count } perubahan belum disimpan
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { $categories }{ " " }di seluruh jurnal Anda
@@ -1907,7 +1906,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768656e2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e77686572652e69732e746869732e6167656e74 = di mana agen ini?
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = an agent reads only what you let it see.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = agen hanya membaca apa yang Anda izinkan untuk dilihatnya.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f752e617070726f76652e69742e696e2e7468652e7365727669636573 = Anda menyetujuinya di portal layanan, lalu fitur itu aktif di sini.
 
@@ -5518,7 +5517,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = jeda pencadangan
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = tidak ada pencadangan yang berjalan sampai Anda melanjutkan. cadangan Anda tetap seperti semula.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = menjeda pencadangan tidak akan menonaktifkan cadangan terenkripsi di portal layanan.
 
@@ -5536,47 +5535,47 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = ganti kunci
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = simpan dan konfirmasi kunci baru di layar berikutnya sebelum meninggalkan layar itu. setelah kunci lama diganti, baik kunci lama maupun kunci baru tidak dapat memulihkan jurnal Anda di komputer baru sampai pencadangan berikutnya selesai. jika pencadangan dijeda, lanjutkan pencadangan untuk membuat cadangan.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = pertahankan kunci saat ini
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = seseorang yang sudah membuka atau menyalin cadangan Anda masih dapat membaca apa yang disalinnya. jika orang tersebut juga dapat mengakses tempat penyimpanan cadangan itu, ia dapat membaca sisa cadangan tersebut dan setiap cadangan yang lebih baru, serta mungkin dapat menghapus semuanya.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = tempat penyimpanan cadangan Anda dapat diakses oleh siapa pun yang dapat masuk ke portal layanan sebagai Anda. jika orang lain mungkin dapat melakukannya, tutup akses orang tersebut di sana sebelum Anda mengganti kunci. pastikan hanya Anda yang dapat membuka email Anda, karena kode masuk dikirim ke sana. lalu keluarkan email atau kunci sandi apa pun di portal layanan yang bukan milik Anda, dan keluarkan setiap perangkat lain dari sesi. jika ada yang tidak dapat Anda keluarkan, tetap ganti kunci Anda dan minta bantuan. sekarang ganti kunci Anda, meskipun Anda sudah melakukannya sebelum langkah-langkah ini. seseorang yang sudah membuka cadangan Anda mungkin masih dapat mengakses tempat penyimpanan cadangan itu hingga tiga hari lagi, dan mungkin dapat menemukan kunci baru Anda di cadangan Anda berikutnya. jika seseorang mungkin telah membukanya, ganti kunci Anda sekali lagi setelah tiga hari.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = agar orang tersebut tidak dapat mengakses penyimpanan Anda, pertama, selesaikan penggantian kunci Anda dan simpan kunci yang baru. kemudian, buat kredensial baru di penyedia penyimpanan Anda, masukkan kredensial itu di sini melalui "ubah tujuan", lalu segera hapus kredensial lama di sana.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = jika orang lain mungkin memiliki kunci lama Anda, menggantinya mungkin tidak cukup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this first. once it's done, you can read here how to keep someone out of your storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = selesaikan penggantian ini terlebih dahulu. setelah selesai, Anda dapat membaca di sini cara mencegah seseorang mengakses penyimpanan Anda.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = ganti kunci pemulihan Anda?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = penggantian ke kunci pemulihan baru belum selesai. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikannya dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = your recovery key wasn't replaced, because your backup's setup changed or couldn't be checked. choose "replace recovery key" again and read what it says first. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = kunci pemulihan Anda tidak diganti, karena pengaturan cadangan Anda berubah atau tidak dapat diperiksa. pilih "ganti kunci pemulihan" lagi dan baca penjelasan yang ditampilkan terlebih dahulu. jika ini terjadi lagi, minta bantuan.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkan. itulah kunci pemulihan Anda sekarang, dan dapat memulihkan setelah pencadangan dengan kunci itu selesai.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = kunci pemulihan Anda tidak diganti. pertahankan kunci yang sudah Anda simpan.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = setelah Anda mengganti kunci, kunci lama tidak lagi dapat memulihkan cadangan Anda. Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda tetap utuh, dan pencadangan berikutnya hanya menambahkan yang baru. jika Anda meninggalkan cadangan di penyimpanan sebelumnya, pertahankan kunci yang Anda gunakan saat itu.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = ganti kunci pemulihan Anda
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = a key change never finished at your earlier storage, "{ $where }".
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = penggantian kunci tidak pernah selesai di penyimpanan Anda sebelumnya, "{ $where }".
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = you can replace your key here. if your earlier backup still exists, your journal then gives it up: it can't use that backup again, your new key won't open it, and someone with an old key still could. if you might still need it, get help first.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = Anda dapat mengganti kunci di sini. jika cadangan sebelumnya masih ada, jurnal Anda kemudian akan melepaskannya: jurnal Anda tidak dapat menggunakan cadangan itu lagi, kunci baru Anda tidak akan membukanya, dan seseorang yang memegang kunci lama masih dapat membukanya. jika Anda mungkin masih membutuhkannya, minta bantuan terlebih dahulu.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = a key change never finished at your earlier storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = penggantian kunci tidak pernah selesai di penyimpanan Anda sebelumnya.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = a key change never finished in your earlier encrypted backup, operated by sol pbc.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = penggantian kunci tidak pernah selesai pada cadangan terenkripsi Anda sebelumnya, dioperasikan oleh sol pbc.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = your journal can't back up to this storage, so nothing was saved. it may have a backup that needs an earlier recovery key, or it couldn't be checked. try again, or choose another bucket or folder. if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = jurnal Anda tidak dapat mencadangkan ke penyimpanan ini, jadi tidak ada yang disimpan. penyimpanan ini mungkin berisi cadangan yang memerlukan kunci pemulihan sebelumnya, atau tidak dapat diperiksa. coba lagi, atau pilih bucket atau folder lain. jika tetap tidak berhasil, minta bantuan.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = your journal can't back up to this storage. it has a backup that your journal gave up when you replaced your recovery key. choose another bucket or folder.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = jurnal Anda tidak dapat mencadangkan ke penyimpanan ini. penyimpanan ini berisi cadangan yang dilepaskan jurnal Anda saat Anda mengganti kunci pemulihan. pilih bucket atau folder lain.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = your journal can't go back to your earlier encrypted backup, operated by sol pbc, or it couldn't be checked. try again, and if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = jurnal Anda tidak dapat kembali ke cadangan terenkripsi Anda sebelumnya, dioperasikan oleh sol pbc, atau cadangan itu tidak dapat diperiksa. coba lagi, dan jika tetap tidak berhasil, minta bantuan.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6261636b75702e617474656d70742e756e6b6e6f776e = upaya pencadangan terbaru tidak diketahui.
 
@@ -6554,7 +6553,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = pemeriksaan ini dilakukan pada penyimpanan yang Anda gunakan sebelumnya. sebagian file asli lama mungkin hanya ada di sana, jadi biarkan apa adanya dan minta bantuan untuk masalah ini.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = jika ini salinan lama jurnal Anda, hentikan dan jangan tautkan. jika tidak, buka halaman cadangan dan pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan cadangan lama Anda, ini memulai cadangan baru. jika tautan ditolak lagi, minta bantuan.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = jika Anda memindahkan jurnal Anda ke komputer lain, tidak ada yang perlu dilakukan di sini. jika Anda ingin mencadangkan dari komputer ini, atau Anda tidak mengetahui adanya salinan lain, minta bantuan sebelum Anda menyiapkan pencadangan lagi.
 
@@ -15176,7 +15175,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6f74686572 = gunakan opsi lain
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = your journal's computer can't run a model for this, but there are other ways.
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = komputer jurnal Anda tidak dapat menjalankan model untuk ini, tetapi ada cara lain.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626f6479 = jurnal Anda menyimpan semua yang masuk. pemikiran membacanya, mendeskripsikan foto Anda, dan membuat tulisan tentang hari-hari Anda.
 
@@ -27707,7 +27706,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e63617465676f72792
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e63617465676f72792e706f70756c6172 = populer
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e617564696f2e64657363 = microphone audio, plus computer sound on mac, windows, and linux
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e617564696f2e64657363 = audio mikrofon, ditambah suara komputer di mac, windows, dan linux
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e62726f77736572732e64657363 = halaman dari situs yang Anda pilih dengan ekstensi solstone
 
@@ -27729,7 +27728,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e7361666172692e6e616d65 = Safari
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = screen frames and active apps on desktop; screen sharing on mobile
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e2e64657363 = gambar layar dan aplikasi aktif di desktop; berbagi layar di ponsel
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e6465766963652e73637265656e73686f74732e64657363 = tangkapan layar dari perangkat Anda
 
@@ -32391,7 +32390,7 @@ m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e6e6f7465732e7265636f726
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e616d6564 = { $name } berkata: "{ $quote }"
 
-m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Speaker { $speaker } said: "{ $quote }"
+m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Orang { $speaker } berkata: "{ $quote }"
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6f776e6572 = Anda berkata: "{ $quote }"
 
@@ -34221,7 +34220,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = tambahkan petak
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = a tile can read your journal but can't change it, and runs only when you open it in the solstone app.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = petak dapat membaca jurnal Anda tetapi tidak dapat mengubahnya, dan hanya berjalan saat Anda membukanya di aplikasi solstone.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e70696e2e636865636b626f78 = juga sematkan di beranda aplikasi solstone
 
@@ -34325,21 +34324,21 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = memuat petak…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = bring back
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = kembalikan
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = bring back { $name }
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = kembalikan { $name }
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = saran ditutup.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = dismissed
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = ditutup
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = petak untuk dicoba
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = petak dapat membaca jurnal Anda tetapi tidak dapat mengubahnya, dan hanya berjalan saat Anda membukanya.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = jurnal Anda mengunduh petak publik ini saat Anda menambahkannya.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } is back under "tiles to try".
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } kembali ada di bawah "petak untuk dicoba".
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = tidak dapat memuat petak untuk dicoba.
 
@@ -34419,7 +34418,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6d657461 = disarankan oleh { $agent } · belum ditambahkan
 
-m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it. agents can't add or pin tiles on their own.
+m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = petak dapat membaca jurnal Anda tetapi tidak dapat mengubahnya, dan hanya berjalan saat Anda membukanya. agen tidak dapat dengan sendirinya menambahkan atau menyematkan petak.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e726563656970742e6164646564 = { $name } ditambahkan.
 

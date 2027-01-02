@@ -700,7 +700,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = quando o backup n�
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = se isto continuar, procure ajuda.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra backup no seu diário e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = procure ajuda: { "https://support.solstone.app/" }
 
@@ -9916,7 +9916,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d616
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- permissões de microfone ou de gravação de tela do macos
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, except what is marked to remove above
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, exceto o que está marcado para remoção acima
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- uma instalação restante do diário feita com pip, uv ou pipx
 
@@ -9932,7 +9932,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e706
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = cache do { "rclone" }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = speech and text recognition files
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = arquivos de reconhecimento de fala e texto
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = serviço em segundo plano
 
@@ -10044,7 +10044,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e707265666c696768742e70726570617
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561646d69742e6661696c6564 = não foi possível admitir a instalação novamente depois de remover o serviço dela: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = your journal is still running. quit the journal app, or stop your journal if you started it in a terminal, then run this command again
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = seu diário ainda está em execução. encerre o app do diário, ou pare seu diário se você o iniciou em um terminal, depois execute este comando novamente
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6d616e69666573742e707265736572766564 = o manifesto do diário é preservado
 

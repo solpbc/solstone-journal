@@ -686,7 +686,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = khi sao lưu khôn
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = nếu lỗi vẫn còn, hãy tìm trợ giúp.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = nếu đây là bản sao cũ của nhật ký, dừng bản đó và đừng kết nối. nếu không, mở sao lưu trong nhật ký và chọn "thiết lập sao lưu" để kết nối lại. nếu sol pbc không còn giữ bản sao lưu cũ, thao tác này sẽ tạo bản mới. nếu kết nối vẫn bị từ chối, hãy nhờ trợ giúp.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = tìm trợ giúp: { "https://support.solstone.app/" }
 
@@ -9330,7 +9330,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d616
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- quyền micrô hoặc ghi màn hình trên macos
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, except what is marked to remove above
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/, trừ phần đã đánh dấu gỡ ở trên
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- bản cài journal cũ từ pip, uv hoặc pipx
 
@@ -9346,7 +9346,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e706
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = bộ nhớ đệm { "rclone" }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = speech and text recognition files
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7265636f676e6974696f6e2e66696c6573 = tệp nhận dạng lời nói và nhận dạng văn bản
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = dịch vụ nền
 
@@ -9458,7 +9458,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e707265666c696768742e70726570617
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561646d69742e6661696c6564 = không cho phép chạy lại bản cài sau khi gỡ dịch vụ: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = your journal is still running. quit the journal app, or stop your journal if you started it in a terminal, then run this command again
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6a6f75726e616c2e72756e6e696e67 = nhật ký của bạn vẫn đang chạy. thoát ứng dụng journal, hoặc dừng nhật ký nếu bạn đã khởi chạy trong terminal, rồi chạy lại lệnh này
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e726561736f6e2e6d616e69666573742e707265736572766564 = tệp kê khai nhật ký được giữ lại
 
