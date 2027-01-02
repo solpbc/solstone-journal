@@ -3900,3 +3900,5 @@ journal.window.home.week.navigation.saved = mở trang đã lưu cho { $week }
 journal.window.home.week.search.pending = đã lưu thay đổi của bạn, nhưng phần tìm kiếm vẫn có thể hiện kết quả cũ. thử lại hoặc nhờ trợ giúp.
 
 journal.window.home.week.trash.pending = một số ký ức đã lưu và câu trích dẫn đang tạm ẩn cho đến khi nhật ký của bạn kiểm tra được những gì đã thay đổi trong thùng rác.
+
+journal.window.home.setup.thinking.blocked = máy tính chạy nhật ký không thể chạy mô hình cho việc này, nhưng có cách khác.

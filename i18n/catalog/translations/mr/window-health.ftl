@@ -4234,3 +4234,5 @@ journal.window.home.week.navigation.saved = { $week }: सेव्ह केल
 journal.window.home.week.search.pending = तुमचा बदल सेव्ह झाला, पण शोधात अजूनही जुने परिणाम दिसू शकतात. पुन्हा प्रयत्न करा किंवा मदत घ्या.
 
 journal.window.home.week.trash.pending = जोपर्यंत तुमचे जर्नल ट्रॅशमध्ये काय बदलले ते तपासू शकत नाही, तोपर्यंत काही सेव्ह केलेल्या आठवणी आणि उतारे लपवलेले आहेत.
+
+journal.window.home.setup.thinking.blocked = तुमच्या जर्नलचा कॉम्प्युटर यासाठी मॉडेल चालवू शकत नाही, पण इतर मार्ग आहेत.

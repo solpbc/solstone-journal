@@ -5575,3 +5575,5 @@ journal.window.home.week.navigation.saved = abrir la página guardada de la { $w
 journal.window.home.week.search.pending = tu cambio se guardó, pero la búsqueda todavía puede mostrar los resultados anteriores. vuelve a intentarlo o busca ayuda.
 
 journal.window.home.week.trash.pending = algunos recuerdos guardados y citas están ocultos hasta que tu diario pueda revisar qué cambió en la papelera.
+
+journal.window.home.setup.thinking.blocked = la computadora de tu diario no puede ejecutar un modelo para esto, pero hay otras formas.

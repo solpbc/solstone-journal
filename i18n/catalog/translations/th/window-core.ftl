@@ -5016,3 +5016,5 @@ journal.window.home.week.navigation.saved = เปิดหน้าที่บ
 journal.window.home.week.search.pending = บันทึกการเปลี่ยนแปลงของคุณแล้ว แต่การค้นหาอาจยังแสดงผลลัพธ์เดิม ลองอีกครั้งหรือขอความช่วยเหลือ
 
 journal.window.home.week.trash.pending = ความทรงจำที่บันทึกไว้และคำพูดที่ยกมาบางรายการซ่อนอยู่จนกว่า journal ของคุณจะตรวจสอบสิ่งที่เปลี่ยนแปลงในถังขยะได้
+
+journal.window.home.setup.thinking.blocked = คอมพิวเตอร์ของ journal ของคุณรันโมเดลสำหรับงานนี้ไม่ได้ แต่ยังมีวิธีอื่น

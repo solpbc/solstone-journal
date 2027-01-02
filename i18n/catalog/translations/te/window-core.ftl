@@ -5326,3 +5326,5 @@ journal.window.home.week.navigation.saved = { $week } కోసం సేవ్ 
 journal.window.home.week.search.pending = మీ మార్పు సేవ్ అయింది, కానీ సెర్చ్ ఇంకా పాత ఫలితాలనే చూపించవచ్చు. మళ్ళీ ప్రయత్నించండి లేదా సహాయం పొందండి.
 
 journal.window.home.week.trash.pending = ట్రాష్‌లో ఏమి మారిందో మీ జర్నల్ తనిఖీ చేయగలిగే వరకు కొన్ని సేవ్ చేసిన జ్ఞాపకాలు, కోట్‌లు దాచి ఉంటాయి.
+
+journal.window.home.setup.thinking.blocked = దీని కోసం మీ జర్నల్ ఉన్న కంప్యూటర్ మోడల్‌ను నడపలేదు, కానీ ఇతర మార్గాలు ఉన్నాయి.

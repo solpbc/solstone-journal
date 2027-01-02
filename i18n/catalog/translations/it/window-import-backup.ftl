@@ -5205,7 +5205,7 @@ journal.window.backup.status.step.leave.damaged = il controllo ha trovato danni 
 
 journal.window.backup.status.step.leave.replaced.storage = questo controllo riguardava lo spazio di archiviazione che usavi prima. alcuni originali meno recenti potrebbero essere solo lì, quindi lascialo com'è e chiedi aiuto per questo.
 
-journal.window.backup.status.step.link.again = in backup, scegli "configura il backup" per collegarlo di nuovo. se sol pbc non conserva più la tua vecchia copia, questo ne avvia una nuova. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
+journal.window.backup.status.step.link.again = se è una vecchia copia del diario, fermala e non collegarla. altrimenti apri backup e scegli "configura il backup" per ricollegarlo. se sol pbc non conserva più il tuo vecchio backup, questo ne avvia uno nuovo. se viene rifiutato di nuovo, chiedi aiuto.
 
 journal.window.backup.status.step.moved.computer = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo computer o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
 

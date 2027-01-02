@@ -4959,7 +4959,7 @@ journal.window.backup.status.step.leave.damaged = die Stichprobe fand Schäden i
 
 journal.window.backup.status.step.leave.replaced.storage = diese Stichprobe betraf den Speicher, den du früher genutzt hast. manche ältere Originale liegen möglicherweise nur dort, also lass ihn unverändert und hol dir dazu Hilfe.
 
-journal.window.backup.status.step.link.again = wähle unter Sicherung "Sicherung einrichten", um sie erneut zu verknüpfen. hält sol pbc deine alte Kopie nicht mehr, startet dies eine neue. wird die Verknüpfung wieder abgelehnt, hol dir Hilfe.
+journal.window.backup.status.step.link.again = ist das eine alte Kopie deines Journals, stoppe sie und verknüpfe sie nicht. öffne sonst Sicherung und wähle "Sicherung einrichten" zum Neuverknüpfen. hält sol pbc die alte Sicherung nicht mehr, startet eine neue. erneut abgelehnt? hol dir Hilfe.
 
 journal.window.backup.status.step.moved.computer = wenn du dein Journal auf einen anderen Computer verschoben hast, ist hier nichts zu tun. willst du von diesem aus sichern oder kennst du keine andere Kopie, hol dir Hilfe, bevor du die Sicherung erneut einrichtest.
 

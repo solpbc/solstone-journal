@@ -5832,3 +5832,5 @@ journal.window.tiles.offers.action.restore.named = mostra di nuovo { $name }
 journal.window.tiles.offers.dismissed.heading = ignorati
 
 journal.window.tiles.offers.restored = { $name } è di nuovo in "riquadri da provare".
+
+journal.window.home.setup.thinking.blocked = il computer del tuo diario non può eseguire un modello per questo, ma ci sono altri modi.

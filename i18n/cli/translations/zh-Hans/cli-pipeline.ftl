@@ -3638,7 +3638,7 @@ journal.cli.backup.step.find.storage = 检查你的存储桶和文件夹是否�
 
 journal.cli.backup.step.if.this.stays = 如果问题仍在，获取帮助。
 
-journal.cli.backup.step.link.again = 在你的 journal 中选择“设置备份”以重新连接。如果 sol pbc 不再留着你的旧副本，这会开始新的备份。如果连接再次被拒绝，获取帮助。
+journal.cli.backup.step.link.again = 如果这是你 journal 的旧副本，停止它，不要关联。否则，在你的 journal 中打开备份并选择“设置备份”重新关联。如果 sol pbc 不再留着你的旧备份，这会开始新的备份。如果关联再次被拒绝，获取帮助。
 
 journal.cli.backup.step.support = 获取帮助：{ $support_link }
 

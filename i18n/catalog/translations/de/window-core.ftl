@@ -5321,3 +5321,5 @@ journal.window.home.week.navigation.saved = gespeicherte Seite zur { $week } öf
 journal.window.home.week.search.pending = deine Änderung wurde gespeichert, aber die Suche zeigt möglicherweise noch die alten Ergebnisse. versuch es noch einmal oder hole dir Hilfe.
 
 journal.window.home.week.trash.pending = einige gespeicherte Erinnerungen und Zitate sind ausgeblendet, bis dein Journal prüfen kann, was sich im Papierkorb geändert hat.
+
+journal.window.home.setup.thinking.blocked = der Computer deines Journals kann dafür kein Modell ausführen, aber es gibt andere Wege.

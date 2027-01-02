@@ -634,7 +634,7 @@ journal.cli.backup.step.guide = khi sao lưu không chạy được: { $guide_li
 
 journal.cli.backup.step.if.this.stays = nếu lỗi vẫn còn, hãy tìm trợ giúp.
 
-journal.cli.backup.step.link.again = trong nhật ký của bạn, chọn "thiết lập sao lưu" để kết nối lại. nếu sol pbc không còn giữ bản sao cũ, thao tác này sẽ bắt đầu một bản mới. nếu kết nối vẫn bị từ chối, hãy tìm trợ giúp.
+journal.cli.backup.step.link.again = nếu đây là bản sao cũ của nhật ký, dừng bản đó và đừng kết nối. nếu không, mở sao lưu trong nhật ký và chọn "thiết lập sao lưu" để kết nối lại. nếu sol pbc không còn giữ bản sao lưu cũ, thao tác này sẽ tạo bản mới. nếu kết nối vẫn bị từ chối, hãy nhờ trợ giúp.
 
 journal.cli.backup.step.support = tìm trợ giúp: { $support_link }
 

@@ -618,7 +618,7 @@ journal.cli.backup.step.find.storage = periksa apakah bucket dan folder Anda mas
 
 journal.cli.backup.step.if.this.stays = jika ini berlanjut, minta bantuan.
 
-journal.cli.backup.step.link.again = di jurnal Anda, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.
+journal.cli.backup.step.link.again = jika ini salinan lama jurnal Anda, hentikan dan jangan tautkan. jika tidak, buka halaman cadangan di jurnal Anda dan pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan cadangan lama Anda, ini memulai cadangan baru. jika tautan ditolak lagi, minta bantuan.
 
 journal.cli.backup.step.support = minta bantuan: { $support_link }
 

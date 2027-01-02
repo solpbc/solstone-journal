@@ -5176,3 +5176,5 @@ journal.window.home.week.navigation.saved = 打开 { $week }的已保存页面
 journal.window.home.week.search.pending = 你的更改已保存，但搜索仍可能显示旧结果。重试或获取帮助。
 
 journal.window.home.week.trash.pending = 在你的 journal 能够检查回收站里的更改之前，部分已保存的记忆和引语会暂时隐藏。
+
+journal.window.home.setup.thinking.blocked = 你的 journal 所在电脑无法运行用于思考的模型，但还有其他方式。

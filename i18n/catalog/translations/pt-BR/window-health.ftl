@@ -4885,3 +4885,5 @@ journal.window.home.week.navigation.saved = abrir página salva da { $week }
 journal.window.home.week.search.pending = sua alteração foi salva, mas a busca ainda pode mostrar os resultados antigos. tente novamente ou procure ajuda.
 
 journal.window.home.week.trash.pending = algumas lembranças e citações salvas estão ocultas até que seu diário consiga verificar o que mudou na lixeira.
+
+journal.window.home.setup.thinking.blocked = o computador do seu diário não consegue executar um modelo para isso, mas há outras opções.

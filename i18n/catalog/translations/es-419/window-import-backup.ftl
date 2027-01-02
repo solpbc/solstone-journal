@@ -5421,7 +5421,7 @@ journal.window.backup.status.step.leave.damaged = la revisión encontró daño e
 
 journal.window.backup.status.step.leave.replaced.storage = esta revisión fue del almacenamiento que usabas antes. algunos originales anteriores podrían estar solo ahí, así que déjalo como está y busca ayuda con esto.
 
-journal.window.backup.status.step.link.again = en copia de seguridad, elige "configurar la copia de seguridad" para restablecer el enlace de esta computadora. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
+journal.window.backup.status.step.link.again = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda la anterior, esto inicia una nueva. si se rechaza de nuevo, busca ayuda.
 
 journal.window.backup.status.step.moved.computer = si moviste tu diario a otra computadora, no hay nada que hacer aquí. si quieres hacer la copia de seguridad desde esta, o no sabes de otra copia, busca ayuda antes de configurar la copia de seguridad de nuevo.
 

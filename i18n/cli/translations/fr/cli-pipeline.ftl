@@ -3821,7 +3821,7 @@ journal.cli.backup.step.find.storage = vérifie que ton compartiment et ton doss
 
 journal.cli.backup.step.if.this.stays = si cela persiste, demande de l’aide.
 
-journal.cli.backup.step.link.again = dans ton journal, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est de nouveau refusée, demande de l’aide.
+journal.cli.backup.step.link.again = si c’est une ancienne copie de ton journal, arrête-la sans la lier. sinon, ouvre la sauvegarde dans ton journal et choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne sauvegarde, cela en démarre une nouvelle. si la liaison est de nouveau refusée, demande de l’aide.
 
 journal.cli.backup.step.support = obtenir de l’aide : { $support_link }
 

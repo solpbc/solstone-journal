@@ -2921,7 +2921,7 @@ journal.window.backup.status.step.leave.damaged = việc kiểm tra phát hiện
 
 journal.window.backup.status.step.leave.replaced.storage = lần kiểm tra này là cho nơi lưu trữ bạn đã dùng trước đây. một số bản gốc cũ có thể chỉ ở đó, nên hãy giữ nguyên và nhờ trợ giúp cho lỗi này.
 
-journal.window.backup.status.step.link.again = trong mục sao lưu, chọn "thiết lập sao lưu" để liên kết lại. nếu sol pbc không còn giữ bản sao cũ của bạn, thao tác này sẽ bắt đầu bản sao mới. nếu liên kết vẫn bị từ chối, hãy nhờ trợ giúp.
+journal.window.backup.status.step.link.again = nếu đây là bản sao cũ của nhật ký, dừng bản đó và đừng kết nối. nếu không, mở sao lưu và chọn "thiết lập sao lưu" để kết nối lại. nếu sol pbc không còn giữ bản sao lưu cũ, thao tác này sẽ tạo bản mới. nếu kết nối vẫn bị từ chối, hãy nhờ trợ giúp.
 
 journal.window.backup.status.step.moved.computer = nếu bạn đã chuyển nhật ký sang máy tính khác, không cần làm gì ở đây. nếu muốn sao lưu từ máy này, hoặc không biết có bản sao khác, hãy nhờ trợ giúp trước khi thiết lập sao lưu lại.
 

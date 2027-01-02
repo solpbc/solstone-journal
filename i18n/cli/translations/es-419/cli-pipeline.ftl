@@ -3870,7 +3870,7 @@ journal.cli.backup.step.find.storage = revisa que tu bucket y carpeta sigan ahí
 
 journal.cli.backup.step.if.this.stays = si sigue igual, busca ayuda.
 
-journal.cli.backup.step.link.again = en tu diario, elige "configurar la copia de seguridad" para volver a enlazarla. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
+journal.cli.backup.step.link.again = si es una copia vieja de tu diario, detenla y no la enlaces. si no, abre copia de seguridad en tu diario y elige "configurar la copia de seguridad" para reenlazarla. si sol pbc ya no guarda la anterior, esto inicia una nueva. si se rechaza de nuevo, busca ayuda.
 
 journal.cli.backup.step.support = busca ayuda: { $support_link }
 

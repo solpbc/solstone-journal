@@ -4692,7 +4692,7 @@ journal.window.backup.status.step.leave.damaged = 抽查发现备份副本已损
 
 journal.window.backup.status.step.leave.replaced.storage = 这次抽查针对的是你之前使用的存储。一些较早的原始文件可能只留在那里，因此让它保持原样，并针对此问题获取帮助。
 
-journal.window.backup.status.step.link.again = 在备份中选择“设置备份”以重新连接。如果 sol pbc 不再留着你的旧副本，这会开始新的备份。如果连接再次被拒绝，获取帮助。
+journal.window.backup.status.step.link.again = 如果这是你 journal 的旧副本，停止它，不要关联。否则，打开备份并选择“设置备份”重新关联。如果 sol pbc 不再留着你的旧备份，这会开始新的备份。如果关联再次被拒绝，获取帮助。
 
 journal.window.backup.status.step.moved.computer = 如果你已把 journal 移到另一台电脑，这里无需处理。如果你想从这台电脑备份，或者不知道还有另一个副本，重新设置备份前先获取帮助。
 

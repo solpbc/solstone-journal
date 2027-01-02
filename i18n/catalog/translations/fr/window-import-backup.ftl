@@ -5204,7 +5204,7 @@ journal.window.backup.status.step.leave.damaged = la vérification a détecté u
 
 journal.window.backup.status.step.leave.replaced.storage = cette vérification portait sur ton ancien stockage. d’anciens fichiers d’origine peuvent n’exister que là-bas : laisse-le tel quel et demande de l’aide pour ce problème.
 
-journal.window.backup.status.step.link.again = dans la sauvegarde, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est encore refusée, demande de l’aide.
+journal.window.backup.status.step.link.again = si c’est une ancienne copie de ton journal, arrête-la sans la lier. sinon, ouvre la sauvegarde et choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne sauvegarde, cela en démarre une nouvelle. si la liaison est encore refusée, demande de l’aide.
 
 journal.window.backup.status.step.moved.computer = si tu as déplacé ton journal sur un autre ordinateur, il n’y a rien à faire ici. si tu veux sauvegarder depuis celui-ci, ou si tu ignores l’existence d’une autre copie, demande de l’aide avant de reconfigurer la sauvegarde.
 

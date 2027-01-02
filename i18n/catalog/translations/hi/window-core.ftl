@@ -5292,3 +5292,5 @@ journal.window.home.week.navigation.saved = सहेजा गया पेज 
 journal.window.home.week.search.pending = आपका बदलाव सहेज लिया गया, लेकिन खोज में अभी भी पुराने परिणाम दिख सकते हैं। फिर कोशिश करें या मदद लें।
 
 journal.window.home.week.trash.pending = जब तक आपका जर्नल यह नहीं जाँच पाता कि ट्रैश में क्या बदला, तब तक कुछ सहेजी गई यादें और कही बातें छिपी रहेंगी।
+
+journal.window.home.setup.thinking.blocked = आपके जर्नल का कंप्यूटर इसके लिए मॉडल नहीं चला सकता, लेकिन दूसरे तरीके हैं।

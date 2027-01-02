@@ -2893,7 +2893,7 @@ journal.window.backup.status.step.leave.damaged = pemeriksaan menemukan kerusaka
 
 journal.window.backup.status.step.leave.replaced.storage = pemeriksaan ini dilakukan pada penyimpanan yang Anda gunakan sebelumnya. sebagian file asli lama mungkin hanya ada di sana, jadi biarkan apa adanya dan minta bantuan untuk masalah ini.
 
-journal.window.backup.status.step.link.again = di halaman cadangan, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.
+journal.window.backup.status.step.link.again = jika ini salinan lama jurnal Anda, hentikan dan jangan tautkan. jika tidak, buka halaman cadangan dan pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan cadangan lama Anda, ini memulai cadangan baru. jika tautan ditolak lagi, minta bantuan.
 
 journal.window.backup.status.step.moved.computer = jika Anda memindahkan jurnal Anda ke komputer lain, tidak ada yang perlu dilakukan di sini. jika Anda ingin mencadangkan dari komputer ini, atau Anda tidak mengetahui adanya salinan lain, minta bantuan sebelum Anda menyiapkan pencadangan lagi.
 

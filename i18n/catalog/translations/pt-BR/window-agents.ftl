@@ -3591,7 +3591,7 @@ journal.window.backup.status.step.leave.damaged = a verificação encontrou dano
 
 journal.window.backup.status.step.leave.replaced.storage = esta verificação foi do armazenamento que você usava antes. alguns originais mais antigos podem estar só lá, então deixe-o como está e procure ajuda com este problema.
 
-journal.window.backup.status.step.link.again = em backup, escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais sua cópia antiga, isto começa uma nova. se o vínculo for recusado de novo, procure ajuda.
+journal.window.backup.status.step.link.again = se esta for uma cópia antiga do seu diário, pare-a e não a vincule. caso contrário, abra backup e escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais seu backup antigo, isso começa um novo. se o vínculo for recusado de novo, procure ajuda.
 
 journal.window.backup.status.step.moved.computer = se você moveu seu diário para outro computador, não há nada para fazer aqui. se você quiser fazer backup a partir deste, ou não souber de outra cópia, procure ajuda antes de configurar o backup de novo.
 

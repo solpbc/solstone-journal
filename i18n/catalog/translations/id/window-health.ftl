@@ -3967,3 +3967,5 @@ journal.window.home.week.navigation.saved = buka halaman tersimpan untuk { $week
 journal.window.home.week.search.pending = perubahan Anda disimpan, tetapi pencarian mungkin masih menampilkan hasil lama. coba lagi atau minta bantuan.
 
 journal.window.home.week.trash.pending = beberapa kenangan tersimpan dan kutipan disembunyikan hingga jurnal Anda dapat memeriksa apa yang berubah di tong sampah.
+
+journal.window.home.setup.thinking.blocked = komputer jurnal Anda tidak dapat menjalankan model untuk ini, tetapi ada cara lain.

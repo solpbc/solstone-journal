@@ -5636,3 +5636,5 @@ journal.window.tiles.offers.action.restore.named = rétablir { $name }
 journal.window.tiles.offers.dismissed.heading = écartées
 
 journal.window.tiles.offers.restored = { $name } est de nouveau sous "tuiles à essayer".
+
+journal.window.home.setup.thinking.blocked = l’ordinateur de ton journal ne peut pas exécuter de modèle pour cela, mais il existe d’autres solutions.
