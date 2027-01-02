@@ -928,17 +928,42 @@ fn disks_under(folder: &Path) -> Option<BTreeSet<String>> {
     for device in under {
         let disk = about(device)?;
         let disk = disk.get("ParentWholeDisk")?.as_string()?.to_owned();
-        // An image can be a file on any disk, and one that others make up
-        // doesn't say which.
-        let whole = about(&disk)?;
-        let real = whole.get("VirtualOrPhysical")?.as_string()? == "Physical";
-        let image = whole.get("BusProtocol").and_then(|bus| bus.as_string()) == Some("Disk Image");
-        if !real || image {
+        if !is_its_own(&about(&disk)?)? {
             return None;
         }
         disks.insert(disk);
     }
     Some(disks).filter(|disks| !disks.is_empty())
+}
+
+/// An image can be a file on any disk, and one that others make up doesn't say
+/// which. The disk that's built into a Mac with Apple's chip is neither
+/// `Virtual` nor `Physical`, but `Unknown`. Then it counts when it's connected
+/// like a real one.
+#[cfg(target_os = "macos")]
+fn is_its_own(whole: &plist::Dictionary) -> Option<bool> {
+    /// The names in `IOStorageProtocolCharacteristics.h`, without `Virtual
+    /// Interface`.
+    const CONNECTED: [&str; 12] = [
+        "ATA",
+        "ATAPI",
+        "Apple Fabric",
+        "Fibre Channel Interface",
+        "FireWire",
+        "PCI",
+        "PCI-Express",
+        "SAS",
+        "SATA",
+        "SCSI Parallel Interface",
+        "Secure Digital",
+        "USB",
+    ];
+    let bus = whole.get("BusProtocol").and_then(|bus| bus.as_string());
+    Some(match whole.get("VirtualOrPhysical")?.as_string()? {
+        "Physical" => bus != Some("Disk Image"),
+        "Unknown" => bus.is_some_and(|bus| CONNECTED.contains(&bus)),
+        _ => false,
+    })
 }
 
 #[cfg(target_os = "macos")]
@@ -1011,6 +1036,32 @@ fn disks_under(_: &Path) -> Option<BTreeSet<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Only what's built in and the image were read from a Mac so far.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn only_disks_of_their_own_can_be_told_apart() {
+        for (kind, bus, is_so) in [
+            ("Unknown", "Apple Fabric", true),
+            ("Virtual", "Disk Image", false),
+            ("Physical", "USB", true),
+            ("Physical", "", true),
+            ("Physical", "Disk Image", false),
+            ("Unknown", "USB", true),
+            ("Unknown", "Disk Image", false),
+            ("Unknown", "Virtual Interface", false),
+            ("Unknown", "", false),
+            ("Virtual", "USB", false),
+        ] {
+            let mut whole = plist::Dictionary::new();
+            whole.insert("VirtualOrPhysical".into(), kind.into());
+            if !bus.is_empty() {
+                whole.insert("BusProtocol".into(), bus.into());
+            }
+            assert_eq!(is_its_own(&whole), Some(is_so), "{kind} {bus}");
+        }
+        assert_eq!(is_its_own(&plist::Dictionary::new()), None);
+    }
 
     /// What there was stays, and nothing is left of what didn't get all the way.
     #[test]

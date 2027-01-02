@@ -607,6 +607,15 @@ fn the_journal_is_left_out_of_what_holds_it() {
     assert_eq!(paths, ["beside.txt", "sibling.txt", SIBLING]);
 }
 
+/// Or no drive could ever be told from the journal's own disk.
+#[cfg(target_os = "macos")]
+#[test]
+fn this_mac_says_which_disk_a_folder_is_on() {
+    use solstone_core_bundles::{Disks, ThisComputer};
+    let here = tempfile::tempdir().unwrap();
+    assert_eq!(ThisComputer.share(here.path(), here.path()), Some(true));
+}
+
 /// Everything on a Mac is also there under another path.
 #[cfg(target_os = "macos")]
 #[test]
