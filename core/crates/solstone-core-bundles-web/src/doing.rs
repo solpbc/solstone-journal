@@ -459,12 +459,16 @@ pub(crate) async fn before_removing(
     read(archive, move |archive| {
         archive.is_on()?;
         let records = Records::of(archive)?;
+        let workspace = archive.workspace();
         let bytes = match records.is_lost(&id) {
             // Nobody gets to that drive.
             true => 0,
-            false => records.saved_called(&id)?.bytes,
+            false => match records.saved_called(&id)? {
+                // Its pieces can have much more than the files that are whole.
+                saved if saved.no_list.is_some() => workspace.sealed_bytes(&id)?,
+                saved => saved.bytes,
+            },
         };
-        let workspace = archive.workspace();
         let imports = Bundles::new(archive.journal.clone(), &workspace).imports()?;
         let is_from = |import: &&Import| import.from.as_ref().is_some_and(|(of, _)| *of == id);
         // Nothing goes from a drive that another journal uses.

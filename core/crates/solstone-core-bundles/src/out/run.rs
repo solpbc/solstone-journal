@@ -1408,13 +1408,18 @@ impl<'r> Run<'r> {
                 add_line(&mut renamed, &RenamedOne { bundle, path, now })?;
             }
             came.push(is_out);
-            // The owner went on without these when it was saved.
+            // The owner went on without these when it was saved, or they were
+            // lost on the drive later.
+            let why = match one.no_list {
+                true => NotOut::Damaged,
+                false => NotOut::NotSaved,
+            };
             let contents = self.record.join((at + 1).to_string()).join("contents");
             if self.job.only.is_none() {
                 for content in lines::<Content>(&contents)? {
                     let Content { entry, not_saved } = content?;
                     if not_saved && entry.parent.is_none() {
-                        miss(entry.path, entry.what, NotOut::NotSaved)?;
+                        miss(entry.path, entry.what, why)?;
                     }
                 }
             }

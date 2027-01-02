@@ -350,9 +350,15 @@ impl Records {
         has_record && held.next().is_some_and(|first| first && held.all(|is| is))
     }
 
+    /// It came from a drive that had no whole list of it, and not one whole file.
+    fn has_no_file(&self, id: &str) -> bool {
+        let mut saved = self.saved.iter().filter(|saved| saved.id == id);
+        saved.any(|saved| saved.no_list.is_some() && saved.files == 0)
+    }
+
     /// Whether another one can stand in for it, when it's brought in again.
     pub(crate) fn is_to_come_again(&self, id: &str) -> bool {
-        self.is_lost(id) || self.is_damaged(id)
+        self.is_lost(id) || self.is_damaged(id) || self.has_no_file(id)
     }
 
     /// The bundle that was brought in instead of a lost or a damaged one, and
@@ -1368,7 +1374,8 @@ pub(crate) async fn not_in_it(
 
 impl Archive {
     /// The files of such a one that the one instead of it has nowhere. None
-    /// when the record of either is damaged, because nobody can tell then.
+    /// when the record of either is damaged, or when it has no file itself,
+    /// because nobody can tell then.
     pub(crate) fn lacking(
         &self,
         records: &Records,
@@ -1377,6 +1384,9 @@ impl Archive {
     ) -> Answer<Option<Arc<Vec<String>>>> {
         /// This many names are kept.
         const MOST: usize = 500_000;
+        if records.has_no_file(id) {
+            return Ok(None);
+        }
         let both = (id.to_owned(), other.to_owned());
         // Whoever comes while it's worked out has it right after.
         let known = self.lacking.lock();

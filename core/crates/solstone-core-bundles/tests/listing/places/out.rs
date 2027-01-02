@@ -37,6 +37,34 @@ impl Words for Said {
     }
 }
 
+/// What's missing when all of this bundle is taken out, and why.
+pub(super) fn missing_of(
+    desk: &Desk,
+    drives: &Drives,
+    id: &str,
+) -> Result<Vec<(String, NotOut)>, WorkError> {
+    let to = tempfile::tempdir_in(desk.drive.path().parent().unwrap()).unwrap();
+    let workspace = desk.workspace(drives);
+    let bundle = id.to_owned();
+    let asked = OutAsked {
+        id: new_id().unwrap(),
+        bundles: vec![(bundle.clone(), "photos".to_owned())],
+        what: TakeOut::Bundle { bundle },
+        to: workspace.can_go_to(to.path()).unwrap(),
+        name: "photos".to_owned(),
+        not_in: Vec::new(),
+        at: "2027-01-14T08:00:00Z".to_owned(),
+        locale: String::new(),
+    };
+    workspace.take_out(&asked)?;
+    workspace.go_on_out(&asked.id, &Said).unwrap();
+    assert_eq!(workspace.out(&asked.id).unwrap().rest, OutRest::Done);
+    let missing = workspace.out_missing(&asked.id, 0, 10_000).unwrap();
+    let mut all: Vec<_> = missing.into_iter().map(|one| (one.path, one.why)).collect();
+    all.sort_by(|(one, _), (other, _)| one.cmp(other));
+    Ok(all)
+}
+
 /// A desk, and the folder that things go to.
 struct Outside {
     desk: Desk,

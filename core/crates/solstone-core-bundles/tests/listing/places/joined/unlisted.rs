@@ -4,9 +4,10 @@
 //! Bundles whose list isn't whole, or was never made. Their pieces say what was
 //! in them.
 
-use solstone_core_bundles::{Content, What};
+use solstone_core_bundles::{Content, NotOut, What};
 
 use super::*;
+use crate::places::out::missing_of;
 
 const BLOCK: usize = 64 * KIB;
 
@@ -282,6 +283,10 @@ fn what_is_damaged_is_named() {
         // One that says nothing any more is counted as somebody else's.
         let broken = saved.no_list.unwrap().broken_pieces + unknown;
         assert_eq!(broken, u64::from(is_broken), "{number}");
+        // They were in Archive, and nobody says that they never were.
+        let lost = named.into_iter().map(|path| (path, NotOut::Damaged));
+        let missing = missing_of(other, drives, &id).unwrap();
+        assert_eq!(missing, lost.collect::<Vec<_>>(), "{number}");
         assert_all(&other.workspace(drives), &id);
     }
 }
@@ -358,6 +363,9 @@ fn one_that_only_has_its_name() {
             assert_eq!(saved.name, name);
             assert_eq!((saved.files, saved.not_saved), (0, 0), "{from}");
             assert!(saved.no_list.is_some());
+            // An empty folder would say that this was all there ever was.
+            let out = missing_of(other, drives, &id);
+            assert!(matches!(out, Err(WorkError::Damaged)), "{from} {out:?}");
         }
     }
 }

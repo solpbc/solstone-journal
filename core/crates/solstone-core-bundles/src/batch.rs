@@ -80,7 +80,14 @@ pub(crate) struct Batch {
     pub(crate) lists: Vec<Piece>,
     /// It was made from what its pieces had, because the drive had no whole list.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    no_list: Option<NoList>,
+    pub(crate) no_list: Option<NoList>,
+}
+
+impl Batch {
+    /// Nothing of it came back but what it's called.
+    pub(crate) fn is_only_a_name(&self) -> bool {
+        self.no_list.is_some() && self.counts.entries == 0
+    }
 }
 
 /// Nobody knows what else such a bundle had.
@@ -297,6 +304,14 @@ pub struct Saved {
     /// Its owner wanted to have the zip's password here too.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub has_password: bool,
+}
+
+impl Saved {
+    /// Nothing of it came back but what it's called.
+    #[must_use]
+    pub fn is_only_a_name(&self) -> bool {
+        self.no_list.is_some() && self.counts.entries == 0
+    }
 }
 
 /// Every bundle the journal has for good.

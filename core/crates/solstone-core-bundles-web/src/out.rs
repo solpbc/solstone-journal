@@ -152,6 +152,9 @@ impl Archive {
             }
             TakeOut::Bundle { bundle } => {
                 let saved = records.saved_called(bundle)?;
+                if saved.is_only_a_name() {
+                    return Err(No::now("damaged"));
+                }
                 ready.name = records.called(saved);
                 ready.adds(saved, records);
             }
@@ -212,6 +215,9 @@ impl Ready {
     }
 
     fn adds(&mut self, saved: &Saved, records: &Records) {
+        if saved.is_only_a_name() {
+            return self.stays(records, &saved.id, &saved.name, Behind::Damaged);
+        }
         self.files += saved.files;
         self.bytes += saved.bytes;
         self.missing += saved.not_saved;

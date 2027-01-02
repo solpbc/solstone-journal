@@ -10,6 +10,7 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
+use crate::batch::FIRST;
 use crate::place::{Checks, Drive, Hold, Place, Trouble};
 use crate::saved::Piece;
 use crate::workspace::{Done, WorkError, Workspace};
@@ -351,6 +352,16 @@ impl Workspace<'_> {
         let file = BufReader::new(self.open_pieces(bundle, number)?);
         let pieces = file.lines().map(|line| Ok(serde_json::from_str(&line?)?));
         Ok(pieces.chain(lists.into_iter().map(Ok)))
+    }
+
+    /// What a drive has of a bundle, as it's sealed there. That counts pieces
+    /// that nothing whole is in, too.
+    pub fn sealed_bytes(&self, bundle: &str) -> Done<u64> {
+        let mut all = 0_u64;
+        for piece in self.pieces_of(bundle, FIRST)? {
+            all = all.saturating_add(piece?.length);
+        }
+        Ok(all)
     }
 
     /// The pieces of bundles that are still on their way to this place.

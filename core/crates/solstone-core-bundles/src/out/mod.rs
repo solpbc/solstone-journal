@@ -249,6 +249,9 @@ struct One {
     /// It was ended before all of its pieces were seen to.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     cut: bool,
+    /// Its drive had no whole list of it, so what isn't saved was lost there.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    no_list: bool,
 }
 
 impl One {
@@ -539,6 +542,7 @@ impl Workspace<'_> {
                 });
                 continue;
             }
+            let batch = self.batch(id, FIRST);
             job.bundles.push(One {
                 id: id.clone(),
                 name: name.clone(),
@@ -548,6 +552,7 @@ impl Workspace<'_> {
                 looked: false,
                 ended: false,
                 cut: false,
+                no_list: batch.is_ok_and(|batch| batch.no_list.is_some()),
             });
         }
         write_private_json(&coming.join("job.json"), &job)?;
@@ -559,6 +564,10 @@ impl Workspace<'_> {
     /// Its lists, as they are now. Nobody ever changes them, and the bundle can
     /// be removed before this is over.
     fn copy_lists(&self, bundle: &str, folder: &Path) -> Done<Tally> {
+        // An empty folder would say that this was all there ever was.
+        if self.batch(bundle, FIRST)?.is_only_a_name() {
+            return Err(WorkError::Damaged);
+        }
         // This looks at each line of it too.
         drop(self.open_pieces(bundle, FIRST)?);
         let from = self.batch_folder(bundle, FIRST);

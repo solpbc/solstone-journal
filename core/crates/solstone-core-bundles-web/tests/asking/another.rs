@@ -246,6 +246,76 @@ async fn one_without_its_list() {
     }
     let hits = new.read("search?q=a.txt").await;
     assert!(hits["names"].get(&id).is_some(), "{hits}");
+    // All there is on the drive is from this one.
+    let folders = fs::read_dir(blue.join("solstone-archive/pieces")).unwrap();
+    let pieces = folders.flat_map(|folder| fs::read_dir(folder.unwrap().path()).unwrap());
+    let there: u64 = pieces
+        .map(|piece| piece.unwrap().metadata().unwrap().len())
+        .sum();
+    let asked = new.read(&format!("bundles/{id}/remove")).await;
+    assert_eq!(asked["frees"], there);
+}
+
+/// As if it had come in from a drive that only said what it's called.
+fn only_has_its_name(desk: &Desk, id: &str) {
+    const EMPTY: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+    let batch = desk.journal().join("bundles").join(id).join("batches/1");
+    let record = batch.join("batch.json");
+    let mut about: Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    about["files"] = 0.into();
+    about["bytes"] = 0.into();
+    about["counts"] = json!({"bytes": 0, "entries": 0, "files": {}, "problems": {}});
+    about["no_list"] = json!({"broken_pieces": 1});
+    for list in ["contents", "insides"] {
+        fs::write(batch.join(list), "").unwrap();
+        about[list] = json!({"length": 0, "sha256": EMPTY});
+    }
+    fs::write(record, about.to_string()).unwrap();
+}
+
+/// Nothing says that this was all there ever was. When somebody still has the
+/// original, it can come in like any other.
+#[tokio::test]
+async fn one_that_only_has_its_name() {
+    let (desk, id) = Desk::new().with_a_bundle().await;
+    only_has_its_name(&desk, &id);
+    desk.plug_in("EMPTY", &[]);
+    let row = desk.bundle(&id).await;
+    assert_eq!(
+        (&row["state"], &row["files"], &row["no_list"]),
+        (&json!("in_archive"), &json!(0), &json!(true)),
+        "{row}"
+    );
+    let one = json!({"bundle": id});
+    desk.refuses("out/look", one, 409, "damaged").await;
+
+    let source = json!({"drive": desk.number_of("OLD").await});
+    let look = desk.read_with("look", source).await;
+    assert!(look.get("already").is_none(), "{look}");
+    let new = desk.bring("OLD").await;
+    assert_ne!(new, id);
+    desk.work();
+    assert_eq!(desk.bundle(&id).await["again"], new);
+    let asked = desk.read(&format!("bundles/{id}/remove")).await;
+    assert_eq!(
+        (&asked["again"], &asked["cannot_compare"]),
+        (&json!(new), &json!(true))
+    );
+    assert!(asked.get("not_in_it").is_none(), "{asked}");
+    assert!(asked["frees"].as_u64() > Some(0), "{asked}");
+
+    let everything = json!({"everything": true, "drive": desk.number_of("EMPTY").await});
+    let look = desk.read_with("out/look", everything.clone()).await;
+    assert_eq!((&look["bundles"], &look["files"]), (&json!(1), &json!(1)));
+    let stays = &look["not_in"][0];
+    assert_eq!(
+        (&stays["name"], &stays["why"]),
+        (&json!("OLD"), &json!("damaged"))
+    );
+    desk.does("out", everything).await;
+    desk.work();
+    let out = desk.read("out").await["out"][0].clone();
+    assert_eq!((&out["state"], &out["not_in"][0]), (&json!("done"), stays));
 }
 
 /// The journal that had it stops, says why, and can have it back.
