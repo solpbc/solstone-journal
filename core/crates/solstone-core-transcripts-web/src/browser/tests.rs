@@ -1802,6 +1802,46 @@ async fn browser_window_real_producer_formats_provenance_tabs_32kib_and_location
         ),
     );
 
+    // 14b. `*_desktop_activity.jsonl`: what was open; whether the computer was in use when that's
+    //      all there is; and nothing for a record that only says what couldn't be told.
+    let activity = |kind: &str, extra: Value| {
+        let mut record = json!({
+            "v": 1, "t": "desktop_activity", "kind": kind, "method": "test",
+            "ts": 1_772_630_400_000i64, "end_ts": 1_772_630_460_000i64
+        });
+        record
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        format!("{record}\n")
+    };
+    let unavailable = activity(
+        "availability",
+        json!({"capability": "foreground", "status": "unavailable"}),
+    );
+    let in_use = activity("activity", json!({"state": "active"}));
+    for (key, records) in [
+        (
+            "132200_60",
+            format!(
+                "{in_use}{}{}",
+                activity(
+                    "foreground",
+                    json!({"app": "Writer", "title": "garden `plan`"})
+                ),
+                activity("terminal", json!({"exe": "zsh", "cwd": "/home/pat/seeds"})),
+            ),
+        ),
+        ("132400_60", format!("{unavailable}{in_use}")),
+        ("132600_60", unavailable.clone()),
+    ] {
+        write_file(&base.join(format!("desk/{key}/screen.mp4")), b"ftypmp42");
+        write_file(
+            &base.join(format!("desk/{key}/{key}_desktop_activity.jsonl")),
+            records,
+        );
+    }
+
     // 15. Folder activity >32 KiB -> falls back cleanly to `seg.folder` summary instead of empty lines!
     let huge_events: Vec<Value> = (0..220)
         .map(|idx| {
@@ -2129,6 +2169,22 @@ async fn browser_window_real_producer_formats_provenance_tabs_32kib_and_location
         pv["lines"][0]["text"].as_str().unwrap().contains("Netflix"),
         "expected protected video line: {pv}"
     );
+
+    // Check 14b: desktop activity reads as the opened entry does, never as its stored record.
+    let said = |key: &str| -> Vec<String> {
+        let item = find("desk", key);
+        let lines = item["lines"].as_array().unwrap();
+        lines
+            .iter()
+            .map(|line| line["text"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(
+        said("132200_60"),
+        ["Writer \u{b7} garden `plan`", "zsh \u{b7} seeds"]
+    );
+    assert_eq!(said("132400_60"), ["computer in use"]);
+    assert!(said("132600_60").is_empty());
 
     // Check 15: >32 KiB folder_activity.json falls back cleanly to seg.folder summary.
     let big_fd = find("downloads", "133000_60");

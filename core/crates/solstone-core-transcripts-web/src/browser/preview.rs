@@ -783,7 +783,15 @@ pub(crate) fn extract_segment_preview(
     if (seg.data_state.contains_key("desktop_activity") || has_protected_video)
         && lines.len() < max_lines
     {
-        extract_desktop_or_video_preview(day, &seg.stream, &seg.key, &files, max_lines, &mut lines);
+        extract_desktop_or_video_preview(
+            locale,
+            day,
+            &seg.stream,
+            &seg.key,
+            &files,
+            max_lines,
+            &mut lines,
+        );
     }
 
     // 9. Markdown / Notes / Documents / Home / Retired body cards / non-import `*_transcript.md`.
@@ -3024,7 +3032,45 @@ pub(super) fn extract_social_preview(
     }
 }
 
+/// What was open on the computer, in the words the opened entry uses. A record
+/// that only says what the computer couldn't tell has nothing to preview.
+fn desktop_activity_line(locale: &str, source: &Map<String, Value>) -> Option<String> {
+    let field = |name: &str| {
+        source
+            .get(name)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+    };
+    let words = |name: &str| {
+        text(
+            locale,
+            &format!("journal.window.transcripts.desktop.{name}"),
+        )
+    };
+    let mut parts = match field("kind")? {
+        "foreground" => vec![field("app")?.to_owned()],
+        "terminal" => vec![field("exe").map_or_else(|| words("terminal"), str::to_owned)],
+        "activity" => match field("state")? {
+            state @ ("active" | "idle" | "locked") => vec![words(state)],
+            _ => return None,
+        },
+        _ => return None,
+    };
+    let folder = field("cwd").and_then(|cwd| cwd.split(['/', '\\']).rfind(|part| !part.is_empty()));
+    for part in [folder, field("title"), field("pane_title")]
+        .into_iter()
+        .flatten()
+    {
+        if !parts.iter().any(|said| said == part) {
+            parts.push(part.to_owned());
+        }
+    }
+    Some(parts.join(" \u{b7} "))
+}
+
 fn extract_desktop_or_video_preview(
+    locale: &str,
     day: &str,
     stream: &str,
     key: &str,
@@ -3059,6 +3105,38 @@ fn extract_desktop_or_video_preview(
             prefix.text.as_str()
         };
         let produced = produce_chunks_for_locale(family, &rel, body, ENGLISH);
+        if family == Family::DesktopActivity {
+            // Whether the computer was in use matters only when nothing says what was open.
+            let (states, open): (Vec<_>, Vec<_>) = produced
+                .chunks
+                .iter()
+                .filter_map(|chunk| chunk.source.as_ref())
+                .filter(|source| {
+                    source
+                        .get("kind")
+                        .is_some_and(|kind| kind != "availability")
+                })
+                .partition(|source| source.get("kind").is_some_and(|kind| kind == "activity"));
+            let shown = if open.is_empty() { states } else { open };
+            for source in shown {
+                let Some(line) = desktop_activity_line(locale, source) else {
+                    continue;
+                };
+                push_unique_line(
+                    lines,
+                    max_lines,
+                    PreviewLine {
+                        text: clean_line(&line),
+                        provenance: "recorded",
+                        modality: modality.to_owned(),
+                        offset_sec: None,
+                        clock: None,
+                        tab: Some("transcript"),
+                    },
+                );
+            }
+            continue;
+        }
         for chunk in produced.chunks {
             if lines.len() >= max_lines {
                 break;
