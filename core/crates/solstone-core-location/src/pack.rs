@@ -873,8 +873,37 @@ pub(crate) mod tests {
         let wide = pack.containing_outlines(lat, lon, 30.0).unwrap();
         assert_eq!(tight.len(), wide.len() + 1);
         assert!(Arc::ptr_eq(&tight[1], &wide[0]));
-        assert!(tight[0].contains_disc(lat, lon, 20.0));
-        assert!(!tight[0].contains_disc(lat, lon, 30.0));
+        // These centres are inside the station or plaza. Measure every edge
+        // unconditionally, including the station courtyard, as a reference.
+        for (feature, east, north) in [
+            (&tight[0], -35.0, 0.0),
+            (&tight[0], -35.0, 30.0),
+            (&tight[1], 0.0, 0.0),
+        ] {
+            let (lat, lon) = offset(east, north);
+            let scale = METRES_PER_DEGREE * lat.to_radians().cos();
+            let project = |p: &[f64; 2]| ((p[0] - lon) * scale, (p[1] - lat) * METRES_PER_DEGREE);
+            let mut closest = f64::INFINITY;
+            for ring in &feature.polygons[0] {
+                let mut previous = project(ring.last().unwrap());
+                for point in ring {
+                    let current = project(point);
+                    closest = closest.min(distance_to_segment(previous, current));
+                    previous = current;
+                }
+            }
+            let margin = closest - feature.tolerance_m;
+            assert!(margin > 0.0);
+            for radius in [margin - 0.001, margin, margin + 0.001] {
+                let found = pack.containing_outlines(lat, lon, radius).unwrap();
+                assert_eq!(
+                    found.iter().any(|f| f.name == feature.name),
+                    radius + feature.tolerance_m <= closest,
+                    "{} at {radius}",
+                    feature.name
+                );
+            }
+        }
     }
 
     #[test]

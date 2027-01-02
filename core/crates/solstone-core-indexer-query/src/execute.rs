@@ -541,17 +541,14 @@ fn search_connection_on_open(
     } else {
         None
     };
-    let skip_first_relevance_page =
-        request.activity_records_only && request.limit > FIRST_RELEVANCE_WINDOW;
     let hits = match window {
         Some(hits) => hits,
-        None => connection.fetch_connection_hits_inner(
+        None => connection.fetch_connection_hits(
             &plan,
             request.limit,
             order,
             request.start_after.as_ref(),
             request.collapse_segments,
-            skip_first_relevance_page,
         )?,
     };
     let results = hits
@@ -4009,7 +4006,6 @@ impl QueryConnection {
         Ok(Some(hits))
     }
 
-    #[cfg(test)]
     fn fetch_connection_hits(
         &mut self,
         plan: &SqlPlan,
@@ -4017,18 +4013,6 @@ impl QueryConnection {
         order: Order,
         start_after: Option<&crate::types::ConnectionStartAfter>,
         collapse_segments: bool,
-    ) -> Result<Vec<SearchHit>, IndexAccessError> {
-        self.fetch_connection_hits_inner(plan, limit, order, start_after, collapse_segments, false)
-    }
-
-    fn fetch_connection_hits_inner(
-        &mut self,
-        plan: &SqlPlan,
-        limit: usize,
-        order: Order,
-        start_after: Option<&crate::types::ConnectionStartAfter>,
-        collapse_segments: bool,
-        skip_first_relevance_page: bool,
     ) -> Result<Vec<SearchHit>, IndexAccessError> {
         const CONNECTION_RECENCY_ORDER: &str =
             "ORDER BY COALESCE(day, '') DESC, path DESC, idx DESC";
@@ -4049,9 +4033,8 @@ impl QueryConnection {
                 self.query_hits(plan, limit, 0, CONNECTION_RECENCY_ORDER)
             }
             Order::Relevance => {
-                if !skip_first_relevance_page
-                    && let Some(hits) =
-                        self.first_relevance_page(plan, limit, start_after, collapse_segments)?
+                if let Some(hits) =
+                    self.first_relevance_page(plan, limit, start_after, collapse_segments)?
                 {
                     return Ok(hits);
                 }
