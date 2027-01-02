@@ -21,6 +21,7 @@ pub trait PatternSpec<T: Copy> {
 
 struct CompiledPattern {
     pattern: Pattern,
+    prefix: &'static str,
     suffix: &'static str,
     index: usize,
 }
@@ -78,7 +79,9 @@ impl<T: Copy, P: PatternSpec<T> + 'static> Resolver<T, P> {
             .iter()
             .chain(self.patterns_for_root(PatternRoot::DayRooted))
             .filter(move |spec| {
-                rel.ends_with(spec.suffix) && spec.pattern.matches_path_with(rel_path, options)
+                rel.starts_with(spec.prefix)
+                    && rel.ends_with(spec.suffix)
+                    && spec.pattern.matches_path_with(rel_path, options)
             })
             .map(|spec| spec.index)
     }
@@ -100,6 +103,11 @@ fn compile<T: Copy, P: PatternSpec<T>>(patterns: &[P], root: PatternRoot) -> Vec
         .map(|(index, spec)| CompiledPattern {
             // A case-sensitive match must end with the literal tail of
             // the filename. Leave both separator styles to glob itself.
+            prefix: spec
+                .pattern()
+                .split(['/', '\\', '*', '?', '[', ']'])
+                .next()
+                .unwrap_or_default(),
             suffix: spec
                 .pattern()
                 .rsplit(['/', '\\', '*', '?', '[', ']'])

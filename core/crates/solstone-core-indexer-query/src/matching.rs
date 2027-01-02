@@ -24,7 +24,7 @@ impl WordCoverage {
         if !word_search::uses_word_search(text) {
             return Ok(Self::Unneeded);
         }
-        let version = Self::data_version(connection)?;
+        let version = data_version(connection)?;
         Ok(
             if word_search::complete_for(connection, text.contains(word_search::is_arabic))? {
                 Self::CompleteAt(version)
@@ -38,13 +38,13 @@ impl WordCoverage {
         Ok(match self {
             Self::Unneeded => true,
             Self::Incomplete => false,
-            Self::CompleteAt(version) => *version == Self::data_version(connection)?,
+            Self::CompleteAt(version) => *version == data_version(connection)?,
         })
     }
+}
 
-    fn data_version(connection: &Connection) -> rusqlite::Result<i64> {
-        connection.query_row("PRAGMA data_version", [], |row| row.get(0))
-    }
+pub(super) fn data_version(connection: &Connection) -> rusqlite::Result<i64> {
+    connection.query_row("PRAGMA data_version", [], |row| row.get(0))
 }
 
 pub(super) fn bindings(expression: &str, words: bool) -> Vec<String> {

@@ -1224,6 +1224,7 @@ fn prefetch_kind_summaries(
     include: &BTreeSet<AdmittedCategory>,
 ) -> BTreeMap<AdmittedCategory, crate::dispatch::WeekKindSummaries> {
     let mut prefetched = BTreeMap::new();
+    let mut reader = None;
     let (Some(first_day), Some(last_day)) = (day_keys.first(), day_keys.last()) else {
         return prefetched;
     };
@@ -1238,7 +1239,13 @@ fn prefetch_kind_summaries(
         prefetched.insert(
             kind,
             crate::dispatch::week_kind_summaries_range(
-                journal, principal, snapshot, first_day, last_day, kind,
+                journal,
+                principal,
+                snapshot,
+                first_day,
+                last_day,
+                &mut reader,
+                kind,
             ),
         );
     }

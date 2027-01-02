@@ -99,29 +99,42 @@ pub struct TopicDocument {
 
 impl TopicDocument {
     pub fn read(journal: &Path, path: &str) -> Option<Self> {
+        Self::read_for_search(journal, path, false, |_| true)
+    }
+
+    /// Check the input kinds on the actual row's path before loading the
+    /// text. A bad digest has unknown kinds and cannot pass a filter.
+    pub fn read_for_search(
+        journal: &Path,
+        path: &str,
+        filtered: bool,
+        selected: impl Fn(AdmittedCategory) -> bool,
+    ) -> Option<Self> {
         let segment = segment_path(path)?;
         let dir = Path::new("chronicle").join(segment).join("talents");
         let root = JournalRoot::open(journal).ok()?;
-        let text =
-            read_relative_file_bounded(&root, &dir.join("topics.md"), 4 * 1024 * 1024).ok()??;
-        let kinds = read_relative_file_bounded(&root, &dir.join(PROVENANCE_FILE), 4096)
+        let social = super::segment_items::social_path(path);
+        let record = read_relative_file_bounded(&root, &dir.join(PROVENANCE_FILE), 4096)
             .ok()
             .flatten()
-            .and_then(|file| {
-                let record: Provenance = serde_json::from_slice(&file.bytes).ok()?;
-                if record.sha256 != text_digest(&text.bytes) {
-                    return None;
-                }
-                parse_kinds(record.kinds?.iter().map(String::as_str))
-                    .filter(|kinds| !kinds.is_empty())
-            });
-        // Each social stream holds one record and its media. All topic inputs
-        // on that stream belong to the same source permission.
-        let kinds = if super::segment_items::social_path(path) {
-            Some([AdmittedCategory::Social].into())
+            .and_then(|file| serde_json::from_slice::<Provenance>(&file.bytes).ok());
+        // Every input in a social stream belongs to the social permission.
+        let mut kinds = if social {
+            Some(BTreeSet::from([AdmittedCategory::Social]))
         } else {
-            kinds
+            record
+                .as_ref()
+                .and_then(|r| parse_kinds(r.kinds.as_ref()?.iter().map(String::as_str)))
+                .filter(|k| !k.is_empty())
         };
+        if filtered && !kinds.iter().flatten().copied().any(selected) {
+            return None;
+        }
+        let text =
+            read_relative_file_bounded(&root, &dir.join("topics.md"), 4 * 1024 * 1024).ok()??;
+        if !social && record.is_some_and(|r| r.sha256 != text_digest(&text.bytes)) {
+            kinds = None;
+        }
         Some(Self {
             text: String::from_utf8(text.bytes).ok()?,
             kinds,

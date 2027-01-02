@@ -1544,6 +1544,11 @@ impl WeekKindSummaries {
     }
 }
 
+pub(crate) type WeekReader = Option<(
+    solstone_core_journal_io::file_stamp::FileStamp,
+    ConnectionIndexReader,
+)>;
+
 /// Read admitted rows for one index-backed `get_week.include` kind across a
 /// whole page span (`day_from..=day_to`) in batched range queries instead of
 /// scanning the index once per day, preserving the exact search boundary,
@@ -1554,6 +1559,7 @@ pub(crate) fn week_kind_summaries_range(
     snapshot: &ConnectionReadSnapshot,
     day_from: &str,
     day_to: &str,
+    reader: &mut WeekReader,
     kind: AdmittedCategory,
 ) -> WeekKindSummaries {
     let mut grouped: BTreeMap<String, Vec<(Value, String)>> = BTreeMap::new();
@@ -1584,7 +1590,14 @@ pub(crate) fn week_kind_summaries_range(
             summary: false,
             compact: false,
         };
-        let mut result = match search(journal, principal, snapshot, request) {
+        let mut result = match search_beside(
+            journal,
+            principal,
+            snapshot,
+            request,
+            SharedCount::default(),
+            Some(reader),
+        ) {
             Ok(result) => result,
             Err(DispatchError::Tool(error)) => {
                 if page_idx == 0 {
@@ -1738,7 +1751,7 @@ fn execute_validated(
             if request.summary {
                 let shared = crate::shared::count(journal_root, snapshot, &request)
                     .map_err(DispatchError::Tool)?;
-                return search_beside(journal_root, principal, snapshot, request, shared);
+                return search_beside(journal_root, principal, snapshot, request, shared, None);
             }
             #[cfg(feature = "social-memory-dev")]
             match crate::shared::search(journal_root, principal, snapshot, &request) {
@@ -1890,6 +1903,11 @@ fn read_batch(
     let mut segment_links = matches!(tool, ToolName::Fetch)
         .then(|| SegmentLinkContext::new(journal_root, snapshot))
         .flatten();
+    // An idle reader keeps SQLite from rebuilding the WAL index on every
+    // open. Never hold a transaction or share results across batch items.
+    let mut keep_open =
+        references.len() > 1 && matches!(tool, ToolName::Fetch | ToolName::GetEntity);
+    let mut _idle_reader = None;
     for (index, reference) in references.into_iter().enumerate() {
         let request = match tool {
             ToolName::Fetch => ValidatedTool::Fetch(ValidatedFetch { reference, size }),
@@ -1932,6 +1950,17 @@ fn read_batch(
                 "error": {"code": "permission_denied", "message": message.render(ENGLISH)},
             }));
             continue;
+        }
+        if keep_open {
+            keep_open = false;
+            _idle_reader = solstone_core_indexer_store::open_index_reader(journal_root)
+                .ok()
+                .filter(|conn| {
+                    conn.busy_timeout(std::time::Duration::ZERO).is_ok()
+                        && conn
+                            .pragma_query_value(None, "schema_version", |row| row.get::<_, i64>(0))
+                            .is_ok()
+                });
         }
         #[cfg(all(test, feature = "full-tests"))]
         if index != 0
@@ -2614,7 +2643,7 @@ fn search(
     request: ValidatedSearch,
 ) -> Result<Prepared, DispatchError> {
     let shared = SharedCount::default();
-    search_beside(journal_root, principal, snapshot, request, shared)
+    search_beside(journal_root, principal, snapshot, request, shared, None)
 }
 
 /// Searches the owner's own, with what a summary counts of `shared` beside it.
@@ -2624,6 +2653,7 @@ fn search_beside(
     snapshot: &ConnectionReadSnapshot,
     mut request: ValidatedSearch,
     shared: SharedCount,
+    week_reader: Option<&mut WeekReader>,
 ) -> Result<Prepared, DispatchError> {
     let filtered = request.category.is_some()
         || request.content_kinds.is_some()
@@ -2918,10 +2948,13 @@ fn search_beside(
     let mut summary = SearchSummary::default();
     // A location document can span hundreds of chunks but yields one
     // result per day. Browse it once within the usual examination budget.
+    // Week summaries also consume entire pages of notes and photos.
     // Day dedup needs the next batch to exclude days already served.
-    let browse_places = !day_dedup
+    let week_summary = week_reader.is_some();
+    let browse_once = !day_dedup
         && request.query.trim().is_empty()
-        && (request.category == Some(AdmittedCategory::Places)
+        && (week_summary
+            || request.category == Some(AdmittedCategory::Places)
             || request.content_kinds.as_ref().is_some_and(|kinds| {
                 kinds.len() == 1 && kinds.contains(&AdmittedCategory::Places)
             }));
@@ -2948,6 +2981,23 @@ fn search_beside(
         speech_admission.clone(),
     )
     .with_activity_text(activity_search.reader());
+    let index_reader = if let Some(saved) = week_reader {
+        let previous = saved.take();
+        if let Ok(Some(stamp)) = solstone_core_journal_io::file_stamp::FileStamp::at(
+            &solstone_core_indexer_store::db::db_path(journal_root),
+        ) {
+            if let Some((prior, previous)) = previous
+                && prior == stamp
+            {
+                index_reader.reuse_index(previous).map_err(index_error)?;
+            }
+            &mut saved.insert((stamp, index_reader)).1
+        } else {
+            &mut index_reader
+        }
+    } else {
+        &mut index_reader
+    };
     let max_examined = if request.summary || browse_person {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
@@ -2968,7 +3018,7 @@ fn search_beside(
         // batch (and on short first pages processes `limit + 1` rows in one
         // query) so probing for a live-admitted next page costs no extra SQL
         // round-trip on common queries and exact boundaries stay exact.
-        let (batch, process_limit) = if request.summary {
+        let (batch, mut process_limit) = if request.summary {
             // A ranked summary consumes the entire budget. Splitting it
             // reranks every posting for each continuation. Day collapse
             // still needs the exclusions learned in the previous batch.
@@ -2986,7 +3036,7 @@ fn search_beside(
             };
             let process_limit = (max_examined - examined).min(step);
             (process_limit + 1, process_limit)
-        } else if browse_places {
+        } else if browse_once {
             let remaining = max_examined - examined;
             (remaining + 1, remaining)
         } else {
@@ -3004,11 +3054,11 @@ fn search_beside(
             };
             (process_limit + 1, process_limit)
         };
-        let response = index_reader
-            .search_connection(
+        let mut read = |limit| {
+            index_reader.search_connection(
                 &ConnectionSearchRequest {
                     query: resolution.effective_query.clone(),
-                    limit: batch,
+                    limit,
                     start_after: start_after.clone(),
                     activity_records_only: request.person.is_some(),
                     day: request.day.clone(),
@@ -3032,7 +3082,17 @@ fn search_beside(
                     body_days.clone(),
                 ),
             )
-            .map_err(index_error)?;
+        };
+        let response = match read(batch) {
+            // A bad row beyond the ordinary page must not erase an earlier
+            // page. Retry at the normal boundary so the caller keeps it.
+            Err(_) if week_summary && process_limit > request.limit + 1 => {
+                process_limit = request.limit + 1;
+                read(process_limit + 1)
+            }
+            result => result,
+        }
+        .map_err(index_error)?;
         index_coverage_complete &= response.coverage_complete;
         speech_transcripts_indexed &= response.speech_transcripts_indexed;
         degraded |= response.degraded.is_some();
@@ -3147,7 +3207,7 @@ fn search_beside(
             };
             let (served_text, activity_proof, hidden, record, record_identity) =
                 match admit_activity_with_reader(
-                    &mut index_reader,
+                    index_reader,
                     journal_root,
                     &hit.metadata.path,
                     hit.metadata.idx,

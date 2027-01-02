@@ -22260,6 +22260,54 @@ fn get_activity_sources_keeps_embedded_headings_in_one_unit_and_splits_real_kind
 }
 
 #[test]
+fn late_bad_note_keeps_the_first_week_page_as_a_lower_bound() {
+    let journal = fixture();
+    let root = journal.path();
+    for minute in 0..300 {
+        let dir = root.join(format!(
+            "chronicle/20260308/import.text/{:02}{:02}00_0",
+            minute / 60,
+            minute % 60
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("note_transcript.md"),
+            format!("# Entry {minute}\n\nPacking list.\n"),
+        )
+        .unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["notes".into(), "facets".into(), "transcripts".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let conn = rusqlite::Connection::open(solstone_core_indexer_store::db::db_path(root)).unwrap();
+    let changed = conn
+        .execute(
+            "UPDATE chunks SET idx=NULL WHERE path=?",
+            ["20260308/import.text/000000_0/note_transcript.md"],
+        )
+        .unwrap();
+    assert!(changed > 0);
+    drop(conn);
+    let result = probe(
+        &journal,
+        "get_week",
+        json!({"day_from":"20260308","day_to":"20260308","include":["notes"]}),
+    )
+    .unwrap();
+    let notes = &result["days"][0]["summary"]["notes"];
+    // The ordinary search delivers two pages before reaching the malformed chunk.
+    assert_eq!(notes["count"], 200);
+    assert_eq!(notes["count_is_lower_bound"], true);
+}
+
+#[test]
 fn photo_week_summaries_preserve_many_photos_chronological_order_times_and_clean_punctuation() {
     let journal = fixture();
     let root = journal.path();
@@ -22329,8 +22377,9 @@ fn photo_week_summaries_preserve_many_photos_chronological_order_times_and_clean
     )
     .unwrap();
 
-    // Day 3 (20260312): 52 photos to exercise the 50-per-day cap and `more: true`.
-    for i in 0..52 {
+    // Day 3 (20260312): 86 photos. Together with day 1 this crosses the
+    // 100-result internal page as well as the 50-per-day display cap.
+    for i in 0..86 {
         let hour = 8 + i / 6;
         let minute = (i % 6) * 10;
         let seg = format!("{hour:02}{minute:02}00_0");
@@ -22405,7 +22454,7 @@ fn photo_week_summaries_preserve_many_photos_chronological_order_times_and_clean
         assert_eq!(d_empty["items"], json!([]));
 
         let d3 = &day_row("20260312")["summary"]["photos"];
-        assert_eq!(d3["count"], 52, "{d3}");
+        assert_eq!(d3["count"], 86, "{d3}");
         assert_eq!(d3["more"], true, "{d3}");
         let d3_items = d3["items"].as_array().unwrap();
         assert_eq!(d3_items.len(), crate::dispatch::MAX_WEEK_PHOTOS_PER_DAY);
@@ -22454,6 +22503,22 @@ fn photo_week_summaries_preserve_many_photos_chronological_order_times_and_clean
     .unwrap();
     assert!(fetched_fallback.get("time").is_none(), "{fetched_fallback}");
     assert_eq!(fetched_fallback["time_source"], "upload_fallback");
+    // The idle batch reader must leave later items free to see commits.
+    let journal_path = root.to_owned();
+    crate::dispatch::BETWEEN_ITEMS.set(Some(Box::new(move || {
+        let file =
+            journal_path.join("chronicle/20260308/import.image/061500_0/image_transcript.md");
+        fs::remove_file(file).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(&journal_path, true).unwrap();
+    })));
+    let batch = probe(
+        &journal,
+        "fetch",
+        json!({"references":[rows[0]["reference"],rows[0]["reference"]]}),
+    )
+    .unwrap();
+    assert_eq!(batch["items"][0]["result"]["time"], "06:15:00");
+    assert!(batch["items"][1]["error"].is_object(), "{batch}");
 }
 
 #[test]

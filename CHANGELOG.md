@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- your agent spends less time gathering photos and notes for a range of dates.
 - your agent now spends less time finding recent transcripts and counting how often each person spoke.
 - while you're setting up a new journal, "getting started" is now at the top of the today view. status goes above it only when something needs your attention.
 - if your journal's computer can't run a model for thinking, "getting started" now says what thinking does. before, it only said to choose another way.

@@ -218,7 +218,7 @@ pub fn connection_search_withheld_body(
 ///
 /// Reuses one SQLite connection across multiple search batches and
 /// [`Self::read_activity_observation`] calls, and caches
-/// `classification_coverage_complete` after its first check. Each call executes
+/// structural checks until the SQLite version changes. Each call executes
 /// a fresh read with no transaction held open between calls so in-place index
 /// updates remain visible immediately; like [`OwnerIndex`], `solstone_today_anywhere`
 /// and `solstone_body_data_open` are captured once at open and the reader stays on
@@ -230,9 +230,6 @@ pub struct ConnectionIndexReader {
     speech_lines: Option<SpeechLineAdmission>,
     activity_text: Option<crate::ActivityTextReader>,
     connection: Option<Option<QueryConnection>>,
-    coverage_complete: Option<bool>,
-    #[cfg(any(test, feature = "test-hooks"))]
-    coverage_calls: usize,
 }
 
 impl ConnectionIndexReader {
@@ -252,16 +249,28 @@ impl ConnectionIndexReader {
             speech_lines,
             activity_text: None,
             connection: None,
-            coverage_complete: None,
-            #[cfg(any(test, feature = "test-hooks"))]
-            coverage_calls: 0,
         }
     }
 
     #[cfg(any(test, feature = "test-hooks"))]
     #[must_use]
     pub fn coverage_calls(&self) -> usize {
-        self.coverage_calls
+        self.connection
+            .as_ref()
+            .and_then(Option::as_ref)
+            .map_or(0, |conn| conn.checks.borrow().coverage_calls)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn mapping_calls(&self) -> usize {
+        self.connection
+            .as_ref()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .checks
+            .borrow()
+            .mapping_calls
     }
 
     /// Check the words an agent may see before choosing a page or retrying.
@@ -271,24 +280,49 @@ impl ConnectionIndexReader {
         self
     }
 
+    /// Continue on the same index within a range request. The caller checks
+    /// that the file has not been replaced. Reinstall every admission and
+    /// source reader, including those backed by files outside SQLite.
+    pub fn reuse_index(&mut self, previous: Self) -> Result<(), IndexAccessError> {
+        if self.journal == previous.journal
+            && self.connection.is_none()
+            && let Some(Some(prior)) = previous.connection
+        {
+            let boundary = QueryBoundary::Connection(self.boundary.clone());
+            let opened = configure_reader(&self.journal, &boundary, prior.connection, prior.path)
+                .inspect(|reader| {
+                    reader.checks.replace(prior.checks.into_inner());
+                });
+            self.install(opened)?;
+        }
+        Ok(())
+    }
+
+    fn install(
+        &mut self,
+        opened: Result<QueryConnection, IndexAccessError>,
+    ) -> Result<(), IndexAccessError> {
+        self.connection = Some(match opened {
+            Ok(mut connection) => {
+                if let Some(admission) = &self.possible_names {
+                    connection.admit_possible_names(Arc::clone(admission))?;
+                }
+                if let Some(admission) = &self.speech_lines {
+                    connection.admit_speech_lines(Arc::clone(admission))?;
+                }
+                connection.admit_activity_text(self.activity_text.take())?;
+                Some(connection)
+            }
+            Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => None,
+            Err(error) => return Err(error),
+        });
+        Ok(())
+    }
+
     fn ensure_open(&mut self) -> Result<Option<&mut QueryConnection>, IndexAccessError> {
         if self.connection.is_none() {
             let query_boundary = QueryBoundary::Connection(self.boundary.clone());
-            let opened = match open_index_reader(&self.journal, &query_boundary) {
-                Ok(mut connection) => {
-                    if let Some(admission) = &self.possible_names {
-                        connection.admit_possible_names(Arc::clone(admission))?;
-                    }
-                    if let Some(admission) = &self.speech_lines {
-                        connection.admit_speech_lines(Arc::clone(admission))?;
-                    }
-                    connection.admit_activity_text(self.activity_text.take())?;
-                    Some(connection)
-                }
-                Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => None,
-                Err(error) => return Err(error),
-            };
-            self.connection = Some(opened);
+            self.install(open_index_reader(&self.journal, &query_boundary))?;
         }
         Ok(self.connection.as_mut().expect("opened above").as_mut())
     }
@@ -304,21 +338,12 @@ impl ConnectionIndexReader {
         let compilation = journal_query(&request.query, reference_date, Some(&self.journal));
         let boundary = self.boundary.clone();
         let speech_lines_only = self.speech_lines.is_some();
-        let cached_coverage = self.coverage_complete;
-        if self.ensure_open()?.is_none() {
+        let Some(connection) = self.ensure_open()? else {
             return Ok(empty_connection_response(
                 compilation.temporal.remaining_text.clone(),
             ));
-        }
-        let connection = self
-            .connection
-            .as_mut()
-            .expect("opened above")
-            .as_mut()
-            .expect("present");
-        let mut coverage_complete = cached_coverage;
-        let mut ran_coverage = false;
-        let result = search_connection_on_open(
+        };
+        search_connection_on_open(
             connection,
             &boundary,
             request,
@@ -326,17 +351,7 @@ impl ConnectionIndexReader {
             compilation,
             Some(body_entries),
             speech_lines_only,
-            &mut coverage_complete,
-            &mut ran_coverage,
-        );
-        if ran_coverage {
-            self.coverage_complete = coverage_complete;
-            #[cfg(any(test, feature = "test-hooks"))]
-            {
-                self.coverage_calls += 1;
-            }
-        }
-        result
+        )
     }
 
     /// Read one indexed observation on the reused connection using a fresh query.
@@ -385,8 +400,6 @@ fn search_connection_admitting(
     if let Some(speech_admission) = speech_lines {
         connection.admit_speech_lines(speech_admission)?;
     }
-    let mut coverage_complete = None;
-    let mut ran_coverage = false;
     search_connection_on_open(
         &mut connection,
         boundary,
@@ -395,8 +408,6 @@ fn search_connection_admitting(
         compilation,
         body_entries,
         speech_lines_only,
-        &mut coverage_complete,
-        &mut ran_coverage,
     )
 }
 
@@ -409,8 +420,6 @@ fn search_connection_on_open(
     compilation: QueryCompilation,
     body_entries: Option<BodyEntryAdmission>,
     speech_lines_only: bool,
-    cached_coverage: &mut Option<bool>,
-    ran_coverage: &mut bool,
 ) -> Result<ConnectionSearchResponse, IndexAccessError> {
     let no_tokenizable_term = matches!(compilation.outcome, CompileOutcome::NoTokenizableTerm);
     let strava_lines = boundary.categories().contains(&AdmittedCategory::Body);
@@ -430,13 +439,17 @@ fn search_connection_on_open(
         strava_lines,
         only_body: false,
     });
-    let mut resolve_coverage = |conn: &QueryConnection| -> Result<bool, IndexAccessError> {
-        if let Some(value) = *cached_coverage {
+    let resolve_coverage = |conn: &QueryConnection| -> Result<bool, IndexAccessError> {
+        let mut checks = conn.current_checks()?;
+        if let Some(value) = checks.classified {
             return Ok(value);
         }
+        #[cfg(any(test, feature = "test-hooks"))]
+        {
+            checks.coverage_calls += 1;
+        }
         let value = conn.classification_coverage_complete()?;
-        *cached_coverage = Some(value);
-        *ran_coverage = true;
+        checks.classified = Some(value);
         Ok(value)
     };
     // A query with no searchable word still lists a bounded day range, as an
@@ -1576,7 +1589,7 @@ fn register_indexed_permissions(
         },
     )?;
     let topic_root = journal.clone();
-    let last_topic = std::cell::RefCell::new(None::<(String, Option<TopicDocument>)>);
+    let last_topic = std::cell::RefCell::new(None::<(String, Option<i64>, Option<TopicDocument>)>);
     connection.create_scalar_function(
         "solstone_current_topic_chunk",
         6,
@@ -1588,18 +1601,28 @@ fn register_indexed_permissions(
             let grant = ctx.get_raw(3).as_i64()?;
             let selection = ctx.get_raw(4).as_i64()?;
             let has_kind_filter = ctx.get_raw(5).as_i64()? != 0;
+            if has_kind_filter && selection == 0 {
+                return Ok(false);
+            }
+            let selected = has_kind_filter.then_some(selection);
             let mut last = last_topic.borrow_mut();
-            if !last.as_ref().is_some_and(|(old, _)| old == path) {
+            if !last
+                .as_ref()
+                .is_some_and(|(old, filter, _)| old == path && *filter == selected)
+            {
                 *last = Some((
                     path.to_owned(),
-                    topic_root
-                        .as_deref()
-                        .and_then(|root| TopicDocument::read(root, path)),
+                    selected,
+                    topic_root.as_deref().and_then(|root| {
+                        TopicDocument::read_for_search(root, path, has_kind_filter, |kind| {
+                            kind_mask([kind]) & selection != 0
+                        })
+                    }),
                 ));
             }
             Ok(last
                 .as_ref()
-                .and_then(|(_, doc)| doc.as_ref())
+                .and_then(|(_, _, doc)| doc.as_ref())
                 .is_some_and(|doc| {
                     let required = kind_mask(doc.required_kinds());
                     required & grant == required
@@ -1646,7 +1669,11 @@ fn register_indexed_permissions(
                 .is_some_and(|chunk| chunk.markdown.trim() == text))
         },
     )?;
-    let paths = Mutex::new(BTreeMap::new());
+    // Only import summaries consult a manifest. Other permissions are
+    // pure path lookups. Keep adjacent chunks cheap without retaining
+    // the entire file list during a sparse browse.
+    let summaries = std::cell::RefCell::new(BTreeMap::new());
+    let last_path = std::cell::RefCell::new((String::new(), None));
     connection.create_scalar_function(
         "solstone_indexed_permission",
         2,
@@ -1661,12 +1688,19 @@ fn register_indexed_permissions(
             let Some(_stored) = stored else {
                 return Ok(None);
             };
-            let mut paths = paths
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let category = paths
-                .entry(path.to_owned())
-                .or_insert_with(|| agent_indexed_permission(journal.as_deref(), path));
+            let mut last = last_path.borrow_mut();
+            if last.0 != path {
+                last.1 = if path.ends_with("summary.md") {
+                    *summaries
+                        .borrow_mut()
+                        .entry(path.to_owned())
+                        .or_insert_with(|| agent_indexed_permission(journal.as_deref(), path))
+                } else {
+                    agent_indexed_permission(journal.as_deref(), path)
+                };
+                path.clone_into(&mut last.0);
+            }
+            let category = last.1;
             Ok(category.map(AdmittedCategory::as_str))
         },
     )?;
@@ -2044,7 +2078,20 @@ impl OwnerIndex {
     }
 }
 
+#[derive(Default)]
+struct IndexChecks {
+    prefix: Option<(EffectiveDateConstraint, Arc<Vec<i64>>)>,
+    version: (i64, u64),
+    classified: Option<bool>,
+    mapped: bool,
+    #[cfg(any(test, feature = "test-hooks"))]
+    coverage_calls: usize,
+    #[cfg(test)]
+    mapping_calls: usize,
+}
+
 pub(crate) struct QueryConnection {
+    checks: std::cell::RefCell<IndexChecks>,
     connection: Connection,
     path: PathBuf,
     activity_text: bool,
@@ -2064,6 +2111,27 @@ pub(crate) struct QueryConnection {
 }
 
 impl QueryConnection {
+    // data_version is comparable only on this SQLite connection. A writer
+    // commit invalidates both proofs. Never retain a live admission here.
+    fn current_checks(&self) -> Result<std::cell::RefMut<'_, IndexChecks>, IndexAccessError> {
+        let version = (
+            matching::data_version(&self.connection).map_err(|e| self.classify(e))?,
+            self.connection.total_changes(),
+        );
+        let mut checks = self.checks.borrow_mut();
+        if checks.version != version {
+            *checks = IndexChecks {
+                version,
+                #[cfg(any(test, feature = "test-hooks"))]
+                coverage_calls: checks.coverage_calls,
+                #[cfg(test)]
+                mapping_calls: checks.mapping_calls,
+                ..Default::default()
+            };
+        }
+        Ok(checks)
+    }
+
     fn admit_activity_text(
         &mut self,
         read: Option<crate::ActivityTextReader>,
@@ -2691,6 +2759,15 @@ fn open_index_reader(
     connection
         .execute_batch("PRAGMA busy_timeout=5000;")
         .map_err(|error| classify_sql_error(path.clone(), error))?;
+    configure_reader(journal, boundary, connection, path)
+}
+
+fn configure_reader(
+    journal: &Path,
+    boundary: &QueryBoundary,
+    connection: Connection,
+    path: PathBuf,
+) -> Result<QueryConnection, IndexAccessError> {
     let mut connection = QueryConnection::new(connection, path)?;
     if let QueryBoundary::Connection(grant) = boundary
         && (grant.facet_filter().is_some() || grant.checks_transaction_scope())
@@ -3587,6 +3664,7 @@ impl QueryConnection {
         register_body_data_open(&connection, path.parent().and_then(Path::parent))
             .map_err(|error| classify_sql_error(path.clone(), error))?;
         Ok(Self {
+            checks: Default::default(),
             connection,
             path,
             body_entries,
@@ -3892,16 +3970,24 @@ impl QueryConnection {
         }
         // Like the MATCH path, fall back if a writer left a row unmapped.
         // FTS5's document-size table enumerates row IDs without their text.
-        let missing: bool = snapshot
-            .query_row(
-                "SELECT EXISTS (SELECT 1 FROM chunks_docsize d LEFT JOIN chunk_sources s \
+        let mut checks = self.current_checks()?;
+        if !checks.mapped {
+            #[cfg(test)]
+            {
+                checks.mapping_calls += 1;
+            }
+            let missing: bool = snapshot
+                .query_row(
+                    "SELECT EXISTS (SELECT 1 FROM chunks_docsize d LEFT JOIN chunk_sources s \
              ON s.rowid=d.id WHERE s.rowid IS NULL)",
-                [],
-                |row| row.get(0),
-            )
-            .map_err(|e| self.classify(e))?;
-        if missing {
-            return Ok(None);
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(|e| self.classify(e))?;
+            if missing {
+                return Ok(None);
+            }
+            checks.mapped = true;
         }
         let dates = request.day.as_ref().map_or_else(
             || EffectiveDateConstraint::Range {
@@ -3919,18 +4005,33 @@ impl QueryConnection {
         };
         append_connection_start_after(&mut keys, request.start_after.as_ref());
         append_excluded_days(&mut keys, &request.exclude_days);
-        let ids = snapshot
-            .prepare(&format!(
-                "SELECT rowid FROM chunk_sources WHERE {} \
+        // The prefix must use real text rows for admission. A legacy writer
+        // may reuse a row ID with a different path in the mapping.
+        // First pages for different kinds use the same ordered IDs. Only
+        // share this bounded list without a cursor or day exclusions.
+        let first = request.start_after.is_none() && request.exclude_days.is_empty();
+        let ids =
+            if first && let Some((_, ids)) = checks.prefix.as_ref().filter(|(d, _)| *d == dates) {
+                Arc::clone(ids)
+            } else {
+                let ids = snapshot
+                    .prepare(&format!(
+                        "SELECT rowid FROM chunk_sources WHERE {} \
              ORDER BY COALESCE(day, '') DESC, path DESC, idx DESC, rowid ASC LIMIT {}",
-                keys.where_clause,
-                WINDOW + 1
-            ))
-            .and_then(|mut stmt| {
-                stmt.query_map(params_from_iter(&keys.params), |row| row.get::<_, i64>(0))?
-                    .collect::<rusqlite::Result<Vec<_>>>()
-            })
-            .map_err(|e| self.classify(e))?;
+                        keys.where_clause,
+                        WINDOW + 1
+                    ))
+                    .and_then(|mut stmt| {
+                        stmt.query_map(params_from_iter(&keys.params), |row| row.get::<_, i64>(0))?
+                            .collect::<rusqlite::Result<Vec<_>>>()
+                    })
+                    .map_err(|e| self.classify(e))?;
+                let ids = Arc::new(ids);
+                if first {
+                    checks.prefix = Some((dates, Arc::clone(&ids)));
+                }
+                ids
+            };
         let (extra, joins) = self.hit_projection()?;
         let mut hits = Vec::new();
         let mut admit = |batch: &[i64]| -> Result<bool, IndexAccessError> {
@@ -5870,6 +5971,75 @@ mod first_page_tests {
                     .unwrap()
             )
         );
+        // A legacy conversation can carry the transcripts category. Its
+        // path still admits it to Messages, even beyond the sorted prefix.
+        reader.connection.execute_batch(
+            "INSERT INTO chunks(content,path,day,idx) VALUES
+              ('message','20261201/import.claude/120000_60/conversation_transcript.jsonl','20261201',7),
+              ('denied','20261201/import.claude/130000_60/conversation_transcript.jsonl','20261201',9);
+             INSERT INTO chunk_classification SELECT path,idx=7,0,'transcripts' FROM chunks WHERE rowid>8401;
+             INSERT INTO chunk_sources(rowid,path,day,idx) SELECT rowid,path,day,idx FROM chunks WHERE rowid>8401;"
+        ).unwrap();
+        let messages = ConnectionBoundary::from_category_tokens(
+            ["Messages"],
+            crate::ConnectionScope::WholeJournal,
+        )
+        .unwrap()
+        .filtered_to(Some(AdmittedCategory::Messages));
+        let mut messages_plan = SqlPlan {
+            where_clause: "1=1".into(),
+            params: Vec::new(),
+            has_live_match_expression: false,
+            key: Some(KeyPlan {
+                match_expression: None,
+                clause: "1=1".into(),
+                params: Vec::new(),
+            }),
+        };
+        append_connection_prefilter(&mut messages_plan, &messages, true);
+        let admitted = reader
+            .browse_window(&messages_plan, &open, &messages)
+            .unwrap()
+            .unwrap();
+        let exhaustive = reader
+            .fetch_connection_hits(&messages_plan, open.limit, Order::Recency, None, false)
+            .unwrap();
+        assert_eq!(indices(&admitted), indices(&exhaustive));
+        assert_eq!(indices(&admitted), [7]);
+        // A stale topic key beyond the prefix must not veto a real message.
+        reader.connection.execute_batch(
+            "UPDATE chunk_sources SET path='20261101/talk/090000_300/talents/topics.md' WHERE idx=7 AND path LIKE '%conversation_transcript.jsonl';
+             INSERT INTO chunk_classification VALUES('20261101/talk/090000_300/talents/topics.md',1,0,'transcripts');"
+        ).unwrap();
+        let stale = reader
+            .browse_window(&messages_plan, &open, &messages)
+            .unwrap()
+            .unwrap();
+        assert_eq!(indices(&stale), indices(&exhaustive));
+        reader
+            .connection
+            .execute(
+                "UPDATE chunk_sources SET path='gone.md' WHERE idx=7 AND path LIKE '%topics.md'",
+                [],
+            )
+            .unwrap();
+        for bounded in [
+            ConnectionSearchRequest {
+                day: Some("20261201".into()),
+                ..open.clone()
+            },
+            ConnectionSearchRequest {
+                day_from: Some("20261201".into()),
+                day_to: Some("20261201".into()),
+                ..open.clone()
+            },
+        ] {
+            let actual = reader
+                .browse_window(&messages_plan, &bounded, &messages)
+                .unwrap()
+                .unwrap();
+            assert_eq!(indices(&actual), indices(&exhaustive));
+        }
         reader
             .connection
             .execute("DELETE FROM chunk_sources WHERE idx=48", [])

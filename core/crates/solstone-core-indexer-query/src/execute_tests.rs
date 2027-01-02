@@ -7320,6 +7320,58 @@ fn a_view_an_earlier_build_left_in_the_index_is_dropped_on_open() {
 }
 
 #[test]
+fn range_reader_refreshes_provenance_without_an_index_write() {
+    use solstone_core_format::content::topics::{PROVENANCE_FILE, provenance};
+    let root = temp_root("range-reader-provenance");
+    let dir = "chronicle/20250402/talk/090000_300/talents";
+    let text = "## Topics\n\n- loaf bakery loaf sourdough loaf\n";
+    write_rel(&root, &format!("{dir}/topics.md"), text);
+    let proof = format!("{dir}/{PROVENANCE_FILE}");
+    write_rel(
+        &root,
+        &proof,
+        &provenance(text, Some(&BTreeSet::from([AdmittedCategory::Transcripts]))).to_string(),
+    );
+    scan_journal(&root, true).unwrap();
+    let open = || {
+        crate::ConnectionIndexReader::new(
+            &root,
+            connection_boundary(&["transcripts"], ConnectionScope::WholeJournal)
+                .filtered_to(Some(AdmittedCategory::Transcripts)),
+            None,
+            None,
+        )
+    };
+    let search = |reader: &mut crate::ConnectionIndexReader| {
+        reader
+            .search_connection(
+                &ConnectionSearchRequest {
+                    day_from: Some("20250401".into()),
+                    day_to: Some("20250403".into()),
+                    limit: 10,
+                    ..Default::default()
+                },
+                reference_date(),
+                std::sync::Arc::new(|_, _, _| false),
+            )
+            .unwrap()
+            .results
+    };
+    let mut first = open();
+    assert!(!search(&mut first).is_empty());
+    fs::remove_file(root.join(proof)).unwrap();
+    let mut next = open();
+    next.reuse_index(first).unwrap();
+    assert_eq!(next.coverage_calls(), 1);
+    assert_eq!(next.mapping_calls(), 1);
+    assert!(search(&mut next).is_empty());
+    assert_eq!(next.mapping_calls(), 1);
+    assert_eq!(next.coverage_calls(), 1);
+    drop(next);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn connection_index_reader_caches_coverage_and_observes_live_writes() {
     use std::sync::Arc;
 
@@ -7385,6 +7437,30 @@ fn connection_index_reader_caches_coverage_and_observes_live_writes() {
     assert!(!second.coverage_complete);
     assert_eq!(reader.coverage_calls(), 1);
 
+    let mut next = crate::ConnectionIndexReader::new(&root, boundary.clone(), None, None);
+    next.reuse_index(reader).unwrap();
+    let mut reader = next;
+    assert_eq!(reader.coverage_calls(), 1);
+    assert!(
+        !reader
+            .search_connection(&req, reference_date(), allow_body())
+            .unwrap()
+            .coverage_complete
+    );
+    assert_eq!(reader.coverage_calls(), 1);
+    let writer = Connection::open(db_path(&root)).unwrap();
+    writer
+        .execute_batch("UPDATE chunk_classification_backfill SET completed=1")
+        .unwrap();
+    drop(writer);
+    assert!(
+        reader
+            .search_connection(&req, reference_date(), allow_body())
+            .unwrap()
+            .coverage_complete
+    );
+    assert_eq!(reader.coverage_calls(), 2);
+
     // Reused reader observes live in-place index mutations on `read_activity_observation`.
     let conn = Connection::open(db_path(&root)).unwrap();
     let (row_id, path, idx): (i64, String, i64) = conn
@@ -7395,6 +7471,37 @@ fn connection_index_reader_caches_coverage_and_observes_live_writes() {
         )
         .unwrap();
     drop(conn);
+
+    let blank = ConnectionSearchRequest {
+        day_from: Some("20260105".into()),
+        day_to: Some("20260105".into()),
+        limit: 10,
+        ..Default::default()
+    };
+    let read_blank = |reader: &mut crate::ConnectionIndexReader| {
+        reader
+            .search_connection(&blank, reference_date(), allow_body())
+            .unwrap()
+            .results
+            .into_iter()
+            .map(|r| r.row_id)
+            .collect::<Vec<_>>()
+    };
+    let ids = read_blank(&mut reader);
+    assert!(ids.contains(&row_id));
+    let before = reader.mapping_calls();
+    assert_eq!(read_blank(&mut reader), ids);
+    assert_eq!(reader.mapping_calls(), before);
+    let writer = Connection::open(db_path(&root)).unwrap();
+    assert_eq!(
+        writer
+            .execute("DELETE FROM chunk_sources WHERE rowid=?", [row_id])
+            .unwrap(),
+        1
+    );
+    drop(writer);
+    assert_eq!(read_blank(&mut reader), ids);
+    assert_eq!(reader.mapping_calls(), before + 1);
 
     let obs_before = reader
         .read_activity_observation(&path, idx, row_id, 64 * 1024)

@@ -270,6 +270,8 @@ pub struct Pack {
     header: Header,
     /// (tile key, block offset, block length), sorted by key.
     directory: Vec<(u64, u64, u32)>,
+    /// First directory entry at each zoom, plus the end of the last.
+    zoom_starts: [usize; MAX_ZOOM as usize + 2],
     source: Source,
     cache: Mutex<VecDeque<(u64, Arc<Block>)>>,
     outlines: Mutex<VecDeque<DecodedOutline>>,
@@ -472,6 +474,10 @@ impl Pack {
         Ok(Self {
             kind,
             header,
+            zoom_starts: std::array::from_fn(|z| {
+                let first = tile_key(z as u32, 0, 0);
+                entries.partition_point(|entry| entry.0 < first)
+            }),
             directory: entries,
             source,
             cache: Mutex::new(VecDeque::new()),
@@ -503,6 +509,11 @@ impl Pack {
     fn blocks_touching(&self, west: f64, south: f64, east: f64, north: f64) -> Vec<usize> {
         let mut found = Vec::new();
         for z in 0..=MAX_ZOOM {
+            let start = self.zoom_starts[z as usize];
+            let level = &self.directory[start..self.zoom_starts[z as usize + 1]];
+            if level.is_empty() {
+                continue;
+            }
             let tiles = 1u64 << z;
             let width = 360.0 / tiles as f64;
             let height = 180.0 / tiles as f64;
@@ -516,8 +527,8 @@ impl Pack {
             for x in column(west - width)..=column(east + width) {
                 for y in row(south - height)..=row(north + height) {
                     let key = tile_key(z, x, y);
-                    if let Ok(index) = self.directory.binary_search_by_key(&key, |entry| entry.0) {
-                        found.push(index);
+                    if let Ok(index) = level.binary_search_by_key(&key, |entry| entry.0) {
+                        found.push(start + index);
                     }
                 }
             }
@@ -554,7 +565,7 @@ impl Pack {
                 .cache
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
-            if let Some(found) = cache.iter().position(|(cached, _)| *cached == offset) {
+            if let Some(found) = cache.iter().rposition(|(cached, _)| *cached == offset) {
                 let hit = cache.remove(found).expect("found in the cache");
                 let block = Arc::clone(&hit.1);
                 cache.push_back(hit);
@@ -573,7 +584,7 @@ impl Pack {
             .cache
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(found) = cache.iter().position(|(cached, _)| *cached == offset) {
+        if let Some(found) = cache.iter().rposition(|(cached, _)| *cached == offset) {
             let existing = cache.remove(found).expect("found in the cache");
             let hit = Arc::clone(&existing.1);
             cache.push_back(existing);
@@ -726,6 +737,14 @@ impl Pack {
                 continue;
             };
             for venue in venues {
+                // Great-circle distance is at least the latitude separation.
+                // The sphere in distance_m has just over 111,195 m per degree.
+                if latitude.abs() <= 90.0
+                    && venue.latitude.abs() <= 90.0
+                    && (latitude - venue.latitude).abs() * METRES_PER_DEGREE > radius_m
+                {
+                    continue;
+                }
                 let distance = distance_m(latitude, longitude, venue.latitude, venue.longitude);
                 if distance <= radius_m {
                     found.push((venue.clone(), distance));
@@ -860,6 +879,17 @@ pub(crate) mod tests {
             assert_eq!(found[0].0.category, "coffee_shop");
             assert_eq!(found[0].0.confidence, 93);
             assert_eq!(pack.venues_within(LAT, LON, 100.0).unwrap().len(), 4);
+            // Move directly north so the latitude bound is tight.
+            let venue = &found[0].0;
+            let north = venue.latitude + 0.0003;
+            let radius = distance_m(north, venue.longitude, venue.latitude, venue.longitude);
+            for (margin, expected) in [(radius, true), (radius - 0.001, false)] {
+                let nearby = pack.venues_within(north, venue.longitude, margin).unwrap();
+                assert_eq!(
+                    nearby.iter().any(|(item, _)| item.name == venue.name),
+                    expected
+                );
+            }
         }
     }
 
