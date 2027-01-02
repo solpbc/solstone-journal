@@ -2334,6 +2334,41 @@ async function main() {
     assert.ok(await changed({ settled: false }));
   });
 
+  await runner.test('the page reports itself ready from the read that drew it', async () => {
+    const answer = (items) => jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: items.length, total: items.length, items });
+    const overtaken = {
+      'a change on the live stream': (env) => env.appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: 1 }),
+      'the live stream opening': (env) => env.appEvents.setConnected(true),
+    };
+    for (const [name, overtake] of Object.entries(overtaken)) {
+      for (const [last, state] of [[answer([]), 'empty'], [answer([makeItem(ID1)]), 'content'], [jsonResponse(503, {}), 'error']]) {
+        const reads = [];
+        const env = mountNotifications({
+          appEvents: makeAppEvents({ initialConnected: false }),
+          fetch: () => { const read = deferred(); reads.push(read); return read.promise; },
+        });
+        await flush();
+        overtake(env);
+        await flush();
+        assert.strictEqual(reads.length, 2, `${name} starts a second read`);
+        reads[0].resolve(answer([]));
+        await flush();
+        assert.ok(env.root.querySelector('[data-notice-state="loading"]'), 'the overtaken read draws nothing');
+        assert.deepStrictEqual(env.ctx.readyStates, [], `${name}: nothing is drawn, so nothing is ready`);
+        reads[1].resolve(last);
+        await flush();
+        assert.deepStrictEqual(env.ctx.readyStates, [state], name);
+        if (state === 'error') env.root.querySelector('[data-action="retry"]').click();
+        else env.appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: 2 });
+        await flush();
+        reads[2].resolve(answer([makeItem(ID1)]));
+        await flush();
+        // Only a page that failed has something to add: that it is there after all.
+        assert.deepStrictEqual(env.ctx.readyStates, state === 'error' ? ['error', 'content'] : [state], name);
+      }
+    }
+  });
+
   await runner.test('what the view says it needs is what opening it asks for', async () => {
     for (const [pathname, reads] of [['/app/notifications/', 1], ['/app/notifications/' + ID1, 2]]) {
       const env = mountNotifications({

@@ -199,6 +199,9 @@
     let hostTicket = 0;
     let navStamp = 0;
     let closed = false;
+    // Whether the first reads have ended, and what the shell was told then.
+    let opened = false;
+    let told = null;
     // Answers once the view has gone. No read of its own does after that.
     let sayGone;
     const gone = new Promise((resolve) => { sayGone = resolve; });
@@ -557,6 +560,17 @@
         + '</article>';
     }
 
+    // Tells the shell how the first load ended, and a failed one again once the list
+    // is there after all. A first read that a newer one overtook has drawn nothing
+    // yet, so the newer one tells it.
+    function tellReady() {
+      if (!opened || phase === 'loading' || closed || env.ctx?.disposed) return;
+      const state = phase === 'ok' ? (items.length ? 'content' : 'empty') : 'error';
+      if (told === state || (told && told !== 'error')) return;
+      told = state;
+      env.ctx?.ready?.(state);
+    }
+
     function paint() {
       forgetShown();
       const active = doc.activeElement;
@@ -681,6 +695,7 @@
           }
         } else if (again && typeof again.focus === 'function') again.focus();
       }
+      tellReady();
     }
 
     // The list with one that isn't in it, before the first older one. The rest stay
@@ -1933,9 +1948,8 @@
     const listPromise = readList();
     const ready = Promise.all([listPromise, detailPromise || hostPromise]).then(() => {
       if (closed || (env.ctx && env.ctx.disposed)) return;
-      if (env.ctx && typeof env.ctx.ready === 'function') {
-        env.ctx.ready(phase === 'ok' ? (items.length ? 'content' : 'empty') : 'error');
-      }
+      opened = true;
+      tellReady();
       const focusOpen = openId;
       const focusNow = () => {
         if (closed || openId !== focusOpen || !focusOpen) return;
