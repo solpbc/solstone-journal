@@ -6,6 +6,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.130] - 2027-01-02
+
 ### Added
 
 - on the tiles view, you can now bring back a tile you dismissed from "tiles to try". choose undo right away, or open "dismissed" at the end of the list later.
@@ -19,11 +21,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the agents view now opens with its title and a line about what an agent can read.
 - if your saved week covers the same seven days as a calendar week in your journal, they're now one page, with links to the week before and the week after. links you already have still work.
 - in an activity, a line from a speaker your journal has numbered but can't name now starts with words like "Speaker 1 said:". the activities you already have now say this too.
-- on the today view and in your week, small links such as "open experiences" and "open in activities" are easier to tap.
+- on tablets and other wider screens, small links on the today view and in your week, such as "open experiences" and "open in activities", are easier to tap.
 
 ### Fixed
 
-- encrypted backups operated by sol pbc used to include the credential your journal uses to reach that backup storage, and replacing your recovery key left it unchanged. someone who had already opened your backup could use it to read newer backups or delete the backup even after you replaced your recovery key. new backups leave that credential out (journal exports still keep it), your journal replaces an older credential on its own at the next backup, and replacing your recovery key now switches to a new credential automatically.
+- encrypted backups operated by sol pbc used to include the credential your journal uses to reach that backup storage, and replacing your recovery key left it unchanged. someone who had already opened your backup could use it to read newer backups or delete the backup even after you replaced your recovery key. new backups leave that credential out (journal exports still keep it), your journal replaces an older credential on its own at the next backup, and replacing your recovery key now switches to a new credential automatically. after the credential is replaced, someone who already opened your backup may still get to where it's stored for up to three more days, or longer if they can sign in to the services portal as you. if someone may have opened your backup, open "replace your recovery key" in the backup view and follow the steps there, even if you've replaced your key before.
 - if you saved thousands of likes from Bluesky, moving them to trash could take a long time. moving them, recovering them and erasing them from trash are now faster.
 - if you hadn't chosen where the thinking happens, an older recording could stay without a transcript after an update. your journal now tries again when speech recognition is ready.
 - if you tried to delete something in the memories view while your journal was busy, the view didn't say why it couldn't. it now says your journal is busy with another job.
@@ -33,7 +35,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a folder could still count a photo as waiting after your journal left it out because no face matched. if you later choose to keep it, your journal asks for it again.
 - in a facet, clicking a day in someone's "notes over time" did nothing. now you can click a day twice to see that day's notes, or click two days to see the notes from those days and the days between.
 - in backup setup, the button that confirms your recovery key said "turn on backup" even before you'd chosen where backups go, when all it did was confirm the key. it now says "confirm key" until you've chosen.
-- in the sources view, the list of what a device can add used to say computer sound on a mac or on linux comes with screen. it now says computer sound is part of audio.
+- in the sources view, the list of what a device can add used to say computer sound on a mac or on linux comes with "screen". it now says computer sound is part of "audio".
 - some small text in the memories, activities, items, tiles and year views now has more contrast, so it's easier to read. on the network view, the two choices for how your devices reach your journal now line up.
 - today's summary sometimes started by talking about you by name, as if you were someone else. when your journal notices that, it now writes the summary again. if the second try does the same, neither is used, and today's summary stays as it was.
 - searching for a place could fill a day's results with single location readings, minutes apart. each place now shows once a day with its other times beside it, and each time opens the map at that stop or reading when it can.
