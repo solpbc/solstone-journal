@@ -477,3 +477,40 @@ fn first_setup_saves_only_a_destination_that_can_be_used() {
         assert!(!destination_usable(reason), "{reason}");
     }
 }
+
+#[test]
+fn setup_distinguishes_a_key_left_behind_from_an_unreadable_listing() {
+    let journal = tempfile::tempdir().unwrap();
+    let config = journal.path().join("config");
+    std::fs::create_dir(&config).unwrap();
+    let old = "a".repeat(64);
+    std::fs::write(
+        config.join("journal.json"),
+        json!({"backup":{"left_behind_key_ids":[old]}}).to_string(),
+    )
+    .unwrap();
+    for (listed, reason) in [
+        (
+            r#"[{"id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","current":true},{"id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","current":false}]"#,
+            "backup_setup_changed",
+        ),
+        ("not a listing", "failed"),
+    ] {
+        let storage = Storage {
+            instead: Some(("key", 0, listed, "")),
+            ..Storage::with(&["daily"], &[])
+        };
+        let refusal = init_own_repository(
+            journal.path(),
+            &storage,
+            &destination(),
+            "daily",
+            "recovery",
+            Path::new(RESTIC),
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(refusal.reason_code(), reason);
+        assert_eq!(storage.asked(), ["cat config", "key list"]);
+    }
+}

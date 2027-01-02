@@ -65,6 +65,8 @@ pub enum RepoError {
     /// A set-up there was cut short between its key and its config. restic won't
     /// finish it, or start another over it.
     HalfMade,
+    /// The repository still contains a key the owner left behind.
+    LeftBehind,
     /// What a later look at the repository found instead of a key that opens it.
     Unusable(DestinationStatus),
     /// restic didn't run, or not to its end: the kind of error.
@@ -230,11 +232,11 @@ pub fn check_rejoin(
     }
     let list = |key| strict_key_list(runner, destination, key, restic, Some(LOOK_LIMIT));
     let rows = list(opens)?;
-    if rows
-        .iter()
-        .any(|(id, _)| !full_key_id(id) || left.contains(id))
-    {
+    if rows.iter().any(|(id, _)| !full_key_id(id)) {
         return Err(RepoError::Failed);
+    }
+    if rows.iter().any(|(id, _)| left.contains(id)) {
+        return Err(RepoError::LeftBehind);
     }
     if opens != recovery && rows.len() > 1 {
         let current = list(recovery)?;

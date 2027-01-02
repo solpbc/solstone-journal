@@ -269,6 +269,7 @@ impl OwnSetupRefusal {
             Self::Found(status) => status.reason_code,
             Self::Failed(RepoError::Unusable(status)) => status.reason_code,
             Self::Failed(RepoError::HalfMade) => "setup_cut_short",
+            Self::Failed(RepoError::LeftBehind) => "backup_setup_changed",
             Self::Failed(RepoError::Key(error)) => error.reason_code,
             Self::Failed(_) => "failed",
         }
