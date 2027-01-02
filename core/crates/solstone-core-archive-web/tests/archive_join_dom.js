@@ -100,6 +100,66 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
     assert.ok(page.says('join.newer.backup'), page.text());
   });
 
+  await test('the journal is told what the page said of the key, and refuses when that isn\'t so', async () => {
+    // A page that was open while another journal began at the same address, and the other way round.
+    for (const [was, is] of [[OFF, BARE], [BARE, OFF]]) {
+      const at = await asking({ now: was, 'POST places': () => { at.journal.now = is; return refuse('not_told'); } });
+      const [before, after] = (was === BARE ? ['join.own', 'join.key.what'] : ['join.key.what', 'join.own']);
+      assert.ok(at.says(before) && !at.says(after), at.text());
+      await send(at);
+      assert.deepStrictEqual(posts(at)[0], { drive: 'd1', kind: 'external', key: KEY, ...(was === BARE ? { becomes_own: true } : {}) });
+      assert.ok(at.says(after) && !at.says(before), at.text());
+      assert.strictEqual(said(at), at.words('key.other'));
+      assert.strictEqual(field(at).value, '', 'it was typed for something else');
+      at.journal['POST places'] = { try: 1 };
+      await send(at);
+      assert.deepStrictEqual(posts(at)[1], { drive: 'd1', kind: 'external', key: KEY, ...(is === BARE ? { becomes_own: true } : {}) });
+    }
+    // It's about that press, and not about the next drive.
+    const left = await asking({ 'POST places': () => { left.journal.now = BARE; return refuse('not_told'); } });
+    await send(left);
+    await left.press('[data-setup="back"]');
+    await choose(left);
+    assert.ok(left.says('join.own') && !said(left), left.text());
+    // The same when the drive was there again under another number.
+    const anew = await asking({ now: BARE, 'POST places': () => { anew.journal.drives = { drives: [{ ...BLUE, drive: 'd7' }] }; anew.journal['POST places'] = { try: 1 }; return refuse('drive_gone'); } });
+    await send(anew);
+    assert.deepStrictEqual(posts(anew).map((one) => [one.drive, one.becomes_own]), [['d1', true], ['d7', true]]);
+    // And when its state can't be read, it says so all the same.
+    const mute = await asking({ 'POST places': () => { mute.journal.now = refuse('unavailable'); return refuse('not_told'); } });
+    for (const n of [1, 2, 3]) {
+      await send(mute);
+      assert.strictEqual(said(mute), mute.words('key.other'), `press ${n}`);
+      assert.strictEqual(posts(mute).length, n);
+    }
+    // The other journal has no key that could be asked for, whoever asked for it before.
+    for (const [first, drives, number] of [['', [{ ...BLUE }], 'd1'], ['', [GREY, { ...BLUE, drive: 'd7' }], 'd7'], ['own_key_needed', [{ ...BLUE }], 'd1'], ['own_key_needed', [{ ...BLUE, drive: 'd7' }], 'd7']]) {
+      const at = await asking({ drives: { drives: [first ? BLUE : { ...BLUE, own: 'type' }] } });
+      if (first) { at.journal['POST places'] = refuse(first); await send(at); }
+      assert.strictEqual(at.all('[data-key-part]').length, 2);
+      at.journal['POST places'] = () => { Object.assign(at.journal, { now: BARE, drives: { drives }, 'POST places': { try: 1 } }); return refuse('not_told'); };
+      await send(at, KEY, OWN);
+      assert.ok(at.says('join.own') && !at.says('join.both') && at.all('[data-key-part]').length === 1, at.text());
+      assert.strictEqual(said(at), at.words('key.other'));
+      await send(at);
+      assert.deepStrictEqual(posts(at).at(-1), { drive: number, kind: 'external', key: KEY, becomes_own: true });
+    }
+    // Once it was begun, that's over, also when it has to be typed again.
+    const over = await asking({ 'POST places': () => { over.journal.now = BARE; return refuse('not_told'); } });
+    await send(over);
+    over.journal['POST places'] = () => { over.journal['places/new'] = { ...HALTED, try: 1, code: 'needs_key' }; return { try: 1 }; };
+    await send(over);
+    await over.pass(3_100);
+    await over.press('[data-setup="again"]');
+    assert.ok(over.says('join.own') && !said(over), over.text());
+    // And when the drive is gone and another one is picked.
+    const away = await asking({ 'POST places': () => { Object.assign(away.journal, { now: BARE, drives: { drives: [{ ...BLUE, drive: 'd2', name: 'red drive' }] } }); return refuse('not_told'); } });
+    await send(away);
+    assert.ok(away.says('setup.lost'), away.text());
+    await choose(away, 'd2');
+    assert.ok(away.says('join.own') && !said(away), away.text());
+  });
+
   await test('an older copy of a journal is asked for its own key in the same form', async () => {
     const drives = { drives: [{ ...BLUE, own: 'type' }] };
     const at = await asking({ drives });
@@ -556,7 +616,7 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
       await at.press('[data-setup="again"]');
       assert.ok(at.says('join.title', PLACE), at.text());
       await send(at);
-      assert.deepStrictEqual(posts(at), [{ drive: 'd1', kind: 'external', key: KEY }], code);
+      assert.deepStrictEqual(posts(at), [{ drive: 'd1', kind: 'external', key: KEY, becomes_own: true }], code);
     }
     // Once the drive is on record, the journal has its keys.
     for (const [answer, id] of [[{ try: 4 }, ''], [{}, ''], [refuse('x'), 'bundle.refused.now'], [new Error('lost'), 'bundle.unsent']]) {
@@ -613,7 +673,7 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
     const soon = await setup({ now: BARE, 'places/new': { ...HALTED, code: 'needs_key', place: 'p1' }, 'POST places': { try: 4 } });
     await soon.press('[data-setup="again"]');
     await send(soon);
-    assert.deepStrictEqual(soon.sent, [['POST places', { drive: 'd1', kind: 'external', key: KEY }]]);
+    assert.deepStrictEqual(soon.sent, [['POST places', { drive: 'd1', kind: 'external', key: KEY, becomes_own: true }]]);
     assert.ok(soon.says('join.doing', PLACE), soon.text());
     // Without a key of its own and without the drive, it's still about the drive.
     const away = await setup({ now: BARE, 'places/new': { ...HALTED, drive: undefined }, drives: { drives: [] } });

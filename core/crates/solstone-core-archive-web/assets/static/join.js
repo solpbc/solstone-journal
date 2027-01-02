@@ -77,7 +77,7 @@
   const second = () => `${line('journal.window.archive.join.both')}${field('archive-join-own', 'journal.window.archive.join.key.own')}${show()}
       <details class="archive-how"><summary>${text('journal.window.archive.join.both.lost')}</summary>${line('journal.window.archive.join.both.lost.how')}
         <p><a class="archive-link archive-link--own" href="/app/backup/">${text('journal.window.archive.join.change.go')}</a></p></details>`;
-  const form = (drive, now, note) => `<form class="archive-card" data-join-form autocomplete="off">
+  const form = (drive, now, note) => `<form class="archive-card" data-join-form${takes(now) ? ' data-join-owns' : ''} autocomplete="off">
       ${field('archive-join-key', 'journal.window.archive.join.key')}${both(drive) ? '' : show()}
       ${before(drive, now)}${both(drive) ? second() : ''}
       <p class="archive-key-say" id="archive-key-say" role="alert">${note ? text(note) : ''}</p>
@@ -96,9 +96,10 @@
       <div class="archive-actions"><a class="archive-button" href="/app/backup/">${text('journal.window.archive.join.change.go')}</a></div></div>
     <div class="archive-actions">${another()}</div>`;
   }
-  // `own` when the journal has asked for its own key too.
-  const ask = (drive, now, own) => (changes(drive) ? ways(drive) : `${head(text('journal.window.archive.join.title', placed(drive)), text('journal.window.archive.join.lede'))}
-    ${had(now) ? '' : backup('journal.window.archive.join.backup.title', 'journal.window.archive.join.backup')}${form(own ? { ...drive, own: 'type' } : drive, now, own && NEEDED)}`);
+  // `own` when the journal has asked for its own key too, and `other` when what the
+  // page had said of the key wasn't so.
+  const ask = (drive, now, own, other) => (changes(drive) ? ways(drive) : `${head(text('journal.window.archive.join.title', placed(drive)), text('journal.window.archive.join.lede'))}
+    ${had(now) ? '' : backup('journal.window.archive.join.backup.title', 'journal.window.archive.join.backup')}${form(own ? { ...drive, own: 'type' } : drive, now, other ? 'journal.window.archive.key.other' : own && NEEDED)}`);
 
   // ── while it goes on ──
   const STEPS = [
@@ -159,7 +160,8 @@
 
   // `send` tries what was typed, and answers with what to say, or with nothing.
   // Once the question is gone or covered, the press is void: `send` asks for that
-  // right before the key would go out.
+  // right before the key would go out. It's also given whether the page said that
+  // the key becomes the journal's own, as the owner saw it when they pressed.
   function asker(box, ctx, send) {
     let turn = 0; // goes up with each of them
     let busy = false; // until the press has its answer, whatever became of the question
@@ -185,7 +187,7 @@
       say('');
       hold();
       let words;
-      try { words = await send(typed.map((one) => one.value), () => mine !== turn); } finally { busy = false; hold(); }
+      try { words = await send(typed.map((one) => one.value), () => mine !== turn, Boolean(box.querySelector('[data-join-owns]'))); } finally { busy = false; hold(); }
       if (mine !== turn) {
         // A lock over the same question emptied it. What's typed since is the owner's.
         if (fields()[0] === typed[0] && !typed.some((one) => one.value)) say(plain('journal.window.archive.key.empty'));

@@ -185,7 +185,7 @@
         <div class="archive-actions">${button('external', text('journal.window.archive.setup.kind.yes'))}${button('internal', text('journal.window.archive.setup.kind.no'))}${button('back', text('journal.window.archive.setup.another'))}</div>`;
       case 'inside': return `${head(named('journal.window.archive.setup.inside.title', drive), text('journal.window.archive.setup.inside'))}
         <div class="archive-actions">${button('back', text('journal.window.archive.setup.inside.instead'), true)}${button('anyway', named('journal.window.archive.setup.inside.anyway', drive))}</div>`;
-      case 'join': return joins().ask(drive, now, state.both);
+      case 'join': return joins().ask(drive, now, state.both, state.untold);
       case 'trying': return joining(state) ? `${joins().title(drive)}
         <div class="archive-card" data-setup-steps>${doing(state)}</div>
         <div role="status" data-setup-note>${slow(state)}</div>` : `${head(named('journal.window.archive.setup.trying', drive), text('journal.window.archive.setup.trying.how'))}
@@ -230,7 +230,7 @@
   // `host` gives what the page already knows: `now()`, and `refresh()` once the
   // archive is on. Answers with what the page calls when it changes or goes.
   function mount(box, ctx, host) {
-    const state = { drives: null, job: null, pick: '', said: '', asking: '', yes: false, code: '', name: '', sending: false, done: false, lost: false, long: false, error: null, leftTry: 0, mine: 0, before: null, unsure: null, notOwn: '', both: false, arrives: false, saying: false, unsaid: '' };
+    const state = { drives: null, job: null, pick: '', said: '', asking: '', yes: false, code: '', name: '', sending: false, done: false, lost: false, long: false, error: null, leftTry: 0, mine: 0, before: null, unsure: null, notOwn: '', both: false, untold: false, arrives: false, saying: false, unsaid: '' };
     let gone = false;
     let drawn = '';
     let shown = '';
@@ -285,7 +285,7 @@
         if (gone) return;
         state.drives = { ...answer, drives: Array.isArray(answer && answer.drives) ? answer.drives : [] };
         state.error = null;
-        if (state.pick && !picked(state)) Object.assign(state, { pick: '', said: '', asking: '', yes: false, lost: true });
+        if (state.pick && !picked(state)) Object.assign(state, { pick: '', said: '', asking: '', yes: false, both: false, untold: false, lost: true });
       } catch (error) {
         if (!gone && !state.drives) state.error = error;
       } finally {
@@ -394,16 +394,16 @@
       draw();
       return true;
     }
-    async function unlock([typed, own], isVoid, isAgain) {
+    async function unlock([typed, own], isVoid, told, isAgain) {
       const drive = picked(state);
       if (!drive) return plain('journal.window.archive.setup.lost');
       const kind = kindOf(drive, state.said);
       const read = () => ctx.read(`${API}places/new`, { fresh: true });
-      const value = { drive: drive.drive, kind, key: typed, ...(own ? { own_key: own } : {}), ...(kind === 'internal' ? { internal_ok: true } : {}), ...(drive.name === '/' ? { name: nameOf(drive) } : {}) };
+      const value = { drive: drive.drive, kind, key: typed, ...(own ? { own_key: own } : {}), ...(told ? { becomes_own: true } : {}), ...(kind === 'internal' ? { internal_ok: true } : {}), ...(drive.name === '/' ? { name: nameOf(drive) } : {}) };
       // Once it was sent, it goes on, whatever the owner has pressed meanwhile.
       const begin = (number) => {
         if (gone) return '';
-        Object.assign(state, { mine: number, leftTry: 0, code: '', unsure: null, asking: '', lost: false, long: false, name: nameOf(drive), job: { state: 'working', joins: true, try: number, name: nameOf(drive), kind, drive: drive.drive } });
+        Object.assign(state, { mine: number, leftTry: 0, code: '', unsure: null, untold: false, asking: '', lost: false, long: false, name: nameOf(drive), job: { state: 'working', joins: true, try: number, name: nameOf(drive), kind, drive: drive.drive } });
         movedAt = Date.now();
         draw();
         ask();
@@ -422,11 +422,20 @@
         if (joins().REFUSALS.includes(error && error.status)) {
           const code = codeOf(error);
           if (gone || isVoid()) return '';
-          if (code === 'drive_gone' && !isAgain && await numbered(drive)) return unlock([typed, own], isVoid, true);
+          if (code === 'drive_gone' && !isAgain && await numbered(drive)) return unlock([typed, own], isVoid, told, true);
           // Something on it opens with another key, so the journal needs one of its own.
           if (code === NO_KEY) { Object.assign(state, { code, keyWas: keyNow(), notOwn: nameOf(drive) }); host.refresh(); }
           // The drive, or the journal's key, isn't what this page was made for.
           if (code === 'own_key_needed') state.both = true;
+          // What the page said of the key isn't so, or not anymore. The form with the
+          // right words says so, and the key is typed again under them.
+          if (code === 'not_told') {
+            // It can be another journal by now, with its own numbers and its own asks.
+            Object.assign(state, { untold: true, both: false });
+            await Promise.resolve(host.refresh()).catch(() => {});
+            if (!await numbered(drive)) await look();
+            return plain('journal.window.archive.key.other');
+          }
           draw();
           if (code === 'own_key_first') await look();
           return joins().said(code, drive, FAILED);
@@ -446,7 +455,7 @@
     // Away from a try that failed, back to the list. What it was isn't said again.
     function back() {
       if (state.job) state.leftTry = Number(state.job.try) || 1;
-      Object.assign(state, { pick: '', said: '', asking: '', yes: false, code: '', notOwn: '', both: false, unsure: null, lost: false });
+      Object.assign(state, { pick: '', said: '', asking: '', yes: false, code: '', notOwn: '', both: false, untold: false, unsure: null, lost: false });
       look();
       draw();
     }
