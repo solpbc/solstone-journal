@@ -52,6 +52,22 @@ const AHEAD = { ...NOW, stars: 0, reason: { code: 'newer_key', place: 'p1' }, ne
     assert.ok(!words.includes('jan'), 'and no date of only one of them');
     const fresh = await strip({ ...NOW, stars: undefined, reason: undefined, next: { do: 'wait' }, bar: PARTS(), keep_key });
     assert.ok(fresh[0].startsWith(at.words('why.key.earlier.several', [['place', 'blue drive']])), fresh[0]);
+    // Two from one day have the same date, and so do two without one.
+    // The journal groups by the time, so two without one come as one entry.
+    const [blue] = KEPT[0].places;
+    for (const same of [[BEFORE, '2027-01-10T20:05:00Z'].map((before) => ({ before, places: [blue] })), [{ before: null, places: [blue, blue] }]]) {
+      for (const now of [behind({ do: 'wait' }), { ...NOW, stars: undefined, reason: undefined, next: { do: 'wait' }, bar: PARTS() }]) {
+        assert.ok((await strip({ ...now, keep_key: same }))[0].startsWith(at.words('why.key.earlier.several', [ONE[0]])));
+      }
+      // The drive's own page has the stars too, so it isn't said again there.
+      // While the archive is off there are none, and it's said once.
+      const notes = (page) => page.all('.archive-card--note p').map((el) => el.textContent);
+      assert.deepStrictEqual(notes(await on('?place=p1', { now: { ...behind({ do: 'wait' }), keep_key: same } })), []);
+      assert.deepStrictEqual(notes(await on('', { now: { archive: 'can_turn_on', key: NOW.key, keep_key: same } })), [at.words('why.key.earlier.several', [ONE[0]])]);
+    }
+    // Two drives can have one name.
+    const named = await strip({ ...behind({ do: 'wait' }), keep_key: [{ before: BEFORE, places: KEPT[0].places }, { before: BEFORE, places: [{ ...KEPT[0].places[0], place: 'p2' }] }] });
+    assert.ok(named[0].startsWith(at.words('why.key.earlier', ONE)), named[0]);
     // Two drives that each need one are not one drive that needs two.
     const two = [{ before: BEFORE, places: [...KEPT[0].places, { place: 'p2', name: 'grey drive', there: false }] }];
     for (const now of [behind({ do: 'wait' }), { ...NOW, stars: undefined, reason: undefined, next: { do: 'wait' }, bar: PARTS() }]) {

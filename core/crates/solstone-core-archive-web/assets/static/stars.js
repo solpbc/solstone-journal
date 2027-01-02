@@ -77,13 +77,21 @@
   const once = (rows) => rows.filter((row, at) => rows.findIndex((one) => one.place === row.place && JSON.stringify(one.words) === JSON.stringify(row.words)) === at);
   // Where the new one opens everything already, something left over can still
   // need the one from before.
-  const behind = (now) => once((Array.isArray(now.keep_key) ? now.keep_key : []).flatMap(({ before, places }) => (places || [])
-    .map((one) => ({ place: one.place, rest: one.opens === true || Boolean(one.state), words: one.opens === true ? ['journal.window.archive.old.part', { place: nameOf(one) }] : needsOld(nameOf(one), before) }))));
+  const PART = 'journal.window.archive.old.part';
+  const several = (place) => ['journal.window.archive.why.key.earlier.several', { place }];
+  function behind(now) {
+    const all = (Array.isArray(now.keep_key) ? now.keep_key : []).flatMap(({ before, places }) => (places || [])
+      .map((one) => ({ place: one.place, rest: one.opens === true || Boolean(one.state), words: one.opens === true ? [PART, { place: nameOf(one) }] : needsOld(nameOf(one), before) })));
+    // A drive is listed once for each key it may need. Two from one day, or two
+    // without a date, can't be told apart.
+    const alike = (a) => a.words[0] !== PART && all.some((b) => b !== a && b.place === a.place && JSON.stringify(b.words) === JSON.stringify(a.words));
+    const unclear = new Set(all.filter(alike).map((one) => one.place));
+    return once(all.map((one) => (unclear.has(one.place) ? { ...one, words: several(one.words[1].place) } : one)));
+  }
   // In one line beside the stars. When it isn't known which of several still
   // opens a drive, none of them is the one to let go.
   function needsOne(all) {
-    if (all.length < 2) return all[0] && all[0].words;
-    return ['journal.window.archive.why.key.earlier.several', { place: all[0].words[1].place }];
+    return all.length < 2 ? all[0] && all[0].words : several(all[0].words[1].place);
   }
   const oldOf = (now, id) => needsOne(behind(now).filter((one) => one.place === id));
   // The ones that have a newer key than this journal.
