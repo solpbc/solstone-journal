@@ -9025,7 +9025,7 @@ journal.window.backup.status.step.leave.damaged = the check found damage in the 
 
 journal.window.backup.status.step.leave.replaced.storage = this check was of the storage you used before. some older originals may be only there, so leave it as it is and get help with this one.
 
-journal.window.backup.status.step.link.again = in backup, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+journal.window.backup.status.step.link.again = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 journal.window.backup.status.step.moved.computer = if you moved your journal to another computer, there's nothing to do here. if you want to back up from this one, or you don't know of another copy, get help before you set up backup again.
 
@@ -12089,8 +12089,6 @@ journal.window.home.security.device = the solstone app on{ $slot1 }{ $device }{ 
 
 journal.window.home.security.journal = your journal is missing a security fix. update it to{ $slot1 }{ $version }{ $slot2 }or later.
 
-journal.window.home.setup.action.choose = choose →
-
 journal.window.home.setup.action.finish = finish →
 
 journal.window.home.setup.agent.description = let{ $slot1 }{ $agent }{ $slot2 }or another agent read your journal.
@@ -12102,6 +12100,8 @@ journal.window.home.setup.thinking.title = turn on thinking
 journal.window.home.setup.thinking.body = your journal keeps everything that comes in. thinking reads it, describes your photos and writes up your days.
 
 journal.window.home.setup.thinking.fits = your journal's computer can run a model for this.
+
+journal.window.home.setup.thinking.blocked = your journal's computer can't run a model for this, but there are other ways.
 
 journal.window.home.setup.thinking.action.local = use your journal's computer
 
@@ -12130,8 +12130,6 @@ journal.window.home.text.service.status.is.unavailable = service status is unava
 journal.window.home.text.the.backup.key.couldn.t.open = the backup key couldn't open your backup destination. check backup in health.
 
 journal.window.home.visible.text.add.your.phone = add your phone
-
-journal.window.home.visible.text.choose.another.way.when.you.re = choose another way when you're ready. your journal keeps everything until then.
 
 journal.window.home.visible.text.connect.an.agent = connect an agent
 
@@ -12334,8 +12332,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = yest
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = yesterday shows here the morning after something goes into your journal.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = your first day shows here by 10 am, after your journal's first night.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = your journal's computer can't run local thinking
 
 journal.window.link.absent = it isn't in your journal.
 

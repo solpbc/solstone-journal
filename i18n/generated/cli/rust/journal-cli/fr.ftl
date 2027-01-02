@@ -700,7 +700,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = quand la sauvegard
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = si cela persiste, demande de l’aide.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = dans ton journal, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est de nouveau refusée, demande de l’aide.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = obtenir de l’aide : { "https://support.solstone.app/" }
 

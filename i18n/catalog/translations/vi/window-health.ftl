@@ -3125,8 +3125,6 @@ journal.window.home.security.journal = nhật ký của bạn đang thiếu mộ
 
 journal.window.home.security.unnamed.device = ứng dụng solstone trên một thiết bị của bạn đang thiếu một bản vá bảo mật. hãy cập nhật lên { $version } hoặc mới hơn.
 
-journal.window.home.setup.action.choose = chọn →
-
 journal.window.home.setup.action.finish = hoàn tất →
 
 journal.window.home.setup.agent.description = cho phép{ $slot1 }{ $agent }{ $slot2 }hoặc tác nhân AI khác đọc nhật ký của bạn.
@@ -3270,8 +3268,6 @@ journal.window.home.today.nothing.written.yet = chưa có bài tổng hợp nào
 journal.window.home.today.summary.not.written.yet = chưa viết bản tóm tắt hôm nay.
 
 journal.window.home.visible.text.add.your.phone = thêm điện thoại
-
-journal.window.home.visible.text.choose.another.way.when.you.re = chọn cách khác khi bạn sẵn sàng. nhật ký của bạn giữ mọi thứ cho đến lúc đó.
 
 journal.window.home.visible.text.connect.an.agent = kết nối tác nhân AI
 
@@ -3546,8 +3542,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = ngà
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ngày hôm qua sẽ hiện ở đây vào buổi sáng sau ngày có nội dung đi vào nhật ký của bạn.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = ngày đầu tiên sẽ hiện ở đây trước 10:00, sau đêm đầu tiên của nhật ký.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = máy tính chạy nhật ký của bạn không chạy được suy nghĩ trên máy
 
 journal.window.home.yesterday.activities.heading = hoạt động
 

@@ -3059,8 +3059,6 @@ journal.window.home.security.journal = jurnal Anda belum memiliki perbaikan keam
 
 journal.window.home.security.unnamed.device = aplikasi solstone di salah satu perangkat Anda belum memiliki perbaikan keamanan. perbarui ke { $version } atau yang lebih baru.
 
-journal.window.home.setup.action.choose = pilih →
-
 journal.window.home.setup.action.finish = selesaikan →
 
 journal.window.home.setup.agent.description = biarkan{ $slot1 }{ $agent }{ $slot2 }atau agen lain membaca jurnal Anda.
@@ -3202,8 +3200,6 @@ journal.window.home.today.nothing.written.yet = belum ada yang ditulis dari hari
 journal.window.home.today.summary.not.written.yet = ringkasan hari ini belum ditulis.
 
 journal.window.home.visible.text.add.your.phone = tambahkan ponsel Anda
-
-journal.window.home.visible.text.choose.another.way.when.you.re = pilih cara lain saat Anda siap. jurnal Anda menyimpan semuanya sampai saat itu.
 
 journal.window.home.visible.text.connect.an.agent = hubungkan agen
 
@@ -3474,8 +3470,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = kema
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = kemarin ditampilkan di sini pada pagi hari setelah sesuatu masuk ke jurnal Anda.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = hari pertama Anda ditampilkan di sini paling lambat pukul 10.00, setelah malam pertama jurnal Anda.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = komputer jurnal Anda tidak dapat menjalankan pemikiran lokal
 
 journal.window.home.yesterday.activities.heading = aktivitas
 

@@ -238,7 +238,7 @@
     const LANGUAGE_NOTE_URL = '/app/home/api/language-note';
     // The page's sections in the order they stand. A live refresh that brings a
     // section back inserts it after whichever of these is already there.
-    const SURFACE_ORDER = ['vitals', 'ready-to-shape', 'getting-started', 'account', 'pair', 'welcome'];
+    const SURFACE_ORDER = ['getting-started', 'vitals', 'ready-to-shape', 'account', 'pair', 'welcome'];
     const ACCOUNT_SIDES = ['today', 'yesterday'];
 
     const SERVICE_NAMES = {
@@ -763,26 +763,16 @@
       });
     }
 
-    // The first-minutes card leads the story cards right after status (and
-    // ready-to-shape when present), whichever read finished first.
+    // Getting started leads the page while a new owner has it, whichever read
+    // finished first. Only status with something wrong to say goes above it.
     function keepGettingStartedFirst() {
       if (!surface || typeof surface.querySelector !== 'function') return;
       const card = surface.querySelector('[data-home-surface="getting-started"]');
-      const anchor = surface.querySelector('[data-home-surface="ready-to-shape"]')
-        || surface.querySelector('[data-home-surface="vitals"]');
-      if (!card || !anchor) return;
-      if (typeof anchor.after === 'function') {
-        if (anchor.nextElementSibling === card) return;
-        anchor.after(card);
-        return;
-      }
-      if (anchor.parentNode && typeof anchor.parentNode.insertBefore === 'function') {
-        const siblings = anchor.parentNode.children;
-        const idx = siblings && typeof siblings.indexOf === 'function' ? siblings.indexOf(anchor) : -1;
-        const next = idx >= 0 ? (siblings[idx + 1] || null) : (anchor.nextSibling || null);
-        if (next === card) return;
-        anchor.parentNode.insertBefore(card, next);
-      }
+      const status = surface.querySelector('[data-home-surface="vitals"]');
+      if (!card || !status) return;
+      const cards = Array.from(surface.children);
+      const place = status.getAttribute('data-verdict') === 'attention' ? cards.indexOf(status) + 1 : 0;
+      if (cards[place] !== card) surface.insertBefore(card, cards[place] || null);
     }
 
     // The names shelf is opened after it is drawn, so that an unchanged card is
@@ -1686,7 +1676,7 @@
         };
       });
       const hasCaptureHealth = isPlainObject(pulse?.capture_health);
-      let html = '<div class="pulse-status" id="pulse-vitals" data-home-surface="vitals" role="status" aria-live="polite">'
+      let html = '<div class="pulse-status" id="pulse-vitals" data-home-surface="vitals" data-verdict="' + esc(g.verdict || '') + '" role="status" aria-live="polite">'
         + '<div class="pulse-vitals">'
         + '<div class="pulse-vitals-item"><span class="pulse-vitals-dot ' + esc(severity) + `" aria-hidden="true"></span>`
         + '<span class="pulse-vitals-verdict ' + esc(severity) + '" id="pulse-status-headline">'
@@ -2143,9 +2133,10 @@
       }
       if (step === 'cant_run') {
         return renderStepHtml('thinking', attribute,
-          words('journal.window.home.window.explanation.your.journal.s.computer.can.t'),
-          `<p>${words('journal.window.home.visible.text.choose.another.way.when.you.re')}</p>`,
-          [{ href: '/app/thinking/', text: words('journal.window.home.setup.action.choose') }]);
+          words('journal.window.home.setup.thinking.title'),
+          `<p>${words('journal.window.home.setup.thinking.body')}</p>`
+            + `<p>${words('journal.window.home.setup.thinking.blocked')}</p>`,
+          [{ href: '/app/thinking/', text: words('journal.window.home.setup.thinking.action.how') }]);
       }
       const unfinished = {
         byo: ['journal.window.home.window.explanation.finish.setting.up.your.own.model', '/app/thinking/#byo-setup'],

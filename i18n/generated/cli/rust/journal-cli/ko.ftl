@@ -686,7 +686,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = 백업이 작동�
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = 이 문제가 계속되면 도움을 받으세요.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = 내 저널에서 "백업 설정"을 선택해 다시 연결하세요. sol pbc가 이전 사본을 더 이상 보유하고 있지 않으면 새 사본을 시작합니다. 연결이 다시 거부되면 도움을 받으세요.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = 도움 받기: { "https://support.solstone.app/" }
 

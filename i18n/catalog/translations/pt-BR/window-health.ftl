@@ -3693,8 +3693,6 @@ journal.window.home.security.journal = seu diário está sem uma correção de s
 
 journal.window.home.security.unnamed.device = o app solstone em um dos seus dispositivos está sem uma correção de segurança. atualize-o para a versão { $version } ou posterior.
 
-journal.window.home.setup.action.choose = escolher →
-
 journal.window.home.setup.action.finish = concluir →
 
 journal.window.home.setup.agent.description = deixe{ $slot1 }{ $agent }{ $slot2 }ou outro agente ler seu diário.
@@ -3893,8 +3891,6 @@ journal.window.home.today.facets.measured.count =
     }
 
 journal.window.home.visible.text.add.your.phone = adicionar seu celular
-
-journal.window.home.visible.text.choose.another.way.when.you.re = escolha outra forma quando quiser. seu diário guarda tudo até lá.
 
 journal.window.home.visible.text.connect.an.agent = conectar um agente
 
@@ -4170,8 +4166,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = o di
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = o dia de ontem aparece aqui na manhã seguinte à entrada de algo no seu diário.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = seu primeiro dia aparece aqui até as 10:00, depois da primeira noite do seu diário.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = o computador do seu diário não consegue executar o pensamento local
 
 journal.window.home.yesterday.activities.heading = atividades
 

@@ -686,7 +686,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = 备份无法正常
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = 如果问题仍在，获取帮助。
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = 在你的 journal 中选择“设置备份”以重新连接。如果 sol pbc 不再留着你的旧副本，这会开始新的备份。如果连接再次被拒绝，获取帮助。
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = 获取帮助：{ "https://support.solstone.app/" }
 

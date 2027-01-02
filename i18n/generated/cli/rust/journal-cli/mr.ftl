@@ -693,7 +693,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = बॅकअप �
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = हे तसेच राहिल्यास मदत घ्या.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = पुन्हा जोडण्यासाठी तुमच्या जर्नलमध्ये "बॅकअप सेट अप करा" निवडा. sol pbc कडे तुमची जुनी कॉपी न राहिल्यास यामुळे नवीन कॉपी सुरू होते. जोडणी पुन्हा नाकारली गेल्यास मदत घ्या.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = मदत घ्या: { "https://support.solstone.app/" }
 

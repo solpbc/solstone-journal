@@ -3123,8 +3123,6 @@ journal.window.home.security.journal = 내 저널에{ $slot1 }보안 수정이 �
 
 journal.window.home.security.unnamed.device = 내 기기 중 한 대의 solstone 앱에 보안 수정이 적용되지 않았습니다. { $version } 이상 버전으로 업데이트하세요.
 
-journal.window.home.setup.action.choose = 선택 →
-
 journal.window.home.setup.action.finish = 마치기 →
 
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }또는 다른 에이전트가{ $slot2 }내 저널을 읽을 수 있게 합니다.
@@ -3286,8 +3284,6 @@ journal.window.home.today.nothing.written.yet = 아직 오늘 작성된 정리 �
 journal.window.home.today.summary.not.written.yet = 아직 오늘 요약이 작성되지 않았습니다.
 
 journal.window.home.visible.text.add.your.phone = 휴대전화 추가
-
-journal.window.home.visible.text.choose.another.way.when.you.re = 준비되면 다른 방식을 선택하세요. 그때까지 내 저널이 모든 내용을 보관합니다.
 
 journal.window.home.visible.text.connect.an.agent = 에이전트 연결
 
@@ -3562,8 +3558,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 내 
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 무언가가 내 저널에 들어간 다음 날 아침에 어제 내용이 여기에 표시됩니다.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = 내 저널의 첫날 밤이 지난 뒤 오전 10시까지 첫날 내용이 여기에 표시됩니다.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
 
 journal.window.home.yesterday.activities.heading = 활동
 

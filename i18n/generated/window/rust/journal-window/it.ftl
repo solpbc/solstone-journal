@@ -6660,7 +6660,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = questo controllo riguardava lo spazio di archiviazione che usavi prima. alcuni originali meno recenti potrebbero essere solo lì, quindi lascialo com'è e chiedi aiuto per questo.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = in backup, scegli "configura il backup" per collegarlo di nuovo. se sol pbc non conserva più la tua vecchia copia, questo ne avvia una nuova. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo computer o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
 
@@ -16742,8 +16742,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73656375726974792e6a6f75726e616c = al t
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73656375726974792e756e6e616d65642e646576696365 = all'app di solstone su uno dei tuoi dispositivi manca una correzione di sicurezza. aggiornala a { $version } o successiva.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e616374696f6e2e63686f6f7365 = scegli →
-
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e616374696f6e2e66696e697368 = completa →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e6167656e742e6465736372697074696f6e = lascia che{ " " }{ $agent }{ " " }o un altro agente legga il tuo diario.
@@ -16763,6 +16761,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6c6f63616c = usa il computer del tuo diario
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6f74686572 = usa qualcos'altro
+
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = your journal's computer can't run a model for this, but there are other ways.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626f6479 = il tuo diario conserva tutto ciò che arriva. il ragionamento lo legge, descrive le tue foto e scrive il resoconto delle tue giornate.
 
@@ -16949,8 +16949,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e6e6f7468696e672e77726974746
 m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e73756d6d6172792e6e6f742e7772697474656e2e796574 = il riepilogo di oggi non è ancora stato scritto.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6164642e796f75722e70686f6e65 = aggiungi il tuo telefono
-
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e63686f6f73652e616e6f746865722e7761792e7768656e2e796f752e7265 = quando te la senti, scegli un altro modo. fino ad allora il tuo diario conserva tutto.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e636f6e6e6563742e616e2e6167656e74 = connetti un agente
 
@@ -17241,8 +17239,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e7
 m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e7965737465726461792e73686f77732e686572652e7468652e6d6f726e696e672e6166746572 = qui vedrai il riepilogo di ieri il mattino dopo che qualcosa arriva nel tuo diario.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e796f75722e66697273742e6461792e73686f77732e686572652e6279 = il tuo primo giorno compare qui entro le 10 di mattina, dopo la prima notte del tuo diario.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e732e636f6d70757465722e63616e2e74 = il computer del tuo diario non può eseguire il ragionamento in locale
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7965737465726461792e616374697669746965732e68656164696e67 = attività
 

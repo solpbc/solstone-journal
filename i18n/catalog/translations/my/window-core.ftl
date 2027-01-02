@@ -2130,8 +2130,6 @@ journal.window.home.security.journal = ဂျာနယ်တွင် လုံ�
 
 journal.window.home.security.unnamed.device = စက်တစ်လုံးပေါ်က solstone အက်ပ်တွင် လုံခြုံရေး ပြင်ဆင်ချက်တစ်ခု လိုနေသည်။ { $version } သို့မဟုတ် နောက်ပိုင်းဗားရှင်းကို အပ်ဒိတ်လုပ်ပါ။
 
-journal.window.home.setup.action.choose = ရွေး →
-
 journal.window.home.setup.action.finish = အပြီးသတ် →
 
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }သို့မဟုတ် အခြားအေးဂျင့်ကို{ $slot2 }ဂျာနယ် ဖတ်ခွင့်ပေးပါ။
@@ -2270,8 +2268,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 }
 
 journal.window.home.visible.text.add.your.phone = ဖုန်း ထည့်
-
-journal.window.home.visible.text.choose.another.way.when.you.re = အဆင်သင့်ဖြစ်လျှင် အခြားနည်းလမ်း ရွေးပါ။ ထိုအချိန်အထိ ဂျာနယ်က အားလုံးကို သိမ်းထားသည်။
 
 journal.window.home.visible.text.connect.an.agent = အေးဂျင့် ချိတ်ဆက်
 
@@ -2538,8 +2534,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = က�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ဂျာနယ်ထဲ တစ်ခုခု ရောက်ပြီး နောက်တစ်နေ့ မနက်တွင် မနေ့က အကြောင်း ဤနေရာတွင် ပေါ်မည်။
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = ဂျာနယ် စတင်ပြီး ပထမည ကုန်သွားလျှင် မနက် 10 နာရီမတိုင်မီ ပထမနေ့အကြောင်း ဤနေရာတွင် ပေါ်မည်။
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = ဂျာနယ် ထားရှိသည့် ကွန်ပျူတာတွင် စက်တွင်း စဉ်းစားမှု မလုပ်နိုင်ပါ
 
 journal.window.home.yesterday.activities.heading = လုပ်ဆောင်ချက်များ
 

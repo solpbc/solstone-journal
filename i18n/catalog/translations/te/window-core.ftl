@@ -2308,8 +2308,6 @@ journal.window.home.security.journal = మీ జర్నల్‌లో భద
 
 journal.window.home.security.unnamed.device = మీ పరికరాల్లో ఒకదానిలోని solstone యాప్‌లో భద్రతా పరిష్కారం లేదు. దాన్ని { $version } లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌డేట్ చేయండి.
 
-journal.window.home.setup.action.choose = ఎంచుకోండి →
-
 journal.window.home.setup.action.finish = పూర్తి చేయండి →
 
 journal.window.home.setup.agent.description = మీ జర్నల్‌ను{ $slot1 }{ $agent }{ $slot2 } లేదా మరో ఏజెంట్ చదవనివ్వండి.
@@ -2472,8 +2470,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 }
 
 journal.window.home.visible.text.add.your.phone = మీ ఫోన్‌ను చేర్చండి
-
-journal.window.home.visible.text.choose.another.way.when.you.re = మీరు సిద్ధంగా ఉన్నప్పుడు మరో విధం ఎంచుకోండి. అప్పటి వరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
 journal.window.home.visible.text.connect.an.agent = ఏజెంట్‌ను కనెక్ట్ చేయండి
 
@@ -2744,8 +2740,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = మ�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = మీ జర్నల్‌కు ఏదైనా చేరిన మరుసటి ఉదయం నిన్నటి వివరాలు ఇక్కడ కనిపిస్తాయి.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = మీ జర్నల్ మొదటి రాత్రి తర్వాత, మీ తొలి రోజు వివరాలు ఉదయం 10 గంటలలోగా ఇక్కడ కనిపిస్తాయి.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన పనిచేయదు
 
 journal.window.home.yesterday.activities.heading = కార్యకలాపాలు
 

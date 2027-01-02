@@ -2130,8 +2130,6 @@ journal.window.home.security.journal = journal ของคุณยังไม
 
 journal.window.home.security.unnamed.device = แอป solstone บนอุปกรณ์เครื่องหนึ่งของคุณยังไม่มีการแก้ไขด้านความปลอดภัย อัปเดตเป็นเวอร์ชัน { $version } หรือใหม่กว่า
 
-journal.window.home.setup.action.choose = เลือก →
-
 journal.window.home.setup.action.finish = ทำให้เสร็จ →
 
 journal.window.home.setup.agent.description = ให้{ $slot1 }{ $agent }{ $slot2 }หรือเอเจนต์อื่นอ่าน journal ของคุณ
@@ -2269,8 +2267,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 }
 
 journal.window.home.visible.text.add.your.phone = เพิ่มโทรศัพท์ของคุณ
-
-journal.window.home.visible.text.choose.another.way.when.you.re = เลือกวิธีอื่นเมื่อคุณพร้อม journal ของคุณจะเก็บทุกอย่างไว้จนกว่าจะถึงตอนนั้น
 
 journal.window.home.visible.text.connect.an.agent = เชื่อมต่อเอเจนต์
 
@@ -2537,8 +2533,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = ส�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = สรุปของเมื่อวานจะแสดงที่นี่ในเช้าวันถัดจากวันที่มีข้อมูลเข้า journal ของคุณ
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = สรุปวันแรกจะแสดงที่นี่ภายใน 10 โมงเช้าหลังผ่านคืนแรกของ journal ของคุณ
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการคิดบนเครื่อง
 
 journal.window.home.yesterday.activities.heading = กิจกรรม
 

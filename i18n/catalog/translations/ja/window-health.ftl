@@ -3081,8 +3081,6 @@ journal.window.home.security.journal = { $slot1 }{ $slot2 }ジャーナルにセ
 
 journal.window.home.security.unnamed.device = いずれかのデバイス上のsolstoneアプリにセキュリティ修正が適用されていません。{ $version }以降へアップデートしてください。
 
-journal.window.home.setup.action.choose = 選択 →
-
 journal.window.home.setup.action.finish = 完了 →
 
 journal.window.home.setup.agent.description = { $slot1 }{ $slot2 }{ $agent }または別のエージェントがジャーナルを読めるようにします。
@@ -3242,8 +3240,6 @@ journal.window.home.today.nothing.written.yet = 今日のまとめの文章は�
 journal.window.home.today.summary.not.written.yet = 今日の要約はまだ作成されていません。
 
 journal.window.home.visible.text.add.your.phone = スマートフォンを追加
-
-journal.window.home.visible.text.choose.another.way.when.you.re = 準備ができたら別の方法を選べます。それまではジャーナルがすべて残します。
 
 journal.window.home.visible.text.connect.an.agent = エージェントを接続
 
@@ -3524,8 +3520,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 自�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = ジャーナルに何かが入った翌朝に、昨日の分がここに表示されます。
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = 最初の1日の分は、ジャーナルの最初の夜のあと10:00までにここに表示されます。
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = ジャーナルのコンピューターでは、ローカル思考を実行できません
 
 journal.window.home.yesterday.activities.heading = アクティビティ
 

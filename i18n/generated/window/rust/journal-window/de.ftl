@@ -6597,7 +6597,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = diese Stichprobe betraf den Speicher, den du früher genutzt hast. manche ältere Originale liegen möglicherweise nur dort, also lass ihn unverändert und hol dir dazu Hilfe.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = wähle unter Sicherung "Sicherung einrichten", um sie erneut zu verknüpfen. hält sol pbc deine alte Kopie nicht mehr, startet dies eine neue. wird die Verknüpfung wieder abgelehnt, hol dir Hilfe.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = wenn du dein Journal auf einen anderen Computer verschoben hast, ist hier nichts zu tun. willst du von diesem aus sichern oder kennst du keine andere Kopie, hol dir Hilfe, bevor du die Sicherung erneut einrichtest.
 
@@ -15872,8 +15872,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73656375726974792e6a6f75726e616c = dein
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73656375726974792e756e6e616d65642e646576696365 = der solstone-App auf einem deiner Geräte fehlt eine Sicherheitskorrektur. aktualisiere sie auf { $version } oder neuer.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e616374696f6e2e63686f6f7365 = wählen →
-
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e616374696f6e2e66696e697368 = fertigstellen →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e6167656e742e6465736372697074696f6e = lass{ " " }{ $agent }{ " " }oder einen anderen Agenten dein Journal lesen.
@@ -15893,6 +15891,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6c6f63616c = Computer deines Journals nutzen
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6f74686572 = etwas anderes nutzen
+
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = your journal's computer can't run a model for this, but there are other ways.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626f6479 = dein Journal behält alles, was hereinkommt. Denken liest es, beschreibt deine Fotos und fasst deine Tage zusammen.
 
@@ -16056,8 +16056,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e6e6f7468696e672e77726974746
 m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e73756d6d6172792e6e6f742e7772697474656e2e796574 = die Zusammenfassung von heute ist noch nicht geschrieben.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6164642e796f75722e70686f6e65 = dein Telefon hinzufügen
-
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e63686f6f73652e616e6f746865722e7761792e7768656e2e796f752e7265 = wähle einen anderen Weg, wenn du bereit bist. dein Journal behält bis dahin alles.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e636f6e6e6563742e616e2e6167656e74 = Agenten verbinden
 
@@ -16345,8 +16343,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e7
 m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e7965737465726461792e73686f77732e686572652e7468652e6d6f726e696e672e6166746572 = der gestrige Tag erscheint hier am Morgen, nachdem etwas in deinem Journal angekommen ist.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e796f75722e66697273742e6461792e73686f77732e686572652e6279 = dein erster Tag erscheint hier spätestens um 10 Uhr, nach der ersten Nacht deines Journals.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e732e636f6d70757465722e63616e2e74 = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7965737465726461792e616374697669746965732e68656164696e67 = Aktivitäten
 

@@ -1918,8 +1918,6 @@ journal.window.home.security.device = a la app de solstone en{ $slot1 }{ $device
 
 journal.window.home.security.journal = a tu diario le falta un arreglo de seguridad. actualízalo a{ $slot1 }{ $version }{ $slot2 }o posterior.
 
-journal.window.home.setup.action.choose = elegir →
-
 journal.window.home.setup.action.finish = terminar →
 
 journal.window.home.setup.agent.description = deja que{ $slot1 }{ $agent }{ $slot2 }u otro agente lea tu diario.
@@ -1941,8 +1939,6 @@ journal.window.home.text.service.status.is.unavailable = el estado del servicio 
 journal.window.home.text.the.backup.key.couldn.t.open = la clave no pudo abrir el destino de tu copia de seguridad. revisa la copia en estado.
 
 journal.window.home.visible.text.add.your.phone = agregar tu teléfono
-
-journal.window.home.visible.text.choose.another.way.when.you.re = elige otra opción cuando te venga bien. tu diario guarda todo hasta entonces.
 
 journal.window.home.visible.text.connect.an.agent = conectar un agente
 
@@ -2141,8 +2137,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = el r
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = el resumen de ayer aparece aquí la mañana después de que algo entre en tu diario.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = tu primer día aparece aquí a más tardar a las 10 de la mañana, tras la primera noche de tu diario.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
 journal.window.more.coverage.start = desde el { $date }
 

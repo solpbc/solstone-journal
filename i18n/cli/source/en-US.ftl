@@ -2342,7 +2342,7 @@ journal.cli.backup.step.guide = when backup isn't working: { $guide_link }
 
 journal.cli.backup.step.if.this.stays = if this stays, get help.
 
-journal.cli.backup.step.link.again = in your journal, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+journal.cli.backup.step.link.again = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 journal.cli.backup.step.support = get help: { $support_link }
 

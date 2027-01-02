@@ -2306,8 +2306,6 @@ journal.window.home.security.journal = deinem Journal fehlt eine Sicherheitskorr
 
 journal.window.home.security.unnamed.device = der solstone-App auf einem deiner Geräte fehlt eine Sicherheitskorrektur. aktualisiere sie auf { $version } oder neuer.
 
-journal.window.home.setup.action.choose = wählen →
-
 journal.window.home.setup.action.finish = fertigstellen →
 
 journal.window.home.setup.agent.description = lass{ $slot1 }{ $agent }{ $slot2 }oder einen anderen Agenten dein Journal lesen.
@@ -2470,8 +2468,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
     }
 
 journal.window.home.visible.text.add.your.phone = dein Telefon hinzufügen
-
-journal.window.home.visible.text.choose.another.way.when.you.re = wähle einen anderen Weg, wenn du bereit bist. dein Journal behält bis dahin alles.
 
 journal.window.home.visible.text.connect.an.agent = Agenten verbinden
 
@@ -2742,8 +2738,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = der 
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = der gestrige Tag erscheint hier am Morgen, nachdem etwas in deinem Journal angekommen ist.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = dein erster Tag erscheint hier spätestens um 10 Uhr, nach der ersten Nacht deines Journals.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = auf dem Computer deines Journals kann das Denken nicht lokal laufen
 
 journal.window.home.yesterday.activities.heading = Aktivitäten
 

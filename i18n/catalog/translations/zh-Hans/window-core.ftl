@@ -2246,8 +2246,6 @@ journal.window.home.security.journal = 你的 journal 缺少一项安全修复�
 
 journal.window.home.security.unnamed.device = 你的其中一台设备上的 solstone 应用缺少一项安全修复。将其更新到 { $version } 或更高版本。
 
-journal.window.home.setup.action.choose = 选择 →
-
 journal.window.home.setup.action.finish = 完成 →
 
 journal.window.home.setup.agent.description = 让{ $slot1 }{ $agent }{ $slot2 }或其他智能体读取你的 journal。
@@ -2395,8 +2393,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 }
 
 journal.window.home.visible.text.add.your.phone = 添加你的手机
-
-journal.window.home.visible.text.choose.another.way.when.you.re = 你准备好后再选另一种方式。在那之前，你的 journal 留着全部内容。
 
 journal.window.home.visible.text.connect.an.agent = 连接智能体
 
@@ -2666,8 +2662,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = 设�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 有内容进入你的 journal 后，第二天早上这里就会显示前一天的内容。
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = journal 度过第一个晚上后，第一天的内容会在上午 10 点前显示在这里。
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = 你的 journal 所在的电脑无法运行本机思考
 
 journal.window.home.yesterday.activities.heading = 活动
 

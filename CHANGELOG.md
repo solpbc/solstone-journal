@@ -20,6 +20,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your saved week covers the same seven days as a calendar week in your journal, they're now one page, with links to the week before and the week after. links you already have still work.
 - in an activity, a line from a speaker your journal has numbered but can't name now starts with words like "Speaker 1 said:". the activities you already have now say this too.
 - on the today view and in your week, small links such as "open experiences" and "open in activities" are easier to tap.
+- while you're setting up a new journal, "getting started" is now at the top of the today view. status goes above it only when something needs your attention.
+- if your journal's computer can't run a model for thinking, "getting started" now says what thinking does. before, it only said to choose another way.
 
 ### Fixed
 
@@ -43,6 +45,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in memories, the count on a group of photos could push the time past the edge of the picture. now the count has its own corner.
 - on the more view, cards moved down as their counts loaded. now each count has its space from the start.
 - uninstalling the journal program used to leave behind the speech and text recognition files it had downloaded outside your journal, often about 1 GB. they now go too when you uninstall it from windows settings. on [mac](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-mac) or [linux](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-linux), follow the uninstall steps before removing it, and they go too. your journal itself stays.
+- if the link to your encrypted backup was refused, the backup view only said to link it again. on a computer with an old copy of your journal, that could cut off backup for the one you use. it now says to stop an old copy instead of linking it.
 
 ## [2.0.129] - 2027-01-01
 

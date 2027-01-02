@@ -1,0 +1,16 @@
+{
+  "description": "Second line under \"turn on thinking\", shown only when the computer that holds the journal can't run the local model. \"this\" is the thinking. The other ways are the owner's own model and confidential processing, which the button below opens.",
+  "context": "Journal window, home view, getting started card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "49ea1a8284cd590c04f383b245945854a367b219013cd836cd83db392fe91556",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

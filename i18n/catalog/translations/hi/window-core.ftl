@@ -2284,8 +2284,6 @@ journal.window.home.security.journal = आपके जर्नल में �
 
 journal.window.home.security.unnamed.device = आपके एक डिवाइस के solstone ऐप में सुरक्षा सुधार नहीं है। इसे { $version } या उसके बाद के वर्शन पर अपडेट करें।
 
-journal.window.home.setup.action.choose = चुनें →
-
 journal.window.home.setup.action.finish = पूरा करें →
 
 journal.window.home.setup.agent.description = { $agent }{ $slot1 }या किसी दूसरे एजेंट को{ $slot2 }अपना जर्नल पढ़ने दें।
@@ -2444,8 +2442,6 @@ journal.window.home.today.facets.measured.count = { $quantity ->
 }
 
 journal.window.home.visible.text.add.your.phone = अपना फ़ोन जोड़ें
-
-journal.window.home.visible.text.choose.another.way.when.you.re = तैयार होने पर दूसरा तरीका चुनें। तब तक आपका जर्नल सब कुछ रखता है।
 
 journal.window.home.visible.text.connect.an.agent = एजेंट कनेक्ट करें
 
@@ -2715,8 +2711,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = आ�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = आपके जर्नल में कुछ आने के बाद अगली सुबह यहाँ बीते कल का ब्यौरा दिखेगा।
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = आपके जर्नल की पहली रात के बाद सुबह 10 बजे तक आपका पहला दिन यहाँ दिखेगा।
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = आपके जर्नल का कंप्यूटर स्थानीय विश्लेषण नहीं चला सकता
 
 journal.window.home.yesterday.activities.heading = गतिविधियाँ
 

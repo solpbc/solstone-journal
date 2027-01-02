@@ -686,7 +686,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = saat pencadangan t
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = jika ini berlanjut, minta bantuan.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = di jurnal Anda, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup in your journal and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = minta bantuan: { "https://support.solstone.app/" }
 

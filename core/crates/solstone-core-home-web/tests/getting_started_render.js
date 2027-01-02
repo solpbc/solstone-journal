@@ -1683,25 +1683,34 @@ async function runTests() {
   assert(activeVitals, 'active vitals present');
   assert(activeGS, 'active getting-started present');
   assert.strictEqual(
-    surface.children.indexOf(activeGS),
-    surface.children.indexOf(activeVitals) + 1,
-    'card directly under vitals on active day'
+    surface.children.indexOf(activeVitals),
+    surface.children.indexOf(activeGS) + 1,
+    'status directly under the card on active day'
   );
+  assert.strictEqual(surface.children.indexOf(activeGS), 0, 'card leads the page on active day');
 
-  // Live insertions via renderNarrative and renderNeedsYou keep card directly under vitals
+  // Live updates keep it there
   renderNarrative(activePulse);
   assert.strictEqual(
     surface.children.indexOf(surface.querySelector('[data-home-surface="getting-started"]')),
-    surface.children.indexOf(surface.querySelector('[data-home-surface="vitals"]')) + 1,
-    'card remains directly under vitals after renderNarrative'
+    0,
+    'card still leads after renderNarrative'
   );
 
   renderVitals(activePulse);
   assert.strictEqual(
     surface.children.indexOf(surface.querySelector('[data-home-surface="getting-started"]')),
-    surface.children.indexOf(surface.querySelector('[data-home-surface="vitals"]')) + 1,
-    'card remains directly under vitals after a status re-render'
+    0,
+    'card still leads after a status re-render'
   );
+
+  // Something wrong goes above it, for as long as it's wrong.
+  const standing = () => surface.children.map(card => card.getAttribute('data-home-surface')).slice(0, 2);
+  renderVitals({ ...activePulse, health_glance: { verdict: 'attention', severity: 'amber', headline: '1 thing needs attention',
+    issues: [{ text: 'the disk is almost full', severity: 'amber', href: '/app/health/' }] } });
+  assert.deepStrictEqual(standing(), ['vitals', 'getting-started'], 'a problem stands above the card');
+  renderVitals(activePulse);
+  assert.deepStrictEqual(standing(), ['getting-started', 'vitals'], 'the card leads again once it clears');
 
   // 11b. THE DAY SWITCH:
   // A day with material opens on today; the panels follow the tab.

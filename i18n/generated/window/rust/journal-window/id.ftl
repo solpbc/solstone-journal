@@ -6534,7 +6534,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652e7265706c616365642e73746f72616765 = pemeriksaan ini dilakukan pada penyimpanan yang Anda gunakan sebelumnya. sebagian file asli lama mungkin hanya ada di sana, jadi biarkan apa adanya dan minta bantuan untuk masalah ini.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = di halaman cadangan, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = if this is an old copy of your journal, stop it and don't link it. otherwise, open backup and choose "set up backup" to link it again. if sol pbc no longer holds your old backup, this starts a new one. if the link is refused again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = jika Anda memindahkan jurnal Anda ke komputer lain, tidak ada yang perlu dilakukan di sini. jika Anda ingin mencadangkan dari komputer ini, atau Anda tidak mengetahui adanya salinan lain, minta bantuan sebelum Anda menyiapkan pencadangan lagi.
 
@@ -15136,8 +15136,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73656375726974792e6a6f75726e616c = jurn
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73656375726974792e756e6e616d65642e646576696365 = aplikasi solstone di salah satu perangkat Anda belum memiliki perbaikan keamanan. perbarui ke { $version } atau yang lebih baru.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e616374696f6e2e63686f6f7365 = pilih →
-
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e616374696f6e2e66696e697368 = selesaikan →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e6167656e742e6465736372697074696f6e = biarkan{ " " }{ $agent }{ " " }atau agen lain membaca jurnal Anda.
@@ -15157,6 +15155,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6c6f63616c = gunakan komputer jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e616374696f6e2e6f74686572 = gunakan opsi lain
+
+m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626c6f636b6564 = your journal's computer can't run a model for this, but there are other ways.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e73657475702e7468696e6b696e672e626f6479 = jurnal Anda menyimpan semua yang masuk. pemikiran membacanya, mendeskripsikan foto Anda, dan membuat tulisan tentang hari-hari Anda.
 
@@ -15299,8 +15299,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e6e6f7468696e672e77726974746
 m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e73756d6d6172792e6e6f742e7772697474656e2e796574 = ringkasan hari ini belum ditulis.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6164642e796f75722e70686f6e65 = tambahkan ponsel Anda
-
-m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e63686f6f73652e616e6f746865722e7761792e7768656e2e796f752e7265 = pilih cara lain saat Anda siap. jurnal Anda menyimpan semuanya sampai saat itu.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e636f6e6e6563742e616e2e6167656e74 = hubungkan agen
 
@@ -15585,8 +15583,6 @@ m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e7
 m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e7965737465726461792e73686f77732e686572652e7468652e6d6f726e696e672e6166746572 = kemarin ditampilkan di sini pada pagi hari setelah sesuatu masuk ke jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e796f75722e66697273742e6461792e73686f77732e686572652e6279 = hari pertama Anda ditampilkan di sini paling lambat pukul 10.00, setelah malam pertama jurnal Anda.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e732e636f6d70757465722e63616e2e74 = komputer jurnal Anda tidak dapat menjalankan pemikiran lokal
 
 m6a6f75726e616c2e77696e646f772e686f6d652e7965737465726461792e616374697669746965732e68656164696e67 = aktivitas
 

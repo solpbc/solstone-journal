@@ -3416,8 +3416,6 @@ journal.window.home.security.journal = तुमच्या जर्नलम�
 
 journal.window.home.security.unnamed.device = तुमच्या एका डिव्हाइसवरील solstone ॲपमध्ये एक सुरक्षा सुधारणा नाही. ते { $version } किंवा त्यापुढील आवृत्तीवर अपडेट करा.
 
-journal.window.home.setup.action.choose = निवडा →
-
 journal.window.home.setup.action.finish = पूर्ण करा →
 
 journal.window.home.setup.agent.description = { $slot1 }{ $agent }{ $slot2 }किंवा दुसऱ्या एजंटला तुमचे जर्नल वाचू द्या.
@@ -3580,8 +3578,6 @@ journal.window.home.today.nothing.written.yet = आजचे अजून का
 journal.window.home.today.summary.not.written.yet = आजचा सारांश अजून लिहिलेला नाही.
 
 journal.window.home.visible.text.add.your.phone = तुमचा फोन जोडा
-
-journal.window.home.visible.text.choose.another.way.when.you.re = तुम्ही तयार असाल तेव्हा दुसरा मार्ग निवडा. तोपर्यंत तुमचे जर्नल सर्वकाही ठेवते.
 
 journal.window.home.visible.text.connect.an.agent = एजंट कनेक्ट करा
 
@@ -3855,8 +3851,6 @@ journal.window.home.window.explanation.yesterday.shows.here.once.your.own = त�
 journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = तुमच्या जर्नलमध्ये काहीतरी गेल्यानंतरच्या सकाळी कालचा दिवस येथे दिसेल.
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = तुमच्या जर्नलच्या पहिल्या रात्रीनंतर, सकाळी 10 वाजेपर्यंत तुमचा पहिला दिवस येथे दिसेल.
-
-journal.window.home.window.explanation.your.journal.s.computer.can.t = तुमच्या जर्नलच्या कॉम्प्युटरवर लोकल विचारप्रक्रिया चालू शकत नाही
 
 journal.window.home.yesterday.activities.heading = ॲक्टिव्हिटी
 
