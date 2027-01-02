@@ -2341,6 +2341,15 @@ if (!homeNotice.querySelector('button') || !homeNotice.querySelector('button').t
 if (root().querySelector('.setup-band') || root().querySelector('.setup-progress')) {
   throw new Error('firstrun retained setup band or progress on home');
 }
+
+// Local thinking nobody chose isn't waiting to start, so home says nothing about it.
+const idleHome = offered => paint(view({
+  phase: 'home', step: 5, thinking_retry: offered, downloads: { thinking: { state: 'idle' } },
+}));
+idleHome(false);
+if ($('pane').querySelector('[data-download="thinking"]')) throw new Error('home lists thinking nobody chose');
+idleHome(true);
+if (!$('pane').querySelector('[data-download="thinking"] button')) throw new Error('home hides thinking that can start');
 await flush();
 statusPlan.push(statusBody('stopped', true));
 window.journalApp.receive({ type: 'shown' });

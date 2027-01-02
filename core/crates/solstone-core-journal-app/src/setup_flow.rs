@@ -251,6 +251,9 @@ pub enum PageAttempt {
 pub struct Session {
     pub generation: u64,
     pub inflight: Option<u64>,
+    /// A read that keeps a download's progress current. The owner isn't waiting on it, so it
+    /// never makes the page busy, and anything they press goes ahead of it.
+    pub refreshing: Option<u64>,
     pub models_generation: u64,
     pub models_pending: bool,
     pub phase: Phase,
@@ -290,6 +293,7 @@ impl Default for Session {
         Self {
             generation: 0,
             inflight: None,
+            refreshing: None,
             models_generation: 0,
             models_pending: false,
             phase: Phase::Welcome,
@@ -427,6 +431,7 @@ pub fn route_unavailable(session: &mut Session, effects: &[Effect]) {
     }
     session.busy = false;
     session.inflight = None;
+    session.refreshing = None;
     session.authoritative = false;
     session.pending_action = None;
     session.continue_after_name = None;
@@ -1115,7 +1120,13 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             }
         }
         Event::StateLoaded { generation, result } => {
-            if Some(*generation) != next.inflight {
+            let refreshed = next.refreshing == Some(*generation);
+            if refreshed {
+                next.refreshing = None;
+            }
+            // Whatever the owner pressed since then knows more than this read does.
+            let current = refreshed && next.inflight.is_none() && *generation == next.generation;
+            if Some(*generation) != next.inflight && !current {
                 return Step {
                     session: next,
                     effects,
@@ -1548,7 +1559,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             effects.push(Effect::FetchState);
         }
         Event::Refresh => {
-            if next.inflight.is_some() {
+            if next.inflight.is_some() || next.refreshing == Some(next.generation) {
                 return Step {
                     session: next,
                     effects,
@@ -1568,8 +1579,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
                 == Some("downloading");
             if speech_downloading || thinking_downloading {
                 next.generation += 1;
-                next.inflight = Some(next.generation);
-                next.busy = true;
+                next.refreshing = Some(next.generation);
                 effects.push(Effect::FetchState);
             }
         }
@@ -5233,7 +5243,7 @@ mod tests {
         let polled = reduce(
             &refreshed.session,
             &Event::StateLoaded {
-                generation: refreshed.session.inflight.unwrap(),
+                generation: refreshed.session.refreshing.unwrap(),
                 result: Ok(downloading_state),
             },
         );
@@ -5244,6 +5254,68 @@ mod tests {
         regen_ready.name_error = Some("enter a name".to_owned());
         let regen = reduce(&regen_ready, &Event::RegenerateMarkClicked);
         assert!(regen.session.name_error.is_none());
+    }
+
+    #[test]
+    fn a_download_refresh_never_holds_up_the_owner() {
+        let state = json!({
+            "done": true,
+            "downloads": {
+                "speech": {"state": "downloading", "attempt_id": "s1", "bytes_done": 1, "bytes_total": 10},
+                "thinking": {"state": "idle"}
+            }
+        });
+        let home = Session {
+            phase: Phase::Home,
+            authoritative: true,
+            snapshot: Some(state.clone()),
+            ..Session::default()
+        };
+        let refresh = reduce(&home, &Event::Refresh);
+        assert_eq!(refresh.effects, vec![Effect::FetchState]);
+        assert_eq!(view(&refresh.session)["busy"], false);
+        let read = refresh.session.refreshing.unwrap();
+
+        // One read at a time.
+        assert!(reduce(&refresh.session, &Event::Refresh).effects.is_empty());
+
+        // A press goes ahead, and the older read can't undo it, whenever it lands.
+        let pressed = reduce(&refresh.session, &Event::ContinueInSolstone).session;
+        assert!(pressed.busy);
+        let late = Event::StateLoaded {
+            generation: read,
+            result: Err("the journal didn't answer".to_owned()),
+        };
+        let during = reduce(&pressed, &late).session;
+        assert_eq!(during.inflight, pressed.inflight);
+        assert!(during.busy && during.authoritative && during.error.is_none());
+        let done = reduce(
+            &pressed,
+            &Event::ContinueFinished {
+                generation: pressed.inflight.unwrap(),
+                outcome: ContinueOutcome::Published,
+            },
+        )
+        .session;
+        let after = reduce(&done, &late).session;
+        assert!(after.authoritative && after.error.is_none() && after.refreshing.is_none());
+
+        // Left alone, the read shows what it found and the next one can follow.
+        let mut further = state;
+        further["downloads"]["speech"]["bytes_done"] = json!(5);
+        let shown = reduce(
+            &refresh.session,
+            &Event::StateLoaded {
+                generation: read,
+                result: Ok(further),
+            },
+        )
+        .session;
+        assert_eq!(view(&shown)["downloads"]["speech"]["bytes_done"], 5);
+        assert_eq!(
+            reduce(&shown, &Event::Refresh).effects,
+            vec![Effect::FetchState]
+        );
     }
 
     #[test]

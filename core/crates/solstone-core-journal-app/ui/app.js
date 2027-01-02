@@ -2288,7 +2288,8 @@ function speechBlock() {
 function thinkingBlock() {
   const flow = state.flow;
   const thinking = flow?.downloads?.thinking;
-  if (!thinking) return null;
+  // A download nobody asked for isn't something waiting to start.
+  if (!thinking || (thinking.state === 'idle' && !flow.thinking_retry)) return null;
   const copy = flow.copy?.downloads || {};
   const parts = [];
   if (copy.thinking) parts.push(el('p', {}, document.createTextNode(copy.thinking)));
@@ -2422,14 +2423,14 @@ const panes = {
       authRetry,
       flowError(),
       pageNeverOpenedBlock(),
+      el('p', { class: 'muted' }, COPY.homeLine),
+      el('div', { class: 'actions' }, continueBtn, downloadBtn, offer),
       speechBlock(),
       thinkingBlock(),
       state.init?.setup_sequence_enabled === true ? modelsBlock() :
         state.modelsMissing ? el('div', { class: 'notice' },
           el('p', {}, COPY.modelsMissing),
           el('button', { type: 'button', disabled: state.downloadingModels, on: { click: downloadModels } }, COPY.tryAgain)) : null,
-      el('p', { class: 'muted' }, COPY.homeLine),
-      el('div', { class: 'actions' }, continueBtn, downloadBtn, offer),
     ];
   },
 
