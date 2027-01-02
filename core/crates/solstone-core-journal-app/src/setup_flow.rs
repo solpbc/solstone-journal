@@ -5258,13 +5258,16 @@ mod tests {
 
     #[test]
     fn a_download_refresh_never_holds_up_the_owner() {
-        let state = json!({
-            "done": true,
-            "downloads": {
-                "speech": {"state": "downloading", "attempt_id": "s1", "bytes_done": 1, "bytes_total": 10},
-                "thinking": {"state": "idle"}
-            }
-        });
+        let mut state = setup_state();
+        state["done"] = json!(true);
+        state["mark"]["state"] = json!("locked");
+        state["mark"]["proposal_id"] = json!("locked-1");
+        state["thinking"]["saved"] = json!(true);
+        state["thinking"]["choice"] = json!("later");
+        state["remaining_required_steps"] = json!([]);
+        state["downloads"]["speech"]["state"] = json!("downloading");
+        state["downloads"]["speech"]["attempt_id"] = json!("s1");
+        state["downloads"]["speech"]["bytes_done"] = json!(1);
         let home = Session {
             phase: Phase::Home,
             authoritative: true,
