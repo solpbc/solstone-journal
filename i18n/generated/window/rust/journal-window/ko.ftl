@@ -4536,6 +4536,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7768792e66697273742e6e6577 = ever
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c696572 = "{ $place }" doesn't know about your new recovery key yet. keep the one you replaced on { $day } until it does.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c6965722e7365766572616c = "{ $place }" doesn't know about your new recovery key yet. keep every older one until it does.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c6965722e736f6d65 = "{ $place }" doesn't know about your new recovery key yet. keep your old one until it does.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6e65776572 = "{ $place }" is locked with a newer recovery key than this journal has.

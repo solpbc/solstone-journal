@@ -79,6 +79,13 @@
   // need the one from before.
   const behind = (now) => once((Array.isArray(now.keep_key) ? now.keep_key : []).flatMap(({ before, places }) => (places || [])
     .map((one) => ({ place: one.place, rest: one.opens === true || Boolean(one.state), words: one.opens === true ? ['journal.window.archive.old.part', { place: nameOf(one) }] : needsOld(nameOf(one), before) }))));
+  // In one line beside the stars. When it isn't known which of several still
+  // opens a drive, none of them is the one to let go.
+  function needsOne(all) {
+    if (all.length < 2) return all[0] && all[0].words;
+    return ['journal.window.archive.why.key.earlier.several', { place: all[0].words[1].place }];
+  }
+  const oldOf = (now, id) => needsOne(behind(now).filter((one) => one.place === id));
   // The ones that have a newer key than this journal.
   const newer = (now) => (Array.isArray(now && now.newer_key) ? now.newer_key : []);
   const ahead = (now, id) => newer(now).some((one) => one.place === id);
@@ -97,9 +104,9 @@
       return place ? ['journal.window.archive.why.locked', { place: place.name }] : ['journal.window.archive.why.unknown'];
     },
     earlier_key(now) {
-      const it = behind(now).find((one) => one.place === now.reason.place);
+      const old = oldOf(now, now.reason.place);
       const place = placeOf(now, now.reason.place);
-      return it ? it.words : place ? needsOld(place.name) : ['journal.window.archive.why.unknown'];
+      return old || (place ? needsOld(place.name) : ['journal.window.archive.why.unknown']);
     },
     newer_key(now) {
       const place = placeOf(now, now.reason.place);
@@ -150,7 +157,7 @@
     // is in and too new to count. Something that's wrong is said all the same.
     if (now.stars === undefined && !Object.hasOwn(WHY, code)) {
       const [old] = behind(now).filter((one) => !one.rest);
-      if (old) return old.words;
+      if (old) return oldOf(now, old.place);
       const [one] = newer(now).filter((it) => !it.state);
       if (one) return ['journal.window.archive.why.key.newer', { place: nameOf(one) }];
       const { mine, inside, coming, first } = waits(now);

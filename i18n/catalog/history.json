@@ -34527,6 +34527,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.archive.why.key.earlier.several",
+      "resource": "m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c6965722e7365766572616c",
+      "namespace": "journal.window.archive.why.key.earlier",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "place",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.archive.why.key.earlier.some",
       "resource": "m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6b65792e6561726c6965722e736f6d65",
       "namespace": "journal.window.archive.why.key.earlier",

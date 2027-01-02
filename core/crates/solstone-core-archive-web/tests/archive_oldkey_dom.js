@@ -44,6 +44,24 @@ const AHEAD = { ...NOW, stars: 0, reason: { code: 'newer_key', place: 'p1' }, ne
     }
   });
 
+  await test('when a drive can need one of two earlier keys, none of them is the one to let go', async () => {
+    const keep_key = [{ before: BEFORE, places: KEPT[0].places }, { before: '2027-01-03T08:00:00Z', places: KEPT[0].places }];
+    const [words] = await strip({ ...behind({ do: 'wait' }), keep_key });
+    const at = await on('', { now: NOW });
+    assert.ok(words.startsWith(at.words('why.key.earlier.several', [['place', 'blue drive']])), words);
+    assert.ok(!words.includes('jan'), 'and no date of only one of them');
+    const fresh = await strip({ ...NOW, stars: undefined, reason: undefined, next: { do: 'wait' }, bar: PARTS(), keep_key });
+    assert.ok(fresh[0].startsWith(at.words('why.key.earlier.several', [['place', 'blue drive']])), fresh[0]);
+    // Two drives that each need one are not one drive that needs two.
+    const two = [{ before: BEFORE, places: [...KEPT[0].places, { place: 'p2', name: 'grey drive', there: false }] }];
+    for (const now of [behind({ do: 'wait' }), { ...NOW, stars: undefined, reason: undefined, next: { do: 'wait' }, bar: PARTS() }]) {
+      assert.ok((await strip({ ...now, keep_key: two }))[0].startsWith(at.words('why.key.earlier', ONE)));
+    }
+    // On the drive's own page each has its date.
+    const own = await on('?place=p1', { now: { ...behind({ do: 'wait' }), keep_key } });
+    assert.strictEqual(own.all('.archive-card--note p').length, 2);
+  });
+
   await test('which key it is has a date, also when that was this week', async () => {
     for (const [before, day] of [['2026-12-31T09:00:00Z', 'thu dec 31'], ['2026-12-27T09:00:00Z', 'sun dec 27']]) {
       const at = await on('', { now: { ...behind({ do: 'wait' }), keep_key: [{ before, places: KEPT[0].places }] } });

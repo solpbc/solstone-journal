@@ -36750,6 +36750,8 @@ journal.window.archive.why.key.earlier = "{ $place }" doesn't know about your ne
 
 journal.window.archive.why.key.earlier.some = "{ $place }" doesn't know about your new recovery key yet. keep your old one until it does.
 
+journal.window.archive.why.key.earlier.several = "{ $place }" doesn't know about your new recovery key yet. keep every older one until it does.
+
 journal.window.archive.why.key.newer = "{ $place }" is locked with a newer recovery key than this journal has.
 
 journal.window.archive.why.key.unconfirmed = your new recovery key isn't confirmed, so there are no stars.
