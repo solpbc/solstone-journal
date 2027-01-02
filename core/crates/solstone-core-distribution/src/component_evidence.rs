@@ -962,7 +962,7 @@ fn shared_bundled_identity(
         "area-tier" => {
             // The bundled place names: GeoNames cities500 and Natural Earth at
             // commit ca96624; see core/models/assets/geo/README.md.
-            let ver = "geonames-20261217-0e138162b089-natural-earth-ca96624".to_string();
+            let ver = "geonames-20270102-9587d84f88f7-natural-earth-ca96624".to_string();
             let src = "core/models/assets/geo/area-tier.bin".to_string();
             let sha = read_digest_const(
                 &checkout.join("core/crates/solstone-core-location/src/asset.rs"),

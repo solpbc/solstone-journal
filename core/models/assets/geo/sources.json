@@ -1,37 +1,28 @@
 {
   "input_bytes": {
-    "admin1CodesASCII.txt": 151753,
-    "cities500.zip": 13957952,
+    "admin1CodesASCII.txt": 149456,
+    "cities500.zip": 13984236,
     "countryInfo.txt": 32112,
     "ne_10m_admin_0_countries.geojson": 13287234,
     "ne_10m_admin_1_states_provinces.geojson": 40726851
   },
   "inputs": {
-    "admin1CodesASCII.txt": "ba73af817b69f27cf741a8e5254bb602c5ddcf34e3c085cd71177d6e99d5acb9",
-    "cities500.zip": "85e6501c28b2cf3d803319276947cd96c644178796955b93225495fb4f8fd4af",
+    "admin1CodesASCII.txt": "f8f097f17c62ce2d751a235be3cae5ca5d099c5794d8eab3afb0385f08f05813",
+    "cities500.zip": "fd75786aad4139afa7a20020039bf563381789f6d035760ee9b22df39754eb35",
     "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
     "ne_10m_admin_0_countries.geojson": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
     "ne_10m_admin_1_states_provinces.geojson": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5"
   },
-  "reviewed": {
-    "input_bytes": {
-      "admin1CodesASCII.txt": 149456
-    },
-    "stats": {
-      "admin1": 3723
-    },
-    "why": "GeoNames replaced Malta's local councils with its six regions, and every Malta town still has one."
-  },
-  "sha256": "0e138162b089a183d6a88a2799bbbfea050000527ddb26f925007fd0d33a52ec",
+  "sha256": "9587d84f88f7b3a733dd11747e3df2c074bbcf3c6662b435dba94b401602ecf2",
   "stats": {
-    "admin1": 3784,
+    "admin1": 3723,
     "admin1_features": 4596,
     "admin1_points": 381579,
-    "bytes": 7816275,
+    "bytes": 7825938,
     "countries": 252,
     "country_features": 258,
     "country_points": 117368,
-    "towns": 226786
+    "towns": 227158
   },
-  "version": "geonames-20261217-0e138162b089-natural-earth-ca96624"
+  "version": "geonames-20270102-9587d84f88f7-natural-earth-ca96624"
 }
