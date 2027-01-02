@@ -895,6 +895,7 @@ pub mod watchdog {
 pub mod server {
     use std::io;
     use std::path::PathBuf;
+    use std::pin::pin;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     use std::sync::atomic::AtomicU64;
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -983,7 +984,9 @@ pub mod server {
         fn request_shutdown(&self) {
             self.shutdown_flag.store(true, Ordering::Release);
             let _ = self.job_tx.lock().expect("job_tx mutex").take();
-            self.shutdown_notify.notify_waiters();
+            // The one waiter is the server's loop. It starts a new wait on each turn,
+            // and the old one can end unread. This wake is kept for the next wait.
+            self.shutdown_notify.notify_one();
         }
     }
 
@@ -1266,11 +1269,13 @@ pub mod server {
             .map_err(|error| format!("register SIGTERM handler: {error}"))?;
         let mut load_done = false;
         let mut load_error: Option<String> = None;
+        // One wait for all turns, since a new one doesn't hear an earlier Ctrl-C.
+        let mut ctrl_c = pin!(tokio::signal::ctrl_c());
 
         loop {
             tokio::select! {
                 _ = shared.shutdown_notify.notified() => break,
-                _ = tokio::signal::ctrl_c() => {
+                _ = &mut ctrl_c => {
                     shared.request_shutdown();
                     break;
                 }
@@ -1368,11 +1373,13 @@ pub mod server {
         let sem = Arc::new(Semaphore::new(MAX_CONNECTIONS));
         let mut load_done = false;
         let mut load_error: Option<String> = None;
+        // One wait for all turns, since a new one doesn't hear an earlier Ctrl-C.
+        let mut ctrl_c = pin!(tokio::signal::ctrl_c());
 
         loop {
             tokio::select! {
                 _ = shared.shutdown_notify.notified() => break,
-                _ = tokio::signal::ctrl_c() => {
+                _ = &mut ctrl_c => {
                     shared.request_shutdown();
                     break;
                 }
@@ -1601,6 +1608,44 @@ pub mod server {
     fn encode_error(request_id: Option<u64>, code: ErrorCode, message: impl Into<String>) -> Frame {
         let err = ErrorResponse::new(request_id, code, message);
         Frame::encode_json(MessageKind::ErrorResponse, &err, Vec::new()).expect("error frame")
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use std::future::Future;
+        use std::task::{Context, Waker};
+
+        use super::*;
+
+        #[test]
+        fn a_shutdown_outlives_the_wait_that_another_event_ended() {
+            let shared = SharedState {
+                opts: ServeOptions {
+                    journal: PathBuf::new(),
+                    model: PathBuf::new(),
+                    backend: BackendKind::Cpu,
+                    threads: 1,
+                    max_audio_seconds: 1,
+                    max_request_bytes: 1,
+                    max_output_bytes: 1,
+                    deadline_ms: 1,
+                },
+                ready: RwLock::new(None),
+                in_flight: AtomicBool::new(false),
+                shutdown_flag: AtomicBool::new(false),
+                shutdown_notify: Notify::new(),
+                job_tx: std::sync::Mutex::new(None),
+            };
+            let mut cx = Context::from_waker(Waker::noop());
+            {
+                let mut wait = pin!(shared.shutdown_notify.notified());
+                assert!(wait.as_mut().poll(&mut cx).is_pending());
+                shared.request_shutdown();
+                // The server takes a new caller first, which drops this wait unread.
+            }
+            let next_wait = pin!(shared.shutdown_notify.notified());
+            assert!(next_wait.poll(&mut cx).is_ready());
+        }
     }
 }
 

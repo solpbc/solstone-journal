@@ -20,7 +20,10 @@ use solstone_core_parakeet_wire::transport::unix::{
     ResolvedUnixSocket, UnixSocketLease, resolve_unix_socket_path,
 };
 use solstone_core_parakeet_wire::transport::{ClientError, connect_journal, connect_resolved_unix};
-use solstone_core_parakeet_wire::{ErrorCode, HealthStatus, sha256_hex};
+use solstone_core_parakeet_wire::{
+    ErrorCode, Frame, HealthResponse, HealthStatus, MessageKind, ShutdownRequest, read_frame,
+    sha256_hex, write_frame,
+};
 
 fn helper_bin() -> &'static str {
     env!("CARGO_BIN_EXE_solstone-core-parakeet-serve")
@@ -719,4 +722,88 @@ async fn socket_lease_preserves_replaced_inode_refuses_non_socket_and_rejects_un
     assert_eq!(refused.load(Ordering::Acquire), 1);
     server_task.abort();
     let _ = server_task.await;
+}
+
+/// Each round hands the server a shutdown and a new caller in one turn, so that both
+/// are ready when its loop wakes. Whichever it takes first, it has to stop.
+#[tokio::test(flavor = "current_thread")]
+async fn a_shutdown_that_lands_with_a_new_caller_stops_the_server() {
+    const MAX_FRAME: usize = 65_536;
+
+    let dir = tempfile::tempdir_in("/var/tmp").unwrap();
+    let lib = dir.path().join(lib_filename());
+    compile_stub(&lib, &[]);
+    let model = dir.path().join("model.gguf");
+    fs::write(&model, b"weights").unwrap();
+    fs::create_dir_all(dir.path().join("health")).unwrap();
+    let resolved = ResolvedUnixSocket {
+        path: dir.path().join("health/parakeet.sock"),
+        is_fallback_runtime_dir: false,
+    };
+    let health = Frame::encode_json(
+        MessageKind::HealthRequest,
+        &serde_json::json!({}),
+        Vec::new(),
+    )
+    .unwrap();
+    let shutdown = Frame::encode_json(
+        MessageKind::ShutdownRequest,
+        &ShutdownRequest {},
+        Vec::new(),
+    )
+    .unwrap();
+    let mut shutdown_bytes = Vec::new();
+    write_frame(&mut shutdown_bytes, &shutdown, MAX_FRAME)
+        .await
+        .unwrap();
+
+    for round in 0..8 {
+        let server = tokio::spawn(
+            solstone_core_parakeet_serve::server::serve_unix_with_admission(
+                ServeOptions {
+                    journal: dir.path().to_path_buf(),
+                    model: model.clone(),
+                    backend: BackendKind::Cpu,
+                    threads: 1,
+                    max_audio_seconds: 10,
+                    max_request_bytes: 10 * 16_000 * 4,
+                    max_output_bytes: MAX_FRAME,
+                    deadline_ms: 10_000,
+                },
+                lib.clone(),
+                model.clone(),
+                resolved.clone(),
+                Arc::new(|_| true),
+                Arc::new(AtomicU64::new(0)),
+            ),
+        );
+        wait_until("the server to bind its socket", || resolved.path.exists()).await;
+        let mut caller = tokio::net::UnixStream::connect(&resolved.path)
+            .await
+            .unwrap();
+        // Once answered, this caller's task waits for its next request.
+        loop {
+            write_frame(&mut caller, &health, MAX_FRAME).await.unwrap();
+            let answer = read_frame(&mut caller, MAX_FRAME).await.unwrap();
+            let answer: HealthResponse = answer.decode_header().unwrap();
+            if answer.status == HealthStatus::Ready {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        caller.writable().await.unwrap();
+
+        // No await between these two: the server's loop sees them together.
+        assert_eq!(
+            caller.try_write(&shutdown_bytes).unwrap(),
+            shutdown_bytes.len()
+        );
+        let _new_caller = std::os::unix::net::UnixStream::connect(&resolved.path).unwrap();
+
+        tokio::time::timeout(Duration::from_secs(5), server)
+            .await
+            .unwrap_or_else(|_| panic!("round {round}: the server took the request and stayed"))
+            .unwrap()
+            .unwrap();
+    }
 }
