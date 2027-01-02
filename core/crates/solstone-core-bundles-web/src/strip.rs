@@ -1223,6 +1223,22 @@ pub(crate) mod tests {
         assert!(!all.is_to_come_again("a"));
     }
 
+    /// Names of damaged files aren't files, and one whole file is one.
+    #[test]
+    fn what_has_no_file_comes_again() {
+        let mut all = records(&ALL, vec![drive("p", External, 1, &ALL)]);
+        let of = all.saved.iter_mut().find(|saved| saved.id == "a").unwrap();
+        (of.files, of.not_saved, of.counts.entries) = (0, 1, 1);
+        assert!(!all.is_to_come_again("a"));
+        let of = all.saved.iter_mut().find(|saved| saved.id == "a").unwrap();
+        of.no_list = Some(solstone_core_bundles::NoList { broken_pieces: 0 });
+        assert!(!of.is_only_a_name());
+        assert!(all.is_to_come_again("a"));
+        let of = all.saved.iter_mut().find(|saved| saved.id == "a").unwrap();
+        of.files = 1;
+        assert!(!all.is_to_come_again("a"));
+    }
+
     /// It's as damaged on its first day, and nobody has to wait two weeks to
     /// hear it. The stars stay with the others until then.
     #[test]

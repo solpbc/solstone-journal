@@ -16,7 +16,9 @@ use axum::response::Response;
 use jiff::{SignedDuration, Timestamp};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use solstone_core_bundles::{Ask, Bundle, Handed, KnownPlace, Looks, Rest, Saved, Wait, new_id};
+use solstone_core_bundles::{
+    Ask, Bundle, Handed, KnownPlace, Looks, Rest, Saved, Wait, WorkError, new_id,
+};
 use solstone_core_bundles_journal::{Bundles, Import, Parts, Skipped};
 use solstone_core_removals::{OperationId, Page, Surface};
 
@@ -465,7 +467,11 @@ pub(crate) async fn before_removing(
             true => 0,
             false => match records.saved_called(&id)? {
                 // Its pieces can have much more than the files that are whole.
-                saved if saved.no_list.is_some() => workspace.sealed_bytes(&id)?,
+                saved if saved.no_list.is_some() => match workspace.sealed_bytes(&id) {
+                    // It can be removed all the same.
+                    Err(WorkError::Damaged) => saved.bytes,
+                    bytes => bytes?,
+                },
                 saved => saved.bytes,
             },
         };

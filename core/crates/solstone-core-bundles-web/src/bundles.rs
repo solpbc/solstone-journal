@@ -1374,8 +1374,8 @@ pub(crate) async fn not_in_it(
 
 impl Archive {
     /// The files of such a one that the one instead of it has nowhere. None
-    /// when the record of either is damaged, or when it has no file itself,
-    /// because nobody can tell then.
+    /// when the record of either is damaged, or when its drive had no whole list
+    /// of it, because nobody can tell then.
     pub(crate) fn lacking(
         &self,
         records: &Records,
@@ -1384,7 +1384,8 @@ impl Archive {
     ) -> Answer<Option<Arc<Vec<String>>>> {
         /// This many names are kept.
         const MOST: usize = 500_000;
-        if records.has_no_file(id) {
+        let mut saved = records.saved.iter().filter(|saved| saved.id == id);
+        if saved.any(|saved| saved.no_list.is_some()) {
             return Ok(None);
         }
         let both = (id.to_owned(), other.to_owned());

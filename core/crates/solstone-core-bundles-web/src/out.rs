@@ -65,6 +65,10 @@ struct Ready {
     around: u64,
     /// How many were never saved.
     missing: u64,
+    /// How many were lost on a drive that had no whole list of their bundle.
+    damaged: u64,
+    /// There's such a bundle in it, so nobody knows whether this is all.
+    no_list: bool,
     /// A drive to plug in first.
     away: Option<String>,
 }
@@ -132,6 +136,8 @@ impl Archive {
             bytes: 0,
             around: 0,
             missing: 0,
+            damaged: 0,
+            no_list: false,
             away: None,
             what,
         };
@@ -220,7 +226,13 @@ impl Ready {
         }
         self.files += saved.files;
         self.bytes += saved.bytes;
-        self.missing += saved.not_saved;
+        match saved.no_list {
+            Some(_) => {
+                self.damaged += saved.not_saved;
+                self.no_list = true;
+            }
+            None => self.missing += saved.not_saved,
+        }
         self.bundles.push((saved.id.clone(), records.called(saved)));
     }
 
@@ -369,6 +381,9 @@ impl Records {
             "files": missing.files, "folders": missing.folders, "links": missing.links,
         });
         shown["renamed"] = out.renamed.into();
+        if out.no_list {
+            shown["no_list"] = true.into();
+        }
         if let Some(name) = &out.called {
             shown["name"] = name.clone().into();
         }
@@ -448,6 +463,12 @@ pub(crate) async fn look(State(archive): State<Arc<Archive>>, bytes: Bytes) -> R
             "missing": ready.missing, "bundles": ready.bundles.len(),
             "not_in": not_in(&ready.not_in),
         });
+        if ready.damaged > 0 {
+            out["damaged"] = ready.damaged.into();
+        }
+        if ready.no_list {
+            out["no_list"] = true.into();
+        }
         if let Some(place) = &ready.away {
             out["away"] = place.clone().into();
         }

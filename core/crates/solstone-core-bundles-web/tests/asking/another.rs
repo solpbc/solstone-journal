@@ -303,6 +303,11 @@ async fn one_that_only_has_its_name() {
     );
     assert!(asked.get("not_in_it").is_none(), "{asked}");
     assert!(asked["frees"].as_u64() > Some(0), "{asked}");
+    // How much it frees isn't known then, and it can be removed all the same.
+    let pieces = desk.journal().join("bundles").join(&id);
+    fs::write(pieces.join("batches/1/pieces"), "junk").unwrap();
+    let asked = desk.read(&format!("bundles/{id}/remove")).await;
+    assert_eq!(asked["frees"], 0);
 
     let everything = json!({"everything": true, "drive": desk.number_of("EMPTY").await});
     let look = desk.read_with("out/look", everything.clone()).await;
@@ -316,6 +321,53 @@ async fn one_that_only_has_its_name() {
     desk.work();
     let out = desk.read("out").await["out"][0].clone();
     assert_eq!((&out["state"], &out["not_in"][0]), (&json!("done"), stays));
+}
+
+/// What's known of it came out, and nobody says that this was all.
+#[tokio::test]
+async fn one_without_its_list_comes_out() {
+    let (desk, id) = Desk::new().with_a_bundle().await;
+    let record = desk.journal().join("bundles").join(&id);
+    let record = record.join("batches/1/batch.json");
+    let mut about: Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    about["no_list"] = json!({"broken_pieces": 1});
+    about["not_saved"] = 2.into();
+    fs::write(record, about.to_string()).unwrap();
+    desk.plug_in("EMPTY", &[]);
+    let whole = json!({"bundle": id, "drive": desk.number_of("EMPTY").await});
+    let look = desk.read_with("out/look", whole.clone()).await;
+    assert_eq!(
+        (&look["files"], &look["missing"], &look["damaged"]),
+        (&json!(1), &json!(0), &json!(2))
+    );
+    assert_eq!(look["no_list"], true);
+    desk.does("out", whole).await;
+    desk.work();
+    let out = desk.read("out").await["out"][0].clone();
+    assert_eq!(
+        (&out["state"], &out["no_list"]),
+        (&json!("done"), &json!(true))
+    );
+    // One file of it is that file.
+    let files = desk.read(&format!("bundles/{id}/files")).await;
+    let one = json!({"bundle": id, "file": files["entries"][0]["id"]});
+    let look = desk.read_with("out/look", one).await;
+    assert!(look.get("no_list").is_none(), "{look}");
+
+    // It can have had more than what the new one is compared with.
+    let place = desk.read("places/new").await["place"].clone();
+    let place = place.as_str().unwrap();
+    desk.does(&format!("places/{place}/lost"), json!({})).await;
+    desk.plug_in("RED", &[]);
+    desk.turn_on("RED").await;
+    let new = desk.bring("OLD").await;
+    desk.work();
+    let asked = desk.read(&format!("bundles/{id}/remove")).await;
+    assert_eq!(
+        (&asked["again"], &asked["cannot_compare"]),
+        (&json!(new), &json!(true))
+    );
+    assert!(asked.get("not_in_it").is_none(), "{asked}");
 }
 
 /// The journal that had it stops, says why, and can have it back.

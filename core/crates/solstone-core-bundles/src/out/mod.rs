@@ -249,7 +249,8 @@ struct One {
     /// It was ended before all of its pieces were seen to.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     cut: bool,
-    /// Its drive had no whole list of it, so what isn't saved was lost there.
+    /// Its drive had no whole list of it, so what isn't saved was lost there, or
+    /// when its save was cut off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     no_list: bool,
 }
@@ -344,6 +345,9 @@ pub struct Out {
     /// It waits for where it goes, and that disk is there. So a folder on it
     /// was gone, and it's for the owner to put that back and try again.
     pub is_target_there: bool,
+    /// The drive had no whole list of a bundle in it, so nobody knows whether
+    /// what came out is all there was.
+    pub no_list: bool,
     pub(crate) is_clearing: bool,
 }
 
@@ -722,6 +726,7 @@ impl Workspace<'_> {
             renamed: job.renamed,
             ended: job.ended,
             is_target_there,
+            no_list: job.only.is_none() && job.bundles.iter().any(|one| one.no_list),
             is_clearing: matches!(job.phase, Phase::Clear { .. }),
             came: job
                 .bundles
