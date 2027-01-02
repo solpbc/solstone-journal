@@ -1,0 +1,16 @@
+{
+  "description": "On the page of a bundle that came back from a drive whose list of it was damaged. Not one of its files could be read whole. Since then the owner has brought the original in again, and that made a new bundle. The new one can be in the archive already, or still be on its way in, so this does not say that it is finished. After this sentence comes the link \"see it\", which opens the new bundle. \"whole\" means that a file is complete and not damaged. The original is where the bundle once came from, such as an old laptop.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. Each bundle has a list of what's in it, saved on the archive's drive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bfc6838307ce4150c0b53599b8f71979dd3208bf6d32ac9832d17b3287099686",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

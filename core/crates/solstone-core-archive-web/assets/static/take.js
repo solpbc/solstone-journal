@@ -75,7 +75,8 @@
     const named = ['name', about.name || look.nameless()];
     const bytes = ['size', size(many(about.bytes))];
     if (what.what === 'bundle') {
-      const id = about.missing ? 'journal.window.archive.out.take.files' : 'journal.window.archive.out.take.files.all';
+      // One that came from a drive without a whole list may have had more files.
+      const id = about.missing || about.damaged || about.no_list ? 'journal.window.archive.out.take.files' : 'journal.window.archive.out.take.files.all';
       return `${text(id, counted(many(about.files), [bytes, named]))} ${text('journal.window.archive.out.keeps')}`;
     }
     const left = list(about.not_in).length;
@@ -120,6 +121,7 @@
     const can = !about.away && fits(what, chosen(state));
     return `${about.away ? away(state) : ''}
       ${about.missing ? note(text('journal.window.archive.out.take.missing', counted(many(about.missing)))) : ''}
+      ${about.damaged ? note(text('journal.window.archive.out.take.damaged', counted(many(about.damaged)))) : ''}
       ${stays(state)}
       ${state.bundle && state.bundle.password ? `<div class="archive-card">${own().lock(state.bundle)}</div>` : ''}
       <fieldset class="archive-fieldset"><legend class="archive-section">${text('journal.window.archive.out.to.title')}</legend>

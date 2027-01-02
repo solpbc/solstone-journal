@@ -33,6 +33,7 @@ const GREY = { ...NOW, stars: 0, reason: { code: 'lost_drive', place: 'p1' }, ba
   const main = (at) => at.all('.archive-button--main').map((el) => el.getAttribute('data-out') || el.getAttribute('data-take') || el.getAttribute('href'));
   const has = (at, words) => assert.ok(at.text().includes(words), `"${words}" isn't in: ${at.text()}`);
   const hasnt = (at, words) => assert.ok(!at.text().includes(words), `"${words}" is in: ${at.text()}`);
+  const counted = (n) => [['count_quantity', n], ['count', n.toLocaleString('en-US')]];
   const choose = async (at, n) => { const el = at.one(`#archive-out-to-${n}`); el.focus(); at.fire('change', el); await at.settle(); };
 
   // ── asking ──
@@ -46,6 +47,27 @@ const GREY = { ...NOW, stars: 0, reason: { code: 'lost_drive', place: 'p1' }, ba
     assert.ok(at.sent.every(([name]) => name === 'POST out/look'));
     assert.deepStrictEqual(at.sent.at(-1)[1], { bundle: 'b3', path: DOWN });
     assert.ok(!at.url.includes('Downloads') && !at.url.includes('google'));
+  });
+
+  await test('nobody says "all" of a bundle that came back from a drive without a whole list', async () => {
+    const looks = (more) => ask({ 'POST out/look': (given) => ({ ...LOOK, ...more, ...(given.path ? { room: ROOM } : {}) }) });
+    for (const more of [{ no_list: true }, { no_list: true, damaged: 3 }, { damaged: 3 }]) {
+      const at = await looks(more);
+      hasnt(at, 'all 30,112');
+      has(at, '30,112 files, 96 GB, in one folder');
+      assert.strictEqual(at.says('out.take.damaged', counted(3)), Boolean(more.damaged), at.text());
+      assert.ok(!at.says('out.take.missing', counted(3)), 'the drive damaged them, they did come in');
+    }
+    const both = await looks({ no_list: true, missing: 2, damaged: 1 });
+    assert.ok(both.says('out.take.missing', counted(2)) && both.says('out.take.damaged', counted(1)), both.text());
+    for (const [what, sure] of [['bundle', 'out.done.files'], ['everything', 'out.done.bundles']]) {
+      const count = what === 'bundle' ? 30112 : 5;
+      const it = (more) => one({ ...DONE, what, bundles: what === 'bundle' ? 1 : 5, ...more }, { places: { places: [] } });
+      const whole = await it({});
+      assert.ok(whole.says(sure, counted(count)), whole.text());
+      const some = await it({ no_list: true });
+      assert.ok(some.says('out.done.some', counted(30112)) && !some.says(sure, counted(count)), some.text());
+    }
   });
 
   await test('"all" is left out when something never came in, or stays behind', async () => {

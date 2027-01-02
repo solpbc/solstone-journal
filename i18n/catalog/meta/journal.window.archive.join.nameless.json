@@ -1,0 +1,30 @@
+{
+  "description": "On the page of a drive, after the journal has read everything it could. What is left could not say its name or what it held. The original is where a bundle once came from, such as an old laptop.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. Each bundle has a list of what's in it, saved on the archive's drive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "5b0c809d87b435573231512bee28f6833904f421d64e35c0eb5a0402d09ff583",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

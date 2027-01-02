@@ -3201,6 +3201,10 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e7468656e 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e7469746c65 = do you have a backup of the journal it came from?
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e62617265 = none of its files could be read whole from the drive. if you still have the original, bring it in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626172652e616761696e = none of its files could be read whole from the drive. there's a new bundle from the original.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626f7468 = type this journal's key as well, so it's certain that you still have it.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626f74682e6c6f7374 = don't have this journal's key anymore?
@@ -3268,6 +3272,11 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6c6564652e6e65776572 = 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6c6564652e74616b656e = another journal uses it now, and locked it with its own recovery key. before you can use it here again, this journal needs a new recovery key.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e616d656c657373 = { $i18nCategory ->
+    [one] one bundle on this drive can't be in the archive's list. your journal read what it could, and nothing there says what it was. if something is missing from the archive and you still have the original, bring it in again.
+   *[other] { $count } bundles on this drive can't be in the archive's list. your journal read what it could, and nothing there says what they were. if something is missing from the archive and you still have the original, bring it in again.
+}
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e657765722e6261636b7570 = then restore that, with the newer recovery key. it brings back the whole journal, and the archive too once this drive is plugged in.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e657765722e6261636b75702e7469746c65 = do you have a backup of this journal?
@@ -3285,6 +3294,10 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6f776e = this becomes y
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6f776e2e6d616b65 = make my own first
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e7175696574 = "{ $place }" hasn't answered. give it a moment, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e72657374 = your journal reads the files one by one and adds each bundle it can name to the archive's list, with everything that's whole. that can take a night, or longer. leave the drive plugged in. you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726573742e7469746c65 = the rest of this drive
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726f6f6d = there isn't enough room on your journal's computer to open the drive. free some up, then try again.
 
@@ -3987,8 +4000,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e7469746c65 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e7472617368 = "{ $name }" was removed from the archive.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e756e6c6973746564 = { $i18nCategory ->
-    [one] a bundle on "{ $place }" isn't in the archive's list yet.
-   *[other] { $count } bundles on "{ $place }" aren't in the archive's list yet.
+    [one] a bundle on "{ $place }" isn't in the archive's list.
+   *[other] { $count } bundles on "{ $place }" aren't in the archive's list.
 }
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e776179 = "{ $name }" isn't all in the archive yet.
@@ -4247,6 +4260,11 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e62756e646c65732
    *[other] all { $count } bundles, { $size }, with a folder for each in "{ $name }".
 }
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e64616d61676564 = { $i18nCategory ->
+    [one] { $count } file was damaged in the archive, so it can't come out.
+   *[other] { $count } files were damaged in the archive, so they can't come out.
+}
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e64617973 = this can take a day or longer. it goes on by itself after a restart, and waits for a drive that was unplugged.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e74616b652e66696c65 = { $size }. it goes to "{ $folder }" on your journal's computer, and the archive keeps its copy.
@@ -4421,6 +4439,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e6f74686572 = 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e70617373776f7264 = it's in a locked zip, and the password isn't saved here.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e70617274732e7768792e726f6f6d = your journal's computer didn't have enough free space to look at it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e616761696e = the new bundle from the original stays.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e72656d6f76652e636f6d696e67 = any import from it that isn't ready yet ends if you remove the bundle now.
 

@@ -24,7 +24,7 @@
     "name": "count_quantity",
     "type": "cardinal"
   },
-  "source_revision": "29031afea0c7cd23943e5edb3bacb28f3599e8822532c35040afa0073392bd8d",
+  "source_revision": "abd10b686ac4745003652619f190a2f42e9c533c90ca4c7d483c7faa590ad439",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

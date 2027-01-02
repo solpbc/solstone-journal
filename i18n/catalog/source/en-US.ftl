@@ -35938,6 +35938,8 @@ journal.window.archive.remove.coming = any import from it that isn't ready yet e
 
 journal.window.archive.remove.last = if you don't have the original anymore, this could be your last copy.
 
+journal.window.archive.remove.again = the new bundle from the original stays.
+
 journal.window.archive.remove.next = go on
 
 journal.window.archive.remove.keep = keep it
@@ -36033,6 +36035,11 @@ journal.window.archive.out.keeps = the archive keeps its copy.
 journal.window.archive.out.take.missing = { $count_quantity ->
         [one] { $count } file or folder didn't come through when this went in, so it can't come out either.
        *[other] { $count } files or folders didn't come through when this went in, so they can't come out either.
+    }
+
+journal.window.archive.out.take.damaged = { $count_quantity ->
+        [one] { $count } file was damaged in the archive, so it can't come out.
+       *[other] { $count } files were damaged in the archive, so they can't come out.
     }
 
 journal.window.archive.out.take.days = this can take a day or longer. it goes on by itself after a restart, and waits for a drive that was unplugged.
@@ -37030,8 +37037,8 @@ journal.window.archive.out.done.unread = to have them in the archive again, brin
 journal.window.archive.join.again = bundles you removed here before can show up again. you can remove them once more.
 
 journal.window.archive.out.behind.unlisted = { $count_quantity ->
-        [one] a bundle on "{ $place }" isn't in the archive's list yet.
-       *[other] { $count } bundles on "{ $place }" aren't in the archive's list yet.
+        [one] a bundle on "{ $place }" isn't in the archive's list.
+       *[other] { $count } bundles on "{ $place }" aren't in the archive's list.
     }
 
 journal.window.archive.why.unlisted = your journal hasn't read everything on "{ $place }" yet.
@@ -37151,3 +37158,16 @@ journal.window.archive.join.gone = "{ $place }" isn't there anymore. plug it bac
 journal.window.archive.join.quiet = "{ $place }" hasn't answered. give it a moment, then try again.
 
 journal.window.archive.join.room = there isn't enough room on your journal's computer to open the drive. free some up, then try again.
+
+journal.window.archive.join.rest.title = the rest of this drive
+
+journal.window.archive.join.rest = your journal reads the files one by one and adds each bundle it can name to the archive's list, with everything that's whole. that can take a night, or longer. leave the drive plugged in. you can close this page.
+
+journal.window.archive.join.nameless = { $count_quantity ->
+        [one] one bundle on this drive can't be in the archive's list. your journal read what it could, and nothing there says what it was. if something is missing from the archive and you still have the original, bring it in again.
+       *[other] { $count } bundles on this drive can't be in the archive's list. your journal read what it could, and nothing there says what they were. if something is missing from the archive and you still have the original, bring it in again.
+    }
+
+journal.window.archive.join.bare = none of its files could be read whole from the drive. if you still have the original, bring it in again.
+
+journal.window.archive.join.bare.again = none of its files could be read whole from the drive. there's a new bundle from the original.

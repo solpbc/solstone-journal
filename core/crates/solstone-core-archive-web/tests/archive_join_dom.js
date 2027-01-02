@@ -778,13 +778,41 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
     const count = await open('', { now: { ...ON, unlisted: [{ place: 'p1', name: 'blue drive' }] }, bundles: listed(() => [], { unlisted: yet }), out: { out: [] } }).mount();
     assert.ok(count.all('[data-zone="yet"] p').length === 2 && !count.says('list.reading', PLACE), count.text());
     for (const no_list of [true, undefined]) {
-      const one = await open('?bundle=b3', { 'bundles/b3': { ...B3, no_list }, out: { out: [] } }).mount();
+      const one = await open('?bundle=b3', { 'bundles/b3': { ...B3, files: 21052, not_saved: 0, no_list }, out: { out: [] } }).mount();
       assert.strictEqual(one.says('join.unsure'), Boolean(no_list), one.text());
+    }
+    // Not one whole file: there is nothing to take out, and no doubt that something is missing.
+    // What is missing is counted in `files` too.
+    const LOST_ONE = { files: 1, not_saved: 1, bytes: 0, groups: [{ kind: 'video', files: 1 }], problems: { damaged: 1 } };
+    const nothing = (more) => open('?bundle=b3', { 'bundles/b3': { ...B3, stars: 2, no_list: true, ...LOST_ONE, original: { is: 'keep', why: 'files_missing' }, ...more }, 'bundles/b3/remove': { frees: 0, places: [], erased_at: '2027-02-01T09:00:00Z', imports_stay: 0 }, 'bundles/b3/parts': { parts: [] }, out: { out: [] } }).mount();
+    const newOne = (a) => a.getAttribute('href') === '/app/archive/?bundle=n3';
+    const back = await nothing({ again: 'n3' });
+    assert.ok(back.says('join.bare.again') && !back.says('join.bare') && back.all('a').some(newOne), back.text());
+    const half = await nothing({ again: 'n3', files: 3 });
+    assert.ok(!half.says('join.bare.again') && !half.all('a').some(newOne), half.text());
+    for (const [files, last] of [[1, false], [3, true]]) {
+      const leaves = await nothing({ files });
+      await leaves.press('[data-bundle="remove"]');
+      assert.ok(leaves.says('remove.next') && leaves.says('remove.last') === last && !leaves.says('remove.again'), leaves.text());
+    }
+    const away = await nothing({ files: 3, state: 'lost', places: [{ place: 'p1', name: 'blue drive', state: 'lost', since: '2027-01-01T09:00:00Z' }] });
+    assert.ok(away.says('bundle.keep.missing') && !away.says('join.unsure'), away.text());
+    const leaves = await nothing({ again: 'n3' });
+    await leaves.press('[data-bundle="remove"]');
+    assert.ok(leaves.says('remove.again') && !leaves.says('remove.last'), leaves.text());
+    const ALL_WHOLE = { files: 3, not_saved: 0, bytes: 9, groups: [{ kind: 'video', files: 3 }], problems: {} };
+    for (const [more, is] of [[{ no_list: true, ...LOST_ONE }, 'bare'], [{ no_list: true, files: 0, not_saved: 0, bytes: 0, groups: [], problems: {} }, 'bare'], [{ no_list: true, ...LOST_ONE, files: 3 }, 'keep'], [{ no_list: true, ...ALL_WHOLE }, 'unsure'], [LOST_ONE, 'keep'], [ALL_WHOLE, 'keep']]) {
+      const bare = is === 'bare';
+      const one = await open('?bundle=b3', { 'bundles/b3': { ...B3, stars: 2, original: { is: 'keep', why: 'files_missing' }, ...more }, out: { out: [] } }).mount();
+      assert.ok(one.says('join.bare') === bare && (one.says('bundle.keep.missing') || one.says('bundle.keep.damaged')) === (is === 'keep') && one.says('out.go') === !bare && one.says('remove.go'), one.text());
+      assert.strictEqual(one.says('join.unsure'), is === 'unsure', 'either something is known to be missing, or nobody can tell');
+      assert.strictEqual(one.says('stars.of', [['count', '2']]), !bare, 'stars are for a whole copy: ' + one.text());
     }
     for (const unlisted of [1, 2]) {
       const page = await open('?place=p1', { 'places/p1': { id: 'p1', name: 'blue drive', kind: 'external', there: true, holds: 2, lacks: 0, found: { at: '2026-12-21' }, unlisted }, out: { out: [] }, drives: { drives: [] } }).mount();
+      const many = [['count', String(unlisted)], ['count_quantity', unlisted]];
       assert.ok(!page.says('drive.found.title'));
-      assert.ok(page.says('join.unlisted', [['count', String(unlisted)], ['count_quantity', unlisted]]), page.text());
+      assert.ok(page.says('join.nameless', many) && !page.says('join.unlisted', many), 'everything was read: ' + page.text());
     }
     for (const unknown_pieces of [0, 1, 7]) {
       const P1 = { id: 'p1', name: 'blue drive', kind: 'external', there: true, holds: 2, lacks: 0, checked: '2026-12-21', found: { at: '2026-12-21' }, unknown_pieces };
@@ -1007,6 +1035,73 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
     // One check that's under way already is said, and nothing of a drive that isn't this journal's.
     assert.ok((await drive({ coming: { step: 'reading' }, check: { state: 'running', done: 1, of: 2 } })).says('drive.check.running'));
     for (const more of [{ state: 'lost', since: '2027-01-01T09:00:00Z' }, { taken_over: true }, { key: { is: 'newer' } }]) assert.ok(!zone(await drive({ coming: { step: 'reading' }, ...more })), JSON.stringify(more));
+  });
+
+  await test('bundles without a whole list: how far it is, what it waits for, and what is left in the end', async () => {
+    const zone = (at) => at.text('[data-zone="rest"]');
+    const two = [['count', '2'], ['count_quantity', 2]];
+    const drive = (more) => open('?place=p1', { now: { ...ON, unlisted: [{ place: 'p1', name: 'blue drive' }] }, 'places/p1': { ...HERE, holds: 1, checked: '2026-12-21', found: { at: '2026-12-21' }, unlisted: 2, ...more }, out: { out: [] }, drives: { drives: [] } }).mount();
+    const at = await drive({ reading: { done: 40, of: 400 }, amber: '2026-10-01' });
+    assert.ok(at.says('join.rest.title') && at.says('join.unlisted', two) && at.says('join.rest') && at.says('join.far', [['percent', '10']]), at.text());
+    assert.ok(!at.all('[data-drive="try_again"]').length && !at.says('join.nameless', two) && !at.says('kept.unread'), at.text());
+    assert.ok(!at.all('[data-drive="check"]').length && !at.says('drive.due'), 'no check begins before the end');
+    // It counts down, and is read again every two seconds.
+    at.journal['places/p1'] = { ...at.journal['places/p1'], reading: { done: 300, of: 400 }, unlisted: 1 };
+    const before = at.reads('now').length;
+    await at.pass(2000);
+    assert.ok(zone(at).includes(at.words('join.unlisted', [['count', '1'], ['count_quantity', 1]])) && at.says('join.far', [['percent', '75']]) && at.reads('now').length > before, at.text());
+    await at.press('[data-drive="lost"]');
+    assert.ok(!zone(at) && at.says('join.unread', [['strong', ''], ['end', '']]), at.text());
+    await at.press('[data-drive="lost_no"]');
+    // Before the first answer nobody knows how much it is.
+    const turn = await open('?place=p1', { now: ON, 'places/p1': { ...HERE, holds: 1, reading: {} }, out: { out: [] }, drives: { drives: [] } }).mount();
+    assert.ok(turn.says('join.rest') && !/%/.test(zone(turn)), zone(turn));
+    await turn.press('[data-drive="lost"]');
+    assert.ok(turn.says('join.unread', [['strong', ''], ['end', '']]), turn.text());
+    // A check doesn't wait while it only waits.
+    for (const [more, id, args, again] of [[{ waits: 'drive' }, 'join.waits', PLACE, 1], [{ waits: 'room', free_up: 3 * GB }, 'join.waits.room', [['size', '3.0 GB']], 0]]) {
+      const waits = await drive({ reading: { done: 40, of: 400, ...more } });
+      assert.ok(waits.says(id, args) && waits.all('[data-drive="check"]').length === 1 && waits.all('[data-drive="try_again"]').length === again, waits.text());
+      const looks = waits.reads('places/p1').length;
+      await waits.pass(8000);
+      assert.strictEqual(waits.reads('places/p1').length, looks);
+    }
+    const away = await drive({ there: false, reading: { waits: 'drive' } });
+    assert.ok(away.says('join.waits', PLACE) && !away.all('[data-drive="try_again"]').length, 'a drive that is away has to be plugged in first');
+    // The line beside the stars is read again once that changes.
+    const stopped = await drive({ reading: { done: 40, of: 400 } });
+    for (const reading of [{ waits: 'drive' }, { code: 'place_failing' }]) {
+      const reads = stopped.reads('now').length;
+      stopped.journal['places/p1'] = { ...stopped.journal['places/p1'], reading };
+      await stopped.pass(reading.code ? 30000 : 2000);
+      assert.ok(stopped.reads('now').length > reads, JSON.stringify(reading));
+    }
+    assert.ok(stopped.says('kept.unread') && stopped.says('join.halted.failing') && stopped.says('join.unlisted', two) && !stopped.says('join.rest') && stopped.all('[data-drive="check"]').length === 1, stopped.text());
+    stopped.journal['POST places/p1/try_again'] = {};
+    await stopped.press('[data-drive="try_again"]');
+    assert.ok(zone(stopped).includes(stopped.words('bundle.asked')) && !stopped.all('[data-drive="try_again"]').length, stopped.text());
+    assert.deepStrictEqual(stopped.sent, [['POST places/p1/try_again', {}]]);
+    // The lists come first, and nothing is final before this has begun.
+    const first = await drive({ coming: { step: 'reading' } });
+    assert.ok(first.says('join.unlisted', two) && !first.says('join.nameless', two) && !first.says('join.rest.title'), first.text());
+    // What's left said no name at all. Whoever gives up that drive still has to know that.
+    const end = await open('?place=p1', { now: ON, 'places/p1': { ...HERE, holds: 1, checked: '2026-12-21', unlisted: 2 }, out: { out: [] }, drives: { drives: [] } }).mount();
+    assert.ok(end.says('join.nameless', two) && !end.says('join.unlisted', two) && end.all('[data-drive="check"]').length === 1, end.text());
+    await end.press('[data-drive="lost"]');
+    assert.ok(end.says('join.unread', [['strong', ''], ['end', '']]), end.text());
+    // When a new list turns up in between, that goes first, and everything is said once.
+    for (const more of [{ step: 'reading' }, { step: 'reading', waits: 'drive' }, { code: 'place_failing' }]) {
+      const both = await drive({ coming: more, reading: { done: 40, of: 400, ...(more.step ? more : { code: 'place_failing' }) } });
+      assert.ok(both.says('join.unlisted', two) && !both.says('join.rest.title') && !both.says('join.nameless', two) && both.text().split(both.words('kept.unread')).length === 2, both.text());
+      assert.strictEqual(both.all('[data-drive="try_again"]').length, more.code ? 1 : 0, JSON.stringify(more));
+    }
+    const halt = await drive({ coming: { code: 'place_failing' }, reading: { done: 40, of: 400 } });
+    const looked = halt.reads('places/p1').length;
+    await halt.pass(8000);
+    assert.strictEqual(halt.reads('places/p1').length, looked, 'nothing goes on, so nothing is asked every two seconds');
+    // Nobody reads on from a drive that this journal's key doesn't open.
+    const newer = await drive({ reading: { done: 1, of: 2 }, key: { is: 'newer' } });
+    assert.ok(newer.says('join.unlisted', two) && !newer.says('join.rest.title') && !newer.says('join.nameless', two), newer.text());
   });
 
   await test('the first page says that an old drive can be used', async () => {

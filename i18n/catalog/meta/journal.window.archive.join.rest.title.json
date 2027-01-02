@@ -1,0 +1,16 @@
+{
+  "description": "Title of a card on the page of a drive that came from an old computer. The lists of some bundles on it are damaged or were never finished, and the journal is reading those bundles now.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. Each bundle has a list of what's in it, saved on the archive's drive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7bc545cccdaf421c1e8ac6c632e903a8e977430b236d7f84d5d22a2823f2c266",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

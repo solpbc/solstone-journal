@@ -70,7 +70,7 @@
         ${fact('journal.window.archive.drive.lacks', many(drive.lacks) && !drive.taken_over ? look.number(many(drive.lacks)) : '')}
         ${fact('journal.window.archive.drive.checked', checked ? day(checked) : '')}
         ${fact('journal.window.archive.drive.by', by ? day(by) : '')}</dl>`}
-      ${late && !drive.coming ? `<p class="archive-place-held archive-place-bad">${text(late)}</p>` : ''}</div>`;
+      ${late && !drive.coming && !reads(drive) ? `<p class="archive-place-held archive-place-bad">${text(late)}</p>` : ''}</div>`;
   }
 
   // What another journal put there, or this one before it was put back to an
@@ -78,16 +78,34 @@
   function coming(drive, asked) {
     const it = drive.coming;
     if (!it || drive.state === 'lost' || shut(drive)) return '';
-    const title = 'journal.window.archive.kept.unread';
-    if (!it.code) return card(title, line('journal.window.archive.join.doing.how'), global.SolArchiveJoin.steps({ ...it, name: nameOf(drive) }));
-    return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text(title)}</span></h2>${global.SolArchiveJoin.stopped(it.code)}
-      ${asked ? `<p role="status">${text('journal.window.archive.bundle.asked')}</p>` : acts(button('try_again', 'journal.window.archive.setup.again', true))}</div>`;
+    if (!it.code) return card('journal.window.archive.kept.unread', line('journal.window.archive.join.doing.how'), global.SolArchiveJoin.steps({ ...it, name: nameOf(drive) }));
+    return stuck(it, asked);
+  }
+  const retry = (asked) => (asked ? `<p role="status">${text('journal.window.archive.bundle.asked')}</p>` : acts(button('try_again', 'journal.window.archive.setup.again', true)));
+  const stuck = (it, asked) => `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text('journal.window.archive.kept.unread')}</span></h2>${global.SolArchiveJoin.stopped(it.code)}
+      ${retry(asked)}</div>`;
+
+  // Bundles whose own list isn't whole. The journal reads what's there, which can
+  // take a night, and each one it can name is in the list from then on. What's left
+  // after that said no name at all, and no other try changes it.
+  // Lists that still come in go first, and until then this only waits.
+  const rests = (drive) => (!shut(drive) && !drive.coming && drive.reading) || null;
+  const reads = (drive) => Boolean(rests(drive)) && !drive.reading.code && !drive.reading.waits;
+  function rest(drive, asked) {
+    const count = many(drive.unlisted);
+    const it = rests(drive);
+    const note = (id) => (count ? `<p class="archive-card archive-card--note">${text(id, counted(count))}</p>` : '');
+    if (!it) return note(shut(drive) || drive.coming ? 'journal.window.archive.join.unlisted' : 'journal.window.archive.join.nameless');
+    if (it.code) return stuck(it, asked) + note('journal.window.archive.join.unlisted');
+    // One that's plugged in and still can't be read may need to be asked again.
+    return card('journal.window.archive.join.rest.title', count ? line('journal.window.archive.join.unlisted', counted(count)) : '', line('journal.window.archive.join.rest'),
+      global.SolArchiveJoin.waits({ ...it, name: nameOf(drive) }), global.SolArchiveJoin.far(it), it.waits === 'drive' && drive.there ? retry(asked) : '');
   }
 
   function check(drive, asked, back) {
     const it = drive.check;
-    // None begins until everything is in.
-    if (drive.coming && !(it && it.state === 'running')) return '';
+    // None begins until everything is in, or while the rest is being read.
+    if ((drive.coming || reads(drive)) && !(it && it.state === 'running')) return '';
     // One that was lost and is back has to be read whole, and has no day yet.
     if (drive.state === 'lost' || shut(drive) || (!it && !drive.checked && !many(drive.holds) && !many(drive.lacks))) return '';
     const asks = (...buttons) => (asked ? `<p role="status">${text('journal.window.archive.drive.check.asked')}</p>` : acts(...buttons));
@@ -142,7 +160,6 @@
     return all.length ? card('journal.window.archive.drive.found.title.now', ...all) : '';
   }
   // What no key of this journal opens is nobody's here, and is never removed.
-  const unlisted = (drive) => (many(drive.unlisted) ? `<p class="archive-card archive-card--note">${text('journal.window.archive.join.unlisted', counted(many(drive.unlisted)))}</p>` : '');
   const closed = (drive) => (many(drive.unknown_pieces) ? card('journal.window.archive.join.closed.title', line('journal.window.archive.join.closed', counted(many(drive.unknown_pieces)))) : '');
   // What an earlier check found says nothing next to one that couldn't be done.
   const good = (drive) => (found(drive).at && drive.state !== 'lost' && !drive.taken_over && !last(drive) && !drive.coming && !many(drive.unknown_pieces) && !many(drive.unlisted) ? card('journal.window.archive.drive.found.title', line('journal.window.archive.drive.found.all', [['day', day(found(drive).at)]])) : '');
@@ -157,7 +174,7 @@
   const lost = () => global.SolArchiveLost;
 
   function mountDrive(box, ctx, host, { place }) {
-    box.innerHTML = ['head', 'key', 'coming', 'last', 'bad', 'facts', 'lost', 'check', 'end'].map((name) => `<div data-zone="${name}"></div>`).join('');
+    box.innerHTML = ['head', 'key', 'coming', 'rest', 'last', 'bad', 'facts', 'lost', 'check', 'end'].map((name) => `<div data-zone="${name}"></div>`).join('');
     const canvas = look.canvas(box);
     const url = `${API}places/${encodeURIComponent(place)}`;
     const state = { drive: null, missing: false, failed: false, naming: false, saving: false, unnamed: false, asked: '', askedAt: 0, unsent: '', asking: false, saying: false, drives: null };
@@ -181,7 +198,7 @@
         ${state.unnamed ? `<p class="archive-note" role="alert">${text('journal.window.archive.bundle.name.failed')}</p>` : ''}</form>`;
     }
 
-    const left = (drive) => Boolean(drive.coming) || many(drive.unlisted) > 0 || many(drive.unknown_pieces) > 0 || global.SolArchiveJoin.lacks(host.now(), place);
+    const left = (drive) => Boolean(drive.coming || drive.reading) || many(drive.unlisted) > 0 || many(drive.unknown_pieces) > 0 || global.SolArchiveJoin.lacks(host.now(), place);
     // Asked before it's said, because it counts at once.
     function asks({ drive }) {
       const name = nameOf(drive);
@@ -196,7 +213,7 @@
       const asking = Boolean(state.asking && drive && !state.missing && drive.state !== 'lost');
       if (asking) {
         canvas.put('head', asks(state));
-        for (const name of ['key', 'coming', 'last', 'bad', 'facts', 'lost', 'check', 'end']) canvas.put(name, '');
+        for (const name of ['key', 'coming', 'rest', 'last', 'bad', 'facts', 'lost', 'check', 'end']) canvas.put(name, '');
         host.drawn();
         return;
       }
@@ -214,12 +231,13 @@
       canvas.put('lost', here && here.state === 'lost' ? lost().about(here, state.drives, now) : '');
       canvas.put('check', here ? `${check(here, Boolean(state.asked) && state.asked !== 'try_again', back)}${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}` : '');
       const wrong = here ? bad(here) : '';
-      canvas.put('bad', here ? wrong + unlisted(here) + closed(here) : wrong);
+      canvas.put('bad', here ? wrong + closed(here) : wrong);
+      canvas.put('rest', here ? rest(here, state.asked === 'try_again') : '');
       canvas.put('end', here ? `${wrong ? '' : good(here)}${still(here)}${here.state === 'lost' ? '' : acts(button('lost', 'journal.window.archive.lost.ask.go'))}` : '');
       host.drawn();
     }
 
-    const stands = (drive) => JSON.stringify(drive && [drive.check && drive.check.state, drive.last, drive.key, Boolean(drive.coming), drive.coming && drive.coming.code]);
+    const stands = (drive) => JSON.stringify(drive && [drive.check && drive.check.state, drive.last, drive.key, Boolean(drive.coming), drive.coming && drive.coming.code, Boolean(drive.reading), drive.reading && [drive.reading.code, drive.reading.waits], drive.unlisted]);
     async function pull() {
       const began = Date.now();
       readAt = began;
@@ -319,7 +337,7 @@
       tick() {
         if (state.missing) return;
         const { drive } = state;
-        const comes = drive && drive.coming && !drive.coming.code && !drive.coming.waits;
+        const comes = drive && ((drive.coming && !drive.coming.code && !drive.coming.waits) || reads(drive));
         const runs = state.asked || comes || (drive && drive.there && drive.check && drive.check.state === 'running');
         const every = runs || !drive ? RUNS_MS : drive.there && !drive.quiet ? STILL_MS : AWAY_MS;
         if (Date.now() - readAt >= every) read();

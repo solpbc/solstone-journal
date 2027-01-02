@@ -1,0 +1,16 @@
+{
+  "description": "The page that asks whether to remove a bundle from the archive. Not one file of this bundle could be read whole from its drive, so the owner has already brought the original in again, and that made a new bundle. Only the old one is removed. The new one can still be on its way into the archive, so this does not say that it is finished. The original is where the bundle once came from, such as an old laptop.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dd6df78591731e1ea4ae6916eaae0fa5e9c83f535b96c98beefaeb2fa1592f97",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

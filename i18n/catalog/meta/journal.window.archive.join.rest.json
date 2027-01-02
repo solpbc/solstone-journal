@@ -1,0 +1,16 @@
+{
+  "description": "On the page of a drive, under the title \"the rest of this drive\" and a line that says how many bundles are not in the archive's list yet, because their own lists are damaged. \"the files\" are the files of those bundles. \"whole\" files are ones that are not damaged.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. Each bundle has a list of what's in it, saved on the archive's drive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7fa687cf93f1c97b6de28844983958b17a273ee115b9eda517e0880cf7a8dc76",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

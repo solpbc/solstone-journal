@@ -261,9 +261,10 @@
     // No folder was made, so none is named.
     if (!files) return `${lacks(out) ? absent(state) : ''}${remain(out)}${acts(button('ok', 'journal.window.archive.bundle.ok', true))}`;
     // What the journal hasn't read or can't open didn't come out either.
-    // And how that drive stands has to be known first.
+    // And how that drive stands has to be known first. Of a bundle whose list
+    // wasn't whole on its drive, nobody knows if that's all.
     const sure = out.what === 'lost' ? source.known : out.what !== 'everything' || !source.unsure;
-    const all = sure && !lacks(out) && !list(out.not_in).length && !source.unread && !(out.what === 'everything' && state.partly);
+    const all = sure && !out.no_list && !lacks(out) && !list(out.not_in).length && !source.unread && !(out.what === 'everything' && state.partly);
     const heading = out.what === 'file' ? text('journal.window.archive.out.done.title', [['folder', folderOf(out)]])
       : isMany && all ? text('journal.window.archive.out.done.bundles', counted(many(out.bundles)))
         : text(all ? 'journal.window.archive.out.done.files' : 'journal.window.archive.out.done.some', counted(files));

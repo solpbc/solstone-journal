@@ -112,11 +112,14 @@
       : job.waits !== 'room' ? '' : Number(job.free_up) ? text('journal.window.archive.join.waits.room', [['size', global.SolArchiveStars.size(job.free_up)]]) : text('journal.window.archive.join.waits.room.some');
     return words && `<p role="status">${words}</p>`;
   }
+  // How much of it was read, where the journal can tell.
+  function far(job, tag = 'p') {
+    const of = Number(job && job.of) || 0;
+    return of ? `<${tag}>${text('journal.window.archive.join.far', [['percent', String(Math.floor((100 * Math.min(of, Number(job.done) || 0)) / of))]])}</${tag}>` : '';
+  }
   function steps(job) {
     const on = job && job.state === 'done' ? STEPS.length : Math.max(0, STEPS.findIndex(([step]) => step === (job && job.step)));
-    const of = Number(job && job.of) || 0;
-    const far = of ? `<span>${text('journal.window.archive.join.far', [['percent', String(Math.floor((100 * Math.min(of, Number(job.done) || 0)) / of))]])}</span>` : '';
-    return `${waits(job || {})}<ol class="archive-steps">${STEPS.map(([, doing, did], n) => `<li class="is-${n < on ? 'ok' : 'waits'}">${n < on ? icon('circle-check') : '<i class="archive-step-waits" aria-hidden="true"></i>'}<span>${text(n < on ? did : doing)}</span>${n === on ? far : ''}</li>`).join('')}</ol>`;
+    return `${waits(job || {})}<ol class="archive-steps">${STEPS.map(([, doing, did], n) => `<li class="is-${n < on ? 'ok' : 'waits'}">${n < on ? icon('circle-check') : '<i class="archive-step-waits" aria-hidden="true"></i>'}<span>${text(n < on ? did : doing)}</span>${n === on ? far(job, 'span') : ''}</li>`).join('')}</ol>`;
   }
   const title = (job) => head(text('journal.window.archive.join.doing', placed(job)), text('journal.window.archive.join.doing.how'));
 
@@ -217,5 +220,5 @@
     return { cover, hold };
   }
 
-  global.SolArchiveJoin = { REFUSALS, has, locked, changes, bare, takes, unconfirmed, had, unread, lacks, taken, row, card, ask, title, steps, stopped, halted, said, asker };
+  global.SolArchiveJoin = { REFUSALS, has, locked, changes, bare, takes, unconfirmed, had, unread, lacks, taken, row, card, ask, title, steps, waits, far, stopped, halted, said, asker };
 })(typeof window !== 'undefined' ? window : globalThis);

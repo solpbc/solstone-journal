@@ -325,7 +325,7 @@
         <div class="archive-actions"><button type="submit" class="archive-button archive-button--main"${state.saving ? ' disabled' : ''}>${text('journal.window.archive.bundle.name.save')}</button>${button('unname', text('journal.window.archive.bundle.not.now'))}</div>
         ${state.unnamed ? `<p class="archive-note" role="alert">${text('journal.window.archive.bundle.name.failed')}</p>` : ''}</form>`;
     }
-    const stars = Number.isFinite(bundle.stars) && bundle.state === 'in_archive'
+    const stars = Number.isFinite(bundle.stars) && bundle.state === 'in_archive' && !bare(bundle)
       ? `<p class="archive-bundle-stars">${global.SolArchivePage.starRow(bundle.stars, { small: true })}<span>${esc(plain('journal.window.archive.stars.of', [['count', number(bundle.stars)]]))}</span></p>` : '';
     return `${head(`<span class="archive-path">${esc(nameOf(bundle))}</span>`)}
       <div class="archive-actions">${stars}${['damaged', 'refused'].includes(bundle.state) ? '' : button('name', text('journal.window.archive.bundle.name'))}</div>`;
@@ -356,26 +356,36 @@
     return KEEP[bundle.original.why] || 'journal.window.archive.bundle.keep.other';
   }
 
+  // It came from a drive without one whole file, so there's no copy to speak of.
+  // The files that are missing count as files too.
+  const bare = (bundle) => Boolean(bundle.no_list) && many(bundle.files) <= many(bundle.not_saved);
+  // One line about the original. When the drive doesn't fully say what was in a
+  // bundle, only a file it names and can't give back is known to be missing.
+  function about(bundle, keep) {
+    if (!bundle.no_list) return keep;
+    if (bare(bundle)) return bundle.again ? 'journal.window.archive.join.bare.again' : 'journal.window.archive.join.bare';
+    return many(bundle.not_saved) ? KEEP.files_missing : 'journal.window.archive.join.unsure';
+  }
+
   function whole(state, now) {
     const bundle = state.bundle;
     const groups = list(bundle.groups).filter((one) => many(one.files));
-    const keep = bundle.original && bundle.original.is === 'keep' && bundle.state === 'in_archive'
-      ? why(bundle) : '';
+    const keep = about(bundle, bundle.original && bundle.original.is === 'keep' && bundle.state === 'in_archive'
+      ? why(bundle) : '');
     const stop = onItsWay(bundle) && !state.asked;
     const saved = bundle.state === 'in_archive';
     const opens = saved || bundle.state === 'lost'; // the journal still knows what's in it
     return `${title(state)}<div data-zone="outs"></div>${last(bundle, state)}${stands(state, now)}
       ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
       ${!waitOf(bundle) && state.asked && state.asked !== UNLOCK ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : ''}
-      ${keep ? `<p class="archive-card archive-card--note">${text(keep)}</p>` : ''}
-      ${bundle.no_list ? `<p class="archive-card archive-card--note">${text('journal.window.archive.join.unsure')}</p>` : ''}
+      ${keep ? `<p class="archive-card archive-card--note">${text(keep)}${bundle.again && bare(bundle) ? ` ${look.linkTo(look.at(bundle.again), text('journal.window.archive.bring.see'))}` : ''}</p>` : ''}
       ${saved ? missing(state) + lockOf().card(bundle, state.lock, state.asked === UNLOCK) : ''}
       ${groups.length ? `<h2 class="archive-section">${text('journal.window.archive.bundle.inside')}</h2>
         <ul class="archive-groups">${groups.map((one) => `<li>${opens ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}
       ${global.SolArchiveParts.way(bundle.id, state.sorted)}
       ${opens ? `<div class="archive-actions"><a class="archive-button" href="${esc(look.folderAt(bundle.id))}" data-archive-look>${text('journal.window.archive.bundle.look')}</a></div>` : ''}
       ${saved ? `${shared(state)}
-        <div class="archive-actions"><a class="archive-button" href="${esc(global.SolArchiveOut.askAt({ bundle: bundle.id }))}" data-archive-look>${text('journal.window.archive.out.go')}</a>${button('remove', text('journal.window.archive.remove.go'))}</div>` : ''}
+        <div class="archive-actions">${bare(bundle) ? '' : `<a class="archive-button" href="${esc(global.SolArchiveOut.askAt({ bundle: bundle.id }))}" data-archive-look>${text('journal.window.archive.out.go')}</a>`}${button('remove', text('journal.window.archive.remove.go'))}</div>` : ''}
       ${stop ? (bundle.quiet ? `<p class="archive-note">${text('journal.window.archive.bundle.quiet')}</p>` : `<div class="archive-actions">${button('stop', text('journal.window.archive.bundle.stop'))}</div>`) : ''}`;
   }
 
@@ -420,7 +430,7 @@
         ${names.length ? `<p>${own.length === 1 && own[0] ? text('journal.window.archive.remove.drive', [['place', own[0]], frees]) : text('journal.window.archive.remove.drives', [['places', global.JournalI18n.list(names)], frees])}</p>` : ''}
         ${many(leaving.imports_stay) ? `<p>${text('journal.window.archive.remove.stay', counted(many(leaving.imports_stay)))}</p>` : ''}
         ${leaving.bringing ? `<p>${text('journal.window.archive.remove.coming')}</p>` : ''}
-        <p>${text('journal.window.archive.remove.last')}</p></div>
+        ${!bare(bundle) ? `<p>${text('journal.window.archive.remove.last')}</p>` : bundle.again ? `<p>${text('journal.window.archive.remove.again')}</p>` : ''}</div>
       <div class="archive-actions">${button('remove_next', text('journal.window.archive.remove.next'))}${button('no', text('journal.window.archive.remove.keep'), true)}</div>`;
   }
 

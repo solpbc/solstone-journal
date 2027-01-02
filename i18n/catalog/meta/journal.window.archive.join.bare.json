@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle that came from the drive of an old computer. Its list was damaged, and the journal could read none of its files from the first byte to the last. The original is where the bundle once came from, such as an old laptop.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. Each bundle has a list of what's in it, saved on the archive's drive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "54fbfb8a3c42cc1e299d2bbd7e15debb56b20fa9a61dce3f6d06dd13609c9a80",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

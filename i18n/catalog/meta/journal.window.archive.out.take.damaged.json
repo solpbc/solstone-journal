@@ -1,0 +1,30 @@
+{
+  "description": "The page where an owner asks for a copy of a bundle or of everything to be taken out of the archive. These files were in the archive, but the drive that the archive is on damaged them, so they can't be read anymore. { $count } is how many files.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  },
+  "source_revision": "3fe2fcf6d3d3cdcc1bdd817871d8fe90f2306622e151244093d6785c3c7e054d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
