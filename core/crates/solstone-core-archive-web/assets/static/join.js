@@ -126,6 +126,10 @@
     no_room: 'journal.window.archive.join.halted.room',
     place_full: 'journal.window.archive.join.halted.full',
     needs_key: 'journal.window.archive.join.halted.early',
+    // These say the same when an empty drive is tried.
+    drive_gone: 'journal.window.archive.setup.bad.gone',
+    place_gone: 'journal.window.archive.setup.bad.gone',
+    key_changing: 'journal.window.archive.setup.bad.key',
   };
   function stopped(code) {
     const known = HALTED[code];

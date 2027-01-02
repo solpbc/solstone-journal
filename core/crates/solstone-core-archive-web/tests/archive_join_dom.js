@@ -617,7 +617,7 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
   });
 
   await test('when it stopped it says why, and trying again asks for the key', async () => {
-    for (const [code, id] of [['place_failing', 'join.halted.failing'], ['no_room', 'join.halted.room'], ['place_full', 'join.halted.full'], ['odd_code', 'join.halted.other']]) {
+    for (const [code, id] of [['place_failing', 'join.halted.failing'], ['no_room', 'join.halted.room'], ['place_full', 'join.halted.full'], ['drive_gone', 'setup.bad.gone'], ['place_gone', 'setup.bad.gone'], ['key_changing', 'setup.bad.key'], ['odd_code', 'join.halted.other']]) {
       const at = await setup({ now: BARE, 'places/new': { ...HALTED, code } });
       assert.ok(at.says('join.halted', PLACE) && at.says(id) && at.says('join.halted.keep') && !at.says('setup.bad.off'), `${code}: ${at.text()}`);
       assert.strictEqual(at.text().includes('odd_code'), code === 'odd_code');
