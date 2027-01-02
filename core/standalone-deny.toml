@@ -45,7 +45,20 @@ ignore = [
     # an upstream migration. Revisit on imageproc/ab_glyph changes, font input,
     # or a vulnerability advisory.
     # https://rustsec.org/advisories/RUSTSEC-2026-0192
-    { id = "RUSTSEC-2026-0192", reason = "unmaintained ttf-parser via imageproc/ab_glyph in the OCR helper; no font loading or drawing call sites and no patched release; revisit on dependency, input or vulnerability changes" },
+    # 2027-01-02: mobile-serving and the android and ios native runtimes also
+    # reach ttf-parser, through solstone-core-pdf-text: the hidden archive's PDF
+    # font reading, with panics caught per file, which deny.toml excepts for the
+    # workspace. Revisit before the archive is shown.
+    { id = "RUSTSEC-2026-0192", reason = "unmaintained ttf-parser, no patched release: via imageproc/ab_glyph in the OCR helper (no font loading or drawing call sites) and via the hidden archive's PDF font reading in the mobile graphs (panics caught per file); revisit on dependency, input or vulnerability changes, and before the archive is shown" },
+    # VPE exception, 2027-01-02: RUSTSEC-2026-0374 marks basic-toml 0.1.10
+    # unmaintained (informational, no vulnerability, no patched release).
+    # mobile-serving and the android and ios native runtimes reach it only at
+    # build time: i18n-config 0.4.8 under the i18n-embed-fl and i18n-embed-impl
+    # procedural macros that `age` uses. `cargo tree -e normal,no-proc-macro`
+    # shows it in none of the three. The same exception and revisit rule as
+    # deny.toml.
+    # https://rustsec.org/advisories/RUSTSEC-2026-0374
+    { id = "RUSTSEC-2026-0374", reason = "VPE exception: basic-toml 0.1.10 is unmaintained, not vulnerable; build-time only, under age's i18n procedural macros, and in no shipped binary; revisit on an age or i18n-config upgrade, a vulnerability advisory, or a run-time read of a file with it" },
     # 2026-11-30: mobile-serving and the android and ios native runtimes reach
     # the same curve25519-dalek 5.0.0 through russh. See deny.toml for the
     # build-flag rationale and revisit rule; aarch64 targets are outside the
