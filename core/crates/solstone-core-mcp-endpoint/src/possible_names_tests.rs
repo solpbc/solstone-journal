@@ -248,7 +248,15 @@ fn get_transcript_labels_live_names_for_this_connection_and_binds_them_into_the_
     let audio = journal.segment_dir("090000_300").join("audio.jsonl");
     let mut bytes = fs::read(&audio).unwrap();
     bytes.extend_from_slice(b"{\"start\":\"00:00:09\",\"speaker\":1,\"text\":\"more\"}\n");
-    fs::write(&audio, bytes).unwrap();
+    crate::dispatch::BETWEEN_ITEMS.set(Some(Box::new(move || fs::write(audio, bytes).unwrap())));
+    let batch = journal
+        .probe(
+            "get_transcript",
+            json!({"references":[reference, reference]}),
+        )
+        .unwrap();
+    assert_eq!(batch["items"][0]["result"]["entries"][0], renamed);
+    assert_eq!(batch["items"][1]["result"]["entries"][0], line(SPOKEN));
     let (_, stale) = journal.first_line();
     assert_eq!(stale, line(SPOKEN));
 }

@@ -5492,6 +5492,15 @@ fn connection_relevance_pagination_matches_between_keyed_and_fallback_paths() {
             text,
         );
     }
+    // Keep the best score decisive, then force a continuation through
+    // a tie that the bounded ranking window cannot settle.
+    for index in 0..260 {
+        write_rel(
+            &root,
+            &format!("chronicle/20250710/talk{index}/100000_300/talents/audio.md"),
+            "kestrel",
+        );
+    }
     scan_journal(&root, true).expect("scan");
     let boundary = connection_boundary(&["transcripts"], ConnectionScope::WholeJournal);
 
@@ -5504,7 +5513,7 @@ fn connection_relevance_pagination_matches_between_keyed_and_fallback_paths() {
                 &boundary,
                 &ConnectionSearchRequest {
                     query: "kestrel rareword missingterm".to_string(),
-                    limit: 2,
+                    limit: if cursor.is_none() { 1 } else { 37 },
                     relax: true,
                     start_after: cursor.clone(),
                     ..ConnectionSearchRequest::default()
@@ -5537,7 +5546,7 @@ fn connection_relevance_pagination_matches_between_keyed_and_fallback_paths() {
         &boundary,
         &ConnectionSearchRequest {
             query: "kestrel rareword missingterm".to_string(),
-            limit: 50,
+            limit: 300,
             relax: true,
             ..ConnectionSearchRequest::default()
         },
@@ -5548,7 +5557,7 @@ fn connection_relevance_pagination_matches_between_keyed_and_fallback_paths() {
     .into_iter()
     .map(|hit| (hit.metadata.path, hit.metadata.idx))
     .collect();
-    assert_eq!(single_shot.len(), 7);
+    assert_eq!(single_shot.len(), 267);
     assert_eq!(
         single_shot[0].0,
         "20250110/talk/100000_300/talents/audio.md"

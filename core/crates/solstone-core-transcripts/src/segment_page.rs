@@ -1502,6 +1502,32 @@ pub fn read_spoken_segment_lines(
     possible_names: Option<&PossibleNameLabels>,
     permissions: Option<&BTreeSet<solstone_core_format::content::AdmittedCategory>>,
 ) -> Result<SpokenSegmentLines, SegmentTranscriptReadError> {
+    spoken_segment_lines(segment, speakers, possible_names, permissions, true)
+}
+
+/// Return only owner and entity attribution. Anonymous display numbers
+/// require walking earlier recordings, but cannot identify a speaker.
+pub fn spoken_line_attributions(
+    segment: &Segment,
+    speakers: Option<&AgentSpeakers>,
+    possible_names: Option<&PossibleNameLabels>,
+    permissions: Option<&BTreeSet<solstone_core_format::content::AdmittedCategory>>,
+) -> Result<Vec<(bool, Option<String>)>, SegmentTranscriptReadError> {
+    let spoken = spoken_segment_lines(segment, speakers, possible_names, permissions, false)?;
+    Ok(spoken
+        .lines
+        .into_iter()
+        .map(|line| (line.is_owner, line.speaker_entity_id))
+        .collect())
+}
+
+fn spoken_segment_lines(
+    segment: &Segment,
+    speakers: Option<&AgentSpeakers>,
+    possible_names: Option<&PossibleNameLabels>,
+    permissions: Option<&BTreeSet<solstone_core_format::content::AdmittedCategory>>,
+    number_runs: bool,
+) -> Result<SpokenSegmentLines, SegmentTranscriptReadError> {
     if permissions.is_some_and(|allowed| {
         !allowed.contains(&solstone_core_format::content::AdmittedCategory::Transcripts)
     }) {
@@ -1532,6 +1558,7 @@ pub fn read_spoken_segment_lines(
             .then_some(labels)
     });
     let run_numbers = speakers
+        .filter(|_| number_runs)
         .map(|_| crate::run_numbers_by_source(segment.path(), &files))
         .unwrap_or_default();
     let possible_names = possible_names.filter(|labels| {
@@ -3325,6 +3352,12 @@ mod tests {
             text.push('\n');
         }
         fs::write(dir.join("audio.jsonl"), text).unwrap();
+        let segment = iter_segments(root.path(), PathOrDay::Day("20260914"))
+            .unwrap()
+            .pop()
+            .unwrap();
+        assert!(!crate::needs_speaker_lookup(segment.path()));
+        let plain = read_segment_transcript_page(&segment, None, None, None).unwrap();
         fs::write(
             dir.join("talents/speaker_labels.json"),
             serde_json::json!({"labels":[
@@ -3336,10 +3369,11 @@ mod tests {
             .to_string(),
         )
         .unwrap();
-        let segment = iter_segments(root.path(), PathOrDay::Day("20260914"))
-            .unwrap()
-            .pop()
-            .unwrap();
+        assert!(crate::needs_speaker_lookup(segment.path()));
+        assert!(matches!(
+            read_segment_transcript_page(&segment, plain.next.as_ref(), Some(&speakers()), None),
+            Err(super::SegmentTranscriptReadError::Changed)
+        ));
         let first = read_segment_transcript_page(&segment, None, Some(&speakers()), None).unwrap();
         assert_eq!(
             first.entries[0].text,
@@ -4371,6 +4405,15 @@ mod tests {
         let spoken =
             super::read_spoken_segment_lines(&segment, Some(&speakers), None, Some(&grants))
                 .expect("spoken lines");
+        assert_eq!(
+            super::spoken_line_attributions(&segment, Some(&speakers), None, Some(&grants))
+                .unwrap(),
+            spoken
+                .lines
+                .iter()
+                .map(|line| (line.is_owner, line.speaker_entity_id.clone()))
+                .collect::<Vec<_>>()
+        );
         assert_eq!(spoken.lines.len(), 3);
         assert!(
             spoken

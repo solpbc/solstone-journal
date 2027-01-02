@@ -107,7 +107,7 @@ impl std::fmt::Debug for Packs {
     }
 }
 
-fn divisions(features: &[Feature]) -> Within {
+fn divisions(features: &[Arc<Feature>]) -> Within {
     let pick = |subtypes: &[&str]| {
         features
             .iter()
@@ -174,10 +174,10 @@ impl Packs {
             .collect()
     }
 
-    fn containing(&self, latitude: f64, longitude: f64, margin: f64) -> Vec<Feature> {
+    fn containing(&self, latitude: f64, longitude: f64, margin: f64) -> Vec<Arc<Feature>> {
         self.containment
             .as_ref()
-            .and_then(|pack| pack.features_containing(latitude, longitude, margin).ok())
+            .and_then(|pack| pack.containing_outlines(latitude, longitude, margin).ok())
             .unwrap_or_default()
     }
 

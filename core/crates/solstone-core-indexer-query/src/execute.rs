@@ -537,7 +537,7 @@ fn search_connection_on_open(
         && calendar_filter.is_none()
         && !speech_lines_only
     {
-        connection.browse_window(&plan, request)?
+        connection.browse_window(&plan, request, boundary)?
     } else {
         None
     };
@@ -1303,18 +1303,11 @@ fn append_connection_prefilter(
     append_connection_prefilter_for_query(plan, boundary, originals_only, "", false)
 }
 
-fn append_connection_prefilter_for_query(
-    plan: &mut SqlPlan,
-    boundary: &ConnectionBoundary,
-    originals_only: bool,
-    query: &str,
-    words: bool,
-) {
+fn classification_filter(boundary: &ConnectionBoundary) -> (String, Vec<String>) {
     if boundary.categories().is_empty()
         || matches!(boundary.scope(), ConnectionScope::ChosenFacets { ids } if ids.is_empty())
     {
-        push_keyed(plan, " AND 0", &[]);
-        return;
+        return ("0".into(), Vec::new());
     }
     let categories: Vec<_> = boundary
         .categories()
@@ -1323,12 +1316,11 @@ fn append_connection_prefilter_for_query(
         .map(|category| category.as_str().to_owned())
         .collect();
     if categories.is_empty() {
-        push_keyed(plan, " AND 0", &[]);
-        return;
+        return ("0".into(), Vec::new());
     }
     let placeholders = category_placeholders(categories.len());
     let mut clause = format!(
-        "EXISTS (SELECT 1 FROM chunk_classification cc WHERE cc.path=chunks.path AND cc.eligible=1 AND cc.unclassified=0 AND (solstone_is_topic(chunks.path) OR solstone_indexed_permission(chunks.path,cc.category) IN ({placeholders}))"
+        "cc.eligible=1 AND cc.unclassified=0 AND (solstone_is_topic(cc.path) OR solstone_indexed_permission(cc.path,cc.category) IN ({placeholders}))"
     );
     // Require the child before a match can consume a slot, influence
     // relaxation or earn a count. A legacy text import's summary may also
@@ -1340,11 +1332,28 @@ fn append_connection_prefilter_for_query(
             .categories()
             .contains(&AdmittedCategory::Transactions)
     {
-        clause.push_str(" AND (chunks.path GLOB '*/transaction_summary.md' OR solstone_indexed_permission(chunks.path,cc.category) IS NOT 'transactions')");
+        clause.push_str(" AND (cc.path GLOB '*/transaction_summary.md' OR solstone_indexed_permission(cc.path,cc.category) IS NOT 'transactions')");
     }
     let mut params = categories;
     append_facet_scope(boundary, &mut clause, &mut params);
-    clause.push(')');
+    (clause, params)
+}
+
+fn append_connection_prefilter_for_query(
+    plan: &mut SqlPlan,
+    boundary: &ConnectionBoundary,
+    originals_only: bool,
+    query: &str,
+    words: bool,
+) {
+    let (filter, params) = classification_filter(boundary);
+    if params.is_empty() {
+        push_keyed(plan, " AND 0", &[]);
+        return;
+    }
+    let clause = format!(
+        "EXISTS (SELECT 1 FROM chunk_classification cc WHERE cc.path=chunks.path AND {filter})"
+    );
     push_keyed(plan, &format!(" AND {clause}"), &params);
     if boundary.facet_filter().is_some() {
         // Check live assignments before admitting a row, including for
@@ -3867,6 +3876,7 @@ impl QueryConnection {
         &self,
         plan: &SqlPlan,
         request: &ConnectionSearchRequest,
+        boundary: &ConnectionBoundary,
     ) -> Result<Option<Vec<SearchHit>>, IndexAccessError> {
         // Narrow grants may reject most of a recent day's rows. Keep
         // only IDs for this prefix and load their text in small batches.
@@ -3926,7 +3936,7 @@ impl QueryConnection {
             .map_err(|e| self.classify(e))?;
         let (extra, joins) = self.hit_projection()?;
         let mut hits = Vec::new();
-        for batch in ids[..ids.len().min(WINDOW)].chunks(256) {
+        let mut admit = |batch: &[i64]| -> Result<bool, IndexAccessError> {
             let sql = format!(
                 "SELECT content, path, day, facet, agent, stream, idx, 0.0, chunks.rowid, {extra} \
                  FROM chunks{joins} WHERE chunks.rowid IN ({}) AND {} \
@@ -3937,12 +3947,66 @@ impl QueryConnection {
             let mut values: Vec<Value> = batch.iter().copied().map(Value::Integer).collect();
             values.extend(plan.params.iter().cloned().map(Value::Text));
             hits.extend(self.hit_rows(&sql, &values)?);
-            if hits.len() >= request.limit {
-                hits.truncate(request.limit);
+            hits.truncate(request.limit);
+            Ok(hits.len() == request.limit)
+        };
+        let prefix = &ids[..ids.len().min(WINDOW)];
+        for batch in prefix.chunks(256) {
+            if admit(batch)? {
                 return Ok(Some(hits));
             }
         }
-        Ok((ids.len() <= WINDOW).then_some(hits))
+        if ids.len() <= WINDOW {
+            return Ok(Some(hits));
+        }
+
+        // Sparse filters exhausted the cheap prefix. Order only candidate
+        // keys. Test the complete row predicate in the same read snapshot.
+        // For a short range, discard other days before looking up paths.
+        // For open history, classify once per file instead of once per chunk.
+        let Some(key) = &plan.key else {
+            return Ok(None);
+        };
+        let (filter, params) = if request.day.is_some() || request.day_from.is_some() {
+            (key.clause.clone(), key.params.clone())
+        } else {
+            let (filter, params) = classification_filter(boundary);
+            keys.params.extend(params);
+            (
+                format!(
+                    "{} AND path IN (SELECT cc.path FROM chunk_classification cc WHERE {filter})",
+                    keys.where_clause
+                ),
+                keys.params,
+            )
+        };
+        let sql = format!(
+            "SELECT rowid FROM chunk_sources AS chunks WHERE {filter}
+             ORDER BY COALESCE(day, '') DESC, path DESC, idx DESC, rowid ASC"
+        );
+        let mut stmt = snapshot.prepare(&sql).map_err(|e| self.classify(e))?;
+        let rows = stmt
+            .query_map(params_from_iter(params), |row| row.get::<_, i64>(0))
+            .map_err(|e| self.classify(e))?;
+        let examined: std::collections::HashSet<_> = prefix.iter().copied().collect();
+        let mut batch = Vec::with_capacity(256);
+        for row in rows {
+            let id = row.map_err(|e| self.classify(e))?;
+            if examined.contains(&id) {
+                continue;
+            }
+            batch.push(id);
+            if batch.len() == 256 {
+                if admit(&batch)? {
+                    return Ok(Some(hits));
+                }
+                batch.clear();
+            }
+        }
+        if !batch.is_empty() {
+            admit(&batch)?;
+        }
+        Ok(Some(hits))
     }
 
     #[cfg(test)]
@@ -3986,8 +4050,8 @@ impl QueryConnection {
             }
             Order::Relevance => {
                 if !skip_first_relevance_page
-                    && start_after.is_none()
-                    && let Some(hits) = self.first_relevance_page(plan, limit, collapse_segments)?
+                    && let Some(hits) =
+                        self.first_relevance_page(plan, limit, start_after, collapse_segments)?
                 {
                     return Ok(hits);
                 }
@@ -4017,9 +4081,13 @@ impl QueryConnection {
         &self,
         plan: &SqlPlan,
         limit: usize,
+        start_after: Option<&crate::types::ConnectionStartAfter>,
         collapse_segments: bool,
     ) -> Result<Option<Vec<SearchHit>>, IndexAccessError> {
         const WINDOW: usize = FIRST_RELEVANCE_WINDOW;
+        if limit > WINDOW {
+            return Ok(None);
+        }
         let Some(rest) = plan.where_clause.strip_prefix(MATCH_CLAUSE) else {
             return Ok(None);
         };
@@ -4059,8 +4127,15 @@ impl QueryConnection {
             .into_iter()
             .flat_map(|(rid, score)| [Value::Integer(rid), Value::Real(score)])
             .collect();
-        let hits =
-            self.pick_relevance_hits(plan, rest, &matched, values, limit, None, collapse_segments)?;
+        let hits = self.pick_relevance_hits(
+            plan,
+            rest,
+            &matched,
+            values,
+            limit,
+            start_after,
+            collapse_segments,
+        )?;
         Ok((complete || hits.len() == limit).then_some(hits))
     }
 
@@ -5718,7 +5793,7 @@ mod first_page_tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     #[test]
-    fn blank_window_counts_admitted_rows_and_defers_when_it_cannot_decide() {
+    fn sparse_browse_continues_past_the_prefix_unless_keys_are_incomplete() {
         use solstone_core_indexer_store::chunk_sources::{
             CREATE_CHUNK_SOURCE_KEYS, CREATE_CHUNK_SOURCE_READINESS, CREATE_CHUNK_SOURCES,
         };
@@ -5734,8 +5809,10 @@ mod first_page_tests {
             "CREATE VIRTUAL TABLE chunks USING fts5(content, path UNINDEXED, day UNINDEXED,
                  facet UNINDEXED, agent UNINDEXED, stream UNINDEXED, idx UNINDEXED);
              WITH RECURSIVE nums(i) AS (VALUES (1) UNION ALL SELECT i+1 FROM nums WHERE i<8400)
-             INSERT INTO chunks(content,path,day,idx) SELECT 'line','p','20261201',i FROM nums;
+             INSERT INTO chunks(content,path,day,idx) SELECT 'line','20261201/talk/120000_60/talents/audio.md','20261201',i FROM nums;
              INSERT INTO chunks(content,path,day,idx) VALUES ('later','q','20261202',1);
+             CREATE TABLE chunk_classification(path TEXT PRIMARY KEY, eligible INTEGER, unclassified INTEGER, category TEXT);
+             INSERT INTO chunk_classification SELECT DISTINCT path,1,0,'transcripts' FROM chunks;
              INSERT INTO chunk_sources(rowid,path,day,idx) SELECT rowid,path,day,idx FROM chunks;
              INSERT INTO chunk_source_readiness VALUES(1,1);
              INSERT INTO chunk_source_keys VALUES(1,8401,1);
@@ -5743,24 +5820,91 @@ mod first_page_tests {
                BEGIN SELECT 1; END;",
         )
         .unwrap();
-        let reader = QueryConnection::new(db, PathBuf::from(":memory:")).unwrap();
+        let mut reader = QueryConnection::new(db, PathBuf::from(":memory:")).unwrap();
+        let boundary = ConnectionBoundary::from_category_tokens(
+            ["Transcripts"],
+            crate::ConnectionScope::WholeJournal,
+        )
+        .unwrap();
         let mut plan = SqlPlan {
-            where_clause: "day<=? AND idx%8=0".into(),
+            where_clause: "day=? AND idx%8=0".into(),
             params: vec!["20261201".into()],
             has_live_match_expression: false,
-            key: None,
+            key: Some(KeyPlan {
+                match_expression: None,
+                clause: "day=?".into(),
+                params: vec!["20261201".into()],
+            }),
         };
         let request = ConnectionSearchRequest {
-            day_to: Some("20261201".into()),
+            day: Some("20261201".into()),
             limit: 1001,
             ..Default::default()
         };
-        let hits = reader.browse_window(&plan, &request).unwrap().unwrap();
+        let hits = reader
+            .browse_window(&plan, &request, &boundary)
+            .unwrap()
+            .unwrap();
         assert_eq!(hits.len(), 1001);
         assert_eq!(hits[0].metadata.idx, 8400);
         assert_eq!(hits[1000].metadata.idx, 400);
         plan.where_clause.push_str(" AND idx<50");
-        assert!(reader.browse_window(&plan, &request).unwrap().is_none());
+        let hits = reader
+            .browse_window(&plan, &request, &boundary)
+            .unwrap()
+            .unwrap();
+        let indices = |rows: &[SearchHit]| rows.iter().map(|h| h.metadata.idx).collect::<Vec<_>>();
+        let exhaustive = reader
+            .fetch_connection_hits(&plan, request.limit, Order::Recency, None, false)
+            .unwrap();
+        assert_eq!(indices(&hits), indices(&exhaustive));
+        assert_eq!(indices(&hits), [48, 40, 32, 24, 16, 8]);
+        let open = ConnectionSearchRequest {
+            day: None,
+            ..request.clone()
+        };
+        let mut filtered = SqlPlan {
+            where_clause: "idx%8=0 AND idx<50".into(),
+            params: Vec::new(),
+            has_live_match_expression: false,
+            key: Some(KeyPlan {
+                match_expression: None,
+                clause: "1=1".into(),
+                params: Vec::new(),
+            }),
+        };
+        append_connection_prefilter(&mut filtered, &boundary, false);
+        let unbounded = reader
+            .browse_window(&filtered, &open, &boundary)
+            .unwrap()
+            .unwrap();
+        assert_eq!(indices(&unbounded), indices(&hits));
+        assert_eq!(
+            indices(&unbounded),
+            indices(
+                &reader
+                    .fetch_connection_hits(&filtered, open.limit, Order::Recency, None, false)
+                    .unwrap()
+            )
+        );
+        reader
+            .connection
+            .execute("DELETE FROM chunk_sources WHERE idx=48", [])
+            .unwrap();
+        assert!(
+            reader
+                .browse_window(&plan, &request, &boundary)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            indices(
+                &reader
+                    .fetch_connection_hits(&plan, request.limit, Order::Recency, None, false)
+                    .unwrap()
+            ),
+            indices(&hits)
+        );
     }
 
     #[test]

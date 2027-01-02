@@ -58,7 +58,7 @@ pub use segment_page::{
     read_segment_transcript_page_with_body_policy, read_segment_transcript_page_with_permissions,
     read_spoken_conversation, read_spoken_segment_lines, read_talent_conversation, segment_clock,
     segment_has_permitted_files, segment_has_spoken_transcript_files, segment_withheld_kinds,
-    transaction_time_unknown,
+    spoken_line_attributions, transaction_time_unknown,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2850,6 +2850,26 @@ pub fn owner_voice_lines(dir: &Path, voices: &VoiceNames) -> Vec<String> {
 /// the only audio transcript. Ambiguous segments name no one.
 pub fn labelled_audio_source(dir: &Path) -> Option<String> {
     speaker_coordinates::speaker_label_source(dir).0
+}
+
+/// The transcript renderer uses the journal speaker directory for exactly
+/// two things: local labels (including owner corrections) and numbers from
+/// voice embeddings. Check each recording afresh. On any uncertainty use
+/// the ordinary lookup, including on a directory we cannot enumerate.
+pub fn needs_speaker_lookup(segment: &Path) -> bool {
+    if segment_may_have_who_spoke(segment) {
+        return true;
+    }
+    let Ok(mut files) = fs::read_dir(segment) else {
+        return true;
+    };
+    files.any(|entry| match entry {
+        Err(_) => true,
+        Ok(entry) => entry
+            .path()
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("npz")),
+    })
 }
 
 /// Run numbers for each embedded audio source among `files`, keyed by stem.

@@ -86,12 +86,13 @@ impl TranscriptPageCheck for LiveTranscriptPages {
         segment: &Segment,
         left_out: &BTreeSet<String>,
     ) -> Result<Option<u64>, ()> {
-        // The read numbers voices across segments whether or not this one has
-        // labels, so the link resolves who spoke the same way on every segment.
-        let speakers = self
-            .speakers
-            .get_or_insert_with(|| solstone_core_talent_runtime::agent_speakers(journal_root))
-            .as_ref();
+        let speakers = if solstone_core_transcripts::needs_speaker_lookup(segment.path()) {
+            self.speakers
+                .get_or_insert_with(|| solstone_core_talent_runtime::agent_speakers(journal_root))
+                .as_ref()
+        } else {
+            None
+        };
         let possible_names = self.possible_names.labels(segment.path());
         match crate::body_source::read_body_aware_page(
             segment,

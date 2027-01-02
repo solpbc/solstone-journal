@@ -823,6 +823,12 @@ impl<'a> ActivityEntityResolver<'a> {
         }
     }
 
+    /// A chronological aggregate never needs another day's segments.
+    pub(crate) fn finish_day(&mut self) {
+        self.day_segments.clear();
+        self.sense_cache.clear();
+    }
+
     fn exclusions(&self) -> &ActivityEntityExclusions {
         self.exclusions
             .get_or_init(|| Arc::new(ActivityEntityExclusions::load(self.journal_root)))
@@ -836,6 +842,19 @@ impl<'a> ActivityEntityResolver<'a> {
         day: &str,
         record: &Map<String, Value>,
     ) -> Vec<String> {
+        self.resolve_record_matching(facet_dir, day, record, |name| Some(name.to_owned()))
+    }
+
+    /// Keep the first spelling even if it is filtered out. Restricting
+    /// mentions to a page saves checking unrelated names against every
+    /// exclusion. Nothing is returned until the facet check succeeds.
+    pub(crate) fn resolve_record_matching<T>(
+        &mut self,
+        facet_dir: &str,
+        day: &str,
+        record: &Map<String, Value>,
+        select: impl Fn(&str) -> Option<T>,
+    ) -> Vec<T> {
         if record
             .get("active_entities")
             .is_some_and(|value| !value.is_null())
@@ -846,9 +865,10 @@ impl<'a> ActivityEntityResolver<'a> {
                 let folded = fold_literal(&entity);
                 if !folded.is_empty()
                     && seen.insert(folded)
+                    && let Some(value) = select(&entity)
                     && !self.exclusions().hides(facet_dir, &entity)
                 {
-                    deduped.push(entity);
+                    deduped.push(value);
                 }
             }
             return deduped;
@@ -929,8 +949,12 @@ impl<'a> ActivityEntityResolver<'a> {
                 let folded = fold_literal(name);
                 // One segment can be read for several facets, each with its
                 // own hidden names.
-                if !folded.is_empty() && seen.insert(folded) && !exclusions.hides(facet_dir, name) {
-                    resolved.push(name.clone());
+                if !folded.is_empty()
+                    && seen.insert(folded)
+                    && let Some(value) = select(name)
+                    && !exclusions.hides(facet_dir, name)
+                {
+                    resolved.push(value);
                 }
             }
         }
@@ -1841,15 +1865,11 @@ pub(crate) fn execute_list(
                 continue;
             }
             targets.push(format!("facets/{facet_dir}/activities/{day}.jsonl"));
-            let normalized =
-                solstone_core_facets::read_activity_records_strict(journal_root, facet_dir, &day)
-                    .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
-
-            let rel_path = format!("facets/{facet_dir}/activities/{day}.jsonl");
-            let Some(bytes) = crate::activity_admit::read_contained_source(journal_root, &rel_path)
-            else {
-                return Err(DispatchError::Tool(ToolError::FileUnreadable));
-            };
+            let bytes = crate::activity_admit::activity_day_bytes(journal_root, facet_dir, &day)
+                .map_err(DispatchError::Tool)?
+                .ok_or(DispatchError::Tool(ToolError::FileUnreadable))?;
+            let normalized = solstone_core_facets::parse_activity_records_strict(&bytes)
+                .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
             let file_digest = crate::activity_admit::hex_encode(&Sha256::digest(&bytes));
             let Ok(text) = String::from_utf8(bytes) else {
                 return Err(DispatchError::Tool(ToolError::FileUnreadable));
@@ -2972,12 +2992,13 @@ pub(crate) fn sources_of(
     }
 
     // The same voice gate the activity's Story reads names who spoke.
-    let speakers = solstone_core_talent_runtime::agent_speakers(journal_root);
     // Source units are the activity's own source, word for word: no possible
     // name is inserted into them. Links to a segment still bind the version
     // this connection's `get_transcript` reads, possible names included.
-    let possible_names =
-        crate::possible_names::ConnectionPossibleNames::new(journal_root, snapshot);
+    let mut checker = LiveTranscriptPages::new(
+        crate::possible_names::ConnectionPossibleNames::new(journal_root, snapshot),
+        snapshot,
+    );
     for segment in ordered {
         let Ok(identity) = segment.record_identity() else {
             any_unreadable = true;
@@ -3056,7 +3077,11 @@ pub(crate) fn sources_of(
             match crate::body_source::read_body_aware_page(
                 &segment,
                 page_cursor.as_ref(),
-                speakers.as_ref(),
+                if solstone_core_transcripts::needs_speaker_lookup(segment.path()) {
+                    checker.speakers(journal_root)
+                } else {
+                    None
+                },
                 None,
                 &left_out,
                 &snapshot.categories,
@@ -3178,11 +3203,6 @@ pub(crate) fn sources_of(
             more_segments: false,
             activity_record: Some(&dummy_record),
         }];
-        let mut checker = LiveTranscriptPages::with_speakers(
-            speakers.clone(),
-            std::sync::Arc::clone(&possible_names),
-            snapshot,
-        );
         let mut response_checks = 0;
         issue_segment_links(
             journal_root,

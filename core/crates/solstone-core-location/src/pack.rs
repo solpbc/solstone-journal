@@ -23,6 +23,10 @@ const FORMAT_VERSION: u16 = 1;
 const MAX_ZOOM: u32 = 16;
 const DIRECTORY_ENTRY: usize = 20;
 const CACHED_BLOCKS: usize = 256;
+// Bound both the number of retained outlines and the bytes of decoded
+// geometry. A larger outline is still read, just never retained.
+const CACHED_OUTLINES: usize = 32;
+const MAX_CACHED_OUTLINE_BYTES: usize = 1024 * 1024;
 const METRES_PER_DEGREE: f64 = 111_195.0;
 
 /// A pack could not be read.
@@ -174,7 +178,12 @@ impl Feature {
                             inside = !inside;
                         }
                     }
-                    if distance_to_segment(previous, current) < radius {
+                    // An edge wholly above or below the disc cannot reach it.
+                    // The crossing test above still accounts for holes.
+                    if previous.1.min(current.1) <= radius
+                        && previous.1.max(current.1) >= -radius
+                        && distance_to_segment(previous, current) < radius
+                    {
                         return false;
                     }
                     previous = current;
@@ -229,6 +238,32 @@ enum Source {
     Bytes(Vec<u8>),
 }
 
+struct DecodedOutline {
+    block: u64,
+    start: usize,
+    feature: Arc<Feature>,
+}
+
+impl Feature {
+    fn decoded_bytes(&self) -> usize {
+        self.name.capacity()
+            + self.subtype.capacity()
+            + self.class.capacity()
+            + self.polygons.capacity() * std::mem::size_of::<Vec<Vec<[f64; 2]>>>()
+            + self
+                .polygons
+                .iter()
+                .map(|polygon| {
+                    polygon.capacity() * std::mem::size_of::<Vec<[f64; 2]>>()
+                        + polygon
+                            .iter()
+                            .map(|ring| ring.capacity() * std::mem::size_of::<[f64; 2]>())
+                            .sum::<usize>()
+                })
+                .sum::<usize>()
+    }
+}
+
 /// An opened pack.
 pub struct Pack {
     kind: PackKind,
@@ -237,6 +272,7 @@ pub struct Pack {
     directory: Vec<(u64, u64, u32)>,
     source: Source,
     cache: Mutex<VecDeque<(u64, Arc<Block>)>>,
+    outlines: Mutex<VecDeque<DecodedOutline>>,
 }
 
 impl fmt::Debug for Pack {
@@ -439,6 +475,7 @@ impl Pack {
             directory: entries,
             source,
             cache: Mutex::new(VecDeque::new()),
+            outlines: Mutex::new(VecDeque::new()),
         })
     }
 
@@ -707,11 +744,64 @@ impl Pack {
         longitude: f64,
         radius_m: f64,
     ) -> Result<Vec<Feature>, PackError> {
+        self.containing_outlines(latitude, longitude, radius_m)
+            .map(|features| features.into_iter().map(Arc::unwrap_or_clone).collect())
+    }
+
+    fn outline(
+        &self,
+        block: u64,
+        raw: &[u8],
+        head: &FeatureHead,
+    ) -> Result<Arc<Feature>, PackError> {
+        let start = head.geometry.start;
+        let mut cache = self
+            .outlines
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(i) = cache
+            .iter()
+            .position(|o| o.block == block && o.start == start)
+        {
+            let hit = cache.remove(i).expect("matched outline");
+            let feature = Arc::clone(&hit.feature);
+            cache.push_back(hit);
+            return Ok(feature);
+        }
+        drop(cache);
+        let feature = Arc::new(self.feature(raw, head)?);
+        if feature.decoded_bytes() <= MAX_CACHED_OUTLINE_BYTES {
+            let mut cache = self
+                .outlines
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if !cache.iter().any(|o| o.block == block && o.start == start) {
+                if cache.len() == CACHED_OUTLINES {
+                    cache.pop_front();
+                }
+                cache.push_back(DecodedOutline {
+                    block,
+                    start,
+                    feature: Arc::clone(&feature),
+                });
+            }
+        }
+        Ok(feature)
+    }
+
+    /// The pack owns the geometry. Every lookup still checks its own
+    /// exact point and margin after releasing the cache lock.
+    pub(crate) fn containing_outlines(
+        &self,
+        latitude: f64,
+        longitude: f64,
+        radius_m: f64,
+    ) -> Result<Vec<Arc<Feature>>, PackError> {
         if self.kind != PackKind::Containment {
             return Ok(Vec::new());
         }
         let [west, south, east, north] = Self::query_box(latitude, longitude, radius_m);
-        let mut found: Vec<Feature> = Vec::new();
+        let mut found: Vec<Arc<Feature>> = Vec::new();
         for index in self.blocks_touching(west, south, east, north) {
             let block = self.block(index)?;
             let Block::Features { raw, heads } = block.as_ref() else {
@@ -722,7 +812,7 @@ impl Pack {
                 if west < f_west || east > f_east || south < f_south || north > f_north {
                     continue;
                 }
-                let feature = self.feature(raw, head)?;
+                let feature = self.outline(self.directory[index].1, raw, head)?;
                 if feature.contains_disc(latitude, longitude, radius_m) {
                     found.push(feature);
                 }
@@ -771,6 +861,20 @@ pub(crate) mod tests {
             assert_eq!(found[0].0.confidence, 93);
             assert_eq!(pack.venues_within(LAT, LON, 100.0).unwrap().len(), 4);
         }
+    }
+
+    #[test]
+    fn nearby_queries_share_geometry_but_recheck_the_margin() {
+        let pack =
+            Pack::from_bytes(include_bytes!("../fixtures/accuracy/containment.slpk").to_vec())
+                .unwrap();
+        let (lat, lon) = offset(-35.0, 0.0);
+        let tight = pack.containing_outlines(lat, lon, 20.0).unwrap();
+        let wide = pack.containing_outlines(lat, lon, 30.0).unwrap();
+        assert_eq!(tight.len(), wide.len() + 1);
+        assert!(Arc::ptr_eq(&tight[1], &wide[0]));
+        assert!(tight[0].contains_disc(lat, lon, 20.0));
+        assert!(!tight[0].contains_disc(lat, lon, 30.0));
     }
 
     #[test]

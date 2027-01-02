@@ -9,7 +9,7 @@ use serde_json::json;
 use solstone_core_indexer_query::AdmittedCategory;
 use solstone_core_indexer_store::classification::FacetDeclarationSet;
 use solstone_core_journal_io::paths::day_dirs;
-use solstone_core_transcripts::{SegmentTranscriptReadError, read_spoken_segment_lines};
+use solstone_core_transcripts::{SegmentTranscriptReadError, spoken_line_attributions};
 
 use super::{ToolError, transcripts::ValidatedListTranscripts};
 use crate::dispatch::{
@@ -111,7 +111,7 @@ pub(crate) fn read(
             {
                 continue;
             }
-            let spoken = read_spoken_segment_lines(
+            let spoken = spoken_line_attributions(
                 &item.segment,
                 speakers.as_ref(),
                 possible_names.labels(item.segment.path()).as_ref(),
@@ -138,11 +138,10 @@ pub(crate) fn read(
                     continue;
                 }
             };
-            for line in spoken.lines {
-                if line.is_owner {
+            for (is_owner, entity_id) in spoken {
+                if is_owner {
                     owner_lines += 1;
-                } else if let Some(id) = line.speaker_entity_id.filter(|id| names.contains_key(id))
-                {
+                } else if let Some(id) = entity_id.filter(|id| names.contains_key(id)) {
                     *counts.entry(id).or_default() += 1;
                 } else {
                     unattributed_lines += 1;

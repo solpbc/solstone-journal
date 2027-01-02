@@ -21,6 +21,7 @@ pub trait PatternSpec<T: Copy> {
 
 struct CompiledPattern {
     pattern: Pattern,
+    suffix: &'static str,
     index: usize,
 }
 
@@ -57,23 +58,16 @@ impl<T: Copy, P: PatternSpec<T> + 'static> Resolver<T, P> {
         rel: &str,
         accepts: impl Fn(&P) -> bool,
     ) -> Option<&'static P> {
-        let options = MatchOptions {
-            case_sensitive: true,
-            require_literal_separator: true,
-            require_literal_leading_dot: false,
-        };
-        let rel_path = Path::new(rel);
-        self.patterns_for_root(PatternRoot::Structural)
-            .iter()
-            .chain(self.patterns_for_root(PatternRoot::DayRooted))
-            .find_map(|compiled| {
-                let row = &self.patterns[compiled.index];
-                (compiled.pattern.matches_path_with(rel_path, options) && accepts(row))
-                    .then_some(row)
-            })
+        self.matching(rel)
+            .map(|index| &self.patterns[index])
+            .find(|row| accepts(row))
     }
 
     fn resolve_index(&self, rel: &str) -> Option<usize> {
+        self.matching(rel).next()
+    }
+
+    fn matching<'a>(&'a self, rel: &'a str) -> impl Iterator<Item = usize> + 'a {
         let options = MatchOptions {
             case_sensitive: true,
             require_literal_separator: true,
@@ -83,11 +77,10 @@ impl<T: Copy, P: PatternSpec<T> + 'static> Resolver<T, P> {
         self.patterns_for_root(PatternRoot::Structural)
             .iter()
             .chain(self.patterns_for_root(PatternRoot::DayRooted))
-            .find_map(|spec| {
-                spec.pattern
-                    .matches_path_with(rel_path, options)
-                    .then_some(spec.index)
+            .filter(move |spec| {
+                rel.ends_with(spec.suffix) && spec.pattern.matches_path_with(rel_path, options)
             })
+            .map(|spec| spec.index)
     }
 
     fn patterns_for_root(&self, root: PatternRoot) -> &[CompiledPattern] {
@@ -105,6 +98,13 @@ fn compile<T: Copy, P: PatternSpec<T>>(patterns: &[P], root: PatternRoot) -> Vec
         .enumerate()
         .filter(|(_, spec)| spec.root() == root)
         .map(|(index, spec)| CompiledPattern {
+            // A case-sensitive match must end with the literal tail of
+            // the filename. Leave both separator styles to glob itself.
+            suffix: spec
+                .pattern()
+                .rsplit(['/', '\\', '*', '?', '[', ']'])
+                .next()
+                .unwrap_or_default(),
             pattern: Pattern::new(spec.pattern()).expect("pattern should be valid"),
             index,
         })
@@ -116,4 +116,44 @@ pub fn patterns_for_root<T: Copy, P: PatternSpec<T>>(
     root: PatternRoot,
 ) -> impl Iterator<Item = &P> {
     patterns.iter().filter(move |spec| spec.root() == root)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn literal_tail_preserves_every_matching_row_in_priority_order() {
+        let resolver = Resolver::new(crate::content::INDEX_FAMILY_PATTERNS);
+        let all: Vec<_> = resolver
+            .patterns_for_root(PatternRoot::Structural)
+            .iter()
+            .chain(resolver.patterns_for_root(PatternRoot::DayRooted))
+            .collect();
+        let options = MatchOptions {
+            case_sensitive: true,
+            require_literal_separator: true,
+            require_literal_leading_dot: false,
+        };
+        for row in crate::content::INDEX_FAMILY_PATTERNS {
+            let rel = row
+                .pattern()
+                .replace("[0-9]", "1")
+                .replace("**", "a/b")
+                .replace('*', "file")
+                .replace('?', "x");
+            for path in [&rel, &rel.replace('/', "\\")] {
+                let expected: Vec<_> = all
+                    .iter()
+                    .filter(|spec| spec.pattern.matches_path_with(Path::new(path), options))
+                    .map(|spec| spec.index)
+                    .collect();
+                assert_eq!(
+                    resolver.matching(path).collect::<Vec<_>>(),
+                    expected,
+                    "{path}"
+                );
+            }
+        }
+    }
 }

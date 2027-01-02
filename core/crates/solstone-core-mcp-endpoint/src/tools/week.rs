@@ -404,19 +404,13 @@ fn project_week(
     for date in &week_dates {
         let day_str = solstone_core_time::day_key(*date);
         for (f_id, f_dir, f_title) in &facets {
-            let rel_path = format!("facets/{f_dir}/activities/{day_str}.jsonl");
-            let day_file_bytes = crate::activity_admit::read_contained_source(journal, &rel_path)
-                .unwrap_or_default();
+            let day_file_bytes =
+                crate::activity_admit::activity_day_bytes(journal, f_dir, &day_str)?
+                    .unwrap_or_default();
             if day_file_bytes.is_empty() {
-                let rows =
-                    solstone_core_facets::read_activity_records_strict(journal, f_dir, &day_str)
-                        .map_err(|_| ToolError::FileUnreadable)?;
-                if !rows.is_empty() {
-                    return Err(ToolError::FileUnreadable);
-                }
                 continue;
             }
-            let rows = solstone_core_facets::read_activity_records_strict(journal, f_dir, &day_str)
+            let rows = solstone_core_facets::parse_activity_records_strict(&day_file_bytes)
                 .map_err(|_| ToolError::FileUnreadable)?;
             let file_digest = crate::activity_admit::hex_encode(&Sha256::digest(&day_file_bytes));
 
@@ -1345,18 +1339,12 @@ fn summarize_day_activities(
     let mut collected = Vec::new();
     let mut admitted_titles = BTreeMap::new();
     for (f_id, f_dir) in facets {
-        let rel_path = format!("facets/{f_dir}/activities/{day_str}.jsonl");
-        let day_file_bytes =
-            crate::activity_admit::read_contained_source(journal, &rel_path).unwrap_or_default();
-        if day_file_bytes.is_empty() {
-            let rows = solstone_core_facets::read_activity_records_strict(journal, f_dir, day_str)
-                .map_err(|_| ToolError::FileUnreadable)?;
-            if !rows.is_empty() {
-                return Err(ToolError::FileUnreadable);
-            }
+        let bytes =
+            crate::activity_admit::activity_day_bytes(journal, f_dir, day_str)?.unwrap_or_default();
+        if bytes.is_empty() {
             continue;
         }
-        let rows = solstone_core_facets::read_activity_records_strict(journal, f_dir, day_str)
+        let rows = solstone_core_facets::parse_activity_records_strict(&bytes)
             .map_err(|_| ToolError::FileUnreadable)?;
         let judged = crate::may_see::ActivityDay::new(journal, snapshot, f_dir, day_str, &rows);
         for row in rows {

@@ -345,6 +345,22 @@ pub(crate) fn body_record_by_identity(
     }
 }
 
+/// Read the canonical day once. The normalized rows and any provenance
+/// digest must describe the same bounded observation. A facet file never
+/// falls back to a similarly named file below chronicle.
+pub(crate) fn activity_day_bytes(
+    journal: &Path,
+    facet: &str,
+    day: &str,
+) -> Result<Option<Vec<u8>>, crate::tools::ToolError> {
+    use crate::tools::ToolError::FileUnreadable;
+    let root = JournalRoot::open(journal).map_err(|_| FileUnreadable)?;
+    let path = format!("facets/{facet}/activities/{day}.jsonl");
+    read_relative_file_bounded(&root, Path::new(&path), ACTIVITY_SOURCE_BUDGET as usize)
+        .map(|file| file.map(|f| f.bytes))
+        .map_err(|_| FileUnreadable)
+}
+
 pub(crate) fn read_contained_source(journal_root: &Path, rel: &str) -> Option<Vec<u8>> {
     let root = JournalRoot::open(journal_root).ok()?;
     let maximum = usize::try_from(ACTIVITY_SOURCE_BUDGET).ok()?;

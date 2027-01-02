@@ -12905,6 +12905,30 @@ fn get_activity_sources_names_speakers_only_through_the_voice_gate() {
     assert!(text.contains("Mina: acousticline"), "{text}");
     assert!(text.contains("Speaker 3: guessedline"), "{text}");
     assert!(!text.contains("Ravi"), "{text}");
+    let identity = journal.path().join("entities/mina-e/entity.json");
+    crate::dispatch::BETWEEN_ITEMS.set(Some(Box::new(move || {
+        fs::write(
+            identity,
+            json!({"id":"mina-e","name":"Mina","type":"Person","blocked":true}).to_string(),
+        )
+        .unwrap();
+    })));
+    let batch = probe(
+        &journal,
+        "get_activity_sources",
+        json!({"references":[reference,reference]}),
+    )
+    .unwrap();
+    let unit = |i: usize| {
+        literal_display_text(
+            batch["items"][i]["result"]["units"][0]["text"]
+                .as_str()
+                .unwrap(),
+        )
+    };
+    assert!(unit(0).contains("Mina: acousticline"));
+    assert!(unit(1).contains("acousticline"));
+    assert!(!unit(1).contains("Mina"));
 }
 
 #[test]

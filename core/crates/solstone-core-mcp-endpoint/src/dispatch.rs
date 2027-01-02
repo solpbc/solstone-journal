@@ -1859,6 +1859,12 @@ fn execute_validated(
     }
 }
 
+#[cfg(all(test, feature = "full-tests"))]
+thread_local! {
+    pub(crate) static BETWEEN_ITEMS: std::cell::Cell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::Cell::new(None) };
+}
+
 /// Batch one page per reference through the existing readers. The outer
 /// dispatch still admits and releases the entire response under one grant.
 #[allow(clippy::too_many_arguments)]
@@ -1926,6 +1932,12 @@ fn read_batch(
                 "error": {"code": "permission_denied", "message": message.render(ENGLISH)},
             }));
             continue;
+        }
+        #[cfg(all(test, feature = "full-tests"))]
+        if index != 0
+            && let Some(change) = BETWEEN_ITEMS.take()
+        {
+            change();
         }
         let read = match request {
             ValidatedTool::Fetch(fetch_request) => fetch_with_links(
@@ -2957,7 +2969,14 @@ fn search_beside(
         // query) so probing for a live-admitted next page costs no extra SQL
         // round-trip on common queries and exact boundaries stay exact.
         let (batch, process_limit) = if request.summary {
-            let process_limit = (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE);
+            // A ranked summary consumes the entire budget. Splitting it
+            // reranks every posting for each continuation. Day collapse
+            // still needs the exclusions learned in the previous batch.
+            let process_limit = if !day_dedup && !resolution.effective_query.trim().is_empty() {
+                max_examined - examined
+            } else {
+                (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE)
+            };
             (process_limit + 1, process_limit)
         } else if browse_person {
             let step = if examined == 0 {
@@ -2971,7 +2990,8 @@ fn search_beside(
             let remaining = max_examined - examined;
             (remaining + 1, remaining)
         } else {
-            let remaining = (max_examined - examined).min(100 - examined % 100);
+            let step = 100.max(request.limit + 1);
+            let remaining = (max_examined - examined).min(step - examined % step);
             let short = start_after.is_none()
                 && replay_anchor.is_none()
                 && examined == 0
@@ -6173,6 +6193,11 @@ impl<'a> EntityActivityRule<'a> {
         }
     }
 
+    fn finish_day(&mut self) {
+        self.resolver.finish_day();
+        self.photo_cache.clear();
+    }
+
     fn is_person(&self, entity_id: &str) -> bool {
         self.is_person_by_id.get(entity_id).copied().unwrap_or(true)
     }
@@ -6184,6 +6209,7 @@ impl<'a> EntityActivityRule<'a> {
         day: &str,
         record: &Map<String, Value>,
         wanted: &BTreeSet<String>,
+        include_mentions: bool,
         best_rank: &mut BTreeMap<String, u8>,
     ) {
         let mut raise = |entity_id: String, rank: u8| {
@@ -6234,24 +6260,26 @@ impl<'a> EntityActivityRule<'a> {
                 raise(eid, rank);
             }
         }
-        if wanted.iter().all(|eid| self.is_person(eid)) {
+        if !include_mentions {
             return;
         }
-        let taking_part = names_taking_part(record);
-        for token in self.resolver.resolve_record(facet_dir, day, record) {
-            let of_someone = taking_part.contains(&fold_literal(&token));
-            let resolved_id = if wanted.contains(token.as_str()) {
-                Some(token)
-            } else {
-                self.names
-                    .mentioned(&token)
-                    .filter(|eid| wanted.contains(eid.as_str()))
-                    .cloned()
-            };
-            let Some(eid) = resolved_id else {
-                continue;
-            };
-            if self.is_person(&eid) || (of_someone && self.places.contains(eid.as_str())) {
+        let mut taking_part = None;
+        let names = &self.names;
+        let people = &self.is_person_by_id;
+        for (token, eid) in self
+            .resolver
+            .resolve_record_matching(facet_dir, day, record, |token| {
+                let eid = wanted
+                    .get(token)
+                    .or_else(|| wanted.get(names.mentioned(token)?))?;
+                (!people.get(eid).copied().unwrap_or(true)).then(|| (token.to_owned(), eid.clone()))
+            })
+        {
+            if self.places.contains(eid.as_str())
+                && taking_part
+                    .get_or_insert_with(|| names_taking_part(record))
+                    .contains(&fold_literal(&token))
+            {
                 continue;
             }
             raise(eid, 5);
@@ -6282,6 +6310,7 @@ fn latest_activity_day_for_unresolved_entities(
 
     for (facet_id, (facet_dir, unresolved)) in unresolved_by_facet {
         let mut remaining = unresolved.clone();
+        let mut non_people = remaining.iter().filter(|id| !rule.is_person(id)).count();
         if remaining.is_empty() {
             continue;
         }
@@ -6303,9 +6332,19 @@ fn latest_activity_day_for_unresolved_entities(
                     continue;
                 }
                 let mut best_rank = BTreeMap::new();
-                rule.rank(facet_dir, &day, record, &remaining, &mut best_rank);
+                rule.rank(
+                    facet_dir,
+                    &day,
+                    record,
+                    &remaining,
+                    non_people != 0,
+                    &mut best_rank,
+                );
                 for (eid, rank) in best_rank {
                     if rank >= COUNTED_RANK && remaining.remove(&eid) {
+                        if !rule.is_person(&eid) {
+                            non_people -= 1;
+                        }
                         found.insert((facet_id.clone(), eid), day.clone());
                     }
                 }
@@ -6313,6 +6352,7 @@ fn latest_activity_day_for_unresolved_entities(
                     break;
                 }
             }
+            rule.finish_day();
             if remaining.is_empty() {
                 break;
             }
@@ -6408,43 +6448,41 @@ fn summarize_entity_activities(
         return Ok((BTreeMap::new(), Vec::new()));
     }
 
-    struct ScannedActivity {
-        day: String,
-        facet_dir: String,
+    struct ScannedActivity<'a> {
+        facet_dir: &'a str,
         sort_key: (String, String, i64, String),
         record: Map<String, Value>,
     }
 
-    let mut by_day: BTreeMap<String, Vec<ScannedActivity>> = BTreeMap::new();
-    let mut read_targets = Vec::new();
-    for (facet_id, facet_dir) in facets_in_scope {
+    // Copies merge only within a day. Keep the file schedule, not the
+    // decoded activity history. Preserve the original facet order for audit.
+    let mut by_day = BTreeMap::<String, Vec<usize>>::new();
+    let mut read_facet = vec![false; facets_in_scope.len()];
+    for (index, (_, facet_dir)) in facets_in_scope.iter().enumerate() {
         let stems = solstone_core_facets::list_activity_day_stems(journal_root, facet_dir)
             .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
-        let mut read_any_in_facet = false;
         for day in stems {
-            if day.as_str() > cutoff_day {
+            if day.as_str() <= cutoff_day {
+                by_day.entry(day).or_default().push(index);
+            }
+        }
+    }
+    let mut rule = EntityActivityRule::new(journal_root, snapshot, all_entities, places);
+    let include_mentions = page_entity_ids.iter().any(|id| !rule.is_person(id));
+    let mut summaries: BTreeMap<String, EntityActivitySummary> = BTreeMap::new();
+    for (day, facets) in by_day {
+        let mut day_items = Vec::new();
+        for index in facets {
+            let (facet_id, facet_dir) = &facets_in_scope[index];
+            let bytes = crate::activity_admit::activity_day_bytes(journal_root, facet_dir, &day)
+                .map_err(DispatchError::Tool)?
+                .unwrap_or_default();
+            if bytes.is_empty() {
                 continue;
             }
-            let rel_path = format!("facets/{facet_dir}/activities/{day}.jsonl");
-            let day_file_bytes =
-                crate::activity_admit::read_contained_source(journal_root, &rel_path)
-                    .unwrap_or_default();
-            if day_file_bytes.is_empty() {
-                let rows = solstone_core_facets::read_activity_records_strict(
-                    journal_root,
-                    facet_dir,
-                    &day,
-                )
+            let rows = solstone_core_facets::parse_activity_records_strict(&bytes)
                 .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
-                if !rows.is_empty() {
-                    return Err(DispatchError::Tool(ToolError::FileUnreadable));
-                }
-                continue;
-            }
-            let rows =
-                solstone_core_facets::read_activity_records_strict(journal_root, facet_dir, &day)
-                    .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
-            read_any_in_facet = true;
+            read_facet[index] = true;
             let judged =
                 crate::may_see::ActivityDay::new(journal_root, snapshot, facet_dir, &day, &rows);
             for row in rows {
@@ -6454,39 +6492,28 @@ fn summarize_entity_activities(
                     continue;
                 }
                 let sort_key = crate::tools::activities::sort_activity_key(&day, facet_id, &row);
-                by_day
-                    .entry(day.clone())
-                    .or_default()
-                    .push(ScannedActivity {
-                        day: day.clone(),
-                        facet_dir: facet_dir.clone(),
-                        sort_key,
-                        record: row,
-                    });
+                day_items.push(ScannedActivity {
+                    facet_dir,
+                    sort_key,
+                    record: row,
+                });
             }
         }
-        if read_any_in_facet {
-            read_targets.push(format!("facet:{facet_id}/activities"));
-        }
-    }
-
-    let mut rule = EntityActivityRule::new(journal_root, snapshot, all_entities, places);
-    let mut summaries: BTreeMap<String, EntityActivitySummary> = BTreeMap::new();
-    for (day, mut day_items) in by_day {
         day_items.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
         let merged = solstone_core_facets::merge_moment_copies(
             day_items,
-            |item| item.day.as_str(),
+            |item| item.sort_key.0.as_str(),
             |item| &item.record,
         );
         for moment in merged {
             let mut best_rank: BTreeMap<String, u8> = BTreeMap::new();
             for copy in std::iter::once(&moment.primary).chain(moment.copies.iter()) {
                 rule.rank(
-                    &copy.facet_dir,
+                    copy.facet_dir,
                     &day,
                     &copy.record,
                     page_entity_ids,
+                    include_mentions,
                     &mut best_rank,
                 );
             }
@@ -6507,8 +6534,15 @@ fn summarize_entity_activities(
                 }
             }
         }
+        rule.finish_day();
     }
 
+    let read_targets = facets_in_scope
+        .iter()
+        .zip(read_facet)
+        .filter(|(_, read)| *read)
+        .map(|((id, _), _)| format!("facet:{id}/activities"))
+        .collect();
     Ok((summaries, read_targets))
 }
 
@@ -8624,7 +8658,9 @@ fn read_segment_with_reference(
         &reference.segment,
     );
     let page_res = if allowed {
-        let speakers = solstone_core_talent_runtime::agent_speakers(journal_root);
+        let speakers = solstone_core_transcripts::needs_speaker_lookup(segment.path())
+            .then(|| solstone_core_talent_runtime::agent_speakers(journal_root))
+            .flatten();
         // A possible name is shown beside the words it may refer to, only
         // while it holds and only for an entity this connection may see.
         let possible_names =

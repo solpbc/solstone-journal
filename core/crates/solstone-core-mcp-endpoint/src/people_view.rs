@@ -519,9 +519,8 @@ pub(crate) fn people_range(
             if day.as_str() < day_from || day.as_str() > day_to {
                 continue;
             }
-            let rel_path = format!("facets/{facet_dir}/activities/{day}.jsonl");
             let day_file_bytes =
-                crate::activity_admit::read_contained_source(journal_root, &rel_path)
+                crate::activity_admit::activity_day_bytes(journal_root, facet_dir, &day)?
                     .unwrap_or_default();
             if bounded {
                 if day_file_bytes.len() > remaining {
@@ -531,24 +530,10 @@ pub(crate) fn people_range(
                 remaining -= day_file_bytes.len();
             }
             if day_file_bytes.is_empty() {
-                let rows = solstone_core_facets::read_activity_records_strict(
-                    journal_root,
-                    facet_dir,
-                    &day,
-                )
-                .map_err(|_| ToolError::FileUnreadable)?;
-                if !rows.is_empty() {
-                    return Err(ToolError::FileUnreadable);
-                }
                 continue;
             }
-            let rows = if bounded {
-                solstone_core_facets::parse_activity_records_strict(&day_file_bytes)
-                    .map_err(|_| ToolError::FileUnreadable)?
-            } else {
-                solstone_core_facets::read_activity_records_strict(journal_root, facet_dir, &day)
-                    .map_err(|_| ToolError::FileUnreadable)?
-            };
+            let rows = solstone_core_facets::parse_activity_records_strict(&day_file_bytes)
+                .map_err(|_| ToolError::FileUnreadable)?;
             let judged =
                 crate::may_see::ActivityDay::new(journal_root, snapshot, facet_dir, &day, &rows);
             for row in rows {
