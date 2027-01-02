@@ -131,6 +131,19 @@ pub fn edit_destination<'invocation>(
                 restic,
             )
             .map_err(DestinationEditRefusal::Config)?;
+            crate::own_repository::check_prior_keys(
+                &config,
+                &found,
+                runner,
+                next,
+                &keys.daily_key,
+                &keys.recovery_key,
+                restic,
+            )
+            .map_err(|_| DestinationEditRefusal::SetupFailed {
+                reason: "backup_setup_changed",
+                error_text: None,
+            })?;
             if let Some(note) = config
                 .get("pending_key_revocation")
                 .or_else(|| config.get("deferred_key_revocation"))

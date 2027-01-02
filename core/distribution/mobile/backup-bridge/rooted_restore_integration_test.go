@@ -871,3 +871,24 @@ func TestRootedRestoreInterruptedKeyChange(t *testing.T) {
 		t.Fatal("wrong content", err)
 	}
 }
+
+func TestOnlyLatestJournalCanLeaveAnOlderRemovalBehind(t *testing.T) {
+	id := strings.Repeat("a", 64)
+	var note rotationNote
+	note.ID, note.Candidate, note.Execution.Credential, note.Setup = id, id, id, id
+	note.Execution.Mode, note.Execution.Repository, note.Execution.Backend = "byo", "s3:old/place", "s3"
+	raw, _ := json.Marshal(note)
+	ids, _ := json.Marshal([]string{id})
+	selected := journalSettings{"deferred_key_revocation": raw}
+	newer := journalSettings{}
+	known := []journalSettings{{"left_behind_key_ids": ids}}
+	if carryDepartures(selected, newer, known, true) == nil {
+		t.Fatal("local history authorized forgetting")
+	}
+	newer["left_behind_key_ids"] = ids
+	note.ID = strings.Repeat("b", 64)
+	newer["deferred_key_revocation"], _ = json.Marshal(note)
+	if carryDepartures(selected, newer, known, true) != nil || selected["deferred_key_revocation"] != nil || newer["deferred_key_revocation"] == nil {
+		t.Fatal("wrong removal superseded")
+	}
+}

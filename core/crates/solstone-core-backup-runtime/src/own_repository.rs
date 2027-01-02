@@ -289,6 +289,7 @@ impl OwnSetupRefusal {
 /// with `use_existing`, the owner's answer. What is in there is read again here,
 /// never taken from an earlier look.
 pub fn init_own_repository<'invocation>(
+    journal: &std::path::Path,
     runner: &dyn ToolRunner,
     destination: &Destination,
     daily: &str,
@@ -302,6 +303,16 @@ pub fn init_own_repository<'invocation>(
         recovery: Some(recovery),
     };
     let found = own_repository(runner, destination, keys, restic).map_err(RepoError::from)?;
+    let backup = solstone_core_backup::get_backup_config(journal).map_err(RepoError::from)?;
+    check_prior_keys(
+        &backup,
+        &found,
+        runner,
+        destination,
+        daily,
+        recovery,
+        restic,
+    )?;
     prepare_found(
         runner,
         destination,
@@ -311,6 +322,24 @@ pub fn init_own_repository<'invocation>(
         use_existing,
         found,
     )
+}
+
+pub(super) fn check_prior_keys(
+    backup: &serde_json::Map<String, serde_json::Value>,
+    found: &OwnRepository,
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    daily: &str,
+    recovery: &str,
+    restic: ResticInvocation<'_>,
+) -> Result<(), RepoError> {
+    let opens = match found {
+        OwnRepository::Open(_) => daily,
+        OwnRepository::Ours { .. } => recovery,
+        _ => return Ok(()),
+    };
+    let left = solstone_core_backup::abandoned_key_ids(backup).ok_or(RepoError::Failed)?;
+    crate::repo::check_rejoin(runner, destination, opens, recovery, restic, &left)
 }
 
 pub(super) fn prepare_found(

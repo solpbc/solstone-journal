@@ -333,6 +333,9 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, location 
 	if err := keepEarlierSecrets(backup, newer, known, key, current, time.Now()); err != nil {
 		return nil, err
 	}
+	if err := carryDepartures(backup, newer, known, key != current); err != nil {
+		return nil, err
+	}
 	var deferred *rotationNote
 	var agreed json.RawMessage
 	for _, settings := range append(known[1:], newer, backup) {
@@ -368,6 +371,52 @@ func restoreSettings(ctx context.Context, repo *repository.Repository, location 
 		return nil, err
 	}
 	return json.Marshal(doc)
+}
+
+// Only an explicit decision in the latest journal can supersede a note
+// from the selected snapshot. Other records still protect future joins.
+func carryDepartures(backup, newer journalSettings, known []journalSettings, replaced bool) error {
+	ids := make([]string, 0)
+	seen := make(map[string]bool)
+	add := func(settings journalSettings) error {
+		raw := settings["left_behind_key_ids"]
+		if raw == nil {
+			return nil
+		}
+		var history []string
+		if json.Unmarshal(raw, &history) != nil || history == nil {
+			return errRestoreSettings
+		}
+		for _, id := range history {
+			if !lowerHexID(id) {
+				return errRestoreSettings
+			}
+			if !seen[id] {
+				ids = append(ids, id)
+				seen[id] = true
+			}
+		}
+		return nil
+	}
+	if err := add(newer); err != nil {
+		return err
+	}
+	if raw := backup["deferred_key_revocation"]; replaced && raw != nil {
+		note, ok := parseRotationNote(raw)
+		if !ok || !seen[note.ID] {
+			return errRestoreSettings
+		}
+		delete(backup, "deferred_key_revocation")
+	}
+	for _, settings := range append(known, backup) {
+		if err := add(settings); err != nil {
+			return err
+		}
+	}
+	if len(ids) != 0 {
+		backup["left_behind_key_ids"], _ = json.Marshal(ids)
+	}
+	return nil
 }
 
 // Never expose the old credential, including on a failed or interrupted copy.

@@ -221,8 +221,17 @@ pub use transaction::{arm_rotation_parent_sync_fault, rotation_parent_sync_fault
 
 /// Publish and confirm replacement material before revoking the recorded original.
 pub fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) -> RotationResult {
+    rotate_with_answer(journal, services, None)
+}
+
+/// The backup page can carry the owner's answer about unreachable storage.
+pub fn rotate_with_answer(
+    journal: &Path,
+    services: &BackupServices<'_>,
+    leave_behind: Option<&str>,
+) -> RotationResult {
     let before = SavedKey::read(journal);
-    let mut result = transaction::rotate_recovery_key(journal, services);
+    let mut result = transaction::rotate_recovery_key(journal, services, leave_behind);
     if result.status == "error" {
         result.keys = before
             .zip(SavedKey::read(journal))

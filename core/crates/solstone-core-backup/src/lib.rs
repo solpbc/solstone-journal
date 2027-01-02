@@ -99,19 +99,20 @@ pub use rotation_binding::{RotationBindingExclusion, hold_rotation_binding_at_ro
 pub use settings_error::settings_error;
 pub use state::{
     ERROR_TEXT, EarlierOffload, FAILED_ATTEMPTS, FAILING_SINCE, FilesUntold, PendingExecution,
-    PendingKeyRevocation, RECOVERY_BINDINGS, RecoveryKeyRefusal, backup_paused_at, backup_set_up,
-    backup_setup_fingerprint, bind_recovery_key_to_bundles, candidate_binding, clear_backup_config,
-    clear_backup_config_at_root, clear_backup_config_if_unchanged,
-    clear_pending_key_revocation_at_root, credential_binding, destination_from_config,
-    destination_identity, destination_in_use, generate_and_store_keys, get_backup_config,
-    get_destination, get_keys, journal_recovery_key, offload_marked, operated_setup_fingerprint,
-    prepare_daily_key, rebind_key_revocation_at_root, record_backup_attempt, record_backup_result,
-    record_checks, record_earlier_offload, record_files_untold, record_offload_result,
-    record_prune_result, record_restore_result, record_verification_result, recovery_bindings,
-    recovery_key_is_confirmed, replace_recovery_key_at_root, set_backup_paused, set_destination,
-    set_enabled, set_first_destination, set_mode, set_mode_at_root_checked, set_offload,
-    set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root, status_view,
-    with_backup_task_checkpoint,
+    PendingKeyRevocation, RECOVERY_BINDINGS, RecoveryKeyRefusal, abandoned_key_ids,
+    backup_paused_at, backup_set_up, backup_setup_fingerprint, bind_recovery_key_to_bundles,
+    candidate_binding, clear_backup_config, clear_backup_config_at_root,
+    clear_backup_config_if_unchanged, clear_pending_key_revocation_at_root, credential_binding,
+    destination_from_config, destination_identity, destination_in_use, generate_and_store_keys,
+    get_backup_config, get_destination, get_keys, journal_recovery_key, left_behind_question,
+    offload_marked, operated_setup_fingerprint, prepare_daily_key, rebind_key_revocation_at_root,
+    record_backup_attempt, record_backup_result, record_checks, record_earlier_offload,
+    record_files_untold, record_offload_result, record_prune_result, record_restore_result,
+    record_verification_result, recovery_bindings, recovery_key_is_confirmed,
+    replace_recovery_key_at_root, set_backup_paused, set_destination, set_enabled,
+    set_first_destination, set_mode, set_mode_at_root_checked, set_offload,
+    set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root,
+    stage_replacement_at_root, status_view, with_backup_task_checkpoint,
 };
 pub use step::{Scheduled, Step, WayOut, failing_backup_guide, way_out, way_out_after_try};
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};

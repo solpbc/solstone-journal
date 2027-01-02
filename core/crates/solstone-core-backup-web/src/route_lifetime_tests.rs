@@ -1261,7 +1261,7 @@ async fn confirm_key_confirms_current_candidate_with_pending_intent() {
 async fn status_shows_pending_revocation_without_secrets_and_reveal_shows_candidate() {
     let journal = tempfile::tempdir().unwrap();
     let destination = solstone_core_backup::Destination {
-        repository: "repo".into(),
+        repository: "s3:host/bucket".into(),
         backend: "s3".into(),
         credentials: serde_json::json!({"access_key_id":"access","secret_access_key":"secret"})
             .as_object()
@@ -1281,7 +1281,7 @@ async fn status_shows_pending_revocation_without_secrets_and_reveal_shows_candid
         solstone_core_backup::credential_binding(&keys.daily_key, &destination.credentials)
             .unwrap();
     let pending = solstone_core_backup::PendingKeyRevocation {
-        original_key_id: "orig_id".into(),
+        original_key_id: "a".repeat(64),
         candidate_binding,
         execution: solstone_core_backup::PendingExecution {
             mode: "byo".into(),
@@ -1315,7 +1315,7 @@ async fn status_shows_pending_revocation_without_secrets_and_reveal_shows_candid
     let status_json_str = serde_json::to_string(&status_val).unwrap();
     assert!(!status_json_str.contains(&candidate));
 
-    let reveal_resp = crate::reveal_key(deps).await;
+    let reveal_resp = crate::reveal_key(deps.clone()).await;
     assert_eq!(reveal_resp.status(), axum::http::StatusCode::OK);
     let reveal_body = axum::body::to_bytes(reveal_resp.into_body(), usize::MAX)
         .await
@@ -1323,6 +1323,43 @@ async fn status_shows_pending_revocation_without_secrets_and_reveal_shows_candid
     let reveal_json: serde_json::Value = serde_json::from_slice(&reveal_body).unwrap();
     let expected_display = solstone_core_backup::format_recovery_key_display(&candidate).unwrap();
     assert_eq!(reveal_json["recovery_key_display"], expected_display);
+    assert!(status_val["recovery_key_left_behind"].is_null());
+    std::fs::create_dir(journal.path().join("bundles")).unwrap();
+    std::fs::write(journal.path().join("bundles/keys.age"), "sealed").unwrap();
+    solstone_core_backup::clear_backup_config(journal.path()).unwrap();
+    let status = crate::status::status(&deps.journal_root, &deps.operations).unwrap();
+    assert_eq!(status["recovery_key_left_behind_where"], "s3:host/bucket");
+    let answer = status["recovery_key_left_behind"].as_str().unwrap();
+    assert!(!status.to_string().contains(&candidate));
+    let invalid = crate::rotate_key(deps.clone(), r#"{"leave_behind":null}"#.into()).await;
+    assert!(!invalid.status().is_success());
+    assert!(operation::current(&deps.operations).is_none());
+    let positional = crate::rotate_key(deps.clone(), json!([answer]).to_string().into()).await;
+    assert!(!positional.status().is_success());
+    for value in ["stale", answer] {
+        let request = json!({"leave_behind":value}).to_string();
+        let response = crate::rotate_key(deps.clone(), request.into()).await;
+        assert!(response.status().is_success());
+        let deadline = Instant::now() + Duration::from_secs(20);
+        let op = loop {
+            let op = operation::current(&deps.operations).unwrap();
+            if op.standing() != operation::Standing::Running {
+                break op;
+            }
+            assert!(Instant::now() < deadline);
+            deps.operations.wait_timeout(Duration::from_millis(100));
+        };
+        let saved = solstone_core_backup::journal_recovery_key(journal.path())
+            .unwrap()
+            .unwrap();
+        if value == "stale" {
+            assert_eq!(op.reason_code.as_deref(), Some("backup_setup_changed"));
+            assert_eq!(saved, candidate);
+        } else {
+            assert_eq!(op.phase, "done");
+            assert_ne!(saved, candidate);
+        }
+    }
 }
 
 #[tokio::test]

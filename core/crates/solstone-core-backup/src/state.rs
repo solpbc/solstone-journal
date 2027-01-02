@@ -393,6 +393,7 @@ pub(crate) fn cleared_settings(backup: &Map<String, Value>) -> Map<String, Value
         "confirmed_recovery_key",
         "pending_key_revocation",
         "deferred_key_revocation",
+        "left_behind_key_ids",
         crate::key_test::FIELD,
         crate::bundle_secret::FIELD,
     ]
@@ -510,6 +511,7 @@ impl PendingKeyRevocation {
 
     /// A present malformed intent remains unresolved and permits no remote work.
     pub fn parse(value: &Value) -> Option<Self> {
+        value.as_object()?.get("execution")?.as_object()?;
         let pending: Self = serde_json::from_value(value.clone()).ok()?;
         fn binding(value: &str) -> bool {
             value.len() == 64
@@ -626,6 +628,107 @@ pub fn credential_binding(daily_key: &str, credentials: &Map<String, Value>) -> 
     )
 }
 
+/// The old storage can still contain these key files. Never assume it is
+/// safe to join just because the journal's daily key opens it.
+pub fn abandoned_key_ids(backup: &Map<String, Value>) -> Option<Vec<String>> {
+    let Some(raw) = backup.get("left_behind_key_ids") else {
+        return Some(vec![]);
+    };
+    raw.as_array()?
+        .iter()
+        .map(|id| id.as_str().filter(|id| full_id(id)).map(str::to_owned))
+        .collect()
+}
+
+fn full_id(id: &str) -> bool {
+    id.len() == 64
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// Bind the answer to the change and current setup the owner saw. Only the
+/// opaque answer and a display-safe location leave the journal.
+pub fn left_behind_question(
+    backup: &Map<String, Value>,
+    binding: Option<&HostedBinding>,
+) -> Option<(String, String)> {
+    let (field, raw) = match (
+        backup.get("pending_key_revocation"),
+        backup.get("deferred_key_revocation"),
+    ) {
+        (Some(v), None) => ("pending_key_revocation", v),
+        (None, Some(v)) => ("deferred_key_revocation", v),
+        _ => return None,
+    };
+    let note = PendingKeyRevocation::parse(raw)?;
+    if !full_id(&note.original_key_id)
+        || recovery_bindings(Some(backup)).contains(&"pds_recovery_bound")
+    {
+        return None;
+    }
+    let active = match backup.get("enabled")?.as_bool()? {
+        false
+            if backup.get("mode")?.as_str()? == "byo"
+                && backup.get("destination")? == &backup_defaults()["destination"]
+                && backup.get("daily_key")?.is_null() =>
+        {
+            None
+        }
+        true if field == "deferred_key_revocation" => {
+            if backup.get("mode")?.as_str()? == "byo"
+                && note.at("byo", &destination_from_config(backup)?)
+            {
+                return None;
+            }
+            Some(backup_setup_fingerprint(backup, binding)?)
+        }
+        _ => return None,
+    };
+    let key = backup.get("recovery_key")?.as_str()?;
+    format_recovery_key_display(key).ok()?;
+    let mut inputs = serde_json::json!([
+        "leave-behind-v1",
+        field,
+        raw,
+        active,
+        abandoned_key_ids(backup)?
+    ]);
+    inputs.sort_all_objects();
+    let answer = candidate_binding(key, &serde_json::to_string(&inputs).ok()?)?;
+    let location = match note.execution {
+        e if e.mode == "operated" => "operated".to_owned(),
+        e if crate::tool_message::plain_address(&e.repository)
+            && !e.repository.chars().any(char::is_control) =>
+        {
+            e.repository
+        }
+        _ => String::new(),
+    };
+    Some((answer, location))
+}
+
+fn accept_departure(
+    config: &mut Map<String, Value>,
+    binding: Option<&HostedBinding>,
+    answer: &str,
+) -> Option<()> {
+    if left_behind_question(&merge_backup_config(config), binding)?.0 != answer {
+        return None;
+    }
+    let backup = config.get_mut("backup")?.as_object_mut()?;
+    let prior = backup
+        .remove("pending_key_revocation")
+        .or_else(|| backup.remove("deferred_key_revocation"))?;
+    let note = PendingKeyRevocation::parse(&prior)?;
+    let mut ids = abandoned_key_ids(backup)?;
+    if !ids.contains(&note.original_key_id) {
+        ids.push(note.original_key_id);
+    }
+    backup.insert("left_behind_key_ids".into(), serde_json::json!(ids));
+    Some(())
+}
+
 /// Stage pending key revocation and replacement recovery key beneath the retained root.
 pub fn stage_pending_key_revocation_at_root(
     root: &Arc<JournalRoot>,
@@ -636,8 +739,40 @@ pub fn stage_pending_key_revocation_at_root(
     now: i64,
     opens_bundles: bool,
 ) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
+    stage_replacement_at_root(
+        root,
+        expected_sha256,
+        candidate_key,
+        pending,
+        expected_binding,
+        (now, opens_bundles),
+        None,
+    )
+}
+
+/// Consume an answer only in the write that publishes the replacement.
+pub fn stage_replacement_at_root(
+    root: &Arc<JournalRoot>,
+    expected_sha256: &str,
+    candidate_key: &str,
+    pending: &PendingKeyRevocation,
+    expected_binding: Option<&HostedBinding>,
+    (now, opens_bundles): (i64, bool),
+    answer: Option<&str>,
+) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
     update_pending_with_binding(root, expected_sha256, pending, expected_binding, |config| {
-        staged_revocation_configuration(config, candidate_key, pending, now, opens_bundles)
+        let mut changed;
+        let current = if let Some(answer) = answer {
+            if !destination_in_use(&merge_backup_config(config)) {
+                return None;
+            }
+            changed = config.clone();
+            accept_departure(&mut changed, expected_binding, answer)?;
+            &changed
+        } else {
+            config
+        };
+        staged_revocation_configuration(current, candidate_key, pending, now, opens_bundles)
     })
 }
 
@@ -683,18 +818,25 @@ pub fn rebind_key_revocation_at_root(
     })
 }
 
-/// Replace a standalone key only when nothing still needs it for a retry.
+/// Replace a standalone key, retaining any unresolved change unless explicitly left behind.
 pub fn replace_recovery_key_at_root(
     root: &Arc<JournalRoot>,
     expected_sha256: &str,
     new: &str,
     now: i64,
+    answer: Option<&str>,
 ) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
     solstone_core_journal_config_write::conditional_update_journal_config_at_root(
         root,
         expected_sha256,
         |config| {
             let mut replacement = config.clone();
+            if let Some(answer) = answer {
+                if destination_in_use(&merge_backup_config(config)) {
+                    return None;
+                }
+                accept_departure(&mut replacement, None, answer)?;
+            }
             let backup = replacement.get_mut("backup")?.as_object_mut()?;
             crate::replace_recovery_key(backup, new, now, true).ok()?;
             if backup.contains_key("pending_key_revocation")
@@ -770,6 +912,9 @@ pub(crate) fn staged_revocation_configuration(
         return None;
     }
 
+    if backup.contains_key("deferred_key_revocation") {
+        return None;
+    }
     if let Some(existing_pending) = backup.get("pending_key_revocation") {
         let parsed = PendingKeyRevocation::parse(existing_pending)?;
         if parsed != *pending

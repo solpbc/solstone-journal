@@ -172,7 +172,24 @@ pub fn init_repository<'invocation>(
     recovery_key: &str,
     restic_path: impl Into<crate::runner::ResticInvocation<'invocation>>,
 ) -> Result<(), RepoError> {
-    let restic_path = restic_path.into();
+    init_for_journal(
+        runner,
+        destination,
+        daily_key,
+        recovery_key,
+        restic_path.into(),
+        &[],
+    )
+}
+
+pub fn init_for_journal(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    daily_key: &str,
+    recovery_key: &str,
+    restic_path: crate::runner::ResticInvocation<'_>,
+    left: &[String],
+) -> Result<(), RepoError> {
     let daily = validate_destination(
         runner,
         destination,
@@ -182,10 +199,50 @@ pub fn init_repository<'invocation>(
     )?;
     let ready = match daily.reason_code {
         "repo_missing" => create_repository,
-        "repo_exists" => ensure_recovery_key,
+        "repo_exists" => {
+            check_rejoin(
+                runner,
+                destination,
+                daily_key,
+                recovery_key,
+                restic_path,
+                left,
+            )?;
+            ensure_recovery_key
+        }
         _ => return Err(RepoError::Unusable(daily)),
     };
     ready(runner, destination, daily_key, recovery_key, restic_path)
+}
+
+/// Leaving a repository behind can leave both an old key file and a
+/// subsequently replaced key there, even when the daily key still works.
+pub fn check_rejoin(
+    runner: &dyn ToolRunner,
+    destination: &Destination,
+    opens: &str,
+    recovery: &str,
+    restic: crate::runner::ResticInvocation<'_>,
+    left: &[String],
+) -> Result<(), RepoError> {
+    if left.is_empty() {
+        return Ok(());
+    }
+    let list = |key| strict_key_list(runner, destination, key, restic, Some(LOOK_LIMIT));
+    let rows = list(opens)?;
+    if rows
+        .iter()
+        .any(|(id, _)| !full_key_id(id) || left.contains(id))
+    {
+        return Err(RepoError::Failed);
+    }
+    if opens != recovery && rows.len() > 1 {
+        let current = list(recovery)?;
+        if crate::rotation::retry_inventory(&rows, &current, &left[0]) != Some(false) {
+            return Err(RepoError::Failed);
+        }
+    }
+    Ok(())
 }
 
 /// Set up a repository where there is none, with both keys.

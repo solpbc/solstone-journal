@@ -719,6 +719,7 @@ fn enable(
         || resolve_restic_member(executable).map_err(tool_error),
         |destination, daily_key, recovery_key, restic_path| {
             init_own_repository(
+                journal,
                 services.runner,
                 destination,
                 daily_key,
@@ -4351,8 +4352,16 @@ mod tests {
                 "",
                 ensure,
                 |destination, daily, recovery, restic| {
-                    init_own_repository(&runner, destination, daily, recovery, restic, yes)
-                        .map(drop)
+                    init_own_repository(
+                        journal.path(),
+                        &runner,
+                        destination,
+                        daily,
+                        recovery,
+                        restic,
+                        yes,
+                    )
+                    .map(drop)
                 },
             )
         };

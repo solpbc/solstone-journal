@@ -1102,7 +1102,7 @@ fn interrupted_replacement_survives_setup_changes() {
     };
     let binary = PathBuf::from(std::env::var_os("SOLSTONE_NATIVE_RESTIC").unwrap());
     let restic = binary.as_path();
-    for change in ["credentials", "move", "restart", "copy"] {
+    for change in ["leave", "credentials", "move", "restart", "copy"] {
         let tmp = tempfile::tempdir().unwrap();
         let source = tmp.path().join("source");
         fs::create_dir(&source).unwrap();
@@ -1155,7 +1155,7 @@ fn interrupted_replacement_survives_setup_changes() {
                     .insert("access_key_id".into(), "renewed".into());
                 edit(&active);
             }
-            "move" | "copy" => {
+            "move" | "copy" | "leave" => {
                 let next = tmp.path().join("second");
                 if change == "move" {
                     let mut earlier = first.clone();
@@ -1248,6 +1248,7 @@ fn interrupted_replacement_survives_setup_changes() {
                 assert_ne!(new.daily_key, old.daily_key);
                 set_destination(&source, &active).unwrap();
                 crate::init_own_repository(
+                    &source,
                     &runner,
                     &active,
                     &new.daily_key,
@@ -1279,6 +1280,7 @@ fn interrupted_replacement_survives_setup_changes() {
             )
             .unwrap();
             assert_eq!(result.returncode, 0);
+            crate::engine::snapshot_id(result.json.as_ref()).unwrap()
         };
         let restore = |d: &Destination, label: &str| {
             let fresh = tmp.path().join(label);
@@ -1308,8 +1310,166 @@ fn interrupted_replacement_survives_setup_changes() {
         save("interim");
         finish(&active);
         let restored = restore(&active, "interim");
-        save("after");
+        let before = save("after");
         restore(&active, "after");
+        if change == "leave" {
+            use crate::rotation::rotate_with_answer;
+            let state = get_backup_config(&source).unwrap();
+            let (answer, _) = solstone_core_backup::left_behind_question(&state, None).unwrap();
+            let original = state["deferred_key_revocation"]["original_key_id"]
+                .as_str()
+                .unwrap();
+            for reply in [None, Some("wrong")] {
+                assert_ne!(rotate_with_answer(&source, &tools, reply).status, "ok");
+                assert_eq!(get_backup_config(&source).unwrap(), state);
+            }
+            runner.stop.set(Stop::BeforeRemoval);
+            let interrupted = rotate_with_answer(&source, &tools, Some(&answer));
+            assert_eq!(interrupted.status, "error");
+            let staged = get_backup_config(&source).unwrap();
+            assert!(staged.get("deferred_key_revocation").is_none());
+            assert_eq!(
+                staged["pending_key_revocation"]["execution"]["repository"],
+                active.repository
+            );
+            assert_eq!(staged["left_behind_key_ids"][0], original);
+            assert_ne!(
+                rotate_with_answer(&source, &tools, Some(&answer)).status,
+                "ok"
+            );
+            let next = crate::rotate_recovery_key(&source, &tools);
+            assert_eq!(next.status, "ok", "{next:?}");
+            let latest = next.recovery_key.unwrap();
+            assert_ne!(latest, saved.recovery_key);
+            let lookup = |dest: &Destination, password: &str| {
+                crate::repo::strict_key_list(
+                    &runner,
+                    dest,
+                    password,
+                    restic,
+                    Some(Duration::from_secs(30)),
+                )
+            };
+            assert!(lookup(&active, &saved.recovery_key).is_err());
+            save("again");
+            let fresh = tmp.path().join("older");
+            fs::create_dir(&fresh).unwrap();
+            restore_sweep::mark_init_restore(&fresh).unwrap();
+            let root = Arc::new(solstone_core_journal_io::JournalRoot::open(&fresh).unwrap());
+            let result = restore_mobile_journal(
+                root,
+                &tools,
+                &Recorder::new(),
+                active.clone(),
+                &latest,
+                MobileRestoreIdentity::Byo,
+                MobileSelection {
+                    snapshot_id: before,
+                    subtree: crate::restic_tree_path(&source),
+                },
+                false,
+                &mut || Ok(()),
+            );
+            assert_eq!(result.status, "ok", "{result:?}");
+            assert_eq!(read(&fresh, "notes/example.txt"), "after");
+            let installed = get_backup_config(&fresh).unwrap();
+            assert!(installed.get("deferred_key_revocation").is_none());
+            assert_eq!(installed["left_behind_key_ids"][0], original);
+            for removed in [false, true] {
+                if removed {
+                    // Also cover a change interrupted between removal and clearing the note.
+                    crate::repo::remove_rotation_key(
+                        &runner,
+                        &first,
+                        &old.daily_key,
+                        original,
+                        restic,
+                        Some(Duration::from_secs(30)),
+                        &solstone_core_backup::archive_admission::ArchiveCancellation::new(),
+                    )
+                    .unwrap();
+                }
+                let inventory = || {
+                    let mut keys = lookup(&first, &saved.recovery_key).unwrap();
+                    keys.sort();
+                    keys
+                };
+                let prior = inventory();
+                assert!(
+                    edit_destination(
+                        &runner,
+                        &source,
+                        &first,
+                        restic,
+                        EditConfirmations {
+                            new_repository: true,
+                            existing_backup: true
+                        }
+                    )
+                    .is_err()
+                );
+                assert_eq!(inventory(), prior);
+                assert!(
+                    solstone_core_backup::get_destination(&source)
+                        .unwrap()
+                        .unwrap()
+                        == active
+                );
+            }
+            // Isolate the ID check: both current keys work on this repository.
+            let id = crate::repo::capture_rotation_key_id(
+                &runner,
+                &active,
+                &latest,
+                restic,
+                Some(Duration::from_secs(30)),
+            )
+            .unwrap();
+            crate::repo::add_recovery_key(
+                &runner,
+                &active,
+                &old.daily_key,
+                &old.recovery_key,
+                restic,
+                Some(Duration::from_secs(30)),
+            )
+            .unwrap();
+            let added = crate::repo::capture_rotation_key_id(
+                &runner,
+                &active,
+                &old.recovery_key,
+                restic,
+                Some(Duration::from_secs(30)),
+            )
+            .unwrap();
+            assert_ne!(id, added);
+            let history = [original.to_owned(), added.clone()];
+            let check = || {
+                crate::repo::check_rejoin(
+                    &runner,
+                    &active,
+                    &old.daily_key,
+                    &latest,
+                    restic.into(),
+                    &history,
+                )
+            };
+            assert!(check().is_err());
+            crate::repo::remove_rotation_key(
+                &runner,
+                &active,
+                &old.daily_key,
+                &added,
+                restic,
+                Some(Duration::from_secs(30)),
+                &solstone_core_backup::archive_admission::ArchiveCancellation::new(),
+            )
+            .unwrap();
+            check().unwrap();
+            let mut fresh_place = active.clone();
+            fresh_place.repository = tmp.path().join("fresh").to_string_lossy().into_owned();
+            edit(&fresh_place);
+        }
         if change == "restart" {
             // The original daily key is a sibling, not the retirement target.
             assert_eq!(

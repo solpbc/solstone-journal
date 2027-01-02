@@ -31,9 +31,9 @@ use solstone_core_backup_runtime::{
     BackupServices, Clock, ClosedToolError, DestinationEditRefusal, EditConfirmations,
     HttpTransport, JournalMaintenance, LOOK_LIMIT, NativeJournalMaintenance, NativeRestoreRecorder,
     OwnKeys, OwnSetupRefusal, ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner,
-    ToolRunner, UreqHttpTransport, destination_usable, init_own_repository, init_repository,
-    log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
-    resolve_operational_tools, rotate_recovery_key, supervisor, validate_destination,
+    ToolRunner, UreqHttpTransport, destination_usable, init_own_repository, log_key_label_outcome,
+    neutralize_key_labels, operated_destination, own_repository, resolve_operational_tools,
+    supervisor, validate_destination,
 };
 
 pub mod archive_operation;
@@ -362,7 +362,7 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
         )
         .route(
             "/app/backup/recovery-key/rotate",
-            post(move || rotate_key(rotate.clone())),
+            post(move |body| rotate_key(rotate.clone(), body)),
         )
         .route(
             "/app/backup/teardown",
@@ -853,13 +853,22 @@ fn hosted_preconditions(root: &Path) -> Result<(), axum::response::Response> {
 }
 
 fn init_and_enable(
+    left: &[String],
     runner: &dyn ToolRunner,
     destination: &Destination,
     daily_key: &str,
     recovery_key: &str,
     restic_path: solstone_core_backup_runtime::ResticInvocation<'_>,
 ) -> Result<(), Terminal> {
-    init_repository(runner, destination, daily_key, recovery_key, restic_path).map_err(|error| {
+    solstone_core_backup_runtime::repo::init_for_journal(
+        runner,
+        destination,
+        daily_key,
+        recovery_key,
+        restic_path,
+        left,
+    )
+    .map_err(|error| {
         let refusal = OwnSetupRefusal::from(error);
         match refusal.reason_code() {
             // Its sentence asks for another place, and this one isn't the owner's to choose.
@@ -1029,6 +1038,7 @@ async fn enable_backup(deps: BackupWebDeps, body: Bytes) -> axum::response::Resp
         };
         let runner = lifetime_runner(&worker);
         if let Err(refusal) = init_own_repository(
+            &worker.journal_root,
             &runner,
             &destination,
             &keys.daily_key,
@@ -1432,7 +1442,24 @@ fn destination_status_response(deps: &BackupWebDeps, checked: Value) -> axum::re
     }
 }
 
-async fn rotate_key(deps: BackupWebDeps) -> axum::response::Response {
+async fn rotate_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Answer {
+        leave_behind: String,
+    }
+    let answer = if body.is_empty() {
+        None
+    } else {
+        match serde_json::from_slice::<Value>(&body) {
+            Ok(Value::Object(fields)) if fields.is_empty() => None,
+            Ok(Value::Object(_)) => match serde_json::from_slice::<Answer>(&body) {
+                Ok(answer) => Some(answer.leave_behind),
+                Err(_) => return invalid_operation_response(),
+            },
+            _ => return invalid_operation_response(),
+        }
+    };
     let started = match operation::begin(&deps.operations, "rotate", None, None, None) {
         Ok(started) => started,
         Err(error) => return error,
@@ -1445,7 +1472,11 @@ async fn rotate_key(deps: BackupWebDeps) -> axum::response::Response {
             Ok(tools) => services(&worker, &runner, tools),
             Err(_) => without_tools(&worker, &runner),
         };
-        let result = rotate_recovery_key(&worker.journal_root, &services);
+        let result = solstone_core_backup_runtime::rotation::rotate_with_answer(
+            &worker.journal_root,
+            &services,
+            answer.as_deref(),
+        );
         if let Err(error) = tools
             && result.reason_code.as_deref() == Some("restic_unavailable")
         {
@@ -2401,7 +2432,25 @@ pub(crate) fn consume_hosted(
             Err(said) => return stopped(said),
         };
         let runner = lifetime_runner(deps).answering_at_the_limit();
+        let Some(left) = config::backup(&deps.journal_root)
+            .ok()
+            .and_then(|backup| solstone_core_backup::abandoned_key_ids(&backup))
+        else {
+            return Terminal::error("backup_setup_changed");
+        };
         if credentials.reconnected_repository {
+            if solstone_core_backup_runtime::repo::check_rejoin(
+                &runner,
+                &destination,
+                &keys.daily_key,
+                &keys.recovery_key,
+                tools.restic.invocation(),
+                &left,
+            )
+            .is_err()
+            {
+                return Terminal::error("backup_setup_changed");
+            }
             // A recovered snapshot can hold an old paper key. Check the existing
             // repository without initializing it or adding that key back.
             for key in [&keys.daily_key, &keys.recovery_key] {
@@ -2424,6 +2473,7 @@ pub(crate) fn consume_hosted(
             }
         } else {
             if let Err(refused) = init_and_enable(
+                &left,
                 &runner,
                 &destination,
                 &keys.daily_key,

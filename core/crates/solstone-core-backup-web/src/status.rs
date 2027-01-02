@@ -154,7 +154,15 @@ pub(crate) fn status_with_operation(
     let revocation_pending = pending_val
         .and_then(solstone_core_backup::PendingKeyRevocation::parse)
         .is_some();
+    let question =
+        solstone_core_backup::left_behind_question(&backup, binding.as_ref()).filter(|_| {
+            backup["enabled"] == true
+                || backup.contains_key("bundles_recovery_bound")
+                || root.join("bundles/keys.age").symlink_metadata().is_ok()
+        });
     let mut status = with_cleanup_admission(json!({
+        "recovery_key_left_behind": question.as_ref().map(|q| &q.0),
+        "recovery_key_left_behind_where": question.as_ref().map(|q| &q.1),
         "success": true, "enabled": backup.get("enabled").cloned().unwrap_or(Value::Null), "paused_at": solstone_core_backup::backup_paused_at(&backup).map_or(Value::Null, Value::from), "mode": backup.get("mode").cloned().unwrap_or(Value::Null),
         "destination": {"repository": destination.and_then(|d| d.get("repository")).cloned().unwrap_or(Value::Null), "backend": destination.and_then(|d| d.get("backend")).cloned().unwrap_or(Value::Null), "credentials_set": destination.and_then(|d| d.get("credentials")).is_some_and(|value| value.as_object().is_some_and(|value| !value.is_empty()))},
         "daily_key_set": backup.get("daily_key").is_some_and(|value| !value.is_null()), "recovery_key_set": backup.get("recovery_key").is_some_and(|value| !value.is_null()), "recovery_key_confirmed": backup.get("confirmed_recovery_key").and_then(Value::as_bool).unwrap_or(false),

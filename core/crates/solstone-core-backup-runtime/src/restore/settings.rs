@@ -174,11 +174,33 @@ impl InitRestore<'_> {
             bound.extend(recovery_bindings(prior["backup"].as_object()));
             priors.push(prior);
         }
+        let history = |b: &Config| {
+            solstone_core_backup::abandoned_key_ids(b)
+                .ok_or(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING)
+        };
+        let mut left = history(current["backup"].as_object().ok_or("restore_key_invalid")?)?;
+        if selected["backup"]["recovery_key"] != self.key
+            && let Some(raw) = selected["backup"].get("deferred_key_revocation")
+        {
+            let note = solstone_core_backup::PendingKeyRevocation::parse(raw)
+                .filter(|note| left.contains(&note.original_key_id))
+                .ok_or(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING)?;
+            debug_assert!(crate::repo::full_key_id(&note.original_key_id));
+            selected["backup"]
+                .as_object_mut()
+                .ok_or("restore_key_invalid")?
+                .remove("deferred_key_revocation");
+        }
         let mut deferred = None;
         for cfg in std::iter::once(&selected)
             .chain(donor.iter())
             .chain(priors.iter())
         {
+            for id in history(cfg["backup"].as_object().ok_or("restore_key_invalid")?)? {
+                if !left.contains(&id) {
+                    left.push(id)
+                }
+            }
             if let Some(note) = cfg["backup"].get("deferred_key_revocation") {
                 if cfg["backup"]["recovery_key"] != self.key
                     || solstone_core_backup::PendingKeyRevocation::parse(note)
@@ -203,6 +225,9 @@ impl InitRestore<'_> {
             solstone_core_backup::keep_earlier_bundle_secrets(backup, prior)
                 .map_err(|_| "restore_key_invalid")?;
         }
+        if !left.is_empty() {
+            backup.insert("left_behind_key_ids".into(), serde_json::json!(left));
+        }
         if let Some(note) = deferred {
             backup.insert("deferred_key_revocation".into(), note);
         }
@@ -212,7 +237,7 @@ impl InitRestore<'_> {
         Ok(selected)
     }
 
-    pub(super) fn install(&self, journal: &Path, settings: Config) -> bool {
+    pub(super) fn install(&self, journal: &Path, mut settings: Config) -> bool {
         mutate_journal_config_checked(
             journal,
             LockOptions::default(),
@@ -235,6 +260,29 @@ impl InitRestore<'_> {
                             .iter()
                             .all(|binding| settings["backup"].get(binding).is_some())
                 });
+                let allowed = allowed
+                    && backup.is_none_or(|existing| {
+                        let Some(retained) = solstone_core_backup::abandoned_key_ids(existing)
+                        else {
+                            return false;
+                        };
+                        let Some(saved) = settings.get_mut("backup").and_then(Value::as_object_mut)
+                        else {
+                            return false;
+                        };
+                        let Some(mut left) = solstone_core_backup::abandoned_key_ids(saved) else {
+                            return false;
+                        };
+                        for id in retained {
+                            if !left.contains(&id) {
+                                left.push(id)
+                            }
+                        }
+                        if !left.is_empty() {
+                            saved.insert("left_behind_key_ids".into(), serde_json::json!(left));
+                        }
+                        true
+                    });
                 if allowed {
                     *existing = settings;
                 }

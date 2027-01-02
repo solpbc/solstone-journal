@@ -154,7 +154,9 @@ fn look(storage: &Storage, daily: Option<&str>, recovery: Option<&str>) -> OwnRe
 }
 
 fn turn_on(storage: &Storage, use_existing: bool) -> Result<OwnRepository, OwnSetupRefusal> {
+    let journal = tempfile::tempdir().unwrap();
     init_own_repository(
+        journal.path(),
         storage,
         &destination(),
         "new-daily",

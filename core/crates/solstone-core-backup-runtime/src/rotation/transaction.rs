@@ -290,18 +290,27 @@ fn replaced(candidate: &str) -> RotationResult {
 
 /// For a journal that has bundles and no backup. It's one write, and what opened
 /// the bundles until now is in it.
-fn replace_alone(root: &Arc<JournalRoot>, visible_sha: &str, now: i64) -> RotationResult {
+fn replace_alone(
+    root: &Arc<JournalRoot>,
+    visible_sha: &str,
+    now: i64,
+    answer: Option<&str>,
+) -> RotationResult {
     let Ok(new) = generate_recovery_key() else {
         return stopped("making a new key");
     };
-    match replace_recovery_key_at_root(root, visible_sha, &new, now) {
+    match replace_recovery_key_at_root(root, visible_sha, &new, now, answer) {
         Ok(BoundConfigOutcome::Published(p)) if is_confirmed_publication(&p) => replaced(&new),
         _ => stopped("saving the new key in the journal's settings"),
     }
 }
 
 /// Rotate the configured recovery key. No remote or local rollback is performed.
-pub(super) fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) -> RotationResult {
+pub(super) fn rotate_recovery_key(
+    journal: &Path,
+    services: &BackupServices<'_>,
+    answer: Option<&str>,
+) -> RotationResult {
     #[cfg(all(unix, feature = "test-hooks"))]
     {
         let fault_waiting = {
@@ -317,7 +326,7 @@ pub(super) fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>)
                 solstone_core_journal_io::BoundPublicationPrimitive::ParentSync,
                 1,
                 5,
-                || execute_rotate_recovery_key(journal, services),
+                || execute_rotate_recovery_key(journal, services, answer),
             );
             let mut guard = PARENT_SYNC_FAULT_HOOK.lock().unwrap();
             if let Some(state) = guard.as_mut().filter(|state| {
@@ -329,7 +338,7 @@ pub(super) fn rotate_recovery_key(journal: &Path, services: &BackupServices<'_>)
             return result;
         }
     }
-    execute_rotate_recovery_key(journal, services)
+    execute_rotate_recovery_key(journal, services, answer)
 }
 
 pub(crate) fn retry_inventory(
@@ -353,7 +362,11 @@ pub(crate) fn retry_inventory(
     Some(daily.iter().any(|(id, _)| id == original))
 }
 
-fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) -> RotationResult {
+fn execute_rotate_recovery_key(
+    journal: &Path,
+    services: &BackupServices<'_>,
+    answer: Option<&str>,
+) -> RotationResult {
     #[cfg(not(target_os = "ios"))]
     let read = match solstone_core_journal_config::read_journal_config(journal) {
         Ok(read) => read,
@@ -436,6 +449,12 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         },
     };
     let normalized_backup = solstone_core_backup::merge_backup_config(&config);
+    let accepts = |binding: Option<&solstone_core_backup::HostedBinding>| {
+        answer.is_none_or(|answer| {
+            solstone_core_backup::left_behind_question(&normalized_backup, binding)
+                .is_some_and(|(expected, _)| answer == expected)
+        })
+    };
 
     let mode = backup.get("mode").and_then(Value::as_str).unwrap_or("byo");
     if !matches!(mode, "byo" | "operated") {
@@ -443,12 +462,15 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     }
 
     let recovery_key = backup.get("recovery_key").and_then(Value::as_str);
+    if mode == "byo" && !accepts(None) {
+        return setup_changed();
+    }
     if mode == "byo" && destination_from_config(backup).is_none() {
-        if pending_intent.is_some() {
+        if pending_intent.is_some() && answer.is_none() {
             return setup_changed();
         }
         return match opens_bundles && recovery_key.is_some() {
-            true => replace_alone(&root, &visible_sha, services.clock.now_unix()),
+            true => replace_alone(&root, &visible_sha, services.clock.now_unix(), answer),
             false => RotationResult::skipped(),
         };
     }
@@ -472,13 +494,17 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
     let mut credential_deadline = None;
     let mut verifier_supported = false;
     let mut resumed_needs_pass_rotation = false;
+    let mut publication_answer = answer.map(str::to_owned);
 
     let (destination, hosted_binding) = match mode {
         "operated" => {
             let Some(stored) = load_stored_binding(journal, &root) else {
                 return RotationResult::skipped();
             };
-            let (binding, credentials) = if pending_intent.is_none() {
+            if !accepts(Some(&stored.binding)) {
+                return setup_changed();
+            }
+            let (binding, credentials) = if pending_intent.is_none() || answer.is_some() {
                 if backup_setup_fingerprint(&normalized_backup, Some(&stored.binding)).is_none() {
                     return stopped("the backup's setup can't be told from its settings");
                 }
@@ -496,6 +522,9 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                         "the link to the backup service disappeared while the key was being replaced",
                     );
                 };
+                if !accepts(Some(&fresh_stored.binding)) {
+                    return setup_changed();
+                }
                 if !same_hosted_storage_coordinates(&fresh_stored.binding, &stored.binding) {
                     return stopped(
                         "the link to the backup service changed while the key was being replaced",
@@ -524,6 +553,17 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
                         };
                     }
                 };
+                // The question was answered and checked under the prior pass.
+                // Bind the same decision to the pass this operation just saved.
+                if answer.is_some() {
+                    let Some((fresh, _)) = solstone_core_backup::left_behind_question(
+                        &normalized_backup,
+                        Some(&rotated),
+                    ) else {
+                        return setup_changed();
+                    };
+                    publication_answer = Some(fresh);
+                }
                 (rotated, credentials)
             } else {
                 let binding = stored.binding;
@@ -603,7 +643,11 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         }
     };
     let mut original_location = None;
-    let (candidate, pending) = if let Some(parsed) = pending_intent {
+    let (candidate, pending) = if let Some(parsed) = pending_intent
+        .as_ref()
+        .filter(|_| answer.is_none())
+        .cloned()
+    {
         let candidate = recovery_key.to_owned();
 
         let expected_candidate_binding = candidate_binding(daily_key, &candidate);
@@ -829,6 +873,29 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             Err(_) => return error("timeout"),
         };
 
+        if let Some(left) = pending_intent {
+            // Another spelling or a copy of the original may still have its
+            // old key. Acknowledging a departure never skips a live removal.
+            if left.at(mode, &destination) {
+                return setup_changed();
+            }
+            let list = |key| {
+                crate::repo::strict_key_list(
+                    &runner,
+                    &destination,
+                    key,
+                    restic,
+                    runner.remaining_timeout(timeout).ok()?,
+                )
+                .ok()
+            };
+            let (Some(daily), Some(recovery)) = (list(daily_key), list(recovery_key)) else {
+                return setup_changed();
+            };
+            if retry_inventory(&daily, &recovery, &left.original_key_id) != Some(false) {
+                return setup_changed();
+            }
+        }
         let old_id =
             match capture_rotation_key_id(&runner, &destination, recovery_key, restic, timeout) {
                 Ok(id) => id,
@@ -986,14 +1053,14 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
             return stopped("the journal folder changed while the key was being replaced");
         }
 
-        let stage_outcome = match stage_pending_key_revocation_at_root(
+        let stage_outcome = match solstone_core_backup::stage_replacement_at_root(
             &root,
             &visible_sha,
             &candidate,
             &pending,
             hosted_binding.as_ref(),
-            services.clock.now_unix(),
-            opens_bundles,
+            (services.clock.now_unix(), opens_bundles),
+            publication_answer.as_deref(),
         ) {
             Ok(outcome) => outcome,
             Err(_) => return stopped("saving the new key in the journal's settings"),
@@ -1259,7 +1326,7 @@ mod tests {
     }
     fn services<'a>(
         runner: &'a dyn ToolRunner,
-        http: &'a Http,
+        http: &'a dyn HttpTransport,
         clock: &'a TestClock,
         maintenance: &'a Maintenance,
     ) -> BackupServices<'a> {
@@ -1556,6 +1623,82 @@ mod tests {
         assert_eq!(result.reason_code.as_deref(), Some("backup_setup_changed"));
         assert_eq!(key_of(journal.path()), saved);
         assert!(solstone_core_backup::get_backup_config(journal.path()).unwrap()["pending_key_revocation"].is_object());
+    }
+
+    #[test]
+    fn only_the_answer_to_this_question_can_leave_a_change_behind() {
+        use solstone_core_backup::{
+            bundle_secret, clear_backup_config, get_backup_config, left_behind_question,
+        };
+        for name in ["pending_key_revocation", "deferred_key_revocation"] {
+            let journal = journal();
+            let path = journal.path();
+            with_bundles(path, false);
+            let first = key_of(path);
+            cut_short(path);
+            let second = key_of(path);
+            clear_backup_config(path).unwrap();
+            let file = path.join("config/journal.json");
+            let mut doc: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+            let backup = doc["backup"].as_object_mut().unwrap();
+            let mut note = backup.remove("pending_key_revocation").unwrap();
+            note["original_key_id"] = "a".repeat(64).into();
+            note["execution"]["repository"] = "s3:secret@host/bucket?query".into();
+            backup.insert(name.to_owned(), note);
+            std::fs::write(&file, serde_json::to_vec(&doc).unwrap()).unwrap();
+            let before = get_backup_config(path).unwrap();
+            let (answer, place) = left_behind_question(&before, None).unwrap();
+            assert!(place.is_empty());
+            let mut damaged = before.clone();
+            let note = &before[name];
+            let array = serde_json::json!([
+                note["original_key_id"],
+                note["candidate_binding"],
+                note["execution"],
+                note["setup_fingerprint"]
+            ]);
+            assert!(PendingKeyRevocation::parse(&array).is_none());
+            let mut object = note.clone();
+            let e = &note["execution"];
+            object["execution"] = serde_json::json!([
+                e["mode"],
+                e["repository"],
+                e["backend"],
+                e["credential_binding"]
+            ]);
+            assert!(PendingKeyRevocation::parse(&object).is_none());
+            damaged.insert(
+                "destination".into(),
+                serde_json::json!({"repository":"s3:other"}),
+            );
+            assert!(left_behind_question(&damaged, None).is_none());
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::new()),
+                commands: RefCell::new(vec![]),
+            };
+            let tools = services(&runner, &Http, &TestClock, &Maintenance);
+            let change =
+                |answer: &str| crate::rotation::rotate_with_answer(path, &tools, Some(answer));
+            assert_eq!(
+                change("stale").reason_code.as_deref(),
+                Some("backup_setup_changed")
+            );
+            assert_eq!(get_backup_config(path).unwrap(), before);
+            assert_eq!(change(&answer).status, "ok");
+            let after = get_backup_config(path).unwrap();
+            assert!(after.get(name).is_none());
+            assert_eq!(
+                earlier(path),
+                [bundle_secret(&first), bundle_secret(&second)]
+            );
+            assert_ne!(key_of(path), second);
+            assert_eq!(after["confirmed_recovery_key"], false);
+            assert_eq!(
+                change(&answer).reason_code.as_deref(),
+                Some("backup_setup_changed")
+            );
+            assert!(runner.commands.borrow().is_empty());
+        }
     }
 
     /// With a backup, it's never changed past it.
@@ -3489,10 +3632,10 @@ mod tests {
                     "rotate-token" => {
                         let presented = auth.strip_prefix("Bearer ").unwrap_or("");
                         verify_rotate_assertion(&body, "acct-1", &self.instance_id, presented);
-                        let next = if auth == "Bearer T1_SECRET" {
-                            "T2_SECRET"
-                        } else {
-                            "T3_SECRET"
+                        let next = match auth.as_str() {
+                            "Bearer T1_SECRET" => "T2_SECRET",
+                            "Bearer T2_SECRET" => "T3_SECRET",
+                            _ => "T4_SECRET",
                         };
                         Ok(HttpResponse {
                             status: 200,
@@ -3630,6 +3773,70 @@ mod tests {
                 ("maintenance".into(), "Bearer T3_SECRET".into()),
             ]
         );
+
+        // A later replacement on hosted storage must swap the pass even
+        // when a prior change left another repository behind.
+        let path = journal.path();
+        solstone_core_backup::set_enabled(path, true).unwrap();
+        let file = path.join("config/journal.json");
+        let mut doc: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        let abandoned = "a".repeat(64);
+        doc["backup"]["deferred_key_revocation"] = serde_json::json!({
+            "original_key_id":abandoned, "candidate_binding":"b".repeat(64),
+            "setup_fingerprint":"c".repeat(64),
+            "execution":{"mode":"byo","backend":"s3","repository":"s3:gone/old","credential_binding":"d".repeat(64)}
+        });
+        std::fs::write(file, serde_json::to_vec(&doc).unwrap()).unwrap();
+        let backup = solstone_core_backup::get_backup_config(path).unwrap();
+        let current = load_hosted_binding_stored(path).unwrap();
+        let question = |binding: &HostedBinding| {
+            solstone_core_backup::left_behind_question(&backup, Some(binding))
+                .unwrap()
+                .0
+        };
+        let inventory = |daily: bool| {
+            output(
+                0,
+                &serde_json::json!([
+                    {"id":"e".repeat(64),"current":daily},
+                    {"id":"f".repeat(64),"current":!daily}
+                ])
+                .to_string(),
+            )
+        };
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::from([
+                inventory(true),
+                inventory(false),
+                inventory(false),
+                output(0, ""),
+                output(0, ""),
+                output(0, ""),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let tools = services(&runner, &broker, &clock, &maintenance);
+        let rotate = |binding: &HostedBinding| {
+            crate::rotation::rotate_with_answer(path, &tools, Some(&question(binding)))
+        };
+        broker.calls.borrow_mut().clear();
+        assert_eq!(
+            rotate(&initial).reason_code.as_deref(),
+            Some("backup_setup_changed")
+        );
+        assert!(broker.calls.borrow().is_empty());
+        let finished = rotate(&current.binding);
+        assert_eq!(finished.status, "ok", "{finished:?}");
+        assert_eq!(
+            *broker.calls.borrow(),
+            vec![
+                ("rotate-token".into(), "Bearer T3_SECRET".into()),
+                ("maintenance".into(), "Bearer T4_SECRET".into())
+            ]
+        );
+        let after = solstone_core_backup::get_backup_config(path).unwrap();
+        assert_eq!(after["left_behind_key_ids"][0], abandoned);
+        assert!(after.get("deferred_key_revocation").is_none());
     }
 
     #[test]

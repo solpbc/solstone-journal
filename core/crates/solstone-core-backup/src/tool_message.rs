@@ -68,7 +68,7 @@ pub fn public_setting(name: &str, value: &str) -> bool {
 }
 
 /// A host, a bucket and a folder, and nothing a typed key could hide in.
-fn plain_address(repository: &str) -> bool {
+pub(crate) fn plain_address(repository: &str) -> bool {
     Regex::new(
         r"^(?:s3:(?:https?://)?[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^@?#%:]*)?|b2:[A-Za-z0-9.-]+(?::[^@?#%:]*)?|rclone:spb:[^@?#%:]*)$",
     )
