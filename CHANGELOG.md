@@ -12,7 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- the backup page used to say that a replaced recovery key stops working right away. but someone who already opened or copied your backup with it can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all. to read what you can do, open "replace your recovery key" on the backup page. a new key can restore only after your next backup has finished, and the page now says that too.
+- the backup view used to say that a replaced recovery key stops working right away. but someone who already opened or copied your backup with it can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all. to read what you can do, open "replace your recovery key" in the backup view. a new key can restore only after your next backup has finished, and the view now says that too.
 - in Arabic, searching for شركة now finds الشركة and شركتنا too. you can also type ٣٤ to find 34.
 - on an agent's page, when you change what the agent can see, a bar now stays in view. it says how many changes aren't saved yet, with buttons to save or undo them.
 - on the tiles view, "tiles to try" now says a tile can read your journal but can't change it, so you know before you add one.
@@ -29,7 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you tried to delete something in the memories view while your journal was busy, the view didn't say why it couldn't. it now says your journal is busy with another job.
 - when a view in your journal took a long time to load, you could wait an hour for a new transcript. your journal can now start transcribing while the view loads.
 - on windows, quitting could close the window while your journal kept running. if the journal app can't confirm that your journal stopped, the window now stays open and shows what went wrong.
-- if you changed your storage credentials while replacing your recovery key, you could get stuck. you can now finish replacing the key and restore backups made during the change.
+- if you changed your storage credentials while replacing your recovery key, you could get stuck. you can now finish replacing the key and restore backups made during the change. if you've moved to other storage since, you can finish there too, and your journal asks before it gives up the earlier backup. the backup view tells you what that means before you choose.
 - a folder could still count a photo as waiting after your journal left it out because no face matched. if you later choose to keep it, your journal asks for it again.
 - in a facet, clicking a day in someone's "notes over time" did nothing. now you can click a day twice to see that day's notes, or click two days to see the notes from those days and the days between.
 - in backup setup, the button that confirms your recovery key said "turn on backup" even before you'd chosen where backups go, when all it did was confirm the key. it now says "confirm key" until you've chosen.
