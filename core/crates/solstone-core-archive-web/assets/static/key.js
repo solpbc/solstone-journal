@@ -306,7 +306,7 @@
     };
   }
 
-  const api = { stage, html, mount, wanted, known };
+  const api = { stage, html, mount, wanted, known, field };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.SolArchiveKey = api;
 })(typeof window !== 'undefined' ? window : globalThis);

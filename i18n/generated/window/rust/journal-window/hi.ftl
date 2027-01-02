@@ -2513,6 +2513,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6173742e72656d6f7
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6173742e736f75726365 = the original isn't there. plug it in or put it back, then try again.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6173742e74616b656e = another journal uses the archive's drive now, so this one stopped using it.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6173742e7469746c65 = that couldn't be done
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e6c6566742e61776179 = wasn't there
@@ -3121,6 +3123,160 @@ m6a6f75726e616c2e77696e646f772e617263686976652e696e736964652e7768657265 = where 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e696e736964652e7a6970 = this is inside "{ $file }", part of "{ $bundle }".
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e61626f7574 = do you have a drive with an archive on it already? plug it in. you can pick it while you turn this on.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e616761696e = bundles you removed here before can show up again. you can remove them once more.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b7570 = then restore that instead. it brings back the whole journal, and the archive too once this drive is plugged in.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e617070 = on a mac or windows: open the journal app on your journal's computer. under "location", choose "start a new journal".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e686f77 = how to restore a backup
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e6c696e7578 = on linux: run these in a terminal on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e6e65656473 = you need its recovery key, and its storage details or a sign-in to the services portal.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e73616665 = the journal you have now stops and stays in its folder, unchanged. you can switch back to it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e7468656e = setup starts. on the page with your journal's mark, choose "restore from a backup".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6261636b75702e7469746c65 = do you have a backup of the journal it came from?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626f7468 = type this journal's key as well, so it's certain that you still have it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626f74682e6c6f7374 = don't have this journal's key anymore?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626f74682e6c6f73742e686f77 = if a newer key opens a backup of this journal, restore that backup instead. if not, replace this journal's recovery key in the backup view, then come back here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e626f74682e6e6565646564 = your journal needs its own recovery key too, so type both.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6368616e6765 = replace this journal's recovery key in the backup view. after that, come back here and type the drive's key. keep every recovery key you have.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6368616e67652e676f = open the backup view
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6368616e67652e7469746c65 = don't have one?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e636c6f736564 = { $i18nCategory ->
+    [one] one part of the archive on it doesn't open with any key your journal has. keep the drive, and every recovery key you have.
+   *[other] { $count } parts of the archive on it don't open with any key your journal has. keep the drive, and every recovery key you have.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e636c6f7365642e7469746c65 = your journal can't open some of this drive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e636f6e6669726d = your journal made one already, and it isn't confirmed yet. in the backup view, save it if you haven't, then type it in. once that's done, come back here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e636f6e6669726d2e676f = confirm your recovery key
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e636f6e6669726d2e7469746c65 = first, confirm your recovery key
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e64616d61676564 = the part of "{ $place }" that a recovery key opens is damaged, so your journal can't use it. another cable or port may help. keep the drive, and every recovery key you have.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e646f696e67 = opening the archive on "{ $place }"…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e646f696e672e686f77 = leave the drive plugged in, and keep every recovery key you have. this can take a few minutes, or longer with a large archive. you can close this page.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e666172 = { $percent }% so far
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6669727374 = do you have a drive with an archive on it already? plug it in before you make a key here.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e676f = use this archive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e676f6e65 = "{ $place }" isn't there anymore. plug it back in, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c746564 = opening the archive on "{ $place }" stopped
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c7465642e6561726c79 = your journal couldn't get to the drive in time. plug it in, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c7465642e6661696c696e67 = your journal couldn't read all of it. check its cable. drives that are failing stop like this too.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c7465642e66756c6c = there isn't enough room on the drive. free some up first, but leave the folder "solstone-archive" as it is.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c7465642e6b656570 = keep the drive, and every recovery key you have.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c7465642e6f74686572 = something went wrong while your journal was reading it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e68616c7465642e726f6f6d = there isn't enough room on your journal's computer. free some up first.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6b6579 = the recovery key for that archive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6b65792e6f776e = this journal's own recovery key
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6b65792e77686174 = it's only used for this. your journal doesn't keep it, so you have to. it can still open backups of the journal it was made for.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6c656465 = type its recovery key once, and the archive is here again. your files stay where they are, on the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6c6564652e6e65776572 = it's locked with a newer recovery key than this journal has, so this journal needs a newer one first.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6c6564652e74616b656e = another journal uses it now, and locked it with its own recovery key. before you can use it here again, this journal needs a new recovery key.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e657765722e6261636b7570 = then restore that, with the newer recovery key. it brings back the whole journal, and the archive too once this drive is plugged in.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e657765722e6261636b75702e7469746c65 = do you have a backup of this journal?
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e657765722e676f = see what you can do
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6e6f742e6f776e = something on "{ $place }" doesn't open with the key you typed, so that key can't become your journal's own. make your own first. then come back and type the drive's key again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6f6c64 = once your journal has marked the drive as its own, any other journal stops using it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6f7468657273 = something on this drive may still need another recovery key. keep the drive, and every recovery key you have.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6f776e = this becomes your journal's recovery key too. make your own first if somebody else has this key, or could have the computer it came from. they could open any backup this journal makes.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e6f776e2e6d616b65 = make my own first
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e7175696574 = "{ $place }" hasn't answered. give it a moment, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726f6f6d = there isn't enough room on your journal's computer to open the drive. free some up, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726f77 = there's an archive on it already. with its recovery key, you can use it here. { $size } free.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726f772e6e65776572 = there's an archive on it already, locked with a newer recovery key than this journal has. { $size } free.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726f772e73616d65 = there's an archive on it already, and your recovery key opens it. { $size } free.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e726f772e74616b656e = another journal uses the archive on it now. { $size } free.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e73616d65 = use it, and that archive is here again. your files stay where they are, on the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e737465702e616464 = add the list to your journal
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e737465702e6164642e646f6e65 = added the list to your journal
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e737465702e72656164 = read what's in it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e737465702e726561642e646f6e65 = read what's in it
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e74616b656e = another journal uses "{ $place }" now, so this one stopped using it, and hasn't changed anything on it since.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e74616b656e2e676f = use it here again…
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e7468656e = the drive then changes to this journal's recovery key. once it has, any other journal stops using it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e7469746c65 = use the archive on "{ $place }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e756e6c6973746564 = { $i18nCategory ->
+    [one] one bundle on this drive isn't in the archive's list yet, because its own list is damaged or was never finished. keep the drive.
+   *[other] { $count } bundles on this drive aren't in the archive's list yet, because their own lists are damaged or were never finished. keep the drive.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e756e72656164 = { $strong }your journal hasn't read everything on it yet,{ $end } so it can't say what was there. keep the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e756e73757265 = the drive doesn't fully say what was in this bundle, so your journal can't tell if anything is missing. if you still have the original, keep it.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e76657273696f6e = "{ $place }" was written by a newer version of solstone. update your journal, then try again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e7761697473 = your journal can't get to "{ $place }" right now. check that it's plugged in, and this goes on by itself.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e77616974732e726f6f6d = there isn't enough room on your journal's computer. free up { $size }, and this goes on by itself.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e77616974732e726f6f6d2e736f6d65 = there isn't enough room on your journal's computer. free some up, and this goes on by itself.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e77726f6e67 = that key doesn't open "{ $place }". check for a missed or mistyped character. if you have an older or a newer key, or one from another journal, try that too.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6a6f696e2e77726f6e672e6f776e = that isn't this journal's own recovery key. check for a missed or mistyped character. if you have an older key, try that too.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6b6570742e616c6c = all { $size }
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6b6570742e61776179 = not plugged in right now
@@ -3148,6 +3304,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6b6570742e7469746c65 = where it's
 m6a6f75726e616c2e77696e646f772e617263686976652e6b6570742e74776f = two stars:
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6b6570742e74776f2e6c696e65 = a full copy on an external drive
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6b6570742e756e72656164 = your journal hasn't read everything on it yet
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6b65792e616761696e = it's been a year since you tested it. two groups of four characters are enough this time.
 
@@ -3268,6 +3426,10 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e6e6f6e65 = nothing here
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e6e756d6265726564 = { $name } ({ $count })
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e72656164696e67 = your journal hasn't read everything on "{ $place }" yet, so bundles can be missing from this list. keep the drive.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e72656164696e672e676f = see how far it is
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e73686f77 = what to show
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e736f7274 = sort by
@@ -3282,6 +3444,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e736f72742e7965617273 = 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e7477696365 = in more than one bundle
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e756e73757265 = may not be all of it
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e776974686f75742e66696c6573 = { $i18nCategory ->
     [one] { $count } file missing
    *[other] { $count } files missing
@@ -3292,6 +3456,13 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e776974686f75742e7061727
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e776f727468 = worth a look
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e7965617273 = { $from } – { $to }
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e796574 = { $i18nCategory ->
+    [one] one bundle on "{ $place }" isn't in this list yet. keep the drive.
+   *[other] { $count } bundles on "{ $place }" aren't in this list yet. keep the drive.
+}
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6c6973742e7965742e676f = see why
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6c6f6164696e67 = loading the archive…
 
@@ -3757,6 +3928,11 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e7469746c65 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e7472617368 = "{ $name }" was removed from the archive.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e756e6c6973746564 = { $i18nCategory ->
+    [one] a bundle on "{ $place }" isn't in the archive's list yet.
+   *[other] { $count } bundles on "{ $place }" aren't in the archive's list yet.
+}
+
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e626568696e642e776179 = "{ $name }" isn't all in the archive yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e62726965662e646f6e65 = it's done.
@@ -3805,6 +3981,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c652e6d6
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c652e6e6f6e65 = nothing came out
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7469746c652e70617274 = part of a copy is in "{ $folder }"
+
+m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e756e72656164 = to have them in the archive again, bring them in. your journal hadn't read everything on "{ $place }", so there can be more on it. keep it.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6f75742e646f6e652e7768657265 = look in the folder "{ $name }" in "{ $folder }".
 
@@ -4377,9 +4555,11 @@ m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e63686
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6e65776572 = it's locked with a newer recovery key than this journal has, so this journal can't use it. keep it, and every recovery key you have.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f6e65 = there's an archive on this drive, but this journal's archive is on a different drive already, and it can only use one for now. the instructions in the folder "solstone-archive" say how to open this one without solstone.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f74686572 = the archive can't use this drive.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f746865722e6a6f75726e616c = another journal's archive is on this drive, or one locked with another recovery key. pick a different drive.
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f746865722e6a6f75726e616c = there's a folder called "solstone-archive" on this drive that your journal can't use. pick a different drive.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e726566757365642e6f776e = your journal is on this disk. if it failed you'd lose both, so the archive can't use it.
 
@@ -4419,6 +4599,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e75736564 = { $i18nCat
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e6c6f6f6b = look for it again
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e6f74686572 = if you don't have it anymore, say so. then you can start on "{ $drive }", and your journal tells you what to bring in again.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e6f746865722e756e72656164 = if you don't have it anymore, say so. then you can start on "{ $drive }".
 
 m6a6f75726e616c2e77696e646f772e617263686976652e73657475702e757365642e736f6d65 = the archive can only use one drive for now. plug in "{ $place }" and pick that one.
 
@@ -4609,11 +4791,15 @@ m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6f6e6c79 = "{ $place }" h
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e6f6e6c792e696e73696465 = "{ $place }" has the archive's only copy, and it's inside your journal's computer.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e7768792e72656164696e67 = your journal is reading "{ $place }" again.
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e72656164696e67 = your journal is reading back everything the archive has on "{ $place }".
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e74616b656e = another journal uses "{ $place }" now.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e756e636865636b6564 = "{ $place }" needs a check.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e756e6b6e6f776e = this page can't say why.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e7768792e756e6c6973746564 = your journal hasn't read everything on "{ $place }" yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e7768792e756e7265616461626c65 = some files in "{ $bundle }" couldn't be read back.
 

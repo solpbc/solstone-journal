@@ -1,0 +1,21 @@
+{
+  "description": "An owner has a drive from an old computer, with an archive on it. They type that drive's recovery key once, and their new journal can use the archive. { $percent } is how far it is, a whole number from 0 to 100.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "percent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "62e66c05f0f8edae515956f26122721c7590eb9b90f4071a4af5c293217fc397",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

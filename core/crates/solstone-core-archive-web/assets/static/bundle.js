@@ -35,6 +35,7 @@
     place_failing: [['journal.window.archive.bundle.wait.failing.title', 'place'], ['journal.window.archive.bundle.wait.failing']],
     new_key: [['journal.window.archive.bundle.wait.key.title', 'place'], ['journal.window.archive.bundle.wait.key']],
     newer_key: [['journal.window.archive.bundle.wait.newer.title', 'place'], ['journal.window.archive.old.newer', 'place']],
+    taken_over: [['journal.window.archive.why.taken', 'place']], // its own key may open it all the same
     make_room: [['journal.window.archive.bundle.wait.room.title', 'place'], ['journal.window.archive.bundle.wait.room', 'size']],
     password: [['journal.window.archive.bundle.wait.password.title'], ['journal.window.archive.bundle.wait.password']],
     missing_part: [['journal.window.archive.bundle.wait.part.title'], ['journal.window.archive.bundle.wait.part', 'names']],
@@ -85,6 +86,7 @@
     key_changing: 'journal.window.archive.setup.bad.key',
     keys_need_another_recovery_key: 'journal.window.archive.bundle.last.locked',
     newer_key: 'journal.window.archive.bundle.last.locked',
+    taken_over: 'journal.window.archive.bundle.last.taken',
     file_changed: 'journal.window.archive.bundle.last.changed',
     cannot_open: 'journal.window.archive.bring.refused.open',
     source_in_journal: 'journal.window.archive.bring.refused.journal',
@@ -197,10 +199,11 @@
     const words = ([id, names]) => text(id, names ? given[names]() : undefined);
     // It was tried, and couldn't be done. The drive's page has the way on.
     const stuck = why === 'new_key' && now && now.next && now.next.do === 'renew_failed' && global.SolArchiveStars.to(now);
+    const on = stuck ? stuck.page === 'drive' && stuck.id : ['newer_key', 'taken_over'].includes(why) && it.place;
     const code = WAITS[why] ? '' : it.code || why || '';
     return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${words(title)}</span></h2>
-      <p>${stuck ? text('journal.window.archive.old.failed') : words(line)}</p>
-      ${stuck && stuck.page === 'drive' ? `<p>${global.SolArchiveLook.linkTo(`/app/archive/?place=${encodeURIComponent(stuck.id)}`, text('journal.window.archive.next.key.see'))}</p>` : ''}
+      ${stuck || line ? `<p>${stuck ? text('journal.window.archive.old.failed') : words(line)}</p>` : ''}
+      ${on ? `<p>${global.SolArchiveLook.linkTo(`/app/archive/?place=${encodeURIComponent(on)}`, text('journal.window.archive.next.key.see'))}</p>` : ''}
       ${ORIGINAL.includes(why) ? '' : hold(bundle)}
       ${changed ? `<p>${text('journal.window.archive.bundle.wait.keep.changing', counted(changed))}</p>` : ''}
       ${why === 'plug_in_source' && many(left.count) ? `<p>${text('journal.window.archive.bundle.wait.source.left', counted(many(left.count)))}</p>` : ''}
@@ -292,13 +295,15 @@
   }
 
   function place(one, id, now) {
-    const how = held(one);
+    // What this journal had there says nothing once another one uses the drive.
+    const taken = global.SolArchiveJoin.taken(now, one.place);
+    const how = taken ? text('journal.window.archive.why.taken', [['place', one.name || plain('journal.window.archive.setup.nameless')]]) : held(one);
     return `<div class="archive-card archive-place">${icon('hard-drive')}
       <div class="archive-place-name"><h2>${esc(one.name || plain('journal.window.archive.setup.nameless'))}</h2>
         ${how ? `<p>${how}</p>` : ''}</div>
-      ${one.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', day(one.checked)]])}</p>` : ''}
+      ${taken ? '' : `${one.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', day(one.checked)]])}</p>` : ''}
       ${unread(one, id)}
-      ${one.there === false && !global.SolArchiveStars.ahead(now, one.place) ? `<p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>` : ''}</div>`;
+      ${one.there === false && !global.SolArchiveStars.ahead(now, one.place) ? `<p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>` : ''}`}</div>`;
   }
 
   function last(bundle, state) {
@@ -363,6 +368,7 @@
       ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
       ${!waitOf(bundle) && state.asked && state.asked !== UNLOCK ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : ''}
       ${keep ? `<p class="archive-card archive-card--note">${text(keep)}</p>` : ''}
+      ${bundle.no_list ? `<p class="archive-card archive-card--note">${text('journal.window.archive.join.unsure')}</p>` : ''}
       ${saved ? missing(state) + lockOf().card(bundle, state.lock, state.asked === UNLOCK) : ''}
       ${groups.length ? `<h2 class="archive-section">${text('journal.window.archive.bundle.inside')}</h2>
         <ul class="archive-groups">${groups.map((one) => `<li>${opens ? look.linkTo(look.at(bundle.id, { kind: one.kind }), look.group(one)) : look.group(one)}</li>`).join('')}</ul>` : ''}

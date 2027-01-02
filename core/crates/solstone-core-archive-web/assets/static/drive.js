@@ -39,8 +39,9 @@
   const acts = (...buttons) => (buttons.filter(Boolean).length ? `<div class="archive-actions">${buttons.filter(Boolean).join('')}</div>` : '');
 
   const found = (drive) => drive.found || {};
-  // This journal can't read one with a newer key, plugged in or not.
-  const shut = (drive) => Boolean(drive.key && drive.key.is === 'newer');
+  // This journal can't read one with a newer key, or that another journal uses
+  // now, plugged in or not.
+  const shut = (drive) => Boolean(drive.taken_over || (drive.key && drive.key.is === 'newer'));
   // Both keep a bundle from counting as checked, however often the drive is.
   const held = (drive) => list(found(drive).no_key).length + list(found(drive).no_record).length > 0;
 
@@ -52,7 +53,8 @@
     return { late: drive.kind === 'internal' ? 'journal.window.archive.drive.over.inside' : 'journal.window.archive.drive.over' };
   }
 
-  function facts(drive, today) {
+  // `left` when something on it isn't in the list, so that none is no answer.
+  function facts(drive, today, left) {
     const fact = (label, value) => (value ? `<div><dt>${text(label)}</dt><dd>${value}</dd></div>` : '');
     const { by, late } = due(drive, today);
     const checked = found(drive).at || drive.checked;
@@ -64,15 +66,28 @@
         ${isLost ? line('journal.window.archive.drive.lost') : there}</div>
       ${isLost ? '' : `<dl class="archive-facts archive-place-held">
         ${fact('journal.window.archive.drive.free', Number.isFinite(drive.free) && Number.isFinite(drive.size) ? text('journal.window.archive.drive.free.of', [['free', size(drive.free)], ['size', size(drive.size)]]) : '')}
-        ${fact('journal.window.archive.drive.holds', look.number(many(drive.holds)))}
-        ${fact('journal.window.archive.drive.lacks', many(drive.lacks) ? look.number(many(drive.lacks)) : '')}
+        ${fact('journal.window.archive.drive.holds', drive.taken_over || (left && !many(drive.holds)) ? '' : look.number(many(drive.holds)))}
+        ${fact('journal.window.archive.drive.lacks', many(drive.lacks) && !drive.taken_over ? look.number(many(drive.lacks)) : '')}
         ${fact('journal.window.archive.drive.checked', checked ? day(checked) : '')}
         ${fact('journal.window.archive.drive.by', by ? day(by) : '')}</dl>`}
-      ${late ? `<p class="archive-place-held archive-place-bad">${text(late)}</p>` : ''}</div>`;
+      ${late && !drive.coming ? `<p class="archive-place-held archive-place-bad">${text(late)}</p>` : ''}</div>`;
+  }
+
+  // What another journal put there, or this one before it was put back to an
+  // earlier day, still comes in, or that has stopped.
+  function coming(drive, asked) {
+    const it = drive.coming;
+    if (!it || drive.state === 'lost' || shut(drive)) return '';
+    const title = 'journal.window.archive.kept.unread';
+    if (!it.code) return card(title, line('journal.window.archive.join.doing.how'), global.SolArchiveJoin.steps({ ...it, name: nameOf(drive) }));
+    return `<div class="archive-card archive-card--needs"><h2>${icon('triangle-alert')}<span>${text(title)}</span></h2>${global.SolArchiveJoin.stopped(it.code)}
+      ${asked ? `<p role="status">${text('journal.window.archive.bundle.asked')}</p>` : acts(button('try_again', 'journal.window.archive.setup.again', true))}</div>`;
   }
 
   function check(drive, asked, back) {
     const it = drive.check;
+    // None begins until everything is in.
+    if (drive.coming && !(it && it.state === 'running')) return '';
     // One that was lost and is back has to be read whole, and has no day yet.
     if (drive.state === 'lost' || shut(drive) || (!it && !drive.checked && !many(drive.holds) && !many(drive.lacks))) return '';
     const asks = (...buttons) => (asked ? `<p role="status">${text('journal.window.archive.drive.check.asked')}</p>` : acts(...buttons));
@@ -126,8 +141,11 @@
     ].filter(Boolean);
     return all.length ? card('journal.window.archive.drive.found.title.now', ...all) : '';
   }
+  // What no key of this journal opens is nobody's here, and is never removed.
+  const unlisted = (drive) => (many(drive.unlisted) ? `<p class="archive-card archive-card--note">${text('journal.window.archive.join.unlisted', counted(many(drive.unlisted)))}</p>` : '');
+  const closed = (drive) => (many(drive.unknown_pieces) ? card('journal.window.archive.join.closed.title', line('journal.window.archive.join.closed', counted(many(drive.unknown_pieces)))) : '');
   // What an earlier check found says nothing next to one that couldn't be done.
-  const good = (drive) => (found(drive).at && drive.state !== 'lost' && !last(drive) ? card('journal.window.archive.drive.found.title', line('journal.window.archive.drive.found.all', [['day', day(found(drive).at)]])) : '');
+  const good = (drive) => (found(drive).at && drive.state !== 'lost' && !drive.taken_over && !last(drive) && !drive.coming && !many(drive.unknown_pieces) && !many(drive.unlisted) ? card('journal.window.archive.drive.found.title', line('journal.window.archive.drive.found.all', [['day', day(found(drive).at)]])) : '');
 
   function still(drive) {
     const left = drive.still_there && many(drive.still_there.bundles);
@@ -139,7 +157,7 @@
   const lost = () => global.SolArchiveLost;
 
   function mountDrive(box, ctx, host, { place }) {
-    box.innerHTML = ['head', 'key', 'last', 'bad', 'facts', 'lost', 'check', 'end'].map((name) => `<div data-zone="${name}"></div>`).join('');
+    box.innerHTML = ['head', 'key', 'coming', 'last', 'bad', 'facts', 'lost', 'check', 'end'].map((name) => `<div data-zone="${name}"></div>`).join('');
     const canvas = look.canvas(box);
     const url = `${API}places/${encodeURIComponent(place)}`;
     const state = { drive: null, missing: false, failed: false, naming: false, saving: false, unnamed: false, asked: '', askedAt: 0, unsent: '', asking: false, saying: false, drives: null };
@@ -163,10 +181,11 @@
         ${state.unnamed ? `<p class="archive-note" role="alert">${text('journal.window.archive.bundle.name.failed')}</p>` : ''}</form>`;
     }
 
+    const left = (drive) => Boolean(drive.coming) || many(drive.unlisted) > 0 || many(drive.unknown_pieces) > 0 || global.SolArchiveJoin.lacks(host.now(), place);
     // Asked before it's said, because it counts at once.
     function asks({ drive }) {
       const name = nameOf(drive);
-      return `${up(at(place), esc(name))}${lost().question({ name, holds: many(drive.holds), lacks: many(drive.lacks), there: drive.there, on: true })}
+      return `${up(at(place), esc(name))}${lost().question({ name, unread: left(drive), holds: many(drive.holds), lacks: many(drive.lacks), there: drive.there, on: true })}
         ${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}
         ${state.saying ? `<p class="archive-note" role="status">${text('journal.window.archive.bundle.asked')}</p>` : acts(button('lost_yes', 'journal.window.archive.lost.ask.yes'), button('lost_no', 'journal.window.archive.bundle.not.now', true))}`;
     }
@@ -177,7 +196,7 @@
       const asking = Boolean(state.asking && drive && !state.missing && drive.state !== 'lost');
       if (asking) {
         canvas.put('head', asks(state));
-        for (const name of ['key', 'last', 'bad', 'facts', 'lost', 'check', 'end']) canvas.put(name, '');
+        for (const name of ['key', 'coming', 'last', 'bad', 'facts', 'lost', 'check', 'end']) canvas.put(name, '');
         host.drawn();
         return;
       }
@@ -185,8 +204,9 @@
       if (canvas.put('head', title()) && field()) field().value = typed ?? nameOf(drive);
       const here = drive && !state.missing ? drive : null;
       canvas.put('key', here ? global.SolArchiveOldKey.about(here, host.now(), state.asked === 'try_again') : '');
+      canvas.put('coming', here ? coming(here, state.asked === 'try_again') : '');
       canvas.put('last', here ? last(here) : '');
-      canvas.put('facts', here ? facts(here, keyOf(new Date().toISOString()))
+      canvas.put('facts', here ? facts(here, keyOf(new Date().toISOString()), left(here))
         : state.missing ? '' : state.failed ? `<p class="archive-card" role="alert">${text('journal.window.archive.drive.failed')}</p>${again()}`
           : global.SurfaceState.loading({ text: plain('journal.window.archive.drive.loading'), busy: false }));
       const now = host.now();
@@ -194,12 +214,12 @@
       canvas.put('lost', here && here.state === 'lost' ? lost().about(here, state.drives, now) : '');
       canvas.put('check', here ? `${check(here, Boolean(state.asked) && state.asked !== 'try_again', back)}${state.unsent ? `<p class="archive-note" role="alert">${text(state.unsent)}</p>` : ''}` : '');
       const wrong = here ? bad(here) : '';
-      canvas.put('bad', wrong);
+      canvas.put('bad', here ? wrong + unlisted(here) + closed(here) : wrong);
       canvas.put('end', here ? `${wrong ? '' : good(here)}${still(here)}${here.state === 'lost' ? '' : acts(button('lost', 'journal.window.archive.lost.ask.go'))}` : '');
       host.drawn();
     }
 
-    const stands = (drive) => JSON.stringify(drive && [drive.check && drive.check.state, drive.last, drive.key]);
+    const stands = (drive) => JSON.stringify(drive && [drive.check && drive.check.state, drive.last, drive.key, Boolean(drive.coming), drive.coming && drive.coming.code]);
     async function pull() {
       const began = Date.now();
       readAt = began;
@@ -299,7 +319,8 @@
       tick() {
         if (state.missing) return;
         const { drive } = state;
-        const runs = state.asked || (drive && drive.there && drive.check && drive.check.state === 'running');
+        const comes = drive && drive.coming && !drive.coming.code && !drive.coming.waits;
+        const runs = state.asked || comes || (drive && drive.there && drive.check && drive.check.state === 'running');
         const every = runs || !drive ? RUNS_MS : drive.there && !drive.quiet ? STILL_MS : AWAY_MS;
         if (Date.now() - readAt >= every) read();
       },

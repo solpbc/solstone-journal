@@ -70,6 +70,24 @@ const GREY = { ...NOW, stars: 0, reason: { code: 'lost_drive', place: 'p1' }, ba
     assert.strictEqual(at.all('.archive-facts-list li').length, 10);
   });
 
+  await test('ones without a list have no name, so each drive says how many', async () => {
+    const not_in = ['blue drive', 'red drive', 'blue drive', 'blue drive'].map((place) => ({ name: '', why: 'no_list', place }));
+    const lines = (at) => at.all('.archive-facts-list li').map((el) => el.textContent);
+    const SAID = [['blue drive', 3], ['red drive', 1]];
+    const says = (at, [place, n]) => assert.ok(at.says('out.behind.unlisted', [['place', place], ['count', String(n)], ['count_quantity', n]]), at.text());
+    const at = await ask({ 'POST out/look': { ...LOOK, bundles: 2, not_in: [...not_in, { name: 'phone backup', why: 'in_trash' }], room: ROOM } }, '?page=out&all=1');
+    has(at, "5 bundles won't be in it");
+    for (const said of SAID) says(at, said);
+    has(at, '"phone backup" was removed from the archive.');
+    assert.strictEqual(lines(at).length, 3);
+    assert.ok(!at.all('button[data-take="all"]').length);
+    const came = await one({ ...DONE, what: 'everything', bundle: undefined, name: 'archive 2027-01-01', bundles: 3, not_in }, { places: { places: [] } });
+    has(came, "4 bundles aren't in it");
+    hasnt(came, 'all 3');
+    for (const said of SAID) says(came, said);
+    assert.strictEqual(lines(came).length, 2);
+  });
+
   await test('with no room there, it can\'t start, and it can once there is', async () => {
     let free = 40 * GB;
     const at = await ask({ 'POST out/look': (given) => ({ ...LOOK, ...(given.path ? { room: { free, fits: free > 96 * GB } } : {}) }) });
@@ -686,8 +704,8 @@ const GREY = { ...NOW, stars: 0, reason: { code: 'lost_drive', place: 'p1' }, ba
 
   await test('everything: bundles that stayed behind are named at the end too', async () => {
     const all = { ...DONE, what: 'everything', bundle: undefined, name: 'archive 2027-01-01', bundles: 189 };
-    has(await one(all), 'all 189 bundles came out');
-    const at = await one({ ...all, bundles: 188, not_in: [{ name: 'phone backup', why: 'in_trash' }] });
+    has(await one(all, { places: { places: [] } }), 'all 189 bundles came out');
+    const at = await one({ ...all, bundles: 188, not_in: [{ name: 'phone backup', why: 'in_trash' }] }, { places: { places: [] } });
     hasnt(at, 'all 18');
     has(at, "one bundle isn't in it");
     has(at, '"phone backup" was removed from the archive.');

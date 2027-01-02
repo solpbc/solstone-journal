@@ -1,0 +1,16 @@
+{
+  "description": "An owner has a drive from an old computer, with an archive on it. They type that drive's recovery key once, and their new journal can use the archive.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "50bbc0ff1d62d5896d158f6349b87e76898e5e2a96f1748fe5f40408c52b093c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

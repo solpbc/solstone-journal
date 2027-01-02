@@ -1,0 +1,16 @@
+{
+  "description": "One of two steps while a journal takes in the archive on an old drive. It gets a check mark when it is done.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "97365c3e27ea52aea9052a1418cd0d0f6fbd1a0cb2926bdc7b77a60e340b0d65",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

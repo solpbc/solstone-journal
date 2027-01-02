@@ -88,12 +88,13 @@
 
   // What stays behind, and why. A long list is opened by whoever wants it.
   function stays(state) {
-    const all = list(state.about.not_in);
-    if (!all.length) return '';
+    const all = own().behinds(list(state.about.not_in));
+    const count = list(state.about.not_in).length;
+    if (!count) return '';
     const shown = state.all || all.length <= SHOWN + 1 ? all : all.slice(0, SHOWN);
-    return `<div class="archive-card"><h2>${text('journal.window.archive.out.behind.title', counted(all.length))}</h2>
-      <ul class="archive-facts-list">${shown.map((one) => `<li>${own().behind(one)}</li>`).join('')}</ul>
-      ${shown.length < all.length ? acts(button('all', text('journal.window.archive.out.behind.all', counted(all.length)))) : ''}</div>`;
+    return `<div class="archive-card"><h2>${text('journal.window.archive.out.behind.title', counted(count))}</h2>
+      <ul class="archive-facts-list">${shown.map((one) => `<li>${one}</li>`).join('')}</ul>
+      ${shown.length < all.length ? acts(button('all', text('journal.window.archive.out.behind.all', counted(count)))) : ''}</div>`;
   }
 
   const away = (state) => needs(text('journal.window.archive.out.away.title', [['place', state.place]]), `<p>${text('journal.window.archive.out.away')}</p>`);

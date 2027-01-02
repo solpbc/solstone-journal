@@ -1,0 +1,16 @@
+{
+  "description": "Above the list of bundles. The drive came with an archive from an old computer, and the journal is still reading it, or had to stop. The link leads to how far it is.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "16856642ad0d0b4dfedc3c3a41a1664595d3e09a600cf08a0ae8c5e2fa17b8ed",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

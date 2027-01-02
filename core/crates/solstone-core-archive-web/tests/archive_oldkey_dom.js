@@ -205,10 +205,14 @@ const AHEAD = { ...NOW, stars: 0, reason: { code: 'newer_key', place: 'p1' }, ne
     assert.ok(at.says('bundle.wait.key.title', [['place', 'blue drive']]) && at.says('bundle.wait.key') && !at.text().includes('new_key'), at.text());
     const newer = await on('?bundle=b1', { 'bundles/b1': saving('newer_key') });
     assert.ok(newer.says('bundle.wait.newer.title', [['place', 'blue drive']]) && newer.says('old.newer', [['place', 'blue drive']]) && !newer.text().includes('newer_key'), newer.text());
+    const taken = await on('?bundle=b1', { 'bundles/b1': saving('taken_over') });
+    assert.ok(taken.says('why.taken', [['place', 'blue drive']]) && !taken.says('bundle.wait.newer.title', [['place', 'blue drive']]) && !taken.text().includes('taken_over') && !taken.all('.archive-card--needs p').some((el) => !el.textContent.trim()), taken.text());
+    for (const one of [newer, taken]) assert.ok(one.all('.archive-card--needs a').some((el) => el.getAttribute('href') === DRIVE), 'what to do is on the page of the drive');
+    assert.ok(!at.all('.archive-card--needs a').length);
     // It was tried and couldn't be done, so it doesn't go on by itself.
     const stuck = await on('?bundle=b1', { 'bundles/b1': saving('new_key'), now: behind({ do: 'renew_failed', place: 'p1', code: 'place_full' }) });
     assert.ok(stuck.says('old.failed') && !stuck.says('bundle.wait.key') && stuck.all('.archive-card--needs a').some((el) => el.getAttribute('href') === DRIVE), stuck.text());
-    for (const why of ['new_key', 'newer_key']) {
+    for (const why of ['new_key', 'newer_key', 'taken_over']) {
       const front = await on('', { now: { ...NOW, waiting: { count: 1, needs_you: 1, bytes: GB, first: { bundle: 'b1', name: 'old ThinkPad', why } } } });
       assert.ok(front.text().includes('1 bundle is waiting for you.') && !front.says('way.place', [['bundle', 'old ThinkPad']]), front.text());
     }
@@ -230,8 +234,10 @@ const AHEAD = { ...NOW, stars: 0, reason: { code: 'newer_key', place: 'p1' }, ne
       assert.ok(!(await on(search, { now: AHEAD, ...journal })).says('kept.away'), search);
       assert.ok((await on(search, { now: { ...NOW, bar: PARTS({ there: false }) }, ...journal })).says('kept.away'), search);
     }
-    const last = await on('?bundle=b1', { now: AHEAD, 'bundles/b1': { ...B, last: { ask: 'import', code: 'newer_key' } } });
-    assert.ok(last.says('bundle.last.locked') && !last.text().includes('newer_key'), last.text());
+    for (const [code, id] of [['newer_key', 'bundle.last.locked'], ['taken_over', 'bundle.last.taken']]) {
+      const last = await on('?bundle=b1', { now: AHEAD, 'bundles/b1': { ...B, last: { ask: 'import', code } } });
+      assert.ok(last.says(id) && !last.text().includes(code), last.text());
+    }
     // Off and on again with that drive wouldn't work, so that isn't promised.
     const off = (now) => on('?page=off', { now, bundles: { bundles: [], found: 0 } });
     const promise = 'turn it on with the same drive';
@@ -248,8 +254,13 @@ const AHEAD = { ...NOW, stars: 0, reason: { code: 'newer_key', place: 'p1' }, ne
     const at = await on('?out=o1', { out: { out: [out] }, 'bundles/b1': { id: 'b1', name: 'old ThinkPad', state: 'in_archive', places: [{ place: 'p1', name: 'blue drive', there: true }] } });
     assert.ok(at.says('bundle.wait.newer.title', [['place', 'blue drive']]) && at.says('old.newer', [['place', 'blue drive']]) && !/plug|newer_key/.test(at.text()), at.text());
     assert.ok(does(at).includes('keep') && !does(at).includes('try_again'), does(at).join());
-    await at.press('button[data-out="stop"]');
-    assert.ok(at.says('out.stop.last.title') && !at.says('out.stop.last', [['place', 'blue drive']]), at.text());
+    const taken = await on('?out=o1', { out: { out: [{ ...out, waits: { ...out.waits, why: 'taken_over' } }] }, 'bundles/b1': { id: 'b1', name: 'old ThinkPad', state: 'in_archive', places: [{ place: 'p1', name: 'blue drive', there: true }] } });
+    assert.ok(taken.says('why.taken', [['place', 'blue drive']]) && !taken.says('bundle.wait.newer.title', [['place', 'blue drive']]) && !/plug|taken_over/.test(taken.text()), taken.text());
+    assert.ok(does(taken).includes('keep') && !does(taken).includes('try_again'), does(taken).join());
+    for (const one of [at, taken]) {
+      await one.press('button[data-out="stop"]');
+      assert.ok(one.says('out.stop.last.title') && !one.says('out.stop.last', [['place', 'blue drive']]), one.text());
+    }
   });
 
   passed();

@@ -1,0 +1,16 @@
+{
+  "description": "Before the archive can be turned on. The journal made a recovery key, and the owner has not typed it in yet to confirm that they saved it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf38f207224cf37cf75de2651e24df4482db11dc763aa5243b2a9ee77281cb75",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -70,3 +70,8 @@ fn archive_oldkey_dom_contract() {
 fn archive_lost_dom_contract() {
     run("archive_lost_dom.js");
 }
+
+#[test]
+fn archive_join_dom_contract() {
+    run("archive_join_dom.js");
+}

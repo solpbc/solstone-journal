@@ -1,0 +1,16 @@
+{
+  "description": "The drive was locked with a newer recovery key than this journal has, because the journal was put back to an earlier day. What an owner can do about it.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a897dd01ad7956c13bf9a0715494fd15504ebc9ab1af083f591a1c29e22d575",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

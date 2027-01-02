@@ -120,6 +120,10 @@
       const place = placeOf(now, now.reason.place);
       return place ? ['journal.window.archive.why.key.newer', { place: place.name }] : ['journal.window.archive.why.unknown'];
     },
+    taken_over(now) {
+      const place = placeOf(now, now.reason.place);
+      return place ? ['journal.window.archive.why.taken', { place: place.name }] : ['journal.window.archive.why.unknown'];
+    },
     unreadable(now) {
       const bundle = bundleName(now, now.reason.bundle);
       return bundle ? ['journal.window.archive.why.unreadable', { bundle }] : ['journal.window.archive.why.unreadable.unnamed'];
@@ -169,7 +173,10 @@
       const [one] = newer(now).filter((it) => !it.state);
       if (one) return ['journal.window.archive.why.key.newer', { place: nameOf(one) }];
       const { mine, inside, coming, first } = waits(now);
-      if (!mine && !inside && !coming) return ['journal.window.archive.why.empty'];
+      if (!mine && !inside && !coming) {
+        const [left] = [...(now.unread || []), ...(now.unlisted || [])];
+        return left ? ['journal.window.archive.why.unlisted', { place: nameOf(left) }] : ['journal.window.archive.why.empty'];
+      }
       if (first.place_has_it === true && first.counts_from) return ['journal.window.archive.why.first.in', { day: day(first.counts_from) }];
       // The oldest isn't in, and a newer one is.
       if (inside) return ['journal.window.archive.why.first.new'];
@@ -216,6 +223,8 @@
     add_drive: () => ['journal.window.archive.next.add'],
     renew_failed: () => ['journal.window.archive.next.key.see'],
     newer_key: () => ['journal.window.archive.next.key.see'],
+    taken_over: () => ['journal.window.archive.next.key.see'],
+    take_in: () => ['journal.window.archive.next.key.see'], // bringing in what's on a drive has stopped
     bring_in_again(now, step) {
       const bundle = bundleName(now, step.bundle);
       return bundle ? ['journal.window.archive.next.again', { bundle }] : ['journal.window.archive.next.again.unnamed'];
@@ -263,7 +272,7 @@
     if (step.do === 'add_drive') return { page: count(reason.count) ? 'lost' : 'setup' };
     if (['bring_in_again', 'remove_lost'].includes(step.do) || (step.do === 'wait' && isLost(now))) return { page: 'lost' };
     if (step.do === 'see_files' && (step.bundle || reason.bundle)) return { page: 'bundle', id: step.bundle || reason.bundle };
-    const about = ['renew_failed', 'newer_key'].includes(step.do) || (step.do === 'wait' && isMoving(now));
+    const about = ['renew_failed', 'newer_key', 'taken_over', 'take_in'].includes(step.do) || (step.do === 'wait' && isMoving(now));
     const place = (about || ['check_place', 'plug_in', 'plug_in_place'].includes(step.do)) && placeOf(now, step.place || reason.place);
     if (place && !step.bundle) return { page: 'drive', id: place.place };
     if (step.bundle && Object.hasOwn(NEXT, step.do)) return { page: 'bundle', id: step.bundle };

@@ -1,0 +1,16 @@
+{
+  "description": "The first page of the archive, before it is turned on. For an owner who has a new computer and the drive from their old one.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "611c3db62f436e915ed63fef109634528044414cf69ead43817f8216c20b0287",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

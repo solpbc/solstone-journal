@@ -34696,7 +34696,7 @@ journal.window.archive.setup.refused.own = your journal is on this disk. if it f
 
 journal.window.archive.setup.refused.which = your journal can't tell which disk this is, so the archive can't use it.
 
-journal.window.archive.setup.refused.other.journal = another journal's archive is on this drive, or one locked with another recovery key. pick a different drive.
+journal.window.archive.setup.refused.other.journal = there's a folder called "solstone-archive" on this drive that your journal can't use. pick a different drive.
 
 journal.window.archive.setup.refused.write = your journal can't write to this drive. check that it isn't locked or read-only.
 
@@ -36400,7 +36400,7 @@ journal.window.archive.why.lost.none.unnamed = the archive's drive doesn't count
 
 journal.window.archive.why.again = "{ $bundle }" is in the archive again.
 
-journal.window.archive.why.reading = your journal is reading "{ $place }" again.
+journal.window.archive.why.reading = your journal is reading back everything the archive has on "{ $place }".
 
 journal.window.archive.next.add = add another drive.
 
@@ -36947,3 +36947,189 @@ journal.window.archive.by.hand.example = an example
 journal.window.archive.by.hand.example.key = with this made-up recovery key
 
 journal.window.archive.by.hand.example.gives = step 4 gives
+
+journal.window.archive.join.row = there's an archive on it already. with its recovery key, you can use it here. { $size } free.
+
+journal.window.archive.join.row.newer = there's an archive on it already, locked with a newer recovery key than this journal has. { $size } free.
+
+journal.window.archive.join.row.taken = another journal uses the archive on it now. { $size } free.
+
+journal.window.archive.join.row.same = there's an archive on it already, and your recovery key opens it. { $size } free.
+
+journal.window.archive.join.same = use it, and that archive is here again. your files stay where they are, on the drive.
+
+journal.window.archive.join.waits = your journal can't get to "{ $place }" right now. check that it's plugged in, and this goes on by itself.
+
+journal.window.archive.join.waits.room = there isn't enough room on your journal's computer. free up { $size }, and this goes on by itself.
+
+journal.window.archive.join.waits.room.some = there isn't enough room on your journal's computer. free some up, and this goes on by itself.
+
+journal.window.archive.join.far = { $percent }% so far
+
+journal.window.archive.join.halted.full = there isn't enough room on the drive. free some up first, but leave the folder "solstone-archive" as it is.
+
+journal.window.archive.join.halted.keep = keep the drive, and every recovery key you have.
+
+journal.window.archive.join.unread = { $strong }your journal hasn't read everything on it yet,{ $end } so it can't say what was there. keep the drive.
+
+journal.window.archive.join.taken = another journal uses "{ $place }" now, so this one stopped using it, and hasn't changed anything on it since.
+
+journal.window.archive.join.taken.go = use it here again…
+
+journal.window.archive.join.others = something on this drive may still need another recovery key. keep the drive, and every recovery key you have.
+
+journal.window.archive.join.unsure = the drive doesn't fully say what was in this bundle, so your journal can't tell if anything is missing. if you still have the original, keep it.
+
+journal.window.archive.join.unlisted = { $count_quantity ->
+        [one] one bundle on this drive isn't in the archive's list yet, because its own list is damaged or was never finished. keep the drive.
+       *[other] { $count } bundles on this drive aren't in the archive's list yet, because their own lists are damaged or were never finished. keep the drive.
+    }
+
+journal.window.archive.join.closed.title = your journal can't open some of this drive
+
+journal.window.archive.join.closed = { $count_quantity ->
+        [one] one part of the archive on it doesn't open with any key your journal has. keep the drive, and every recovery key you have.
+       *[other] { $count } parts of the archive on it don't open with any key your journal has. keep the drive, and every recovery key you have.
+    }
+
+journal.window.archive.list.unsure = may not be all of it
+
+journal.window.archive.list.reading = your journal hasn't read everything on "{ $place }" yet, so bundles can be missing from this list. keep the drive.
+
+journal.window.archive.list.reading.go = see how far it is
+
+journal.window.archive.list.yet = { $count_quantity ->
+        [one] one bundle on "{ $place }" isn't in this list yet. keep the drive.
+       *[other] { $count } bundles on "{ $place }" aren't in this list yet. keep the drive.
+    }
+
+journal.window.archive.list.yet.go = see why
+
+journal.window.archive.bundle.last.taken = another journal uses the archive's drive now, so this one stopped using it.
+
+journal.window.archive.out.done.unread = to have them in the archive again, bring them in. your journal hadn't read everything on "{ $place }", so there can be more on it. keep it.
+
+journal.window.archive.join.again = bundles you removed here before can show up again. you can remove them once more.
+
+journal.window.archive.out.behind.unlisted = { $count_quantity ->
+        [one] a bundle on "{ $place }" isn't in the archive's list yet.
+       *[other] { $count } bundles on "{ $place }" aren't in the archive's list yet.
+    }
+
+journal.window.archive.why.unlisted = your journal hasn't read everything on "{ $place }" yet.
+
+journal.window.archive.why.taken = another journal uses "{ $place }" now.
+
+journal.window.archive.kept.unread = your journal hasn't read everything on it yet
+
+journal.window.archive.setup.refused.one = there's an archive on this drive, but this journal's archive is on a different drive already, and it can only use one for now. the instructions in the folder "solstone-archive" say how to open this one without solstone.
+
+journal.window.archive.setup.used.other.unread = if you don't have it anymore, say so. then you can start on "{ $drive }".
+
+journal.window.archive.join.about = do you have a drive with an archive on it already? plug it in. you can pick it while you turn this on.
+
+journal.window.archive.join.first = do you have a drive with an archive on it already? plug it in before you make a key here.
+
+journal.window.archive.join.confirm.title = first, confirm your recovery key
+
+journal.window.archive.join.confirm = your journal made one already, and it isn't confirmed yet. in the backup view, save it if you haven't, then type it in. once that's done, come back here.
+
+journal.window.archive.join.confirm.go = confirm your recovery key
+
+journal.window.archive.join.title = use the archive on "{ $place }"
+
+journal.window.archive.join.lede = type its recovery key once, and the archive is here again. your files stay where they are, on the drive.
+
+journal.window.archive.join.lede.newer = it's locked with a newer recovery key than this journal has, so this journal needs a newer one first.
+
+journal.window.archive.join.lede.taken = another journal uses it now, and locked it with its own recovery key. before you can use it here again, this journal needs a new recovery key.
+
+journal.window.archive.join.backup.title = do you have a backup of the journal it came from?
+
+journal.window.archive.join.backup = then restore that instead. it brings back the whole journal, and the archive too once this drive is plugged in.
+
+journal.window.archive.join.backup.how = how to restore a backup
+
+journal.window.archive.join.backup.needs = you need its recovery key, and its storage details or a sign-in to the services portal.
+
+journal.window.archive.join.backup.safe = the journal you have now stops and stays in its folder, unchanged. you can switch back to it.
+
+journal.window.archive.join.backup.app = on a mac or windows: open the journal app on your journal's computer. under "location", choose "start a new journal".
+
+journal.window.archive.join.backup.linux = on linux: run these in a terminal on your journal's computer.
+
+journal.window.archive.join.backup.then = setup starts. on the page with your journal's mark, choose "restore from a backup".
+
+journal.window.archive.join.newer.backup.title = do you have a backup of this journal?
+
+journal.window.archive.join.newer.backup = then restore that, with the newer recovery key. it brings back the whole journal, and the archive too once this drive is plugged in.
+
+journal.window.archive.join.change.title = don't have one?
+
+journal.window.archive.join.change = replace this journal's recovery key in the backup view. after that, come back here and type the drive's key. keep every recovery key you have.
+
+journal.window.archive.join.change.go = open the backup view
+
+journal.window.archive.join.key = the recovery key for that archive
+
+journal.window.archive.join.key.own = this journal's own recovery key
+
+journal.window.archive.join.key.what = it's only used for this. your journal doesn't keep it, so you have to. it can still open backups of the journal it was made for.
+
+journal.window.archive.join.then = the drive then changes to this journal's recovery key. once it has, any other journal stops using it.
+
+journal.window.archive.join.both = type this journal's key as well, so it's certain that you still have it.
+
+journal.window.archive.join.both.lost = don't have this journal's key anymore?
+
+journal.window.archive.join.both.lost.how = if a newer key opens a backup of this journal, restore that backup instead. if not, replace this journal's recovery key in the backup view, then come back here.
+
+journal.window.archive.join.both.needed = your journal needs its own recovery key too, so type both.
+
+journal.window.archive.join.own = this becomes your journal's recovery key too. make your own first if somebody else has this key, or could have the computer it came from. they could open any backup this journal makes.
+
+journal.window.archive.join.own.make = make my own first
+
+journal.window.archive.join.old = once your journal has marked the drive as its own, any other journal stops using it.
+
+journal.window.archive.join.newer.go = see what you can do
+
+journal.window.archive.join.go = use this archive
+
+journal.window.archive.join.doing = opening the archive on "{ $place }"…
+
+journal.window.archive.join.doing.how = leave the drive plugged in, and keep every recovery key you have. this can take a few minutes, or longer with a large archive. you can close this page.
+
+journal.window.archive.join.step.read = read what's in it
+
+journal.window.archive.join.step.read.done = read what's in it
+
+journal.window.archive.join.step.add = add the list to your journal
+
+journal.window.archive.join.step.add.done = added the list to your journal
+
+journal.window.archive.join.halted = opening the archive on "{ $place }" stopped
+
+journal.window.archive.join.halted.failing = your journal couldn't read all of it. check its cable. drives that are failing stop like this too.
+
+journal.window.archive.join.halted.early = your journal couldn't get to the drive in time. plug it in, then try again.
+
+journal.window.archive.join.halted.room = there isn't enough room on your journal's computer. free some up first.
+
+journal.window.archive.join.halted.other = something went wrong while your journal was reading it.
+
+journal.window.archive.join.wrong = that key doesn't open "{ $place }". check for a missed or mistyped character. if you have an older or a newer key, or one from another journal, try that too.
+
+journal.window.archive.join.wrong.own = that isn't this journal's own recovery key. check for a missed or mistyped character. if you have an older key, try that too.
+
+journal.window.archive.join.not.own = something on "{ $place }" doesn't open with the key you typed, so that key can't become your journal's own. make your own first. then come back and type the drive's key again.
+
+journal.window.archive.join.damaged = the part of "{ $place }" that a recovery key opens is damaged, so your journal can't use it. another cable or port may help. keep the drive, and every recovery key you have.
+
+journal.window.archive.join.version = "{ $place }" was written by a newer version of solstone. update your journal, then try again.
+
+journal.window.archive.join.gone = "{ $place }" isn't there anymore. plug it back in, then try again.
+
+journal.window.archive.join.quiet = "{ $place }" hasn't answered. give it a moment, then try again.
+
+journal.window.archive.join.room = there isn't enough room on your journal's computer to open the drive. free some up, then try again.

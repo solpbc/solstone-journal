@@ -57,8 +57,9 @@
   // and nothing can be taken out. `holds` is what it has all of, and `lacks` is
   // what it has less of, for which there's no number: a failing drive can have
   // most of each of them.
-  function question({ name, holds, lacks, there, on }) {
-    const knows = holds === 0 && lacks === 0 ? strong('journal.window.archive.lost.ask.knows.none')
+  // `unread` is for one from another journal whose lists aren't all in yet.
+  function question({ name, holds, lacks, there, on, unread }) {
+    const knows = unread ? strong('journal.window.archive.join.unread') : holds === 0 && lacks === 0 ? strong('journal.window.archive.lost.ask.knows.none')
       : holds && lacks === 0 ? strong('journal.window.archive.lost.ask.knows', counted(holds)) : strong('journal.window.archive.lost.ask.knows.some');
     return `${head(text('journal.window.archive.lost.ask.title', [['place', name]]))}
       ${there ? needs(text('journal.window.archive.lost.here.title'), line(on ? 'journal.window.archive.lost.here' : 'journal.window.archive.lost.here.off'),
@@ -240,11 +241,17 @@
     function top(now) {
       const used = stars().parts(now);
       const [one] = state.lost;
+      // What was on one that wasn't read to its end can't be listed.
+      const unread = state.lost.filter((place) => place.unread).map((place) => `<p class="archive-card archive-card--note">${text('journal.window.archive.list.reading', [['place', placeName(place)]])}</p>`).join('');
+      return `${unread}${rest(now, used, one, unread)}`;
+    }
+
+    function rest(now, used, one, unread) {
+      if (!all().length) {
+        return `${unread ? '' : `<p class="archive-lede">${text('journal.window.archive.lost.none')}</p>`}${used.length ? '' : acts(go(SETUP, text('journal.window.archive.lost.add.go'), true))}`;
+      }
       const reason = now.reason && now.reason.code === 'lost_drive' ? now.reason : {};
       const open = all().filter((row) => stand(row, state) === 'gone');
-      if (!all().length) {
-        return `<p class="archive-lede">${text('journal.window.archive.lost.none')}</p>${used.length ? '' : acts(go(SETUP, text('journal.window.archive.lost.add.go'), true))}`;
-      }
       const found = state.lost.length ? go(state.lost.length === 1 ? drive().at(one.id) : SETUP, text('journal.window.archive.lost.found.go')) : '';
       if (used.length) {
         // The archive has a drive, so each of the others has its own page with
@@ -272,7 +279,7 @@
       if (gone) return;
       const now = host.now();
       const ready = Boolean(state.rows);
-      canvas.put('head', `${up('/app/archive/', text('journal.window.view.archive.label'))}${head(ready && !all().length ? text('journal.window.archive.lost.none.title') : titleOf(state.lost))}`);
+      canvas.put('head', `${up('/app/archive/', text('journal.window.view.archive.label'))}${head(ready && !all().length && !state.lost.some((place) => place.unread) ? text('journal.window.archive.lost.none.title') : titleOf(state.lost))}`);
       canvas.put('top', ready ? top(now) : state.failed ? `<p class="archive-card" role="alert">${text('journal.window.archive.lost.failed')}</p>${again()}` : loading());
       const can = stars().parts(now).length > 0;
       const first = ready && all().find((row) => stand(row, state) === 'gone');

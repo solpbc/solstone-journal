@@ -1,0 +1,21 @@
+{
+  "description": "One short sentence beside the stars of the whole archive: why there are no more of them. Another journal, usually on a newer computer, has taken over the drive. { $place } is the name of the drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "19d7fa7c46373f2c44b10867370cef6712d0d4a6337c82749e0ce11663d682cd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

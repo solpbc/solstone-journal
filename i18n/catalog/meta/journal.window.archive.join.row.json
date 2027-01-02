@@ -1,0 +1,21 @@
+{
+  "description": "In the list of drives an owner can pick for the archive, under the name of one that has an archive on it from another journal, usually on an old computer. { $size } is an amount such as 412 GB.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "19bfbb4e0ba1fe5565303671a0bf7ef3210663dc9cabf61292f0b9977906c87c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

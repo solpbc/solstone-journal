@@ -1,0 +1,16 @@
+{
+  "description": "On the card of a drive, in place of how much is on it. The drive came with an archive from an old computer, and the journal is still reading it, or had to stop.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7d30ca7ed66ab77559627afce95692a75971f313d25c0b9b721f703ffa2a2972",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

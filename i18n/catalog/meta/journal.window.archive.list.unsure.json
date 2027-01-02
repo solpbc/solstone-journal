@@ -1,0 +1,16 @@
+{
+  "description": "A short remark in the list of bundles, under the name of one that came back from a drive of an old computer.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "440f31592cf33429233e5da980b98388113d92e1214e44271ad05daea904c3d3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

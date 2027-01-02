@@ -38,6 +38,7 @@ class El {
   get ownerDocument() { return this.doc; }
   get children() { return this.nodes.filter((node) => node instanceof El); }
   get textContent() { return this.nodes.map((node) => (node instanceof El ? node.textContent : node)).join(''); }
+  set textContent(words) { this.nodes = [String(words)]; }
   get className() { return this.attrs.get('class') || ''; }
   set className(value) { this.attrs.set('class', value); }
   get classList() {
@@ -47,6 +48,7 @@ class El {
   getAttribute(name) { return this.attrs.has(name) ? this.attrs.get(name) : null; }
   hasAttribute(name) { return this.attrs.has(name); }
   setAttribute(name, value) { this.attrs.set(name, String(value)); }
+  removeAttribute(name) { this.attrs.delete(name); }
   get innerHTML() { return this.html; }
   set innerHTML(html) {
     if (this.doc.activeElement && this.doc.activeElement !== this && this.contains(this.doc.activeElement)) this.doc.activeElement = this.doc.body;
@@ -61,7 +63,7 @@ class El {
   closest(selector) { for (let at = this; at; at = at.parentNode) if (matches(at, selector)) return at; return null; }
   querySelectorAll(selector) { return this.children.flatMap((child) => [...(matches(child, selector) ? [child] : []), ...child.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
-  focus() { if (['a', 'button', 'input', 'select'].includes(this.tag) || this.attrs.has('tabindex')) this.doc.activeElement = this; }
+  focus() { if (['a', 'button', 'input', 'select', 'textarea'].includes(this.tag) || this.attrs.has('tabindex')) this.doc.activeElement = this; }
   remove() { const from = this.parentNode; from.nodes = from.nodes.filter((node) => node !== this); this.parentNode = null; }
   getBoundingClientRect() { return { height: 90 }; }
   get value() { return this.typed ?? (this.tag === 'select' ? (this.querySelector('option[selected]') || this.querySelector('option')).getAttribute('value') : this.attrs.get('value') || ''); }
@@ -173,7 +175,7 @@ function open(search, journal) {
     readOutcome: () => 'failed',
   });
   vm.runInContext(writesSource, context, { filename: 'writes.js' });
-  for (const file of ['stars.js', 'look.js', 'key.js', 'oldkey.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'take.js', 'out.js', 'lost.js', 'off.js', 'kept.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
+  for (const file of ['stars.js', 'look.js', 'key.js', 'oldkey.js', 'join.js', 'setup.js', 'bring.js', 'lock.js', 'bundle.js', 'parts.js', 'drive.js', 'take.js', 'out.js', 'lost.js', 'off.js', 'kept.js', 'list.js', 'inside.js', 'archive.js']) vm.runInContext(fs.readFileSync(path.join(OWN, file), 'utf8'), context, { filename: file });
 
   const handlers = [];
   const timers = new Map();
@@ -247,6 +249,8 @@ function open(search, journal) {
     type(value) { const el = at.one('#archive-q'); el.focus(); el.value = value; fire('input', el); },
     async enter() { fire('keydown', at.one('#archive-q'), { key: 'Enter' }); await settle(); },
     fire,
+    // What the window itself tells the page.
+    fireWindow(type) { const own = vm.runInContext('window', context); handlers.filter((one) => one.target === own && one.type === type).forEach((one) => one.fn({ type })); },
     async pass(ms) {
       for (let gone = 0; gone < ms; gone += 100) {
         clock.now += 100;

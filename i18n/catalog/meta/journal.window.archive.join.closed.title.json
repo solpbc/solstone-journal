@@ -1,0 +1,16 @@
+{
+  "description": "On the page of a drive: some of what is on it does not open with any key this journal has. { $count } is how many parts.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f946d585fcefe38af58d5d6d7c6d350611a81f434bee8ec59eee9d16708f34a8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -83,6 +83,12 @@ body.archive-strip-shown main.workspace { padding-top: var(--window-top, 0px); }
 .archive-choice.is-on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .archive-choice.is-off { background: none; cursor: default; }
 .archive-choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.archive-how { margin: 8px 0 0; }
+.archive-how summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.archive-how summary::-webkit-details-marker { display: none; }
+.archive-how summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.archive-how ul { display: grid; gap: 8px; margin: 0 0 8px; padding: 0 0 0 20px; color: var(--ink-soft); }
+.archive-how code { display: block; margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); color: var(--ink); font: 0.875rem/1.5 var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
 .archive-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .archive-steps li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--ink-soft); }
 .archive-step-waits { box-sizing: border-box; flex: none; width: 20px; height: 20px; border: 1.5px dashed var(--ink-faint); border-radius: 50%; }

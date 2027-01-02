@@ -1,0 +1,16 @@
+{
+  "description": "In the list of drives an owner can pick for the archive, under the name of one that cannot be picked. \"solstone-archive\" is the name of a folder and is not translated.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9f89e9be08db1cf544b345501140cc1ee010f2ce6694e4b2058165337cf6f37f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

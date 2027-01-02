@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle that came back from a drive of an old computer. Its list on the drive was damaged, or it was only half saved.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3dccf13a318da5af6f2135451e16e52ace5af73d2883c15f79f329014be9d064",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

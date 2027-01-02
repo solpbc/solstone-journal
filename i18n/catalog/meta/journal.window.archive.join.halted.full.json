@@ -1,0 +1,16 @@
+{
+  "description": "An old drive with an archive on it is so full that the journal could not write its two small lists of keys there, and what to do now. \"solstone-archive\" is the name of a folder and is not translated.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "13161f4e1c86d11d5d9b564925ff07727b714b80d58eb80aa110dc0340ecbe18",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

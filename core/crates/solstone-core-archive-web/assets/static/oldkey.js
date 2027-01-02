@@ -24,13 +24,15 @@
   // On the drive's own page: the same sentence, and what the owner can do when
   // the journal couldn't give it the new key, or has an older one itself.
   function about(drive, now, asked) {
+    if (drive.taken_over && drive.state !== 'lost') return card(`${line(['journal.window.archive.join.taken', { place: stars().nameOf(drive) }])}
+      <div class="archive-actions"><a class="archive-button" href="/app/archive/?page=setup" data-archive-page="setup">${text('journal.window.archive.join.taken.go')}</a></div>`);
     const key = drive.state !== 'lost' && drive.key;
     if (key && key.is === 'newer') {
       return card(`${shut(drive)}
-        <div class="archive-actions"><a class="archive-button" href="${API}key/instructions" download>${text('journal.window.archive.key.keep.save')}</a></div>`);
+        <div class="archive-actions"><a class="archive-button archive-button--main" href="/app/archive/?page=setup" data-archive-page="setup">${text('journal.window.archive.join.newer.go')}</a><a class="archive-button" href="${API}key/instructions" download>${text('journal.window.archive.key.keep.save')}</a></div>`);
     }
     const failed = key && key.is === 'earlier' && !key.waits_for && !(key.opens && key.code === 'damaged') && key.code;
-    return card(`${notes(now, drive.id)}${!failed ? '' : `${key.opens ? '' : KNOWN.includes(key.code) ? line(['journal.window.archive.old.failed'])
+    return card(`${notes(now, drive.id)}${key && key.others ? line(['journal.window.archive.join.others']) : ''}${!failed ? '' : `${key.opens ? '' : KNOWN.includes(key.code) ? line(['journal.window.archive.old.failed'])
       : `${line(['journal.window.archive.bundle.last.other'])}<p class="archive-code">${esc(key.code)}</p>`}
       ${asked ? `<p role="status">${text('journal.window.archive.bundle.asked')}</p>`
         : `<div class="archive-actions"><button type="button" class="archive-button archive-button--main" data-drive="try_again">${text('journal.window.archive.setup.again')}</button></div>`}`}`);

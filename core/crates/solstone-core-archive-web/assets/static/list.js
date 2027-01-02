@@ -123,6 +123,7 @@
     const parts = list(one.without_parts);
     const facts = [
       ...groups.map(look.group),
+      one.no_list && text('journal.window.archive.list.unsure'),
       many(one.not_saved) && text('journal.window.archive.list.without.files', counted(one.not_saved)),
       parts.length && text('journal.window.archive.list.without.parts', [['names', global.JournalI18n.list(parts)]]),
     ].filter(Boolean);
@@ -130,6 +131,23 @@
       <div class="archive-row-name"><a class="archive-row-link" href="/app/archive/?bundle=${encodeURIComponent(one.id)}" data-archive-bundle="${esc(one.id)}"><b>${esc(name)}</b></a>
         ${chip(one)}${facts.length ? `<span class="archive-row-facts">${facts.map((fact) => `<span>${fact}</span>`).join('')}</span>` : ''}</div>
       ${years(one)}<span class="archive-row-size">${many(one.bytes) ? look.size(one.bytes) : ''}</span>`;
+  }
+
+  const to = (one, label) => `<a class="archive-link" href="/app/archive/?${new URLSearchParams({ place: one.place })}" data-archive-look>${text(label)}</a>`;
+  // On a drive, and not in this journal yet: because that still goes on or has
+  // stopped, or because their lists are damaged.
+  const partly = (one, label) => `<p class="archive-card archive-card--note">${text('journal.window.archive.list.reading', [['place', one.name || plain('journal.window.archive.setup.nameless')]])}
+    ${to(one, label)}</p>`;
+  const unlisted = (answer) => list(answer.unlisted).filter((one) => many(one.count));
+  const yet = (one) => `<p class="archive-card archive-card--note">${text('journal.window.archive.list.yet', counted(many(one.count), [['place', one.name || plain('journal.window.archive.setup.nameless')]]))}
+    ${to(one, 'journal.window.archive.list.yet.go')}</p>`;
+  // Above the list, one note for each drive with something that isn't in it. When
+  // only parts of an archive don't open, nobody knows of a bundle to count.
+  function missing(now, answer) {
+    const unread = global.SolArchiveJoin.unread(now);
+    const counts = unlisted(answer);
+    const closed = list(now.unlisted).filter((one) => ![...unread, ...counts].some((other) => other.place === one.place));
+    return [...unread.map((one) => partly(one, 'journal.window.archive.list.reading.go')), ...closed.map((one) => partly(one, 'journal.window.archive.list.yet.go')), ...counts.map(yet)];
   }
 
   // A file or folder that was found: where it leads, the words around what was
@@ -190,7 +208,7 @@
     <div class="archive-cols"><div data-zone="side"></div><div class="archive-main">
       <div class="archive-tools"><div class="archive-search" data-zone="search"></div><div class="archive-picks" data-zone="picks"></div></div>
       <p class="visually-hidden" role="status" data-zone="said"></p>
-      <div data-zone="top"></div><ul class="archive-rows" data-zone="rows"></ul><div data-zone="end"></div>
+      <div data-zone="yet"></div><div data-zone="top"></div><ul class="archive-rows" data-zone="rows"></ul><div data-zone="end"></div>
       <div data-zone="hits-top"></div><ul class="archive-rows archive-rows--hits" data-zone="hits"></ul><div data-zone="hits-end"></div>
     </div></div>
     <div data-zone="first"></div>`;
@@ -297,11 +315,11 @@
       if (!answer) {
         canvas.put('first', error ? failure('list', 'journal.window.archive.list.failed') : global.SurfaceState.loading({ text: plain('journal.window.archive.list.loading'), busy: false }));
         // What another list left here isn't this one's.
-        for (const zone of ['side', 'picks', 'said', 'top', 'end', 'hits-top', 'hits-end']) canvas.put(zone, '');
+        for (const zone of ['side', 'picks', 'said', 'yet', 'top', 'end', 'hits-top', 'hits-end']) canvas.put(zone, '');
         for (const zone of ['rows', 'hits']) canvas.rows(zone, []);
         return;
       }
-      canvas.put('first', saved(answer) || list(answer.no_record).length ? '' : first(now, answer));
+      canvas.put('first', saved(answer) || list(answer.no_record).length || missing(now, answer).length ? '' : first(now, answer));
       if (some && saved(answer) && canvas.put('search', `${icon('search')}<label class="visually-hidden" for="archive-q">${text('journal.window.archive.search.label')}</label>
         <input id="archive-q" type="search" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${text('journal.window.archive.search.label')}">`)) field().value = at.q;
       const pick = some && !at.q && allOf(answer) > 1;
@@ -315,6 +333,7 @@
         const one = box.querySelector(`[data-list-pick="${name}"]`);
         if (one && one.value !== value) one.value = value;
       }
+      canvas.put('yet', missing(now, answer).join(''));
       bundles(answer);
       hits(answer);
       say(answer);

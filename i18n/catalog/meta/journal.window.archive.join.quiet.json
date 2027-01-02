@@ -1,0 +1,21 @@
+{
+  "description": "An owner has a drive from an old computer, with an archive on it. They type that drive's recovery key once, and their new journal can use the archive. { $place } is the name of the drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "912fb03f1d34b82eb0ef799ac7142e624d2d543d24d3f54cd9e5b060d2eb2c36",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

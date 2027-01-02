@@ -1,0 +1,16 @@
+{
+  "description": "Reading the archive on an old drive stopped before the owner's journal had all of it, and what to do now.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "310319498bba19d4648968097948be5252d5dc0a5d2aaa568db6d621ec601735",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

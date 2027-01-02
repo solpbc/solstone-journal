@@ -1,0 +1,16 @@
+{
+  "description": "Before an owner types the recovery key of an old drive: the better way, when they have a backup of the journal it came from.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f60c0530d978d59d3363d95c736ad2b6da11462e5b96bb047e1bc35db1af024",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

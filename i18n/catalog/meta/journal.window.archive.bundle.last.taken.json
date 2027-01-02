@@ -1,0 +1,16 @@
+{
+  "description": "On the page of one bundle, under \"that couldn't be done\". Another journal, usually on a newer computer, uses the drive now.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7ce9b668804f359a8a63ea031f50680cb5852fb53ea12d22c7b404fe34a27b90",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

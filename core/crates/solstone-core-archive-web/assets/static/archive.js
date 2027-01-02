@@ -136,7 +136,7 @@
         ${point('journal.window.archive.about.safe.title', 'journal.window.archive.about.safe')}
       </ul>
       <div class="archive-card"><h2>${text('journal.window.archive.about.need.title')}</h2>
-        <p>${text('journal.window.archive.about.need')}</p></div>
+        <p>${text('journal.window.archive.about.need')}</p><p>${text('journal.window.archive.join.about')}</p></div>
       <div class="archive-actions"><a class="archive-button archive-button--main" href="${urlFor('setup')}" data-archive-page="setup">${text('journal.window.archive.about.on')}</a></div>`;
   }
 
@@ -152,23 +152,26 @@
     const s = stars();
     const all = (now.bar && now.bar.of) || 0;
     const has = ['fresh', 'amber', 'red'].reduce((sum, kind) => sum + (part[kind] || 0), 0);
-    const held = !all ? text('journal.window.archive.kept.nothing')
+    // What this journal had there says nothing once another one uses the drive.
+    const taken = global.SolArchiveJoin.taken(now, part.place) ? text('journal.window.archive.why.taken', [['place', part.name]]) : '';
+    const left = global.SolArchiveJoin.lacks(now, part.place) ? text('journal.window.archive.kept.unread') : '';
+    const held = left && !has ? '' : !all ? text('journal.window.archive.kept.nothing')
       : has >= all ? text('journal.window.archive.kept.all', [['size', s.size(all)]])
         : text('journal.window.archive.kept.some', [['size', s.size(has)], ['all', s.size(all)]]);
     const kind = part.kind === 'internal' ? 'journal.window.archive.kept.inside' : 'journal.window.archive.kept.external';
     return `<div class="archive-card archive-place">
       ${icon('hard-drive')}
       <div class="archive-place-name"><h2>${global.SolArchiveLook.linkTo(global.SolArchiveDrive.at(part.place), esc(part.name))}</h2><p>${text(kind)}</p></div>
-      ${part.checked ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', s.day(part.checked)]])}</p>` : ''}
-      ${barRow({ bar: { of: all, parts: [part] } })}
-      <p class="archive-place-held">${held}</p>${part.there || stars().ahead(now, part.place) ? '' : `
+      ${part.checked && !taken ? `<p class="archive-place-checked">${text('journal.window.archive.kept.checked', [['day', s.day(part.checked)]])}</p>` : ''}
+      ${barRow({ bar: { of: all, parts: taken ? [] : [part] } })}
+      ${(taken ? [taken] : [held, left]).filter(Boolean).map((words) => `<p class="archive-place-held">${words}</p>`).join('')}${part.there || taken || stars().ahead(now, part.place) ? '' : `
       <p class="archive-place-held">${text('journal.window.archive.kept.away')}</p>`}
     </div>`;
   }
 
   // Nothing is on the drive, so another one can take its place.
   const untouched = (now) => stars().parts(now).length > 0
-    && stars().parts(now).every((part) => ['fresh', 'amber', 'red', 'writing', 'unreadable'].every((kind) => !part[kind]));
+    && stars().parts(now).every((part) => !global.SolArchiveJoin.lacks(now, part.place) && ['fresh', 'amber', 'red', 'writing', 'unreadable'].every((kind) => !part[kind]));
 
   function kept(now) {
     return `<a class="sol-parent" href="${urlFor('')}" data-archive-page="">${text('journal.window.view.archive.label')}</a>
@@ -238,7 +241,8 @@
     // page that says it worked stays until the owner goes on.
     function asking(on) {
       const done = panel?.page === page && panel.finished();
-      if (page === 'setup' && (!on || untouched(now) || !stars().parts(now).length || done)) return 'setup';
+      // A drive with a newer key than the journal's is used again there too.
+      if (page === 'setup' && (!on || untouched(now) || !stars().parts(now).length || stars().newer(now).length || global.SolArchiveJoin.had(now) || global.SolArchiveJoin.unread(now).length || done)) return 'setup';
       if (!on) return '';
       if (page === 'key') return global.SolArchiveKey.known(now) || done ? 'key' : 'front';
       return ['kept', 'bring', 'bundle', 'parts', 'inside', 'drive', 'out', 'lost', 'off'].includes(page) ? page : 'front';

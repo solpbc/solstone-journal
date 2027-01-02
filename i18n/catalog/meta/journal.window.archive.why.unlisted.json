@@ -1,0 +1,21 @@
+{
+  "description": "One short sentence beside the stars of the whole archive, when no bundle is in it yet. Something is on the drive, and the journal has not read it or could not. { $place } is the name of the drive. Keep the quotation marks your language uses around a name.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b34a7869b9f1533e8e20a0745d8acbe1dcec32aa75200941d9c568a236f348bc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

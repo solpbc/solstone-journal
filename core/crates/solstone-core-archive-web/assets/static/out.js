@@ -67,6 +67,13 @@
     if (one.why === 'only_on_lost') named.push(['place', one.place || plain('journal.window.archive.setup.nameless')]);
     return text(BEHIND[one.why] || 'journal.window.archive.out.behind.other', named);
   }
+  // Ones that the journal has no list of have no name either, so each drive gets one line.
+  function behinds(rows) {
+    const drives = new Map();
+    for (const one of rows) if (one.why === 'no_list') drives.set(one.place, (drives.get(one.place) || 0) + 1);
+    return [...[...drives].map(([place, count]) => text('journal.window.archive.out.behind.unlisted', counted(count, [['place', place || plain('journal.window.archive.setup.nameless')]]))),
+      ...rows.filter((one) => one.why !== 'no_list').map(behind)];
+  }
 
   const WHY = {
     damaged: 'journal.window.archive.out.why.damaged',
@@ -140,6 +147,11 @@
       out.quiet || source.unsure ? '' : `<p>${stay(state)}</p>`)}`;
   }
 
+  // Drives that are there, and that this journal can't read.
+  const SHUT = {
+    newer_key: ['journal.window.archive.bundle.wait.newer.title', 'journal.window.archive.old.newer'],
+    taken_over: ['journal.window.archive.why.taken'],
+  };
   function waits(state) {
     const { out, source } = state;
     const it = out.waits;
@@ -152,7 +164,7 @@
       came(out) ? so : line('journal.window.archive.out.plug.none'), came(out) ? line(rest) : '',
       keep ? line('journal.window.archive.out.plug.keep') : '', do_(again('journal.window.archive.out.plug.again'), keep));
     if (it.why === 'plug_in_place') return back(source.name, 'journal.window.archive.out.plug');
-    if (it.why === 'newer_key') return needs(text('journal.window.archive.bundle.wait.newer.title', [['place', source.name]]), line('journal.window.archive.old.newer', [['place', source.name]]), so, keep ? do_(keep) : '');
+    if (Object.hasOwn(SHUT, it.why)) return needs(...SHUT[it.why].map((id, n) => (n ? line : text)(id, [['place', source.name]])), so, keep ? do_(keep) : '');
     // The disk is there, and its own folder on it was moved or deleted. Before it
     // began that's the one the owner picked.
     if (it.why === 'plug_in_target' && it.there) {
@@ -238,7 +250,7 @@
   }
 
   const remain = (out) => (list(out.not_in).length ? needs(text('journal.window.archive.out.behind.done', counted(list(out.not_in).length)),
-    `<ul class="archive-facts-list">${list(out.not_in).map((one) => `<li>${behind(one)}</li>`).join('')}</ul>`) : '');
+    `<ul class="archive-facts-list">${behinds(list(out.not_in)).map((one) => `<li>${one}</li>`).join('')}</ul>`) : '');
   // What comes out of a locked zip isn't locked. Only the zip itself is.
   const lock = (bundle, file = '.zip') => (bundle && bundle.password && /\.zip$/i.test(file) ? line(bundle.password.saved ? 'journal.window.archive.out.locked.saved' : 'journal.window.archive.out.locked') : '');
 
@@ -248,7 +260,10 @@
     const isMany = ['everything', 'lost'].includes(out.what);
     // No folder was made, so none is named.
     if (!files) return `${lacks(out) ? absent(state) : ''}${remain(out)}${acts(button('ok', 'journal.window.archive.bundle.ok', true))}`;
-    const all = !lacks(out) && !list(out.not_in).length;
+    // What the journal hasn't read or can't open didn't come out either.
+    // And how that drive stands has to be known first.
+    const sure = out.what === 'lost' ? source.known : out.what !== 'everything' || !source.unsure;
+    const all = sure && !lacks(out) && !list(out.not_in).length && !source.unread && !(out.what === 'everything' && state.partly);
     const heading = out.what === 'file' ? text('journal.window.archive.out.done.title', [['folder', folderOf(out)]])
       : isMany && all ? text('journal.window.archive.out.done.bundles', counted(many(out.bundles)))
         : text(all ? 'journal.window.archive.out.done.files' : 'journal.window.archive.out.done.some', counted(files));
@@ -261,7 +276,7 @@
     // on the lost drive is on a list of its own, each with its way back in.
     const isMixed = source.lost && out.what === 'everything';
     return `${lacks(out) ? absent(state) : ''}${remain(out)}
-      ${card(heading, where, isBack || (source.lost && out.what !== 'lost') ? line('journal.window.archive.out.done.lost', [['place', source.name]]) : source.lost || source.unsure ? '' : line('journal.window.archive.out.keeps'), lock(state.bundle, out.what === 'file' ? out.name : undefined),
+      ${card(heading, where, !sure ? '' : isBack || (source.lost && out.what !== 'lost') ? line(source.unread ? 'journal.window.archive.out.done.unread' : 'journal.window.archive.out.done.lost', [['place', source.name]]) : source.lost || source.unsure ? '' : line('journal.window.archive.out.keeps'), lock(state.bundle, out.what === 'file' ? out.name : undefined),
         acts(isBack ? button('bring', 'journal.window.archive.out.done.bring', true) : isMixed ? `<a class="archive-button archive-button--main" href="${esc(global.SolArchiveLost.at())}" data-archive-look>${text('journal.window.archive.lost.title', [['place', source.name]])}</a>` : '', button('ok', 'journal.window.archive.bundle.ok', !isBack && !isMixed),
           part && !source.lost ? `<a class="archive-button" href="${esc(sameAt(out))}" data-archive-look>${text('journal.window.archive.out.whole')}</a>` : ''))}
       ${renamed(state)}`;
@@ -361,12 +376,13 @@
       // meanwhile comes first. A bundle has its own list. Nobody knows before that
       // was read for the drives that are in use now.
       const isAll = out.what === 'everything';
-      const turned = isAll ? lostSince(out, state.drives) : [];
+      // The one that wasn't read to its end is the one to keep.
+      const turned = isAll ? lostSince(out, state.drives).sort((a, b) => Boolean(b.unread) - Boolean(a.unread)) : [];
       const id = (out.waits && out.waits.place) || (out.what === 'lost' ? out.place : copy ? copy.place : turned.length ? turned[0].id : (own[0] || {}).place);
       const part = own.find((one) => one.place === id);
       const other = places.get(id) || copies.find((one) => one.place === id) || turned.find((one) => one.id === id);
       const name = (out.waits && out.waits.place_name) || (part && part.name) || (other && other.name) || nameless();
-      return { id, name, internal: Boolean((part || other || {}).kind === 'internal'), known: Boolean(part || other), unsure: Boolean(out.waits && out.waits.why === 'newer_key') || (out.what !== 'lost' && (state.sure !== inUse() || !(part || other))),
+      return { id, name, unread: Boolean(other && other.state === 'lost' && other.unread), internal: Boolean((part || other || {}).kind === 'internal'), known: Boolean(part || other), unsure: Boolean(out.waits && Object.hasOwn(SHUT, out.waits.why)) || (out.what !== 'lost' && (state.sure !== inUse() || !(part || other))),
         // What the bundle says of its own copy can be newer than the strip.
         lost: turned.length > 0 || Boolean(copy && copy.state === 'lost') || (!part && (out.what === 'lost' || Boolean(other && other.state === 'lost'))) };
     }
@@ -413,7 +429,7 @@
     function draw() {
       if (gone) return;
       const { out } = state;
-      if (out) state.source = sourceOf();
+      if (out) Object.assign(state, { source: sourceOf(), partly: global.SolArchiveJoin.lacks(host.now()) });
       const asks = ['stop', 'keep'].includes(stage(state));
       const home = homeOf(out || {}, out && (out.what === 'file' ? out.name : out.what === 'lost' ? state.source.known && state.source.name : host.names.get(out.bundle)));
       const title = titleOf(state);
@@ -557,5 +573,5 @@
   // bundle is left out once that's removed.
   const holding = (answer, id) => list(answer && answer.out).find((one) => !isOver(one) && (['everything', 'lost'].includes(one.what) || one.bundle === id)) || null;
 
-  global.SolArchiveOut = { holding, lostSince, mount, pageOf, at, askAt, sameAt, homeOf, stage, watch, behind, lock, driveAround, isOver, came, lacks, up, sends };
+  global.SolArchiveOut = { holding, lostSince, mount, pageOf, at, askAt, sameAt, homeOf, stage, watch, behinds, lock, driveAround, isOver, came, lacks, up, sends };
 })(typeof window !== 'undefined' ? window : globalThis);

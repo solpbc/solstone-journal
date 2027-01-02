@@ -1,0 +1,16 @@
+{
+  "description": "The journal is an older copy. Its owner types two recovery keys: the one for the old drive, and the one of this journal.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d3b7a07793740050d7fd4d77d4ee43c75d15c67635b7914529af78936d0bbff",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

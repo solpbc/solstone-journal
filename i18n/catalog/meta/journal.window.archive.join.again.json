@@ -1,0 +1,16 @@
+{
+  "description": "Shown before the button that starts using an old drive, only in a journal that used this drive before, until another journal took it over. \"here\" is this journal.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c93324a431b53d766e40ba00c483da51d8224b1eeefb3a48cad77667d4784279",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

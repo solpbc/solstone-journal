@@ -1,0 +1,25 @@
+{
+  "description": "When an owner says that a drive is lost or broken. It came from another journal, and this one had not read all of it yet. { $strong } and { $end } go around the first words, which stand out.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. An owner can take out a copy, which changes nothing in the archive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "strong",
+      "type": "string"
+    },
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ff4243cc471395e4f5c7b6bb5a6a052db050a2cee2e79f15e2d3d37f45cc694e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

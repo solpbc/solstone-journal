@@ -439,13 +439,13 @@ const LIST = '/app/archive/?page=lost';
   await test('read again from its first file, it says what that is for', async () => {
     const now = { ...NOW, stars: 0, reason: { code: 'not_checked', place: 'p1' }, next: { do: 'wait' }, bar: { of: GB, parts: [{ ...NOW.bar.parts[0], checked: undefined }] } };
     const at = await on('?place=p1', { now, 'places/p1': { ...P1, checked: undefined, check: { state: 'running', done: 720 * GB, of: 6000 * GB } } });
-    has(at, 'your journal is reading "blue drive" again. leave it plugged in.');
+    has(at, 'your journal is reading back everything the archive has on "blue drive". leave it plugged in.');
     has(at, '720 GB of 6.0 TB so far. it counts again once everything on it could be read back.');
     assert.ok(!acts(at, 'drive').includes('stop'));
     // One that's only overdue was never lost, and its check can be stopped.
     const late = await on('?place=p1', { now: { ...now, bar: { of: GB, parts: [{ ...NOW.bar.parts[0], checked: '2025-10-01' }] } }, 'places/p1': { ...P1, checked: '2025-10-01', check: { state: 'running', done: 720 * GB, of: 6000 * GB } } });
     hasnt(late, 'it counts again once');
-    hasnt(late, 'your journal is reading "blue drive" again');
+    hasnt(late, 'your journal is reading back everything the archive has on "blue drive"');
     assert.ok(acts(late, 'drive').includes('stop'));
     // A new one that nobody has checked yet wasn't either.
     const fresh = await on('?place=p1', { 'places/p1': { ...P1, checked: undefined, check: { state: 'running', done: 720 * GB, of: 6000 * GB } } });
