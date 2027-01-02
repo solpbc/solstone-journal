@@ -6,6 +6,20 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- while you're setting up a new journal, "getting started" is now at the top of the today view. status goes above it only when something needs your attention.
+- if your journal's computer can't run a model for thinking, "getting started" now says what thinking does. before, it only said to choose another way.
+
+### Fixed
+
+- if the link to your encrypted backup was refused, the backup view only said to link it again. on a computer with an old copy of your journal, that could cut off backup for the one you use. it now says to stop an old copy instead of linking it.
+- in the memories view, entries from a computer could show only three stray marks under the time. they now show what was open, such as the app and the window's title, or that the computer was in use.
+- on windows, while speech recognition downloaded, the buttons and choices in setup kept turning grey, and a press could be missed. they now stay usable.
+- on windows, "continue in the solstone app" could be cut off at the bottom of the journal window right after setup. it's now above the download details. local thinking is now listed there only if you chose it.
+
+## [2.0.130] - 2027-01-02
+
 ### Added
 
 - on the tiles view, you can now bring back a tile you dismissed from "tiles to try". choose undo right away, or open "dismissed" at the end of the list later.
@@ -19,13 +33,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the agents view now opens with its title and a line about what an agent can read.
 - if your saved week covers the same seven days as a calendar week in your journal, they're now one page, with links to the week before and the week after. links you already have still work.
 - in an activity, a line from a speaker your journal has numbered but can't name now starts with words like "Speaker 1 said:". the activities you already have now say this too.
-- on the today view and in your week, small links such as "open experiences" and "open in activities" are easier to tap.
-- while you're setting up a new journal, "getting started" is now at the top of the today view. status goes above it only when something needs your attention.
-- if your journal's computer can't run a model for thinking, "getting started" now says what thinking does. before, it only said to choose another way.
+- on tablets and other wider screens, small links on the today view and in your week, such as "open experiences" and "open in activities", are easier to tap.
 
 ### Fixed
 
-- encrypted backups operated by sol pbc used to include the credential your journal uses to reach that backup storage, and replacing your recovery key left it unchanged. someone who had already opened your backup could use it to read newer backups or delete the backup even after you replaced your recovery key. new backups leave that credential out (journal exports still keep it), your journal replaces an older credential on its own at the next backup, and replacing your recovery key now switches to a new credential automatically.
+- encrypted backups operated by sol pbc used to include the credential your journal uses to reach that backup storage, and replacing your recovery key left it unchanged. someone who had already opened your backup could use it to read newer backups or delete the backup even after you replaced your recovery key. new backups leave that credential out (journal exports still keep it), your journal replaces an older credential on its own at the next backup, and replacing your recovery key now switches to a new credential automatically. after the credential is replaced, someone who already opened your backup may still get to where it's stored for up to three more days, or longer if they can sign in to the services portal as you. if someone may have opened your backup, open "replace your recovery key" in the backup view and follow the steps there, even if you've replaced your key before.
 - if you saved thousands of likes from Bluesky, moving them to trash could take a long time. moving them, recovering them and erasing them from trash are now faster.
 - if you hadn't chosen where the thinking happens, an older recording could stay without a transcript after an update. your journal now tries again when speech recognition is ready.
 - if you tried to delete something in the memories view while your journal was busy, the view didn't say why it couldn't. it now says your journal is busy with another job.
@@ -35,7 +47,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a folder could still count a photo as waiting after your journal left it out because no face matched. if you later choose to keep it, your journal asks for it again.
 - in a facet, clicking a day in someone's "notes over time" did nothing. now you can click a day twice to see that day's notes, or click two days to see the notes from those days and the days between.
 - in backup setup, the button that confirms your recovery key said "turn on backup" even before you'd chosen where backups go, when all it did was confirm the key. it now says "confirm key" until you've chosen.
-- in the sources view, the list of what a device can add used to say computer sound on a mac or on linux comes with screen. it now says computer sound is part of audio.
+- in the sources view, the list of what a device can add used to say computer sound on a mac or on linux comes with "screen". it now says computer sound is part of "audio".
 - some small text in the memories, activities, items, tiles and year views now has more contrast, so it's easier to read. on the network view, the two choices for how your devices reach your journal now line up.
 - today's summary sometimes started by talking about you by name, as if you were someone else. when your journal notices that, it now writes the summary again. if the second try does the same, neither is used, and today's summary stays as it was.
 - searching for a place could fill a day's results with single location readings, minutes apart. each place now shows once a day with its other times beside it, and each time opens the map at that stop or reading when it can.
@@ -45,10 +57,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in memories, the count on a group of photos could push the time past the edge of the picture. now the count has its own corner.
 - on the more view, cards moved down as their counts loaded. now each count has its space from the start.
 - uninstalling the journal program used to leave behind the speech and text recognition files it had downloaded outside your journal, often about 1 GB. they now go too when you uninstall it from windows settings. on [mac](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-mac) or [linux](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-linux), follow the uninstall steps before removing it, and they go too. your journal itself stays.
-- if the link to your encrypted backup was refused, the backup view only said to link it again. on a computer with an old copy of your journal, that could cut off backup for the one you use. it now says to stop an old copy instead of linking it.
-- in the memories view, entries from a computer could show only three stray marks under the time. they now show what was open, such as the app and the window's title, or that the computer was in use.
-- on windows, while speech recognition downloaded, the buttons and choices in setup kept turning grey, and a press could be missed. they now stay usable.
-- on windows, "continue in the solstone app" could be cut off at the bottom of the journal window right after setup. it's now above the download details. local thinking is now listed there only if you chose it.
 
 ## [2.0.129] - 2027-01-01
 

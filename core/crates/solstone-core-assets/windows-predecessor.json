@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "candidate_release": "2.0.129",
+  "candidate_release": "2.0.130",
   "predecessor": {
-    "windows_release": "2.0.128",
-    "source_commit": "fb380f32c29727c9294de32c72da40db65ca74aa",
+    "windows_release": "2.0.129",
+    "source_commit": "4afcc5519be11c058ceb45a3969b8e377d35b4e3",
     "groups": [
       {
         "unit": "local-model",
