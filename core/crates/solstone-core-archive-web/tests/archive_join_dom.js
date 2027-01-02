@@ -158,6 +158,15 @@ const STAYS = ['join.key.what', 'join.then', 'join.both', 'join.own', 'join.old'
     assert.ok(away.says('setup.lost'), away.text());
     await choose(away, 'd2');
     assert.ok(away.says('join.own') && !said(away), away.text());
+    // The next drive isn't asked for the key that only the first one needed.
+    const next = await asking({ 'POST places': refuse('own_key_needed') });
+    await send(next);
+    assert.strictEqual(next.all('[data-key-part]').length, 2);
+    Object.assign(next.journal, { drives: { drives: [{ ...BLUE, drive: 'd2', name: 'red drive' }] }, 'POST places': refuse('own_key_first') });
+    await send(next, KEY, OWN);
+    assert.ok(next.says('setup.lost'), next.text());
+    await choose(next, 'd2');
+    assert.ok(next.all('[data-key-part]').length === 1 && !next.says('join.both'), next.text());
   });
 
   await test('an older copy of a journal is asked for its own key in the same form', async () => {
