@@ -471,12 +471,14 @@ impl Workspace<'_> {
             // It goes on by itself, once its place is for that key.
             Err(Halt::Work(WorkError::NewKey)) => (Some(Rest::Paused(Pause::Stopped)), Ok(())),
             // The right one can still be somewhere else.
-            Err(Halt::Work(error @ (WorkError::PlaceIsAnother | WorkError::NewerKey { .. }))) => {
-                match self.couldnt_use(&place.id, &error) {
-                    Ok(()) => (Some(Rest::Waiting(Wait::PlaceGone)), Err(error)),
-                    Err(error) => (Some(Rest::failed(&error)), Err(error)),
-                }
-            }
+            Err(Halt::Work(
+                error @ (WorkError::PlaceIsAnother
+                | WorkError::NewerKey { .. }
+                | WorkError::TakenOver),
+            )) => match self.couldnt_use(&place.id, &error) {
+                Ok(()) => (Some(Rest::Waiting(Wait::PlaceGone)), Err(error)),
+                Err(error) => (Some(Rest::failed(&error)), Err(error)),
+            },
             Err(Halt::Work(error)) => (Some(Rest::failed(&error)), Err(error)),
         };
         // With the last step done, it's the journal's, whatever came after.
@@ -582,10 +584,15 @@ impl Workspace<'_> {
         secret: &Secret,
         bundle: Option<&str>,
     ) -> Done<Keys> {
-        let set_up = drive.set_up(place, &self.journal).map_err(Trouble::Drive);
+        let set_up = drive.set_up(place, &self.journal, false);
+        let set_up = set_up.map_err(Trouble::Drive);
         set_up.map_err(|trouble| drive.why(trouble))?;
         // A full drive may have no room for the keys until that's gone.
         self.remove_left(drive, place)?;
+        if place.coming.is_none() {
+            // It was cut off right before that.
+            self.forget_coming(&place.id)?;
+        }
         let keys = self.keep_keys(drive, place, secret, bundle);
         keys.map_err(|trouble| drive.why(trouble))
     }
@@ -613,6 +620,21 @@ impl Workspace<'_> {
             true => Err(WorkError::PlaceOnSourceDisk),
             false => Ok(()),
         }
+    }
+
+    /// Every key there is, here and on the drive. None when the ones there are
+    /// need another recovery key.
+    fn all_keys(&self, drive: &Drive<'_>) -> Done<Option<Keys>> {
+        let secret = self.secret()?;
+        let there = drive.keys(&secret).map_err(Trouble::Drive);
+        let there = there.map_err(|trouble| drive.why(trouble))?;
+        let mut keys = match self.own_keys(&secret) {
+            Err(WorkError::KeysNeedAnotherKey) if there.is_none() => return Ok(None),
+            Err(WorkError::KeysNeedAnotherKey) => Keys::default(),
+            own => own?.unwrap_or_default(),
+        };
+        keys.extend(&there.unwrap_or_default());
+        Ok(Some(keys))
     }
 
     /// Removes what's left on a drive of bundles that were stopped, and of ones
@@ -650,10 +672,21 @@ impl Workspace<'_> {
             }
         }
         let erased = place.when_erased.keys().filter(|id| self.is_erased(id));
-        for id in erased.cloned().collect::<Vec<_>>() {
-            remove(&place.when_erased[&id])?;
-            place.when_erased.remove(&id);
-            place.holds.remove(&id);
+        let erased: Vec<_> = erased.cloned().collect();
+        // Without any keys, it waits.
+        if !erased.is_empty()
+            && let Some(keys) = self.all_keys(drive)?
+        {
+            for id in erased {
+                // What's on record of it can be from a list that somebody made
+                // up, and say that another bundle's are its own.
+                let (own, others) = keys.apart(&id);
+                let mut names = place.when_erased[&id].clone();
+                names.retain(|name| !drive.is_of_another(name, &id, &own, &others));
+                remove(&names)?;
+                place.when_erased.remove(&id);
+                place.holds.remove(&id);
+            }
         }
         self.remove_passwords(drive, place)?;
         self.save_place(place)

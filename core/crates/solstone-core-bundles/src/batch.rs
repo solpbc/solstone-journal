@@ -18,7 +18,7 @@ use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Found, Lengths, Why};
 use crate::meter::{hex, sha256};
 use crate::password;
-use crate::piece::{Member, Type};
+use crate::piece::{Member, Moment, Type};
 use crate::place::{Hold, VERSION};
 use crate::read::Content;
 use crate::save::{Halt, Hashed, Names, Ran, Ready, Save};
@@ -78,6 +78,95 @@ pub(crate) struct Batch {
     pub(crate) previews: Print,
     /// The pieces that have this list.
     pub(crate) lists: Vec<Piece>,
+}
+
+/// What a bundle's list has of its `batch.json`, while that's put together.
+const LISTED: &str = "listed.json";
+/// When the list that's there was made.
+const DATED: &str = "dated.json";
+
+impl About {
+    /// From what the list on a drive has of it. None when no save of this bundle
+    /// wrote that.
+    pub(crate) fn listed(there: &[u8], id: &str) -> Option<Self> {
+        let about: Self = serde_json::from_slice(there).ok()?;
+        let is_its = about.version == VERSION && about.id == id;
+        let is_dated = about.added.parse::<jiff::Timestamp>().is_ok();
+        (is_its && is_dated).then_some(about)
+    }
+
+    pub(crate) fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The same bundle, called that. Without a name, the one it has stays, as far
+    /// as it's fit for a screen.
+    pub(crate) fn called(mut self, name: Option<String>) -> Self {
+        if let Some(name) = name {
+            self.name = name;
+        }
+        let fit = self.name.chars().filter(|one| !one.is_control());
+        self.name = fit.take(1000).collect();
+        if self.name.trim().is_empty() {
+            self.name.clone_from(&self.id);
+        }
+        self
+    }
+}
+
+impl Batch {
+    /// What the list on a drive has of it. Which pieces that list is in is only
+    /// known after it. When it was saved is the date of this file there, because
+    /// one that's sealed already has to be the same again.
+    fn listed(&self) -> io::Result<serde_json::Value> {
+        let mut listed = serde_json::to_value(self)?;
+        if let Some(listed) = listed.as_object_mut() {
+            listed.remove("saved");
+            listed.remove("lists");
+        }
+        Ok(listed)
+    }
+
+    /// The other way round. None when no save wrote that.
+    pub(crate) fn from_list(there: &[u8], saved: Moment, lists: Vec<Piece>) -> Option<Self> {
+        let mut listed: serde_json::Map<_, _> = serde_json::from_slice(there).ok()?;
+        let saved = jiff::Timestamp::new(saved.0, i32::try_from(saved.1).ok()?).ok()?;
+        listed.insert("saved".to_owned(), saved.to_string().into());
+        listed.insert("lists".to_owned(), Vec::<u64>::new().into());
+        let batch: Self = serde_json::from_value(listed.into()).ok()?;
+        let is_one = batch.version == VERSION && batch.number == FIRST;
+        is_one.then_some(Self { lists, ..batch })
+    }
+
+    pub(crate) fn saved(&self) -> &str {
+        &self.saved
+    }
+
+    /// What its four files have to be: `contents`, `pieces`, `insides` and
+    /// `previews`.
+    pub(crate) fn prints(&self) -> [&Print; 4] {
+        [&self.contents, &self.pieces, &self.insides, &self.previews]
+    }
+
+    /// Whether it says what those files do: how many files the pieces have and
+    /// how big they are, how long the list is, and in which of them something
+    /// was found, in order. What's only for showing has to be possible.
+    pub(crate) fn says(&self, files: (u64, u64), lines: u64, found: &[u64]) -> bool {
+        let (counts, nothing) = (&self.counts, &self.nothing);
+        let (files_of, problems) = (counts.files.values(), counts.problems.values());
+        let why = nothing.no_text.values().chain(nothing.no_preview.values());
+        let more = [counts.entries, counts.own, counts.closed];
+        let more = more.iter().chain([&self.changed, &self.not_saved]);
+        let mut all = more
+            .chain(files_of)
+            .chain(problems)
+            .chain(why)
+            .chain(self.years.0.values());
+        (self.files, self.bytes) == files
+            && all.all(|many| *many <= lines)
+            && self.shown.len() <= SHOWN
+            && self.shown.iter().all(|id| found.binary_search(id).is_ok())
+    }
 }
 
 /// How many files have no text or no preview, by reason.
@@ -379,33 +468,11 @@ impl Save<'_, '_> {
             return Err(WorkError::Damaged.into());
         }
         let pieces = self.write_pieces(&batch.join("pieces"))?;
-        let mut cuts = Vec::new();
-        for (name, file) in [
-            ("bundle.json", done.join("bundle.json")),
-            ("contents", batch.join("contents")),
-            ("pieces", batch.join("pieces")),
-            ("insides", batch.join("insides")),
-            ("previews", batch.join("previews")),
-        ] {
-            cuts.extend(self.cut(name, file)?);
-        }
-        self.stumbled = false;
-        let lists = self.seal_list(&cuts)?;
-        if self.stumbled {
-            // Whatever that was can have hurt what was fine before.
-            let mut good = self.look()?;
-            for piece in &lists {
-                good = good && self.is_good(piece, None)?;
-            }
-            if !good {
-                return Err(WorkError::PlaceFailing.into());
-            }
-        }
-        self.save_password(&done, secret)?;
-        let batch_record = Batch {
+        let saved = jiff::Timestamp::now();
+        let mut record = Batch {
             version: VERSION,
             number: FIRST,
-            saved: jiff::Timestamp::now().to_string(),
+            saved: saved.to_string(),
             files,
             bytes,
             changed: told.changed,
@@ -418,9 +485,36 @@ impl Save<'_, '_> {
             pieces,
             insides: insides.0,
             previews: insides.1,
-            lists,
+            lists: Vec::new(),
         };
-        write_private_json(&batch.join("batch.json"), &batch_record)?;
+        let listed = done.join(LISTED);
+        write_private_json(&listed, &record.listed()?)?;
+        let mut cuts = Vec::new();
+        for (name, file) in [
+            ("bundle.json", done.join("bundle.json")),
+            ("batch.json", listed.clone()),
+            ("contents", batch.join("contents")),
+            ("pieces", batch.join("pieces")),
+            ("insides", batch.join("insides")),
+            ("previews", batch.join("previews")),
+        ] {
+            cuts.extend(self.cut(name, file)?);
+        }
+        self.stumbled = false;
+        (record.lists, record.saved) = self.seal_list(&cuts, saved)?;
+        disk::remove(&listed)?;
+        if self.stumbled {
+            // Whatever that was can have hurt what was fine before.
+            let mut good = self.look()?;
+            for piece in &record.lists {
+                good = good && self.is_good(piece, None)?;
+            }
+            if !good {
+                return Err(WorkError::PlaceFailing.into());
+            }
+        }
+        self.save_password(&done, secret)?;
+        write_private_json(&batch.join("batch.json"), &record)?;
         for folder in [&batch, &done.join("batches"), &done] {
             disk::sync_folder(folder)?;
         }
@@ -441,7 +535,7 @@ impl Save<'_, '_> {
         let batches = self.place.holds.entry(self.id.clone()).or_default();
         batches.insert(FIRST, hold);
         self.workspace.save_place(&self.place)?;
-        if batch_record.changed + batch_record.not_saved > 0 {
+        if record.changed + record.not_saved > 0 {
             // What was found out about its files was about others.
             self.workspace.forget_parts(&self.id)?;
         }
@@ -611,11 +705,13 @@ impl Save<'_, '_> {
     fn cut(&self, name: &str, file: PathBuf) -> io::Result<Vec<Cut>> {
         let most = self.workspace.sizes.alone.max(1);
         let length = fs::metadata(&file)?.len();
+        let is_small = name.ends_with(".json");
+        let most = if is_small { length.max(1) } else { most };
         let all = length.div_ceil(most).max(1);
         let cuts = (0..all).map(|n| Cut {
-            path: match name {
-                "bundle.json" => format!("list/{FIRST}/{name}"),
-                _ => format!("list/{FIRST}/{name}-{:05}-of-{all:05}", n + 1),
+            path: match is_small {
+                true => format!("list/{FIRST}/{name}"),
+                false => format!("list/{FIRST}/{name}-{:05}-of-{all:05}", n + 1),
             },
             file: file.clone(),
             start: n * most,
@@ -625,8 +721,11 @@ impl Save<'_, '_> {
     }
 
     /// Seals the batch's list like everything else. When a run before this
-    /// one did that already, it stays.
-    fn seal_list(&mut self, cuts: &[Cut]) -> Ran<Vec<Piece>> {
+    /// one did that already, it stays, with the date from then. That's in there
+    /// too, so it comes back with what there is.
+    fn seal_list(&mut self, cuts: &[Cut], now: jiff::Timestamp) -> Ran<(Vec<Piece>, String)> {
+        let dated = self.folder.join(DATED);
+        let before: Option<jiff::Timestamp> = read_json(&dated);
         let mut wanted = Vec::new();
         for cut in cuts {
             wanted.push((cut.path.clone(), Some(hex(&sha256(&cut.read()?)))));
@@ -636,6 +735,7 @@ impl Save<'_, '_> {
         let mut same = holds
             .map(|held| (held.path.clone(), held.sha256.clone()))
             .eq(wanted.iter().cloned());
+        same &= before.is_some();
         if same && self.all_again {
             for piece in &there {
                 same &= self.is_good(piece, None)?;
@@ -646,9 +746,11 @@ impl Save<'_, '_> {
                 self.take_back(&piece.name)?;
             }
             self.state = self.log.state(&HashSet::new())?;
+            write_private_json(&dated, &now)?;
+            let when = (now.as_second(), now.subsec_nanosecond().unsigned_abs());
             let mut sealing = None;
             for (cut, (_, sha256)) in cuts.iter().zip(wanted) {
-                let ready = cut.ready(sha256)?;
+                let ready = cut.ready(sha256, when)?;
                 sealing = match sealing {
                     Some(sealing) if !self.has_room(&sealing, &ready)? => {
                         self.put(sealing)?;
@@ -667,7 +769,8 @@ impl Save<'_, '_> {
                 self.put(sealing)?;
             }
         }
-        Ok(self.lists()?)
+        let when = before.filter(|_| same).unwrap_or(now);
+        Ok((self.lists()?, when.to_string()))
     }
 
     fn lists(&self) -> io::Result<Vec<Piece>> {
@@ -687,7 +790,7 @@ impl Cut {
         Ok(bytes)
     }
 
-    fn ready(&self, sha256: Option<String>) -> io::Result<Ready> {
+    fn ready(&self, sha256: Option<String>, when: Moment) -> io::Result<Ready> {
         let (path, raw_path) = text(self.path.as_bytes());
         Ok(Ready {
             member: Member {
@@ -695,7 +798,7 @@ impl Cut {
                 is: Type::File,
                 size: self.size,
                 mode: 0o600,
-                modified: (0, 0),
+                modified: when,
                 link: Vec::new(),
             },
             held: Held {

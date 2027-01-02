@@ -21,7 +21,7 @@ use solstone_core_bundles::{
 use crate::Archive;
 use crate::answer::{Answer, Asked, Named, No, act, body, code_of, done, read};
 use crate::bring::{LOOK_MOST, absolute, file_name, left};
-use crate::bundles::{Page, Records, last, locale, with_next};
+use crate::bundles::{Page, Records, last, locale, why_closed, with_next};
 use crate::setup::Seen;
 
 /// What to take out, and where to.
@@ -188,6 +188,15 @@ impl Archive {
                         ready.stays(records, id, name, why);
                     }
                 }
+                for place in records.unlisted() {
+                    // What they're called is in the list that isn't there.
+                    let of_it = |_: &String| NotIn {
+                        name: String::new(),
+                        why: Behind::NoList,
+                        place: Some(records.owner.place_name(place)),
+                    };
+                    ready.not_in.extend(place.unlisted.keys().map(of_it));
+                }
             }
         }
         ready.away = records.away(&ready.bundles);
@@ -225,13 +234,14 @@ impl Records {
     }
 
     /// The drive to plug in, when none of it can be read as it is. That's no
-    /// help with one that has a newer recovery key than this journal.
+    /// help with one that has a newer recovery key than this journal, or that
+    /// another journal uses.
     fn away(&self, bundles: &[(String, String)]) -> Option<String> {
         let places = || self.places.iter().chain(&self.lost);
         let mut holds = bundles
             .iter()
             .flat_map(|(id, _)| places().filter(move |place| place.holds.contains_key(id)))
-            .filter(|place| !place.has_newer_key());
+            .filter(|place| !place.is_out_of_reach());
         let first = holds.next()?;
         let is_away = !first.there && holds.all(|place| !place.there);
         is_away.then(|| first.id.clone())
@@ -298,10 +308,10 @@ impl Records {
                 let mut waits = json!({"why": "plug_in_place", "place": place});
                 if let Ok(known) = self.place_called(place) {
                     waits["place_name"] = self.owner.place_name(known).into();
-                    if known.has_newer_key() {
+                    if let Some(why) = why_closed(known) {
                         // Plugging it in doesn't change that, and nor does
                         // trying again.
-                        waits["why"] = "newer_key".into();
+                        waits["why"] = why.into();
                         can.retain(|can| *can != "try_again");
                     }
                 }

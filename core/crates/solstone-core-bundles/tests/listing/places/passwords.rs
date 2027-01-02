@@ -16,7 +16,7 @@ use super::*;
 use crate::take::{assert_all, contents, take};
 use solstone_core_bundles::{ExposeSecret, Handed, Password, at_each_record, new_id};
 
-const PASSWORD: &str = "open sesame";
+pub(super) const PASSWORD: &str = "open sesame";
 const FOURTH: &str = "456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123";
 
 /// The password that's sealed there for a recovery key. None when this isn't the
@@ -66,7 +66,7 @@ impl Desk {
     }
 
     /// A locked zip that was given its password, and is listed.
-    fn unlocked(&self, drives: &dyn Disks, save: bool) -> String {
+    pub(super) fn unlocked(&self, drives: &dyn Disks, save: bool) -> String {
         let id = self.locked(drives);
         let sealed = self.sealed(drives, &id);
         let workspace = self.workspace(drives);
@@ -80,7 +80,7 @@ impl Desk {
         bundles.join(id).join("password.age")
     }
 
-    fn on_drive(&self, id: &str) -> PathBuf {
+    pub(super) fn on_drive(&self, id: &str) -> PathBuf {
         let ours = self.drive.path().join("solstone-archive/passwords");
         ours.join(format!("{id}.age"))
     }
@@ -91,7 +91,7 @@ impl Desk {
         tree(&folder).into_keys().collect()
     }
 
-    fn shown(&self, drives: &dyn Disks, id: &str) -> Option<String> {
+    pub(super) fn shown(&self, drives: &dyn Disks, id: &str) -> Option<String> {
         let password = self.workspace(drives).saved_password(id).unwrap();
         password.map(|password| password.expose_secret().to_owned())
     }
@@ -492,7 +492,7 @@ fn nothing_keeps_the_folder() {
     let other = tempfile::tempdir_in(desk.drive.path().parent().unwrap()).unwrap();
     for folder in [other.path(), desk.drive.path()] {
         let workspace = desk.workspace(&drives);
-        let chosen = workspace.choose_place(folder, DriveKind::External, None, 1);
+        let chosen = workspace.choose_place(folder, DriveKind::External, None, 1, None, false);
         chosen.unwrap();
         let unused = [other.path(), desk.drive.path()];
         let unused = unused.into_iter().find(|unused| *unused != folder).unwrap();
@@ -510,7 +510,7 @@ fn a_file_that_isnt_ours() {
     fs::write(folder.join("notes.txt"), "theirs").unwrap();
     let other = tempfile::tempdir_in(desk.drive.path().parent().unwrap()).unwrap();
     let workspace = desk.workspace(&drives);
-    let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1);
+    let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1, None, false);
     chosen.unwrap();
     let left = tree(desk.drive.path());
     let left: Vec<_> = left.into_keys().collect();

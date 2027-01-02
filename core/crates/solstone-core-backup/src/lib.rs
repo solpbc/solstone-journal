@@ -86,9 +86,9 @@ pub use hosted::{
     replace_hosted_binding_if, save_hosted_binding, save_hosted_binding_with_isolation,
 };
 pub use key_test::{
-    KEY_GROUPS, KeyAnswer, KeyAsk, KeyTest, KeyTestRefusal, note_recovery_key_shown,
-    recovery_key_ask, recovery_key_is_shown, recovery_key_test, recovery_key_was_typed,
-    try_recovery_key,
+    KEY_GROUPS, KeyAnswer, KeyAsk, KeyTest, KeyTestRefusal, adopt_recovery_key, is_recovery_key,
+    note_recovery_key_shown, recovery_key_ask, recovery_key_is_shown, recovery_key_test,
+    recovery_key_was_typed, try_recovery_key,
 };
 pub use keys::{
     CROCKFORD_ALPHABET, RECOVERY_KEY_LENGTH, confirm_recovery_key, format_recovery_key_display,

@@ -73,6 +73,15 @@ pub(crate) fn reason_of_key(place: &KnownPlace) -> &'static str {
     }
 }
 
+/// Why nothing goes to a place or comes from it, also when it's plugged in.
+pub(crate) fn why_closed(place: &KnownPlace) -> Option<&'static str> {
+    match place.has_newer_key() {
+        true => Some("newer_key"),
+        // One that's half taken back is still the other journal's.
+        false => place.is_out_of_reach().then_some("taken_over"),
+    }
+}
+
 /// The owner's recovery key didn't open what's there of it.
 pub(crate) fn is_locked(place: &KnownPlace, id: &str) -> bool {
     place.checks.no_key.iter().any(|no| no == id)
@@ -139,8 +148,14 @@ impl Records {
         for place in &mut known {
             let is_it =
                 |ask: &Ask| matches!(ask, Ask::TryPlaceAgain { place: of } if *of == place.id);
-            if let Some(key) = place.key.as_mut().filter(|_| asks.iter().any(is_it)) {
+            if !asks.iter().any(is_it) {
+                continue;
+            }
+            if let Some(key) = &mut place.key {
                 key.code = None;
+            }
+            if let Some(coming) = &mut place.coming {
+                (coming.rest, coming.since) = (Rest::Paused(Pause::Stopped), None);
             }
         }
         let (places, lost, unused) = used_and_lost(known, &asks);
@@ -417,22 +432,18 @@ impl Records {
         if let Some(saving) = &bundle.saving
             && matches!(saving.rest, Rest::Waiting(Wait::PlaceGone))
             && let Some(place) = self.places.iter().find(|place| place.id == saving.place)
-            && place.has_newer_key()
+            && let Some(why) = why_closed(place)
         {
-            return Some(for_key("newer_key", place));
+            return Some(for_key(why, place));
         }
         waits(bundle).or_else(|| {
             let place = self.waits_for_key(bundle)?;
-            let why = match place.has_newer_key() {
-                true => "newer_key",
-                false => "new_key",
-            };
-            Some(for_key(why, place))
+            Some(for_key(why_closed(place).unwrap_or("new_key"), place))
         })
     }
 
     /// The place that a bundle would be saved to, if the recovery key of now
-    /// opened it.
+    /// opened it and no other journal used it.
     fn waits_for_key(&self, bundle: &Bundle) -> Option<&KnownPlace> {
         if state(bundle) != Stand::Saving {
             return None;
@@ -442,9 +453,9 @@ impl Records {
             None => true,
         };
         let mut places = self.places.iter().filter(goes_to);
+        let is_closed = |place: &KnownPlace| place.is_behind() || place.is_out_of_reach();
         let first = places.next()?;
-        let are_all = first.is_behind() && places.all(KnownPlace::is_behind);
-        are_all.then_some(first)
+        (is_closed(first) && places.all(is_closed)).then_some(first)
     }
 }
 
@@ -944,9 +955,20 @@ pub(crate) async fn all(
             .iter()
             .map(|id| records.without_a_record(id))
             .collect();
-        let out = json!({
+        let mut out = json!({
             "bundles": rows, "found": found, "counts": counts, "no_record": no_record,
         });
+        let unlisted = records
+            .unlisted()
+            .filter(|place| !place.unlisted.is_empty());
+        let unlisted = unlisted.map(|place| {
+            let name = records.owner.place_name(place);
+            json!({"place": place.id, "name": name, "count": place.unlisted.len()})
+        });
+        let unlisted: Vec<_> = unlisted.collect();
+        if !unlisted.is_empty() {
+            out["unlisted"] = unlisted.into();
+        }
         Ok(with_next(out, next))
     })
     .await
@@ -1220,6 +1242,10 @@ impl Records {
             "key_again"
         } else if let Some(place) = behind.filter(|_| copies.peek().is_none()) {
             reason_of_key(place)
+        } else if copies.peek().is_none()
+            && self.places.iter().any(|on| on.taken_over && holds_it(&on))
+        {
+            "taken_over"
         } else if copies.peek().is_none() || copies.any(|(_, _, tone)| tone == Tone::Red) {
             "not_checked"
         } else if self.stars(&saved.id) < 5 {

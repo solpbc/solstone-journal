@@ -66,10 +66,26 @@ impl Keys {
         self.0.keys().any(|(id, _)| id == bundle)
     }
 
+    /// Every key, with the bundle that it opens. One that nobody knows the
+    /// bundle of has none.
+    pub(crate) fn each(&self) -> Vec<(String, Key)> {
+        let keys = self.0.iter();
+        keys.filter_map(|((bundle, _), pair)| Some((bundle.clone(), pair.key()?)))
+            .collect()
+    }
+
     /// The keys of one bundle.
     pub(crate) fn of(&self, bundle: &str) -> Vec<Key> {
         let own = self.0.iter().filter(|((id, _), _)| id == bundle);
         own.filter_map(|(_, pair)| pair.key()).collect()
+    }
+
+    /// The keys of one bundle, and all the others.
+    pub(crate) fn apart(&self, bundle: &str) -> (Vec<Key>, Vec<Key>) {
+        let (own, others): (Vec<_>, Vec<_>) =
+            self.each().into_iter().partition(|(id, _)| id == bundle);
+        let keys = |some: Vec<(String, Key)>| some.into_iter().map(|(_, key)| key).collect();
+        (keys(own), keys(others))
     }
 
     /// The one that a bundle is sealed with from now on.
@@ -94,7 +110,12 @@ impl Keys {
             let key = pair.key.expose_secret();
             writeln!(text, "# bundle {bundle} {under}\n{key}").map_err(io::Error::other)?;
         }
-        secret.lock(&text.into())
+        let sealed = secret.lock(&text.into())?;
+        match sealed.len() as u64 <= LONGEST {
+            true => Ok(sealed),
+            // Nobody would read it back.
+            false => Err(io::Error::other("there are too many keys")),
+        }
     }
 
     /// The list alone.
@@ -167,6 +188,15 @@ mod tests {
         let locked = secret.lock(&text.into()).unwrap();
         let keys = Keys::unlock(&secret, &locked).unwrap();
         assert_eq!((keys.all().len(), keys.of("").len()), (2, 2));
+    }
+
+    /// Nothing would read it again.
+    #[test]
+    fn a_list_thats_too_long_isnt_made() {
+        let (secret, mut keys) = (Secret::new("a recovery key"), Keys::default());
+        let long = "x".repeat(LONGEST as usize);
+        keys.add("", long.into(), None);
+        assert!(keys.lock(&secret).is_err());
     }
 
     /// What was made under an earlier key opens, and isn't sealed with again.

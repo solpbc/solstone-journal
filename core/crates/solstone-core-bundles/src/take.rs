@@ -930,6 +930,7 @@ fn again(error: &WorkError) -> WorkError {
         WorkError::NewerKey { since } => WorkError::NewerKey {
             since: since.clone(),
         },
+        WorkError::TakenOver => WorkError::TakenOver,
         WorkError::SourceGone => WorkError::SourceGone,
         WorkError::KeyNotConfirmed => WorkError::KeyNotConfirmed,
         WorkError::KeysNeedAnotherKey => WorkError::KeysNeedAnotherKey,

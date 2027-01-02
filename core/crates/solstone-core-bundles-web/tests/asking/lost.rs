@@ -17,6 +17,29 @@ async fn asks(desk: &Desk) -> (Value, Value) {
     (now["reason"]["bundle"].clone(), now["next"].clone())
 }
 
+/// Several pages, or one that's pressed twice. Each ask is written, and none
+/// gets in the way of another.
+#[tokio::test]
+async fn asks_at_the_same_moment() {
+    let desk = Desk::new();
+    desk.plug_in("BLUE", &[]);
+    let place = desk.turn_on("BLUE").await;
+    let before = desk.workspace().asks().unwrap().len();
+    let (check, stop) = (
+        format!("places/{place}/check"),
+        format!("places/{place}/stop"),
+    );
+    for _ in 0..8 {
+        let (check, stop) = (
+            || desk.does(&check, json!({})),
+            || desk.does(&stop, json!({})),
+        );
+        tokio::join!(check(), stop(), check(), stop(), check(), stop());
+    }
+    let asks = desk.workspace().asks().unwrap();
+    assert_eq!(asks.len() - before, 48);
+}
+
 #[tokio::test]
 async fn lost_and_brought_in_again() {
     let desk = Desk::new();
@@ -201,7 +224,9 @@ async fn found_again() {
     let solstone_core_bundles::Ask::Place { folder, kind, .. } = &asked.ask else {
         panic!("{asked:?}");
     };
-    let chosen = workspace.choose_place(folder, *kind, None, 1).unwrap();
+    let chosen = workspace
+        .choose_place(folder, *kind, None, 1, None, false)
+        .unwrap();
     assert_eq!(chosen.id, place);
     let now = desk.read("now").await;
     assert_eq!(
@@ -231,6 +256,45 @@ async fn found_again() {
         (&json!("failed"), &json!(code))
     );
     assert_eq!(desk.bundle(&old).await["state"], "lost");
+}
+
+/// It turned up, and was pulled out again before the work began. The folder that
+/// it was mounted on doesn't get an archive of its own.
+#[tokio::test]
+async fn found_and_gone_again() {
+    let desk = Desk::new();
+    let blue = desk.plug_in("BLUE", &[]);
+    desk.plug_in("OLD", &[("a.txt", "a")]);
+    let place = desk.turn_on("BLUE").await;
+    let old = desk.bring("OLD").await;
+    desk.work();
+    desk.does(&format!("places/{place}/lost"), json!({})).await;
+    desk.work();
+    let ours = blue.join("solstone-archive");
+    let away = desk.home().parent().unwrap().join("away");
+    for is_gone in [true, false] {
+        let pick = json!({"drive": desk.number_of("BLUE").await, "kind": "external"});
+        desk.does("places", pick).await;
+        if is_gone {
+            fs::rename(&ours, &away).unwrap();
+        }
+        desk.work();
+        let over = desk.read("places/new").await;
+        if is_gone {
+            assert_eq!(
+                (&over["state"], &over["code"]),
+                (&json!("failed"), &json!("place_gone"))
+            );
+            assert!(!ours.exists());
+            fs::rename(&away, &ours).unwrap();
+        } else {
+            assert_eq!(
+                (&over["state"], &over["place"]),
+                (&json!("done"), &json!(place))
+            );
+        }
+    }
+    assert_eq!(desk.bundle(&old).await["state"], "in_archive");
 }
 
 /// Any other drive can be mounted just where the lost one was.

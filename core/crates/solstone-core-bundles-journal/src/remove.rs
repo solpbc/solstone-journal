@@ -3,9 +3,11 @@
 
 //! Moves a bundle to the journal's Trash.
 
+use std::collections::HashSet;
+
 use solstone_core_bundles::WorkError;
 use solstone_core_import::bundle_trash;
-use solstone_core_removals::{Entry, Event, Surface};
+use solstone_core_removals::{Entry, Event, Surface, Unit};
 use solstone_core_trash::{Item, TrashError};
 
 use crate::{Bundles, Done, JournalError};
@@ -19,6 +21,17 @@ fn is_busy(error: &TrashError) -> bool {
 }
 
 impl Bundles<'_> {
+    /// The bundles that are in the Trash, or on their way there or back.
+    pub(crate) fn trashed(&self) -> Done<HashSet<String>> {
+        let items = solstone_core_trash::list(&self.journal);
+        let items = items.map_err(JournalError::NotRemoved)?.into_iter();
+        let bundles = items.filter_map(|item| match item.unit {
+            Unit::Bundle { id } => Some(id),
+            _ => None,
+        });
+        Ok(bundles.collect())
+    }
+
     /// The same as the Trash's item with this id, which the caller made up. Done
     /// twice, it's done once, also when the owner has it back by then.
     pub fn remove_as(&self, bundle: &str, item: &str, surface: Surface) -> Done<()> {

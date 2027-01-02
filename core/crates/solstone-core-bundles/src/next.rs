@@ -11,6 +11,7 @@ use std::collections::HashSet;
 
 use jiff::{SignedDuration, Timestamp};
 
+use crate::join::Coming;
 use crate::out::{OutRest, OutWait};
 use crate::place::Checks;
 use crate::workspace::{Pause, Rest, Saving, Since, Wait};
@@ -96,6 +97,9 @@ pub struct OnRecord {
     /// Something there is, or may be, for an earlier one. That's also so as long
     /// as it's behind.
     pub needs_earlier: bool,
+    /// It has bundles that the journal doesn't. Nothing there is checked before
+    /// that's over.
+    pub coming: Option<Coming>,
 }
 
 /// One thing to do, with the id it's about.
@@ -116,6 +120,8 @@ pub enum Todo {
     },
     /// Has the recovery key of now open a place, and not the one before.
     Renew(String),
+    /// Takes in what's on a place and not in the journal.
+    TakeIn(String),
     /// Removes what's left on a place of bundles that are gone, and has it know
     /// what the others are called by now.
     Tidy(String),
@@ -176,6 +182,10 @@ impl Records {
             let places = places();
             places.filter(|place| place.gone_at.is_none_or(|then| then != facts.since.mounts))
         };
+        let take_in = usable().filter(|place| {
+            let coming = place.coming.as_ref();
+            coming.is_some_and(|coming| goes_on(&coming.rest, coming.since.as_ref(), facts))
+        });
         let renew = usable().filter(|place| self.is_typed_in && place.needs_earlier);
         // Nothing is sealed for the recovery key before. The next one brings them.
         let has_new_names = |place: &OnRecord| place.has_new_names && !place.is_behind;
@@ -186,6 +196,8 @@ impl Records {
             .chain(imports)
             // Somebody waits for these.
             .chain(out(false))
+            // So do whoever just picked that drive.
+            .chain(take_in.map(|place| Todo::TakeIn(place.id.clone())))
             .chain(list.map(|bundle| Todo::List(bundle.id.clone())))
             .chain(sort.cloned().map(Todo::Sort))
             // That takes minutes, and a save can take days.
@@ -253,7 +265,7 @@ fn out_goes_on(rest: &OutRest, then: Option<&Since>, facts: &Facts) -> bool {
 
 fn wants_check(place: &OnRecord, now: Timestamp) -> bool {
     let checks = &place.checks;
-    if !place.holds_any {
+    if !place.holds_any || place.coming.is_some() {
         return false;
     }
     let is_past = |when: &str, days: i32| {

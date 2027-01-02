@@ -31,6 +31,8 @@ mod called;
 mod ending;
 mod erased;
 #[cfg(feature = "full-tests")]
+mod joined;
+#[cfg(feature = "full-tests")]
 mod killed;
 mod knowing;
 mod lost;
@@ -56,7 +58,13 @@ struct Journal {
 
 impl Room for Journal {
     fn spare(&self) -> io::Result<i64> {
-        Ok(self.spare.get())
+        // What's coming in takes some of it, until it's in or given up.
+        let coming = tree(&self.folder.path().join("bundles/.workspace/join"));
+        let taken = coming.values().map(|is| match is {
+            Is::File(bytes, ..) => bytes.len() as i64,
+            _ => 0,
+        });
+        Ok(self.spare.get() - taken.sum::<i64>())
     }
 }
 
@@ -69,8 +77,9 @@ impl Recovery for Journal {
         Ok(self.earlier.borrow().clone())
     }
 
-    fn is_typed_in(&self) -> io::Result<bool> {
-        Ok(self.typed_in.get())
+    fn typed_at(&self) -> io::Result<Option<i64>> {
+        let now = jiff::Timestamp::now().as_second();
+        Ok(self.typed_in.get().then_some(now))
     }
 
     fn bind(&self) -> Result<String, NotBound> {
@@ -609,7 +618,15 @@ fn steps_of(test: impl Fn(usize) -> bool + Sync) -> usize {
                     if at > last.load(Ordering::Relaxed) {
                         break;
                     }
-                    if !test(at) {
+                    // Whatever prints a panic by then may only say where.
+                    let done = catch_unwind(AssertUnwindSafe(|| test(at)));
+                    let goes_on = done.unwrap_or_else(|why| {
+                        let text = why.downcast_ref::<String>().map(String::as_str);
+                        let text = text.or(why.downcast_ref().copied());
+                        eprintln!("step {at}: {}", text.unwrap_or("?"));
+                        resume_unwind(why)
+                    });
+                    if !goes_on {
                         last.fetch_min(at, Ordering::Relaxed);
                     }
                 }
@@ -833,6 +850,22 @@ fn what_was_found_goes_along() {
     assert!(back.unlisted.is_empty() && back.damaged_pieces.is_empty());
     assert!(whole(&out, "insides-") == insides.as_bytes());
     assert!(whole(&out, "previews-") == previews);
+    // And so does what the journal keeps about it, but for where the list is.
+    let same = |name: &str| fs::read(out.path().join(&id).join("list/1").join(name)).unwrap();
+    assert!(same("bundle.json") == fs::read(batch_file(&desk, &id, "../../bundle.json")).unwrap());
+    let there: serde_json::Value = serde_json::from_slice(&same("batch.json")).unwrap();
+    let kept = fs::read_to_string(batch_file(&desk, &id, "batch.json")).unwrap();
+    let mut kept: serde_json::Value = serde_json::from_str(&kept).unwrap();
+    let kept = kept.as_object_mut().unwrap();
+    assert!(!kept.remove("lists").unwrap().as_array().unwrap().is_empty());
+    let saved = kept.remove("saved").unwrap();
+    let saved: jiff::Timestamp = saved.as_str().unwrap().parse().unwrap();
+    assert_eq!(there.as_object().unwrap(), kept);
+    let written = fs::metadata(out.path().join(&id).join("list/1/batch.json")).unwrap();
+    let written = jiff::Timestamp::try_from(written.modified().unwrap()).unwrap();
+    // Not every disk keeps billionths.
+    let apart = written.duration_since(saved).abs();
+    assert!(apart < jiff::SignedDuration::from_micros(1), "{apart}");
     // Any part of it that's lost is said.
     let record = fs::read_to_string(batch_file(&desk, &id, "batch.json")).unwrap();
     let record: serde_json::Value = serde_json::from_str(&record).unwrap();
@@ -1317,7 +1350,7 @@ fn keys_that_another_recovery_key_opens() {
     let added = stranger
         .workspace(drives)
         .add_place(desk.drive.path(), DriveKind::External);
-    assert!(matches!(added, Err(WorkError::PlaceNotOurs)));
+    assert!(matches!(added, Err(WorkError::NeedsKey)));
     assert!(!stranger.journal.bound.get());
     assert!(
         !stranger
@@ -1333,7 +1366,54 @@ fn keys_that_another_recovery_key_opens() {
     let place = fresh
         .workspace(drives)
         .add_place(desk.drive.path(), DriveKind::External);
-    assert_eq!(place.unwrap().id, two.place);
+    // The drive is that journal's now, and says so to the one that had it.
+    assert_ne!(place.unwrap().id, two.place);
+    let checked = desk.workspace(drives).check_place(&two.place);
+    assert!(matches!(checked, Err(WorkError::TakenOver)));
+    assert_eq!(desk.back().1.files, 4);
+}
+
+/// The same when one list there does open. It only has its own keys in it, so
+/// the others stay, whoever they're for.
+#[test]
+fn keys_that_another_recovery_key_opens_beside_one_that_opens() {
+    let two = Two::new();
+    let (desk, drives) = (&two.desk, &two.drives);
+    let other = KEY.replace('Z', "Y");
+    let strange = Desk::with_key(&other);
+    strange.place(drives);
+    let (list, _) = strange
+        .keys()
+        .into_iter()
+        .find(|(path, _)| *path != strange.own_keys())
+        .unwrap();
+    let keys = desk.drive.path().join("solstone-archive/keys");
+    fs::copy(&list, keys.join(list.file_name().unwrap())).unwrap();
+    *desk.journal.key.borrow_mut() = Some(other);
+    desk.journal.typed_in.set(true);
+    let before = tree(desk.drive.path());
+    for is_own_list_there in [true, false] {
+        if !is_own_list_there {
+            fs::remove_file(desk.own_keys()).unwrap();
+        }
+        let workspace = desk.workspace(drives);
+        for done in [
+            workspace.renew_place(&two.place),
+            workspace.check_place(&two.place).map(drop),
+        ] {
+            // The two that don't open are the same, so they aren't damaged. Next
+            // to its own list, which doesn't open either, they're from a change
+            // that this journal doesn't know.
+            let is_right = match done {
+                Err(WorkError::NewerKey { .. }) => is_own_list_there,
+                Err(WorkError::KeysNeedAnotherKey) => !is_own_list_there,
+                _ => false,
+            };
+            assert!(is_right, "{is_own_list_there} {done:?}");
+        }
+        same(&before, &tree(desk.drive.path()));
+    }
+    *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
     assert_eq!(desk.back().1.files, 4);
 }
 
@@ -1805,7 +1885,7 @@ fn a_drive_made_by_somebody_else() {
     let added = desk
         .workspace(&drives)
         .add_place(desk.drive.path(), DriveKind::External);
-    assert!(matches!(added, Err(WorkError::PlaceNotOurs)));
+    assert!(matches!(added, Err(WorkError::NeedsKey)));
     let out = tempfile::tempdir().unwrap();
     let back = recover(desk.drive.path(), out.path(), KEY, &AtomicBool::new(false));
     assert!(matches!(

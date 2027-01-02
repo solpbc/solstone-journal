@@ -54,6 +54,8 @@ impl Desk {
             kind: DriveKind::External,
             volume: None,
             number: 1,
+            typed: None,
+            joins: false,
         });
         self.work();
         let ended = self.workspace().place_ended().unwrap();
@@ -484,6 +486,8 @@ fn a_wrong_pick() {
             kind: DriveKind::External,
             volume: None,
             number,
+            typed: None,
+            joins: false,
         });
         desk.work();
         desk.workspace().place_ended().unwrap().code

@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 
 use crate::batch::{About, Batch, Print};
 use crate::entry::Entry;
-use crate::insides::Found;
+use crate::insides::{Found, LONGEST_PREVIEW};
 use crate::meter::hex;
 use crate::place::VERSION;
 use crate::workspace::{is_id, isnt_there, read_json};
@@ -197,7 +197,7 @@ impl Part {
             return Ok(None);
         };
         let end = at.checked_add(length);
-        if end.is_none_or(|end| end > self.previews.length) {
+        if length > LONGEST_PREVIEW || end.is_none_or(|end| end > self.previews.length) {
             return Err(io::ErrorKind::InvalidData.into());
         }
         let mut file = File::open(self.folder.join("previews"))?;

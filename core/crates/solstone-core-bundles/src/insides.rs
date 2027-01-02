@@ -193,6 +193,9 @@ impl Task {
     }
 }
 
+/// The longest preview there is. They're small pictures, and never near this.
+pub(crate) const LONGEST_PREVIEW: u64 = 1 << 20;
+
 /// What was found, and a preview that has no place yet.
 pub(crate) type Done = (Found, Option<Vec<u8>>);
 

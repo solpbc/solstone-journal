@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 use std::io::Read as _;
 
-use solstone_core_bundles::{LeftThere, NoPlace, Todo, WhichKey};
+use solstone_core_bundles::{Archive, LeftThere, OwnKey, Todo, WhichKey, WhoseKey};
 
 use super::*;
 
@@ -68,7 +68,7 @@ impl Desk {
     }
 
     /// Every sealed piece, as it is.
-    fn sealed_pieces(&self) -> Vec<(PathBuf, Vec<u8>)> {
+    pub(super) fn sealed_pieces(&self) -> Vec<(PathBuf, Vec<u8>)> {
         let pieces = self.pieces().into_iter();
         let read = |path: PathBuf| (path.clone(), fs::read(path).unwrap());
         pieces.map(read).collect()
@@ -93,7 +93,7 @@ impl Desk {
         all.filter_map(|list| self.bundles_in(&list, key)).collect()
     }
 
-    fn assert_reads_all(&self, drives: &dyn Disks, place: &str) {
+    pub(super) fn assert_reads_all(&self, drives: &dyn Disks, place: &str) {
         let checked = self.check(drives, place);
         assert!(checked.done && checked.bad.is_empty() && checked.no_key.is_empty());
         assert_eq!(checked.unknown, 0);
@@ -460,7 +460,8 @@ fn a_journal_from_before_the_change() {
     assert!(is_newer(desk.renew(drives, place).err()));
     let added = workspace.add_place(desk.drive.path(), DriveKind::External);
     assert!(is_newer(added.err()));
-    let chosen = workspace.choose_place(desk.drive.path(), DriveKind::External, None, 1);
+    let chosen =
+        workspace.choose_place(desk.drive.path(), DriveKind::External, None, 1, None, false);
     assert!(is_newer(chosen.err()));
     desk.put("name.txt", "three");
     let third = desk.list(drives);
@@ -709,7 +710,7 @@ fn a_damaged_list_is_for_no_newer_key() {
 }
 
 /// Nobody reads one that's this long. Gives back what was in it.
-fn makes_unreadable(list: &Path) -> Vec<u8> {
+pub(super) fn makes_unreadable(list: &Path) -> Vec<u8> {
     let bytes = fs::read(list).unwrap();
     let file = fs::File::options().write(true).open(list).unwrap();
     file.set_len(17 * 1024 * KIB as u64).unwrap();
@@ -1161,7 +1162,7 @@ fn what_a_lost_drive_has_keeps_its_key() {
         .unwrap();
     let other = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
     let workspace = desk.workspace(drives);
-    let new = workspace.choose_place(other.path(), DriveKind::External, None, 1);
+    let new = workspace.choose_place(other.path(), DriveKind::External, None, 1, None, false);
     let new = new.unwrap().id;
     desk.workspace(drives).note_pieces(gone).unwrap();
     fs::remove_dir_all(bundles.join(gone)).unwrap();
@@ -1289,7 +1290,11 @@ fn a_drive_that_isnt_on_record_has_a_newer_key() {
     let added = workspace.add_place(desk.drive.path(), DriveKind::External);
     assert!(matches!(added, Err(WorkError::NewerKey { .. })));
     let shown = workspace.drive(desk.drive.path()).unwrap();
-    assert_eq!(shown.refused, Some(NoPlace::NewerKey));
+    let newer = Archive {
+        key: WhoseKey::Newer,
+        own: Some(OwnKey::Change),
+    };
+    assert_eq!((shown.refused, shown.archive), (None, Some(newer)));
     same(&there, &tree(desk.drive.path()));
 
     // With the settings of now, or when the others there are only damaged, it's
@@ -1297,7 +1302,11 @@ fn a_drive_that_isnt_on_record_has_a_newer_key() {
     *desk.journal.key.borrow_mut() = Some(NEW.to_owned());
     *desk.journal.earlier.borrow_mut() = earlier;
     let shown = workspace.drive(desk.drive.path()).unwrap();
-    assert_eq!(shown.refused, None);
+    let same_key = Archive {
+        key: WhoseKey::Same,
+        own: None,
+    };
+    assert_eq!((shown.refused, shown.archive), (None, Some(same_key)));
     *desk.journal.key.borrow_mut() = Some(KEY.to_owned());
     desk.journal.earlier.take();
     let lists = fs::read_dir(desk.ours().join("keys")).unwrap();
@@ -1306,7 +1315,11 @@ fn a_drive_that_isnt_on_record_has_a_newer_key() {
     let whole = fs::read(&one).unwrap();
     fs::write(&one, &whole[..whole.len() - 1]).unwrap();
     let shown = workspace.drive(desk.drive.path()).unwrap();
-    assert_eq!(shown.refused, None);
+    let same_key = Archive {
+        key: WhoseKey::Same,
+        own: None,
+    };
+    assert_eq!((shown.refused, shown.archive), (None, Some(same_key)));
 }
 
 /// It's turned off, so nothing there changes. Its owner still has to know which

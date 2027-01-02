@@ -17,8 +17,8 @@ use solstone_core_bundles::Todo;
 use crate::key::{days_ago, groups_of};
 use crate::kit::Desk;
 
-const NEW: &str = "ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789";
-const THIRD: &str = "ZYXWVTSRQPNMKJHGFEDCBA9876543210ZYXWVTSRQPNMKJHGFEDCBA9876543210";
+pub const NEW: &str = "ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789";
+pub const THIRD: &str = "ZYXWVTSRQPNMKJHGFEDCBA9876543210ZYXWVTSRQPNMKJHGFEDCBA9876543210";
 
 impl Desk {
     fn changes_key(&self, days: i64) {
@@ -26,7 +26,7 @@ impl Desk {
     }
 
     /// As Backup does it.
-    fn changes_key_to(&self, key: &str, days: i64) {
+    pub fn changes_key_to(&self, key: &str, days: i64) {
         let file = self.journal().join("config/journal.json");
         let mut settings: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
         let backup = settings["backup"].as_object_mut().unwrap();
@@ -39,7 +39,7 @@ impl Desk {
         self.types_key(NEW, days);
     }
 
-    fn types_key(&self, key: &str, days: i64) {
+    pub fn types_key(&self, key: &str, days: i64) {
         set_recovery_key_confirmed(&self.journal(), true).unwrap();
         let all = KeyAnswer::All(key.to_owned());
         let right = try_recovery_key(&self.journal(), &all, days_ago(days)).unwrap();

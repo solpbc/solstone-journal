@@ -5,7 +5,7 @@
 //! from.
 
 use super::*;
-use solstone_core_bundles::{Held, KnownPlace, Looks, NoPlace, Todo};
+use solstone_core_bundles::{Archive, Held, KnownPlace, Looks, NoPlace, Todo, WhoseKey};
 
 impl Desk {
     pub(super) fn known(&self, drives: &dyn Disks) -> KnownPlace {
@@ -246,11 +246,17 @@ fn whether_a_drive_can_be_a_place() {
     // Another journal's place.
     let other = Desk::with_key(&KEY.chars().rev().collect::<String>());
     let shown = other.workspace(&drives).drive(drive).unwrap();
-    assert_eq!(shown.refused, Some(NoPlace::NotOurs));
+    assert_eq!((shown.place, shown.refused), (None, None));
+    assert_eq!(shown.archive.unwrap().key, WhoseKey::Other);
     // The same one's, which was put back and has no record of it.
     let again = Desk::new();
     let shown = again.workspace(&drives).drive(drive).unwrap();
     assert_eq!((shown.place, shown.refused), (None, None));
+    let same = Archive {
+        key: WhoseKey::Same,
+        own: None,
+    };
+    assert_eq!(shown.archive, Some(same));
 
     assert!(look(&drive.join("no")).is_none());
     assert!(look(&ours.join("README.txt")).is_none());

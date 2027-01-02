@@ -10,6 +10,7 @@ use std::sync::atomic::Ordering;
 use axum::http::Method;
 use serde_json::{Value, json};
 
+mod another;
 mod key;
 mod kit;
 mod lost;

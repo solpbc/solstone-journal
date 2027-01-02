@@ -18,6 +18,7 @@ use crate::What;
 use crate::intake::{Intake, given, have, is_drive};
 use crate::list::Source;
 use crate::place::{DriveKind, Whose};
+use crate::typed::Archive;
 use crate::walk::Walk;
 use crate::workspace::{Done, WorkError, Workspace};
 
@@ -44,6 +45,12 @@ pub struct ShownDrive {
     /// The place that's on it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub place: Option<String>,
+    /// What's on it is from another journal, or needs a key to be typed in.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub archive: Option<Archive>,
+    /// An archive is already where a place on it would begin. Not for showing.
+    #[serde(skip)]
+    pub goes_on: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -52,11 +59,12 @@ pub enum NoPlace {
     JournalsOwn,
     /// Which disk it's on can't be told.
     CantTell,
-    /// It has a folder like ours, and nothing of ours opens there.
+    /// It has a folder like ours, and there's no archive in it.
     NotOurs,
-    /// It's ours, and its recovery key is newer than this journal.
-    NewerKey,
     CantWrite,
+    /// It has an archive that isn't this journal's, and this one saves to another
+    /// drive already.
+    OneDrive,
 }
 
 /// What somebody is about to bring in.
@@ -91,6 +99,16 @@ pub enum Looks {
     Files,
 }
 
+enum On {
+    Nothing,
+    /// The one of this journal with that id, and whether it's in no other
+    /// folder there.
+    Place(String, bool),
+    /// Another journal's, or one that this journal had. And whether another
+    /// drive is in use.
+    Archive(Archive, bool),
+}
+
 impl Workspace<'_> {
     /// The folders that drives are mounted on, and nothing that somebody
     /// wouldn't call a drive. No drive is asked for this.
@@ -111,15 +129,22 @@ impl Workspace<'_> {
         if share == Some(true) && !is_around(&folder, &self.journal) {
             return None;
         }
+        let (mut archive, mut goes_on) = (None, false);
         let (refused, place) = match share {
             Some(true) => (Some(NoPlace::JournalsOwn), None),
             None => (Some(NoPlace::CantTell), None),
             Some(false) if !keeps_what_it_says(&folder) => (Some(NoPlace::CantTell), None),
-            Some(false) => match self.place_on(&folder) {
-                Ok(Some(place)) => (None, Some(place)),
-                Ok(None) if is_read_only(&folder) => (Some(NoPlace::CantWrite), None),
-                Ok(None) => (None, None),
-                Err(WorkError::NewerKey { .. }) => (Some(NoPlace::NewerKey), None),
+            Some(false) => match self.what_is_on(&folder) {
+                Ok(On::Place(place, is_right_there)) => {
+                    goes_on = is_right_there;
+                    (None, Some(place))
+                }
+                Ok(_) if is_read_only(&folder) => (Some(NoPlace::CantWrite), None),
+                Ok(On::Nothing) => (None, None),
+                Ok(On::Archive(there, is_one_more)) => {
+                    (archive, goes_on) = (Some(there), true);
+                    (is_one_more.then_some(NoPlace::OneDrive), None)
+                }
                 Err(_) => (Some(NoPlace::NotOurs), None),
             },
         };
@@ -132,6 +157,8 @@ impl Workspace<'_> {
             refused,
             opens: fs::read_dir(&folder).is_ok(),
             place,
+            archive,
+            goes_on,
             folder,
         })
     }
@@ -144,25 +171,29 @@ impl Workspace<'_> {
         })
     }
 
-    /// The place of ours that's on a drive. An error when something else is
-    /// where it would be.
-    fn place_on(&self, folder: &Path) -> Done<Option<String>> {
-        if let Some(secret) = self.secret_if_any()? {
-            for place in self.places_on_record()? {
-                let at = folder.join(place.inside.path());
-                match self.whose(&place, &at, &secret) {
-                    Ok(Whose::Ours(_)) => return Ok(Some(place.id)),
-                    Ok(Whose::Newer(since)) => return Err(WorkError::NewerKey { since }),
-                    _ => {}
-                }
-            }
-            // From a journal that was put back, or a place that was let go of.
-            if self.is_free(folder, &secret)? {
-                return Ok(None);
-            }
-            return Err(WorkError::PlaceNotOurs);
+    /// What a place on this drive would begin with. An error when something else
+    /// is where it would be.
+    fn what_is_on(&self, folder: &Path) -> Done<On> {
+        let places = self.places_on_record()?;
+        if let Some(sealed) = self.sealed_on(folder)? {
+            let mut used = places.iter().filter(|place| place.is_in_use()).peekable();
+            let is_one_more = used.peek().is_some() && !used.any(|place| sealed.is_of(&place.id));
+            return Ok(On::Archive(self.archive(&sealed)?, is_one_more));
         }
-        Ok(None)
+        let Some(secret) = self.secret_if_any()? else {
+            return Ok(On::Nothing);
+        };
+        for place in places {
+            let at = folder.join(place.inside.path());
+            if matches!(self.whose(&place, &at, &secret), Ok(Whose::Ours(_))) {
+                return Ok(On::Place(place.id, at == folder));
+            }
+        }
+        // From a place that was let go of.
+        match self.is_free(folder, &secret)? {
+            true => Ok(On::Nothing),
+            false => Err(WorkError::PlaceNotOurs),
+        }
     }
 
     /// Whether a volume is one of ours that the owner said is lost. Its drive is

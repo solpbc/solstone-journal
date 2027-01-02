@@ -11,6 +11,7 @@ use serde::Serialize;
 
 use crate::check::Progress;
 use crate::entry::What;
+use crate::join::Coming;
 use crate::place::{Checks, DriveKind, Hold, KeyList, LeftThere, Place, nearest};
 use crate::read::{Content, Parts};
 use crate::seal::print_of;
@@ -59,6 +60,24 @@ pub struct KnownPlace {
     /// None when the recovery key of now opens it, and no other does.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<PlaceKey>,
+    /// Another journal uses it now.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub taken_over: bool,
+    /// It was being taken over from another journal, and that didn't get to its
+    /// end. Its recovery key has to be typed in again.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub needs_key: bool,
+    /// Bundles are coming in from it, or that stopped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coming: Option<Coming>,
+    /// Bundles that couldn't come in, with how many pieces there are of each.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub unlisted: BTreeMap<String, u64>,
+    /// How many pieces there no key opens.
+    pub unknown_pieces: u64,
+    /// Another recovery key still opens something there.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub other_keys: bool,
 }
 
 impl KnownPlace {
@@ -72,6 +91,17 @@ impl KnownPlace {
     pub fn has_newer_key(&self) -> bool {
         let key = self.key.as_ref();
         key.is_some_and(|key| key.is == WhichKey::Newer)
+    }
+
+    /// Nothing here can read or write there, and plugging it in doesn't change
+    /// that.
+    pub fn is_out_of_reach(&self) -> bool {
+        self.taken_over || self.needs_key || self.has_newer_key()
+    }
+
+    /// Not everything that's on it was read.
+    pub fn is_unread(&self) -> bool {
+        self.coming.is_some() || !self.unlisted.is_empty() || self.unknown_pieces > 0
     }
 }
 
@@ -90,14 +120,6 @@ pub enum WhichKey {
 pub(crate) struct Prints {
     pub(crate) now: Option<String>,
     earlier: Vec<(String, i64)>,
-}
-
-impl Prints {
-    /// One was replaced before the other was, or before the one of now.
-    pub(crate) fn is_before(&self, one: &str, other: &str) -> bool {
-        let at = |key: &str| self.earlier.iter().position(|(print, _)| print == key);
-        at(one).is_some_and(|one| at(other).is_none_or(|other| one < other))
-    }
 }
 
 /// Which other recovery key a place needs, or may need.
@@ -228,15 +250,26 @@ impl Workspace<'_> {
             let top = top_of(&folder, &inside);
             let is_mounted = top.is_some_and(|top| volumes.iter().any(|volume| volume == top));
             let was_there = place.gone_at != Some(mounts);
-            let going = self.passwords_to_remove(&place);
+            // Nothing of this journal's goes from a drive that another one has.
+            let going = match place.taken_over {
+                Some(_) => Vec::new(),
+                None => self.passwords_to_remove(&place),
+            };
             // Until the journal has that key itself, as when its own settings are
             // put back. A drive that isn't used is never asked again.
             let newer = place.newer.as_ref();
             let newer = newer.filter(|since| !changes.contains(since));
             let key = PlaceKey::of(&place, &prints, newer);
+            // What this journal knows of its keys says nothing any more.
+            let is_its_own = place.taken_over.is_none() && place.taking.is_none();
+            let key = key.filter(|_| is_its_own);
             // Plugged in again, it's still no use to this journal.
             let is_newer = key.as_ref().is_some_and(|key| key.is == WhichKey::Newer);
-            let shown = self.shown(&place, is_mounted && was_there && !is_newer);
+            let is_ours = !is_newer && is_its_own;
+            let shown = self.shown(&place, is_mounted && was_there && is_ours);
+            // Of one without any, all that's there is its key.
+            let unlisted = place.unlisted.iter().filter(|(_, pieces)| **pieces > 0);
+            let unlisted = unlisted.map(|(id, pieces)| (id.clone(), *pieces));
             Ok(KnownPlace {
                 id: shown.id,
                 kind: shown.kind,
@@ -256,6 +289,12 @@ impl Workspace<'_> {
                 passwords_to_go: going,
                 left: shown.left,
                 key,
+                taken_over: place.taken_over.is_some(),
+                needs_key: place.taking.is_some(),
+                coming: place.coming.clone(),
+                unlisted: unlisted.collect(),
+                unknown_pieces: place.unknown_pieces,
+                other_keys: place.other_keys && is_its_own,
             })
         });
         known.collect()
@@ -288,7 +327,15 @@ impl Workspace<'_> {
                 full: true,
                 checked: String::new(),
                 unreadable: 0,
-                stale: false,
+                // Nobody here can say anything about what another journal uses.
+                // And nobody knows yet what there is on one that wasn't looked
+                // through.
+                stale: place.taken_over.is_some()
+                    || place.taking.is_some()
+                    || place
+                        .coming
+                        .as_ref()
+                        .is_some_and(|it| !it.is_all_looked_at()),
             };
             for (number, hold) in batches {
                 all.full &= hold.full;

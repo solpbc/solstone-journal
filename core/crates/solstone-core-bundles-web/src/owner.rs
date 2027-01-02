@@ -69,6 +69,12 @@ pub(crate) struct Picked {
     /// after that.
     #[serde(default)]
     pub(crate) settled: bool,
+    /// It had an archive on it, and what's in that comes into the journal.
+    #[serde(default)]
+    pub(crate) joins: bool,
+    /// The place that it was already, when that's tried again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) place: Option<String>,
 }
 
 impl Owner {
@@ -130,6 +136,16 @@ impl Archive {
         self.says(change)
     }
 
+    /// Writes down the next try with a drive, and gives its number. For whoever
+    /// is writing already.
+    pub(crate) fn picks(&self, pick: impl FnOnce(u64) -> Picked) -> Answer<u64> {
+        self.says(|owner| {
+            let number = owner.picked.as_ref().map_or(1, |picked| picked.number + 1);
+            owner.picked = Some(pick(number));
+            number
+        })
+    }
+
     /// The same for whoever is writing already.
     pub(crate) fn says<T>(&self, change: impl FnOnce(&mut Owner) -> T) -> Answer<T> {
         let workspace = self.workspace();
@@ -167,6 +183,8 @@ mod tests {
                 folder: "/drives/a".into(),
                 volume: None,
                 settled: false,
+                joins: false,
+                place: None,
             })
         };
         let ended = |number| Ended {

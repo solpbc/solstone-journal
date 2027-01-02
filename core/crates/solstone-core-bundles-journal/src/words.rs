@@ -133,6 +133,11 @@ fn behind(one: &NotIn, locale: &str) -> String {
         (Behind::OnItsWay, _) => "journal.window.archive.text.behind.on.its.way",
         (Behind::Damaged, _) => "journal.window.archive.text.behind.damaged",
         (Behind::InTrash, _) => "journal.window.archive.text.behind.in.trash",
+        (Behind::NoList, place) => {
+            let drive = place.as_deref().map(on_a_line).unwrap_or_default();
+            let id = "journal.window.archive.text.behind.no.list";
+            return strings(locale, id, [("drive", &drive)]);
+        }
         (Behind::OnlyOnLost, place) => {
             let drive = place.as_deref().map(on_a_line).unwrap_or_default();
             return strings(

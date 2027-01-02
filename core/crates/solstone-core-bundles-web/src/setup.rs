@@ -11,19 +11,26 @@ use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
+use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use solstone_core_backup::{adopt_recovery_key, is_recovery_key, parse_recovery_key};
 use solstone_core_bundles::{
-    Ask, DriveKind, KEPT_FAILING, KnownPlace, NoPlace, ShownDrive, Tone, WorkError, by_hand, stars,
+    Ask, DriveKind, KEPT_FAILING, KnownPlace, NoPlace, NotOpened, OwnKey, Sealed, ShownDrive, Tone,
+    Typed, WhoseKey, WorkError, by_hand, stars,
 };
 
 use crate::Archive;
 use crate::answer::{Answer, No, act, body, code_of, done, failed, read};
 use crate::bundles::{Records, in_list, last};
+use crate::key::{refused, unreadable};
 use crate::owner::{Picked, name};
 
 /// How long a drive has to say something about itself.
 pub(crate) const DRIVE: Duration = Duration::from_secs(3);
+
+/// The same, when its owner has just typed its recovery key and waits for that.
+const TYPED: Duration = Duration::from_secs(20);
 
 /// A drive that was listed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -153,7 +160,7 @@ fn no_place(why: NoPlace) -> &'static str {
         NoPlace::JournalsOwn => "journals_own",
         NoPlace::CantTell => "cant_tell",
         NoPlace::NotOurs => "not_ours",
-        NoPlace::NewerKey => "newer_key",
+        NoPlace::OneDrive => "one_drive",
         NoPlace::CantWrite => "cant_write",
     }
 }
@@ -201,6 +208,17 @@ fn shown(number: String, records: &Records, drive: ShownDrive) -> Value {
     } else if let Some(kind) = drive.kind {
         out.insert("stars".into(), stars([(kind, Tone::Fresh)]).into());
     }
+    if let Some(there) = drive.archive {
+        let whose = match there.key {
+            WhoseKey::Same => "same_key",
+            WhoseKey::Newer => "newer_key",
+            WhoseKey::Other => "other",
+        };
+        out.insert("archive".into(), whose.into());
+        if let Some(own) = there.own {
+            out.insert("own".into(), json!(own));
+        }
+    }
     let places = records.places.iter().chain(&records.lost);
     let mut places = places.chain(&records.unused);
     let place = places.find(|place| Some(&place.id) == drive.place.as_ref());
@@ -221,6 +239,8 @@ fn shown(number: String, records: &Records, drive: ShownDrive) -> Value {
     out.into()
 }
 
+/// The keys are as their owner typed them. They go no further than the request
+/// they came with, and no drive is asked anything by whoever has them.
 #[derive(Deserialize)]
 struct Pick {
     drive: String,
@@ -228,6 +248,14 @@ struct Pick {
     name: Option<String>,
     #[serde(default)]
     internal_ok: bool,
+    /// The recovery key of the archive that's on the drive.
+    key: Option<String>,
+    /// The journal's own, when it was typed in too long ago.
+    own_key: Option<String>,
+    /// The owner was told that this journal takes the key for its own. It does
+    /// when it has none, and then it's in the next backup too.
+    #[serde(default)]
+    becomes_own: bool,
 }
 
 /// Has a drive tried out. It's the only place once that worked.
@@ -235,53 +263,148 @@ pub(crate) async fn add(State(archive): State<Arc<Archive>>, bytes: Bytes) -> Re
     act(archive, move |archive| {
         let pick: Pick = body(&bytes)?;
         let own = pick.name.as_deref().map(name).transpose()?;
-        if !archive.workspace().has_a_key()? {
+        let has_a_key = archive.workspace().has_a_key()?;
+        // One that nobody confirmed is a key too.
+        let has_none = !has_a_key && archive.tools.recovery.key()?.is_none();
+        if !has_a_key && !(has_none && pick.key.is_some()) {
             return Err(No::now("no_recovery_key"));
+        }
+        if pick.key.is_some() && pick.becomes_own != has_none {
+            // The page is from before that changed, and said something else.
+            return Err(No::now("not_told"));
         }
         let seen = archive.drive(&pick.drive)?;
         let of = seen.folder.clone();
-        let told = archive.of_drive(&of, DRIVE, {
+        let is_typed = pick.key.is_some();
+        let told = archive.of_drive(&of, if is_typed { TYPED } else { DRIVE }, {
             let of = of.clone();
-            move |workspace| workspace.drive(&of)
+            move |workspace| {
+                let drive = workspace.drive(&of);
+                let is_wanted = is_typed && drive.as_ref().is_some_and(|on| on.archive.is_some());
+                let sealed = is_wanted.then(|| workspace.sealed_on(&of));
+                (drive, sealed)
+            }
         });
+        if told.is_none() && is_typed {
+            return Err(No::now("drive_quiet"));
+        }
         // One that says nothing right now gets its time in the background.
         let (mut kind, mut volume) = (pick.kind, seen.volume.clone());
         let mut name = last(&of);
-        if let Some(told) = told {
+        let (mut joins, mut goes_on, mut with) = (false, false, None);
+        if let Some((told, sealed)) = told {
             let drive = told.ok_or_else(|| No::now("drive_gone"))?;
             volume = seen.still(drive.volume)?;
             name = drive.name;
             if let Some(why) = drive.refused {
                 return Err(No::now(no_place(why)));
             }
+            if is_typed && !drive.goes_on {
+                // The one that the key is for was unplugged, and this is another.
+                return Err(No::now("drive_gone"));
+            }
             // The owner only says it when the computer can't.
             kind = drive.kind.unwrap_or(kind);
+            (joins, goes_on) = (drive.archive.is_some(), drive.goes_on);
+            let there = drive.archive.filter(|there| there.key != WhoseKey::Same);
+            with = there.map(|there| (there.own, sealed));
         }
         if kind == DriveKind::Internal && !pick.internal_ok {
             return Err(No::now("internal_needs_yes"));
         }
+        if with.is_none() && !has_a_key {
+            return Err(No::now("no_recovery_key"));
+        }
+        let typed = match with {
+            None => None,
+            Some((own, sealed)) => {
+                let key = pick.key.ok_or_else(|| No::now("needs_key"))?;
+                // It went between the two questions.
+                let sealed = sealed.ok_or_else(|| No::now("drive_gone"))?;
+                let sealed = sealed.map_err(|error| match error {
+                    WorkError::PlaceGone => No::now("drive_gone"),
+                    error => error.into(),
+                })?;
+                let sealed = sealed.ok_or_else(|| No::now("drive_gone"))?;
+                match has_a_key {
+                    true => archive.opened_with(&sealed, &key, own, pick.own_key.as_deref())?,
+                    false => archive.becomes_own(&sealed, &key)?,
+                }
+            }
+        };
         let _writing = archive.writing();
-        let number = archive.says(|owner| {
-            let number = owner.picked.as_ref().map_or(1, |picked| picked.number + 1);
-            owner.picked = Some(Picked {
-                number,
-                name: own.unwrap_or(name),
-                kind,
-                folder: of.clone(),
-                volume: volume.clone(),
-                settled: false,
-            });
-            number
+        let number = archive.picks(|number| Picked {
+            number,
+            name: own.unwrap_or(name),
+            kind,
+            folder: of.clone(),
+            volume: volume.clone(),
+            settled: false,
+            joins,
+            place: None,
         })?;
         archive.wants(&Ask::Place {
             folder: of,
             kind,
             volume,
             number,
+            typed,
+            joins: goes_on,
         })?;
         Ok(json!({"try": number}))
     })
     .await
+}
+
+/// The key as it's meant, when it opens what's on the drive.
+fn opens(sealed: &Sealed, key: &str) -> Answer<String> {
+    let key = parse_recovery_key(key).map_err(|_| No::now("wrong_recovery_key"))?;
+    match sealed.open(&key) {
+        Ok(()) => Ok(key),
+        Err(NotOpened::WrongKey) => Err(No::now("wrong_recovery_key")),
+        Err(NotOpened::Damaged) => Err(No::now("keys_damaged")),
+        Err(NotOpened::NewerVersion) => Err(No::now("place_newer_version")),
+    }
+}
+
+impl Archive {
+    /// What opens a drive that another journal used, for the work in the
+    /// background.
+    fn opened_with(
+        &self,
+        sealed: &Sealed,
+        key: &str,
+        own: Option<OwnKey>,
+        own_key: Option<&str>,
+    ) -> Answer<Option<Typed>> {
+        let key = opens(sealed, key)?;
+        match (own, own_key) {
+            (None, _) => {}
+            (Some(OwnKey::Change), _) => return Err(No::now("own_key_first")),
+            (Some(OwnKey::Type), None) => return Err(No::now("own_key_needed")),
+            (Some(OwnKey::Type), Some(own)) => {
+                let now = Timestamp::now().as_second();
+                let is_it = is_recovery_key(&self.journal, own, now).map_err(unreadable)?;
+                if !is_it.map_err(refused)? {
+                    return Err(No::now("wrong_own_key"));
+                }
+            }
+        }
+        Ok(Some(self.workspace().typed(sealed, &key)?))
+    }
+
+    /// This journal has no key, and takes the drive's for its own. Nothing else
+    /// has to be kept then.
+    fn becomes_own(&self, sealed: &Sealed, key: &str) -> Answer<Option<Typed>> {
+        let (key, now) = (opens(sealed, key)?, Timestamp::now().as_second());
+        // Any other list there could be for a key that came after this one.
+        let is_taken = sealed.is_all_for(&key)
+            && adopt_recovery_key(&self.journal, &key, now).map_err(unreadable)?;
+        match is_taken {
+            true => Ok(None),
+            false => Err(No::now("no_recovery_key")),
+        }
+    }
 }
 
 /// How the last pick is going, or how it went.
@@ -313,7 +436,11 @@ pub(crate) async fn newest(State(archive): State<Arc<Archive>>) -> Response {
         if workspace.drives().contains(&picked.folder) {
             out["drive"] = archive.drive_number(&picked.folder, picked.volume).into();
         }
-        let (state, code) = match ended {
+        let (mut state, mut code) = match ended {
+            _ if picked.place.is_some() => {
+                out["place"] = picked.place.into();
+                ("done", None)
+            }
             Some(ended) => match ended.code {
                 Some(code) => ("failed", Some(code)),
                 None => {
@@ -327,6 +454,30 @@ pub(crate) async fn newest(State(archive): State<Arc<Archive>>) -> Response {
         };
         if state == "working" && workspace.waits_for_a_drive() {
             out["quiet"] = true.into();
+        }
+        if picked.joins {
+            out["joins"] = true.into();
+            if state == "working" {
+                out["step"] = "reading".into();
+                if out.get("quiet").is_some() {
+                    out["waits"] = "drive".into();
+                }
+            }
+        }
+        if let Some(id) = out["place"].as_str() {
+            let records = Records::of(archive)?;
+            let place = records.places.iter().find(|place| place.id == id);
+            if let Some(mut coming) = place.and_then(|place| records.coming(place)) {
+                // It's the journal's, and what's on it isn't yet. Nobody may have
+                // known that when it was picked.
+                out["joins"] = true.into();
+                code = coming.code.take();
+                state = if code.is_some() { "failed" } else { "working" };
+                let coming = json!(coming);
+                for (name, value) in coming.as_object().into_iter().flatten() {
+                    out[name] = value.clone();
+                }
+            }
         }
         out["state"] = state.into();
         if code.as_ref() == Some(&WorkError::PlaceInUse.to_string()) {

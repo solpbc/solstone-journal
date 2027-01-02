@@ -48,6 +48,9 @@ pub(crate) struct Key {
     /// From then on nothing counts until it's done.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) stops: Option<String>,
+    /// There's one, and its owner never said that they have it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) unconfirmed: bool,
     /// It was on a screen just before it was tested, so that says little yet.
     #[serde(skip)]
     pub(crate) is_to_be_done_again: bool,
@@ -56,7 +59,10 @@ pub(crate) struct Key {
 impl Key {
     pub(crate) fn of(archive: &Archive, now: Timestamp, zone: &TimeZone) -> Answer<Self> {
         if !archive.workspace().has_a_key()? {
-            return Ok(Self::default());
+            return Ok(Self {
+                unconfirmed: archive.tools.recovery.key()?.is_some(),
+                ..Self::default()
+            });
         }
         let Some(test) = recovery_key_test(&archive.journal).map_err(unreadable)? else {
             return Ok(Self {
@@ -76,6 +82,7 @@ impl Key {
             tested: day_of(test.at),
             due: day_of(test.due),
             stops: day_of(test.stops),
+            unconfirmed: false,
             is_to_be_done_again: test.was_on_screen,
         })
     }
@@ -87,11 +94,11 @@ impl Key {
 }
 
 /// Its own words can have the path.
-fn unreadable(_: BackupError) -> No {
+pub(crate) fn unreadable(_: BackupError) -> No {
     std::io::Error::from(std::io::ErrorKind::InvalidData).into()
 }
 
-fn refused(refusal: KeyTestRefusal) -> No {
+pub(crate) fn refused(refusal: KeyTestRefusal) -> No {
     No::now(match refusal {
         KeyTestRefusal::NoKey => "no_recovery_key",
         KeyTestRefusal::NotAsked => "not_asked",

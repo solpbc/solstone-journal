@@ -89,7 +89,7 @@ fn killed_at_every_record() {
         // It's lost, another one takes its place, and then it's there again.
         let other = tempfile::tempdir_in(desk.drive.path().parent().unwrap()).unwrap();
         let pick = |workspace: &Workspace<'_>, folder: &Path| {
-            let chosen = workspace.choose_place(folder, DriveKind::External, None, 1);
+            let chosen = workspace.choose_place(folder, DriveKind::External, None, 1, None, false);
             chosen.map(drop)
         };
         done(&|workspace| workspace.lose_place(&place, "2027-01-02T03:04:05Z"));

@@ -4,6 +4,7 @@
 //! Sealing, with `age`. The official program opens everything this makes.
 
 use std::io::{self, BufRead, Read, Write};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use age::secrecy::{ExposeSecret, SecretString};
 use age::stream::{StreamReader, StreamWriter};
@@ -34,12 +35,76 @@ fn cost() -> u8 {
     COST
 }
 
+#[cfg(any(test, feature = "full-tests"))]
+thread_local! {
+    static TRIES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// For tests: how many times this thread tried to open a list.
+#[cfg(feature = "full-tests")]
+#[doc(hidden)]
+pub fn lists_tried() -> usize {
+    TRIES.get()
+}
+
 /// The most that's spent on opening a list somebody else can have written.
 const MOST_COST: u8 = 18;
 /// How a file starts that only a passphrase opens.
 pub(crate) const LIST: &[u8] = b"age-encryption.org/v1\n-> scrypt ";
 /// The space a sealed file's header can take. Ours are under 2 KiB.
 const HEADER: usize = 16 * 1024;
+
+/// What came of trying to open something. Each try is slow on purpose, and a
+/// question about one drive comes back to the same lists again and again. It
+/// holds what was opened, so nothing keeps it longer than such a question.
+#[derive(Clone, Default)]
+pub(crate) struct Tries(Arc<Mutex<Vec<Try>>>);
+
+struct Try {
+    /// Of the secret.
+    print: String,
+    /// Of every byte of what it was tried on.
+    sealed: [u8; 32],
+    came: Came,
+}
+
+/// None when it was sealed with something else, and none in that when it was
+/// this and isn't whole.
+type Came = Option<Option<SecretString>>;
+
+impl Tries {
+    const MOST: usize = 32;
+    const MOST_TEXT: usize = 4 << 20;
+
+    fn on(&self, secret: &SecretString, sealed: &[u8]) -> Came {
+        let print = print_of(secret.expose_secret());
+        let sha256: [u8; 32] = Sha256::digest(sealed).into();
+        let is_it = |one: &&Try| one.print == print && one.sealed == sha256;
+        if let Some(one) = self.all().iter().find(is_it) {
+            return one.came.clone();
+        }
+        // Not while it's locked, or others would wait for it.
+        let came = came_of(secret, sealed);
+        let long = |one: &Try| {
+            let text = one.came.iter().flatten();
+            text.map(|text| text.expose_secret().len()).sum::<usize>()
+        };
+        let mut all = self.all();
+        all.push(Try {
+            print,
+            sealed: sha256,
+            came: came.clone(),
+        });
+        while all.len() > Self::MOST || all.iter().map(long).sum::<usize>() > Self::MOST_TEXT {
+            all.remove(0);
+        }
+        came
+    }
+
+    fn all(&self) -> std::sync::MutexGuard<'_, Vec<Try>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
 
 /// What opens a list of keys. It's worked out from the recovery key, one way,
 /// in steps that can be done by hand.
@@ -49,6 +114,11 @@ pub struct Secret {
     /// From recovery keys before this one, the last one first. They open what
     /// was sealed then, and nothing is sealed with them any more.
     earlier: Vec<SecretString>,
+    /// Somebody typed one in for what this is for now.
+    has_typed: bool,
+    /// How many of them are this journal's own. The typed one comes after those.
+    own: usize,
+    tried: Option<Tries>,
 }
 
 /// Tells a secret from others, and says nothing about it.
@@ -63,7 +133,16 @@ impl Secret {
         Self {
             now: solstone_core_backup::bundle_secret(recovery_key).into(),
             earlier: Vec::new(),
+            has_typed: false,
+            own: 0,
+            tried: None,
         }
+    }
+
+    /// Knows what came of it when the journal's own were tried before.
+    pub(crate) fn that_tried(self, tried: Option<&Tries>) -> Self {
+        let tried = tried.cloned();
+        Self { tried, ..self }
     }
 
     /// The same, for a journal that had others before. They're in the order
@@ -72,7 +151,43 @@ impl Secret {
         let others = earlier.into_iter().rev().map(|one| one.secret);
         let others = others.filter(|secret| secret != self.now.expose_secret());
         self.earlier = others.map(SecretString::from).collect();
+        self.own = self.earlier.len();
         self
+    }
+
+    /// The same, for a drive that another journal used. What was sealed there
+    /// with this opens too, and nothing is ever sealed with it, or known
+    /// about it later.
+    pub(crate) fn with_typed(mut self, typed: SecretString) -> Self {
+        self.tried = None;
+        let is_it = |secret: &SecretString| secret.expose_secret() == typed.expose_secret();
+        if !self.all().any(is_it) {
+            self.earlier.push(typed);
+        }
+        self.has_typed = true;
+        self
+    }
+
+    /// For [`Secret::with_typed`].
+    pub(crate) fn typed(&self) -> &SecretString {
+        &self.now
+    }
+
+    pub(crate) fn has_typed(&self) -> bool {
+        self.has_typed
+    }
+
+    /// Whether it's the print of one of this journal's own.
+    pub(crate) fn is_own(&self, print: &str) -> bool {
+        let mut own = self.all().take(1 + self.own);
+        own.any(|secret| print_of(secret.expose_secret()) == print)
+    }
+
+    /// One was replaced before the other was, or before the one of now.
+    pub(crate) fn is_before(&self, one: &str, other: &str) -> bool {
+        let print = |secret: &SecretString| print_of(secret.expose_secret());
+        let at = |of: &str| self.earlier.iter().position(|secret| print(secret) == of);
+        at(one).is_some_and(|one| at(other).is_none_or(|other| one > other))
     }
 
     /// Whether that's the key everything is sealed for.
@@ -99,7 +214,7 @@ impl Secret {
 
     /// Whether it was sealed with this. The rest of it can still be damaged.
     pub(crate) fn fits(&self, sealed: &[u8]) -> bool {
-        self.all().any(|secret| begin(secret, sealed).is_some())
+        self.all().any(|secret| self.came(secret, sealed).is_some())
     }
 
     /// None when it isn't ours, or isn't whole.
@@ -109,15 +224,30 @@ impl Secret {
 
     /// The same, and the print of what it was sealed with.
     pub(crate) fn opened(&self, sealed: &[u8]) -> Option<(SecretString, String)> {
-        let begins = |secret| Some((begin(secret, sealed)?, secret));
-        let (mut opened, secret) = self.all().find_map(begins)?;
-        let mut text = String::new();
-        opened.read_to_string(&mut text).ok()?;
-        Some((text.into(), print_of(secret.expose_secret())))
+        let came = |secret| Some((self.came(secret, sealed)?, secret));
+        let (text, secret) = self.all().find_map(came)?;
+        Some((text?, print_of(secret.expose_secret())))
+    }
+
+    fn came(&self, secret: &SecretString, sealed: &[u8]) -> Came {
+        match &self.tried {
+            Some(tried) => tried.on(secret, sealed),
+            None => came_of(secret, sealed),
+        }
     }
 }
 
+fn came_of(secret: &SecretString, sealed: &[u8]) -> Came {
+    let mut opened = begin(secret, sealed)?;
+    let mut text = String::new();
+    let read = opened.read_to_string(&mut text);
+    let text = SecretString::from(text);
+    Some(read.is_ok().then_some(text))
+}
+
 fn begin<'a>(secret: &SecretString, sealed: &'a [u8]) -> Option<impl Read + use<'a>> {
+    #[cfg(any(test, feature = "full-tests"))]
+    TRIES.set(TRIES.get() + 1);
     let mut with = age::scrypt::Identity::new(secret.clone());
     with.set_max_work_factor(MOST_COST);
     open([&with as &dyn age::Identity], sealed).ok()
@@ -155,26 +285,47 @@ pub(crate) fn open_with<'k, R: BufRead>(
     keys: impl IntoIterator<Item = &'k Key>,
     from: R,
 ) -> io::Result<StreamReader<R>> {
-    open(
-        keys.into_iter().map(|key| &key.0 as &dyn age::Identity),
-        from,
-    )
+    open(identities(keys), from)
+}
+
+/// The same. None for a piece that's whole enough to say that it's for another
+/// key.
+pub(crate) fn open_if_for<'k, R: BufRead>(
+    keys: impl IntoIterator<Item = &'k Key>,
+    from: R,
+) -> io::Result<Option<StreamReader<R>>> {
+    match try_to_open(identities(keys), from) {
+        Err(age::DecryptError::NoMatchingKeys) => Ok(None),
+        opened => opened.map(Some).map_err(invalid),
+    }
+}
+
+fn identities<'k>(
+    keys: impl IntoIterator<Item = &'k Key>,
+) -> impl Iterator<Item = &'k dyn age::Identity> {
+    keys.into_iter().map(|key| &key.0 as &dyn age::Identity)
 }
 
 fn open<'k, R: BufRead>(
     with: impl IntoIterator<Item = &'k dyn age::Identity>,
-    mut from: R,
+    from: R,
 ) -> io::Result<StreamReader<R>> {
+    try_to_open(with, from).map_err(invalid)
+}
+
+fn try_to_open<'k, R: BufRead>(
+    with: impl IntoIterator<Item = &'k dyn age::Identity>,
+    mut from: R,
+) -> Result<StreamReader<R>, age::DecryptError> {
     // Junk can look like a header that never ends, or whose last line doesn't,
     // and all of it would be kept.
     let start = from.fill_buf()?;
     let start = &start[..start.len().min(HEADER)];
     let last = start.windows(5).position(|bytes| bytes == b"\n--- ");
     if !last.is_some_and(|last| start[last + 1..].contains(&b'\n')) {
-        return Err(io::ErrorKind::InvalidData.into());
+        return Err(age::DecryptError::InvalidHeader);
     }
-    let sealed = age::Decryptor::new_buffered(from).map_err(invalid)?;
-    sealed.decrypt(with.into_iter()).map_err(invalid)
+    age::Decryptor::new_buffered(from)?.decrypt(with.into_iter())
 }
 
 fn invalid(error: age::DecryptError) -> io::Error {
@@ -226,6 +377,36 @@ mod tests {
         assert!(secret.unlock(&[]).is_none());
     }
 
+    #[test]
+    fn nothing_is_tried_twice() {
+        let (before, now) = (RECOVERY_KEY.replace('Z', "Y"), Secret::new(RECOVERY_KEY));
+        let locked = Secret::new(&before).lock(&"the keys".to_owned().into());
+        let locked = locked.unwrap();
+        let until = EarlierSecret {
+            until: 1,
+            secret: solstone_core_backup::bundle_secret(&before),
+        };
+        let (tried, began) = (Tries::default(), TRIES.get());
+        for _ in 0..3 {
+            let both = now.clone().after(vec![until.clone()]);
+            let both = both.that_tried(Some(&tried));
+            assert_eq!(both.unlock(&locked).unwrap().expose_secret(), "the keys");
+            assert!(both.fits(&locked));
+        }
+        assert_eq!(TRIES.get() - began, 2);
+        // One byte more, and it's something else.
+        let more = [&*locked, b"A"].concat();
+        let both = now.after(vec![until]).that_tried(Some(&tried));
+        assert!(both.unlock(&more).is_none() && both.fits(&more));
+        assert_eq!(TRIES.get() - began, 4);
+        for one in 0..100 {
+            assert!(!both.fits(&[one]));
+        }
+        assert_eq!(tried.all().len(), Tries::MOST);
+        // Nobody gets to know what a typed one opens.
+        assert!(both.with_typed("typed".to_owned().into()).tried.is_none());
+    }
+
     /// 2^30 would take a gigabyte of memory and most of a minute.
     #[test]
     fn a_list_that_costs_too_much_to_open() {
@@ -259,6 +440,15 @@ mod tests {
         assert_eq!(open(&[&one], &sealed).unwrap(), b"letters");
         assert_eq!(open(&[&other, &one], &sealed).unwrap(), b"letters");
         assert!(open(&[&other], &sealed).is_err());
+        // It says so itself, and one that's damaged says nothing.
+        let is_for = |key: &Key, sealed: &[u8]| {
+            let opened = open_if_for([key], sealed);
+            opened.map(|opened| opened.is_some())
+        };
+        assert!(is_for(&one, &sealed).unwrap() && !is_for(&other, &sealed).unwrap());
+        for cut in [0, 10, 100] {
+            assert!(is_for(&other, &sealed[..cut]).is_err(), "{cut}");
+        }
         let again = Key::parse(one.text().expose_secret()).unwrap();
         assert_eq!(open(&[&again], &sealed).unwrap(), b"letters");
         assert!(Key::parse("AGE-SECRET-KEY-PQ-1").is_none());

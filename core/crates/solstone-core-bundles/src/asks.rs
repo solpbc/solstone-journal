@@ -15,10 +15,12 @@ use std::io;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
+use solstone_core_journal_io::is_publication_candidate_name;
 
 use crate::disk;
 use crate::out::OutAsked;
 use crate::place::DriveKind;
+use crate::typed::Typed;
 use crate::workspace::{
     Done, Handed, WorkError, Workspace, create_private, is_for_now, is_id, new_id, read_if_there,
     read_json, stored, write_private_json,
@@ -64,6 +66,12 @@ pub enum Ask {
         volume: Option<String>,
         /// Which try this is, for [`Ended`].
         number: u64,
+        /// From [`Workspace::typed`]. It goes with this, however that ends.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        typed: Option<Typed>,
+        /// There was an archive on it when the owner picked it.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        joins: bool,
     },
     Check {
         place: String,
@@ -205,10 +213,18 @@ impl Ask {
 
 impl Workspace<'_> {
     /// Writes down what the owner asked for. It's there even after a power cut.
+    /// Nobody else may be writing one at that moment.
     pub fn ask(&self, ask: &Ask) -> Done<()> {
         self.not_through_a_link()?;
         let folder = self.folder.join(ASKS);
         create_private(&folder)?;
+        for entry in fs::read_dir(&folder)? {
+            let name = entry?.file_name();
+            if is_publication_candidate_name(&name) {
+                // It was cut off, and can have what somebody typed in it.
+                disk::remove(&folder.join(name))?;
+            }
+        }
         // The clock can be set back, and only the ones that are there now are
         // before or after this one.
         let last = self.asked()?.pop();
@@ -262,7 +278,12 @@ impl Workspace<'_> {
             Err(code) => (None, Some(code)),
         };
         if code.is_some() || matches!(asked.ask, Ask::Place { .. }) {
-            self.how_it_ended(&asked.ask, code, place)?;
+            let said = self.how_it_ended(&asked.ask, code, place);
+            if matches!(asked.ask, Ask::Place { typed: Some(_), .. }) {
+                // It goes, also when nobody can say how this ended.
+                self.forget(asked)?;
+            }
+            said?;
         } else if is_id(asked.ask.about()) {
             // What went wrong before that is over.
             self.seen(asked.ask.about())?;
@@ -274,6 +295,10 @@ impl Workspace<'_> {
                 self.seen(old)?;
             }
         }
+        self.forget(asked)
+    }
+
+    fn forget(&self, asked: &Asked) -> Done<()> {
         let folder = self.folder.join(ASKS);
         disk::remove(&folder.join(&asked.file))?;
         Ok(disk::sync_folder(&folder)?)

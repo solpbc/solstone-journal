@@ -75,7 +75,9 @@ impl Ends {
             Todo::List(bundle) | Todo::Save { bundle, .. } | Todo::Sort(bundle) => Some(bundle),
             Todo::Import { bundle, .. } | Todo::Index(bundle) => Some(bundle),
             Todo::Out(id) => Some(id),
-            Todo::Clear(_) | Todo::Tidy(_) | Todo::Check(_) | Todo::Renew(_) => None,
+            Todo::Clear(_) | Todo::Tidy(_) | Todo::Check(_) | Todo::Renew(_) | Todo::TakeIn(_) => {
+                None
+            }
         };
         *self.on.lock().unwrap_or_else(PoisonError::into_inner) = on.cloned();
         self.now.store(false, Ordering::Relaxed);
@@ -285,6 +287,10 @@ impl Work<'_> {
             Todo::Save { bundle, place } => self.workspace.save_to(bundle, place)?,
             Todo::Renew(place) => self.workspace.renew_place(place)?,
             Todo::Tidy(place) => self.workspace.tidy_place(place)?,
+            Todo::TakeIn(place) => {
+                let trashed = self.bundles.trashed()?;
+                self.workspace.take_in(place, &trashed)?;
+            }
             Todo::Index(bundle) => drop(self.search().prepare(bundle)),
             Todo::Check(place) => drop(self.workspace.check_place(place)?),
             Todo::Out(id) => self.workspace.go_on_out(id, &Catalog)?,
@@ -339,11 +345,13 @@ impl Work<'_> {
                 kind,
                 volume,
                 number,
+                typed,
+                joins,
             } => {
-                let volume = volume.as_deref();
+                let (volume, typed) = (volume.as_deref(), typed.as_ref());
                 let chosen = self
                     .workspace
-                    .choose_place(folder, *kind, volume, *number)?;
+                    .choose_place(folder, *kind, volume, *number, typed, *joins)?;
                 return Ok(Some(chosen.id));
             }
             Ask::Check { place } => self.workspace.want_check(place)?,

@@ -33,7 +33,7 @@ impl Desk {
 
     fn pick(&self, drives: &dyn Disks, folder: &Path) -> Result<String, WorkError> {
         let workspace = self.workspace(drives);
-        let chosen = workspace.choose_place(folder, DriveKind::External, None, 1);
+        let chosen = workspace.choose_place(folder, DriveKind::External, None, 1, None, false);
         chosen.map(|place| place.id)
     }
 }

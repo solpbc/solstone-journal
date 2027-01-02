@@ -382,7 +382,9 @@ impl Target {
             let folder = self.to.join(bundle).join("list").join("1");
             let of_list = ["contents", "insides", "previews", "pieces"];
             let mut of_list = of_list.map(|name| parts(&folder, name));
-            if of_list.iter().any(|(_, whole)| !whole) {
+            let is_there = |name: &&str| folder.join(name).is_file();
+            let has_both = ["bundle.json", "batch.json"].iter().all(is_there);
+            if !has_both || of_list.iter().any(|(_, whole)| !whole) {
                 self.back.unlisted.push(bundle.clone());
             }
             let names = std::mem::take(&mut of_list[3].0);

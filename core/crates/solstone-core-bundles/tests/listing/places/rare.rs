@@ -1841,7 +1841,7 @@ fn a_place_that_was_never_ready_takes_no_other_drive() {
         }
         let before = tree(desk.drive.path());
         let added = add(&desk, &drives, &desk);
-        assert!(matches!(added, Err(WorkError::PlaceNotOurs)), "{hurt}");
+        assert!(matches!(added, Err(WorkError::NeedsKey)), "{hurt}");
         same(&before, &tree(desk.drive.path()));
     }
     assert!(before.len() > 4);

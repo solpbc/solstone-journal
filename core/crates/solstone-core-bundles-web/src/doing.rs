@@ -394,7 +394,8 @@ impl Records {
         // One that can't read all of it back still has the rest.
         let has_any = |place: &&KnownPlace| place.holds.contains_key(id) && !is_locked(place, id);
         // A lost one that shows up again still gives things back.
-        let places = self.places.iter().chain(&self.lost).filter(has_any);
+        let places = self.places.iter().filter(|place| !place.taken_over);
+        let places = places.chain(&self.lost).filter(has_any);
         let mut places: Vec<_> = places.collect();
         places.sort_by_key(|place| (!place.there, whole(place, id).is_none()));
         match places.first() {
@@ -466,10 +467,9 @@ pub(crate) async fn before_removing(
         let workspace = archive.workspace();
         let imports = Bundles::new(archive.journal.clone(), &workspace).imports()?;
         let is_from = |import: &&Import| import.from.as_ref().is_some_and(|(of, _)| *of == id);
-        let holds = records
-            .places
-            .iter()
-            .filter(|place| place.holds.contains_key(&id));
+        // Nothing goes from a drive that another journal uses.
+        let places = records.places.iter().filter(|place| !place.taken_over);
+        let holds = places.filter(|place| place.holds.contains_key(&id));
         let days = solstone_core_trash::erase_after_days(&archive.journal);
         let erased = records.now + SignedDuration::from_hours(24 * i64::from(days));
         let mut out = json!({

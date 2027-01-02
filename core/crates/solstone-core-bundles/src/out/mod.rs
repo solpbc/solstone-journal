@@ -27,6 +27,7 @@ use serde::{Deserialize, Serialize};
 
 pub use self::log::NotOut;
 use self::names::Takes;
+pub(crate) use self::names::within;
 pub use self::run::{Told, Words};
 use crate::batch::FIRST;
 use crate::disk;
@@ -80,6 +81,9 @@ pub enum Behind {
     OnItsWay,
     /// What the journal knows of it is damaged.
     Damaged,
+    /// It's on a drive that came from another journal, and the list of what's in
+    /// it isn't whole there.
+    NoList,
     OnlyOnLost,
     InTrash,
 }
@@ -797,15 +801,15 @@ impl Workspace<'_> {
     pub fn finish_out(&self, id: &str) -> Done<()> {
         let _lease = self.lease()?;
         let mut job = self.out_job(id)?;
-        // With a newer key on it, a drive can be right there, and nothing comes
-        // from it.
-        let is_newer = |id: &str| {
+        // With a newer key on it, or in use by another journal, a drive can be
+        // right there, and nothing comes from it.
+        let is_closed = |id: &str| {
             let places = self.known_places().unwrap_or_default();
             let mut places = places.iter();
-            places.any(|place| place.id == id && place.has_newer_key())
+            places.any(|place| place.id == id && place.is_out_of_reach())
         };
         let why = match &job.rest {
-            OutRest::Waits(OutWait::PlaceGone { place }) if !is_newer(place) => NotOut::PlaceGone,
+            OutRest::Waits(OutWait::PlaceGone { place }) if !is_closed(place) => NotOut::PlaceGone,
             OutRest::Waits(_) => NotOut::EndedEarly,
             _ => return Ok(()),
         };

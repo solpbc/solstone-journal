@@ -122,8 +122,12 @@ pub type Answered = (u16, Value);
 
 impl Desk {
     pub fn new() -> Self {
+        Self::with_key(KEY)
+    }
+
+    pub fn with_key(key: &str) -> Self {
         let desk = Self::without_a_key();
-        let key = json!({"recovery_key": KEY, "confirmed_recovery_key": true});
+        let key = json!({"recovery_key": key, "confirmed_recovery_key": true});
         let settings = json!({"backup": key}).to_string();
         put(&desk.journal(), &[("config/journal.json", &settings)]);
         desk
@@ -181,6 +185,14 @@ impl Desk {
         self.drives.plugged_in.lock().unwrap().push(drive.clone());
         self.calls(&drive, &format!("volume {name}"));
         drive
+    }
+
+    /// The drive is at this computer now, and at no other one.
+    pub fn takes(&self, drive: &Path, from: &Self) {
+        let mut there = from.drives.plugged_in.lock().unwrap();
+        there.retain(|one| one != drive);
+        self.drives.plugged_in.lock().unwrap().push(drive.into());
+        self.calls(drive, "volume BLUE");
     }
 
     /// Another one is there now, when that isn't what it was called.

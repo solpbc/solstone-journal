@@ -34,8 +34,8 @@ impl Recovery for Another {
         Ok(Some(KEY.to_owned()))
     }
 
-    fn is_typed_in(&self) -> io::Result<bool> {
-        Ok(true)
+    fn typed_at(&self) -> io::Result<Option<i64>> {
+        Ok(Some(0))
     }
 
     fn bind(&self) -> Result<String, NotBound> {

@@ -99,6 +99,12 @@ impl Workspace<'_> {
                 check.map(crate::check::Progress::far).hash(&mut far);
             }
             Todo::Out(id) => self.how_far_out(id).hash(&mut far),
+            Todo::TakeIn(id) => {
+                let place = self.place(id).ok();
+                let coming = place.as_ref().and_then(|place| place.coming.as_ref());
+                coming.map(|coming| (coming.done, coming.of)).hash(&mut far);
+                place.map(|place| place.holds.len()).hash(&mut far);
+            }
             // With the next recovery key it's another thing to do.
             Todo::Renew(_) => self.prints().ok().and_then(|of| of.now).hash(&mut far),
             Todo::Clear(_)
@@ -278,6 +284,10 @@ impl Workspace<'_> {
                     return Ok(false);
                 }
                 Todo::Out(id) => self.give_up_out(id, code())?,
+                Todo::TakeIn(place) => {
+                    let _lease = self.lease()?;
+                    self.stops_coming(place, rest())?;
+                }
                 _ => return Ok(false),
             }
             return Ok(true);

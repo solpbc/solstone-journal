@@ -61,6 +61,8 @@ pub(crate) struct Archive {
     run: String,
     /// Held while something is written down after looking whether it's there.
     writing: Mutex<()>,
+    /// Held while an ask is written, and for nothing else.
+    asking: Mutex<()>,
     /// What a lost bundle has that the one instead of it doesn't. Neither of
     /// them changes, and it takes a while with large ones.
     lacking: Mutex<Lacking>,
@@ -85,8 +87,9 @@ impl Archive {
         ask: impl FnOnce(&Workspace<'_>) -> T + Send + 'static,
     ) -> Option<T> {
         let archive = Arc::clone(self);
-        self.lines
-            .ask(drive, most, move || ask(&archive.workspace()))
+        self.lines.ask(drive, most, move || {
+            ask(&archive.workspace().for_a_question())
+        })
     }
 
     pub(crate) fn writing(&self) -> MutexGuard<'_, ()> {
@@ -95,6 +98,7 @@ impl Archive {
 
     /// Writes down what the owner wants.
     pub(crate) fn wants(&self, ask: &Ask) -> Answer<()> {
+        let _asking = self.asking.lock().unwrap_or_else(PoisonError::into_inner);
         Ok(self.workspace().ask(ask)?)
     }
 
@@ -144,6 +148,7 @@ pub fn routes_with(journal: impl Into<PathBuf>, tools: Tools) -> Router {
         seen: Mutex::default(),
         run: format!("{:x}", jiff::Timestamp::now().as_nanosecond()),
         writing: Mutex::default(),
+        asking: Mutex::default(),
         lacking: Mutex::default(),
     });
     let api = Router::new()

@@ -15,10 +15,11 @@ use age::secrecy::{ExposeSecret, SecretString};
 use serde::Deserialize;
 use sha2::{Digest as _, Sha256};
 
+use crate::batch::About;
 use crate::meter::hex;
 use crate::place::{Drive, Place};
 use crate::seal::Secret;
-use crate::workspace::{Workspace, is_id, isnt_there};
+use crate::workspace::{Workspace, is_id, isnt_there, read_json};
 
 /// The longest file that's read.
 pub(crate) const LONGEST: u64 = 16 << 20;
@@ -84,9 +85,24 @@ impl Workspace<'_> {
             is_held && !is_on_way && !self.is_erased(id)
         };
         let words: Words = self.owners_words().unwrap_or_default();
+        // What it came in as is the last one that it had in another journal, and
+        // the list on the drive can have the one before.
+        let called = place.called.iter().filter(|id| has(id));
+        let called = called.filter_map(|id| Some((id.clone(), self.name_in_journal(id)?)));
+        let mut names: Names = called.filter(|(_, name)| is_name(name)).collect();
         let own = words.bundles.into_iter().filter(|(id, _)| has(id));
-        own.filter_map(|(id, word)| Some((id, word.name.filter(|name| is_name(name))?)))
-            .collect()
+        names.extend(own.filter_map(|(id, word)| {
+            let name = word.name.filter(|name| is_name(name))?;
+            Some((id, name))
+        }));
+        names
+    }
+
+    /// What a bundle came in as.
+    fn name_in_journal(&self, id: &str) -> Option<String> {
+        let about = self.journal.join("bundles").join(id).join("bundle.json");
+        let about: About = read_json(&about)?;
+        Some(about.name().to_owned())
     }
 
     /// Whether the journal calls something else by now than when it was last

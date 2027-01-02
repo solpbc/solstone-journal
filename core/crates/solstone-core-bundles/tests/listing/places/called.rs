@@ -25,13 +25,13 @@ impl Desk {
         fs::write(file, words.to_string()).unwrap();
     }
 
-    fn names_file(&self) -> PathBuf {
+    pub(super) fn names_file(&self) -> PathBuf {
         self.ours().join("names.age")
     }
 
     /// What somebody reads who opens it by hand. None when it isn't there, or
     /// it's for another recovery key.
-    fn names(&self, key: &str) -> Option<Vec<(String, String)>> {
+    pub(super) fn names(&self, key: &str) -> Option<Vec<(String, String)>> {
         let file = self.names_file();
         let text = file.exists().then(|| text_of(&file, key))??;
         let lines = text.lines().map(|line| line.split_once(' ').unwrap());
@@ -42,7 +42,7 @@ impl Desk {
         )
     }
 
-    fn erase(&self, drives: &dyn Disks, id: &str) {
+    pub(super) fn erase(&self, drives: &dyn Disks, id: &str) {
         let bundles = self.journal.folder.path().join("bundles");
         self.workspace(drives).note_pieces(id).unwrap();
         fs::remove_dir_all(bundles.join(id)).unwrap();
@@ -532,8 +532,45 @@ fn a_drive_that_had_names_is_given_up() {
     }
     let other = tempfile::tempdir().unwrap();
     let workspace = desk.workspace(drives);
-    let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1);
+    let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1, None, false);
     chosen.unwrap();
     assert!(!desk.ours().exists());
     desk.place(drives);
+}
+
+/// Its setup was cut off while a list of keys was written, and then the owner
+/// picks another drive. Nothing stays on the first one that would keep it from
+/// being picked again.
+#[test]
+fn half_of_a_list_doesnt_keep_the_folder() {
+    let (desk, drives) = (Desk::new(), Drives::new());
+    let pulled_out = drives.at_each(|step, path| {
+        if step == Step::Write && path.parent().is_some_and(|folder| folder.ends_with("keys")) {
+            fs::write(path.with_extension("part"), "half")?;
+            return Err(io::ErrorKind::NotConnected.into());
+        }
+        Ok(())
+    });
+    let workspace = desk.workspace(&pulled_out);
+    let tried = workspace.add_place(desk.drive.path(), DriveKind::External);
+    assert!(tried.is_err() && desk.lists_of_keys() == 1, "{tried:?}");
+    let other = tempfile::tempdir().unwrap();
+    let workspace = desk.workspace(&drives);
+    let picks_other = || {
+        let chosen =
+            workspace.choose_place(other.path(), DriveKind::External, None, 1, None, false);
+        chosen.unwrap();
+    };
+    picks_other();
+    assert!(!desk.ours().exists());
+    desk.place(&drives);
+
+    // Nobody knows what's in this one. So all of it stays, and with the label and
+    // the lists, it can still be picked.
+    let strange = desk.ours().join("keys").join("1".repeat(32));
+    let strange = strange.with_extension("part");
+    fs::write(&strange, b"age-encryption.org/v1").unwrap();
+    picks_other();
+    assert!(strange.exists() && desk.lists_of_keys() == 3);
+    desk.place(&drives);
 }

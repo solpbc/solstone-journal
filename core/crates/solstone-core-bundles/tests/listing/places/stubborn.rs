@@ -230,7 +230,7 @@ fn nothing_stays_on_a_drive_that_gives_way() {
     assert!(!desk.pieces().is_empty());
     let other = tempfile::tempdir_in(desk.drive.path().parent().unwrap()).unwrap();
     let workspace = desk.workspace(&drives);
-    let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1);
+    let chosen = workspace.choose_place(other.path(), DriveKind::External, None, 1, None, false);
     let chosen = chosen.unwrap().id;
     assert!(!desk.drive.path().join("solstone-archive").exists());
     assert_eq!(workspace.places().unwrap().len(), 1);

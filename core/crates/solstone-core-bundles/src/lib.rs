@@ -28,6 +28,7 @@ mod drives;
 mod entry;
 mod insides;
 mod intake;
+mod join;
 mod keys;
 mod kind;
 mod known;
@@ -54,6 +55,7 @@ mod stars;
 mod take;
 mod tarball;
 mod text;
+mod typed;
 mod walk;
 mod workspace;
 mod zipfile;
@@ -69,6 +71,7 @@ pub use doing::KEPT_FAILING;
 pub use drives::{Looked, Looks, NoPlace, ShownDrive};
 pub use entry::{Entry, Format, Kind, Opened, Problem, What};
 pub use insides::{Found, Why};
+pub use join::Coming;
 pub use kind::opens;
 pub use known::{Held, HowFar, KnownPlace, PlaceKey, WhichKey};
 pub use limits::Limits;
@@ -87,9 +90,10 @@ pub use read::{Content, Lines, Part, Parts, Places, is_gone};
 pub use recover::{RecoverError, Recovered, recover};
 #[cfg(feature = "full-tests")]
 #[doc(hidden)]
-pub use seal::lock_lists_cheaply;
+pub use seal::{lists_tried, lock_lists_cheaply};
 pub use stars::{Tone, ages, stars, tone};
 pub use take::{Sought, Taken};
+pub use typed::{Archive, NotOpened, OwnKey, Sealed, Typed, WhoseKey};
 #[cfg(feature = "full-tests")]
 #[doc(hidden)]
 pub use workspace::at_each_record;

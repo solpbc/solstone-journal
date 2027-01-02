@@ -32,7 +32,7 @@ impl Desk {
         workspace.records().unwrap().next(&facts)
     }
 
-    fn place_file(&self, place: &str) -> serde_json::Value {
+    pub(super) fn place_file(&self, place: &str) -> serde_json::Value {
         let places = self.journal.folder.path().join("bundles/places");
         let place = fs::read(places.join(place).with_extension("json")).unwrap();
         serde_json::from_slice(&place).unwrap()

@@ -36822,6 +36822,8 @@ journal.window.archive.text.behind.damaged = "{ $name }": the archive's record o
 
 journal.window.archive.text.behind.in.trash = "{ $name }": it was removed from the archive before it could come out.
 
+journal.window.archive.text.behind.no.list = one on the drive "{ $drive }": the archive's list of what's in that bundle wasn't whole there, so its name isn't known.
+
 journal.window.archive.text.why.damaged = files that couldn't be read whole, because they were damaged in the archive:
 
 journal.window.archive.text.why.not.saved = files that couldn't be read when the rest was brought in, so they were never in the archive:

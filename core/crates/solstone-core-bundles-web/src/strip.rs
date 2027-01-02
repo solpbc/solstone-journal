@@ -17,6 +17,7 @@ use crate::Archive;
 use crate::answer::{code_of, read};
 use crate::bundles::{Records, Waits, is_locked, last, reason_of_key, whole};
 use crate::key::KeyState;
+use crate::places::Coming;
 
 /// Something new doesn't pull the stars down for this long.
 const TWO_WEEKS: SignedDuration = SignedDuration::from_hours(14 * 24);
@@ -211,6 +212,23 @@ impl Records {
                     out[name] = all.into();
                 }
             }
+            let named = |place: &KnownPlace| {
+                let name = self.owner.place_name(place);
+                json!({"place": place.id, "name": name})
+            };
+            let unread = self.unread().map(|(place, _)| named(place));
+            for (name, all) in [
+                (
+                    "taken_over",
+                    self.taken_over().map(named).collect::<Vec<_>>(),
+                ),
+                ("unread", unread.collect()),
+                ("unlisted", self.unlisted().map(named).collect()),
+            ] {
+                if !all.is_empty() {
+                    out[name] = all.into();
+                }
+            }
         };
         if self.places.is_empty() && self.lost.is_empty() {
             let mut out = json!({"archive": "can_turn_on", "key": self.key});
@@ -342,12 +360,17 @@ impl Records {
         let is_behind = |place: &KnownPlace, item: &Item| {
             place.is_behind() && place.holds.contains_key(&item.id)
         };
+        // That's over, and only its owner can take it back.
+        let is_taken = |place: &KnownPlace, item: &Item| {
+            place.taken_over && place.holds.contains_key(&item.id)
+        };
         let behind = on("earlier_key", &is_behind);
         let behind = behind.map(|reason| Reason {
             code: reason.place.map_or(reason.code, reason_of_key),
             ..reason
         });
-        behind
+        on("taken_over", &is_taken)
+            .or(behind)
             .or_else(|| on("place_locked", &|place, item| is_locked(place, &item.id)))
             .or_else(|| {
                 // What the owner can do something about comes first.
@@ -413,8 +436,25 @@ impl Records {
     /// waits for the owner, then the yearly check, then the rest.
     fn next(&self, items: &[Item], reason: Option<&Reason<'_>>) -> Value {
         let step = |what: &str| json!({"do": what});
+        // All that's on it is still coming in, and nothing is read back before
+        // that.
+        let to_take_in = |place: &KnownPlace, coming: &Coming| {
+            let mut next = step(match coming.waits {
+                _ if coming.code.is_some() => "take_in",
+                Some("room") => "take_in",
+                Some(_) => "plug_in",
+                None => return step("wait"),
+            });
+            next["place"] = place.id.clone().into();
+            next
+        };
         let to_place = |reason: &Reason<'_>| {
             let place = reason.place;
+            if let Some(place) = place
+                && let Some(coming) = self.coming(place)
+            {
+                return to_take_in(place, &coming);
+            }
             let is_there = place.is_some_and(|place| place.there);
             if is_there && place.is_some_and(|place| self.is_checked_now(place)) {
                 return step("wait");
@@ -469,6 +509,11 @@ impl Records {
                     "earlier_key" | "newer_key" => {
                         reason.place.map_or_else(|| step("wait"), to_renew)
                     }
+                    "taken_over" => {
+                        let mut next = step("taken_over");
+                        next["place"] = reason.place.map(|place| place.id.clone()).into();
+                        next
+                    }
                     "unreadable" => {
                         let mut next = match reason.bundle.and_then(|item| item.damaged) {
                             Some(Again::Here) => step("remove_damaged"),
@@ -491,6 +536,17 @@ impl Records {
         if let Some(place) = self.behind() {
             return to_renew(place);
         }
+        let coming = self.unread().next();
+        let coming = coming.map(|(place, coming)| to_take_in(place, &coming));
+        if let Some(next) = coming.as_ref().filter(|next| next["do"] != "wait") {
+            return next.clone();
+        }
+        // Nothing can be saved there, and nothing was yet.
+        if let Some(place) = self.places.iter().find(|place| place.taken_over) {
+            let mut next = step("taken_over");
+            next["place"] = place.id.clone().into();
+            return next;
+        }
         if let Some(next) = items.iter().find_map(Item::step) {
             return next;
         }
@@ -503,7 +559,7 @@ impl Records {
             Some(reason) if reason.code == "not_checked" => to_place(reason),
             Some(_) if !is_lost => step("keep_originals"),
             Some(_) => step("wait"),
-            None if items.is_empty() => step("bring_in"),
+            None if items.is_empty() => coming.unwrap_or_else(|| step("bring_in")),
             None => step("wait"),
         }
     }
@@ -679,6 +735,12 @@ pub(crate) mod tests {
             left: LeftThere::default(),
             passwords_to_go: Vec::new(),
             key: None,
+            taken_over: false,
+            needs_key: false,
+            coming: None,
+            unlisted: BTreeMap::new(),
+            unknown_pieces: 0,
+            other_keys: false,
         }
     }
 

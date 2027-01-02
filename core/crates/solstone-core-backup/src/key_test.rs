@@ -237,6 +237,40 @@ pub fn recovery_key_was_typed(backup: &mut Map<String, Value>, now: i64) -> bool
     kept.keep(backup)
 }
 
+/// Whether this is all of the key that the journal has. When it is, its owner
+/// has just typed it, like on any other page.
+pub fn is_recovery_key(
+    journal: &Path,
+    typed: &str,
+    now: i64,
+) -> Result<Result<bool, KeyTestRefusal>, BackupError> {
+    mutate_backup_section(journal, |backup| {
+        let Some(key) = confirmed(backup) else {
+            return Ok((false, Err(KeyTestRefusal::NoKey)));
+        };
+        if !confirm_recovery_key(typed, key) {
+            return Ok((false, Ok(false)));
+        }
+        Ok((recovery_key_was_typed(backup, now), Ok(true)))
+    })
+}
+
+/// A journal without a recovery key takes this one for its own. Its owner has
+/// just typed all of it, so they have it, and that's its first test. False, and
+/// nothing is changed, when there's one already, whatever it is.
+pub fn adopt_recovery_key(journal: &Path, key: &str, now: i64) -> Result<bool, BackupError> {
+    format_recovery_key_display(key)?;
+    mutate_backup_section(journal, |backup| {
+        if backup.get("recovery_key").is_some_and(|key| !key.is_null()) {
+            return Ok((false, false));
+        }
+        backup.insert("recovery_key".to_owned(), key.into());
+        backup.insert("confirmed_recovery_key".to_owned(), true.into());
+        recovery_key_was_typed(backup, now);
+        Ok((true, true))
+    })
+}
+
 /// The key is about to be on a screen. Says whether the settings changed.
 pub fn recovery_key_is_shown(backup: &mut Map<String, Value>, now: i64) -> bool {
     let Some(key) = backup.get("recovery_key").and_then(Value::as_str) else {
@@ -317,6 +351,53 @@ mod tests {
             Ok((recovery_key_was_typed(backup, now), ()))
         })
         .unwrap();
+    }
+
+    #[test]
+    fn a_journal_without_a_key_takes_the_typed_one() {
+        let empty = tempfile::tempdir().unwrap();
+        let empty = empty.path();
+        std::fs::create_dir(empty.join("config")).unwrap();
+        assert_eq!(
+            is_recovery_key(empty, KEY, NOW).unwrap(),
+            Err(KeyTestRefusal::NoKey)
+        );
+        assert!(adopt_recovery_key(empty, &KEY[1..], NOW).is_err());
+        assert!(get_backup_config(empty).unwrap()["recovery_key"].is_null());
+        assert!(adopt_recovery_key(empty, KEY, NOW).unwrap());
+        let backup = get_backup_config(empty).unwrap();
+        assert_eq!(backup["recovery_key"], KEY);
+        assert_eq!(backup["confirmed_recovery_key"], true);
+        assert_eq!(backup["enabled"], false);
+        let test = recovery_key_test(empty).unwrap().unwrap();
+        assert_eq!((test.at, test.was_on_screen), (NOW, false));
+
+        // One that's there stays, also when nobody said that they have it.
+        for is_confirmed in [true, false] {
+            let journal = journal(OTHER, is_confirmed);
+            let before = get_backup_config(journal.path()).unwrap();
+            assert!(!adopt_recovery_key(journal.path(), KEY, NOW).unwrap());
+            assert_eq!(get_backup_config(journal.path()).unwrap(), before);
+        }
+    }
+
+    #[test]
+    fn typed_for_something_else_it_counts_too() {
+        let journal = journal(KEY, true);
+        let journal = journal.path();
+        assert_eq!(is_recovery_key(journal, OTHER, NOW).unwrap(), Ok(false));
+        assert_eq!(recovery_key_test(journal).unwrap(), None);
+        let typed = format_recovery_key_display(KEY).unwrap().to_lowercase();
+        assert_eq!(is_recovery_key(journal, &typed, NOW).unwrap(), Ok(true));
+        assert_eq!(recovery_key_test(journal).unwrap().unwrap().at, NOW);
+        // Nobody would be asked for it now, and it's right all the same.
+        assert_eq!(is_recovery_key(journal, KEY, NOW + DAY).unwrap(), Ok(true));
+        assert_eq!(recovery_key_test(journal).unwrap().unwrap().at, NOW);
+        set(journal, KEY, false);
+        assert_eq!(
+            is_recovery_key(journal, KEY, NOW).unwrap(),
+            Err(KeyTestRefusal::NoKey)
+        );
     }
 
     #[test]

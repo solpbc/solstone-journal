@@ -4583,6 +4583,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e64616d616
 
 m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e696e2e7472617368 = "{ $name }": it was removed from the archive before it could come out.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e6e6f2e6c697374 = one on the drive "{ $drive }": the archive's list of what's in that bundle wasn't whole there, so its name isn't known.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e6f6e2e6974732e776179 = "{ $name }": it wasn't all in the archive yet.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e746578742e626568696e642e6f6e6c792e6f6e2e6c6f7374 = "{ $name }": it was only on one drive, "{ $drive }", and that drive was marked lost.

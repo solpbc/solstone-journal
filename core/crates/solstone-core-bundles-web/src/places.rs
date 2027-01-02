@@ -11,14 +11,15 @@ use axum::body::Bytes;
 use axum::extract::State;
 use axum::response::Response;
 use jiff::{SignedDuration, Timestamp};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use solstone_core_bundles::{Ask, DriveKind, KnownPlace, WhichKey, ages};
+use solstone_core_bundles::{Ask, DriveKind, KnownPlace, Pause, Rest, Wait, WhichKey, ages};
 
 use crate::Archive;
 use crate::answer::{Answer, Named, No, act, body, code_of, done, read};
 use crate::bundles::{Records, whole};
 use crate::key::KeyState;
+use crate::owner::Picked;
 use crate::setup::DRIVE;
 
 pub(crate) async fn all(State(archive): State<Arc<Archive>>) -> Response {
@@ -40,6 +41,25 @@ pub(crate) async fn one(State(archive): State<Arc<Archive>>, Named(id): Named<St
         Ok(out)
     })
     .await
+}
+
+/// What's on a drive from another journal comes in, and this is how far that is.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub(crate) struct Coming {
+    step: &'static str,
+    /// The pieces that were looked at, and all there are.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    done: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    of: Option<u64>,
+    /// It goes on by itself once that's there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) waits: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) free_up: Option<u64>,
+    /// Why it stopped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) code: Option<String>,
 }
 
 impl Records {
@@ -76,7 +96,25 @@ impl Records {
             // Nothing more is asked of it, and how old its copies are doesn't
             // matter.
             (out["state"], out["since"]) = ("lost".into(), lost.clone().into());
+            if place.is_unread() && !place.taken_over {
+                out["unread"] = true.into();
+            }
             return out;
+        }
+        if place.taken_over {
+            out["taken_over"] = true.into();
+        } else {
+            if let Some(coming) = self.coming(place) {
+                out["coming"] = json!(coming);
+            }
+            for (name, count) in [
+                ("unlisted", place.unlisted.len() as u64),
+                ("unknown_pieces", place.unknown_pieces),
+            ] {
+                if count > 0 {
+                    out[name] = count.into();
+                }
+            }
         }
         if place.another {
             out["why"] = "another".into();
@@ -116,11 +154,65 @@ impl Records {
         out
     }
 
+    /// How far what's on it has come into the journal, or why it isn't going on.
+    /// None when all of it is in, as far as it can be.
+    pub(crate) fn coming(&self, place: &KnownPlace) -> Option<Coming> {
+        let far = place.coming.as_ref().filter(|_| !place.taken_over)?;
+        let is_read = far.of > 0 && far.done >= far.of;
+        let mut coming = Coming {
+            step: if is_read { "adding" } else { "reading" },
+            done: (far.of > 0 && !is_read).then_some(far.done),
+            of: (far.of > 0 && !is_read).then_some(far.of),
+            ..Coming::default()
+        };
+        if place.needs_key {
+            coming.code = Some("needs_key".to_owned());
+            return Some(coming);
+        }
+        match &far.rest {
+            Rest::Paused(Pause::NoRoom { free_up }) => {
+                (coming.waits, coming.free_up) = (Some("room"), Some(*free_up));
+            }
+            Rest::Waiting(Wait::PlaceFailing) => coming.code = Some("place_failing".to_owned()),
+            Rest::Waiting(Wait::Failed { code }) => coming.code = Some(code_of(code).to_owned()),
+            Rest::Waiting(Wait::PlaceGone) => coming.waits = Some("drive"),
+            _ if !place.there || self.quiet => coming.waits = Some("drive"),
+            _ => {}
+        }
+        Some(coming)
+    }
+
+    /// The ones that bundles are still coming in from, also when that stopped.
+    pub(crate) fn unread(&self) -> impl Iterator<Item = (&KnownPlace, Coming)> {
+        let places = self.places.iter();
+        places.filter_map(|place| Some((place, self.coming(place)?)))
+    }
+
+    /// The ones with something on them that this journal has no list or no key
+    /// for.
+    pub(crate) fn unlisted(&self) -> impl Iterator<Item = &KnownPlace> {
+        let places = self.places.iter().filter(|place| !place.taken_over);
+        places.filter(|place| !place.unlisted.is_empty() || place.unknown_pieces > 0)
+    }
+
+    /// The ones that another journal uses now, also when Archive was turned off
+    /// before that.
+    pub(crate) fn taken_over(&self) -> impl Iterator<Item = &KnownPlace> {
+        let all = self.places.iter().chain(&self.unused);
+        all.filter(|place| place.taken_over && place.lost.is_none())
+    }
+
     /// Which other recovery key it needs, or may need. None when it's only the
     /// one of now.
     pub(crate) fn key_of(&self, place: &KnownPlace) -> Option<Value> {
-        let key = place.key.as_ref()?;
+        let Some(key) = &place.key else {
+            let others = json!({"is": "current", "waits_for": null, "others": true});
+            return place.other_keys.then_some(others);
+        };
         let mut out = json!({"is": key.is, "waits_for": self.key_waits_for(place)});
+        if place.other_keys {
+            out["others"] = true.into();
+        }
         if let Some(Some(before)) = key.before.first() {
             out["before"] = before.clone().into();
         }
@@ -355,20 +447,47 @@ pub(crate) async fn stop(
 }
 
 /// The owner did something about why it couldn't be moved on to the recovery
-/// key of now. When nothing went wrong there's nothing to do.
+/// key of now, or why no more came in from it. When nothing went wrong there's
+/// nothing to do.
 pub(crate) async fn try_again(
     State(archive): State<Arc<Archive>>,
     Named(id): Named<String>,
 ) -> Response {
-    about(archive, id, |archive, place| {
+    act(archive, move |archive| {
+        let _writing = archive.writing();
+        let records = Records::of(archive)?;
+        let place = records.place_called(&id)?;
         let id = used(place)?;
-        let has_failed = place.key.as_ref().is_some_and(|key| key.code.is_some());
-        match has_failed && !place.off {
-            true => archive.wants(&Ask::TryPlaceAgain {
-                place: id.to_owned(),
-            }),
-            false => Ok(()),
+        if place.needs_key {
+            return Err(No::now("needs_key"));
         }
+        let ask = || {
+            archive.wants(&Ask::TryPlaceAgain {
+                place: id.to_owned(),
+            })
+        };
+        if let Some(coming) = records.coming(place).filter(|_| !place.off) {
+            if coming.code.is_none() && coming.waits.is_none() {
+                return Ok(done());
+            }
+            ask()?;
+            // It's a new try for whoever is looking at how that goes.
+            let number = archive.picks(|number| Picked {
+                number,
+                name: records.owner.place_name(place),
+                kind: records.owner.kind(place),
+                folder: place.top.clone().unwrap_or_default(),
+                volume: None,
+                settled: true,
+                joins: true,
+                place: Some(id.to_owned()),
+            })?;
+            return Ok(json!({"success": true, "try": number}));
+        }
+        if place.key.as_ref().is_some_and(|key| key.code.is_some()) && !place.off {
+            ask()?;
+        }
+        Ok(done())
     })
     .await
 }

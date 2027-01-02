@@ -33,13 +33,16 @@ use crate::drives::Looks;
 use crate::entry::{Entry, Kind, Problem, What};
 use crate::insides::{self, Lengths};
 use crate::intake::{Intake, Refused, Whereabouts, drives, given, look};
+use crate::join::Coming;
+use crate::keys::Keys;
 use crate::limits::Limits;
 use crate::list::{Checkpoint, Finished, Insides, ListError, Options, Resume, Sink, Source, list};
 use crate::meter::hex;
 use crate::next::{Facts, OnWay, Records};
-use crate::place::{NotBound, Place, Recovery, Trouble, list_of};
+use crate::place::{Drive, NotBound, Place, Recovery, Trouble, list_of};
 use crate::save::Sizes;
 use crate::saved::{self, Key};
+use crate::seal::{Secret, Tries};
 
 const VERSION: u32 = 1;
 const FOLDER: &str = "bundles/.workspace";
@@ -149,6 +152,13 @@ pub enum WorkError {
     /// The drive's is newer than this journal.
     #[error("newer_key")]
     NewerKey { since: String },
+    /// Another journal uses the drive since this one did.
+    #[error("taken_over")]
+    TakenOver,
+    /// What's on the drive only opens with its own recovery key, and that has to
+    /// be typed in.
+    #[error("needs_key")]
+    NeedsKey,
     /// The journal's list of keys was sealed with another one.
     #[error("keys_need_another_recovery_key")]
     KeysNeedAnotherKey,
@@ -162,7 +172,7 @@ impl WorkError {
     pub(crate) fn is_away(&self) -> bool {
         matches!(
             self,
-            Self::PlaceGone | Self::PlaceIsAnother | Self::NewerKey { .. }
+            Self::PlaceGone | Self::PlaceIsAnother | Self::NewerKey { .. } | Self::TakenOver
         )
     }
 }
@@ -564,8 +574,8 @@ impl Recovery for NoKey {
         Ok(None)
     }
 
-    fn is_typed_in(&self) -> io::Result<bool> {
-        Ok(false)
+    fn typed_at(&self) -> io::Result<Option<i64>> {
+        Ok(None)
     }
 
     fn bind(&self) -> Result<String, NotBound> {
@@ -587,6 +597,8 @@ pub struct Workspace<'a> {
     pub(crate) disks: &'a dyn Disks,
     pub(crate) recovery: &'a dyn Recovery,
     pub(crate) sizes: Sizes,
+    /// With the journal's own secrets, for [`Workspace::for_a_question`].
+    pub(crate) tried: Option<Tries>,
 }
 
 impl<'a> Workspace<'a> {
@@ -604,6 +616,7 @@ impl<'a> Workspace<'a> {
             disks: &ThisComputer,
             recovery: &NoKey,
             sizes: Sizes::default(),
+            tried: None,
         }
     }
 
@@ -612,6 +625,16 @@ impl<'a> Workspace<'a> {
         Self {
             disks,
             recovery,
+            ..self
+        }
+    }
+
+    /// For something that somebody waits for. Each key is tried only once on each
+    /// list, and what it opens is known until this is gone. That's why what goes
+    /// on for longer doesn't use it.
+    pub fn for_a_question(self) -> Self {
+        Self {
+            tried: Some(Tries::default()),
             ..self
         }
     }
@@ -904,10 +927,13 @@ impl<'a> Workspace<'a> {
             self.couldnt_use(id, why)?;
         }
         // Only now is what it said on record.
-        if matches!(tidied, Ok(()) | Err(WorkError::NewerKey { .. })) {
+        if matches!(
+            tidied,
+            Ok(true) | Err(WorkError::NewerKey { .. } | WorkError::TakenOver)
+        ) {
             self.note_look(id)?;
         }
-        tidied
+        tidied.map(drop)
     }
 
     /// Whether there's anything on a place that can be removed.
@@ -1010,15 +1036,35 @@ impl<'a> Workspace<'a> {
         Ok(())
     }
 
-    pub(crate) fn tidy(&self, place: &mut Place) -> Done<()> {
+    /// False when it has to be looked at again.
+    pub(crate) fn tidy(&self, place: &mut Place) -> Done<bool> {
         let secret = self.secret()?;
         let mut drive = self.find(place, &secret)?;
+        let is_sure =
+            self.was_looked_at(&place.id) || self.looks_for_new(&drive, place, &secret)?;
         // Without its label, there's no asking whether it's still there.
-        let set_up = drive.set_up(place, &self.journal).map_err(Trouble::Drive);
+        let set_up = drive.set_up(place, &self.journal, false);
+        let set_up = set_up.map_err(Trouble::Drive);
         set_up.map_err(|trouble| drive.why(trouble))?;
         self.remove_left(&drive, place)?;
         self.keep_names(&drive, place, &secret);
-        Ok(())
+        Ok(is_sure)
+    }
+
+    /// Whether a drive has a bundle that this copy of the journal knows nothing
+    /// of, which then comes in. False when a list there couldn't be read.
+    fn looks_for_new(&self, drive: &Drive<'_>, place: &mut Place, secret: &Secret) -> Done<bool> {
+        let there = drive.lists_there(&place.lists).map_err(Trouble::Drive);
+        let (lists, is_all) = there.map_err(|trouble| drive.why(trouble))?;
+        let mut keys = Keys::default();
+        for list in &lists {
+            keys.extend(&list.open(secret).unwrap_or_default());
+        }
+        if place.coming.is_none() && self.is_one_new(&keys, place) {
+            place.coming = Some(Coming::default());
+            self.save_place(place)?;
+        }
+        Ok(is_all && lists.iter().all(|list| list.bytes.is_some()))
     }
 
     /// Writes down which pieces a saved bundle has, on every place there is. It's
@@ -1094,6 +1140,15 @@ impl<'a> Workspace<'a> {
         is_id(id)
             && fs::symlink_metadata(mark).is_ok_and(|mark| mark.is_file())
             && isnt_there(&self.journal.join("bundles").join(id))
+    }
+
+    /// That it was erased doesn't count any more.
+    pub(crate) fn isnt_erased(&self, id: &str) -> io::Result<()> {
+        let marks = self.journal.join("bundles/erased");
+        match is_id(id) && disk::remove(&marks.join(id))? {
+            true => disk::sync_folder(&marks),
+            false => Ok(()),
+        }
     }
 
     /// Whether neither the journal nor the workspace has it.
@@ -1863,7 +1918,8 @@ impl Sink for Keeper<'_> {
 }
 
 pub(crate) fn no_room(spare: i64, wanted: u64) -> Rest {
-    let free_up = signed(wanted).saturating_sub(spare).unsigned_abs();
+    // Some can have come free in the meantime. Nothing goes on for no reason.
+    let free_up = signed(wanted).saturating_sub(spare).max(1).unsigned_abs();
     Rest::Paused(Pause::NoRoom { free_up })
 }
 
