@@ -1,12 +1,12 @@
 {
-  "description": "Stands in place of the steps with new storage credentials for as long as a change of the recovery key is unfinished. Right after the line that says it didn't finish and how to finish it: \"this\" and \"it\" are that change. \"new ones\" are new credentials. \"here\" is this same part of the page. Only for a backup in storage of the owner's own.",
+  "description": "Stands in place of the steps with new storage credentials for as long as a change of the recovery key is unfinished. Right after the line that says it didn't finish and how to finish it: \"this\" and \"it\" are that change. \"here\" is this same part of the page. Only for a backup in storage of the owner's own.",
   "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "179a454ab3cf0c0b96099b39e2b5be8e5f8708f1e0e112f9e0151734f060e190",
+  "source_revision": "5ae32a0c02bd173cd3224341eaa4714411320172f867ea24e2e8fcb8cd596cb3",
   "max_length": 500,
   "risk": "routine",
   "auto_merge": true,

@@ -3445,7 +3445,7 @@ asyncCase('before the key is replaced, its limit is said, and storage of their o
     const stuck = await openBackup(backupJournal(on({ mode, recovery_key_revocation_unresolved: true })));
     const at = (mark) => stuck.root.querySelector(`[data-rotate-${mark}]`);
     assert.deepStrictEqual(['unfinished', 'wait', 'own', 'hosted'].map((mark) => at(mark).hidden), [false, mode === 'operated', true, mode !== 'operated'], mode);
-    assert.match(at('wait').textContent, /^finish this before you change your storage credentials, because it can't finish with new ones\./);
+    assert.match(at('wait').textContent, /^finish this first\. once it's done, you can read here how to keep someone out of your storage\.$/);
     assert.match(at('unfinished').textContent, /didn't finish\. .*replace the key again to finish with the same new key/);
   }
   for (const mark of ['unfinished', 'wait']) assert.strictEqual(h.root.querySelector(`[data-rotate-${mark}]`).hidden, true);
