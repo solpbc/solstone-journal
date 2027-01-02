@@ -384,11 +384,11 @@ journal.window.agents.connection.pause.attempts.summary = { $quantity ->
        *[other] ထို့နောက် { $count } ကြိမ် ကြိုးစားခဲ့သည် · နောက်ဆုံး { $attempted_at }
     }
 
-journal.window.agents.connection.pause.description = { $agent_name } က ချိတ်ဆက်လျက်ရှိပြီး ၎င်း၏ အမှတ်တရများနှင့် ကြည့်ခွင့်ရထားသည့်အရာများ ဆက်ရှိမည်။ ပြန်မစမချင်း ဂျာနယ်ကို ဖတ်၍လည်းကောင်း၊ ၎င်း၏ အမှတ်တရများကို သုံး၍လည်းကောင်း မရပါ။
+journal.window.agents.connection.pause.description = { $agent_name } က ချိတ်ဆက်လျက်ရှိပြီး ၎င်း၏ အမှတ်တရများနှင့် ကြည့်ခွင့်ရထားသည့်အရာများ ဆက်ရှိမည်။ ဆက်မလုပ်စေမချင်း ဂျာနယ်ကို ဖတ်၍လည်းကောင်း၊ ၎င်း၏ အမှတ်တရများကို သုံး၍လည်းကောင်း မရပါ။
 
 journal.window.agents.connection.pause.named = { $agent_name } ကို ခဏရပ်
 
-journal.window.agents.connection.paused.disconnect.instead = { $agent_name } ကို မသုံးဖြစ်ပါက ပြန်စမည့်အစား ချိတ်ဆက်မှု ဖြတ်ပါ။
+journal.window.agents.connection.paused.disconnect.instead = { $agent_name } ကို မသုံးဖြစ်ပါက ဆက်လုပ်စေမည့်အစား ချိတ်ဆက်မှု ဖြတ်ပါ။
 
 journal.window.agents.connection.permissions.heading = { $agent_name } ကြည့်နိုင်သည့်အရာ
 
@@ -402,7 +402,7 @@ journal.window.agents.connection.request.tool = { $tool_name } ကို သု�
 
 journal.window.agents.connection.request.waiting = ဘာမှ မရှိသေးပါ။ ဂျာနယ်ထဲတွင် ရှာနိုင်သည့်အရာ တစ်ခုခုကို { $agent_name } အား မေးပါ။ ရောက်လာသည့် တောင်းဆိုချက်တိုင်း ဤနေရာတွင် ပေါ်လာမည်။
 
-journal.window.agents.connection.resume.named = { $agent_name } ကို ပြန်စ
+journal.window.agents.connection.resume.named = { $agent_name } ကို ဆက်လုပ်စေ
 
 journal.window.agents.connection.revoke.key.confirmation = ဤကီးကို ရုပ်သိမ်းမည်လား။ ဖတ်ပြီးသည့် အချက်အလက်များက ၎င်းထံတွင် ဆက်ရှိမည်။ ၎င်း၏ လုပ်ဆောင်ချက်များနှင့် အမှတ်တရများက ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
@@ -1094,7 +1094,7 @@ journal.window.agents.visible.text.it.may.see = ကြည့်နိုင်�
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = ပြီးသွားလျှင် "ready" ဟု ပြမည်။
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = ချိတ်ဆက်လျက်ရှိပြီး ၎င်း၏ အမှတ်တရများနှင့် ကြည့်ခွင့်များ ဆက်ရှိမည်။ ပြန်မစမချင်း ဂျာနယ်ကို ဖတ်၍ မရသလို အမှတ်တရများကိုလည်း သုံး၍ မရပါ။
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = ချိတ်ဆက်လျက်ရှိပြီး ၎င်း၏ အမှတ်တရများနှင့် ကြည့်ခွင့်များ ဆက်ရှိမည်။ ဆက်မလုပ်စေမချင်း ဂျာနယ်ကို ဖတ်၍ မရသလို အမှတ်တရများကိုလည်း သုံး၍ မရပါ။
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = တစ်ကြိမ်သာ သုံးနိုင်ပြီး 10 မိနစ်အကြာတွင် သက်တမ်းကုန်မည်။
 
@@ -1304,7 +1304,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = ဖွင့်ထ
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = { $slot1 } လည်ပတ်ပေးသည်
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = ဘရောက်ဇာတွင် တွဲချိတ်ထားသည်။ ခဏရပ်ခြင်း သို့မဟုတ် ချိတ်ဆက်မှု ဖြတ်ခြင်း မလုပ်မချင်း ကြည့်ခွင့်ရှိသည့်အရာကို ဖတ်နိုင်သည်။ ဂျာနယ်ကို ရက် 30 ကြာ မသုံးလျှင် ပြန်မစမချင်း ခဏရပ်သွားမည်။
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = ဘရောက်ဇာတွင် တွဲချိတ်ထားသည်။ ခဏရပ်ခြင်း သို့မဟုတ် ချိတ်ဆက်မှု ဖြတ်ခြင်း မလုပ်မချင်း ကြည့်ခွင့်ရှိသည့်အရာကို ဖတ်နိုင်သည်။ ဂျာနယ်ကို ရက် 30 ကြာ မသုံးလျှင် ဆက်မလုပ်စေမချင်း ခဏရပ်သွားမည်။
 
 journal.window.agents.window.explanation.paused.after.days.unused = ရက် 30 ကြာ မသုံးသဖြင့် ခဏရပ်ထားသည်
 

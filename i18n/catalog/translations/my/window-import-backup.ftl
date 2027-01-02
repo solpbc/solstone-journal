@@ -100,7 +100,7 @@ journal.window.backup.copy.action.labels.finishing.task = လုပ်ငန်�
 
 journal.window.backup.copy.action.labels.pause = အရန်သိမ်းခြင်း ခေတ္တရပ်
 
-journal.window.backup.copy.action.labels.resume = အရန်သိမ်းခြင်း ပြန်စ
+journal.window.backup.copy.action.labels.resume = အရန်သိမ်းခြင်း ဆက်လုပ်
 
 journal.window.backup.copy.action.labels.rotate.key = ပြန်ရယူကီး အစားထိုး
 
@@ -256,7 +256,7 @@ journal.window.backup.copy.management.destructive.action = အရန်သိမ
 
 journal.window.backup.copy.management.destructive.caption = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖျက်ပြီး အသစ်ထပ်အရန်သိမ်းခြင်းကို ရပ်မည်။ ဂျာနယ်ကို မထိပါ။
 
-journal.window.backup.copy.management.pause.caption = ပြန်စသည်အထိ အရန်သိမ်းခြင်း၊ နမူနာရွေးစစ်ခြင်း၊ ရှင်းလင်းခြင်းနှင့် မီဒီယာ ရွှေ့သိမ်းခြင်း ရပ်မည်။ အရန်မိတ္တူ၊ ကီးများနှင့် မှတ်တမ်း မပြောင်းပါ။
+journal.window.backup.copy.management.pause.caption = ဆက်လုပ်သည်အထိ အရန်သိမ်းခြင်း၊ နမူနာရွေးစစ်ခြင်း၊ ရှင်းလင်းခြင်းနှင့် မီဒီယာ ရွှေ့သိမ်းခြင်း ရပ်မည်။ အရန်မိတ္တူ၊ ကီးများနှင့် မှတ်တမ်း မပြောင်းပါ။
 
 journal.window.backup.copy.management.pause.title = အရန်သိမ်းခြင်း ခေတ္တရပ်
 
@@ -278,7 +278,7 @@ journal.window.backup.copy.management.retention.labels.weekly = အပတ်စ�
 
 journal.window.backup.copy.management.rotate.confirm.action = ကီး အစားထိုး
 
-journal.window.backup.copy.management.rotate.confirm.body = မထွက်မီ နောက်မျက်နှာပြင်တွင် ကီးအသစ်ကို သိမ်းပြီး အတည်ပြုပါ။ ကီးအဟောင်းကို အစားထိုးပြီးပါက နောက်တစ်ကြိမ် အရန်သိမ်းခြင်း မပြီးမချင်း ထိုကီးနှစ်ခုလုံးဖြင့် ကွန်ပျူတာအသစ်တွင် သင့်ဂျာနယ်ကို ပြန်ယူ၍ မရပါ။ အရန်သိမ်းခြင်းကို ခဏရပ်ထားပါက အရန်မိတ္တူတစ်ခု ပြုလုပ်ရန် အရန်သိမ်းခြင်း ပြန်စပါ။
+journal.window.backup.copy.management.rotate.confirm.body = မထွက်မီ နောက်မျက်နှာပြင်တွင် ကီးအသစ်ကို သိမ်းပြီး အတည်ပြုပါ။ ကီးအဟောင်းကို အစားထိုးပြီးပါက နောက်တစ်ကြိမ် အရန်သိမ်းခြင်း မပြီးမချင်း ထိုကီးနှစ်ခုလုံးဖြင့် ကွန်ပျူတာအသစ်တွင် သင့်ဂျာနယ်ကို ပြန်ယူ၍ မရပါ။ အရန်သိမ်းခြင်းကို ခဏရပ်ထားပါက အရန်မိတ္တူတစ်ခု ပြုလုပ်ရန် အရန်သိမ်းခြင်း ဆက်လုပ်ပါ။
 
 journal.window.backup.copy.management.rotate.confirm.cancel = လက်ရှိကီး ဆက်သုံး
 
@@ -402,9 +402,9 @@ journal.window.backup.copy.offload.messages.saved = သိမ်းပြီး
 
 journal.window.backup.copy.offload.not.ready = မီဒီယာ မရွှေ့သိမ်းမီ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်ပြီး ပြန်ရယူကီး အတည်ပြုပါ။
 
-journal.window.backup.copy.offload.paused.enable.note = မီဒီယာ ရွှေ့သိမ်းခြင်း ဖွင့်ရန် အရန်သိမ်းခြင်း ပြန်စပါ။
+journal.window.backup.copy.offload.paused.enable.note = မီဒီယာ ရွှေ့သိမ်းခြင်း ဖွင့်ရန် အရန်သိမ်းခြင်း ဆက်လုပ်ပါ။
 
-journal.window.backup.copy.offload.paused.note = အရန်သိမ်းခြင်းနှင့်အတူ မီဒီယာ ရွှေ့သိမ်းခြင်းပါ ခေတ္တရပ်ထားသည်။ ပြန်စသည်အထိ သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မီဒီယာ မရွှေ့ပါ။
+journal.window.backup.copy.offload.paused.note = အရန်သိမ်းခြင်းနှင့်အတူ မီဒီယာ ရွှေ့သိမ်းခြင်းပါ ခေတ္တရပ်ထားသည်။ ဆက်လုပ်သည်အထိ သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မီဒီယာ မရွှေ့ပါ။
 
 journal.window.backup.copy.offload.preparation.checking = ပြင်ဆင်မှုကို စစ်နေသည်…
 
@@ -530,7 +530,7 @@ journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = သင
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = ထိုလုပ်ဆောင်ချက် မပြီးမြောက်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။ ထပ်မံ ဖြစ်ပွားပါက အကူအညီ ရယူပါ။
 
-journal.window.backup.copy.operation.reason.labels.backup.paused = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ပြန်စပြီး ထပ်စမ်းပါ။
+journal.window.backup.copy.operation.reason.labels.backup.paused = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဆက်လုပ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = အရန်သိမ်းဝန်ဆောင်မှုကို ချိတ်ဆက်မရပါ။ စတင်ပြီး ထပ်စမ်းပါ။
 
@@ -655,7 +655,7 @@ journal.window.backup.detail.package.root = ပက်ကေ့ချ်၏ အ�
 journal.window.backup.detail.path.line.break = ဂျာနယ် လမ်းကြောင်းထဲတွင် စာကြောင်းခွဲသင်္ကေတ ပါနေသည်
 
 journal.window.backup.erasure.paused.count = { $things_quantity ->
-    *[other] အပြီးဖျက်ပြီးသည့် အရာ { $things } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားရန် ပြန်စသည်အထိ စောင့်နေသည်။
+    *[other] အပြီးဖျက်ပြီးသည့် အရာ { $things } ခုကို အရန်မိတ္တူများမှ ဖယ်ရှားရန် အရန်သိမ်းခြင်း ဆက်လုပ်သည်အထိ စောင့်နေသည်။
 }
 
 journal.window.backup.erasure.running.count = { $things_quantity ->
@@ -802,7 +802,7 @@ journal.window.backup.response.hosted.restore.handoff.refusal.detail.the.hosted.
 
 journal.window.backup.response.offload.change.partial = မီဒီယာ ရွှေ့သိမ်းမှု အပြောင်းအလဲ မပြီးနိုင်ခဲ့ပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီးမှ ထပ်စမ်းပါ။
 
-journal.window.backup.response.pause.message = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဦးစွာ ပြန်စပါ။
+journal.window.backup.response.pause.message = အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဦးစွာ ၎င်းကို ဆက်လုပ်ပါ။
 
 journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = B2 ဘတ်ကတ်က ဘတ်ကတ်တစ်ခုလုံးအတွက် ဖိုင်သက်တမ်းစည်းမျဉ်းဖြင့် မဖယ်ရှားလျှင် ဖျက်ထားသည့် ဖိုင်များကို ဖျောက်ထားရုံသာ ဖြစ်သည်။ စည်းမျဉ်းထည့်သည်အထိ သို့မဟုတ် ကိုယ်တိုင်ဖျက်သည်အထိ အရန်မိတ္တူများ ထိုနေရာ၌ ကျန်မည်။
 
@@ -1175,7 +1175,7 @@ journal.window.export.breakdown.unprocessed.title = အခြား အသံန
 
 journal.window.export.browser.hint = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် { $size } ခန့် လွတ်ရန် လိုသည်။
 
-journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာတွင် ပြန်စပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
+journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာတွင် ဆက်လုပ်ပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
 
 journal.window.export.browser.started.title = ဒေါင်းလုဒ် စတင်ပြီး
 
@@ -1311,7 +1311,7 @@ journal.window.export.offload.healthy.link = အရန်မိတ္တူမ�
 
 journal.window.export.offload.healthy.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ဆက်လုပ်ပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
 
 journal.window.export.offload.paused.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
@@ -1441,7 +1441,7 @@ journal.window.export.transfer.pause = ခဏရပ်
 
 journal.window.export.transfer.paused.body = { $total } အနက် { $done } ကို ယခုထိ သိမ်းပြီးပါပြီ။ ဤစက်တွင် လုပ်ပြီးသမျှကို သိမ်းထားပြီး ရပ်ခဲ့သည့်နေရာမှ ဆက်လုပ်မည်။
 
-journal.window.export.transfer.paused.disconnected = ဂျာနယ်နှင့် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်ပြီးသည့်အခါ "လွှဲပြောင်းမှု ပြန်စ" ကို ရွေးပါ။
+journal.window.export.transfer.paused.disconnected = ဂျာနယ်နှင့် ချိတ်ဆက်မှု ပြတ်သွားသည်။ ပြန်ချိတ်ဆက်ပြီးသည့်အခါ "လွှဲပြောင်းမှု ဆက်လုပ်" ကို ရွေးပါ။
 
 journal.window.export.transfer.paused.relay = ရီလေးသို့ ပြောင်းသွားသည်။ စက်တွင်းကွန်ရက်ပြင်ပတွင် ပမာဏများစွာ လွှဲပြောင်းရန် ပိုကြာသည်။
 
@@ -1453,7 +1453,7 @@ journal.window.export.transfer.progress.plain = { $total } အနက် { $done 
 
 journal.window.export.transfer.progress.relay = { $total } အနက် { $done } · { $rate } · ရီလေးမှတစ်ဆင့်
 
-journal.window.export.transfer.resume = လွှဲပြောင်းမှု ပြန်စ
+journal.window.export.transfer.resume = လွှဲပြောင်းမှု ဆက်လုပ်
 
 journal.window.export.transfer.reveal.explorer = File Explorer တွင် ပြ
 

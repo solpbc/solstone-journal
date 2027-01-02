@@ -1097,11 +1097,11 @@ journal.cli.maintenance.backup.erase.error.detail = အရန်မိတ္တ�
 
 journal.cli.maintenance.backup.erase.reason = အရန်မိတ္တူမှ ဖျက်ခြင်း: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
 
-journal.cli.maintenance.backup.paused = အရန်သိမ်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထားသဖြင့် ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို လုပ်ဆောင်ပါ။
+journal.cli.maintenance.backup.paused = အရန်သိမ်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထားသဖြင့် ဘာမျှ မလုပ်ခဲ့ပါ။ ဆက်လုပ်ရန် `{ $resume }` ကို လုပ်ဆောင်ပါ။
 
 journal.cli.maintenance.backup.prune.error.detail = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: အမှား { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.prune.paused = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထား၍ ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို သုံးပါ။
+journal.cli.maintenance.backup.prune.paused = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထား၍ ဘာမျှ မလုပ်ခဲ့ပါ။ ဆက်လုပ်ရန် `{ $resume }` ကို သုံးပါ။
 
 
 journal.cli.maintenance.backup.unavailable = အရန်သိမ်း ထိန်းသိမ်းမှု ဝန်ဆောင်မှုများ သုံး၍မရပါ။
@@ -1112,7 +1112,7 @@ journal.cli.maintenance.backup.usage.routine = usage: { $command } { $id }{ $opt
 
 journal.cli.maintenance.backup.verify.error.detail = အရန်မိတ္တူ စစ်ဆေးခြင်း: အမှား { $reason_field }{ $reason } { $detail_field }{ $detail }
 
-journal.cli.maintenance.backup.verify.paused = အရန်မိတ္တူ စစ်ဆေးခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထားသဖြင့် ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို လုပ်ဆောင်ပါ။
+journal.cli.maintenance.backup.verify.paused = အရန်မိတ္တူ စစ်ဆေးခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထားသဖြင့် ဘာမျှ မလုပ်ခဲ့ပါ။ ဆက်လုပ်ရန် `{ $resume }` ကို လုပ်ဆောင်ပါ။
 
 journal.cli.maintenance.description.backup.erase = ရွေးထားလျှင် ဖျက်ခဲ့သည့်အရာကို အရန်မိတ္တူများထဲမှပါ ဖယ်ရှားပါ။
 

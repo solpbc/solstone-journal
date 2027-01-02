@@ -255,7 +255,7 @@ journal.window.view.tiles.description = अपने जर्नल की ट�
 journal.window.view.tiles.label = टाइलें
 
 journal.window.view.tiles.source = Web Tiles पर बनी हैं, जो एक खुला मानक है
-journal.window.tiles.offers.dismissed = सुझाव खारिज कर दिया गया।
+journal.window.tiles.offers.dismissed = सुझाव बंद कर दिया गया।
 journal.window.tiles.offers.heading = आज़माने के लिए टाइलें
 journal.window.tiles.offers.note = टाइल आपका जर्नल पढ़ सकती है लेकिन उसमें बदलाव नहीं कर सकती, और सिर्फ़ तब चलती है जब आप इसे खोलें।
 journal.window.tiles.offers.public = इसे जोड़ने पर आपका जर्नल इस सार्वजनिक टाइल को डाउनलोड करता है।

@@ -3228,11 +3228,11 @@ journal.window.shared.app.window.explanation.reload.to.try.again = ထပ်စ�
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = နောက်တစ်ဆင့်တွင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = အရန်သိမ်းခြင်း ပြန်စလျှင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = အရန်သိမ်းခြင်း ဆက်လုပ်လျှင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = နောက်တစ်ဆင့်တွင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = အရန်သိမ်းခြင်း ပြန်စလျှင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = အရန်သိမ်းခြင်း ဆက်လုပ်လျှင် အရန်မိတ္တူများထဲက ဖယ်ရှားမည်။
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = နောက်ပိုင်း အရန်မိတ္တူမှ ဂျာနယ်ကို ပြန်ယူလျှင် ယင်းသည် ပြန်မပါလာနိုင်ပါ။ ကျန်အရာများ အပါအဝင် အရန်မိတ္တူများသည် ရှိရင်းအတိုင်း ရှိမည်။
 
