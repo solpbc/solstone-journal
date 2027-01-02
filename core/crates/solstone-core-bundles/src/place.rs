@@ -19,6 +19,7 @@ use solstone_core_backup::{
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 
 use crate::by_hand::by_hand;
+use crate::called;
 use crate::check::is_an_answer;
 use crate::disk::{self, Disks, PastCache, Step};
 use crate::drives::keeps_what_it_says;
@@ -44,6 +45,8 @@ pub(crate) const FOLDER: &str = "solstone-archive";
 const WHAT: &str = "solstone archive";
 /// Where the passwords are that an owner wanted to have here.
 const PASSWORDS: &str = "passwords";
+/// What the bundles here are called by now.
+const NAMES: &str = "names.age";
 /// The most lists of keys that are tried. Opening one takes a moment each. Every
 /// recovery key that can still be needed has two.
 const MOST_LISTS: usize = 32;
@@ -190,6 +193,10 @@ pub(crate) struct Place {
     /// it has to go.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) passwords: BTreeMap<String, bool>,
+    /// What the journal called each bundle when it last wrote that down there, as
+    /// a print.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) named: BTreeMap<String, String>,
     /// How far a check got.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) check: Option<crate::check::Progress>,
@@ -659,17 +666,18 @@ impl<'a> Drive<'a> {
             return Ok(());
         }
         self.make_folder(&[PASSWORDS])?;
-        let file = self.password_file(bundle)?;
-        self.write(&file, sealed)?;
+        self.put(&self.password_file(bundle)?, sealed, password::LONGEST)
+    }
+
+    /// Writes a small file, and asks the drive whether it has it.
+    fn put(&self, file: &Path, sealed: &[u8], most: u64) -> io::Result<()> {
+        self.write(file, sealed)?;
         self.flush()?;
-        if self.read(&file, password::LONGEST)? != sealed {
+        if self.read(file, most)? != sealed {
             return Err(io::ErrorKind::InvalidData.into());
         }
         // A file as small as this can be remembered with its name.
-        match self.still_there() {
-            true => Ok(()),
-            false => Err(io::ErrorKind::NotFound.into()),
-        }
+        self.is_it()
     }
 
     /// It's fine when there's nothing, as long as that's what the drive says.
@@ -692,6 +700,39 @@ impl<'a> Drive<'a> {
             true => Ok(()),
             false => Err(io::ErrorKind::NotFound.into()),
         }
+    }
+
+    /// What's there of the names, in whatever state. None when there's nothing.
+    pub(crate) fn names(&self) -> io::Result<Option<Vec<u8>>> {
+        let file = self.folder(&[])?.join(NAMES);
+        match self.read(&file, called::LONGEST) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                let is_half = fs::symlink_metadata(disk::coming(&file)).is_ok();
+                Ok(is_half.then(Vec::new))
+            }
+            // It isn't whole, whatever it is.
+            Err(error) if error.kind() == io::ErrorKind::InvalidData => Ok(Some(Vec::new())),
+            read => read.map(Some),
+        }
+    }
+
+    pub(crate) fn put_names(&self, sealed: &[u8]) -> io::Result<()> {
+        // Another drive can be in its place by now.
+        self.is_it()?;
+        self.put(&self.folder(&[])?.join(NAMES), sealed, called::LONGEST)
+    }
+
+    pub(crate) fn remove_names(&self) -> io::Result<()> {
+        // The other one has a file with this name too.
+        self.is_it()?;
+        let folder = self.folder(&[])?;
+        let file = folder.join(NAMES);
+        self.disks.step(Step::Remove, &file)?;
+        disk::remove(&disk::coming(&file))?;
+        disk::remove(&file)?;
+        disk::sync_folder(&folder)?;
+        self.flush()?;
+        self.is_it()
     }
 
     /// All of a small file.
@@ -718,6 +759,14 @@ impl<'a> Drive<'a> {
         self.disks.step(Step::Write, path)?;
         disk::write(path, contents)?;
         self.disks.step(Step::Written, path)
+    }
+
+    /// An error when it isn't there any more, or another one is.
+    pub(crate) fn is_it(&self) -> io::Result<()> {
+        match self.still_there() {
+            true => Ok(()),
+            false => Err(io::ErrorKind::NotFound.into()),
+        }
     }
 
     /// Asks the drive, and not the computer, which remembers.
@@ -749,6 +798,8 @@ impl<'a> Drive<'a> {
         let Some((_, mut label)) = self.read_label() else {
             return Ok(None);
         };
+        // Another one can be in its place by now, and its label stays as it is.
+        self.is_it()?;
         if let Some(changed) = changed.filter(|changed| is_later(changed, &label.key_since)) {
             label.key_since = changed.to_owned();
             self.label = label.bytes()?;
@@ -781,6 +832,7 @@ impl<'a> Drive<'a> {
         if !is_empty || !lists.iter().all(is_kept) {
             return Ok(());
         }
+        self.is_it()?;
         // The label goes last. Without it nobody could tell whose the rest is.
         for list in lists {
             let list = self.folder(&["keys"])?.join(list.name);
@@ -792,8 +844,11 @@ impl<'a> Drive<'a> {
         for name in ["keys", "pieces", PASSWORDS] {
             remove_empty(&folder.join(name))?;
         }
-        for name in ["README.txt", "label.json"] {
-            disk::remove(&folder.join(name))?;
+        // There's nothing here any more that the names could be of.
+        for name in [NAMES, "README.txt", "label.json"] {
+            let file = folder.join(name);
+            disk::remove(&disk::coming(&file))?;
+            disk::remove(&file)?;
         }
         remove_empty(&folder)?;
         disk::sync_folder(self.around())
@@ -999,6 +1054,7 @@ impl<'a> Workspace<'a> {
                     to_remove: BTreeMap::new(),
                     when_erased: BTreeMap::new(),
                     passwords: BTreeMap::new(),
+                    named: BTreeMap::new(),
                     check: None,
                     checks: Checks::default(),
                     gone_at: None,
@@ -1220,6 +1276,7 @@ impl<'a> Workspace<'a> {
             turned_off: place.off,
             is_lost,
             has_left: !off && (self.has_left(place) || !self.was_looked_at(&place.id)),
+            has_new_names: !off && self.has_new_names(place),
             holds_any: there().next().is_some(),
             holds_stale: there().any(|(_, of)| of.values().any(|hold| hold.stale)),
             added: place.added.clone(),
@@ -1230,7 +1287,7 @@ impl<'a> Workspace<'a> {
         }
     }
 
-    fn was_looked_at(&self, id: &str) -> bool {
+    pub(crate) fn was_looked_at(&self, id: &str) -> bool {
         let all: BTreeSet<String> = self.kept(LOOKED_AT).unwrap_or_default();
         all.contains(id)
     }
@@ -1280,7 +1337,9 @@ impl<'a> Workspace<'a> {
         let secret = self.secret()?;
         let mut drive = self.find(place, &secret)?;
         self.opens_something(&drive, &secret)?;
-        self.made_ready(&mut drive, place, &secret, None).map(drop)
+        self.made_ready(&mut drive, place, &secret, None)?;
+        self.keep_names(&drive, place, &secret);
+        Ok(())
     }
 
     /// Writes down that it couldn't be used.
@@ -1710,6 +1769,8 @@ impl<'a> Workspace<'a> {
             // There's one file for each, so the key before doesn't open them any
             // longer. It still opens every bundle.
             self.renew_passwords(drive, place, secret)?;
+            let named = self.renew_names(drive, place, secret);
+            named.map_err(Trouble::Drive)?;
             // From here on, the one before can't be all it takes.
             place.opens.clone_from(&now);
             self.save_place(place)?;

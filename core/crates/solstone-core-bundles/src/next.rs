@@ -81,6 +81,8 @@ pub struct OnRecord {
     /// There's something on it that can be removed, or this copy of the journal
     /// never looked at it.
     pub has_left: bool,
+    /// Something on it got another name since that was last written there.
+    pub has_new_names: bool,
     /// It has a bundle that the journal has too.
     pub holds_any: bool,
     /// It was lost and found again, and not all of it was read since.
@@ -114,7 +116,8 @@ pub enum Todo {
     },
     /// Has the recovery key of now open a place, and not the one before.
     Renew(String),
-    /// Removes what's left on a place of bundles that are gone.
+    /// Removes what's left on a place of bundles that are gone, and has it know
+    /// what the others are called by now.
     Tidy(String),
     /// Makes its search file.
     Index(String),
@@ -174,7 +177,9 @@ impl Records {
             places.filter(|place| place.gone_at.is_none_or(|then| then != facts.since.mounts))
         };
         let renew = usable().filter(|place| self.is_typed_in && place.needs_earlier);
-        let tidy = usable().filter(|place| place.has_left);
+        // Nothing is sealed for the recovery key before. The next one brings them.
+        let has_new_names = |place: &OnRecord| place.has_new_names && !place.is_behind;
+        let tidy = usable().filter(|place| place.has_left || has_new_names(place));
         let check = usable().filter(|place| wants_check(place, facts.now));
         clear
             .map(|old| Todo::Clear(old.id.clone()))
@@ -559,6 +564,26 @@ mod tests {
         assert_eq!(with(false).next(&facts(MOUNTS, ROOM)), []);
         let renew = Todo::Renew("p".into());
         assert_eq!(with(true).next(&facts(MOUNTS, ROOM)), [renew]);
+    }
+
+    /// Nothing is sealed for the key before, and the renewal writes them anyway.
+    #[test]
+    fn a_new_name_is_reason_enough() {
+        let with = |is_behind, gone_at| Records {
+            places: vec![OnRecord {
+                has_new_names: true,
+                is_behind,
+                gone_at,
+                ..place()
+            }],
+            ..Records::default()
+        };
+        let (tidy, now) = ([Todo::Tidy("p".into())], facts(MOUNTS, ROOM));
+        assert_eq!(with(false, None).next(&now), tidy);
+        assert_eq!(with(true, None).next(&now), []);
+        let away = with(false, Some(MOUNTS));
+        assert_eq!(away.next(&now), []);
+        assert_eq!(away.next(&facts(MOUNTS + 1, ROOM)), tidy);
     }
 
     /// One file or bundle comes before anything that's brought in, and all of

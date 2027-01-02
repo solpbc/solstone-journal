@@ -36834,19 +36834,23 @@ journal.window.archive.by.hand.what = this folder is a solstone archive. it was 
 
 journal.window.archive.by.hand.inside = in it are files that somebody chose to save. the journal itself isn't here.
 
-journal.window.archive.by.hand.needs = the files are sealed. to open them you need two things:
+journal.window.archive.by.hand.needs = the files are sealed. only the recovery key of the solstone journal that saved them opens them. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
 
-journal.window.archive.by.hand.needs.key = the recovery key of the solstone journal that saved them. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
+journal.window.archive.by.hand.key.only.there = type that key only into solstone, or into the commands in this text. don't run a program that you find on this drive, whatever it's called.
 
-journal.window.archive.by.hand.needs.program = age, version 1.3 or later. it's a free program.
-
-journal.window.archive.by.hand.needs.nothing.else = nothing else is needed, not solstone and not the journal.
-
-journal.window.archive.by.hand.get.program = get age yourself, from https://github.com/FiloSottile/age. don't run a program that you find on this drive, whatever it's called.
+journal.window.archive.by.hand.get.program = you can also do it by hand, with the recovery key and a free program called age, version 1.3 or later. get it yourself, from https://github.com/FiloSottile/age.
 
 journal.window.archive.by.hand.leave.alone = don't change or rename anything in here. you can copy the whole folder.
 
 journal.window.archive.by.hand.everything.back = getting everything back
+
+journal.window.archive.by.hand.get.solstone = solstone can do it for you. get it from https://solstone.app/install.
+
+journal.window.archive.by.hand.backup.first = if the journal that saved the files has a backup, restore it while you set up solstone. then plug in this drive, and the archive is there again.
+
+journal.window.archive.by.hand.with.solstone = without a backup, set up a new journal. then plug in this drive and open the archive view. it asks for the recovery key of the journal that saved the files, not of the new one. everything comes back into a folder that you choose, and nothing on this drive changes.
+
+journal.window.archive.by.hand.without.solstone = without solstone
 
 journal.window.archive.by.hand.terminal = these steps are for the terminal, an app that's already on a mac or a linux computer.
 
@@ -36854,7 +36858,7 @@ journal.window.archive.by.hand.windows = on windows, first copy this folder to t
 
 journal.window.archive.by.hand.names.alike = if the files came from a linux computer, do all of this on linux. "A.jpg" and "a.jpg" can be two files there. on most macs and on windows they're one, and only the last one stays.
 
-journal.window.archive.by.hand.how.to.type = do the steps in order, all in one window. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5 to 8, nothing happens until you've entered the line "done".
+journal.window.archive.by.hand.how.to.type = do the steps in order, all in one window. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5, 6, 7 and 9, nothing happens until you've entered the line "done".
 
 journal.window.archive.by.hand.version = first, see which age you have. it has to be 1.3 or later.
 
@@ -36894,6 +36898,8 @@ journal.window.archive.by.hand.passwords = skip this if "solstone-archive" has n
 
 journal.window.archive.by.hand.passwords.wrong = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged or needs a newer recovery key, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
 
+journal.window.archive.by.hand.names = skip this if "solstone-archive" has no file called "names.age". the folders that came out have long names. if some of them were renamed in the journal, this writes those names into "names.txt" in the new folder: one on each line, behind the long name. it asks for the passphrase from step 4. if it gives an error, go on. nothing else needs those names.
+
 journal.window.archive.by.hand.big.files = put the big files together. this can take a while too, and shows nothing.
 
 journal.window.archive.by.hand.big.files.size = the number at the end of a part's name is the size of the whole file, in bytes. if a file is smaller than that, the disk is full, or one of its parts is missing.
@@ -36904,15 +36910,15 @@ journal.window.archive.by.hand.close = then close the window. the passphrase is 
 
 journal.window.archive.by.hand.keep = keep this archive until you've looked at your files. if the big ones have their full size, you can remove the "parts" folder that's next to "files".
 
-journal.window.archive.by.hand.what.you.get = what you get
+journal.window.archive.by.hand.what.you.get = what the steps give you
 
-journal.window.archive.by.hand.folders = files that were saved together are in one folder, with a long name. in it:
+journal.window.archive.by.hand.folders = files that were saved together are in one folder, with a long name. the journal had another name for it. that one is in "names.txt" if somebody changed it, and otherwise in "bundle.json", inside "list". in the folder with the long name:
 
 journal.window.archive.by.hand.folders.files = your files, with their names, folders and dates
 
 journal.window.archive.by.hand.folders.again = files and folders whose name was already taken. what's in them can be different, so look at these too
 
-journal.window.archive.by.hand.folders.parts = the parts of big files, before step 8 put them together
+journal.window.archive.by.hand.folders.parts = the parts of big files, before step 9 put them together
 
 journal.window.archive.by.hand.folders.list = what was saved, and what couldn't be, as text. words from your files and small copies of photos are here too, but not as separate pictures
 

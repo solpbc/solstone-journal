@@ -624,7 +624,13 @@ fn something_else_is_there_after_a_restore() {
             two.restored(&before);
         }
         fs::create_dir_all(desk.ours()).unwrap();
-        let other = desk.workspace(drives).tidy_place(place);
+        let workspace = desk.workspace(drives);
+        // What's tidied after that is only names, and for those nobody has to
+        // read all of it again.
+        let other = match is_restored {
+            true => workspace.tidy_place(place),
+            false => workspace.check_place(place).map(drop),
+        };
         assert!(matches!(other, Err(WorkError::PlaceIsAnother)));
         let known = desk.known(drives);
         assert!(!known.there);

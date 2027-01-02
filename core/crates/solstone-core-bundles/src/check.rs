@@ -252,6 +252,7 @@ impl Workspace<'_> {
             }
         }
         self.mend_passwords(&drive, &mut place, &secret)?;
+        self.keep_names(&drive, &mut place, &secret);
         let there = drive
             .pieces()
             .map_err(|error| drive.why(Trouble::Drive(error)))?;

@@ -17,6 +17,7 @@
 mod asks;
 mod batch;
 mod by_hand;
+mod called;
 mod camera;
 mod check;
 mod command;

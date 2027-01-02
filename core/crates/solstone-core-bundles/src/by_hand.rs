@@ -20,7 +20,6 @@ const WIDTH: usize = 79;
 enum Bit {
     Heading(&'static str),
     Say(&'static str),
-    Item(&'static str),
     /// It has a number of its own, and everything in it is further in.
     Step(&'static str),
     InStep(&'static str),
@@ -30,18 +29,20 @@ enum Bit {
     Show(&'static str),
 }
 
-use Bit::{Heading, InStep, Item, Name, Say, Show, Step, Type};
+use Bit::{Heading, InStep, Name, Say, Show, Step, Type};
 
 const ALL: &[Bit] = &[
     Say("what"),
     Say("inside"),
     Say("needs"),
-    Item("needs.key"),
-    Item("needs.program"),
-    Say("needs.nothing.else"),
-    Say("get.program"),
+    Say("key.only.there"),
     Say("leave.alone"),
     Heading("everything.back"),
+    Say("get.solstone"),
+    Say("backup.first"),
+    Say("with.solstone"),
+    Heading("without.solstone"),
+    Say("get.program"),
     Say("terminal"),
     Say("windows"),
     Say("names.alike"),
@@ -97,6 +98,8 @@ done"#,
 done"#,
     ),
     InStep("passwords.wrong"),
+    Step("names"),
+    Type(r#"age -d -o "$out/names.txt" names.age"#),
     Step("big.files"),
     Type(
         r#"cd "$out"
@@ -156,8 +159,8 @@ fn in_one(locale: &str) -> String {
     let mut steps = 0;
     let mut before = None;
     for bit in ALL {
-        // Items and names of files are one list.
-        let is_list = matches!(bit, Item(_) | Name(..));
+        // Names of files are one list.
+        let is_list = matches!(bit, Name(..));
         if before.is_some_and(|before| !(before && is_list)) {
             out.push('\n');
         }
@@ -173,7 +176,6 @@ fn in_one(locale: &str) -> String {
                 let _ = writeln!(out, "\n{heading}\n{line}");
             }
             Say(id) => put(id, "", 0),
-            Item(id) => put(id, "- ", 2),
             Step(id) => {
                 steps += 1;
                 put(id, &format!("{steps}. "), 3);
@@ -235,7 +237,7 @@ mod tests {
 
     fn ids() -> impl Iterator<Item = &'static str> {
         ALL.iter().filter_map(|bit| match bit {
-            Heading(id) | Say(id) | Item(id) | Step(id) | InStep(id) | Name(_, id) => Some(*id),
+            Heading(id) | Say(id) | Step(id) | InStep(id) | Name(_, id) => Some(*id),
             Type(_) | Show(_) => None,
         })
     }

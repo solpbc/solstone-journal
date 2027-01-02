@@ -178,6 +178,10 @@ async fn a_bundle_goes_to_the_trash_and_takes_its_name_along() {
     )
     .await;
     assert_eq!(desk.bundle(&id).await["name"], "the old one");
+    // The drive gets that name too, with nothing else to do there.
+    let blue = desk.home().parent().unwrap().join("drives/BLUE");
+    desk.work();
+    assert!(blue.join("solstone-archive/names.age").is_file());
     let before = desk.read(&path).await;
     assert_eq!(before["places"], json!([place]));
     assert_eq!(

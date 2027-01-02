@@ -2766,6 +2766,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62756e646c652e776169742e7a6970732
    *[other] some zips can't be read right now
 }
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6261636b75702e6669727374 = if the journal that saved the files has a backup, restore it while you set up solstone. then plug in this drive, and the archive is there again.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6269672e66696c6573 = put the big files together. this can take a while too, and shows nothing.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6269672e66696c65732e73697a65 = the number at the end of a part's name is the size of the whole file, in bytes. if a file is smaller than that, the disk is full, or one of its parts is missing.
@@ -2782,7 +2784,7 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6578616d706c652e6
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6578616d706c652e6b6579 = with this made-up recovery key
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c64657273 = files that were saved together are in one folder, with a long name. in it:
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c64657273 = files that were saved together are in one folder, with a long name. the journal had another name for it. that one is in "names.txt" if somebody changed it, and otherwise in "bundle.json", inside "list". in the folder with the long name:
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e616761696e = files and folders whose name was already taken. what's in them can be different, so look at these too
 
@@ -2790,13 +2792,15 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e6
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e6c697374 = what was saved, and what couldn't be, as text. words from your files and small copies of photos are here too, but not as separate pictures
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e7061727473 = the parts of big files, before step 8 put them together
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e666f6c646572732e7061727473 = the parts of big files, before step 9 put them together
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6765742e70726f6772616d = get age yourself, from https://github.com/FiloSottile/age. don't run a program that you find on this drive, whatever it's called.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6765742e70726f6772616d = you can also do it by hand, with the recovery key and a free program called age, version 1.3 or later. get it yourself, from https://github.com/FiloSottile/age.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6765742e736f6c73746f6e65 = solstone can do it for you. get it from https://solstone.app/install.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e676f2e7468657265 = go to this folder. type "cd", a space, and drag the folder itself, "solstone-archive", into the window. then press return.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e686f772e746f2e74797065 = do the steps in order, all in one window. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5 to 8, nothing happens until you've entered the line "done".
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e686f772e746f2e74797065 = do the steps in order, all in one window. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5, 6, 7 and 9, nothing happens until you've entered the line "done".
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e696e73696465 = in it are files that somebody chose to save. the journal itself isn't here.
 
@@ -2806,6 +2810,8 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b6579 = enter th
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b65792e6c656e677468 = it has to say 64 characters. if it doesn't, do this step again.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6b65792e6f6e6c792e7468657265 = type that key only into solstone, or into the commands in this text. don't run a program that you find on this drive, whatever it's called.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c656176652e616c6f6e65 = don't change or rename anything in here. you can copy the whole folder.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c697374 = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are a few copies of the list, and it asks again for each one until one opens.
@@ -2814,15 +2820,11 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e6f70656
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6c6973742e776f726b6564 = if the last try gives no error, it worked. if it says "incorrect passphrase" every time, go back to step 3. if it keeps saying that, try any other recovery key from the same journal, older or newer. if none of them works, this archive needs a recovery key you don't have. for any other error, go back to step 1.
 
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e616d6573 = skip this if "solstone-archive" has no file called "names.age". the folders that came out have long names. if some of them were renamed in the journal, this writes those names into "names.txt" in the new folder: one on each line, behind the long name. it asks for the passphrase from step 4. if it gives an error, go on. nothing else needs those names.
+
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e616d65732e616c696b65 = if the files came from a linux computer, do all of this on linux. "A.jpg" and "a.jpg" can be two files there. on most macs and on windows they're one, and only the last one stays.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e65656473 = the files are sealed. to open them you need two things:
-
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e656564732e6b6579 = the recovery key of the solstone journal that saved them. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
-
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e656564732e6e6f7468696e672e656c7365 = nothing else is needed, not solstone and not the journal.
-
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e656564732e70726f6772616d = age, version 1.3 or later. it's a free program.
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e65656473 = the files are sealed. only the recovery key of the solstone journal that saved them opens them. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e6e65772e666f6c646572 = say where your files should go. it has to be a new folder, on a disk with a bit more than twice as much free space as this folder takes up.
 
@@ -2858,9 +2860,13 @@ m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e76657273696f6e = 
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e77686174 = this folder is a solstone archive. it was made while the format could still change, so newer ones can be different.
 
-m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e776861742e796f752e676574 = what you get
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e776861742e796f752e676574 = what the steps give you
 
 m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e77696e646f7773 = on windows, first copy this folder to the top of the c: disk. then use a linux terminal (WSL), and get age inside it. for step 1, type "cd /mnt/c/solstone-archive". your files end up in the linux home folder, so copy them out when you're done.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e776974682e736f6c73746f6e65 = without a backup, set up a new journal. then plug in this drive and open the archive view. it asks for the recovery key of the journal that saved the files, not of the new one. everything comes back into a folder that you choose, and nothing on this drive changes.
+
+m6a6f75726e616c2e77696e646f772e617263686976652e62792e68616e642e776974686f75742e736f6c73746f6e65 = without solstone
 
 m6a6f75726e616c2e77696e646f772e617263686976652e6368616e67652e61776179 = "{ $place }" won't know about the new key until the archive uses the drive again. save the key you have now, and keep it until the drive knows the new one.
 

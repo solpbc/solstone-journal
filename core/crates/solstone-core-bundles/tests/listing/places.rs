@@ -27,6 +27,7 @@ use tempfile::TempDir;
 use crate::kit::windows::{MetadataExt, PermissionsExt, symlink};
 use crate::kit::{pull_out, read_fixture, to_date};
 
+mod called;
 mod ending;
 mod erased;
 #[cfg(feature = "full-tests")]
@@ -1857,17 +1858,17 @@ fn steps_by_hand(text: &str) -> Vec<String> {
         } else if let (Some(command), Some(step)) = (line.strip_prefix("     "), steps.last_mut()) {
             step.push_str(command);
             step.push('\n');
-        } else if steps.len() == 9 && line.starts_with("==") {
+        } else if steps.len() == 10 && line.starts_with("==") {
             break;
         }
     }
-    assert_eq!(steps.len(), 9);
+    assert_eq!(steps.len(), 10);
     steps
 }
 
 /// With only what's on the drive, the recovery key as somebody would type it,
-/// and the official program. When the key has changed, the one before still
-/// opens every bundle, and the passwords are for the new one.
+/// and the official program. When the key has changed, the one before opens
+/// nothing.
 #[cfg(all(target_os = "linux", feature = "full-tests"))]
 #[test]
 #[ignore = "requires the official age, 1.3 or later; set SOLSTONE_NATIVE_AGE"]
@@ -1908,6 +1909,8 @@ fn by_hand_with_the_official_program() {
         assert_eq!(desk.save(&drives, &second, &place), None);
         // It asks once for each of these.
         let locked = [(); 2].map(|()| passwords::saved_with_it(&desk, &drives, &place));
+        desk.calls(&[(&*whole, "The ferry, 2019 · öre"), (&*second, "Two films")]);
+        desk.workspace(&drives).tidy_place(&place).unwrap();
         if changed {
             desk.gets_key(new, 1);
             desk.journal.typed_in.set(true);
@@ -1991,7 +1994,8 @@ fn by_hand_with_the_official_program() {
             .stdout(Stdio::piped());
         let mut terminal = terminal.spawn().unwrap();
         let mut keyboard = terminal.stdin.take().unwrap();
-        // Once for each list until one opens, and for each password.
+        let is_closed = changed && key == KEY;
+        // Once for each list until one opens, for each password, and for the names.
         let again = format!("{passphrase}\n").repeat(6);
         write!(keyboard, "{typed}\n{again}").unwrap();
         let shown = terminal.wait_with_output().unwrap();
@@ -1999,7 +2003,7 @@ fn by_hand_with_the_official_program() {
         let shown = String::from_utf8_lossy(&shown.stdout).into_owned();
         assert_eq!(
             shown.contains("not everything came out of"),
-            hurt,
+            hurt || is_closed,
             "{shown}"
         );
         assert!([KEY, new].iter().all(|key| !shown.contains(key)));
@@ -2007,6 +2011,11 @@ fn by_hand_with_the_official_program() {
 
         let out = home.path().join("recovered");
         assert!(!out.join("keys.txt").exists() && !out.join("piece.tar").exists());
+        if is_closed {
+            let is_empty = |is: &Is| !matches!(is, Is::File(text, ..) if !text.is_empty());
+            assert!(tree(&out).values().all(is_empty), "{shown}");
+            continue;
+        }
         let back = tree(&out.join(&whole).join("files"));
         for (path, is) in tree(desk.source.path()) {
             let name = format!("files/{}", path.display());
@@ -2027,19 +2036,23 @@ fn by_hand_with_the_official_program() {
         }
         assert_eq!(back.len() + lost.len(), tree(desk.source.path()).len());
         // It says the same of one that's damaged as of a wrong passphrase.
-        // With lists for two keys, which one comes first is chance.
-        let is_wrong = shown.contains("incorrect passphrase");
-        assert!(changed || is_wrong == hurt, "{shown}");
+        assert_eq!(shown.contains("incorrect passphrase"), hurt, "{shown}");
         for (at, (password, id)) in locked.iter().enumerate() {
             let given = fs::read_to_string(out.join(id).join("password.txt"));
-            let is_closed = hurt && at == 0 || changed && key == KEY;
-            let whole = if is_closed {
+            let whole = if hurt && at == 0 {
                 String::new()
             } else {
                 format!("{password}\n")
             };
             assert_eq!(given.unwrap(), whole, "{shown}");
         }
+        let mut names = [
+            format!("{whole} The ferry, 2019 · öre\n"),
+            format!("{second} Two films\n"),
+        ];
+        names.sort();
+        let found = fs::read_to_string(out.join("names.txt")).unwrap();
+        assert_eq!(found, names.concat(), "{shown}");
         let out = out.join(&second);
         assert!(fs::read(out.join("files/film.mov")).unwrap() == noise(5, 300 * KIB));
         assert!(fs::read(out.join("again/1/film.mov")).unwrap() == noise(6, 300 * KIB));

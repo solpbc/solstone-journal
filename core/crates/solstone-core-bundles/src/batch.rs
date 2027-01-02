@@ -452,6 +452,9 @@ impl Save<'_, '_> {
         disk::sync_folder(&bundles)?;
         disks.step(Step::Moved, &bundles)?;
         self.workspace.remove(&self.folder)?;
+        // Only now. What's stopped before this has no name to leave there.
+        let (drive, place) = (&self.drive, &mut self.place);
+        self.workspace.keep_names(drive, place, secret);
         Ok(())
     }
 

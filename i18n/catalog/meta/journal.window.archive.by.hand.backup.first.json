@@ -1,12 +1,12 @@
 {
-  "description": "A text file on a drive, next to somebody's sealed files. It says how to get all of them back by hand, without the app. The first of the two things.",
+  "description": "A text file on a drive, next to somebody's sealed files. It says how to get all of them back. A backup is a copy of the whole journal that's kept elsewhere. solstone is the name of the app.",
   "context": "It is called README.txt and is read years later, maybe by somebody who never used the app and isn't used to a terminal, so every sentence stands alone. The commands between the sentences are the same in every language and aren't part of the messages. Whatever stands between straight double quotes is a file name, a command or what an English program says: keep it exactly as it is, in straight double quotes. Steps are called by their number.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "0f2dbdbd53a5cc00561b6f764fde88144d9622e5510b003514011cdf66169947",
+  "source_revision": "1c210f961b6606dc601ac01100de541d211d000a1a4278f4d3ecbd951d76ff95",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

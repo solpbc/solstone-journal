@@ -884,14 +884,23 @@ impl<'a> Workspace<'a> {
         Ok(())
     }
 
-    /// Removes what's left on a place of bundles that are gone.
+    /// Removes what's left on a place of bundles that are gone, and writes down
+    /// there what the others are called by now.
     pub fn tidy_place(&self, id: &str) -> Done<()> {
         let _lease = self.lease()?;
         let mut place = self.used_place(id)?;
+        let is_for_names = !self.has_left(&place) && self.was_looked_at(id);
         let tidied = self.tidy(&mut place);
         if let Err(why) = &tidied
             && why.is_away()
         {
+            // Nobody has to read a whole drive again because something got
+            // another name while another drive had its spot.
+            let is_another = matches!(why, WorkError::PlaceIsAnother) && !place.another;
+            let why = match is_for_names && is_another {
+                true => &WorkError::PlaceGone,
+                false => why,
+            };
             self.couldnt_use(id, why)?;
         }
         // Only now is what it said on record.
@@ -1002,11 +1011,14 @@ impl<'a> Workspace<'a> {
     }
 
     pub(crate) fn tidy(&self, place: &mut Place) -> Done<()> {
-        let mut drive = self.find(place, &self.secret()?)?;
+        let secret = self.secret()?;
+        let mut drive = self.find(place, &secret)?;
         // Without its label, there's no asking whether it's still there.
         let set_up = drive.set_up(place, &self.journal).map_err(Trouble::Drive);
         set_up.map_err(|trouble| drive.why(trouble))?;
-        self.remove_left(&drive, place)
+        self.remove_left(&drive, place)?;
+        self.keep_names(&drive, place, &secret);
+        Ok(())
     }
 
     /// Writes down which pieces a saved bundle has, on every place there is. It's
