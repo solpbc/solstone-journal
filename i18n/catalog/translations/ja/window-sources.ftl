@@ -3152,7 +3152,7 @@ journal.window.tiles.add.file.too.large = そのファイルは6 MBの上限を�
 
 journal.window.tiles.add.heading = タイルを追加
 
-journal.window.tiles.add.intro = タイルはsolstoneアプリ内で読み取り専用で動きます。開くまでは何も動きません。
+journal.window.tiles.add.intro = タイルはジャーナルを読めますが、変更はできません。solstoneアプリで開いたときだけ動きます。
 
 journal.window.tiles.add.pin.checkbox = solstoneアプリのホームにも固定する
 
@@ -3256,13 +3256,21 @@ journal.window.tiles.load.error.heading = タイルを読み込めませんで�
 
 journal.window.tiles.loading = タイルを読み込んでいます…
 
+journal.window.tiles.offers.action.restore = 戻す
+
+journal.window.tiles.offers.action.restore.named = { $name }を戻す
+
 journal.window.tiles.offers.dismissed = 提案を無視しました。
+
+journal.window.tiles.offers.dismissed.heading = 無視した提案
 
 journal.window.tiles.offers.heading = 試せるタイル
 
-journal.window.tiles.offers.note = ジャーナルに追加するタイルを選んでください。開いたときだけ動きます。
+journal.window.tiles.offers.note = タイルはジャーナルを読めますが、変更はできません。開いたときだけ動きます。
 
 journal.window.tiles.offers.public = 追加すると、ジャーナルはこの公開タイルをダウンロードします。
+
+journal.window.tiles.offers.restored = { $name }は「試せるタイル」に戻りました。
 
 journal.window.tiles.offers.unavailable = 試せるタイルを読み込めませんでした。
 
@@ -3342,7 +3350,7 @@ journal.window.tiles.suggested.heading = エージェントからの提案
 
 journal.window.tiles.suggested.meta = { $agent }からの提案 · まだ追加されていません
 
-journal.window.tiles.suggested.note = 追加して開くまで何も動きません。エージェントが自分でタイルを追加したり固定したりすることはできません。
+journal.window.tiles.suggested.note = タイルはジャーナルを読めますが、変更はできません。開いたときだけ動きます。エージェントが自分でタイルを追加したり固定したりすることはできません。
 
 journal.window.tiles.suggested.receipt.added = { $name }を追加しました。
 

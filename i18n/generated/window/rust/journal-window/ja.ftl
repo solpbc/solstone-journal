@@ -1455,8 +1455,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d61727
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e776974682e74696c6573 = { $read } · { $tiles }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e756e73617665642e636f756e74 = { $i18nCategory ->
-    [one] { $count } change isn't saved yet
-   *[other] { $count } changes aren't saved yet
+   *[other] { $count }件の変更がまだ保存されていません
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { " " }ジャーナル全体にわたる{ $categories }
@@ -1907,7 +1906,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768656e2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e77686572652e69732e746869732e6167656e74 = このエージェントはどこにありますか？
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = an agent reads only what you let it see.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = エージェントが読むのは許可した範囲のみです。
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f752e617070726f76652e69742e696e2e7468652e7365727669636573 = サービスポータルで承認すると、ここでオンになります。
 
@@ -5498,7 +5497,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = バックアップを一時停止
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = 再開するまでバックアップは実行されません。バックアップはそのまま残ります。
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = 一時停止しても、サービスポータルで暗号化バックアップはオフになりません。
 
@@ -5516,47 +5515,47 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = キーを置き換える
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = 離れる前に、次の画面で新しいキーを保存して確認してください。古いキーを置き換えると、次のバックアップが完了するまで、どちらのキーでも新しいコンピューターにジャーナルを復元できません。バックアップが一時停止中の場合は、再開してバックアップを作成してください。
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = 今のキーを残す
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = すでにバックアップを開いたりコピーしたりした人は、コピーしたものを引き続き読めます。その人が保存先にもアクセスできる場合は、バックアップの残りの部分と、それより新しいバックアップもすべて読めます。すべてを削除できる可能性もあります。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = 自分のサインイン登録でサービスポータルにサインインできる人なら、誰でもバックアップの保存先にアクセスできます。ほかの人がサインインできた可能性がある場合は、キーを置き換える前に、サービスポータルでその人を締め出してください。サインインコードはメールに届くので、メールを開けるのが自分だけであることを確認してください。次に、サービスポータルで自分のものではないメールアドレスまたはパスキーをすべて外し、ほかのデバイスをすべてサインアウトしてください。外せないものがある場合は、それでもキーを置き換えて、ヘルプを見てください。この手順の前にすでに置き換えていた場合も、ここでキーを置き換えてください。すでにバックアップを開いた人は、あと最大3日間、保存先にアクセスできる可能性があり、次のバックアップの中に新しいキーを見つけることがあります。誰かが開いた可能性がある場合は、3日後にもう一度キーを置き換えてください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = その人がストレージにアクセスできないようにするには、まずキーの置き換えを完了して、新しいキーを保存してください。次に、ストレージプロバイダー側で新しい認証情報を作り、「保存先を変更」でここに入力してから、プロバイダー側で古い認証情報をすぐに削除してください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = ほかの人が古いキーを持っている可能性がある場合は、キーを置き換えても十分ではないことがあります
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this first. once it's done, you can read here how to keep someone out of your storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = まずこれを完了してください。完了したら、ほかの人がストレージにアクセスできないようにする方法をここで読めます。
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = 復旧キーを置き換えますか？
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = 新しい復旧キーへの変更が完了しませんでした。「復旧キーを表示」を選んで新しいキーを保存し、古いキーも残してください。もう一度キーを置き換えて同じ新しいキーで完了してください。それでもうまくいかない場合は、ヘルプを見てください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = your recovery key wasn't replaced, because your backup's setup changed or couldn't be checked. choose "replace recovery key" again and read what it says first. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = バックアップの構成が変わったか、確認できなかったため、復旧キーは置き換えられませんでした。もう一度「復旧キーを置き換える」を選び、まず表示される内容を読んでください。また起きる場合は、ヘルプを見てください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = 「復旧キーを表示」を選んで、表示されたキーを保存してください。今はこれが復旧キーです。このキーで作成したバックアップが完了すると、このキーで復元できるようになります。
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = 復旧キーは置き換えられませんでした。保存済みのキーをそのまま保管してください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = キーを置き換えると、古いキーではバックアップを復元できなくなります。ここで新しいキーを作るのに古いキーは要りません。バックアップはそのまま残り、次のバックアップでは新しい分だけが追加されます。以前のストレージにバックアップを残してきた場合は、そのときのキーを残しておいてください。
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = 復旧キーを置き換える
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = a key change never finished at your earlier storage, "{ $where }".
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = 以前のストレージ「{ $where }」で、キーの変更が完了しませんでした。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = you can replace your key here. if your earlier backup still exists, your journal then gives it up: it can't use that backup again, your new key won't open it, and someone with an old key still could. if you might still need it, get help first.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = ここでキーを置き換えられます。以前のバックアップがまだ残っている場合、置き換えるとジャーナルはそのバックアップを手放します。ジャーナルはそのバックアップを二度と使えず、新しいキーでは開けませんが、古いキーを持っている人は引き続き開けます。まだ必要になるかもしれない場合は、先にヘルプを見てください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = a key change never finished at your earlier storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = 以前のストレージで、キーの変更が完了しませんでした。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = a key change never finished in your earlier encrypted backup, operated by sol pbc.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = sol pbcが運営する以前の暗号化バックアップで、キーの変更が完了しませんでした。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = your journal can't back up to this storage, so nothing was saved. it may have a backup that needs an earlier recovery key, or it couldn't be checked. try again, or choose another bucket or folder. if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = ジャーナルはこのストレージにバックアップできないため、何も保存されていません。このストレージには以前の復旧キーが必要なバックアップがあるか、ストレージを確認できなかった可能性があります。再試行するか、別のバケットまたはフォルダを選んでください。それでもうまくいかない場合は、ヘルプを見てください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = your journal can't back up to this storage. it has a backup that your journal gave up when you replaced your recovery key. choose another bucket or folder.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = ジャーナルはこのストレージにバックアップできません。このストレージには、復旧キーを置き換えたときにジャーナルが手放したバックアップがあります。別のバケットまたはフォルダを選んでください。
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = your journal can't go back to your earlier encrypted backup, operated by sol pbc, or it couldn't be checked. try again, and if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = ジャーナルはsol pbcが運営する以前の暗号化バックアップに戻れないか、そのバックアップを確認できませんでした。再試行し、それでもうまくいかない場合はヘルプを見てください。
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6261636b75702e617474656d70742e756e6b6e6f776e = 直近のバックアップ試行は不明です。
 
@@ -32374,7 +32373,7 @@ m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e6e6f7465732e7265636f726
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e616d6564 = { $name }の発言: 「{ $quote }」
 
-m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Speaker { $speaker } said: "{ $quote }"
+m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = 話者{ $speaker }の発言: 「{ $quote }」
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6f776e6572 = 自分の発言: 「{ $quote }」
 
@@ -34204,7 +34203,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = タイルを追加
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = a tile can read your journal but can't change it, and runs only when you open it in the solstone app.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = タイルはジャーナルを読めますが、変更はできません。solstoneアプリで開いたときだけ動きます。
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e70696e2e636865636b626f78 = solstoneアプリのホームにも固定する
 
@@ -34308,21 +34307,21 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = タイルを読み込んでいます…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = bring back
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = 戻す
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = bring back { $name }
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = { $name }を戻す
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = 提案を無視しました。
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = dismissed
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = 無視した提案
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = 試せるタイル
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = タイルはジャーナルを読めますが、変更はできません。開いたときだけ動きます。
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = 追加すると、ジャーナルはこの公開タイルをダウンロードします。
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } is back under "tiles to try".
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name }は「試せるタイル」に戻りました。
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = 試せるタイルを読み込めませんでした。
 
@@ -34402,7 +34401,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6d657461 = { $agent }からの提案 · まだ追加されていません
 
-m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it. agents can't add or pin tiles on their own.
+m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = タイルはジャーナルを読めますが、変更はできません。開いたときだけ動きます。エージェントが自分でタイルを追加したり固定したりすることはできません。
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e726563656970742e6164646564 = { $name }を追加しました。
 

@@ -1036,6 +1036,10 @@ journal.window.agents.permission.summary.transcripts.with.audio = { $label }（�
 
 journal.window.agents.permission.summary.with.tiles = { $read } · { $tiles }
 
+journal.window.agents.permission.unsaved.count = { $quantity ->
+   *[other] { $count }件の変更がまだ保存されていません
+}
+
 journal.window.agents.permission.whole.journal.categories = { $slot1 }ジャーナル全体にわたる{ $categories }
 
 journal.window.agents.section.heading.connect.an.agent = エージェントを接続
@@ -1484,7 +1488,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = オンのとき、�
 
 journal.window.agents.visible.text.where.is.this.agent = このエージェントはどこにありますか？
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = どの方法を使っても、エージェントが読むのは許可した範囲のみです。
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = エージェントが読むのは許可した範囲のみです。
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = サービスポータルで承認すると、ここでオンになります。
 
@@ -1978,7 +1982,7 @@ journal.window.backup.copy.management.pause.caption = 再開するまで、バ�
 
 journal.window.backup.copy.management.pause.title = バックアップを一時停止
 
-journal.window.backup.copy.management.paused.body = 再開するまでバックアップは実行されません。バックアップはそのまま残り、復元も引き続き使えます。
+journal.window.backup.copy.management.paused.body = 再開するまでバックアップは実行されません。バックアップはそのまま残ります。
 
 journal.window.backup.copy.management.paused.hosted.note = 一時停止しても、サービスポータルで暗号化バックアップはオフになりません。
 
@@ -1996,21 +2000,47 @@ journal.window.backup.copy.management.retention.labels.weekly = 毎週
 
 journal.window.backup.copy.management.rotate.confirm.action = キーを置き換える
 
-journal.window.backup.copy.management.rotate.confirm.body = 古いキーはすぐ使えなくなります。ここで新しいキーを作るのに古いキーは要りません。既存のバックアップはそのまま残り、すべてをバックアップし直さなくても新しいキーで開けます。離れる前に、次の画面で新しいキーを保存して確認してください。
+journal.window.backup.copy.management.rotate.confirm.body = 離れる前に、次の画面で新しいキーを保存して確認してください。古いキーを置き換えると、次のバックアップが完了するまで、どちらのキーでも新しいコンピューターにジャーナルを復元できません。バックアップが一時停止中の場合は、再開してバックアップを作成してください。
 
 journal.window.backup.copy.management.rotate.confirm.cancel = 今のキーを残す
+
+journal.window.backup.copy.management.rotate.confirm.leak = すでにバックアップを開いたりコピーしたりした人は、コピーしたものを引き続き読めます。その人が保存先にもアクセスできる場合は、バックアップの残りの部分と、それより新しいバックアップもすべて読めます。すべてを削除できる可能性もあります。
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = 自分のサインイン登録でサービスポータルにサインインできる人なら、誰でもバックアップの保存先にアクセスできます。ほかの人がサインインできた可能性がある場合は、キーを置き換える前に、サービスポータルでその人を締め出してください。サインインコードはメールに届くので、メールを開けるのが自分だけであることを確認してください。次に、サービスポータルで自分のものではないメールアドレスまたはパスキーをすべて外し、ほかのデバイスをすべてサインアウトしてください。外せないものがある場合は、それでもキーを置き換えて、ヘルプを見てください。この手順の前にすでに置き換えていた場合も、ここでキーを置き換えてください。すでにバックアップを開いた人は、あと最大3日間、保存先にアクセスできる可能性があり、次のバックアップの中に新しいキーを見つけることがあります。誰かが開いた可能性がある場合は、3日後にもう一度キーを置き換えてください。
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = その人がストレージにアクセスできないようにするには、まずキーの置き換えを完了して、新しいキーを保存してください。次に、ストレージプロバイダー側で新しい認証情報を作り、「保存先を変更」でここに入力してから、プロバイダー側で古い認証情報をすぐに削除してください。
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = ほかの人が古いキーを持っている可能性がある場合は、キーを置き換えても十分ではないことがあります
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = まずこれを完了してください。完了したら、ほかの人がストレージにアクセスできないようにする方法をここで読めます。
 
 journal.window.backup.copy.management.rotate.confirm.title = 復旧キーを置き換えますか？
 
 journal.window.backup.copy.management.rotate.failed.changing = 新しい復旧キーへの変更が完了しませんでした。「復旧キーを表示」を選んで新しいキーを保存し、古いキーも残してください。もう一度キーを置き換えて同じ新しいキーで完了してください。それでもうまくいかない場合は、ヘルプを見てください。
 
-journal.window.backup.copy.management.rotate.failed.replaced = 「復旧キーを表示」を選んで、表示されたキーを保存してください。今はこのキーでバックアップを開けます。
+journal.window.backup.copy.management.rotate.failed.left = バックアップの構成が変わったか、確認できなかったため、復旧キーは置き換えられませんでした。もう一度「復旧キーを置き換える」を選び、まず表示される内容を読んでください。また起きる場合は、ヘルプを見てください。
+
+journal.window.backup.copy.management.rotate.failed.replaced = 「復旧キーを表示」を選んで、表示されたキーを保存してください。今はこれが復旧キーです。このキーで作成したバックアップが完了すると、このキーで復元できるようになります。
 
 journal.window.backup.copy.management.rotate.failed.unchanged = 復旧キーは置き換えられませんでした。保存済みのキーをそのまま保管してください。
 
-journal.window.backup.copy.management.rotate.key.caption = 古いキーはすぐ使えなくなります。ここで新しいキーを作るのに古いキーは要りません。既存のバックアップはそのまま残り、すべてをバックアップし直さなくても新しいキーで開けます。
+journal.window.backup.copy.management.rotate.key.caption = キーを置き換えると、古いキーではバックアップを復元できなくなります。ここで新しいキーを作るのに古いキーは要りません。バックアップはそのまま残り、次のバックアップでは新しい分だけが追加されます。以前のストレージにバックアップを残してきた場合は、そのときのキーを残しておいてください。
 
 journal.window.backup.copy.management.rotate.key.summary = 復旧キーを置き換える
+
+journal.window.backup.copy.management.rotate.left.at = 以前のストレージ「{ $where }」で、キーの変更が完了しませんでした。
+
+journal.window.backup.copy.management.rotate.left.body = ここでキーを置き換えられます。以前のバックアップがまだ残っている場合、置き換えるとジャーナルはそのバックアップを手放します。ジャーナルはそのバックアップを二度と使えず、新しいキーでは開けませんが、古いキーを持っている人は引き続き開けます。まだ必要になるかもしれない場合は、先にヘルプを見てください。
+
+journal.window.backup.copy.management.rotate.left.earlier = 以前のストレージで、キーの変更が完了しませんでした。
+
+journal.window.backup.copy.management.rotate.left.hosted = sol pbcが運営する以前の暗号化バックアップで、キーの変更が完了しませんでした。
+
+journal.window.backup.copy.management.rotate.left.refused = ジャーナルはこのストレージにバックアップできないため、何も保存されていません。このストレージには以前の復旧キーが必要なバックアップがあるか、ストレージを確認できなかった可能性があります。再試行するか、別のバケットまたはフォルダを選んでください。それでもうまくいかない場合は、ヘルプを見てください。
+
+journal.window.backup.copy.management.rotate.left.refused.enable = ジャーナルはこのストレージにバックアップできません。このストレージには、復旧キーを置き換えたときにジャーナルが手放したバックアップがあります。別のバケットまたはフォルダを選んでください。
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = ジャーナルはsol pbcが運営する以前の暗号化バックアップに戻れないか、そのバックアップを確認できませんでした。再試行し、それでもうまくいかない場合はヘルプを見てください。
 
 journal.window.backup.copy.management.status.labels.backup.attempt.unknown = 直近のバックアップ試行は不明です。
 
@@ -3623,7 +3653,7 @@ journal.window.talent.story.notes.recorded.app = 日時: { $date } · { $app }
 
 journal.window.talent.story.speech.named = { $name }の発言: 「{ $quote }」
 
-journal.window.talent.story.speech.numbered = ジャーナルが特定していない話者{ $speaker }の発言: 「{ $quote }」
+journal.window.talent.story.speech.numbered = 話者{ $speaker }の発言: 「{ $quote }」
 
 journal.window.talent.story.speech.owner = 自分の発言: 「{ $quote }」
 

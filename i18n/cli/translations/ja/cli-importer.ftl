@@ -2345,7 +2345,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macosのマイクまたは画面収録の権限
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/ (上で削除と示したものを除く)
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 残っているpip、uv、またはpipxによるジャーナルのインストール
 
@@ -2404,6 +2404,8 @@ journal.cli.setup.clean.confirm.label.skills.lock = skillのロック
 journal.cli.setup.clean.confirm.label.setup.state = ジャーナルのセットアップ状態
 
 journal.cli.setup.clean.confirm.label.rclone.cache = { $tool }のキャッシュ
+
+journal.cli.setup.clean.confirm.label.recognition.files = 音声認識ファイルと文字認識ファイル
 
 journal.cli.setup.clean.confirm.label.package.receipt = パッケージのインストールの控え
 
@@ -2486,6 +2488,8 @@ journal.cli.setup.clean.preflight.overlap = アイデンティティの保存先
 journal.cli.setup.clean.preflight.prepared = インストールのアイデンティティは準備済みです
 
 journal.cli.setup.clean.readmit.failed = サービスを削除したあと、インストールを再び受け入れられませんでした: { $error }
+
+journal.cli.setup.clean.reason.journal.running = ジャーナルはまだ実行中です。journalアプリを終了するか、ターミナルでジャーナルを起動した場合は停止してから、このコマンドをもう一度実行してください
 
 journal.cli.setup.clean.reason.manifest.preserved = ジャーナルのマニフェストは保持されます
 

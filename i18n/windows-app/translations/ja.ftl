@@ -492,6 +492,8 @@ journal.windows.steps.service = ジャーナルを起動しています
 
 journal.windows.stop = 停止
 
+journal.windows.stop.failed = ジャーナルが停止したことを確認できませんでした。もう一度試す前に、ここでジャーナルの状態を確認してください。
+
 journal.windows.title = journal
 
 journal.windows.try.again = 再試行
@@ -581,6 +583,8 @@ journal.windows.updates.prefs.save.failed = アップデート設定を保存で
 journal.windows.updates.privacy = 利用状況データは送信されません。確認時にはバージョン一覧を取得します。バックグラウンドでのダウンロードは、制限のない接続でのみ実行されます。
 
 journal.windows.updates.ready.title = バージョン{ $downloaded }はダウンロード済みです。次にjournalアプリを起動したときにインストールされます。
+
+journal.windows.updates.restore.failed = ジャーナルの実行状態が変わった可能性があります。もう一度試す前に、「実行状態」を確認してください。
 
 journal.windows.updates.retry.check = 確認を再試行
 
