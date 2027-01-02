@@ -958,7 +958,7 @@ journal.window.backup.copy.management.rotate.confirm.leak.own = to keep them out
 
 journal.window.backup.copy.management.rotate.confirm.leak.wait = finish this first. once it's done, you can read here how to keep someone out of your storage.
 
-journal.window.backup.copy.management.rotate.confirm.leak.hosted = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, then once your new key is saved, make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. that keeps them from signing in again, but may not shut out someone who already opened your backup. if that may have happened, get help.
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
 
 journal.window.backup.copy.management.rotate.confirm.title = replace your recovery key?
 

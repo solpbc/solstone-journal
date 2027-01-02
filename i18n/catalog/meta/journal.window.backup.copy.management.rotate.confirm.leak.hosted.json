@@ -1,13 +1,13 @@
 {
-  "description": "Follows the line that replacing the key may not be enough. Only for a backup that sol pbc hosts. The services portal is the website where the owner signs in to manage that: use the same words for it as elsewhere on this page.",
+  "description": "Follows the line that replacing the key may not be enough. Only for a backup that sol pbc hosts. The order matters: first the sign-in, then the key, then the key once more after three days. The services portal is the website where the owner signs in to manage that: use the same words for it as elsewhere on this page.",
   "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "ab89b973ed854e93ef4a410c68abb40724f79bd3126e9e9b97dacf3fae44275f",
-  "max_length": 500,
+  "source_revision": "14f34435b9b71fe40c7f56ce5b4bc3ea920e23a1b5de2d83a8e4448a03e433e4",
+  "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

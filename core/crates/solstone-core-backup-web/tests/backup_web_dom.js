@@ -3443,9 +3443,12 @@ asyncCase('before the key is replaced, its limit is said, and storage of their o
     // it has the same inner password as the one before. The new credentials are in
     // the next backup, so the old ones can't stay.
     assert.ok(/first finish replacing your key and save the new one\. then make new credentials .* delete the old ones there right away\.$/.test(line('leak_own').textContent) && !line('leak_own').textContent.includes('repository'));
-    // Sign-in codes go to their email. A backup holds the journal's own pass to
-    // hosted storage, so nothing says that these steps end every way in.
-    assert.ok(/only you can open your email.*sign out every other device\. that keeps them from signing in again, but may not shut out someone who already opened your backup\. if that may have happened, get help\.$/.test(line('leak_hosted').textContent));
+    // The sign-in comes before the key. Someone who can still sign in could start a
+    // restore after the key was replaced, and finish it after they were signed out.
+    // Access they already have runs on for up to three days, and the next backup
+    // has the new key in it, so the key is replaced once more after that.
+    const steps = ['only you can open your email', 'remove any email or passkey', 'sign out every other device', 'if you can\'t remove one, replace your key anyway and get help', 'now replace your key, even if', 'up to three more days', 'once more after three days'].map((step) => line('leak_hosted').textContent.indexOf(step));
+    assert.ok(steps.every((at, n) => at > (n ? steps[n - 1] : 0)), steps.join());
     assert.deepStrictEqual([line('leak_own').hidden, line('leak_hosted').hidden], [!own, own], mode);
   }
   // Restore refuses a key that no backup has in it yet, and a paused one makes none.
@@ -3456,12 +3459,12 @@ asyncCase('before the key is replaced, its limit is said, and storage of their o
   // The old key may still restore right after the change, and the new one can't yet.
   assert.match(says('rotate_key_caption'), /^once you replace your key, the old one stops restoring your backup\. you don't need it to make a new one here\./);
   assert.ok(!/right away|new (one|key) (can )?restore|restore with/.test(says('rotate_key_caption')), says('rotate_key_caption'));
-  // With new credentials, a change that didn't finish never can. So they're not
-  // suggested until it has.
+  // Replacing the key again only finishes a change that didn't finish. So the steps
+  // that keep someone out come after it, whoever keeps the storage.
   for (const mode of ['byo', 'operated']) {
     const stuck = await openBackup(backupJournal(on({ mode, recovery_key_revocation_unresolved: true })));
     const at = (mark) => stuck.root.querySelector(`[data-rotate-${mark}]`);
-    assert.deepStrictEqual(['unfinished', 'wait', 'own', 'hosted'].map((mark) => at(mark).hidden), [false, mode === 'operated', true, mode !== 'operated'], mode);
+    assert.deepStrictEqual(['unfinished', 'wait', 'own', 'hosted'].map((mark) => at(mark).hidden), [false, false, true, true], mode);
     assert.match(at('wait').textContent, /^finish this first\. once it's done, you can read here how to keep someone out of your storage\.$/);
     assert.match(at('unfinished').textContent, /didn't finish\. .*replace the key again to finish with the same new key/);
   }

@@ -956,13 +956,14 @@
   function renderHostedLocation() {
     const hosted = state.hosted || {};
     setElementHidden('[data-hosted-reconnect]', !state.offer_hosted_reconnect);
-    // Only the owner's own storage has credentials they can replace. A change that
-    // didn't finish needs the ones it began with, so with new ones it never could.
+    // What keeps someone out depends on whose storage it is. An unfinished change
+    // comes first: replacing the key again only finishes that one, and the steps
+    // for hosted storage need a whole new change after them.
     const unfinished = state.recovery_key_revocation_unresolved === true;
     setElementHidden('[data-rotate-unfinished]', !unfinished);
-    setElementHidden('[data-rotate-wait]', state.mode === 'operated' || !unfinished);
+    setElementHidden('[data-rotate-wait]', !unfinished);
     setElementHidden('[data-rotate-own]', state.mode === 'operated' || unfinished);
-    setElementHidden('[data-rotate-hosted]', state.mode !== 'operated');
+    setElementHidden('[data-rotate-hosted]', state.mode !== 'operated' || unfinished);
     const section = root.querySelector('[data-hosted-location-section]');
     if (!section) return;
     const operated = state.mode === 'operated' && hosted.bound;
