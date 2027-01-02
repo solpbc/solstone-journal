@@ -45,16 +45,18 @@ ignore = [
     # an upstream migration. Revisit on imageproc/ab_glyph changes, font input,
     # or a vulnerability advisory.
     # https://rustsec.org/advisories/RUSTSEC-2026-0192
-    # 2027-01-02: mobile-serving and the android and ios native runtimes also
-    # reach ttf-parser, through solstone-core-pdf-text: the hidden archive's PDF
-    # font reading, with panics caught per file, which deny.toml excepts for the
-    # workspace. Revisit before the archive is shown.
-    { id = "RUSTSEC-2026-0192", reason = "unmaintained ttf-parser, no patched release: via imageproc/ab_glyph in the OCR helper (no font loading or drawing call sites) and via the hidden archive's PDF font reading in the mobile graphs (panics caught per file); revisit on dependency, input or vulnerability changes, and before the archive is shown" },
+    # 2027-01-02: the mobile-serving and android and ios native graphs also list
+    # ttf-parser, through solstone-core-pdf-text (the hidden archive's PDF font
+    # reading, panics caught per file, excepted in deny.toml for the workspace).
+    # Only for desktop targets: convey-shell takes the bundle crates on linux,
+    # macos and windows, so no android or ios build compiles it. Revisit before
+    # the archive is shown, or if that gate changes.
+    { id = "RUSTSEC-2026-0192", reason = "unmaintained ttf-parser, no patched release: via imageproc/ab_glyph in the OCR helper (no font loading or drawing call sites) and via the hidden archive's PDF font reading in the mobile graphs' desktop targets only (panics caught per file); revisit on dependency, input or vulnerability changes, and before the archive is shown" },
     # VPE exception, 2027-01-02: RUSTSEC-2026-0374 marks basic-toml 0.1.10
     # unmaintained (informational, no vulnerability, no patched release).
-    # mobile-serving and the android and ios native runtimes reach it only at
-    # build time: i18n-config 0.4.8 under the i18n-embed-fl and i18n-embed-impl
-    # procedural macros that `age` uses. `cargo tree -e normal,no-proc-macro`
+    # The mobile-serving and android and ios native graphs list it only for
+    # desktop targets, and only at build time: i18n-config 0.4.8 under the
+    # i18n-embed-fl and i18n-embed-impl procedural macros that `age` uses. `cargo tree -e normal,no-proc-macro`
     # shows it in none of the three. The same exception and revisit rule as
     # deny.toml.
     # https://rustsec.org/advisories/RUSTSEC-2026-0374
