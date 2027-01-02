@@ -117,10 +117,9 @@ fn workspace_owned_crate_names(repo: &Path) -> Result<BTreeSet<String>, String> 
 /// way a workspace member's absence does. Adding a name here is itself the
 /// loud, reviewed admission the invariant below requires -- not a silent
 /// pass. The licence basis for redistributing `ffmpeg-sys-next` was reviewed
-/// separately; it is not a condition on this check. `hayro-syntax` isn't built
-/// for Windows, and the notices for the other systems have its licences and
-/// its tree's digest. `scripts/refresh_windows_rust_notices.py` refuses, with
-/// `--check-closure` too, once Windows reaches it without a row of its own.
+/// separately; it is not a condition on this check. `hayro-syntax` is built
+/// for Windows too: both Windows indexes have a row with its licences, and its
+/// tree is checked as one of `CHANGED_PACKAGES`.
 const KNOWN_THIRD_PARTY_NO_SOURCE_EXCEPTIONS: &[&str] = &["ffmpeg-sys-next", "hayro-syntax"];
 
 /// The packages in `core/vendor` that we changed and that can be in what ships

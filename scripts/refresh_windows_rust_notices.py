@@ -177,7 +177,7 @@ inventory binary root. It is admitted only when `core/Cargo.toml` declares it
 as a workspace member or exclude, and when every dependency edge it records
 names a workspace crate, an unchanged external package, or a package this lock
 adds. What it brings into Windows reach is the notice-closure check's to decide.
-A third-party crate vendored under `core/vendor/` that isn't built for Windows
+A changed third-party copy under `core/vendor/` that Windows has no row for
 (`VENDORED_OUTSIDE_WINDOWS`) is admitted the same way, while its tree is the one
 its `ORIGIN.toml` records. Once a Windows binary reaches it, both the refresh
 and `--check-closure` refuse until it has a row of its own.
@@ -942,10 +942,10 @@ def declared_workspace_crates(repo: Path) -> frozenset[str]:
     return frozenset(names)
 
 
-# Third-party crates kept in `core/vendor` as changed copies that aren't built
-# for Windows. Cargo.lock gives them no source, like a crate of ours. Their
-# notices are in the other targets' files, and Windows has no row for them, so
-# `unlisted_path_dependencies` names one that a Windows binary reaches.
+# Third-party crates kept in `core/vendor` as changed copies that a lock can add
+# while Windows has no row for them. Cargo.lock gives them no source, like a crate
+# of ours. `unlisted_path_dependencies` names one that a Windows binary reaches
+# without a row. `hayro-syntax` has had its row since Windows began to ship it.
 VENDORED_OUTSIDE_WINDOWS = frozenset({"hayro-syntax"})
 
 
