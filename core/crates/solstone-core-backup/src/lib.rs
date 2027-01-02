@@ -80,8 +80,10 @@ pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};
 pub use exit_reason::reason_for_returncode;
 pub use hosted::{
-    delete_hosted_binding, delete_hosted_binding_if, hosted_binding_read_path, load_hosted_binding,
-    load_hosted_binding_at_root, save_hosted_binding,
+    HostedBindingSwapOutcome, StoredHostedBinding, delete_hosted_binding, delete_hosted_binding_if,
+    hold_pass_rotation_lock, hosted_binding_read_path, load_hosted_binding,
+    load_hosted_binding_at_root, load_hosted_binding_stored, load_hosted_binding_stored_at_root,
+    replace_hosted_binding_if, save_hosted_binding, save_hosted_binding_with_isolation,
 };
 pub use key_test::{
     KEY_GROUPS, KeyAnswer, KeyAsk, KeyTest, KeyTestRefusal, note_recovery_key_shown,
@@ -102,10 +104,10 @@ pub use state::{
     clear_backup_config_at_root, clear_backup_config_if_unchanged,
     clear_pending_key_revocation_at_root, credential_binding, destination_from_config,
     destination_identity, destination_in_use, generate_and_store_keys, get_backup_config,
-    get_destination, get_keys, journal_recovery_key, offload_marked, prepare_daily_key,
-    rebind_key_revocation_at_root, record_backup_attempt, record_backup_result, record_checks,
-    record_earlier_offload, record_files_untold, record_offload_result, record_prune_result,
-    record_restore_result, record_verification_result, recovery_bindings,
+    get_destination, get_keys, journal_recovery_key, offload_marked, operated_setup_fingerprint,
+    prepare_daily_key, rebind_key_revocation_at_root, record_backup_attempt, record_backup_result,
+    record_checks, record_earlier_offload, record_files_untold, record_offload_result,
+    record_prune_result, record_restore_result, record_verification_result, recovery_bindings,
     recovery_key_is_confirmed, replace_recovery_key_at_root, set_backup_paused, set_destination,
     set_enabled, set_first_destination, set_mode, set_mode_at_root_checked, set_offload,
     set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root, status_view,

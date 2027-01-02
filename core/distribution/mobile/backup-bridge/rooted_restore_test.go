@@ -307,3 +307,25 @@ func TestRootedPathsRefuseActualInvalidUTF8Names(t *testing.T) {
 		_ = closeRequestPaths(&req)
 	}
 }
+
+func TestPermitsRootedRestoreItemOmitsHostedBindingAndKeepsNestedOwnerPath(t *testing.T) {
+	cases := []struct {
+		item          string
+		replaceConfig bool
+		want          bool
+	}{
+		{"/backup/hosted/binding.json", false, false},
+		{"backup/hosted/binding.json", true, false},
+		{"/owner/backup/hosted/binding.json", false, true},
+		{"/imports/item/backup/hosted/binding.json", true, true},
+		{"/backup/hosted/note.txt", false, true},
+		{"/config/journal.json", false, true},
+		{"/config/journal.json", true, false},
+		{"/health/init-restore.json", false, false},
+	}
+	for _, tc := range cases {
+		if got := permitsRootedRestoreItem(tc.item, tc.replaceConfig); got != tc.want {
+			t.Fatalf("permitsRootedRestoreItem(%q, %v) = %v, want %v", tc.item, tc.replaceConfig, got, tc.want)
+		}
+	}
+}

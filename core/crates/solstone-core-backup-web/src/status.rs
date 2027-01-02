@@ -129,10 +129,12 @@ pub(crate) fn status_with_operation(
     let next = next_step(&backup, &answer, scheduled, executable.as_deref());
     let hosted = hosted_view(binding.as_ref(), operation);
     // An adopted backup can still have its former account's link on disk, so
-    // the offer goes only once hosted backup is linked and working.
+    // the offer goes only once hosted backup is linked and working — and
+    // returns right away if an operation's link was just refused.
     let offer_hosted_reconnect = backup["mode"] == "operated"
-        && !(hosted["bound"] == true
-            && matches!(answer.latest, LatestTry::Worked | LatestTry::Partial));
+        && (!(hosted["bound"] == true
+            && matches!(answer.latest, LatestTry::Worked | LatestTry::Partial))
+            || operation.is_some_and(|op| op.reason_code.as_deref() == Some("binding_invalid")));
     let attempt = &backup["last_backup"];
     // An explicit null is unknown. Older journals used the successful
     // attempt itself as the history record.
@@ -890,5 +892,79 @@ mod tests {
         .unwrap();
         let english = super::status(root.path(), &slot).unwrap();
         assert_eq!(english["operation"]["portal_url"], raw_url);
+    }
+
+    #[test]
+    fn offer_hosted_reconnect_turns_on_immediately_for_binding_invalid_operation_in_operated_mode()
+    {
+        use solstone_core_backup::{
+            Destination, HostedBinding, backup_setup_fingerprint, generate_and_store_keys,
+            get_backup_config, record_backup_result, save_hosted_binding, set_destination,
+            set_enabled, set_mode,
+        };
+        let root = tempfile::tempdir().unwrap();
+        generate_and_store_keys(root.path()).unwrap();
+        set_mode(root.path(), "operated").unwrap();
+        set_enabled(root.path(), true).unwrap();
+        let binding = HostedBinding {
+            broker_endpoint: "https://services.solstone.app".into(),
+            account_id: "acct".into(),
+            instance_id: "inst".into(),
+            bucket: "bucket".into(),
+            prefix: "prefix/".into(),
+            broker_token: "token".into(),
+        };
+        save_hosted_binding(root.path(), &binding).unwrap();
+        let cfg = get_backup_config(root.path()).unwrap();
+        let fp = backup_setup_fingerprint(&cfg, Some(&binding)).unwrap();
+        record_backup_result(
+            root.path(),
+            "ok",
+            json!(100),
+            json!("snap-1"),
+            Value::Null,
+            None,
+            Some(&fp),
+        )
+        .unwrap();
+
+        let binding_invalid_op = crate::operation::Operation {
+            kind: "rotate".into(),
+            phase: "error".into(),
+            reason_code: Some("binding_invalid".into()),
+            detail: None,
+            error_text: Some("HTTP 401".into()),
+            guidance: None,
+            recording_failure: None,
+            report: None,
+            portal_url: None,
+            journal_held: false,
+        };
+        let refused = super::status_with_operation(root.path(), Some(&binding_invalid_op)).unwrap();
+        assert_eq!(refused["offer_hosted_reconnect"], true);
+
+        // Negative twins in operated mode: healthy or non-binding_invalid error stays false.
+        let healthy = super::status_with_operation(root.path(), None).unwrap();
+        assert_eq!(healthy["offer_hosted_reconnect"], false);
+        let timeout_op = crate::operation::Operation {
+            reason_code: Some("timeout".into()),
+            ..binding_invalid_op.clone()
+        };
+        let timed_out = super::status_with_operation(root.path(), Some(&timeout_op)).unwrap();
+        assert_eq!(timed_out["offer_hosted_reconnect"], false);
+
+        // Negative twin in BYO mode: even a stale binding_invalid operation stays false.
+        set_mode(root.path(), "byo").unwrap();
+        set_destination(
+            root.path(),
+            &Destination {
+                repository: "s3:https://example.invalid/bucket".into(),
+                backend: "s3".into(),
+                credentials: Map::new(),
+            },
+        )
+        .unwrap();
+        let byo = super::status_with_operation(root.path(), Some(&binding_invalid_op)).unwrap();
+        assert_eq!(byo["offer_hosted_reconnect"], false);
     }
 }

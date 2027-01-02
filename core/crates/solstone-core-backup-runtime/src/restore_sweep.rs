@@ -216,6 +216,17 @@ fn abandon_with(journal: &Path, before_remove: impl FnOnce()) -> io::Result<()> 
     };
     before_remove();
     remove_journal_files(journal, journal)?;
+    // `backup/hosted/binding.json` is omitted from backups (so `kept` leaves it
+    // alone during completed-restore `remove_extras`), but an abandoned setup
+    // restore must remove any binding written during setup without creating
+    // `backup/hosted/` when none existed.
+    if let Err(error) = fs::remove_file(journal.join("backup/hosted/binding.json"))
+        && error.kind() != io::ErrorKind::NotFound
+    {
+        return Err(error);
+    }
+    let _ = fs::remove_dir(journal.join("backup/hosted"));
+    let _ = fs::remove_dir(journal.join("backup"));
     // An error here keeps the marker, so the owner can ask again.
     if let Some(record) = record {
         clear_whole_journal_restore(journal, &record)
@@ -518,6 +529,7 @@ mod tests {
             "mcp-endpoint/owner-state.json",
             "mcp-endpoint/owner-state.display.json",
             "mcp-endpoint/sme-account-replace.json",
+            "backup/hosted/binding.json",
         ] {
             assert!(kept(path), "{path}");
         }
@@ -526,7 +538,6 @@ mod tests {
             "chronicle/20260101/x/audio.flac",
             "config/removals/a.json",
             ".trash/abc/item.json",
-            "backup/hosted/binding.json",
             "mcp-endpoint/pop.ed25519.pk8",
             "mcp-endpoint/tls/account-production.pk8",
             "mcp-endpoint/sme-account-replaced.json",
@@ -783,8 +794,16 @@ mod tests {
         fs::create_dir_all(root.join("mcp-endpoint")).unwrap();
         fs::write(root.join("mcp-endpoint/pop.ed25519.pk8"), b"setup-key").unwrap();
         fs::write(root.join("mcp-endpoint/owner-state.json"), b"live-owner").unwrap();
+        fs::create_dir_all(root.join("backup/hosted")).unwrap();
+        fs::write(
+            root.join("backup/hosted/binding.json"),
+            br#"{"broker_endpoint":"https://b","account_id":"a","instance_id":"i","bucket":"b","prefix":"p/","broker_token":"t"}"#,
+        )
+        .unwrap();
         abandon_init_restore(root).unwrap();
         assert!(!root.join("mcp-endpoint/pop.ed25519.pk8").exists());
+        assert!(!root.join("backup/hosted/binding.json").exists());
+        assert!(!root.join("backup/hosted").exists());
         assert_eq!(
             fs::read(root.join("mcp-endpoint/owner-state.json")).unwrap(),
             b"live-owner"

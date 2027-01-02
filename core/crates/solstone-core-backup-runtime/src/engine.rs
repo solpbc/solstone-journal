@@ -22,8 +22,9 @@ use solstone_core_backup::{
 use solstone_core_journal_io::{JournalRoot, media::ArchiveSource};
 
 use crate::hosted_runtime::{
-    HostedCredsReason, HostedCredsUnavailable, HttpTransport, RuntimeResolution, UreqHttpTransport,
-    fetch_hosted_credentials, hosted_append_only_session, hosted_session, resolve_runtime,
+    HostedCredsReason, HostedCredsUnavailable, HttpTransport, RotateHostedTokenError,
+    RuntimeResolution, UreqHttpTransport, fetch_hosted_credentials, hosted_append_only_session,
+    hosted_session, resolve_runtime, rotate_hosted_token_at_root, same_hosted_storage_coordinates,
 };
 use crate::runner::{ToolRunner, reason_for_returncode, run_restic, select_summary};
 use crate::storage_use::{self, CHECKING, DAMAGED, StorageUse, StorageUseRefusal, TURNING_OFF};
@@ -480,8 +481,13 @@ pub struct AdmittedCapability {
 }
 
 pub(crate) enum AdmittedBackupMode {
-    Byo { destination: Destination },
-    Operated { binding: HostedBinding },
+    Byo {
+        destination: Destination,
+    },
+    Operated {
+        binding: HostedBinding,
+        needs_pass_upgrade: bool,
+    },
 }
 
 /// Tool-resolution failure closed to restic or rclone unavailability.
@@ -591,10 +597,25 @@ fn hosted_runtime(
     journal: &Path,
     services: &BackupServices<'_>,
     scope: &str,
-    binding: HostedBinding,
+    mut binding: HostedBinding,
 ) -> Result<Runtime, Unreached> {
     let granted = if scope == "backup" { "operated" } else { scope };
-    let credentials = fetch_hosted_credentials(services.http, &binding, granted, services.version)?;
+    let credentials =
+        match fetch_hosted_credentials(services.http, &binding, granted, services.version) {
+            Ok(creds) => creds,
+            Err(err) if err.reason == HostedCredsReason::BindingInvalid => {
+                if let Some(fresh) = solstone_core_backup::load_hosted_binding(journal)
+                    && same_hosted_storage_coordinates(&fresh, &binding)
+                    && fresh.broker_token != binding.broker_token
+                {
+                    binding = fresh;
+                    fetch_hosted_credentials(services.http, &binding, granted, services.version)?
+                } else {
+                    return Err(err.into());
+                }
+            }
+            Err(err) => return Err(err.into()),
+        };
     let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
     let runtime = Runtime {
         verifier_binding: (credentials.supports_recovery_verifier && scope == "maintenance")
@@ -1130,10 +1151,16 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         return Err(BackupAdmissionTerminal::Skip);
     };
     let mode = if config.get("mode") == Some(&Value::String("operated".into())) {
-        let Some(binding) = solstone_core_backup::load_hosted_binding(&resolved_journal) else {
+        let Some(stored) = solstone_core_backup::load_hosted_binding_stored(&resolved_journal)
+        else {
             return Err(BackupAdmissionTerminal::Skip);
         };
-        AdmittedBackupMode::Operated { binding }
+        let needs_pass_upgrade =
+            !stored.excluded_from_backup && !config.contains_key("pending_key_revocation");
+        AdmittedBackupMode::Operated {
+            binding: stored.binding,
+            needs_pass_upgrade,
+        }
     } else {
         let Some(destination) = destination_from_backup_config(&config) else {
             return Err(BackupAdmissionTerminal::Skip);
@@ -1147,7 +1174,7 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         && solstone_core_backup::observed_repository(&resolved_journal).is_none()
     {
         Some(match &mode {
-            AdmittedBackupMode::Operated { binding } => {
+            AdmittedBackupMode::Operated { binding, .. } => {
                 solstone_core_backup::hosted_storage(binding)
             }
             AdmittedBackupMode::Byo { destination } => {
@@ -1164,7 +1191,7 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         setup_fingerprint: solstone_core_backup::backup_setup_fingerprint(
             &config,
             match &mode {
-                AdmittedBackupMode::Operated { binding } => Some(binding),
+                AdmittedBackupMode::Operated { binding, .. } => Some(binding),
                 AdmittedBackupMode::Byo { .. } => None,
             },
         ),
@@ -1707,7 +1734,7 @@ impl AdmittedCapability {
             timeout_seconds,
             keys,
             mode,
-            setup_fingerprint,
+            mut setup_fingerprint,
             learn_storage,
             storage: _storage,
             _private: (),
@@ -1779,34 +1806,286 @@ impl AdmittedCapability {
                     global_options: vec![],
                 })
                 .ok_or_else(|| "failed".into()),
-            AdmittedBackupMode::Operated { binding } => (|| {
-                let credentials = fetch_hosted_credentials(
-                    services.http,
-                    &binding,
-                    "operated",
-                    services.version,
-                )?;
-                // iOS's operated destination is itself create-only.
-                #[cfg(target_os = "ios")]
-                let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
-                #[cfg(not(target_os = "ios"))]
-                let session = {
-                    let rclone = services.rclone_path.ok_or("rclone_unavailable")?;
-                    hosted_append_only_session(&binding, &credentials, rclone)
-                        .map_err(|_| "rclone_unavailable")?
+            AdmittedBackupMode::Operated {
+                mut binding,
+                needs_pass_upgrade,
+            } => {
+                let mut credentials_result: Option<
+                    Result<crate::hosted_runtime::HostedCredentials, Unreached>,
+                > = None;
+                if needs_pass_upgrade && !binding.is_restore_grant() {
+                    #[cfg(not(target_os = "ios"))]
+                    let root_res = JournalRoot::open(&resolved_journal)
+                        .map(std::sync::Arc::new)
+                        .ok();
+                    #[cfg(target_os = "ios")]
+                    let root_res = services
+                        .runner
+                        .ios_journal_root()
+                        .filter(|root| {
+                            crate::rotation::transaction::admits_journal_root(
+                                root,
+                                &resolved_journal,
+                            )
+                        })
+                        .cloned();
+                    match root_res {
+                        None => {
+                            credentials_result = Some(Err(Unreached {
+                                reason: "failed".into(),
+                                error_text: Some(
+                                    "the journal folder couldn't be verified before updating the backup sign-in"
+                                        .into(),
+                                ),
+                            }));
+                        }
+                        Some(root) => match solstone_core_backup::hold_pass_rotation_lock(
+                            root.canonical_path(),
+                            services.runner.cancellation(),
+                        ) {
+                            Err(_) => {
+                                credentials_result = Some(Err(Unreached {
+                                    reason: "failed".into(),
+                                    error_text: Some(
+                                        "waiting for another backup sign-in change to finish"
+                                            .into(),
+                                    ),
+                                }));
+                            }
+                            Ok(_pass_lock) => {
+                                #[cfg(target_os = "ios")]
+                                let admitted = crate::rotation::transaction::admits_journal_root(
+                                    &root,
+                                    &resolved_journal,
+                                );
+                                #[cfg(not(target_os = "ios"))]
+                                let admitted = true;
+                                if !admitted {
+                                    credentials_result = Some(Err(Unreached {
+                                        reason: "failed".into(),
+                                        error_text: Some(
+                                            "the journal folder changed before updating the backup sign-in"
+                                                .into(),
+                                        ),
+                                    }));
+                                } else {
+                                    #[cfg(not(target_os = "ios"))]
+                                    let re_read = solstone_core_backup::load_hosted_binding_stored(
+                                        &resolved_journal,
+                                    );
+                                    #[cfg(target_os = "ios")]
+                                    let re_read =
+                                        solstone_core_backup::load_hosted_binding_stored_at_root(
+                                            &root,
+                                        );
+                                    match re_read {
+                                        None => {
+                                            credentials_result = Some(Err(Unreached {
+                                                reason: "failed".into(),
+                                                error_text: Some(
+                                                    "the link to the backup service disappeared before backup started"
+                                                        .into(),
+                                                ),
+                                            }));
+                                        }
+                                        Some(re_read)
+                                            if !same_hosted_storage_coordinates(
+                                                &re_read.binding,
+                                                &binding,
+                                            ) =>
+                                        {
+                                            credentials_result = Some(Err(Unreached {
+                                                reason: "failed".into(),
+                                                error_text: Some(
+                                                    "the link to the backup service changed before backup started"
+                                                        .into(),
+                                                ),
+                                            }));
+                                        }
+                                        Some(re_read) if re_read.excluded_from_backup => {
+                                            binding = re_read.binding;
+                                            setup_fingerprint =
+                                                solstone_core_backup::operated_setup_fingerprint(
+                                                    &keys.daily_key,
+                                                    &binding,
+                                                );
+                                        }
+                                        Some(re_read) => {
+                                            #[cfg(not(target_os = "ios"))]
+                                            let pending_check =
+                                                solstone_core_backup::get_backup_config(
+                                                    &resolved_journal,
+                                                )
+                                                .map(|cfg| {
+                                                    cfg.contains_key("pending_key_revocation")
+                                                })
+                                                .map_err(|_| ());
+                                            #[cfg(target_os = "ios")]
+                                            let pending_check =
+                                                solstone_core_journal_config::read_journal_config_bound(
+                                                    &root,
+                                                )
+                                                .map(|read| {
+                                                    read.config
+                                                        .and_then(|c| {
+                                                            c.get("backup")
+                                                                .and_then(Value::as_object)
+                                                                .map(|b| {
+                                                                    b.contains_key(
+                                                                        "pending_key_revocation",
+                                                                    )
+                                                                })
+                                                        })
+                                                        .unwrap_or(false)
+                                                })
+                                                .map_err(|_| ());
+                                            match pending_check {
+                                                Err(()) => {
+                                                    credentials_result = Some(Err(Unreached {
+                                                        reason: "failed".into(),
+                                                        error_text: Some(
+                                                            "reading the journal's backup settings before updating the backup sign-in"
+                                                                .into(),
+                                                        ),
+                                                    }));
+                                                }
+                                                Ok(true) => {}
+                                                Ok(false) => {
+                                                    match rotate_hosted_token_at_root(
+                                                        &root,
+                                                        services,
+                                                        &re_read.binding,
+                                                    ) {
+                                                        Ok(new_binding) => {
+                                                            binding = new_binding;
+                                                            // Update setup_fingerprint immediately before
+                                                            // activation so any activation failure records
+                                                            // under the new binding instead of EarlierSetup.
+                                                            setup_fingerprint =
+                                                                solstone_core_backup::operated_setup_fingerprint(
+                                                                    &keys.daily_key,
+                                                                    &binding,
+                                                                );
+                                                            credentials_result = Some(
+                                                                fetch_hosted_credentials(
+                                                                    services.http,
+                                                                    &binding,
+                                                                    "operated",
+                                                                    services.version,
+                                                                )
+                                                                .map_err(Unreached::from),
+                                                            );
+                                                        }
+                                                        Err(
+                                                            RotateHostedTokenError::UnsupportedScope,
+                                                        ) => {
+                                                            log::warn!(
+                                                                "backup: broker does not support rotate-token yet; deferring one-time pass upgrade"
+                                                            );
+                                                        }
+                                                        Err(RotateHostedTokenError::Credentials(
+                                                            err,
+                                                        )) => {
+                                                            credentials_result =
+                                                                Some(Err(err.into()));
+                                                        }
+                                                        Err(
+                                                            RotateHostedTokenError::IdentityMismatch,
+                                                        ) => {
+                                                            credentials_result =
+                                                                Some(Err(Unreached {
+                                                                    reason: "binding_invalid"
+                                                                        .into(),
+                                                                    error_text: Some(
+                                                                        "the saved backup sign-in doesn't match this journal's identity"
+                                                                            .into(),
+                                                                    ),
+                                                                }));
+                                                        }
+                                                        Err(
+                                                            RotateHostedTokenError::IdentityMissing
+                                                            | RotateHostedTokenError::RootInvalid
+                                                            | RotateHostedTokenError::BindingChanged
+                                                            | RotateHostedTokenError::WriteFailed
+                                                            | RotateHostedTokenError::RestoreGrant,
+                                                        ) => {
+                                                            credentials_result =
+                                                                Some(Err(Unreached {
+                                                                    reason: "failed".into(),
+                                                                    error_text: Some(
+                                                                        "updating the backup sign-in didn't finish"
+                                                                            .into(),
+                                                                    ),
+                                                                }));
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    }
+                }
+                let creds_res = match credentials_result {
+                    Some(res) => res,
+                    None => match fetch_hosted_credentials(
+                        services.http,
+                        &binding,
+                        "operated",
+                        services.version,
+                    ) {
+                        Ok(creds) => Ok(creds),
+                        Err(err) if err.reason == HostedCredsReason::BindingInvalid => {
+                            if let Some(fresh) =
+                                solstone_core_backup::load_hosted_binding(&resolved_journal)
+                                && same_hosted_storage_coordinates(&fresh, &binding)
+                                && fresh.broker_token != binding.broker_token
+                            {
+                                binding = fresh;
+                                setup_fingerprint =
+                                    solstone_core_backup::operated_setup_fingerprint(
+                                        &keys.daily_key,
+                                        &binding,
+                                    );
+                                fetch_hosted_credentials(
+                                    services.http,
+                                    &binding,
+                                    "operated",
+                                    services.version,
+                                )
+                                .map_err(Unreached::from)
+                            } else {
+                                Err(err.into())
+                            }
+                        }
+                        Err(err) => Err(err.into()),
+                    },
                 };
-                Ok(Runtime {
-                    verifier_binding: None,
-                    destination: session.destination,
-                    password: keys.daily_key,
-                    backend_env: session
-                        .backend_env
-                        .into_iter()
-                        .map(|(key, value)| (key, Some(value)))
-                        .collect(),
-                    global_options: session.global_options,
+                creds_res.and_then(|credentials| {
+                    // iOS's operated destination is itself create-only.
+                    #[cfg(target_os = "ios")]
+                    let session = hosted_session(&binding, &credentials).map_err(|_| "failed")?;
+                    #[cfg(not(target_os = "ios"))]
+                    let session = {
+                        let rclone = services.rclone_path.ok_or("rclone_unavailable")?;
+                        hosted_append_only_session(&binding, &credentials, rclone)
+                            .map_err(|_| "rclone_unavailable")?
+                    };
+                    Ok(Runtime {
+                        verifier_binding: None,
+                        destination: session.destination,
+                        password: keys.daily_key,
+                        backend_env: session
+                            .backend_env
+                            .into_iter()
+                            .map(|(key, value)| (key, Some(value)))
+                            .collect(),
+                        global_options: session.global_options,
+                    })
                 })
-            })(),
+            }
         };
         let result = match runtime {
             Ok(runtime) => {
@@ -7003,6 +7282,985 @@ mod tests {
             .unwrap()
             .execute(&services);
         assert_eq!(result.status, "ok");
+    }
+
+    fn seed_test_ca(journal: &Path) -> String {
+        let ca = solstone_core_sol_link::ca::generate_ca().expect("test CA generates");
+        let instance_id =
+            solstone_core_sol_link::ca::jid_from_spki(ca.spki_der()).expect("JID derives");
+        let ca_dir = journal.join("link/ca");
+        fs::create_dir_all(&ca_dir).unwrap();
+        fs::write(ca_dir.join("cert.pem"), ca.certificate_pem()).unwrap();
+        fs::write(ca_dir.join("private.pem"), ca.private_key_pem()).unwrap();
+        fs::write(
+            journal.join("link/state.json"),
+            format!(r#"{{"instance_id":"{instance_id}","home_label":"Test Home"}}"#),
+        )
+        .unwrap();
+        instance_id
+    }
+
+    fn write_legacy_binding_json(journal: &Path, binding: &HostedBinding) {
+        let dir = journal.join("backup/hosted");
+        fs::create_dir_all(&dir).unwrap();
+        // Raw 6-field pre-upgrade JSON without "excluded_from_backup".
+        fs::write(
+            dir.join("binding.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "broker_endpoint": binding.broker_endpoint,
+                "account_id": binding.account_id,
+                "instance_id": binding.instance_id,
+                "bucket": binding.bucket,
+                "prefix": binding.prefix,
+                "broker_token": binding.broker_token,
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn operated_test_journal(token: &str) -> (tempfile::TempDir, HostedBinding) {
+        let journal = configured_journal();
+        let instance_id = seed_test_ca(journal.path());
+        solstone_core_backup::set_mode(journal.path(), "operated").unwrap();
+        let binding = HostedBinding {
+            broker_endpoint: "https://broker.example.invalid".into(),
+            account_id: "acct-1".into(),
+            instance_id,
+            bucket: "bucket".into(),
+            prefix: "prefix/".into(),
+            broker_token: token.into(),
+        };
+        (journal, binding)
+    }
+
+    #[test]
+    fn legacy_binding_auto_rotates_once_on_backup_and_skips_rotation_on_second_run() {
+        use std::sync::Mutex;
+        struct UpgradeBroker {
+            calls: Mutex<Vec<(String, String)>>,
+        }
+        impl HttpTransport for UpgradeBroker {
+            fn execute(
+                &self,
+                request: &crate::hosted_runtime::HttpRequest,
+            ) -> Result<crate::hosted_runtime::HttpResponse, crate::hosted_runtime::HttpError>
+            {
+                let auth = request
+                    .headers
+                    .iter()
+                    .find(|(k, _)| k == "Authorization")
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default();
+                let body: Value = serde_json::from_slice(&request.body).unwrap();
+                let scope = body["scope"].as_str().unwrap().to_owned();
+                self.calls.lock().unwrap().push((scope.clone(), auth));
+                if scope == "rotate-token" {
+                    return Ok(crate::hosted_runtime::HttpResponse {
+                        status: 200,
+                        headers: vec![],
+                        body: br#"{"broker_token":"T2_UPGRADED"}"#.to_vec(),
+                    });
+                }
+                Ok(crate::hosted_runtime::HttpResponse {
+                    status: 200,
+                    headers: vec![],
+                    body: serde_json::to_vec(&serde_json::json!({
+                        "access_key_id": "ACCESS",
+                        "secret_access_key": "SECRET",
+                        "session_token": "SESSION",
+                        "endpoint": "https://s3.example.invalid",
+                        "expires_at": "2099-01-01T00:00:00Z"
+                    }))
+                    .unwrap(),
+                })
+            }
+        }
+        let (journal, legacy) = operated_test_journal("T1_LEGACY");
+        write_legacy_binding_json(journal.path(), &legacy);
+        let settings = fs::read_to_string(journal.path().join("config/journal.json")).unwrap();
+        let summary = r#"{"message_type":"summary","snapshot_id":"snap-upgrade-1"}"#;
+        let broker = UpgradeBroker {
+            calls: Mutex::new(vec![]),
+        };
+        let rclone = Path::new("/fixture/bin/rclone");
+        let run_once = || {
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, ""),
+                    output(0, summary),
+                    output(0, &settings),
+                ])),
+                commands: RefCell::new(vec![]),
+            };
+            let svc = BackupServices {
+                runner: &runner,
+                http: &broker,
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(rclone),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            prepare(journal.path(), &FixedClock).unwrap().execute(&svc)
+        };
+
+        let first = run_once();
+        assert_eq!(first.status, "ok");
+        let stored = solstone_core_backup::load_hosted_binding_stored(journal.path()).unwrap();
+        assert_eq!(stored.binding.broker_token, "T2_UPGRADED");
+        assert!(stored.excluded_from_backup);
+        #[cfg(unix)]
+        assert_eq!(
+            std::os::unix::fs::MetadataExt::mode(
+                &fs::metadata(journal.path().join("backup/hosted/binding.json")).unwrap()
+            ) & 0o777,
+            0o600
+        );
+        let cfg = get_backup_config(journal.path()).unwrap();
+        let expected_fp =
+            solstone_core_backup::backup_setup_fingerprint(&cfg, Some(&stored.binding)).unwrap();
+        assert_eq!(cfg["last_backup"]["setup_fingerprint"], expected_fp);
+
+        // Second backup immediately afterward makes zero rotate-token calls.
+        let second = run_once();
+        assert_eq!(second.status, "ok");
+        assert_eq!(
+            *broker.calls.lock().unwrap(),
+            vec![
+                ("rotate-token".into(), "Bearer T1_LEGACY".into()),
+                ("operated".into(), "Bearer T2_UPGRADED".into()),
+                ("operated".into(), "Bearer T2_UPGRADED".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn upgrade_rotation_records_new_fingerprint_when_activation_fails_and_retry_uses_saved_token() {
+        use std::sync::Mutex;
+        for (fail_resp, expected_reason) in [
+            (
+                Ok(crate::hosted_runtime::HttpResponse {
+                    status: 402,
+                    headers: vec![],
+                    body: br#"{"error":"needs_subscription"}"#.to_vec(),
+                }),
+                "hosted_entitlement_inactive",
+            ),
+            (
+                Ok(crate::hosted_runtime::HttpResponse {
+                    status: 401,
+                    headers: vec![],
+                    body: br#"{"error":"invalid_token"}"#.to_vec(),
+                }),
+                "binding_invalid",
+            ),
+            (
+                Err(crate::hosted_runtime::HttpError::Unreachable),
+                "broker_unreachable",
+            ),
+        ] {
+            struct FailAfterRotate {
+                fail_operated: Mutex<
+                    Option<
+                        Result<
+                            crate::hosted_runtime::HttpResponse,
+                            crate::hosted_runtime::HttpError,
+                        >,
+                    >,
+                >,
+                calls: Mutex<Vec<(String, String)>>,
+            }
+            impl HttpTransport for FailAfterRotate {
+                fn execute(
+                    &self,
+                    request: &crate::hosted_runtime::HttpRequest,
+                ) -> Result<crate::hosted_runtime::HttpResponse, crate::hosted_runtime::HttpError>
+                {
+                    let auth = request
+                        .headers
+                        .iter()
+                        .find(|(k, _)| k == "Authorization")
+                        .map(|(_, v)| v.clone())
+                        .unwrap_or_default();
+                    let body: Value = serde_json::from_slice(&request.body).unwrap();
+                    let scope = body["scope"].as_str().unwrap().to_owned();
+                    self.calls.lock().unwrap().push((scope.clone(), auth));
+                    if scope == "rotate-token" {
+                        return Ok(crate::hosted_runtime::HttpResponse {
+                            status: 200,
+                            headers: vec![],
+                            body: br#"{"broker_token":"T2_SAVED"}"#.to_vec(),
+                        });
+                    }
+                    if let Some(err_resp) = self.fail_operated.lock().unwrap().take() {
+                        return err_resp;
+                    }
+                    Ok(crate::hosted_runtime::HttpResponse {
+                        status: 200,
+                        headers: vec![],
+                        body: serde_json::to_vec(&serde_json::json!({
+                            "access_key_id": "ACCESS",
+                            "secret_access_key": "SECRET",
+                            "session_token": "SESSION",
+                            "endpoint": "https://s3.example.invalid",
+                            "expires_at": "2099-01-01T00:00:00Z"
+                        }))
+                        .unwrap(),
+                    })
+                }
+            }
+            let (journal, legacy) = operated_test_journal("T1_OLD");
+            write_legacy_binding_json(journal.path(), &legacy);
+            let broker = FailAfterRotate {
+                fail_operated: Mutex::new(Some(fail_resp)),
+                calls: Mutex::new(vec![]),
+            };
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::new()),
+                commands: RefCell::new(vec![]),
+            };
+            let svc = BackupServices {
+                runner: &runner,
+                http: &broker,
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(Path::new("/fixture/bin/rclone")),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            let failed = prepare(journal.path(), &FixedClock).unwrap().execute(&svc);
+            assert_eq!(failed.status, "error");
+            assert_eq!(failed.error_reason.as_deref(), Some(expected_reason));
+            // Outer setup_fingerprint must already match T2_SAVED (never T1_OLD),
+            // so backup_answer classifies this at Current setup (not EarlierSetup).
+            let stored = solstone_core_backup::load_hosted_binding_stored(journal.path()).unwrap();
+            assert_eq!(stored.binding.broker_token, "T2_SAVED");
+            assert!(stored.excluded_from_backup);
+            let cfg = get_backup_config(journal.path()).unwrap();
+            let t2_fp = solstone_core_backup::backup_setup_fingerprint(&cfg, Some(&stored.binding))
+                .unwrap();
+            assert_eq!(cfg["last_backup"]["setup_fingerprint"], t2_fp);
+            let in_use = read_setup_in_use(journal.path(), &cfg);
+            let ans = solstone_core_backup::backup_answer(&cfg, &in_use, 1000);
+            assert_ne!(ans.state, solstone_core_backup::BackupState::EarlierSetup);
+
+            // Subsequent run sends operated(T2_SAVED) with zero rotate-token calls.
+            let settings = fs::read_to_string(journal.path().join("config/journal.json")).unwrap();
+            let retry_runner = Script {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, ""),
+                    output(0, r#"{"message_type":"summary","snapshot_id":"snap-2"}"#),
+                    output(0, &settings),
+                ])),
+                commands: RefCell::new(vec![]),
+            };
+            let retry_svc = BackupServices {
+                runner: &retry_runner,
+                http: &broker,
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(Path::new("/fixture/bin/rclone")),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            let ok = prepare(journal.path(), &FixedClock)
+                .unwrap()
+                .execute(&retry_svc);
+            assert_eq!(ok.status, "ok");
+            assert_eq!(
+                *broker.calls.lock().unwrap(),
+                vec![
+                    ("rotate-token".into(), "Bearer T1_OLD".into()),
+                    ("operated".into(), "Bearer T2_SAVED".into()),
+                    ("operated".into(), "Bearer T2_SAVED".into()),
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn upgrade_rotation_defers_on_pending_revocation_or_invalid_scope_and_keeps_settings_on_401() {
+        use std::sync::Mutex;
+        struct ScopeBroker {
+            rotate_response: crate::hosted_runtime::HttpResponse,
+            calls: Mutex<Vec<String>>,
+        }
+        impl HttpTransport for ScopeBroker {
+            fn execute(
+                &self,
+                request: &crate::hosted_runtime::HttpRequest,
+            ) -> Result<crate::hosted_runtime::HttpResponse, crate::hosted_runtime::HttpError>
+            {
+                let body: Value = serde_json::from_slice(&request.body).unwrap();
+                let scope = body["scope"].as_str().unwrap().to_owned();
+                self.calls.lock().unwrap().push(scope.clone());
+                if scope == "rotate-token" {
+                    return Ok(self.rotate_response.clone());
+                }
+                Ok(crate::hosted_runtime::HttpResponse {
+                    status: 200,
+                    headers: vec![],
+                    body: serde_json::to_vec(&serde_json::json!({
+                        "access_key_id": "ACCESS",
+                        "secret_access_key": "SECRET",
+                        "session_token": "SESSION",
+                        "endpoint": "https://s3.example.invalid",
+                        "expires_at": "2099-01-01T00:00:00Z"
+                    }))
+                    .unwrap(),
+                })
+            }
+        }
+
+        // 1. 400 invalid_scope defers upgrade rotation cleanly and leaves excluded_from_backup absent.
+        let (journal, legacy) = operated_test_journal("T1_COMPAT");
+        write_legacy_binding_json(journal.path(), &legacy);
+        let settings = fs::read_to_string(journal.path().join("config/journal.json")).unwrap();
+        let compat_broker = ScopeBroker {
+            rotate_response: crate::hosted_runtime::HttpResponse {
+                status: 400,
+                headers: vec![],
+                body: br#"{"error":"invalid_scope"}"#.to_vec(),
+            },
+            calls: Mutex::new(vec![]),
+        };
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(0, r#"{"message_type":"summary","snapshot_id":"snap-c"}"#),
+                output(0, &settings),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let svc = BackupServices {
+            runner: &runner,
+            http: &compat_broker,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        assert_eq!(
+            prepare(journal.path(), &FixedClock)
+                .unwrap()
+                .execute(&svc)
+                .status,
+            "ok"
+        );
+        let stored = solstone_core_backup::load_hosted_binding_stored(journal.path()).unwrap();
+        assert_eq!(stored.binding.broker_token, "T1_COMPAT");
+        assert!(!stored.excluded_from_backup);
+        assert_eq!(
+            *compat_broker.calls.lock().unwrap(),
+            vec!["rotate-token", "operated"]
+        );
+
+        // 2. pending_key_revocation skips rotate-token altogether.
+        let (journal_p, legacy_p) = operated_test_journal("T1_PEND");
+        write_legacy_binding_json(journal_p.path(), &legacy_p);
+        let cfg_path = journal_p.path().join("config/journal.json");
+        let mut cfg_val: Value = serde_json::from_slice(&fs::read(&cfg_path).unwrap()).unwrap();
+        cfg_val["backup"]["pending_key_revocation"] = serde_json::json!({"original_key_id": "old"});
+        fs::write(&cfg_path, serde_json::to_vec(&cfg_val).unwrap()).unwrap();
+        let settings_p = fs::read_to_string(&cfg_path).unwrap();
+        let pend_broker = ScopeBroker {
+            rotate_response: crate::hosted_runtime::HttpResponse {
+                status: 500,
+                headers: vec![],
+                body: vec![],
+            },
+            calls: Mutex::new(vec![]),
+        };
+        let runner_p = Script {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(0, r#"{"message_type":"summary","snapshot_id":"snap-p"}"#),
+                output(0, &settings_p),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let svc_p = BackupServices {
+            runner: &runner_p,
+            http: &pend_broker,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        assert_eq!(
+            prepare(journal_p.path(), &FixedClock)
+                .unwrap()
+                .execute(&svc_p)
+                .status,
+            "ok"
+        );
+        assert_eq!(*pend_broker.calls.lock().unwrap(), vec!["operated"]);
+
+        // 3. 401 invalid_token preserves config, daily_key and binding.json (never clears settings).
+        let (journal_r, legacy_r) = operated_test_journal("T1_STOLEN");
+        write_legacy_binding_json(journal_r.path(), &legacy_r);
+        let keys_before = solstone_core_backup::get_keys(journal_r.path())
+            .unwrap()
+            .unwrap();
+        let refused_broker = ScopeBroker {
+            rotate_response: crate::hosted_runtime::HttpResponse {
+                status: 401,
+                headers: vec![],
+                body: br#"{"error":"invalid_token"}"#.to_vec(),
+            },
+            calls: Mutex::new(vec![]),
+        };
+        let empty_runner = Script {
+            outputs: RefCell::new(VecDeque::new()),
+            commands: RefCell::new(vec![]),
+        };
+        let svc_r = BackupServices {
+            runner: &empty_runner,
+            http: &refused_broker,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        let refused = prepare(journal_r.path(), &FixedClock)
+            .unwrap()
+            .execute(&svc_r);
+        assert_eq!(refused.status, "error");
+        assert_eq!(refused.error_reason.as_deref(), Some("binding_invalid"));
+        assert_eq!(
+            solstone_core_backup::get_keys(journal_r.path())
+                .unwrap()
+                .unwrap()
+                .daily_key,
+            keys_before.daily_key
+        );
+        assert_eq!(
+            solstone_core_backup::load_hosted_binding(journal_r.path()),
+            Some(legacy_r)
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn concurrent_upgrade_backup_and_key_rotation_serialize_without_bricking() {
+        use std::sync::{Arc, Mutex};
+        struct StatefulBroker {
+            state: Mutex<(String, Option<String>, usize)>,
+            entered_rotate: std::sync::mpsc::Sender<()>,
+            release_rotate: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+        }
+        impl HttpTransport for StatefulBroker {
+            fn execute(
+                &self,
+                request: &crate::hosted_runtime::HttpRequest,
+            ) -> Result<crate::hosted_runtime::HttpResponse, crate::hosted_runtime::HttpError>
+            {
+                let auth = request
+                    .headers
+                    .iter()
+                    .find(|(k, _)| k == "Authorization")
+                    .map(|(_, v)| v.strip_prefix("Bearer ").unwrap_or("").to_owned())
+                    .unwrap_or_default();
+                let body: Value = serde_json::from_slice(&request.body).unwrap();
+                let scope = body["scope"].as_str().unwrap();
+                if scope == "rotate-token" {
+                    let next = {
+                        let mut guard = self.state.lock().unwrap();
+                        if guard.1.as_deref() == Some(auth.as_str()) {
+                            guard.0 = auth.clone();
+                            guard.1 = None;
+                        }
+                        if guard.0 != auth {
+                            return Ok(crate::hosted_runtime::HttpResponse {
+                                status: 401,
+                                headers: vec![],
+                                body: br#"{"error":"invalid_token"}"#.to_vec(),
+                            });
+                        }
+                        guard.2 += 1;
+                        let next = format!("TOKEN_GEN_{}", guard.2);
+                        guard.1 = Some(next.clone());
+                        next
+                    };
+                    if let Some(rx) = self.release_rotate.lock().unwrap().take() {
+                        let _ = self.entered_rotate.send(());
+                        let _ = rx.recv_timeout(Duration::from_secs(5));
+                    }
+                    return Ok(crate::hosted_runtime::HttpResponse {
+                        status: 200,
+                        headers: vec![],
+                        body: serde_json::to_vec(&serde_json::json!({ "broker_token": next }))
+                            .unwrap(),
+                    });
+                }
+                let mut guard = self.state.lock().unwrap();
+                if guard.1.as_deref() == Some(auth.as_str()) {
+                    guard.0 = auth.clone();
+                    guard.1 = None;
+                }
+                if guard.0 != auth {
+                    return Ok(crate::hosted_runtime::HttpResponse {
+                        status: 401,
+                        headers: vec![],
+                        body: br#"{"error":"invalid_token"}"#.to_vec(),
+                    });
+                }
+                Ok(crate::hosted_runtime::HttpResponse {
+                    status: 200,
+                    headers: vec![],
+                    body: serde_json::to_vec(&serde_json::json!({
+                        "access_key_id": "ACCESS",
+                        "secret_access_key": "SECRET",
+                        "session_token": "SESSION",
+                        "endpoint": "https://s3.example.invalid",
+                        "expires_at": "2099-01-01T00:00:00Z"
+                    }))
+                    .unwrap(),
+                })
+            }
+        }
+
+        // Case A: two overlapping AdmittedCapability::execute runs on legacy T1.
+        let (journal_a, legacy_a) = operated_test_journal("TOKEN_GEN_0");
+        write_legacy_binding_json(journal_a.path(), &legacy_a);
+        let settings_a = fs::read_to_string(journal_a.path().join("config/journal.json")).unwrap();
+        let (tx_a, rx_a) = std::sync::mpsc::channel();
+        let (rel_tx_a, rel_rx_a) = std::sync::mpsc::channel();
+        let broker_a = Arc::new(StatefulBroker {
+            state: Mutex::new(("TOKEN_GEN_0".into(), None, 0)),
+            entered_rotate: tx_a,
+            release_rotate: Mutex::new(Some(rel_rx_a)),
+        });
+        let cap1 = prepare(journal_a.path(), &FixedClock).unwrap();
+        let cap2 = prepare(journal_a.path(), &FixedClock).unwrap();
+        let broker1 = Arc::clone(&broker_a);
+        let s1 = settings_a.clone();
+        let t1 = std::thread::spawn(move || {
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, ""),
+                    output(0, r#"{"message_type":"summary","snapshot_id":"snap-a1"}"#),
+                    output(0, &s1),
+                ])),
+                commands: RefCell::new(vec![]),
+            };
+            let svc = BackupServices {
+                runner: &runner,
+                http: broker1.as_ref(),
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(Path::new("/fixture/bin/rclone")),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            cap1.execute(&svc)
+        });
+        rx_a.recv_timeout(Duration::from_secs(5)).unwrap();
+        let broker2 = Arc::clone(&broker_a);
+        let s2 = settings_a;
+        let t2 = std::thread::spawn(move || {
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, ""),
+                    output(0, r#"{"message_type":"summary","snapshot_id":"snap-a2"}"#),
+                    output(0, &s2),
+                ])),
+                commands: RefCell::new(vec![]),
+            };
+            let svc = BackupServices {
+                runner: &runner,
+                http: broker2.as_ref(),
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(Path::new("/fixture/bin/rclone")),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            cap2.execute(&svc)
+        });
+        std::thread::sleep(Duration::from_millis(50));
+        rel_tx_a.send(()).unwrap();
+        assert_eq!(t1.join().unwrap().status, "ok");
+        assert_eq!(t2.join().unwrap().status, "ok");
+        assert_eq!(
+            broker_a.state.lock().unwrap().2,
+            1,
+            "only one rotate-token call"
+        );
+        assert_eq!(
+            solstone_core_backup::load_hosted_binding(journal_a.path())
+                .unwrap()
+                .broker_token,
+            "TOKEN_GEN_1"
+        );
+
+        // Case B: upgrade execute overlapping fresh rotate_recovery_key.
+        // Hold tb1 inside its restic backup invocation while tb2 completes so
+        // tb1's post-backup record_backup write doesn't race tb2's config CAS.
+        struct PausingRunner {
+            inner: Script,
+            release: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+        }
+        impl ToolRunner for PausingRunner {
+            fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
+                if let Some(rx) = self.release.lock().unwrap().take() {
+                    let _ = rx.recv_timeout(Duration::from_secs(5));
+                }
+                self.inner.run(request)
+            }
+            fn run_cancellable(
+                &self,
+                request: &ToolRequest<'_>,
+                _cancel: &solstone_core_backup::archive_admission::ArchiveCancellation,
+            ) -> std::io::Result<ToolOutput> {
+                if let Some(rx) = self.release.lock().unwrap().take() {
+                    let _ = rx.recv_timeout(Duration::from_secs(5));
+                }
+                self.inner.run(request)
+            }
+        }
+        let (journal_b, legacy_b) = operated_test_journal("TOKEN_GEN_0");
+        write_legacy_binding_json(journal_b.path(), &legacy_b);
+        let settings_b = fs::read_to_string(journal_b.path().join("config/journal.json")).unwrap();
+        let (tx_b, rx_b) = std::sync::mpsc::channel();
+        let (rel_tx_b, rel_rx_b) = std::sync::mpsc::channel();
+        let (restic_rel_tx, restic_rel_rx) = std::sync::mpsc::channel();
+        let broker_b = Arc::new(StatefulBroker {
+            state: Mutex::new(("TOKEN_GEN_0".into(), None, 0)),
+            entered_rotate: tx_b,
+            release_rotate: Mutex::new(Some(rel_rx_b)),
+        });
+        let cap_b = prepare(journal_b.path(), &FixedClock).unwrap();
+        let broker_b1 = Arc::clone(&broker_b);
+        let tb1 = std::thread::spawn(move || {
+            let runner = PausingRunner {
+                inner: Script {
+                    outputs: RefCell::new(VecDeque::from([
+                        output(0, ""),
+                        output(0, r#"{"message_type":"summary","snapshot_id":"snap-b1"}"#),
+                        output(0, &settings_b),
+                    ])),
+                    commands: RefCell::new(vec![]),
+                },
+                release: Mutex::new(Some(restic_rel_rx)),
+            };
+            let svc = BackupServices {
+                runner: &runner,
+                http: broker_b1.as_ref(),
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(Path::new("/fixture/bin/rclone")),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            cap_b.execute(&svc)
+        });
+        rx_b.recv_timeout(Duration::from_secs(5)).unwrap();
+        let broker_b2 = Arc::clone(&broker_b);
+        let path_b = journal_b.path().to_path_buf();
+        let tb2 = std::thread::spawn(move || {
+            let runner = PausingRunner {
+                inner: Script {
+                    outputs: RefCell::new(VecDeque::from([
+                        output(0, r#"[{"id":"old","current":true}]"#),
+                        output(0, ""),
+                        output(0, ""),
+                        output(0, ""),
+                    ])),
+                    commands: RefCell::new(vec![]),
+                },
+                release: Mutex::new(None),
+            };
+            let svc = BackupServices {
+                runner: &runner,
+                http: broker_b2.as_ref(),
+                clock: &FixedClock,
+                restic: Some((Path::new("/fixture/bin/restic")).into()),
+                rclone_path: Some(Path::new("/fixture/bin/rclone")),
+                version: "test",
+                journal_maintenance: &Maintenance,
+            };
+            crate::rotation::rotate_recovery_key(&path_b, &svc)
+        });
+        std::thread::sleep(Duration::from_millis(50));
+        rel_tx_b.send(()).unwrap();
+        let tb2_res = tb2.join().unwrap();
+        assert_eq!(tb2_res.status, "ok", "tb2={tb2_res:?}");
+        restic_rel_tx.send(()).unwrap();
+        let tb1_res = tb1.join().unwrap();
+        assert_eq!(tb1_res.status, "ok", "tb1={tb1_res:?}");
+        assert_eq!(broker_b.state.lock().unwrap().2, 2);
+        assert_eq!(
+            solstone_core_backup::load_hosted_binding(journal_b.path())
+                .unwrap()
+                .broker_token,
+            "TOKEN_GEN_2"
+        );
+    }
+
+    #[test]
+    fn legacy_upgrade_reports_binding_invalid_on_identity_mismatch_and_fails_closed_on_unreadable_config()
+     {
+        struct NeverCalledHttp;
+        impl HttpTransport for NeverCalledHttp {
+            fn execute(
+                &self,
+                _: &crate::hosted_runtime::HttpRequest,
+            ) -> Result<crate::hosted_runtime::HttpResponse, crate::hosted_runtime::HttpError>
+            {
+                panic!("broker must not be called when identity mismatches or config is unreadable")
+            }
+        }
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::new()),
+            commands: RefCell::new(vec![]),
+        };
+        let svc = BackupServices {
+            runner: &runner,
+            http: &NeverCalledHttp,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+
+        // Case 1: legacy binding instance_id disagrees with link/ca -> binding_invalid.
+        let (journal_mismatch, legacy) = operated_test_journal("T_OLD");
+        let mismatched = HostedBinding {
+            instance_id: "00000000-0000-0000-0000-000000000000".into(),
+            ..legacy
+        };
+        write_legacy_binding_json(journal_mismatch.path(), &mismatched);
+        let cap_mismatch = prepare(journal_mismatch.path(), &FixedClock).unwrap();
+        let res = cap_mismatch.execute(&svc);
+        assert_eq!(res.status, "error");
+        assert_eq!(res.error_reason.as_deref(), Some("binding_invalid"));
+
+        // Case 2: unreadable/corrupt config/journal.json after prepare fails closed (no rotate-token).
+        let (journal_corrupt, legacy_corrupt) = operated_test_journal("T_OLD_2");
+        write_legacy_binding_json(journal_corrupt.path(), &legacy_corrupt);
+        let cap_corrupt = prepare(journal_corrupt.path(), &FixedClock).unwrap();
+        fs::write(
+            journal_corrupt.path().join("config/journal.json"),
+            b"{not valid json",
+        )
+        .unwrap();
+        let res = cap_corrupt.execute(&svc);
+        assert_eq!(res.status, "error");
+        assert_eq!(res.error_reason.as_deref(), Some("failed"));
+    }
+
+    #[test]
+    fn post_upgrade_execute_and_hosted_runtime_retry_once_only_when_same_coordinates_rotated() {
+        use std::sync::Mutex;
+        struct AcceptOnly {
+            expected_token: String,
+            calls: Mutex<Vec<String>>,
+        }
+        impl HttpTransport for AcceptOnly {
+            fn execute(
+                &self,
+                request: &crate::hosted_runtime::HttpRequest,
+            ) -> Result<crate::hosted_runtime::HttpResponse, crate::hosted_runtime::HttpError>
+            {
+                let auth = request
+                    .headers
+                    .iter()
+                    .find(|(k, _)| k == "Authorization")
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default();
+                self.calls.lock().unwrap().push(auth.clone());
+                if auth == format!("Bearer {}", self.expected_token) {
+                    Ok(crate::hosted_runtime::HttpResponse {
+                        status: 200,
+                        headers: vec![],
+                        body: serde_json::to_vec(&serde_json::json!({
+                            "access_key_id": "ACCESS",
+                            "secret_access_key": "SECRET",
+                            "session_token": "SESSION",
+                            "endpoint": "https://s3.example.invalid",
+                            "expires_at": "2099-01-01T00:00:00Z",
+                            "recovery_verifier_protocol": 1
+                        }))
+                        .unwrap(),
+                    })
+                } else {
+                    Ok(crate::hosted_runtime::HttpResponse {
+                        status: 401,
+                        headers: vec![],
+                        body: br#"{"error":"invalid_token"}"#.to_vec(),
+                    })
+                }
+            }
+        }
+
+        // Positive: post-upgrade execute prepared with T2, concurrent rotation writes T3 with same coordinates.
+        let (journal, b2) = operated_test_journal("T2_POST");
+        solstone_core_backup::save_hosted_binding(journal.path(), &b2).unwrap();
+        let cap = prepare(journal.path(), &FixedClock).unwrap();
+        let b3 = HostedBinding {
+            broker_token: "T3_POST".into(),
+            ..b2.clone()
+        };
+        solstone_core_backup::save_hosted_binding(journal.path(), &b3).unwrap();
+        let settings = fs::read_to_string(journal.path().join("config/journal.json")).unwrap();
+        let broker = AcceptOnly {
+            expected_token: "T3_POST".into(),
+            calls: Mutex::new(vec![]),
+        };
+        let runner = Script {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(0, r#"{"message_type":"summary","snapshot_id":"snap-r"}"#),
+                output(0, &settings),
+            ])),
+            commands: RefCell::new(vec![]),
+        };
+        let svc = BackupServices {
+            runner: &runner,
+            http: &broker,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        assert_eq!(cap.execute(&svc).status, "ok");
+        assert_eq!(
+            *broker.calls.lock().unwrap(),
+            vec!["Bearer T2_POST", "Bearer T3_POST"]
+        );
+        let cfg = get_backup_config(journal.path()).unwrap();
+        assert_eq!(
+            cfg["last_backup"]["setup_fingerprint"],
+            solstone_core_backup::backup_setup_fingerprint(&cfg, Some(&b3)).unwrap()
+        );
+
+        // Positive hosted_runtime: BindingInvalid retries once with T3 and passes T3 to verifier_binding.
+        let broker_rt = AcceptOnly {
+            expected_token: "T3_POST".into(),
+            calls: Mutex::new(vec![]),
+        };
+        let svc_rt = BackupServices {
+            runner: &runner,
+            http: &broker_rt,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        let runtime = hosted_runtime(journal.path(), &svc_rt, "maintenance", b2.clone()).unwrap();
+        assert_eq!(runtime.verifier_binding, Some(b3.clone()));
+        assert_eq!(
+            *broker_rt.calls.lock().unwrap(),
+            vec!["Bearer T2_POST", "Bearer T3_POST"]
+        );
+
+        // Negative twin: different bucket/prefix on disk MUST NOT retry.
+        let foreign = HostedBinding {
+            bucket: "other-bucket".into(),
+            broker_token: "T4_FOREIGN".into(),
+            ..b2.clone()
+        };
+        solstone_core_backup::save_hosted_binding(journal.path(), &foreign).unwrap();
+        let broker_foreign = AcceptOnly {
+            expected_token: "T4_FOREIGN".into(),
+            calls: Mutex::new(vec![]),
+        };
+        let svc_foreign = BackupServices {
+            runner: &runner,
+            http: &broker_foreign,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        let err = hosted_runtime(journal.path(), &svc_foreign, "maintenance", b2.clone())
+            .err()
+            .unwrap();
+        assert_eq!(err.reason, "binding_invalid");
+        assert_eq!(
+            *broker_foreign.calls.lock().unwrap(),
+            vec!["Bearer T2_POST"]
+        );
+
+        // Negative twin for execute: foreign coordinates on disk after prepare must fail closed.
+        solstone_core_backup::save_hosted_binding(journal.path(), &b2).unwrap();
+        let cap_foreign = prepare(journal.path(), &FixedClock).unwrap();
+        solstone_core_backup::save_hosted_binding(journal.path(), &foreign).unwrap();
+        let broker_exec_foreign = AcceptOnly {
+            expected_token: "T4_FOREIGN".into(),
+            calls: Mutex::new(vec![]),
+        };
+        let svc_exec_foreign = BackupServices {
+            runner: &runner,
+            http: &broker_exec_foreign,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        let failed = cap_foreign.execute(&svc_exec_foreign);
+        assert_eq!(failed.status, "error");
+        assert_eq!(failed.error_reason.as_deref(), Some("binding_invalid"));
+        assert_eq!(
+            *broker_exec_foreign.calls.lock().unwrap(),
+            vec!["Bearer T2_POST"]
+        );
+
+        // Negative twin: unchanged broker_token on disk MUST NOT retry (avoids doubling 401 alerts).
+        solstone_core_backup::save_hosted_binding(journal.path(), &b2).unwrap();
+        let broker_rt_same = AcceptOnly {
+            expected_token: "T_REVOKED_ELSEWHERE".into(),
+            calls: Mutex::new(vec![]),
+        };
+        let svc_rt_same = BackupServices {
+            runner: &runner,
+            http: &broker_rt_same,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        let err = hosted_runtime(journal.path(), &svc_rt_same, "maintenance", b2.clone())
+            .err()
+            .unwrap();
+        assert_eq!(err.reason, "binding_invalid");
+        assert_eq!(
+            *broker_rt_same.calls.lock().unwrap(),
+            vec!["Bearer T2_POST"]
+        );
+
+        let cap_same = prepare(journal.path(), &FixedClock).unwrap();
+        let broker_exec_same = AcceptOnly {
+            expected_token: "T_REVOKED_ELSEWHERE".into(),
+            calls: Mutex::new(vec![]),
+        };
+        let svc_exec_same = BackupServices {
+            runner: &runner,
+            http: &broker_exec_same,
+            clock: &FixedClock,
+            restic: Some((Path::new("/fixture/bin/restic")).into()),
+            rclone_path: Some(Path::new("/fixture/bin/rclone")),
+            version: "test",
+            journal_maintenance: &Maintenance,
+        };
+        let failed_same = cap_same.execute(&svc_exec_same);
+        assert_eq!(failed_same.status, "error");
+        assert_eq!(failed_same.error_reason.as_deref(), Some("binding_invalid"));
+        assert_eq!(
+            *broker_exec_same.calls.lock().unwrap(),
+            vec!["Bearer T2_POST"]
+        );
     }
 }
 

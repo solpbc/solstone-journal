@@ -333,6 +333,25 @@ fn local_finish_reopens_actual_clear_and_binding_then_publishes_real_receipt() {
         TeardownConfiguration::capture_local_finish(&lease, &original, &updated, true).unwrap();
     assert!(finished.binding().is_none());
     finished.revalidate().unwrap();
+    // Persistent pass-rotation cooperation lock beside binding.json.lock is permitted.
+    let rotation_lock = crate::hold_pass_rotation_lock(temp.path(), None).unwrap();
+    drop(rotation_lock);
+    assert!(
+        temp.path()
+            .join("backup/hosted/pass-rotation.lock")
+            .is_file()
+    );
+    assert!(
+        !temp
+            .path()
+            .join("backup/hosted/pass-rotation.lock.lock")
+            .exists()
+    );
+    finished.revalidate().unwrap();
+    let rechecked =
+        TeardownConfiguration::capture_local_finish(&lease, &original, &updated, true).unwrap();
+    assert!(rechecked.binding().is_none());
+    rechecked.revalidate().unwrap();
     let claim = temp.path().join("backup/hosted/!solstone-claim-unknown");
     fs::write(&claim, b"unconfirmed original").unwrap();
     assert!(finished.revalidate().is_err());

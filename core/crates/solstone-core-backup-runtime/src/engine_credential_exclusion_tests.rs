@@ -120,4 +120,29 @@ fn backup_argv_excludes_the_chatgpt_sign_in_file_and_its_moved_aside_copies() {
             .any(|pattern| excluded_by(pattern, &memory_path)),
         "private memory record is left out: {patterns:?}"
     );
+
+    let binding_dir = resolved.join("backup/hosted");
+    fs::create_dir_all(&binding_dir).expect("backup/hosted dir");
+    for excluded_name in ["binding.json", "binding.json.lock", "pass-rotation.lock"] {
+        let path = crate::restic_filesystem_path(&binding_dir.join(excluded_name));
+        assert!(
+            patterns.iter().any(|pattern| excluded_by(pattern, &path)),
+            "{excluded_name} is backed up: {patterns:?}"
+        );
+    }
+    let hosted_note = crate::restic_filesystem_path(&binding_dir.join("note.txt"));
+    assert!(
+        !patterns
+            .iter()
+            .any(|pattern| excluded_by(pattern, &hosted_note)),
+        "backup/hosted/note.txt excluded: {patterns:?}"
+    );
+    let nested_binding = resolved.join("imports/item/backup/hosted/binding.json");
+    let nested_path = crate::restic_filesystem_path(&nested_binding);
+    assert!(
+        !patterns
+            .iter()
+            .any(|pattern| excluded_by(pattern, &nested_path)),
+        "nested owner binding.json excluded: {patterns:?}"
+    );
 }

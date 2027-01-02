@@ -212,8 +212,10 @@ pub(super) fn require_binding_absent(parent: &MediaDirectory) -> Result<(), Refu
         .ok_or(Refusal::BindingUnavailable)?;
     for entry in entries {
         // A missing unconfirmed original/claim remains held. Once a confirmed
-        // removal was durably recorded, only its stable cooperation lock remains.
-        if entry.name != OsStr::new("binding.json.lock") {
+        // removal was durably recorded, only its stable cooperation locks remain.
+        if entry.name != OsStr::new("binding.json.lock")
+            && entry.name != OsStr::new("pass-rotation.lock")
+        {
             return Err(Refusal::BindingChanged);
         }
     }

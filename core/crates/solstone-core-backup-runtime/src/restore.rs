@@ -11,9 +11,9 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, FilesUntold, HostedBinding, assemble_backend_env, get_backup_config,
-    load_hosted_binding, parse_recovery_key, recovery_bindings, save_hosted_binding,
-    set_destination, set_recovery_key_confirmed,
+    Destination, FilesUntold, HostedBinding, StoredHostedBinding, assemble_backend_env,
+    get_backup_config, load_hosted_binding_stored, parse_recovery_key, recovery_bindings,
+    save_hosted_binding_with_isolation, set_destination, set_recovery_key_confirmed,
 };
 
 use crate::check_verdict::proves_damage;
@@ -1531,7 +1531,7 @@ fn restore_journal_with(
     if !restore_sweep::server_absent(journal) || (!adopted && !already_bound.is_empty()) {
         return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
     }
-    let active_binding = std::cell::RefCell::new(load_hosted_binding(journal));
+    let active_binding = std::cell::RefCell::new(load_hosted_binding_stored(journal));
     let finish = |journal: &Path,
                   clock: &dyn Clock,
                   recorder: &dyn RestoreRecorder,
@@ -1554,8 +1554,13 @@ fn restore_journal_with(
                 draft.status = "error".to_owned();
                 draft.reason_code = Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED.to_owned());
                 draft.resumable = false;
-            } else if let Some(binding) = active_binding.borrow().as_ref()
-                && save_hosted_binding(journal, binding).is_err()
+            } else if let Some(stored) = active_binding.borrow().as_ref()
+                && save_hosted_binding_with_isolation(
+                    journal,
+                    &stored.binding,
+                    stored.excluded_from_backup,
+                )
+                .is_err()
             {
                 draft.status = "error".to_owned();
                 draft.reason_code = Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned());
@@ -1576,8 +1581,13 @@ fn restore_journal_with(
                     RESTORE_REASON_DESTINATION_ADMISSION_FAILED,
                 ));
             }
-            if let Some(binding) = active_binding.borrow().as_ref()
-                && save_hosted_binding(journal, binding).is_err()
+            if let Some(stored) = active_binding.borrow().as_ref()
+                && save_hosted_binding_with_isolation(
+                    journal,
+                    &stored.binding,
+                    stored.excluded_from_backup,
+                )
+                .is_err()
             {
                 return crate::restore::finish(
                     journal,
@@ -2133,8 +2143,12 @@ fn restore_journal_with(
             Ok(pair) => pair,
             Err(stop) => return finish(journal, services.clock, recorder, stop.draft()),
         };
-        // From this point even a failed later step retains the accepted writer.
-        *active_binding.borrow_mut() = Some(binding);
+        // From this point even a failed later step retains the accepted writer,
+        // newly minted after binding.json left backups.
+        *active_binding.borrow_mut() = Some(StoredHostedBinding {
+            binding,
+            excluded_from_backup: true,
+        });
         approved_destination = approved;
         &approved_destination
     } else {
@@ -3223,7 +3237,7 @@ mod tests {
                 self.script.run(request)
             }
         }
-        for restore_exit in [0, 1] {
+        for (restore_exit, initial_excluded) in [(0, true), (1, true), (0, false), (1, false)] {
             let journal = tempfile::tempdir().expect("journal");
             let key = solstone_core_backup::generate_recovery_key().unwrap();
             let active = solstone_core_backup::HostedBinding {
@@ -3234,7 +3248,12 @@ mod tests {
                 prefix: "owner/instance/".into(),
                 broker_token: "fresh-consent-token".into(),
             };
-            solstone_core_backup::save_hosted_binding(journal.path(), &active).unwrap();
+            solstone_core_backup::save_hosted_binding_with_isolation(
+                journal.path(),
+                &active,
+                initial_excluded,
+            )
+            .unwrap();
             let runner = BindingRestore {
                 script: Script::new(vec![
                     output(0, CAPTURED_SNAPSHOTS),
@@ -3254,9 +3273,17 @@ mod tests {
                 outcome.status,
                 if restore_exit == 0 { "ok" } else { "error" }
             );
+            let stored = solstone_core_backup::load_hosted_binding_stored(journal.path()).unwrap();
+            assert_eq!(stored.binding, active);
+            assert_eq!(stored.excluded_from_backup, initial_excluded);
+            let raw: Value = serde_json::from_slice(
+                &std::fs::read(journal.path().join("backup/hosted/binding.json")).unwrap(),
+            )
+            .unwrap();
             assert_eq!(
-                solstone_core_backup::load_hosted_binding(journal.path()),
-                Some(active)
+                raw.get("excluded_from_backup").is_some(),
+                initial_excluded,
+                "non-promoted restore must preserve absent excluded_from_backup on legacy bindings"
             );
         }
     }
@@ -4110,6 +4137,11 @@ mod tests {
         let done = attempt(NEWER_ID, &success_script(&two_snapshot_catalog()));
         assert_eq!(done.status, "ok", "{done:?}");
         assert!(!obligation_path(dir.path()).exists());
+        assert!(
+            solstone_core_backup::load_hosted_binding_stored(dir.path())
+                .expect("promoted hosted writer saved binding.json")
+                .excluded_from_backup
+        );
     }
 
     #[test]

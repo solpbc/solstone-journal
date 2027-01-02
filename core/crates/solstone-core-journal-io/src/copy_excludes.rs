@@ -130,6 +130,9 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "link/**/*.lock",
     "link/**/*.tmp",
     "link/**/.tmp*",
+    // This computer's hosted backup storage pass. Kept in the live journal and
+    // portable exports; omitted from backups because restore issues a fresh pass.
+    "backup/hosted/binding.json",
     "backup/**/*.lock",
     "backup/**/*.tmp",
     "backup/**/.tmp*",
@@ -576,5 +579,14 @@ mod tests {
         ] {
             assert!(!copy_excluded(&kept), "should be kept: {kept}");
         }
+    }
+
+    #[test]
+    fn hosted_binding_is_excluded_from_backups_while_nested_owner_paths_stay() {
+        assert!(copy_excluded("backup/hosted/binding.json"));
+        assert!(copy_excluded("backup/hosted/binding.json.lock"));
+        assert!(copy_excluded("backup/hosted/pass-rotation.lock"));
+        assert!(!copy_excluded("backup/hosted/note.txt"));
+        assert!(!copy_excluded("imports/item/backup/hosted/binding.json"));
     }
 }

@@ -34,6 +34,7 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 		"owner/cache/record.txt":                              "owner directory named cache",
 		"owner/config/chatgpt-sign-in.json":                   "owner nested filename",
 		"owner/config/plaud-sign-in.json":                     "owner nested service credential name",
+		"owner/backup/hosted/binding.json":                    "owner nested binding filename",
 		"config/sign-in.json":                                 "non-service sign-in file",
 		"health/durable.json":                                 "durable health record",
 		"imports/health-dedupe.sqlite/owner.txt":              "owner directory, not a database file",
@@ -51,6 +52,7 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 		"config/plaud-sign-in.json.lock":                    "excluded service credential lock",
 		"config/plaud-sign-in.json.renewal":                 "excluded service credential renewal",
 		"config/plaud-sign-in.json.unreadable-1":            "excluded unreadable service credential",
+		"backup/hosted/binding.json":                        "excluded hosted storage pass",
 		"health/nested/.removing_123/record.txt":            "excluded deletion pivot",
 		"imports/.health-dedupe.sqlite.rebuild":             "excluded live database",
 		"imports/.health-dedupe.sqlite.rebuild-wal":         "excluded live database WAL",
@@ -67,7 +69,7 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 			}
 		}
 	}
-	policy, _ := json.Marshal([]string{"pds", "cache", "config/**/.tmp*", "config/*-sign-in.json*", "**/.removing_*",
+	policy, _ := json.Marshal([]string{"pds", "cache", "config/**/.tmp*", "config/*-sign-in.json*", "backup/hosted/binding.json", "**/.removing_*",
 		"imports/.health-dedupe.sqlite.rebuild", "imports/.health-dedupe.sqlite.rebuild-wal",
 		"chronicle/20261015/indexer/transcripts.sqlite-shm"})
 	policy, _ = json.Marshal(map[string]any{"patterns": json.RawMessage(policy), "journal_key_digest": fmt.Sprintf("%x", sha256.Sum256([]byte("synthetic"))), "pending_photo_tag": kept["chronicle/20261015/photos/120000/library_photo_result.json"]})

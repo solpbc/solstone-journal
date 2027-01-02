@@ -3171,6 +3171,23 @@ asyncCase('a restored hosted journal can open a signed setup from management', a
   });
   await ready(healthy);
   assert.strictEqual(healthy.management.querySelector('[data-hosted-reconnect]').hidden, true);
+  // When a rotation's link is refused while last_backup is still ok, management
+  // stays visible and the reconnect button is immediately shown and enabled.
+  const refusedRotate = createHarness({
+    statusQueue: [{
+      ...status({ kind: 'rotate', phase: 'error', standing: 'trouble', reason_code: 'binding_invalid' }, { bound: true }),
+      enabled: true,
+      mode: 'operated',
+      recovery_key_confirmed: true,
+      offer_hosted_reconnect: true,
+      last_backup: { status: 'ok', time: 1775000000 },
+    }],
+  });
+  await ready(refusedRotate);
+  const reconnectButton = refusedRotate.management.querySelector('[data-hosted-reconnect]');
+  assert.strictEqual(refusedRotate.management.hidden, false);
+  assert.strictEqual(reconnectButton.hidden, false);
+  assert.strictEqual(reconnectButton.disabled, false);
 });
 
 asyncCase('recovery key rotation asks before rotating and hosted key confirm returns to management', async () => {

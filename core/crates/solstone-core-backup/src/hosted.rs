@@ -3,11 +3,32 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde_json::{Map, Value};
-use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
+use solstone_core_journal_io::{
+    FileLock, JsonWriteOptions, LockOptions, hold_lock, hold_lock_checked, write_json,
+};
 
+use crate::archive_admission::ArchiveCancellation;
 use crate::{BackupError, HostedBinding};
+
+const PASS_ROTATION_LOCK_TIMEOUT: Duration = Duration::from_secs(65);
+
+/// Loaded hosted binding together with whether this pass was saved after
+/// `backup/hosted/binding.json` left backups.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StoredHostedBinding {
+    pub binding: HostedBinding,
+    pub excluded_from_backup: bool,
+}
+
+/// Outcome of a compare-and-swap update to `backup/hosted/binding.json`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HostedBindingSwapOutcome {
+    Saved,
+    Changed,
+}
 
 fn hosted_dir(journal: &Path) -> std::io::Result<PathBuf> {
     let path = journal.join("backup").join("hosted");
@@ -25,14 +46,26 @@ pub fn hosted_binding_read_path(journal: &Path) -> PathBuf {
 }
 
 pub fn load_hosted_binding(journal: &Path) -> Option<HostedBinding> {
+    load_hosted_binding_stored(journal).map(|stored| stored.binding)
+}
+
+/// Load the saved hosted binding together with its backup-exclusion marker.
+pub fn load_hosted_binding_stored(journal: &Path) -> Option<StoredHostedBinding> {
     let bytes = read_binding_bytes(&hosted_binding_read_path(journal)).ok()?;
-    decode_hosted_binding(&bytes)
+    decode_hosted_binding_stored(&bytes)
 }
 
 /// Read hosted binding through an already-admitted journal root.
 pub fn load_hosted_binding_at_root(
     root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
 ) -> Option<HostedBinding> {
+    load_hosted_binding_stored_at_root(root).map(|stored| stored.binding)
+}
+
+/// Read hosted binding and its backup-exclusion marker through an already-admitted journal root.
+pub fn load_hosted_binding_stored_at_root(
+    root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+) -> Option<StoredHostedBinding> {
     let directory = solstone_core_journal_io::media::MediaDirectory::open(
         root.clone(),
         Path::new("backup/hosted"),
@@ -44,7 +77,7 @@ pub fn load_hosted_binding_at_root(
     if !read.complete {
         return None;
     }
-    decode_hosted_binding(&read.bytes)
+    decode_hosted_binding_stored(&read.bytes)
 }
 
 /// Where the hosted binding points (account, instance, bucket, prefix), read
@@ -69,23 +102,29 @@ pub(crate) fn hosted_place(journal: &Path) -> Result<Option<(String, String, Str
 }
 
 pub(crate) fn decode_hosted_binding(bytes: &[u8]) -> Option<HostedBinding> {
+    decode_hosted_binding_stored(bytes).map(|stored| stored.binding)
+}
+
+fn decode_hosted_binding_stored(bytes: &[u8]) -> Option<StoredHostedBinding> {
     let raw = serde_json::from_slice::<Value>(bytes).ok()?;
     let raw = raw.as_object()?;
-    Some(HostedBinding {
+    let binding = HostedBinding {
         broker_endpoint: non_blank(raw, "broker_endpoint")?,
         account_id: non_blank(raw, "account_id")?,
         instance_id: non_blank(raw, "instance_id")?,
         bucket: non_blank(raw, "bucket")?,
         prefix: non_blank(raw, "prefix")?,
         broker_token: non_blank(raw, "broker_token")?,
+    };
+    let excluded_from_backup = raw.get("excluded_from_backup") == Some(&Value::Bool(true));
+    Some(StoredHostedBinding {
+        binding,
+        excluded_from_backup,
     })
 }
 
-pub fn save_hosted_binding(journal: &Path, binding: &HostedBinding) -> Result<(), BackupError> {
-    let path = hosted_binding_path(journal).map_err(|_| BackupError::HostedWrite)?;
-    let _guard = hold_lock(&path, binding_lock_options()).map_err(|_| BackupError::HostedWrite)?;
-    crate::state::admit_backup_task().map_err(|_| BackupError::HostedWrite)?;
-    let value = Map::from_iter([
+fn binding_json_value(binding: &HostedBinding, excluded_from_backup: bool) -> Map<String, Value> {
+    let mut value = Map::from_iter([
         (
             "broker_endpoint".to_owned(),
             Value::String(binding.broker_endpoint.clone()),
@@ -105,6 +144,27 @@ pub fn save_hosted_binding(journal: &Path, binding: &HostedBinding) -> Result<()
             Value::String(binding.broker_token.clone()),
         ),
     ]);
+    if excluded_from_backup {
+        value.insert("excluded_from_backup".to_owned(), Value::Bool(true));
+    }
+    value
+}
+
+pub fn save_hosted_binding(journal: &Path, binding: &HostedBinding) -> Result<(), BackupError> {
+    save_hosted_binding_with_isolation(journal, binding, true)
+}
+
+/// Save a hosted binding while explicitly choosing whether to mark it as saved
+/// after `backup/hosted/binding.json` left backups.
+pub fn save_hosted_binding_with_isolation(
+    journal: &Path,
+    binding: &HostedBinding,
+    excluded_from_backup: bool,
+) -> Result<(), BackupError> {
+    let path = hosted_binding_path(journal).map_err(|_| BackupError::HostedWrite)?;
+    let _guard = hold_lock(&path, binding_lock_options()).map_err(|_| BackupError::HostedWrite)?;
+    crate::state::admit_backup_task().map_err(|_| BackupError::HostedWrite)?;
+    let value = binding_json_value(binding, excluded_from_backup);
     write_json(
         &path,
         &value,
@@ -116,6 +176,58 @@ pub fn save_hosted_binding(journal: &Path, binding: &HostedBinding) -> Result<()
     .map_err(|_| BackupError::HostedWrite)?;
     crate::forget_turn_off_proof(journal);
     Ok(())
+}
+
+/// Replace `backup/hosted/binding.json` only if its current contents still match
+/// `expected`. Writes `"excluded_from_backup": true` atomically under `binding.json.lock`.
+pub fn replace_hosted_binding_if(
+    journal: &Path,
+    expected: &HostedBinding,
+    replacement: &HostedBinding,
+) -> Result<HostedBindingSwapOutcome, BackupError> {
+    let path = hosted_binding_path(journal).map_err(|_| BackupError::HostedWrite)?;
+    let _guard = hold_lock(&path, binding_lock_options()).map_err(|_| BackupError::HostedWrite)?;
+    crate::state::admit_backup_task().map_err(|_| BackupError::HostedWrite)?;
+    if load_hosted_binding(journal).as_ref() != Some(expected) {
+        return Ok(HostedBindingSwapOutcome::Changed);
+    }
+    let value = binding_json_value(replacement, true);
+    write_json(
+        &path,
+        &value,
+        JsonWriteOptions {
+            mode: Some(0o600),
+            ..JsonWriteOptions::default()
+        },
+    )
+    .map_err(|_| BackupError::HostedWrite)?;
+    crate::forget_turn_off_proof(journal);
+    Ok(HostedBindingSwapOutcome::Saved)
+}
+
+/// Serialize local storage-pass rotation + first broker activation on
+/// `backup/hosted/pass-rotation.lock` (acquired outside `binding.json.lock`
+/// and never held across `config/journal.json` or `hold_rotation_binding_at_root`).
+pub fn hold_pass_rotation_lock(
+    journal: &Path,
+    cancellation: Option<&ArchiveCancellation>,
+) -> Result<FileLock, BackupError> {
+    let path = hosted_dir(journal)
+        .map_err(|_| BackupError::HostedWrite)?
+        .join("pass-rotation");
+    let options = LockOptions {
+        mode: Some(0o600),
+        timeout: PASS_ROTATION_LOCK_TIMEOUT,
+        ..crate::state::mutation_lock_options()
+    };
+    hold_lock_checked(&path, options, &|| {
+        if cancellation.is_some_and(ArchiveCancellation::is_cancelled) {
+            Err("cancelled".to_owned())
+        } else {
+            Ok(())
+        }
+    })
+    .map_err(|_| BackupError::HostedWrite)
 }
 
 pub fn delete_hosted_binding(journal: &Path) -> Result<(), BackupError> {
@@ -343,6 +455,57 @@ mod tests {
         // Incomplete / malformed file returns None
         fs::write(journal.path().join("backup/hosted/binding.json"), b"{").unwrap();
         assert_eq!(load_hosted_binding_at_root(&root), None);
+    }
+
+    #[test]
+    fn isolation_marker_cas_swap_and_pass_rotation_lock_shape() {
+        let journal = temp();
+        let first = binding();
+        save_hosted_binding_with_isolation(journal.path(), &first, false).unwrap();
+        let raw: Value =
+            serde_json::from_slice(&fs::read(hosted_binding_read_path(journal.path())).unwrap())
+                .unwrap();
+        assert!(raw.get("excluded_from_backup").is_none());
+        let stored = load_hosted_binding_stored(journal.path()).unwrap();
+        assert_eq!(stored.binding, first);
+        assert!(!stored.excluded_from_backup);
+
+        let second = HostedBinding {
+            broker_token: "rotated-secret".into(),
+            ..first.clone()
+        };
+        let wrong = HostedBinding {
+            broker_token: "stale-expected".into(),
+            ..first.clone()
+        };
+        assert_eq!(
+            replace_hosted_binding_if(journal.path(), &wrong, &second).unwrap(),
+            HostedBindingSwapOutcome::Changed
+        );
+        assert_eq!(load_hosted_binding(journal.path()), Some(first.clone()));
+        assert_eq!(
+            replace_hosted_binding_if(journal.path(), &first, &second).unwrap(),
+            HostedBindingSwapOutcome::Saved
+        );
+        let stored_after = load_hosted_binding_stored(journal.path()).unwrap();
+        assert_eq!(stored_after.binding, second);
+        assert!(stored_after.excluded_from_backup);
+
+        let lock = hold_pass_rotation_lock(journal.path(), None).unwrap();
+        let lock_path = journal.path().join("backup/hosted/pass-rotation.lock");
+        assert!(lock_path.is_file());
+        assert!(
+            !journal
+                .path()
+                .join("backup/hosted/pass-rotation.lock.lock")
+                .exists()
+        );
+        #[cfg(unix)]
+        assert_eq!(
+            std::os::unix::fs::MetadataExt::mode(&fs::metadata(&lock_path).unwrap()) & 0o777,
+            0o600
+        );
+        drop(lock);
     }
 }
 

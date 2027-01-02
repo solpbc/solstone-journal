@@ -106,6 +106,7 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "chronicle/20260929/health/sense-day.lease-notes",
         "chronicle/notes/health/segment-think/import.document/120001_0.lock",
         "imports/20261118_120001/notes.zip",
+        "imports/item/backup/hosted/binding.json",
     ];
     let omitted = [
         "chronicle/20261201/photos/120000_0/original.jpg",
@@ -175,6 +176,7 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "config/.tmp_123_4.tmp",
         "config/_stage_123_4.tmp",
         "link/ca/.tmp_123_4.tmp",
+        "backup/hosted/binding.json",
         "backup/hosted/.tmp_123_4.tmp",
         "chronicle/20260101/source/.removing_120000_60/tombstone.json",
         // A Strava or Apple Health card's download isn't kept, so no snapshot holds it.

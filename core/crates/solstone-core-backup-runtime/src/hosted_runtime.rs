@@ -7,12 +7,15 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup::{
-    Destination, HostedBinding, assemble_backend_env, get_backup_config, get_destination, get_keys,
-    load_hosted_binding,
+    Destination, HostedBinding, HostedBindingSwapOutcome, assemble_backend_env, get_backup_config,
+    get_destination, get_keys, load_hosted_binding, replace_hosted_binding_if,
 };
+use solstone_core_journal_io::JournalRoot;
 
+use crate::engine::BackupServices;
 use crate::runner::{RunnerError, is_explicit_program_path};
 
 pub const BROKER_TIMEOUT_SECONDS: u64 = 30;
@@ -390,6 +393,208 @@ fn is_binding_superseded(payload: Option<&Value>) -> bool {
         return false;
     };
     payload.get("error") == Some(&Value::String("binding_superseded".into()))
+}
+
+fn is_invalid_scope(payload: Option<&Value>) -> bool {
+    let Some(Value::Object(payload)) = payload else {
+        return false;
+    };
+    payload.get("error") == Some(&Value::String("invalid_scope".into()))
+}
+
+/// Whether two hosted bindings target the exact same account, journal and storage
+/// coordinates (differing at most in `broker_token`).
+pub(crate) fn same_hosted_storage_coordinates(a: &HostedBinding, b: &HostedBinding) -> bool {
+    a.broker_endpoint == b.broker_endpoint
+        && a.account_id == b.account_id
+        && a.instance_id == b.instance_id
+        && a.bucket == b.bucket
+        && a.prefix == b.prefix
+}
+
+/// Domain-separated digest signed by `link/ca` for `scope: "rotate-token"`.
+pub(crate) fn rotate_token_nonce(binding: &HostedBinding, request_id: &str) -> Result<String, ()> {
+    let writer = format!("{:x}", Sha256::digest(binding.broker_token.as_bytes()));
+    let message = serde_json::to_vec(&json!([
+        binding.account_id,
+        binding.instance_id,
+        writer,
+        request_id,
+    ]))
+    .map_err(|_| ())?;
+    Ok(format!("spb-rotate-v1/{:x}", Sha256::digest(message)))
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum RotateHostedTokenError {
+    Credentials(HostedCredsUnavailable),
+    UnsupportedScope,
+    IdentityMissing,
+    IdentityMismatch,
+    RootInvalid,
+    BindingChanged,
+    WriteFailed,
+    RestoreGrant,
+}
+
+fn map_transport_error(error: HttpError) -> HostedCredsUnavailable {
+    HostedCredsUnavailable {
+        reason: HostedCredsReason::BrokerUnreachable,
+        error_text: Some(
+            match error {
+                HttpError::Timeout => "timed out",
+                HttpError::Unreachable | HttpError::Other => "no complete answer",
+            }
+            .to_owned(),
+        ),
+    }
+}
+
+fn map_refused_status(response: &HttpResponse, payload: Option<&Value>) -> HostedCredsUnavailable {
+    let refused = |reason, what: &str| HostedCredsUnavailable {
+        reason,
+        error_text: Some(format!("HTTP {}{what}", response.status)),
+    };
+    if response.status == 402 || needs_subscription(payload) {
+        return refused(HostedCredsReason::EntitlementInactive, "");
+    }
+    if response.status == 401 {
+        let reason = if is_binding_superseded(payload) {
+            HostedCredsReason::BindingSuperseded
+        } else {
+            HostedCredsReason::BindingInvalid
+        };
+        return refused(reason, "");
+    }
+    refused(HostedCredsReason::BrokerError, "")
+}
+
+/// Request a replacement `broker_token` via `scope: "rotate-token"` and save it
+/// with compare-and-swap under `binding.json.lock`. Callers must hold
+/// `hold_pass_rotation_lock` across this call and the subsequent broker activation.
+pub(crate) fn rotate_hosted_token_at_root(
+    root: &JournalRoot,
+    services: &BackupServices<'_>,
+    binding: &HostedBinding,
+) -> Result<HostedBinding, RotateHostedTokenError> {
+    if binding.is_restore_grant() {
+        return Err(RotateHostedTokenError::RestoreGrant);
+    }
+    root.revalidate_canonical_binding()
+        .map_err(|_| RotateHostedTokenError::RootInvalid)?;
+    #[cfg(any(unix, windows))]
+    let identity = solstone_core_sol_link::committed::load_committed_identity_bound(root)
+        .map_err(|_| RotateHostedTokenError::IdentityMissing)?;
+    #[cfg(not(any(unix, windows)))]
+    let identity =
+        solstone_core_sol_link::committed::load_committed_identity(root.canonical_path())
+            .map_err(|_| RotateHostedTokenError::IdentityMissing)?;
+    if identity.instance_id() != binding.instance_id {
+        return Err(RotateHostedTokenError::IdentityMismatch);
+    }
+    let mut random_bytes = [0u8; 16];
+    getrandom::fill(&mut random_bytes).map_err(|_| RotateHostedTokenError::WriteFailed)?;
+    let mut request_id = String::with_capacity(32);
+    for byte in random_bytes {
+        use std::fmt::Write as _;
+        let _ = write!(&mut request_id, "{byte:02x}");
+    }
+    let nonce = rotate_token_nonce(binding, &request_id)
+        .map_err(|_| RotateHostedTokenError::WriteFailed)?;
+    let signed = solstone_core_sol_link::home_reach::sign_service_enable_assertion(
+        &identity,
+        "spb",
+        &nonce,
+        services.clock.now_unix(),
+    )
+    .map_err(|_| RotateHostedTokenError::IdentityMissing)?;
+    let mut request = hosted_credentials_request(binding, "", services.version);
+    request.body = serde_json::to_vec(&json!({
+        "scope": "rotate-token",
+        "request_id": request_id,
+        "assertion": signed.compact,
+        "ca_pubkey": signed.ca_pubkey_pem,
+    }))
+    .expect("serializable");
+    let response = services
+        .http
+        .execute(&request)
+        .map_err(|err| RotateHostedTokenError::Credentials(map_transport_error(err)))?;
+    let payload = serde_json::from_slice::<Value>(&response.body).ok();
+    if response.status == 400 && is_invalid_scope(payload.as_ref()) {
+        return Err(RotateHostedTokenError::UnsupportedScope);
+    }
+    if !(200..300).contains(&response.status) {
+        return Err(RotateHostedTokenError::Credentials(map_refused_status(
+            &response,
+            payload.as_ref(),
+        )));
+    }
+    let Some(Value::Object(payload)) = payload else {
+        return Err(RotateHostedTokenError::Credentials(
+            HostedCredsUnavailable {
+                reason: HostedCredsReason::BrokerError,
+                error_text: Some(format!("HTTP {}, not JSON", response.status)),
+            },
+        ));
+    };
+    let next_token = payload
+        .get("broker_token")
+        .and_then(Value::as_str)
+        .filter(|value| !value.trim().is_empty())
+        .map(str::to_owned)
+        .ok_or_else(|| {
+            RotateHostedTokenError::Credentials(HostedCredsUnavailable {
+                reason: HostedCredsReason::BrokerError,
+                error_text: Some(format!("HTTP {}, no broker_token", response.status)),
+            })
+        })?;
+    if next_token == binding.broker_token || next_token.starts_with("restore1.") {
+        return Err(RotateHostedTokenError::Credentials(
+            HostedCredsUnavailable {
+                reason: HostedCredsReason::BrokerError,
+                error_text: Some(format!("HTTP {}, invalid broker_token", response.status)),
+            },
+        ));
+    }
+    let replacement = HostedBinding {
+        broker_token: next_token,
+        ..binding.clone()
+    };
+    root.revalidate_canonical_binding()
+        .map_err(|_| RotateHostedTokenError::RootInvalid)?;
+    match replace_hosted_binding_if(root.canonical_path(), binding, &replacement) {
+        Ok(HostedBindingSwapOutcome::Saved) => Ok(replacement),
+        Ok(HostedBindingSwapOutcome::Changed) => Err(RotateHostedTokenError::BindingChanged),
+        Err(_) => Err(RotateHostedTokenError::WriteFailed),
+    }
+}
+
+/// Promote and confirm a newly rotated `broker_token` via `scope: "rotate-confirm"`.
+pub(crate) fn confirm_hosted_token_rotation(
+    transport: &dyn HttpTransport,
+    binding: &HostedBinding,
+    version: &str,
+) -> Result<(), HostedCredsUnavailable> {
+    let request = hosted_credentials_request(binding, "rotate-confirm", version);
+    let response = transport.execute(&request).map_err(map_transport_error)?;
+    let payload = serde_json::from_slice::<Value>(&response.body).ok();
+    if !(200..300).contains(&response.status) {
+        return Err(map_refused_status(&response, payload.as_ref()));
+    }
+    let Some(Value::Object(payload)) = payload else {
+        return Err(HostedCredsUnavailable {
+            reason: HostedCredsReason::BrokerError,
+            error_text: Some(format!("HTTP {}, not JSON", response.status)),
+        });
+    };
+    if payload.get("confirmed") != Some(&Value::Bool(true)) {
+        return Err(HostedCredsUnavailable {
+            reason: HostedCredsReason::BrokerError,
+            error_text: Some(format!("HTTP {}, not confirmed", response.status)),
+        });
+    }
+    Ok(())
 }
 pub fn operated_repository(binding: &HostedBinding, credentials: &HostedCredentials) -> String {
     format!(
@@ -898,6 +1103,100 @@ mod tests {
             quote_rclone_program(Path::new(r#"/injected"payload/rclone"#)),
             Err(RunnerError::BareProgram)
         ));
+    }
+
+    #[test]
+    fn rotate_token_nonce_matches_canonical_cross_repo_vector() {
+        let b = HostedBinding {
+            broker_endpoint: "https://services.solstone.app".into(),
+            account_id: "acct-test-vector".into(),
+            instance_id: "11111111-1111-1111-1111-111111111111".into(),
+            bucket: "bucket".into(),
+            prefix: "prefix/".into(),
+            broker_token: "spb-rotate-vector-token".into(),
+        };
+        let req_id = "0123456789abcdef0123456789abcdef";
+        let expected =
+            "spb-rotate-v1/dc7cc40d195fbdc388c79d415cc84eee8ffc2c3e0530abbfa7485fdaaf166a01";
+        assert_eq!(rotate_token_nonce(&b, req_id).unwrap(), expected);
+        assert_ne!(
+            rotate_token_nonce(
+                &HostedBinding {
+                    account_id: "acct-test-vectos".into(),
+                    ..b.clone()
+                },
+                req_id
+            )
+            .unwrap(),
+            expected
+        );
+        assert_ne!(
+            rotate_token_nonce(
+                &HostedBinding {
+                    instance_id: "11111111-1111-1111-1111-111111111112".into(),
+                    ..b.clone()
+                },
+                req_id
+            )
+            .unwrap(),
+            expected
+        );
+        assert_ne!(
+            rotate_token_nonce(
+                &HostedBinding {
+                    broker_token: "spb-rotate-vector-tokem".into(),
+                    ..b.clone()
+                },
+                req_id
+            )
+            .unwrap(),
+            expected
+        );
+        assert_ne!(
+            rotate_token_nonce(&b, "0123456789abcdef0123456789abcdee").unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn confirm_hosted_token_rotation_checks_scope_status_and_confirmed_flag() {
+        let transport = CountingTransport {
+            response: Ok(HttpResponse {
+                status: 200,
+                headers: vec![],
+                body: br#"{"confirmed":true}"#.to_vec(),
+            }),
+            calls: RefCell::new(vec![]),
+        };
+        confirm_hosted_token_rotation(&transport, &binding(), "1.0").unwrap();
+        let req = transport.calls.borrow().first().unwrap().clone();
+        assert_eq!(
+            serde_json::from_slice::<Value>(&req.body).unwrap(),
+            json!({"scope": "rotate-confirm"})
+        );
+        let unconfirmed = confirm_hosted_token_rotation(
+            &Fixture(Ok(HttpResponse {
+                status: 200,
+                headers: vec![],
+                body: br#"{"confirmed":false}"#.to_vec(),
+            })),
+            &binding(),
+            "1.0",
+        )
+        .unwrap_err();
+        assert_eq!(unconfirmed.reason, HostedCredsReason::BrokerError);
+
+        let refused = confirm_hosted_token_rotation(
+            &Fixture(Ok(HttpResponse {
+                status: 401,
+                headers: vec![],
+                body: br#"{"error":"invalid_token"}"#.to_vec(),
+            })),
+            &binding(),
+            "1.0",
+        )
+        .unwrap_err();
+        assert_eq!(refused.reason, HostedCredsReason::BindingInvalid);
     }
 
     fn split_shell_strings(input: &str) -> Result<Vec<String>, String> {

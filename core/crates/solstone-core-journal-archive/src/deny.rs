@@ -327,6 +327,9 @@ fn portable_copy_excluded(member: &str) -> bool {
                 || part.ends_with(".lock")
         });
     }
+    if member == "backup/hosted/binding.json" {
+        return false;
+    }
     copy_excluded(member)
 }
 
@@ -635,6 +638,16 @@ mod tests {
 
         assert!(deny_member("mcp-endpoint/local-door-state.json", false));
         assert!(deny_member("mcp-endpoint/byo/ingress.sock", false));
+        assert!(deny_member("backup/hosted/binding.json.lock", true));
+        assert!(deny_member("backup/hosted/pass-rotation.lock", true));
+        assert!(deny_member("backup/hosted/binding.json.tmp", true));
+        assert!(deny_member("backup/hosted/.tmp_1", true));
+        assert!(deny_member("backup/hosted/.removing_1/binding.json", true));
+        #[cfg(windows)]
+        {
+            assert!(!deny_member("Backup/hosted/binding.json", true));
+            assert!(deny_member("Backup/hosted/binding.json.lock", true));
+        }
         assert!(!deny_member("awareness/discovery_clusters.json", false));
         assert!(!deny_member("stats.json", false));
         assert!(!deny_member("link", false));

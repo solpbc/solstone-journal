@@ -46,7 +46,7 @@ func TestSnapshotSelectionRefusesAmbiguousOrUnboundedPolicy(t *testing.T) {
 }
 
 func TestSnapshotSelectionUsesExactHeldSourceCoordinates(t *testing.T) {
-	selection, status := parseSnapshotSelection([]byte(`["cache","config/*-sign-in.json*","**/.removing_*","literal$VAR","🪁"]`))
+	selection, status := parseSnapshotSelection([]byte(`["cache","config/*-sign-in.json*","backup/hosted/binding.json","**/.removing_*","literal$VAR","🪁"]`))
 	if status != StatusOk {
 		t.Fatal("fixture policy refused", status)
 	}
@@ -55,6 +55,9 @@ func TestSnapshotSelectionUsesExactHeldSourceCoordinates(t *testing.T) {
 		"": true, "cache": false, "cache/secret": false,
 		"owner/cache/notes": true, "owner/config/chatgpt-sign-in.json": true,
 		"owner/config/plaud-sign-in.json": true,
+		"owner/backup/hosted/binding.json": true,
+		"backup/hosted/binding.json": false,
+		"backup/hosted/note.txt": true,
 		"config/chatgpt-sign-in.json": false, "config/chatgpt-sign-in.json.tmp": false,
 		"config/chatgpt-sign-in.json-owner-notes": false,
 		"config/plaud-sign-in.json": false, "config/plaud-sign-in.json.lock": false,

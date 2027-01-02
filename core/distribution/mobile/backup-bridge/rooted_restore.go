@@ -412,19 +412,8 @@ func executeRootedRestore(ctx context.Context, req *bridgeRequest, setWrote func
 	defer finish()
 	res := restorer.NewRestorer(repo, &selected, restorer.Options{Progress: prog, ExistingRoot: true})
 	res.SelectFilter = func(item string, _ bool) (bool, bool) {
-		name := strings.TrimPrefix(item, "/")
-		if name == "health/init-restore.json" || name == "config/journal.json.lock" || name == "config/.pds.lock" || name == "pds" || strings.HasPrefix(name, ".pds-restore-") || (len(replacement) > 0 && name == "config/journal.json") {
-			return false, false
-		}
-		if item == "/"+rootedRestoreLock || item == rootedRestoreLock ||
-			item == "/"+wholeJournalRestoreFile || item == wholeJournalRestoreFile ||
-			strings.TrimPrefix(item, "/") == "health/hosted-restore.json" {
-			return false, false
-		}
-		if strings.HasPrefix(strings.TrimPrefix(item, "/"), "health/!solstone-claim-00000000-") {
-			return false, false
-		}
-		return true, true
+		keep := permitsRootedRestoreItem(item, len(replacement) > 0)
+		return keep, keep
 	}
 	var mutationOnce sync.Once
 	res.BeforeWrite = func() error {
@@ -499,4 +488,26 @@ func withRootedRestoreOutcome(id uint64, copyResult func(bool, bool) int32) int3
 		return StatusInvalidArgument
 	}
 	return copyResult(h.rootedRestore.admitted, h.rootedRestore.mayMutate.Load())
+}
+
+func permitsRootedRestoreItem(item string, replaceConfig bool) bool {
+	name := strings.TrimPrefix(item, "/")
+	if name == "health/init-restore.json" ||
+		name == "backup/hosted/binding.json" ||
+		name == "config/journal.json.lock" ||
+		name == "config/.pds.lock" ||
+		name == "pds" ||
+		strings.HasPrefix(name, ".pds-restore-") ||
+		(replaceConfig && name == "config/journal.json") {
+		return false
+	}
+	if item == "/"+rootedRestoreLock || item == rootedRestoreLock ||
+		item == "/"+wholeJournalRestoreFile || item == wholeJournalRestoreFile ||
+		name == "health/hosted-restore.json" {
+		return false
+	}
+	if strings.HasPrefix(name, "health/!solstone-claim-00000000-") {
+		return false
+	}
+	return true
 }

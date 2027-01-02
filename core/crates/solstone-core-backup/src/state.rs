@@ -852,23 +852,31 @@ pub fn backup_setup_fingerprint(
                 destination.credentials
             ])
         }
-        "operated" => {
-            let b = binding?;
-            serde_json::json!([
-                "operated",
-                b.broker_endpoint,
-                b.account_id,
-                b.instance_id,
-                b.bucket,
-                b.prefix,
-                b.broker_token
-            ])
-        }
+        "operated" => return operated_setup_fingerprint(&keys.daily_key, binding?),
         _ => return None,
     };
+    setup_fingerprint_from_target(&keys.daily_key, target)
+}
+
+/// Setup fingerprint for an operated hosted binding, sharing the exact HMAC
+/// construction used by [`backup_setup_fingerprint`].
+pub fn operated_setup_fingerprint(daily_key: &str, binding: &HostedBinding) -> Option<String> {
+    let target = serde_json::json!([
+        "operated",
+        binding.broker_endpoint,
+        binding.account_id,
+        binding.instance_id,
+        binding.bucket,
+        binding.prefix,
+        binding.broker_token
+    ]);
+    setup_fingerprint_from_target(daily_key, target)
+}
+
+fn setup_fingerprint_from_target(daily_key: &str, target: Value) -> Option<String> {
     let mut inputs = serde_json::json!(["backup-setup-v1", target]);
     inputs.sort_all_objects();
-    let mut mac = Hmac::<Sha256>::new_from_slice(keys.daily_key.as_bytes()).ok()?;
+    let mut mac = Hmac::<Sha256>::new_from_slice(daily_key.as_bytes()).ok()?;
     mac.update(&serde_json::to_vec(&inputs).ok()?);
     Some(
         mac.finalize()
