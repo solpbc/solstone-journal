@@ -1,3 +1,5 @@
+# Changed here from oar-ocr at revision 84817f58: it uses ort 2.0.0-rc.12.
+
 [workspace]
 members = [".", "oar-ocr-derive", "oar-ocr-core", "oar-ocr-vl", "oar-ocr-bench", "oar-ocr-cli"]
 resolver = "2"

@@ -122,6 +122,9 @@ class NoticePathDependencyTests(unittest.TestCase):
                 texts = notices.paths(target[0])[0].read_text()
                 self.assertIn("Apache License", texts)
                 self.assertIn("The Hayro Authors", texts)
+                # What its authors took from others has a notice of its own.
+                self.assertIn("Copyright 2012 Mozilla Foundation", texts)
+                self.assertIn("Copyright 2014 The Apache Software Foundation", texts)
                 for name in ("src/reader.rs", "LICENSE-MIT"):
                     path = vendor / name
                     before = path.read_bytes()
@@ -132,10 +135,10 @@ class NoticePathDependencyTests(unittest.TestCase):
                 notices.check(*target)
                 # Recorded as it should be, and still no notice has it.
                 old = notices.patched_tree_sha256(vendor)
-                (vendor / "NOTICE").write_text("Ported from somewhere.\n")
+                (vendor / "NOTICE-2").write_text("Ported from somewhere.\n")
                 origin = vendor / "ORIGIN.toml"
                 origin.write_text(origin.read_text().replace(old, notices.patched_tree_sha256(vendor)))
-                with self.assertRaisesRegex(RuntimeError, "licence files .*'NOTICE'"):
+                with self.assertRaisesRegex(RuntimeError, "licence files .*'NOTICE-2'"):
                     notices.check(*target)
 
 

@@ -1,7 +1,7 @@
 published_crate_sha256 = "c55fe29b7de834c2dd0f248c06ac6f2d67e6943ddfecfc409bdba7d58fdc4f9e"
 source_url = "https://github.com/LaurenzV/hayro"
 source_commit = "3edadef18b22fa36c9e836306beac99282fa1ff7"
-patched_tree_sha256 = "ed632ac6d4e7f90365f4e5dfc4a0d56c1c79c2e5bffa330aa82412c3dd148202"
+patched_tree_sha256 = "b5c1e0c209e835a915e8b5bb78ad1a69ffc5c75afb4ff3e7034aaa0478d5ac1e"
 not_the_published_crate = "This tree is not the published crates.io crate hayro-syntax-0.10.0."
 # What's different: everything that's read, searched, unpacked, decrypted or
 # kept in memory counts against a budget (`src/budget.rs`), and when that runs
@@ -15,6 +15,7 @@ not_the_published_crate = "This tree is not the published crates.io crate hayro-
 # published crate. The files are the ones in there except for `examples`, the
 # change log and what cargo adds.
 changed = [
+    "NOTICE",
     "Cargo.toml",
     "src/budget.rs",
     "src/byte_reader.rs",

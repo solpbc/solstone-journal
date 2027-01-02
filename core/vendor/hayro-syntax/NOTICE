@@ -1,0 +1,28 @@
+hayro-syntax: code from other projects
+
+These parts of hayro-syntax come from other projects and are licensed under
+the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+pdf.js (https://github.com/mozilla/pdf.js)
+Copyright 2012 Mozilla Foundation
+The Hayro authors ported the decryption and hashing code in src/crypto/ and
+the YCCK colour conversion in src/filter/dct.rs.
+
+Apache PDFBox (https://github.com/apache/pdfbox)
+The Hayro authors adapted the list of dictionary keys in src/object/dict.rs.
+From PDFBox's own notice, in part:
+
+    Apache PDFBox
+    Copyright 2014 The Apache Software Foundation
+
+    This product includes software developed at
+    The Apache Software Foundation (http://www.apache.org/).
+
+    Based on source code originally developed in the PDFBox and
+    FontBox projects.
+
+    Copyright (c) 2002-2007, www.pdfbox.org
+
+Code from the png crate (https://github.com/image-rs/image-png) in
+src/filter/png/ and from Kurbo (https://github.com/linebender/kurbo) in
+src/transform.rs is licensed under Apache-2.0 or MIT.

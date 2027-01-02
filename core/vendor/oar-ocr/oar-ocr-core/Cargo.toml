@@ -1,3 +1,5 @@
+# Changed here from oar-ocr at revision 84817f58: it uses ort 2.0.0-rc.12.
+
 [package]
 name = "oar-ocr-core"
 version.workspace = true

@@ -1,3 +1,5 @@
+// Changed here from oar-ocr at revision 84817f58: it works with ort 2.0.0-rc.12.
+
 use super::{session, *};
 use crate::core::config::ModelInferenceConfig;
 use crate::core::inference::ModelSource;

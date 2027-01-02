@@ -1,4 +1,5 @@
 //! Dictionaries.
+//! Changed here from the published `hayro-syntax` 0.10.0. See `ORIGIN.toml`.
 
 use crate::budget::{self, Room};
 use crate::object::macros::object;
