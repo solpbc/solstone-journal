@@ -1,0 +1,16 @@
+{
+  "description": "Text under the heading \"open your journal from the solstone app again\". Says why this browser tab stopped working, and that it works again by itself once the owner has opened the journal from the app. \"the app\" is the solstone app. \"this tab\" is the browser tab the owner is looking at.",
+  "context": "Journal window in a browser tab, same dialog, above the buttons \"try now\" and \"cancel\". Also read out by screen readers.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "47662dda83f7a5e75099ff2a7465c4b735220a373fa4d50d02d114bf73beb39b",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

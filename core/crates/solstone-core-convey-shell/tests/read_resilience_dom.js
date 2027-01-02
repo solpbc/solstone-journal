@@ -2003,6 +2003,67 @@ asyncCase('reconnect modal: nothing opens it but a press, which it then speaks f
   assert.strictEqual(page.liveRegion.textContent, '', 'keeps status-live-region free for status_pane updates');
 });
 
+asyncCase('reconnect modal: a browser tab the app turns away says how to get back, through every try, until it is let in', async () => {
+  const page = reconnectModalPage();
+  page.window.solDashboardHost = { inTab: true, restoresAccess: false, onScreen: true, sending: () => 0, restoreAccess: async () => false, wake() {} };
+  const words = () => ['title', 'helper'].map((part) => page.byClass(`reconnect-modal-${part}`).textContent);
+  const way = ['title', 'detail'].map((part) => page.t(`journal.window.shared.websocket.modal.refused.${part}`));
+  const refuse = async () => {
+    // The page asks a refused question again before it takes the answer.
+    for (let n = 0; n < 6; n += 1) {
+      aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.respond(403, 'forbidden', { 'X-SPL-Loopback-Refused': '1' }));
+      await page.clock.advance(1000);
+    }
+  };
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await flush();
+  await refuse();
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  assert.strictEqual(page.modal(), null, 'nothing opens it but a press');
+  await page.press();
+  assert.strictEqual(page.modal().getAttribute('data-phase'), 'refused');
+  assert.deepStrictEqual(words(), way);
+  await page.clock.advance(60);
+  assert.strictEqual(page.document.getElementById('reconnect-modal-live').textContent, way[1]);
+
+  const tryBtn = page.byClass('reconnect-modal-try-now');
+  await refuse();
+  for (let n = 0; n < 20 && tryBtn.disabled; n += 1) await refuse();
+  tryBtn.click();
+  assert.deepStrictEqual([tryBtn.disabled, tryBtn.textContent], [true, page.t('journal.window.shared.websocket.modal.action.trying')]);
+  assert.deepStrictEqual(words(), way, 'the words stay while it asks');
+  for (let n = 0; n < 20 && tryBtn.disabled; n += 1) await refuse();
+  assert.deepStrictEqual([tryBtn.disabled, words()], [false, way]);
+  const unsaved = page.byClass('reconnect-modal-unsaved');
+  assert.strictEqual(unsaved.hidden, true);
+  page.window.appEvents.want(null, { stopped: true, onReturn() {} });
+  assert.deepStrictEqual([unsaved.hidden, unsaved.textContent], [false, page.t('journal.window.shared.websocket.modal.refused.unsaved')]);
+
+  // Let in again, by a journal that answers badly: opening it once more won't help.
+  tryBtn.click();
+  aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.respond(500, '{}'));
+  await flush();
+  assert.notStrictEqual(page.modal().getAttribute('data-phase'), 'refused');
+  tryBtn.click();
+  for (let n = 0; n < 20 && page.modal().getAttribute('data-phase') !== 'refused'; n += 1) await refuse();
+  assert.deepStrictEqual(words(), way);
+  for (let n = 0; n < 20 && tryBtn.disabled; n += 1) await refuse();
+
+  // No answer at all is the ordinary loss.
+  tryBtn.click();
+  aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.failTransport());
+  await flush();
+  assert.notStrictEqual(page.modal().getAttribute('data-phase'), 'refused');
+  assert.deepStrictEqual([words()[0], unsaved.textContent], ['websocket.modal.title', 'change.not.saved'].map((key) => page.t(`journal.window.shared.${key}`)));
+
+  tryBtn.click();
+  aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.respond(200, '{}'));
+  await flush();
+  assert.strictEqual(page.modal(), null, 'let in again, it goes by itself');
+  assert.deepStrictEqual([page.reloads, page.assigned], [[], []]);
+});
+
 asyncCase('reconnect modal: cancel and Escape give up what was pressed, and a press that ends by itself takes it away', async () => {
   const page = reconnectModalPage();
   openStream(page.eventSources[0]);

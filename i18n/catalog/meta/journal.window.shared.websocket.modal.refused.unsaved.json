@@ -1,0 +1,16 @@
+{
+  "description": "Line in the dialog headed \"open your journal from the solstone app again\", shown only when the change the owner just made in this browser tab wasn't saved. The owner can do it again once this tab works again.",
+  "context": "Journal window in a browser tab, between that dialog's heading and its text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f64f0f10fde46269281ca4cdfd15b232b5153d21f004ff01800ec88bcf0f0bba",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -15,6 +15,7 @@ const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
 const contracts = path.join(__dirname, '../../../../contracts/journal-web-host');
 const contract = JSON.parse(fs.readFileSync(path.join(contracts, 'continuity-host-contract.json'), 'utf8'));
+const hostMarks = JSON.parse(fs.readFileSync(path.join(contracts, 'v1.json'), 'utf8'));
 const shared = JSON.parse(fs.readFileSync(path.join(contracts, 'conformance/continuity-cases.json'), 'utf8'));
 const source = (name) => fs.readFileSync(path.join(crateDir, 'assets/static', name), 'utf8');
 const ORIGIN = 'http://journal.test';
@@ -98,7 +99,7 @@ function element(document, id) {
 const FULL = ['journal-web-host.js', 'dashboard-lock.js', 'websocket.js', 'continuity.js', 'api.js'];
 const BEFORE_PIN = FULL.slice(0, 2);
 
-function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = false, timeout = 300, grant = false, types, frame = false, reply = () => null, journal, tab = new Map(), entry } = {}) {
+function makePage({ agent = '', marks = {}, policyAnswers = true, start = null, scripts = FULL, pin = false, timeout = 300, grant = false, types, frame = false, reply = () => null, journal, tab = new Map(), entry } = {}) {
   const clock = makeClock();
   const calls = [];
   const sent = [];
@@ -163,6 +164,8 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
     setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
     matchMedia: () => ({ matches: false }), convey: { diagnosticConsole: { push() {} } },
   });
+  window.navigator = { userAgent: agent };
+  Object.assign(window, marks);
   window.top = frame ? {} : window;
   if (entry) window.solEntry = entry;
   if (start !== null || types) {
@@ -2727,8 +2730,8 @@ test('sent at first: a read and the question whether the link works never wait f
   }
 });
 
-test('refusals: a page with unfinished work goes on asking when it is refused, and loads again once nothing is held', async () => {
-  const page = await pageOf('one');
+test('refusals: in an app that can\'t restore access, a page with unfinished work goes on asking when it is refused, and loads again once nothing is held', async () => {
+  const page = await pageOf('one', { types: ['link.pair'] });
   let held = true;
   page.window.solPlaces = { risk: () => (held ? { key: 'whole' } : null) };
   page.sources[0].onerror({});
@@ -3602,7 +3605,7 @@ test('sent again: nothing goes out while the link is lost, and a cancel ends the
 
 test('refused: a page that holds something unfinished doesn\'t load itself again', async () => {
   for (const risk of [null, { key: 'whole' }]) {
-    const page = await pageOf('one');
+    const page = await pageOf('one', { types: ['link.pair'] });
     page.window.solPlaces = { risk: () => risk };
     const read = settledState(page.window.apiJson('/app/x/api/state'));
     await flush();
@@ -4647,7 +4650,7 @@ test('refusals: what an app couldn\'t restore is a lost link, and never reloads 
 });
 
 test('refusals: an app that can\'t restore access gets one reload, as before', async () => {
-  for (const [name, start] of [['no such app', {}], ['an app from before this', { start: state(1, 'visible'), types: ['link.pair'] }]]) {
+  for (const [name, start] of [['an app that only marks its window', { marks: { [hostMarks.javascript_capability]: 1 } }], ['an app that only marks its name', { agent: `Browser/1 ${hostMarks.user_agent_product}` }], ['an app from before this', { start: state(1, 'visible'), types: ['link.pair'] }]]) {
     const page = makePage(start);
     await page.clock.advance(0);
     const read = settledState(page.window.apiJson('/app/x/api/a'));
@@ -4658,6 +4661,60 @@ test('refusals: an app that can\'t restore access gets one reload, as before', a
     assert.strictEqual(page.window.readOutcome(read.error), 'denied', name);
     assert.strictEqual(page.of('/app/x/api/a').length, 1, name);
   }
+});
+
+// The solstone app serves the journal to a browser on its computer too. Each run of the app has a new
+// key, and only the owner, in the app, can give it to the tab: a load would be refused as well.
+test('refusals: a browser\'s own tab keeps its page and goes on asking, until the owner lets it in again', async () => {
+  const page = makePage({ agent: 'Browser/1 (Linux)' });
+  await page.clock.advance(0);
+  page.sources[0].open();
+  const read = settledState(page.window.apiJson('/app/x/api/a'));
+  const change = settledState(page.window.apiJson('/app/x/api/a', { method: 'POST', body: '{}' }));
+  page.sources[0].readyState = 2;
+  page.sources[0].onerror({});
+  page.policyAnswers = false;
+  for (let second = 0; second < 40; second += 1) {
+    await flush();
+    page.calls.filter((call) => !call.settled).forEach((call) => call.respond(403, 'forbidden', REFUSED));
+    await page.clock.advance(1000);
+  }
+  assert.deepStrictEqual([page.reloads, page.assigned], [[], []]);
+  assert.strictEqual(page.window.readOutcome(read.error), 'transient');
+  assert.strictEqual(page.window.writeOutcome(change.error), 'not_sent');
+  assert.strictEqual(page.of('/app/x/api/a', 'POST').length, 1, 'the change isn\'t sent again');
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+
+  page.policyAnswers = true;
+  for (let second = 0; second < 40 && page.window.appEvents.linkLost(); second += 1) {
+    await flush();
+    page.calls.filter((call) => !call.settled).forEach((call) => call.respond(200, '{"ok":1}'));
+    page.sources.at(-1).readyState === 0 && page.sources.at(-1).open();
+    await page.clock.advance(1000);
+  }
+  assert.strictEqual(page.window.appEvents.linkLost(), false, 'the same page goes on');
+  assert.deepStrictEqual([page.reloads, page.assigned], [[], []]);
+});
+
+test('refusals: behind the PIN, a browser\'s own tab says how to get back, and gets its PIN field by itself', async () => {
+  const page = makePage({ journal: 'one', pin: true, scripts: BEFORE_PIN, agent: 'Browser/1 (Linux)' });
+  const hidden = (id) => page.document.getElementById(`dashboard-lock-${id}`).hidden;
+  await page.clock.advance(0);
+  page.policyAnswers = false;
+  page.window.solDashboardLock.refresh();
+  await flush();
+  page.calls.filter((call) => !call.settled).forEach((call) => call.respond(403, 'forbidden', REFUSED));
+  await flush();
+  assert.deepStrictEqual([hidden('offline'), hidden('refused'), hidden('why'), page.covered()], [false, false, true, true]);
+  // A question that gets no answer at all is the ordinary loss again.
+  page.window.solDashboardLock.refresh();
+  await flush();
+  page.calls.filter((call) => !call.settled).forEach((call) => call.fail());
+  await flush();
+  assert.deepStrictEqual([hidden('offline'), hidden('refused'), hidden('why')], [false, true, false]);
+  page.policyAnswers = true;
+  await page.clock.advance(10000);
+  assert.deepStrictEqual([hidden('offline'), page.reloads, page.assigned], [true, [], []]);
 });
 
 test('refusals: the journal\'s own refusal ends the page at once, whatever the app says of its link', async () => {
@@ -5129,12 +5186,12 @@ test('left: a page that has left asks nothing more about the lock, however long 
   assert.deepStrictEqual(Object.entries(table).filter(([, { out }]) => out).map(([way]) => way.split(' ', 2).join(' ')), ['a late', 'a late', 'a late']);
 });
 
-// Before the PIN this file is alone, and in a plain browser a refused question loads the page again.
+// Before the PIN this file is alone, and in an app that can't restore access a refused question loads the page again.
 // The refusal is there, and the page leaves at each step between that and the load.
 async function loadedAfterLeaving() {
   const table = [];
   for (let step = 0; step < 24; step += 1) {
-    const page = counted(makePage({ journal: 'one', pin: true, scripts: BEFORE_PIN }));
+    const page = counted(makePage({ journal: 'one', pin: true, scripts: BEFORE_PIN, types: ['link.pair'] }));
     page.window.solEntry = { loadAgain() { page.assigned.push('again'); } };
     await page.clock.advance(0);
     page.policyAnswers = false;

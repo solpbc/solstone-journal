@@ -2351,13 +2351,15 @@ html[data-window-top] dialog[open]:not(#dashboard-lock-screen) {
   stroke-linecap: round;
   display: none;
 }
-.reconnect-modal[data-phase="offline"] .reconnect-ring-track,
-.reconnect-modal[data-phase="offline"] .reconnect-ring-arc,
-.reconnect-modal[data-phase="offline"] .reconnect-ring-core {
+.reconnect-modal:is([data-phase="offline"], [data-phase="refused"]) :is(.reconnect-ring-track, .reconnect-ring-arc, .reconnect-ring-core) {
   display: none;
 }
-.reconnect-modal[data-phase="offline"] .reconnect-ring-offline {
+.reconnect-modal:is([data-phase="offline"], [data-phase="refused"]) .reconnect-ring-offline {
   display: inline;
+}
+/* No count and no progress: only the owner can change this one. */
+.reconnect-modal[data-phase="refused"] :is(.reconnect-modal-status, .reconnect-modal-track) {
+  display: none;
 }
 /* In a face every device has. The dialog opens when the journal can't be
    reached, and a web font first used here would be asked for just then. */

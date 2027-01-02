@@ -963,6 +963,12 @@ says nothing, `onScreen` is always true and none of the states below occurs.
   would be refused too, and the owner's place and typing would be gone. A refused
   change isn't sent again. Only an app that can't restore access gets one reload, and
   not while the page holds unfinished work.
+  **A browser's own tab** (`solDashboardHost.inTab`: none of the marks an app puts on
+  its web view) gets the same refusal when the solstone app on that computer restarts,
+  because each run has a new key. Only the owner can give the tab the new one, by opening
+  the journal from the app. So that is a lost link too: the page stays, never loads
+  again, and goes on once it is let in. The connecting dialog and the PIN screen say to
+  open the journal from the app, in place of their usual words.
   A `401` or `403` from the journal itself is never treated like this.
 - Every form of the dashboard's document has the type
   `text/html; charset=utf-8; solstone-continuity=1; solstone-window=1`. An app prepares a page only
@@ -1036,7 +1042,8 @@ closes the stream and asks `/api/system/about` at once:
 - an OK answer opens a new stream;
 - a `401` or `403` takes the sign-in path, without a reconnect loop (a `403`
   carrying the phone proxy's refusal marker is a lost link in an app that can
-  restore access, and reloads the page once in any other);
+  restore access and in a browser's own tab, and reloads the page once in any other
+  app);
 - no answer, or any other answer, asks again on a backoff that grows to every
   15 s, with jitter. A new stream that fails after an OK answer also waits on
   that backoff, so the client never loops.

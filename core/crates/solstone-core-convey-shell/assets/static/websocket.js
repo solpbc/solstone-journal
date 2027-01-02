@@ -436,6 +436,22 @@
     }, RECONNECT_TICK_MS);
   }
 
+  // The app on this computer answers and turns this browser tab away. Asking again can't
+  // change that until the owner has opened the journal from the app, so the dialog says
+  // so, and the page goes on asking for when they have.
+  let tabRefused = false;
+
+  function showTrying(on) {
+    const { overlay, tryBtn } = reconnectModalRefs;
+    // Capture focus before disabling the button: real browsers drop focus to <body> on disable.
+    const hadTryFocus = on && document.activeElement === tryBtn;
+    tryBtn.disabled = on;
+    tryBtn.textContent = window.JournalI18n.render(on
+      ? 'journal.window.shared.websocket.modal.action.trying'
+      : 'journal.window.shared.websocket.modal.action.try.now');
+    if (hadTryFocus && typeof overlay.focus === 'function') overlay.focus();
+  }
+
   function renderReconnectModal() {
     if (!reconnectModalOpen || !reconnectModalRefs) return;
     const refs = reconnectModalRefs;
@@ -443,16 +459,35 @@
       && probeTimer === null
       && Boolean(eventSource && eventSource.readyState !== 2)
       && (manualProbeConnecting || !isBrowserOffline());
-    const phase = (probing || connectingActive)
-      ? 'trying'
-      : (isBrowserOffline() ? 'offline' : 'waiting');
+    const phase = tabRefused
+      ? 'refused'
+      : (probing || connectingActive)
+        ? 'trying'
+        : (isBrowserOffline() ? 'offline' : 'waiting');
     reconnectPhase = phase;
     refs.overlay.setAttribute('data-phase', phase);
-    refs.titleEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.title');
+    refs.titleEl.textContent = window.JournalI18n.render(phase === 'refused'
+      ? 'journal.window.shared.websocket.modal.refused.title'
+      : 'journal.window.shared.websocket.modal.title');
     const unsaved = Array.from(wanted).some((entry) => entry.stopped);
-    if (refs.unsavedEl.hidden === unsaved) {
+    const unsavedText = !unsaved ? '' : window.JournalI18n.render(phase === 'refused'
+      ? 'journal.window.shared.websocket.modal.refused.unsaved'
+      : 'journal.window.shared.change.not.saved');
+    // Written only when it changes, or a screen reader would say it again on every try.
+    if (refs.unsavedEl.textContent !== unsavedText) {
       refs.unsavedEl.hidden = !unsaved;
-      refs.unsavedEl.textContent = unsaved ? window.JournalI18n.render('journal.window.shared.change.not.saved') : '';
+      refs.unsavedEl.textContent = unsavedText;
+    }
+
+    if (phase === 'refused') {
+      // The same words through every try, so they don't come and go under the owner.
+      stopReconnectTick();
+      refs.statusTextEl.textContent = '';
+      if (refs.trackBarEl.style) refs.trackBarEl.style.width = '';
+      refs.helperEl.hidden = false;
+      refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.refused.detail');
+      showTrying(probing);
+      return;
     }
 
     if (phase === 'trying') {
@@ -463,10 +498,6 @@
         [['attempt', String(attempt)]]
       );
       if (refs.trackBarEl.style) refs.trackBarEl.style.width = '';
-      // Capture focus before disabling the button: real browsers drop focus to <body> on disable.
-      const hadTryFocus = document.activeElement === refs.tryBtn;
-      refs.tryBtn.disabled = true;
-      refs.tryBtn.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.action.trying');
       if (reconnectLongOutage) {
         refs.helperEl.hidden = false;
         refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.helper.long');
@@ -474,9 +505,7 @@
         refs.helperEl.hidden = true;
         refs.helperEl.textContent = '';
       }
-      if (hadTryFocus && typeof refs.overlay.focus === 'function') {
-        refs.overlay.focus();
-      }
+      showTrying(true);
       return;
     }
 
@@ -486,8 +515,7 @@
       if (refs.trackBarEl.style) refs.trackBarEl.style.width = '';
       refs.helperEl.hidden = false;
       refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.offline.helper');
-      refs.tryBtn.disabled = false;
-      refs.tryBtn.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.action.try.now');
+      showTrying(false);
       if (!announcedOffline) {
         announcedOffline = true;
         announceInReconnectModal('journal.window.shared.websocket.modal.sr.offline');
@@ -514,8 +542,7 @@
       ? Math.max(4, Math.min(100, Math.round((remainingMs / reconnectWaitTotalMs) * 100)))
       : 0;
     if (refs.trackBarEl.style) refs.trackBarEl.style.width = `${pct}%`;
-    refs.tryBtn.disabled = false;
-    refs.tryBtn.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.action.try.now');
+    showTrying(false);
     if (reconnectLongOutage) {
       refs.helperEl.hidden = false;
       refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.helper.long');
@@ -590,7 +617,9 @@
       window.ConveyModalLayer.reconcile();
     }
     if (reconnectPhase !== 'offline') {
-      announceInReconnectModal('journal.window.shared.websocket.modal.sr.lost');
+      announceInReconnectModal(reconnectPhase === 'refused'
+        ? 'journal.window.shared.websocket.modal.refused.detail'
+        : 'journal.window.shared.websocket.modal.sr.lost');
     }
   }
 
@@ -659,7 +688,7 @@
     }
     reconnectLongOutage = true;
     renderReconnectModal();
-    if (reconnectModalOpen && !announcedLongOutage && reconnectPhase !== 'offline') {
+    if (reconnectModalOpen && !announcedLongOutage && !['offline', 'refused'].includes(reconnectPhase)) {
       announcedLongOutage = true;
       announceInReconnectModal('journal.window.shared.websocket.modal.sr.still.trying');
     }
@@ -726,6 +755,7 @@
   // hidden, or be a refusal.
   function answered() {
     arrivals += 1;
+    tabRefused = false;
     setUnanswered(false);
   }
 
@@ -757,6 +787,25 @@
   // that it couldn't reach it. Any other bad answer decides nothing.
   function silent(response) {
     return !response || window.isGatewayFailure(response);
+  }
+
+  // A question got no answer, or one that the journal never saw.
+  function lost(response) {
+    const before = tabRefused;
+    tabRefused = Boolean(response && window.isLoopbackRefusal?.(response) && window.solDashboardHost?.inTab);
+    setUnanswered(true);
+    if (!reconnectModalOpen) return;
+    renderReconnectModal();
+    if (tabRefused === before) return;
+    announceInReconnectModal(tabRefused
+      ? 'journal.window.shared.websocket.modal.refused.detail'
+      : 'journal.window.shared.websocket.modal.sr.lost');
+  }
+
+  // What a question came to, when it wasn't an OK answer. `before`: what had arrived when it was asked.
+  function notAnswered(response, before) {
+    if (!silent(response)) tabRefused = false;
+    else if (arrivals === before) lost(response);
   }
 
   // Whether the journal answers now, for a page that was out of use. A frame
@@ -898,7 +947,7 @@
       return;
     }
     if (visit === visits && response && leaveIfRefused(response)) return;
-    if (visit === visits && silent(response) && arrivals === before) setUnanswered(true);
+    if (visit === visits) notAnswered(response, before);
     const delay = PROBE_DELAYS_MS[Math.min(offlineAttempt, PROBE_DELAYS_MS.length - 1)];
     offlineAttempt += 1;
     offlineTimer = window.setTimeout(() => {
@@ -967,7 +1016,7 @@
       if (visit !== visits) return null;
       if (response?.ok) answered();
       else if (silent(response) && arrivals === before) {
-        setUnanswered(true);
+        lost(response);
         giveUpStream();
       }
       return !unanswered;
@@ -1021,7 +1070,7 @@
     const current = visit === visits;
     if (current && !stoppedForExit) {
       if (request?.response.ok) answered();
-      else if (silent(request?.response) && arrivals === before) setUnanswered(true);
+      else notAnswered(request?.response, before);
     }
     if (
       stoppedForExit

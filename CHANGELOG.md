@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if the link to your encrypted backup was refused, the backup view only said to link it again. on a computer with an old copy of your journal, that could cut off backup for the one you use. it now says to stop an old copy instead of linking it.
 - in the memories view, entries from a computer could show only three stray marks under the time. they now show what was open, such as the app and the window's title, or that the computer was in use.
 - on windows, while speech recognition downloaded, the buttons and choices in setup kept turning grey, and a press could be missed. they now stay usable.
+- on linux, when the solstone app restarted or updated, a journal page open in your browser turned into one that said only "forbidden". with the newest solstone app, the page now stays as it is. press something, and it tells you to open your journal from the app again. once you have, the page works again.
 - on windows, "continue in the solstone app" could be cut off at the bottom of the journal window right after setup. it's now above the download details. local thinking is now listed there only if you chose it.
 
 ## [2.0.130] - 2027-01-02

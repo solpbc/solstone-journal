@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the dialog in a web browser's own tab after the solstone app on the same computer has restarted. It tells the owner what to do: go to the solstone app and open the journal from there. \"the solstone app\" is the app installed on the computer, not this page.",
+  "context": "Journal window in a browser tab, on a computer with the solstone app. Opens when the owner presses something and the app turns the tab away. It takes the place of \"reconnecting to your journal\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c8ef561ca7b775212864e0b46ab89be9b3c131ab06cacebfec6d4c425f47078",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

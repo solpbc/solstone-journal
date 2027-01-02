@@ -286,7 +286,8 @@
   // once, so the host app can re-establish access; a second refusal inside the
   // window is left to the caller's error state instead of reloading again. An app
   // that can restore access without a load is asked for that instead, and then a
-  // refusal is a lost link (`isGatewayFailure`) and never reloads.
+  // refusal is a lost link (`isGatewayFailure`) and never reloads. In a browser's
+  // own tab it is one too: only the owner, in the app, can let the tab in again.
   const LOOPBACK_REFUSED_HEADER = 'X-SPL-Loopback-Refused';
   // Every change this page sends has its own name. A browser that finds its
   // connection cut may send the request again by itself, name and all, and the
@@ -420,9 +421,13 @@
   const RETRY_DELAYS_MS = [1000, 3000];
   const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
-  // A phone app that can restore access and couldn't has no link either.
+  // A phone app that can restore access and couldn't has no link either, nor has a
+  // browser tab that the app on its computer turns away.
   function isGatewayFailure(response) {
-    if (isLoopbackRefusal(response)) return Boolean(window.solDashboardHost?.restoresAccess);
+    if (isLoopbackRefusal(response)) {
+      const host = window.solDashboardHost;
+      return Boolean(host?.restoresAccess || host?.inTab);
+    }
     return GATEWAY_STATUSES.has(response?.status);
   }
 

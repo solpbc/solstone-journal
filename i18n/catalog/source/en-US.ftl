@@ -13683,6 +13683,12 @@ journal.window.shared.websocket.title.connection.lost = connection lost
 
 journal.window.shared.websocket.modal.title = reconnecting to your journal
 
+journal.window.shared.websocket.modal.refused.title = open your journal from the solstone app again
+
+journal.window.shared.websocket.modal.refused.detail = this tab can't reach your journal anymore. that happens when the app restarts. once you've opened your journal from the app, this tab works again too.
+
+journal.window.shared.websocket.modal.refused.unsaved = the change you just made wasn't saved.
+
 journal.window.shared.websocket.modal.action.try.now = try now
 
 journal.window.shared.websocket.modal.action.trying = trying…
@@ -29645,6 +29651,8 @@ journal.window.dashboard.lock.recover = on the device where your journal lives, 
 journal.window.dashboard.lock.retry = try again
 
 journal.window.dashboard.lock.retry.detail = check the connection to your journal and try again.
+
+journal.window.dashboard.lock.refused.detail = open your journal from the solstone app again. after that, this tab works too.
 
 journal.window.dashboard.lock.switched = this isn't the journal that was here before. enter a PIN only if you want to open this one.
 

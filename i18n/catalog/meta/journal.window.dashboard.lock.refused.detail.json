@@ -1,0 +1,16 @@
+{
+  "description": "Text under the heading \"can't reach your journal\" on the PIN screen, in a web browser's own tab after the solstone app on the same computer has restarted. Tells the owner to open the journal from the solstone app, and that this browser tab then works again.",
+  "context": "PIN screen in a browser tab, above the button \"try again\". It takes the place of \"check the connection to your journal and try again.\"",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "951051d15ae8d6aa8c0376397db41871673d04a0856c5f5d81aff6d05d55d2f0",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

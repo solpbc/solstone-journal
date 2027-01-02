@@ -69,6 +69,8 @@
   let offline = false;
   // The lock that answers can't be told from another journal's (strange).
   let otherLock = false;
+  // The app refused this browser tab's last question about the lock (`inTab`).
+  let tabRefused = false;
   // The questions about the lock so far, and the last one whose answer was this journal's.
   let questions = 0;
   // Those that are out now.
@@ -251,6 +253,13 @@
     return restoring;
   }
   const refusedByProxy = response => response.status === 403 && response.headers.has('X-SPL-Loopback-Refused');
+  // A browser's own tab: none of the marks an app puts on the window it shows this page
+  // in (external-navigation.js). Without the contract's words that can't be told.
+  function inTab() {
+    const marks = window.solstoneJournalWebHost;
+    return Boolean(marks) && !window.solstoneJournalHost && !window[marks.javascriptCapability]
+      && !(window.navigator?.userAgent || '').split(' ').includes(marks.userAgentProduct);
+  }
   // Before the PIN this file is alone, so it reloads by itself, once a while.
   function reloadForAccess() {
     // Its own address would take the place of the one it is on its way to.
@@ -276,6 +285,11 @@
     // So the page stays as it is and goes on asking. A load would be refused too,
     // and take what is on the page with it.
     get restoresAccess() { return Boolean(continuityHost()); },
+    // The solstone app also serves the journal to a browser on its computer. Each run of
+    // the app has a new key, and a tab gets it only when the owner opens the journal from
+    // the app, which lets every tab in again. Until then a load is refused like any other
+    // request, so the page stays, says that, and goes on asking.
+    get inTab() { return inTab(); },
     // A number for a request about to be sent, for `restoreAccess`.
     sending: () => ++requests,
     restoreAccess,
@@ -481,7 +495,9 @@
     const blocked = offline || bootFailed;
     form.hidden = !policy?.enabled || deviceEnabled || blocked;
     node('offline').hidden = !blocked;
-    node('unavailable').hidden = node('why').hidden = otherLock;
+    node('unavailable').hidden = otherLock;
+    node('why').hidden = otherLock || tabRefused;
+    node('refused').hidden = otherLock || !tabRefused;
     node('unsure').hidden = node('other').hidden = node('today').hidden = !otherLock;
     // The journal is asked every few seconds, and the question stays through that.
     if (!otherLock) node('leave').hidden = true;
@@ -928,12 +944,13 @@
         method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
         redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined, offScreen
       });
+      tabRefused = refusedByProxy(response) && inTab();
       if (refusedByProxy(response)) {
         clearTimeout(deadline);
         // On the full page api.js has already asked a refused read once more.
         const reasked = again || (!options && window.recoverFromLoopbackRefusal);
         if (!reasked && await restoreAccess(sent)) return request(path, options, { again: true, offScreen, before });
-        if (!options && !continuityHost()) reloadForAccess();
+        if (!options && !continuityHost() && !tabRefused) reloadForAccess();
       }
       // A refusal is one whatever it is written in.
       const data = await response.json().catch(error => {
@@ -944,6 +961,7 @@
       heard(response.status < (options ? 500 : 300));
       return { status: response.status, data, proxy: refusedByProxy(response), on, opened, own };
     } catch (error) {
+      tabRefused = false;
       heard(false);
       throw error;
     } finally { clearTimeout(deadline); out.delete(controller); }
