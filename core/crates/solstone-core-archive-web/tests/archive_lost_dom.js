@@ -500,6 +500,7 @@ const LIST = '/app/archive/?page=lost';
   await test('one that is in already can stand in for it', async () => {
     const at = await on('?page=bring&again=b1', { drives: SOURCE, 'POST look': { ...FOUND, already: 'b9' }, 'POST bundles': { id: 'b9' }, 'bundles/b9': { ...B3, id: 'b9' } });
     await at.press('[data-bring-drive="d7"]');
+    assert.ok(at.says('bring.already') && at.says('bring.same.what') && !at.says('bring.already.rest'), at.text());
     await at.press('[data-bring="same"]');
     const [, sent] = at.sent.find(([name]) => name === 'POST bundles');
     assert.ok(sent.instead_of[0] === 'b1' && !('same' in sent) && !('again' in sent));

@@ -1,0 +1,21 @@
+{
+  "description": "When an owner brings something into the archive that they brought in before, such as the card of a camera. This comes after a line that says there's a bundle from it already, and \"it\" is that bundle.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle. { $day } is when it was added, such as today, yesterday, or a short date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9bbb296c576b3b0a32d7a7a3862d247512bd3d58869925780bf0b2ec62be979c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

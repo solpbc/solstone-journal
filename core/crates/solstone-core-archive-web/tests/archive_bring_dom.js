@@ -289,7 +289,7 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     at.journal.drives = { drives: [{ ...OLD, brought_in: 'b3' }] };
     await at.pass(12_000);
     assert.deepStrictEqual(at.acts('data-bring-drive'), ['d2']);
-    assert.ok(/data-archive-bundle="b3"/.test(at.shows()));
+    assert.ok(/data-archive-bundle="b3"/.test(at.shows()) && at.says('bring.already') && at.says('bring.already.rest'), at.text());
   });
 
   await test('no page asks which of the owner\'s devices it is on', async () => {
@@ -412,6 +412,44 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     assert.ok(/takeout-003\.zip/.test(both.text()) && /data-archive-bundle="b3"/.test(both.shows()) && both.says('bring.as.is.what'));
     await both.press('again');
     assert.deepStrictEqual(both.sent.at(-1), ['bundles', { drive: 'd2', again: true, as_is: true }]);
+    // The same card with new photos on it, or another that says the same of
+    // itself: nobody may think that all of it is saved.
+    const had = async (bundle, look = {}) => {
+      const at = await bring({ look: { ...LOOK, already: 'b3', ...look }, drives: { drives: [OLD] } });
+      at.journal['bundles/b3'] = () => { if (bundle instanceof Error) throw bundle; return bundle; };
+      await at.press('d2', 'data-bring-drive');
+      return at;
+    };
+    const BEFORE = { id: 'b3', name: 'nikon', from: 'drive', state: 'in_archive', stars: 2, added: '2026-12-03T09:00:00Z' };
+    const when = [['day', both.window.SolArchiveStars.day(BEFORE.added)]];
+    const card = await had(BEFORE);
+    assert.ok(card.says('bring.already') && card.says('bring.already.when', when) && card.says('bring.already.rest'), card.text());
+    assert.ok(/data-archive-bundle="b3"/.test(card.shows()) && card.acts().includes('again') && !card.acts().includes('send'));
+    for (const quiet of [new Error('lost'), null, { ...BEFORE, added: undefined }]) {
+      const at = await had(quiet);
+      assert.ok(at.says('bring.already') && at.says('bring.already.rest') && !/it was added|undefined|Invalid|NaN/.test(at.text()), at.text());
+    }
+    assert.ok(!plain.says('bring.already.rest'));
+    // Nothing waits for that, a name typed meanwhile stays, and it never lands
+    // on what was picked next.
+    const slow = async () => {
+      const say = [];
+      const at = await bring({ look: { ...LOOK, already: 'b3' }, drives: { drives: [OLD] }, 'bundles/b3': () => new Promise((end) => { say.push(() => end(BEFORE)); }) });
+      await at.press('d2', 'data-bring-drive');
+      assert.ok(at.says('bring.already') && at.says('bring.already.rest') && !at.says('bring.already.when', when) && say.length === 1, at.text());
+      return { at, say: async () => { say[0](); await at.settle(); } };
+    };
+    const typing = await slow();
+    typing.at.field('archive-bring-name').value = 'nikon, december';
+    await typing.say();
+    assert.ok(typing.at.says('bring.already.when', when) && typing.at.field('archive-bring-name').value === 'nikon, december', typing.at.text());
+    const next = await slow();
+    await next.at.press('back');
+    Object.assign(next.at.journal, { look: { ...LOOK, name: 'another', already: 'b5' } });
+    next.at.journal['bundles/b5'] = () => { throw new Error('lost'); };
+    await next.at.press('d2', 'data-bring-drive');
+    await next.say();
+    assert.ok(next.at.says('bring.already') && !next.at.says('bring.already.when', when), next.at.text());
     const gap = await found({ missing: ['takeout-003.zip'] });
     assert.ok(!gap.acts().includes('send'));
     await gap.press('as_is');
@@ -524,6 +562,17 @@ const counts = (at, count) => [['count_quantity', at.window.JournalI18n.cardinal
     await at.pick(1);
     return at;
   };
+  await test('when one came in before is never said of what was picked after it', async () => {
+    const at = await look1({ look: { ...LOOK, name: 'takeout-1', already: 'b3' }, 'bundles/b3': { id: 'b3', name: 'old', state: 'in_archive', added: '2026-12-03T09:00:00Z' } });
+    const when = [['day', at.window.SolArchiveStars.day('2026-12-03T09:00:00Z')]];
+    await at.press('look');
+    assert.ok(at.says('bring.already.when', when), at.text());
+    await at.press('back');
+    at.journal.look = { ...LOOK, name: 'takeout-2', already: 'b5' };
+    await at.press('look');
+    assert.ok(at.says('bring.already') && !at.says('bring.already.when', when), at.text());
+  });
+
   await test('going back while the journal looks leaves that look, and a page that works', async () => {
     let answer;
     const at = await look1({ look: () => new Promise((done) => { answer = done; }) });

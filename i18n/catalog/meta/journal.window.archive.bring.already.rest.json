@@ -1,0 +1,16 @@
+{
+  "description": "When an owner brings something into the archive that they brought in before, such as the card of a camera. This comes after a line that says there's a bundle from it already. It's a warning, so that nobody erases the card: there can be new files on it since, it can be another card that looks the same, or the earlier bundle may still be on its way in. \"here\" is the card, drive or folder they picked.",
+  "context": "Journal window, archive view. Archive keeps whole copies of an owner's old drives, exports and folders. Each one is called a bundle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b3fcabbc86dc5d9579c1a7deefc43c92f337ec9aef5f8dada5754941daba890",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

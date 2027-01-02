@@ -35007,6 +35007,10 @@ journal.window.archive.bring.other = pick something else
 
 journal.window.archive.bring.already = there's a bundle from this already.
 
+journal.window.archive.bring.already.when = it was added { $day }.
+
+journal.window.archive.bring.already.rest = that doesn't mean everything here is saved.
+
 journal.window.archive.bring.again = bring it in again
 
 journal.window.archive.bring.missing = missing: { $names }. photos and their dates can be in different parts, so it's better to have them all.

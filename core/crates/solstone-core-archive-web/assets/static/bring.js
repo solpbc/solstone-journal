@@ -61,7 +61,7 @@
         : !Number.isFinite(drive.size) ? text('journal.window.archive.bring.drive')
           : Number.isFinite(drive.used) ? text('journal.window.archive.bring.drive.used', [['size', size(drive.size)], ['used', size(drive.used)]])
             : text('journal.window.archive.bring.drive.size', [['size', size(drive.size)]]);
-    const before = drive.brought_in ? `<span>${text('journal.window.archive.bring.already')}</span>${bundleLink(drive.brought_in, text('journal.window.archive.bring.see'))}` : '';
+    const before = drive.brought_in ? `<span>${text('journal.window.archive.bring.already')} ${text('journal.window.archive.bring.already.rest')}</span>${bundleLink(drive.brought_in, text('journal.window.archive.bring.see'))}` : '';
     return `<li class="archive-source${can ? '' : ' is-off'}">${icon('hard-drive')}
       <div><b>${esc(nameOf(drive))}</b><span>${line}</span>${before}</div>
       ${can ? `<button type="button" class="archive-button" data-bring-drive="${esc(drive.drive)}" aria-label="${text('journal.window.archive.bring.drive.look.named', [['source', nameOf(drive)]])}">${text('journal.window.archive.bring.drive.look')}</button>` : ''}</li>`;
@@ -111,6 +111,17 @@
       <div class="archive-actions archive-actions--stay"><span role="status">${picked ? text('journal.window.archive.bring.picked', counted(picked)) : text('journal.window.archive.bring.picked.none')}</span>${button('look', text(state.part ? 'journal.window.archive.bring.part.add' : 'journal.window.archive.bring.look'), true, !picked || !at)}</div>`;
   }
 
+  // The same card can have new photos on it, or be another one that says the
+  // same of itself. So nobody may take from this that all of it is saved.
+  function before(state) {
+    return [
+      text('journal.window.archive.bring.already'),
+      state.added && text('journal.window.archive.bring.already.when', [['day', global.SolArchiveStars.day(state.added)]]),
+      !standsFor(state).length && text('journal.window.archive.bring.already.rest'),
+      bundleLink(state.look.already, text('journal.window.archive.bring.see')),
+    ].filter(Boolean).join(' ');
+  }
+
   // What the journal found. What it can't know yet is never said as if it did.
   function found(state) {
     const look = state.look;
@@ -137,7 +148,7 @@
         <div class="archive-actions">${button('back', text('journal.window.archive.bring.other'), true)}</div>`;
     }
     const notes = [
-      look.already && `${text('journal.window.archive.bring.already')} ${bundleLink(look.already, text('journal.window.archive.bring.see'))}`,
+      look.already && before(state),
       look.already && standsFor(state).length && text('journal.window.archive.bring.same.what'),
       parts.length && `${text('journal.window.archive.bring.missing', [['names', parts.join(', ')]])}`,
       ...sets.map((one) => text('journal.window.archive.bring.parts', [['name', one.name], ['parts', one.have.join(', ')]])),
@@ -176,7 +187,7 @@
   }
 
   function mount(box, ctx, host) {
-    const fresh = () => ({ browsing: false, at: null, shut: '', picks: new Map(), source: null, look: null, looking: false, bad: '', name: '', sending: false, lost: '' });
+    const fresh = () => ({ browsing: false, at: null, shut: '', picks: new Map(), source: null, look: null, added: '', looking: false, bad: '', name: '', sending: false, lost: '' });
     const given = new URLSearchParams(global.location.search);
     const idIn = (name) => (/^[\w-]{1,64}$/.test(given.get(name) || '') ? given.get(name) : '');
     // `again` is the lost bundle it's for, and `taken` what was taken out of a
@@ -301,9 +312,21 @@
       look();
     }
 
+    // When the bundle that came from there before was added. Nothing waits for
+    // it. Its number of files isn't said, because that has those in zips too,
+    // and can't be compared with what's here.
+    async function earlier(look) {
+      try {
+        const had = await ctx.read(`${API}bundles/${encodeURIComponent(look.already)}`, { fresh: true });
+        if (gone || state.look !== look) return;
+        state.added = had.added;
+        draw();
+      } catch { /* It's said without that. */ }
+    }
+
     async function count(source) {
       const mine = ++turn;
-      Object.assign(state, { source, look: null, looking: true, bad: '', lost: '' });
+      Object.assign(state, { source, look: null, added: '', looking: true, bad: '', lost: '' });
       draw();
       try {
         const answer = await post('look', body());
@@ -320,6 +343,7 @@
       }
       state.looking = false;
       draw();
+      if (state.look && state.look.already) earlier(state.look);
     }
 
     // Which bundle this source became, going by what the journal says of it now.
