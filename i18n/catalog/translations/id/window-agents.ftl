@@ -1472,7 +1472,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = saat aktif, agen me
 
 journal.window.agents.visible.text.where.is.this.agent = di mana agen ini?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = cara apa pun yang digunakan agen, agen hanya membaca apa yang Anda izinkan untuk dilihatnya.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = agen hanya membaca apa yang Anda izinkan untuk dilihatnya.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = Anda menyetujuinya di portal layanan, lalu fitur itu aktif di sini.
 
@@ -1964,7 +1964,7 @@ journal.window.backup.copy.management.pause.caption = tindakan ini menghentikan 
 
 journal.window.backup.copy.management.pause.title = jeda pencadangan
 
-journal.window.backup.copy.management.paused.body = tidak ada pencadangan yang berjalan sampai Anda melanjutkan. cadangan Anda tetap seperti semula, dan pemulihan tetap berfungsi.
+journal.window.backup.copy.management.paused.body = tidak ada pencadangan yang berjalan sampai Anda melanjutkan. cadangan Anda tetap seperti semula.
 
 journal.window.backup.copy.management.paused.hosted.note = menjeda pencadangan tidak akan menonaktifkan cadangan terenkripsi di portal layanan.
 
@@ -1982,7 +1982,7 @@ journal.window.backup.copy.management.retention.labels.weekly = mingguan
 
 journal.window.backup.copy.management.rotate.confirm.action = ganti kunci
 
-journal.window.backup.copy.management.rotate.confirm.body = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan dapat dibuka dengan kunci baru, tanpa mencadangkan ulang semuanya. simpan dan konfirmasi kunci baru di layar berikutnya sebelum meninggalkan layar itu.
+journal.window.backup.copy.management.rotate.confirm.body = simpan dan konfirmasi kunci baru di layar berikutnya sebelum meninggalkan layar itu. setelah kunci lama diganti, baik kunci lama maupun kunci baru tidak dapat memulihkan jurnal Anda di komputer baru sampai pencadangan berikutnya selesai. jika pencadangan dijeda, lanjutkan pencadangan untuk membuat cadangan.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = pertahankan kunci saat ini
 
@@ -1990,11 +1990,11 @@ journal.window.backup.copy.management.rotate.confirm.title = ganti kunci pemulih
 
 journal.window.backup.copy.management.rotate.failed.changing = penggantian ke kunci pemulihan baru belum selesai. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikannya dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
 
-journal.window.backup.copy.management.rotate.failed.replaced = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkannya. itulah kunci yang membuka cadangan Anda sekarang.
+journal.window.backup.copy.management.rotate.failed.replaced = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkan. itulah kunci pemulihan Anda sekarang, dan dapat memulihkan setelah pencadangan dengan kunci itu selesai.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = kunci pemulihan Anda tidak diganti. pertahankan kunci yang sudah Anda simpan.
 
-journal.window.backup.copy.management.rotate.key.caption = kunci lama Anda berhenti bekerja seketika, dan Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda yang ada tetap utuh dan dapat dibuka dengan kunci baru, tanpa mencadangkan ulang semuanya.
+journal.window.backup.copy.management.rotate.key.caption = setelah Anda mengganti kunci, kunci lama tidak lagi dapat memulihkan cadangan Anda. Anda tidak membutuhkannya untuk membuat kunci baru di sini. cadangan Anda tetap utuh, dan pencadangan berikutnya hanya menambahkan yang baru. jika Anda meninggalkan cadangan di penyimpanan sebelumnya, pertahankan kunci yang Anda gunakan saat itu.
 
 journal.window.backup.copy.management.rotate.key.summary = ganti kunci pemulihan Anda
 
@@ -3589,7 +3589,7 @@ journal.window.talent.story.notes.recorded.app = tercatat: { $date } · { $app }
 
 journal.window.talent.story.speech.named = { $name } berkata: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = Orang { $speaker }, yang belum diidentifikasi jurnal, berkata: "{ $quote }"
+journal.window.talent.story.speech.numbered = Orang { $speaker } berkata: "{ $quote }"
 
 journal.window.talent.story.speech.owner = Anda berkata: "{ $quote }"
 
@@ -3642,3 +3642,34 @@ journal.window.backup.linked.chronicle = pencadangan berhenti karena chronicle a
 journal.window.backup.linked.folders = pencadangan terakhir menyimpan tautan ke folder ini, tetapi tidak menyertakan isinya: { $folders }
 
 journal.window.backup.copy.action.labels.confirm.key = konfirmasi kunci
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+           *[other] { $count } perubahan belum disimpan
+        }
+
+journal.window.backup.copy.management.rotate.confirm.leak = seseorang yang sudah membuka atau menyalin cadangan Anda masih dapat membaca apa yang disalinnya. jika orang tersebut juga dapat mengakses tempat penyimpanan cadangan itu, ia dapat membaca sisa cadangan tersebut dan setiap cadangan yang lebih baru, serta mungkin dapat menghapus semuanya.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = tempat penyimpanan cadangan Anda dapat diakses oleh siapa pun yang dapat masuk ke portal layanan sebagai Anda. jika orang lain mungkin dapat melakukannya, tutup akses orang tersebut di sana sebelum Anda mengganti kunci. pastikan hanya Anda yang dapat membuka email Anda, karena kode masuk dikirim ke sana. lalu keluarkan email atau kunci sandi apa pun di portal layanan yang bukan milik Anda, dan keluarkan setiap perangkat lain dari sesi. jika ada yang tidak dapat Anda keluarkan, tetap ganti kunci Anda dan minta bantuan. sekarang ganti kunci Anda, meskipun Anda sudah melakukannya sebelum langkah-langkah ini. seseorang yang sudah membuka cadangan Anda mungkin masih dapat mengakses tempat penyimpanan cadangan itu hingga tiga hari lagi, dan dapat menemukan kunci baru Anda di cadangan Anda berikutnya. jika seseorang mungkin telah membukanya, ganti kunci Anda sekali lagi setelah tiga hari.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = agar orang tersebut tidak dapat mengakses penyimpanan Anda, pertama, selesaikan penggantian kunci Anda dan simpan kunci yang baru. kemudian, buat kredensial baru di penyedia penyimpanan Anda, masukkan kredensial itu di sini melalui "ubah tujuan", lalu segera hapus kredensial lama di sana.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = jika orang lain mungkin memiliki kunci lama Anda, menggantinya mungkin tidak cukup
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = selesaikan penggantian ini terlebih dahulu. setelah selesai, Anda dapat membaca di sini cara mencegah seseorang mengakses penyimpanan Anda.
+
+journal.window.backup.copy.management.rotate.failed.left = kunci pemulihan Anda tidak diganti, karena pengaturan cadangan Anda berubah atau tidak dapat diperiksa. pilih "ganti kunci pemulihan" lagi dan baca penjelasan yang ditampilkan terlebih dahulu. jika ini terjadi lagi, minta bantuan.
+
+journal.window.backup.copy.management.rotate.left.at = penggantian kunci tidak pernah selesai di penyimpanan Anda sebelumnya, "{ $where }".
+
+journal.window.backup.copy.management.rotate.left.body = Anda dapat mengganti kunci di sini. jika cadangan sebelumnya masih ada, jurnal Anda kemudian akan melepaskannya: jurnal Anda tidak dapat menggunakan cadangan itu lagi, kunci baru Anda tidak akan membukanya, dan seseorang yang memegang kunci lama masih dapat membukanya. jika Anda mungkin masih membutuhkannya, minta bantuan terlebih dahulu.
+
+journal.window.backup.copy.management.rotate.left.earlier = penggantian kunci tidak pernah selesai di penyimpanan Anda sebelumnya.
+
+journal.window.backup.copy.management.rotate.left.hosted = penggantian kunci tidak pernah selesai pada cadangan terenkripsi Anda sebelumnya, dioperasikan oleh sol pbc.
+
+journal.window.backup.copy.management.rotate.left.refused = jurnal Anda tidak dapat mencadangkan ke penyimpanan ini, jadi tidak ada yang disimpan. penyimpanan ini mungkin berisi cadangan yang memerlukan kunci pemulihan sebelumnya, atau tidak dapat diperiksa. coba lagi, atau pilih bucket atau folder lain. jika tetap tidak berhasil, minta bantuan.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = jurnal Anda tidak dapat mencadangkan ke penyimpanan ini. penyimpanan ini berisi cadangan yang dilepaskan jurnal Anda saat Anda mengganti kunci pemulihan. pilih bucket atau folder lain.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = jurnal Anda tidak dapat kembali ke cadangan terenkripsi Anda sebelumnya, dioperasikan oleh sol pbc, atau cadangan itu tidak dapat diperiksa. coba lagi, dan jika tetap tidak berhasil, minta bantuan.

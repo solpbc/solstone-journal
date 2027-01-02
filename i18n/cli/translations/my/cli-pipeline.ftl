@@ -1523,7 +1523,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos မိုက်ခရိုဖုန်း သို့မဟုတ် မျက်နှာပြင်မှတ်တမ်း ခွင့်ပြုချက်များ
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/၊ အထက်တွင် ဖယ်ရှားရန် မှတ်သားထားသည်များမှအပ
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- pip၊ uv သို့မဟုတ် pipx မှ ထည့်သွင်းထားဆဲ ဂျာနယ်
 
@@ -3972,3 +3972,7 @@ journal.cli.think.plan.muted = ရပ်နားထားသည့် ကဏ္
 journal.cli.think.plan.no.active = အသုံးပြုနေသည့် ကဏ္ဍ မရှိသဖြင့် { $name } ကို ကျော်မည်
 
 journal.cli.transcribe.parakeet.not.installed = Parakeet ၏ စကားသံဖိုင်များ ဤကွန်ပျူတာတွင် မရှိပါ။ { $command } ဖြင့် ဒေါင်းလုဒ်လုပ်ပြီးနောက် ဤကွန်မန်းကို ပြန်လုပ်ဆောင်ပါ။
+
+journal.cli.setup.clean.confirm.label.recognition.files = စကားသံနှင့် စာသား မှတ်မိသိရှိရေး ဖိုင်များ
+
+journal.cli.setup.clean.reason.journal.running = သင့်ဂျာနယ် လည်ပတ်နေဆဲ ဖြစ်သည်။ ဂျာနယ်အက်ပ်ကို ပိတ်ပါ၊ သို့မဟုတ် တာမီနယ်တွင် စတင်ထားပါက သင့်ဂျာနယ်ကို ရပ်ပါ၊ ထို့နောက် ဤကွန်မန်းကို ထပ်မံလုပ်ဆောင်ပါ

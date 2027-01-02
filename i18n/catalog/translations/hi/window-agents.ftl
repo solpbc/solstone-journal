@@ -1215,7 +1215,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = इसके चा
 
 journal.window.agents.visible.text.where.is.this.agent = यह एजेंट कहाँ है?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजेंट कोई भी तरीका इस्तेमाल करे, वह सिर्फ़ वही पढ़ता है जिसे देखने की अनुमति आप देते हैं।
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजेंट सिर्फ़ वही पढ़ता है जिसे आप देखने की अनुमति दें।
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = आप सेवा पोर्टल में मंज़ूरी देते हैं, फिर यह यहाँ चालू होता है।
 
@@ -2529,7 +2529,7 @@ journal.window.talent.story.notes.recorded.app = दर्ज किया ग�
 
 journal.window.talent.story.speech.named = { $name } ने कहा: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = जर्नल वक्ता { $speaker } की पहचान नहीं कर सका। इस वक्ता ने कहा: "{ $quote }"
+journal.window.talent.story.speech.numbered = वक्ता { $speaker } ने कहा: "{ $quote }"
 
 journal.window.talent.story.speech.owner = आपने कहा: "{ $quote }"
 
@@ -4739,3 +4739,9 @@ journal.window.agents.activity.partial = { $quantity ->
     [one] इन कुल संख्याओं में सबसे नए { $count } अनुरोध को शामिल किया गया है।
    *[other] इन कुल संख्याओं में सबसे नए { $count } अनुरोधों को शामिल किया गया है।
 }
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+            [one] { $count } बदलाव अभी तक सहेजा नहीं गया
+           *[other] { $count } बदलाव अभी तक सहेजे नहीं गए
+        }

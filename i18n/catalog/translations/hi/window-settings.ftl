@@ -4230,7 +4230,7 @@ journal.window.sources.catalog.category.notes = नोट
 
 journal.window.sources.catalog.category.popular = लोकप्रिय
 
-journal.window.sources.catalog.device.audio.desc = माइक ऑडियो और Windows पर कंप्यूटर की आवाज़ (Linux पर स्क्रीन के साथ शामिल)
+journal.window.sources.catalog.device.audio.desc = माइक्रोफ़ोन ऑडियो, साथ ही Mac, Windows और Linux पर कंप्यूटर की आवाज़
 
 journal.window.sources.catalog.device.browsers.desc = solstone एक्सटेंशन के साथ आपकी चुनी साइटों के पेज
 
@@ -4250,7 +4250,7 @@ journal.window.sources.catalog.device.safari.desc = Safari में आपक�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = डेस्कटॉप पर स्क्रीन फ़्रेम व सक्रिय ऐप (Mac पर कंप्यूटर की आवाज़, Linux पर आवाज़ सहित); मोबाइल पर स्क्रीन शेयरिंग
+journal.window.sources.catalog.device.screen.desc = डेस्कटॉप पर स्क्रीन फ़्रेम और सक्रिय ऐप; मोबाइल पर स्क्रीन शेयरिंग
 
 journal.window.sources.catalog.device.screenshots.desc = आपके डिवाइस से स्क्रीनशॉट
 

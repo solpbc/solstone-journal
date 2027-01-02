@@ -260,7 +260,7 @@ journal.window.backup.copy.management.pause.caption = 这会停止备份、抽�
 
 journal.window.backup.copy.management.pause.title = 暂停备份
 
-journal.window.backup.copy.management.paused.body = 在你继续之前不会进行备份。你的备份保持原样，而且仍然可以恢复。
+journal.window.backup.copy.management.paused.body = 在你继续之前不会进行备份。你的备份保持原样。
 
 journal.window.backup.copy.management.paused.hosted.note = 暂停不会关闭服务门户里的加密备份。
 
@@ -278,13 +278,13 @@ journal.window.backup.copy.management.retention.labels.weekly = 每周
 
 journal.window.backup.copy.management.rotate.confirm.action = 替换密钥
 
-journal.window.backup.copy.management.rotate.confirm.body = 你的旧密钥会立即失效，而且在这里创建新密钥并不需要旧密钥。现有的备份保持完好，可以用新密钥打开，无需重新备份全部内容。离开之前，在下一个屏幕保存并确认新密钥。
+journal.window.backup.copy.management.rotate.confirm.body = 离开之前，在下一个屏幕上保存并确认新密钥。替换旧密钥后，在下一次备份完成之前，新旧密钥都无法在新电脑上恢复你的 journal。如果备份已暂停，继续即可生成一次备份。
 
 journal.window.backup.copy.management.rotate.confirm.cancel = 保留当前密钥
 
 journal.window.backup.copy.management.rotate.confirm.title = 替换你的恢复密钥？
 
-journal.window.backup.copy.management.rotate.key.caption = 你的旧密钥会立即失效，而且在这里创建新密钥并不需要旧密钥。现有的备份保持完好，可以用新密钥打开，无需重新备份全部内容。
+journal.window.backup.copy.management.rotate.key.caption = 替换密钥后，旧密钥将无法用于恢复你的备份；在这里创建新密钥不需要旧密钥。现有备份保持完好，下一次备份只会添加新增内容。如果先前的存储位置留有备份，保留当时使用的密钥。
 
 journal.window.backup.copy.management.rotate.key.summary = 替换你的恢复密钥
 
@@ -4766,7 +4766,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = 目�
 
 journal.window.backup.copy.management.rotate.failed.changing = 更换为新恢复密钥未能完成。选择“查看恢复密钥”并保存新密钥，同时保留旧密钥。再次替换密钥，即可用同一把新密钥完成更换。如果仍不行，获取帮助。
 
-journal.window.backup.copy.management.rotate.failed.replaced = 选择“查看恢复密钥”并保存显示的密钥。现在打开备份使用的是这个密钥。
+journal.window.backup.copy.management.rotate.failed.replaced = 选择“查看恢复密钥”并保存显示的密钥。这就是你现在的恢复密钥；用它完成一次备份后，即可用于恢复。
 
 journal.window.backup.copy.management.rotate.failed.unchanged = 你的恢复密钥未被替换。保留你之前保存的密钥。
 
@@ -4907,3 +4907,29 @@ journal.window.backup.linked.folders = 上次备份保存了指向这些文件�
 journal.window.import.detail.merge.choices.hidden = 你在归档文件中隐藏的地点或名称，在这里也已隐藏。
 
 journal.window.backup.copy.action.labels.confirm.key = 确认密钥
+
+journal.window.backup.copy.management.rotate.confirm.leak = 已经打开或复制过你备份的人，仍然能读取自己复制的内容。如果对方还能访问备份的存储位置，就能读取其余内容以及之后的每一次新备份，还可能把备份全部删除。
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = 任何能以你的身份登录服务门户的人，都能访问备份的存储位置。如果其他人也可能登录，先在那里阻止对方登录，再替换密钥。因为登录验证码会发送到你的邮箱，确保只有你能打开邮箱。然后，在门户中移除不属于你的电子邮件地址或通行密钥，并退出所有其他设备的登录。如果无法移除其中某一项，仍然要替换密钥并获取帮助。即使你在执行这些步骤之前已经替换过，现在也要替换密钥。已经打开过你备份的人，在接下来的最多 3 天内仍可能访问备份的存储位置，并可能在下一次备份中发现你的新密钥。如果有人可能已经打开过备份，3 天后再替换一次密钥。
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = 要阻止对方访问你的存储空间，先完成密钥替换并保存新密钥。然后，在存储提供商处创建新凭据，通过“更改目的地”在这里填入新凭据，并立即在提供商处删除旧凭据。
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = 如果其他人可能持有你的旧密钥，仅替换密钥可能不够
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = 先完成这项更改。完成后，你可以在这里查看如何阻止他人访问你的存储空间。
+
+journal.window.backup.copy.management.rotate.failed.left = 因为备份设置已更改或无法检查，没有替换你的恢复密钥。再次选择“替换恢复密钥”，先阅读其中的说明。如果再次发生这种情况，获取帮助。
+
+journal.window.backup.copy.management.rotate.left.at = 先前在存储位置“{ $where }”的密钥更改始终未完成。
+
+journal.window.backup.copy.management.rotate.left.body = 你可以在这里替换密钥。如果先前的备份仍然存在，你的 journal 会放弃它：无法再使用该备份，新密钥也无法打开它，但持有旧密钥的人仍然可以打开。如果可能还需要它，先获取帮助。
+
+journal.window.backup.copy.management.rotate.left.earlier = 先前存储位置的密钥更改始终未完成。
+
+journal.window.backup.copy.management.rotate.left.hosted = 先前由 sol pbc 运营的加密备份中，密钥更改始终未完成。
+
+journal.window.backup.copy.management.rotate.left.refused = 你的 journal 无法备份到此存储位置，因此未保存任何内容。这里可能存在需要旧恢复密钥的备份，或者无法完成检查。重试，或选择其他存储桶或文件夹。如果仍无法解决，获取帮助。
+
+journal.window.backup.copy.management.rotate.left.refused.enable = 你的 journal 无法备份到此存储位置。这里存有你替换恢复密钥时 journal 放弃的备份。选择其他存储桶或文件夹。
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = 你的 journal 无法切回先前由 sol pbc 运营的加密备份，或者无法完成检查。重试；如果仍无法解决，获取帮助。

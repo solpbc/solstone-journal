@@ -98,7 +98,7 @@ journal.window.tiles.add.file.too.large = 该文件超过 6 MB 上限。选一�
 
 journal.window.tiles.add.heading = 添加一张卡片
 
-journal.window.tiles.add.intro = 卡片在 solstone 应用中以只读方式运行。在你打开之前，什么都不会运行。
+journal.window.tiles.add.intro = 卡片可以读取你的 journal，但不能更改它；只有你在 solstone 应用中打开时，它才会运行。
 
 journal.window.tiles.add.pin.checkbox = 同时在 solstone 应用中固定到主页
 
@@ -208,7 +208,7 @@ journal.window.tiles.suggested.heading = 你的智能体建议的
 
 journal.window.tiles.suggested.meta = 由 { $agent } 建议 · 尚未添加
 
-journal.window.tiles.suggested.note = 在你添加并打开之前，什么都不会运行。智能体不能自己添加或固定卡片。
+journal.window.tiles.suggested.note = 卡片可以读取你的 journal，但不能更改它；只有你打开时，它才会运行。智能体不能自己添加或固定卡片。
 
 journal.window.tiles.suggested.receipt.added = 已添加 { $name }。
 
@@ -245,7 +245,7 @@ journal.window.view.tiles.label = 卡片
 journal.window.view.tiles.source = 基于开放标准 Web Tiles
 journal.window.tiles.offers.dismissed = 已忽略建议。
 journal.window.tiles.offers.heading = 可尝试的卡片
-journal.window.tiles.offers.note = 选择一张卡片添加到你的 journal。只有你打开它时，它才会运行。
+journal.window.tiles.offers.note = 卡片可以读取你的 journal，但不能更改它；只有你打开时，它才会运行。
 journal.window.tiles.offers.public = 添加时，你的 journal 会下载这张公开卡片。
 journal.window.tiles.offers.unavailable = 无法加载可尝试的卡片。
 
@@ -260,3 +260,11 @@ journal.window.tiles.suggested.action.add.named = 添加 { $name }
 journal.window.tiles.suggested.action.add.pin.named = 添加并固定 { $name }
 
 journal.window.tiles.suggested.action.dismiss.named = 关闭 { $name }
+
+journal.window.tiles.offers.action.restore = 放回
+
+journal.window.tiles.offers.action.restore.named = 放回 { $name }
+
+journal.window.tiles.offers.dismissed.heading = 已关闭
+
+journal.window.tiles.offers.restored = { $name } 已回到“可尝试的卡片”下。

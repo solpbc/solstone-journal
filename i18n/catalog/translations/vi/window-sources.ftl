@@ -554,7 +554,7 @@ journal.window.sources.catalog.category.notes = ghi chú
 
 journal.window.sources.catalog.category.popular = phổ biến
 
-journal.window.sources.catalog.device.audio.desc = âm thanh micrô, cùng âm thanh máy tính trên windows (đã gồm cùng màn hình trên linux)
+journal.window.sources.catalog.device.audio.desc = âm thanh micrô, cùng âm thanh máy tính trên mac, windows và linux
 
 journal.window.sources.catalog.device.browsers.desc = trang từ các trang web bạn chọn bằng tiện ích mở rộng solstone
 
@@ -576,7 +576,7 @@ journal.window.sources.catalog.device.safari.desc = trang từ các trang web b�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = máy tính: khung hình màn hình và ứng dụng đang dùng (cả âm thanh máy ở mac, âm thanh ở linux); di động: chia sẻ màn hình
+journal.window.sources.catalog.device.screen.desc = khung hình màn hình và ứng dụng đang dùng trên máy tính; chia sẻ màn hình trên di động
 
 journal.window.sources.catalog.device.screenshots.desc = ảnh chụp màn hình từ thiết bị của bạn
 
@@ -3092,7 +3092,7 @@ journal.window.tiles.add.file.too.large = tệp đó vượt giới hạn 6 MB. 
 
 journal.window.tiles.add.heading = thêm ô
 
-journal.window.tiles.add.intro = ô chạy ở chế độ chỉ đọc trong ứng dụng solstone. chưa có gì chạy cho đến khi bạn mở.
+journal.window.tiles.add.intro = ô có thể đọc nhật ký của bạn nhưng không thể thay đổi, và chỉ chạy khi bạn mở ô đó trong ứng dụng solstone.
 
 journal.window.tiles.add.pin.checkbox = đồng thời ghim lên trang chính trong ứng dụng solstone
 
@@ -3200,7 +3200,7 @@ journal.window.tiles.offers.dismissed = đã bỏ qua đề xuất.
 
 journal.window.tiles.offers.heading = ô nên thử
 
-journal.window.tiles.offers.note = chọn một ô để thêm vào nhật ký. ô chỉ chạy khi bạn mở.
+journal.window.tiles.offers.note = ô có thể đọc nhật ký của bạn nhưng không thể thay đổi, và chỉ chạy khi bạn mở ô đó.
 
 journal.window.tiles.offers.public = nhật ký sẽ tải xuống ô công khai này khi bạn thêm.
 
@@ -3282,7 +3282,7 @@ journal.window.tiles.suggested.heading = tác nhân AI của bạn đề xuất
 
 journal.window.tiles.suggested.meta = do { $agent } đề xuất · chưa thêm
 
-journal.window.tiles.suggested.note = chưa có gì chạy cho đến khi bạn thêm và mở. tác nhân AI không thể tự thêm hoặc ghim ô.
+journal.window.tiles.suggested.note = ô có thể đọc nhật ký của bạn nhưng không thể thay đổi, và chỉ chạy khi bạn mở ô đó. tác nhân AI không thể tự thêm hoặc ghim ô.
 
 journal.window.tiles.suggested.receipt.added = đã thêm { $name }.
 
@@ -3375,3 +3375,11 @@ journal.window.sources.bluesky.likes.trash = mở thùng rác
 journal.window.sources.bluesky.likes.undo = lấy lại các lượt thích này
 
 journal.window.sources.bluesky.likes.unknown = bài đăng không có sẵn
+
+journal.window.tiles.offers.action.restore = đưa trở lại
+
+journal.window.tiles.offers.action.restore.named = đưa { $name } trở lại
+
+journal.window.tiles.offers.dismissed.heading = đã bỏ qua
+
+journal.window.tiles.offers.restored = { $name } đã trở lại mục "ô nên thử".

@@ -1215,7 +1215,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = wenn es an ist, nut
 
 journal.window.agents.visible.text.where.is.this.agent = wo ist dieser Agent?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = welchen Weg ein Agent auch nutzt, er liest nur, was du ihn sehen lässt.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = ein Agent liest nur, was du ihn sehen lässt.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = du genehmigst es im Diensteportal, dann schaltet es sich hier ein.
 
@@ -1891,7 +1891,7 @@ journal.window.talent.story.notes.recorded.app = aufgezeichnet: { $date } · { $
 
 journal.window.talent.story.speech.named = { $name } hat gesagt: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = Sprechende Person { $speaker }, die das Journal nicht identifiziert hat, hat gesagt: "{ $quote }"
+journal.window.talent.story.speech.numbered = Sprechende Person { $speaker } hat gesagt: "{ $quote }"
 
 journal.window.talent.story.speech.owner = Du hast gesagt: "{ $quote }"
 
@@ -4035,3 +4035,9 @@ journal.window.agents.activity.partial = { $quantity ->
     [one] diese Summen umfassen die neueste Anfrage.
    *[other] diese Summen umfassen die neuesten { $count } Anfragen.
 }
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+        [one] { $count } Änderung ist noch nicht gespeichert
+       *[other] { $count } Änderungen sind noch nicht gespeichert
+    }

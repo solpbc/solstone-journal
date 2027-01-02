@@ -605,3 +605,7 @@ journal.windows.page.failed = không mở được nhật ký của bạn trong 
 journal.windows.page.pending = đang chờ trình duyệt mở trang…
 
 journal.windows.status.retrying = không kiểm tra được trạng thái nhật ký của bạn. cửa sổ này sẽ tiếp tục thử.
+
+journal.windows.stop.failed = không xác nhận được nhật ký của bạn đã dừng. kiểm tra trạng thái ở đây trước khi thử lại.
+
+journal.windows.updates.restore.failed = trạng thái chạy của nhật ký có thể đã thay đổi. kiểm tra "trạng thái chạy" trước khi thử lại.

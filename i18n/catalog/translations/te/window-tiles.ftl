@@ -102,7 +102,7 @@ journal.window.tiles.add.file.too.large = ఆ ఫైల్ 6 MB పరిమి�
 
 journal.window.tiles.add.heading = టైల్ చేర్చండి
 
-journal.window.tiles.add.intro = solstone యాప్‌లో టైల్‌లు చదవడానికి మాత్రమే నడుస్తాయి. మీరు తెరిచే వరకు ఏమీ నడవదు.
+journal.window.tiles.add.intro = టైల్ మీ జర్నల్‌ను చదవగలదు కానీ మార్చలేదు; మీరు solstone యాప్‌లో దాన్ని తెరిచినప్పుడు మాత్రమే నడుస్తుంది.
 
 journal.window.tiles.add.pin.checkbox = solstone యాప్ హోమ్‌లో కూడా పిన్ చేయండి
 
@@ -214,7 +214,7 @@ journal.window.tiles.suggested.heading = మీ ఏజెంట్‌లు స�
 
 journal.window.tiles.suggested.meta = { $agent } సూచించింది · ఇంకా చేర్చలేదు
 
-journal.window.tiles.suggested.note = మీరు చేర్చి తెరిచే వరకు ఏమీ నడవదు. ఏజెంట్‌లు తామే టైల్‌లను చేర్చలేవు, పిన్ చేయలేవు.
+journal.window.tiles.suggested.note = టైల్ మీ జర్నల్‌ను చదవగలదు కానీ మార్చలేదు; మీరు దాన్ని తెరిచినప్పుడు మాత్రమే నడుస్తుంది. ఏజెంట్‌లు తమంతట తామే టైల్‌లను చేర్చలేవు, పిన్ చేయలేవు.
 
 journal.window.tiles.suggested.receipt.added = { $name } అనే టైల్‌ను చేర్చాం.
 
@@ -251,7 +251,7 @@ journal.window.view.tiles.label = టైల్‌లు
 journal.window.view.tiles.source = Web Tiles అనే ఓపెన్ స్టాండర్డ్ మీద ఆధారపడి ఉంది
 journal.window.tiles.offers.dismissed = సూచన వదిలివేయబడింది.
 journal.window.tiles.offers.heading = ప్రయత్నించదగిన టైల్‌లు
-journal.window.tiles.offers.note = మీ జర్నల్‌కు చేర్చడానికి ఒక టైల్ ఎంచుకోండి. మీరు దాన్ని తెరిచినప్పుడే ఇది నడుస్తుంది.
+journal.window.tiles.offers.note = టైల్ మీ జర్నల్‌ను చదవగలదు కానీ మార్చలేదు; మీరు దాన్ని తెరిచినప్పుడు మాత్రమే నడుస్తుంది.
 journal.window.tiles.offers.public = మీరు దీన్ని చేర్చినప్పుడు మీ జర్నల్ ఈ పబ్లిక్ టైల్‌ను డౌన్‌లోడ్ చేస్తుంది.
 journal.window.tiles.offers.unavailable = ప్రయత్నించదగిన టైల్‌లను లోడ్ చేయడం సాధ్యం కాలేదు.
 
@@ -266,3 +266,11 @@ journal.window.tiles.suggested.action.add.named = { $name } చేర్చం�
 journal.window.tiles.suggested.action.add.pin.named = { $name } చేర్చి పిన్ చేయండి
 
 journal.window.tiles.suggested.action.dismiss.named = { $name } వదిలివేయండి
+
+journal.window.tiles.offers.action.restore = తిరిగి తీసుకురండి
+
+journal.window.tiles.offers.action.restore.named = { $name } టైల్‌ను తిరిగి తీసుకురండి
+
+journal.window.tiles.offers.dismissed.heading = వదిలివేసినవి
+
+journal.window.tiles.offers.restored = { $name } తిరిగి "ప్రయత్నించదగిన టైల్‌లు" కిందికి వచ్చింది.

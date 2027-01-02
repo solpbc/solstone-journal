@@ -1191,7 +1191,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = เมื่อเ�
 
 journal.window.agents.visible.text.where.is.this.agent = เอเจนต์นี้อยู่ที่ไหน?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = ไม่ว่าเอเจนต์จะใช้ช่องทางใด ก็อ่านได้เฉพาะข้อมูลที่คุณอนุญาต
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = เอเจนต์อ่านได้เฉพาะข้อมูลที่คุณอนุญาตให้เห็น
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = อนุมัติในหน้าบริการ แล้วระบบจะเปิดใช้ที่นี่
 
@@ -2493,7 +2493,7 @@ journal.window.talent.story.notes.recorded.app = บันทึกเมื่�
 
 journal.window.talent.story.speech.named = { $name } พูดว่า "{ $quote }"
 
-journal.window.talent.story.speech.numbered = ผู้พูดหมายเลข { $speaker } ที่ journal ยังระบุตัวไม่ได้ พูดว่า "{ $quote }"
+journal.window.talent.story.speech.numbered = ผู้พูดหมายเลข { $speaker } พูดว่า "{ $quote }"
 
 journal.window.talent.story.speech.owner = คุณพูดว่า "{ $quote }"
 
@@ -4631,4 +4631,9 @@ journal.window.agents.activity.item.activity = กิจกรรมใน { $na
 
 journal.window.agents.activity.partial = { $quantity ->
        *[other] ยอดรวมนี้ครอบคลุมคำขอล่าสุด { $count } รายการ
+    }
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+       *[other] ยังไม่ได้บันทึกการเปลี่ยนแปลง { $count } รายการ
     }

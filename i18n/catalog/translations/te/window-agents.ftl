@@ -1215,7 +1215,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = ఇది ఆన్
 
 journal.window.agents.visible.text.where.is.this.agent = ఈ ఏజెంట్ ఎక్కడ ఉంది?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = ఏజెంట్ ఏ విధంగా వాడినా, మీరు చూడనిచ్చిందే అది చదువుతుంది.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = ఏజెంట్ మీరు చూడనిచ్చేది మాత్రమే చదువుతుంది.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = మీరు దాన్ని సేవల పోర్టల్‌లో ఆమోదిస్తారు, తర్వాత అది ఇక్కడ ఆన్ అవుతుంది.
 
@@ -1891,7 +1891,7 @@ journal.window.talent.story.notes.recorded.app = నమోదు అయింద
 
 journal.window.talent.story.speech.named = { $name } చెప్పారు: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = జర్నల్ గుర్తించని మాట్లాడిన వారు { $speaker } చెప్పారు: "{ $quote }"
+journal.window.talent.story.speech.numbered = మాట్లాడిన వారు { $speaker } చెప్పారు: "{ $quote }"
 
 journal.window.talent.story.speech.owner = మీరు చెప్పారు: "{ $quote }"
 
@@ -4035,3 +4035,9 @@ journal.window.agents.activity.partial = { $quantity ->
     [one] ఈ మొత్తాలు అత్యంత ఇటీవలి అభ్యర్థనకు వర్తిస్తాయి.
    *[other] ఈ మొత్తాలు అత్యంత ఇటీవలి { $count } అభ్యర్థనలకు వర్తిస్తాయి.
 }
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+            [one] { $count } మార్పు ఇంకా సేవ్ కాలేదు
+           *[other] { $count } మార్పులు ఇంకా సేవ్ కాలేదు
+        }

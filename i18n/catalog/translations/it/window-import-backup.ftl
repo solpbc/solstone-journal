@@ -280,7 +280,7 @@ journal.window.backup.copy.management.pause.caption = interrompe backup, control
 
 journal.window.backup.copy.management.pause.title = metti in pausa il backup
 
-journal.window.backup.copy.management.paused.body = non parte alcun backup finché non riprendi. il tuo backup resta com'era, e il ripristino funziona ancora.
+journal.window.backup.copy.management.paused.body = non parte alcun backup finché non riprendi. il tuo backup resta com'era.
 
 journal.window.backup.copy.management.paused.hosted.note = mettere in pausa non disattiva il backup cifrato nel portale dei servizi.
 
@@ -296,7 +296,7 @@ journal.window.backup.copy.management.retention.labels.monthly = ogni mese
 
 journal.window.backup.copy.management.retention.labels.weekly = ogni settimana
 
-journal.window.backup.copy.management.rotate.key.caption = la vecchia chiave smette subito di funzionare e non ti serve per crearne una nuova qui. i backup esistenti restano intatti e si aprono con la nuova chiave, senza dover rifare il backup di tutto.
+journal.window.backup.copy.management.rotate.key.caption = una volta sostituita la chiave, la vecchia non ripristina più il tuo backup. non ti serve per crearne una nuova qui. il tuo backup resta intatto e il prossimo aggiunge solo ciò che è nuovo. se ne hai lasciato uno in uno spazio di archiviazione precedente, conserva la chiave che avevi allora.
 
 journal.window.backup.copy.management.rotate.key.summary = sostituisci la tua chiave di ripristino
 
@@ -3972,7 +3972,7 @@ journal.window.backup.copy.hosted.open.portal = apri il portale dei servizi
 
 journal.window.backup.copy.management.rotate.confirm.action = sostituisci la chiave
 
-journal.window.backup.copy.management.rotate.confirm.body = la vecchia chiave smette subito di funzionare e non ti serve per crearne una nuova qui. i backup esistenti restano intatti e si aprono con la nuova chiave, senza dover rifare i backup. nella prossima schermata salva e conferma la nuova chiave prima di uscire.
+journal.window.backup.copy.management.rotate.confirm.body = salva e conferma la nuova chiave nella prossima schermata prima di uscire. una volta sostituita la vecchia chiave, nessuna delle due chiavi potrà ripristinare il tuo diario su un nuovo computer finché non sarà terminato il prossimo backup. se il backup è in pausa, riprendilo per eseguirne uno.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = conserva la chiave attuale
 
@@ -5283,7 +5283,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = la de
 
 journal.window.backup.copy.management.rotate.failed.changing = la sostituzione della chiave di ripristino non è finita. scegli "vedi la chiave di ripristino", salva la nuova chiave e tieni anche quella vecchia. sostituisci di nuovo la chiave per finire con la stessa nuova chiave. se non funziona, chiedi aiuto.
 
-journal.window.backup.copy.management.rotate.failed.replaced = scegli "vedi la chiave di ripristino" e salva la chiave mostrata. è quella che apre il tuo backup ora.
+journal.window.backup.copy.management.rotate.failed.replaced = scegli "vedi la chiave di ripristino" e salva quella mostrata. ora è la tua chiave e può ripristinare al termine di un backup fatto con essa.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = la tua chiave di ripristino non è stata sostituita. tieni quella che hai salvato.
 
@@ -5440,3 +5440,29 @@ journal.window.backup.linked.folders = l'ultimo backup ha salvato i collegamenti
 journal.window.import.detail.merge.choices.hidden = luoghi o nomi che hai nascosto nell'archivio compresso sono nascosti anche qui.
 
 journal.window.backup.copy.action.labels.confirm.key = conferma la chiave
+
+journal.window.backup.copy.management.rotate.confirm.leak = chi ha già aperto o copiato il tuo backup può ancora leggere ciò che ha copiato. se riesce anche ad accedere al luogo in cui è archiviato, può leggere il resto e ogni backup successivo, e potrebbe riuscire a eliminare tutto.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = chiunque possa accedere al portale dei servizi come te può raggiungere il luogo in cui è archiviato il tuo backup. se qualcun altro potesse farlo, bloccagli l'accesso lì prima di sostituire la chiave. assicurati che solo tu possa aprire la tua email, perché i codici di accesso arrivano lì. poi rimuovi qualsiasi email o passkey nel portale dei servizi che non sia tua e disconnetti ogni altro dispositivo. se non riesci a rimuoverne una, sostituisci comunque la chiave e chiedi aiuto. ora sostituisci la chiave, anche se lo hai già fatto prima di questi passaggi. chi ha già aperto il tuo backup potrebbe ancora riuscire a raggiungere il luogo in cui è archiviato per un massimo di altri tre giorni e potrebbe trovare la nuova chiave nel prossimo backup. se è possibile che qualcuno lo abbia aperto, sostituisci la chiave ancora una volta dopo tre giorni.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = per impedirgli di accedere al tuo spazio di archiviazione, finisci prima di sostituire la chiave e salva quella nuova. poi crea nuove credenziali presso il tuo fornitore di archiviazione, inseriscile qui con "cambia la destinazione" ed elimina subito quelle vecchie lì.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = se qualcun altro potesse avere la tua vecchia chiave, sostituirla potrebbe non bastare
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = finisci prima questo. una volta fatto, potrai leggere qui come impedire a qualcuno di accedere al tuo spazio di archiviazione.
+
+journal.window.backup.copy.management.rotate.failed.left = la tua chiave di ripristino non è stata sostituita perché la configurazione del tuo backup è cambiata o non è stato possibile controllarla. scegli di nuovo "sostituisci la chiave di ripristino" e leggi prima cosa dice. se succede di nuovo, chiedi aiuto.
+
+journal.window.backup.copy.management.rotate.left.at = un cambio di chiave non è mai terminato nel tuo spazio di archiviazione precedente, "{ $where }".
+
+journal.window.backup.copy.management.rotate.left.body = puoi sostituire la chiave qui. se il tuo backup precedente esiste ancora, il tuo diario lo abbandona: non potrà più usare quel backup, la nuova chiave non lo aprirà e chi ha una vecchia chiave potrebbe ancora farlo. se potessi averne ancora bisogno, chiedi prima aiuto.
+
+journal.window.backup.copy.management.rotate.left.earlier = un cambio di chiave non è mai terminato nel tuo spazio di archiviazione precedente.
+
+journal.window.backup.copy.management.rotate.left.hosted = un cambio di chiave non è mai terminato nel tuo backup cifrato precedente, gestito da sol pbc.
+
+journal.window.backup.copy.management.rotate.left.refused = il tuo diario non può eseguire il backup su questo spazio di archiviazione, quindi non è stato salvato nulla. potrebbe contenere un backup che richiede una chiave di ripristino precedente, oppure non è stato possibile controllarlo. riprova o scegli un altro bucket o un'altra cartella. se non funziona, chiedi aiuto.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = il tuo diario non può eseguire il backup su questo spazio di archiviazione. contiene un backup che il tuo diario ha abbandonato quando hai sostituito la chiave di ripristino. scegli un altro bucket o un'altra cartella.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = il tuo diario non può tornare al tuo backup cifrato precedente, gestito da sol pbc, oppure non è stato possibile controllarlo. riprova e, se non funziona, chiedi aiuto.

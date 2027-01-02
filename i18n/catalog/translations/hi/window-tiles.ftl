@@ -106,7 +106,7 @@ journal.window.tiles.add.file.too.large = यह फ़ाइल 6 MB की स
 
 journal.window.tiles.add.heading = टाइल जोड़ें
 
-journal.window.tiles.add.intro = टाइलें solstone ऐप में सिर्फ़ पढ़ने के लिए चलती हैं। जब तक आप इसे न खोलें, कुछ नहीं चलता।
+journal.window.tiles.add.intro = टाइल आपका जर्नल पढ़ सकती है लेकिन उसमें बदलाव नहीं कर सकती, और सिर्फ़ तब चलती है जब आप इसे solstone ऐप में खोलें।
 
 journal.window.tiles.add.pin.checkbox = solstone ऐप में होम पर भी पिन करें
 
@@ -220,7 +220,7 @@ journal.window.tiles.suggested.heading = आपके एजेंटों क�
 
 journal.window.tiles.suggested.meta = { $agent } ने सुझाई · अभी जोड़ी नहीं गई
 
-journal.window.tiles.suggested.note = जब तक आप इसे जोड़कर न खोलें, कुछ नहीं चलता। एजेंट ख़ुद टाइल नहीं जोड़ सकते और न ही पिन कर सकते।
+journal.window.tiles.suggested.note = टाइल आपका जर्नल पढ़ सकती है लेकिन उसमें बदलाव नहीं कर सकती, और सिर्फ़ तब चलती है जब आप इसे खोलें। एजेंट खुद टाइल नहीं जोड़ सकते और न ही पिन कर सकते हैं।
 
 journal.window.tiles.suggested.receipt.added = { $name } जोड़ दी गई।
 
@@ -257,7 +257,7 @@ journal.window.view.tiles.label = टाइलें
 journal.window.view.tiles.source = Web Tiles पर बनी हैं, जो एक खुला मानक है
 journal.window.tiles.offers.dismissed = सुझाव खारिज कर दिया गया।
 journal.window.tiles.offers.heading = आज़माने के लिए टाइलें
-journal.window.tiles.offers.note = अपने जर्नल में जोड़ने के लिए कोई टाइल चुनें। यह सिर्फ़ खोलने पर चलती है।
+journal.window.tiles.offers.note = टाइल आपका जर्नल पढ़ सकती है लेकिन उसमें बदलाव नहीं कर सकती, और सिर्फ़ तब चलती है जब आप इसे खोलें।
 journal.window.tiles.offers.public = इसे जोड़ने पर आपका जर्नल इस सार्वजनिक टाइल को डाउनलोड करता है।
 journal.window.tiles.offers.unavailable = आज़माने के लिए टाइलें लोड नहीं हो सकीं।
 
@@ -272,3 +272,11 @@ journal.window.tiles.suggested.action.add.named = { $name } जोड़ें
 journal.window.tiles.suggested.action.add.pin.named = { $name } जोड़ें और पिन करें
 
 journal.window.tiles.suggested.action.dismiss.named = { $name } बंद करें
+
+journal.window.tiles.offers.action.restore = वापस लाएँ
+
+journal.window.tiles.offers.action.restore.named = { $name } को वापस लाएँ
+
+journal.window.tiles.offers.dismissed.heading = हटाई गई
+
+journal.window.tiles.offers.restored = { $name } फिर से "आज़माने के लिए टाइलें" के नीचे है।

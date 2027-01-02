@@ -1191,7 +1191,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = 打开后，智能�
 
 journal.window.agents.visible.text.where.is.this.agent = 这个智能体在哪里？
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = 无论智能体用哪种方式，它只读取你允许它查看的内容。
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = 智能体只读取你允许它看到的内容。
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = 你在服务门户里批准它，然后它会在这里打开。
 
@@ -2493,7 +2493,7 @@ journal.window.talent.story.notes.recorded.app = 记录时间：{ $date } · { $
 
 journal.window.talent.story.speech.named = { $name } 说：“{ $quote }”
 
-journal.window.talent.story.speech.numbered = journal 尚未识别的说话人 { $speaker } 说：“{ $quote }”
+journal.window.talent.story.speech.numbered = 说话人 { $speaker } 说：“{ $quote }”
 
 journal.window.talent.story.speech.owner = 你说：“{ $quote }”
 
@@ -4632,3 +4632,8 @@ journal.window.agents.activity.item.activity = { $name } 中的一项活动
 journal.window.agents.activity.partial = { $quantity ->
     *[other] 这些合计只涵盖最新的 { $count } 次请求。
 }
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+       *[other] { $count } 项更改尚未保存
+    }

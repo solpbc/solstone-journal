@@ -98,7 +98,7 @@ journal.window.tiles.add.file.too.large = ထိုဖိုင်သည် 6 MB
 
 journal.window.tiles.add.heading = tile တစ်ခု ထည့်
 
-journal.window.tiles.add.intro = tiles သည် solstone အက်ပ်တွင် ဖတ်ရန်သာ လည်ပတ်သည်။ ဖွင့်မှသာ လည်ပတ်သည်။
+journal.window.tiles.add.intro = tile သည် သင့်ဂျာနယ်ကို ဖတ်နိုင်သော်လည်း ပြောင်းလဲမရဘဲ solstone အက်ပ်တွင် ဖွင့်သည့်အခါမှသာ လည်ပတ်သည်။
 
 journal.window.tiles.add.pin.checkbox = solstone အက်ပ်၏ ပင်မတွင်လည်း တွယ်ထား
 
@@ -208,7 +208,7 @@ journal.window.tiles.suggested.heading = အေးဂျင့်များ �
 
 journal.window.tiles.suggested.meta = { $agent } အကြံပြုသည် · မထည့်ရသေးပါ
 
-journal.window.tiles.suggested.note = ထည့်ပြီး ဖွင့်မှသာ လည်ပတ်သည်။ အေးဂျင့်များသည် tiles ကို ကိုယ်တိုင် ထည့်ခြင်း သို့မဟုတ် တွယ်ထားခြင်း မလုပ်နိုင်ပါ။
+journal.window.tiles.suggested.note = tile သည် သင့်ဂျာနယ်ကို ဖတ်နိုင်သော်လည်း ပြောင်းလဲမရဘဲ ဖွင့်သည့်အခါမှသာ လည်ပတ်သည်။ အေးဂျင့်များသည် tiles ကို ကိုယ်တိုင် ထည့်ခြင်း သို့မဟုတ် တွယ်ထားခြင်း မလုပ်နိုင်ပါ။
 
 journal.window.tiles.suggested.receipt.added = { $name } ထည့်ပြီးပါပြီ။
 
@@ -245,7 +245,7 @@ journal.window.view.tiles.label = tiles
 journal.window.view.tiles.source = ပွင့်လင်းသော စံနှုန်း Web Tiles ပေါ်တွင် တည်ဆောက်ထားသည်
 journal.window.tiles.offers.dismissed = အကြံပြုချက်ကို ပယ်ပြီးပါပြီ။
 journal.window.tiles.offers.heading = စမ်းသုံးနိုင်သည့် tiles
-journal.window.tiles.offers.note = သင့်ဂျာနယ်တွင် ထည့်ရန် tile တစ်ခု ရွေးပါ။ ဖွင့်မှသာ လည်ပတ်သည်။
+journal.window.tiles.offers.note = tile သည် သင့်ဂျာနယ်ကို ဖတ်နိုင်သော်လည်း ပြောင်းလဲမရဘဲ ဖွင့်သည့်အခါမှသာ လည်ပတ်သည်။
 journal.window.tiles.offers.public = ထည့်သည့်အခါ သင့်ဂျာနယ်က ဤအများသုံး tile ကို ဒေါင်းလုဒ်လုပ်သည်။
 journal.window.tiles.offers.unavailable = စမ်းသုံးနိုင်သည့် tiles ကို တင်၍မရပါ။
 
@@ -260,3 +260,11 @@ journal.window.tiles.suggested.action.add.named = { $name } ကို ထည့�
 journal.window.tiles.suggested.action.add.pin.named = { $name } ကို ထည့်၍ တွယ်ထား
 
 journal.window.tiles.suggested.action.dismiss.named = { $name } ကို ပယ်
+
+journal.window.tiles.offers.action.restore = ပြန်ထား
+
+journal.window.tiles.offers.action.restore.named = { $name } ကို ပြန်ထား
+
+journal.window.tiles.offers.dismissed.heading = ပယ်ထားသည်
+
+journal.window.tiles.offers.restored = { $name } သည် "စမ်းသုံးနိုင်သည့် tiles" အောက်တွင် ပြန်ရောက်နေပြီ။

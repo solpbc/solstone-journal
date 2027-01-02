@@ -102,7 +102,7 @@ journal.window.tiles.add.file.too.large = diese Datei liegt über dem Limit von 
 
 journal.window.tiles.add.heading = Kachel hinzufügen
 
-journal.window.tiles.add.intro = Kacheln laufen in der solstone-App schreibgeschützt. es läuft nichts, bis du sie öffnest.
+journal.window.tiles.add.intro = eine Kachel kann dein Journal lesen, aber nicht ändern, und läuft nur, wenn du sie in der solstone-App öffnest.
 
 journal.window.tiles.add.pin.checkbox = auch auf Start in der solstone-App anheften
 
@@ -214,7 +214,7 @@ journal.window.tiles.suggested.heading = von deinen Agenten vorgeschlagen
 
 journal.window.tiles.suggested.meta = vorgeschlagen von { $agent } · noch nicht hinzugefügt
 
-journal.window.tiles.suggested.note = es läuft nichts, bis du sie hinzufügst und öffnest. Agenten können Kacheln nicht selbst hinzufügen oder anheften.
+journal.window.tiles.suggested.note = eine Kachel kann dein Journal lesen, aber nicht ändern, und läuft nur, wenn du sie öffnest. Agenten können Kacheln nicht selbst hinzufügen oder anheften.
 
 journal.window.tiles.suggested.receipt.added = { $name } hinzugefügt.
 
@@ -251,7 +251,7 @@ journal.window.view.tiles.label = Kacheln
 journal.window.view.tiles.source = auf Web Tiles aufgebaut, einem offenen Standard
 journal.window.tiles.offers.dismissed = Vorschlag verworfen.
 journal.window.tiles.offers.heading = Kacheln zum Ausprobieren
-journal.window.tiles.offers.note = wähle eine Kachel, um sie deinem Journal hinzuzufügen. sie läuft nur, wenn du sie öffnest.
+journal.window.tiles.offers.note = eine Kachel kann dein Journal lesen, aber nicht ändern, und läuft nur, wenn du sie öffnest.
 journal.window.tiles.offers.public = dein Journal lädt diese öffentliche Kachel herunter, wenn du sie hinzufügst.
 journal.window.tiles.offers.unavailable = Kacheln zum Ausprobieren konnten nicht geladen werden.
 
@@ -266,3 +266,11 @@ journal.window.tiles.suggested.action.add.named = { $name } hinzufügen
 journal.window.tiles.suggested.action.add.pin.named = { $name } hinzufügen und anheften
 
 journal.window.tiles.suggested.action.dismiss.named = { $name } verwerfen
+
+journal.window.tiles.offers.action.restore = zurückholen
+
+journal.window.tiles.offers.action.restore.named = { $name } zurückholen
+
+journal.window.tiles.offers.dismissed.heading = verworfen
+
+journal.window.tiles.offers.restored = { $name } steht wieder unter "Kacheln zum Ausprobieren".

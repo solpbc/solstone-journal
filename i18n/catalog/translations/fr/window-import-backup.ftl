@@ -290,7 +290,7 @@ journal.window.backup.copy.management.pause.caption = suspend sauvegardes, véri
 
 journal.window.backup.copy.management.pause.title = mettre la sauvegarde en pause
 
-journal.window.backup.copy.management.paused.body = aucune sauvegarde avant la reprise. ta sauvegarde reste intacte et tu peux toujours la restaurer.
+journal.window.backup.copy.management.paused.body = aucune sauvegarde ne s’exécute tant que tu ne la reprends pas. ta sauvegarde reste telle qu’elle était.
 
 journal.window.backup.copy.management.paused.hosted.note = la pause ne désactive pas la sauvegarde chiffrée dans le portail des services.
 
@@ -308,13 +308,13 @@ journal.window.backup.copy.management.retention.labels.weekly = chaque semaine
 
 journal.window.backup.copy.management.rotate.confirm.action = remplacer la clé
 
-journal.window.backup.copy.management.rotate.confirm.body = ton ancienne clé cesse aussitôt de fonctionner. tu n’en as pas besoin pour en créer une ici. tes sauvegardes restent intactes et s’ouvrent avec la nouvelle clé, sans tout sauvegarder à nouveau. enregistre et confirme la nouvelle clé à l’écran suivant avant de quitter.
+journal.window.backup.copy.management.rotate.confirm.body = enregistre et confirme la nouvelle clé à l’écran suivant avant de quitter. une fois l’ancienne clé remplacée, aucune des deux clés ne peut restaurer ton journal sur un nouvel ordinateur tant que ta prochaine sauvegarde n’est pas terminée. si la sauvegarde est en pause, reprends-la pour en faire une.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = garder la clé actuelle
 
 journal.window.backup.copy.management.rotate.confirm.title = remplacer ta clé de récupération ?
 
-journal.window.backup.copy.management.rotate.key.caption = ton ancienne clé cesse aussitôt de fonctionner. tu n’en as pas besoin pour en créer une ici. tes sauvegardes restent intactes et s’ouvrent avec la nouvelle clé, sans tout sauvegarder à nouveau.
+journal.window.backup.copy.management.rotate.key.caption = une fois ta clé remplacée, l’ancienne ne permet plus de restaurer ta sauvegarde. tu n’en as pas besoin pour en créer une ici. ta sauvegarde reste intacte, et la suivante n’ajoute que ce qui est nouveau. si tu en as laissé une sur un ancien stockage, garde la clé que tu avais alors.
 
 journal.window.backup.copy.management.rotate.key.summary = remplacer ta clé de récupération
 
@@ -5282,7 +5282,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = la de
 
 journal.window.backup.copy.management.rotate.failed.changing = le remplacement par une nouvelle clé de récupération ne s’est pas terminé. choisis "voir la clé de récupération" et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. remplace à nouveau la clé pour terminer avec la même nouvelle clé. si cela ne fonctionne pas, demande de l’aide.
 
-journal.window.backup.copy.management.rotate.failed.replaced = choisis "voir la clé de récupération" et enregistre la clé affichée. c’est elle qui ouvre désormais ta sauvegarde.
+journal.window.backup.copy.management.rotate.failed.replaced = choisis "voir la clé de récupération" et enregistre-la. c’est ta clé actuelle ; elle peut restaurer dès la fin d’une sauvegarde faite avec elle.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = ta clé de récupération n’a pas été remplacée. garde celle que tu as enregistrée.
 
@@ -5439,3 +5439,29 @@ journal.window.backup.linked.folders = la dernière sauvegarde a enregistré les
 journal.window.import.detail.merge.choices.hidden = les lieux ou noms que tu as masqués dans l’archive sont aussi masqués ici.
 
 journal.window.backup.copy.action.labels.confirm.key = confirmer la clé
+
+journal.window.backup.copy.management.rotate.confirm.leak = une personne qui a déjà ouvert ou copié ta sauvegarde peut toujours lire ce qu’elle a copié. si elle peut aussi accéder à l’endroit où ta sauvegarde est stockée, elle peut lire le reste ainsi que toutes les sauvegardes plus récentes, et pourrait tout supprimer.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = l’endroit où ta sauvegarde est stockée est accessible à toute personne qui peut se connecter au portail des services à ta place. si quelqu’un d’autre le peut, bloque-lui l’accès au portail avant de remplacer ta clé. assure-toi que personne d’autre que toi ne peut ouvrir tes e-mails, car les codes de connexion y sont envoyés. ensuite, retire du portail toute adresse e-mail ou clé d’accès qui ne t’appartient pas, et déconnecte tous les autres appareils. si tu ne peux pas en retirer une, remplace quand même ta clé et demande de l’aide. maintenant, remplace ta clé, même si tu l’as déjà fait avant ces étapes. une personne qui a déjà ouvert ta sauvegarde peut encore accéder à l’endroit où ta sauvegarde est stockée pendant trois jours supplémentaires au maximum, et pourrait trouver ta nouvelle clé dans ta prochaine sauvegarde. si une personne a pu l’ouvrir, remplace ta clé une nouvelle fois au bout de trois jours.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = pour l’empêcher d’accéder à ton stockage, commence par terminer le remplacement de ta clé et enregistre la nouvelle. crée ensuite de nouveaux identifiants chez ton fournisseur de stockage, saisis-les ici avec "changer de destination", et supprime aussitôt les anciens chez ce fournisseur.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = si quelqu’un d’autre a peut-être ton ancienne clé, la remplacer peut ne pas suffire
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = termine d’abord ce remplacement. une fois terminé, tu pourras lire ici comment empêcher quelqu’un d’accéder à ton stockage.
+
+journal.window.backup.copy.management.rotate.failed.left = ta clé de récupération n’a pas été remplacée, car la configuration de ta sauvegarde a changé ou n’a pas pu être vérifiée. choisis de nouveau "remplacer la clé de récupération" et lis d’abord ce qui s’affiche. si cela se reproduit, demande de l’aide.
+
+journal.window.backup.copy.management.rotate.left.at = un remplacement de clé ne s’est jamais terminé sur ton ancien stockage, "{ $where }".
+
+journal.window.backup.copy.management.rotate.left.body = tu peux remplacer ta clé ici. si ton ancienne sauvegarde existe encore, ton journal l’abandonne alors : il ne pourra plus l’utiliser, ta nouvelle clé ne l’ouvrira pas, et une personne qui a une ancienne clé le pourrait encore. si tu peux encore en avoir besoin, demande d’abord de l’aide.
+
+journal.window.backup.copy.management.rotate.left.earlier = un remplacement de clé ne s’est jamais terminé sur ton ancien stockage.
+
+journal.window.backup.copy.management.rotate.left.hosted = un remplacement de clé ne s’est jamais terminé dans ton ancienne sauvegarde chiffrée, exploitée par sol pbc.
+
+journal.window.backup.copy.management.rotate.left.refused = ton journal ne peut pas sauvegarder sur ce stockage, rien n’a donc été enregistré. il contient peut-être une sauvegarde qui nécessite une ancienne clé de récupération, ou il n’a pas pu être vérifié. réessaie, ou choisis un autre compartiment ou dossier. si cela ne fonctionne pas, demande de l’aide.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = ton journal ne peut pas sauvegarder sur ce stockage. il contient une sauvegarde que ton journal a abandonnée quand tu as remplacé ta clé de récupération. choisis un autre compartiment ou dossier.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = ton journal ne peut pas revenir à ton ancienne sauvegarde chiffrée, exploitée par sol pbc, ou elle n’a pas pu être vérifiée. réessaie, et si cela ne fonctionne pas, demande de l’aide.

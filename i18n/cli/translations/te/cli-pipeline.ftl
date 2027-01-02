@@ -2623,7 +2623,7 @@ journal.cli.setup.clean.confirm.keep.journal = { $indent }- మీ జర్న�
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, పైన తీసివేయాలని గుర్తించినవి తప్ప
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos మైక్రోఫోన్ లేదా స్క్రీన్ రికార్డింగ్ అనుమతులు
 
@@ -4059,3 +4059,7 @@ journal.cli.think.plan.muted = మ్యూట్ అయిన ఫాసెట�
 journal.cli.think.plan.no.active = ఏ ఫాసెట్ యాక్టివ్‌గా లేనందున { $name } టాలెంట్‌ను దాటవేస్తోంది
 
 journal.cli.transcribe.parakeet.not.installed = Parakeet మాటల ఫైళ్లు ఈ కంప్యూటర్‌లో లేవు. { $command } తో వాటిని డౌన్‌లోడ్ చేసి, తర్వాత దీన్ని మళ్ళీ రన్ చేయండి.
+
+journal.cli.setup.clean.confirm.label.recognition.files = మాట, వచన గుర్తింపు ఫైల్‌లు
+
+journal.cli.setup.clean.reason.journal.running = మీ జర్నల్ ఇంకా నడుస్తోంది. జర్నల్ యాప్‌ను పూర్తిగా మూసివేయండి, లేదా టర్మినల్‌లో స్టార్ట్ చేసి ఉంటే మీ జర్నల్‌ను ఆపండి, ఆపై ఈ కమాండ్‌ను మళ్ళీ రన్ చేయండి

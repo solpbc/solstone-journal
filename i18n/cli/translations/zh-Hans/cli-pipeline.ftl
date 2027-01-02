@@ -1883,7 +1883,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos 麦克风或屏幕录制权限
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/，上方标记为要移除的内容除外
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 残留的 pip、uv 或 pipx journal 安装
 
@@ -3969,3 +3969,7 @@ journal.cli.think.plan.muted = 因分面已静音，跳过 { $name }：{ $facets
 journal.cli.think.plan.no.active = 因为没有活跃的分面，跳过 { $name }
 
 journal.cli.transcribe.parakeet.not.installed = Parakeet 的语音文件不在这台电脑上。使用 { $command } 下载，然后再运行一次。
+
+journal.cli.setup.clean.confirm.label.recognition.files = 语音和文字识别文件
+
+journal.cli.setup.clean.reason.journal.running = 你的 journal 仍在运行。退出 journal 应用；如果你是在终端中启动的，停止 journal，然后再运行一次此命令

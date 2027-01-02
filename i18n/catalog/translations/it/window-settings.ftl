@@ -6700,7 +6700,7 @@ journal.window.sources.catalog.category.notes = note
 
 journal.window.sources.catalog.category.popular = popolari
 
-journal.window.sources.catalog.device.audio.desc = audio dal microfono, più suono del computer su windows (incluso con lo schermo su linux)
+journal.window.sources.catalog.device.audio.desc = audio dal microfono, più suono del computer su mac, windows e linux
 
 journal.window.sources.catalog.device.browsers.desc = pagine dai siti che scegli con l'estensione di solstone
 
@@ -6718,7 +6718,7 @@ journal.window.sources.catalog.device.safari.desc = pagine dai siti che scegli i
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = fotogrammi e app attive su desktop (con audio del computer su mac e audio su linux); schermo condiviso su mobile
+journal.window.sources.catalog.device.screen.desc = fotogrammi e app attive su desktop; schermo condiviso su mobile
 
 journal.window.sources.catalog.device.screenshots.desc = screenshot dal tuo dispositivo
 

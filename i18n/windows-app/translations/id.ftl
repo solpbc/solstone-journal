@@ -605,3 +605,7 @@ journal.windows.page.failed = tidak dapat membuka jurnal Anda di browser.
 journal.windows.page.pending = menunggu browser Anda membuka halaman…
 
 journal.windows.status.retrying = tidak dapat memeriksa status jurnal Anda. jendela ini akan terus mencoba.
+
+journal.windows.stop.failed = tidak dapat mengonfirmasi bahwa jurnal Anda sudah berhenti. periksa statusnya di sini sebelum mencoba lagi.
+
+journal.windows.updates.restore.failed = status berjalan jurnal Anda mungkin telah berubah. periksa status berjalan sebelum mencoba lagi.

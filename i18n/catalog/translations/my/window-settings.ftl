@@ -3940,7 +3940,7 @@ journal.window.sources.catalog.category.notes = မှတ်စုများ
 
 journal.window.sources.catalog.category.popular = လူသုံးများ
 
-journal.window.sources.catalog.device.audio.desc = မိုက်ခရိုဖုန်း အသံနှင့် windows ပေါ်တွင် ကွန်ပျူတာအသံ (linux တွင် မျက်နှာပြင်၌ ပါဝင်သည်)
+journal.window.sources.catalog.device.audio.desc = မိုက်ခရိုဖုန်း အသံနှင့် mac၊ windows၊ linux တို့တွင် ကွန်ပျူတာအသံ
 
 journal.window.sources.catalog.device.browsers.desc = solstone အက်ပ်တိုးချဲ့ချက် ဖြင့် ရွေးထားသည့် ဝဘ်ဆိုက်များမှ စာမျက်နှာများ
 
@@ -3960,7 +3960,7 @@ journal.window.sources.catalog.device.safari.desc = Safari တွင် ရွ�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = ကွန်ပျူတာတွင် မျက်နှာပြင်နှင့် ဖွင့်ထားသည့် အက်ပ်များ (mac စက်အသံ၊ linux အသံပါ)၊ မိုဘိုင်းတွင် မျက်နှာပြင်မျှဝေမှု
+journal.window.sources.catalog.device.screen.desc = ဒက်စတော့တွင် မျက်နှာပြင်ပုံကွက်များနှင့် သုံးနေသည့် အက်ပ်များ၊ မိုဘိုင်းတွင် မျက်နှာပြင်မျှဝေမှု
 
 journal.window.sources.catalog.device.screenshots.desc = စက်ပေါ်မှ မျက်နှာပြင် ဓာတ်ပုံများ
 

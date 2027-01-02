@@ -567,7 +567,7 @@ journal.window.sources.catalog.category.notes = नोट्स
 
 journal.window.sources.catalog.category.popular = लोकप्रिय
 
-journal.window.sources.catalog.device.audio.desc = मायक्रोफोनचा ऑडिओ, आणि windows वर कॉम्प्युटरचा आवाज (linux वर स्क्रीनसोबत समाविष्ट)
+journal.window.sources.catalog.device.audio.desc = मायक्रोफोनचा ऑडिओ, तसेच mac, windows आणि linux वर कॉम्प्युटरचा आवाज
 
 journal.window.sources.catalog.device.browsers.desc = solstone एक्सटेंशनसह तुम्ही निवडलेल्या साइटवरील पेज
 
@@ -589,7 +589,7 @@ journal.window.sources.catalog.device.safari.desc = Safari मध्ये त�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = डेस्कटॉपवर स्क्रीनची चित्रे आणि सक्रिय ॲप्स (mac वर कॉम्प्युटरच्या आवाजासह, linux वर आवाजासह); मोबाइलवर स्क्रीन शेअरिंग
+journal.window.sources.catalog.device.screen.desc = डेस्कटॉपवर स्क्रीनची चित्रे आणि सक्रिय ॲप्स; मोबाइलवर स्क्रीन शेअरिंग
 
 journal.window.sources.catalog.device.screenshots.desc = तुमच्या डिव्हाइसवरील स्क्रीनशॉट
 
@@ -3191,7 +3191,7 @@ journal.window.tiles.add.file.too.large = ती फाइल 6 MB मर्य�
 
 journal.window.tiles.add.heading = टाइल जोडा
 
-journal.window.tiles.add.intro = टाइल solstone ॲपमध्ये फक्त वाचण्याच्या मोडमध्ये चालतात. तुम्ही उघडेपर्यंत काहीही सुरू होत नाही.
+journal.window.tiles.add.intro = टाइल तुमचे जर्नल वाचू शकते, पण त्यात बदल करू शकत नाही आणि तुम्ही ती solstone ॲपमध्ये उघडाल तेव्हाच चालते.
 
 journal.window.tiles.add.pin.checkbox = solstone ॲपमध्ये होमवरही पिन करा
 
@@ -3300,7 +3300,7 @@ journal.window.tiles.offers.dismissed = सुचवलेली टाइल �
 
 journal.window.tiles.offers.heading = करून पाहण्यासाठी टाइल
 
-journal.window.tiles.offers.note = तुमच्या जर्नलमध्ये जोडण्यासाठी टाइल निवडा. तुम्ही ती उघडाल तेव्हाच ती सुरू होते.
+journal.window.tiles.offers.note = टाइल तुमचे जर्नल वाचू शकते, पण त्यात बदल करू शकत नाही आणि तुम्ही ती उघडाल तेव्हाच चालते.
 
 journal.window.tiles.offers.public = तुम्ही ही सार्वजनिक टाइल जोडाल तेव्हा तुमचे जर्नल ती डाउनलोड करते.
 
@@ -3383,7 +3383,7 @@ journal.window.tiles.suggested.heading = तुमच्या एजंटा�
 
 journal.window.tiles.suggested.meta = { $agent } ने सुचवलेली · अजून जोडलेली नाही
 
-journal.window.tiles.suggested.note = तुम्ही जोडून उघडेपर्यंत काहीही सुरू होत नाही. एजंट स्वतःहून टाइल जोडू किंवा पिन करू शकत नाहीत.
+journal.window.tiles.suggested.note = टाइल तुमचे जर्नल वाचू शकते, पण त्यात बदल करू शकत नाही आणि तुम्ही ती उघडाल तेव्हाच चालते. एजंट स्वतःहून टाइल जोडू किंवा पिन करू शकत नाहीत.
 
 journal.window.tiles.suggested.receipt.added = { $name } जोडले.
 
@@ -3482,3 +3482,11 @@ journal.window.sources.bluesky.likes.trash = ट्रॅश उघडा
 journal.window.sources.bluesky.likes.undo = ही लाइक परत मिळवा
 
 journal.window.sources.bluesky.likes.unknown = पोस्ट उपलब्ध नाही
+
+journal.window.tiles.offers.action.restore = परत आणा
+
+journal.window.tiles.offers.action.restore.named = { $name } परत आणा
+
+journal.window.tiles.offers.dismissed.heading = डिसमिस केलेल्या
+
+journal.window.tiles.offers.restored = { $name } आता पुन्हा "करून पाहण्यासाठी टाइल" खाली आहे.

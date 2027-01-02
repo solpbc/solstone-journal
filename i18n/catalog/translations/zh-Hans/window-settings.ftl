@@ -4056,7 +4056,7 @@ journal.window.sources.catalog.category.notes = 笔记
 
 journal.window.sources.catalog.category.popular = 常用
 
-journal.window.sources.catalog.device.audio.desc = 麦克风音频，在 windows 上还包括电脑声音（linux 上包含在屏幕来源内）
+journal.window.sources.catalog.device.audio.desc = 麦克风音频，在 mac、windows 和 linux 上还包括电脑声音
 
 journal.window.sources.catalog.device.browsers.desc = 来自你通过 solstone 扩展选择的网站的页面
 
@@ -4076,7 +4076,7 @@ journal.window.sources.catalog.device.safari.desc = 来自你在 Safari 中选�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = 桌面端的屏幕帧和活动应用（mac 上包含电脑声音，linux 上包含声音）；移动端的屏幕共享
+journal.window.sources.catalog.device.screen.desc = 桌面端的屏幕帧和活动应用；移动端的屏幕共享
 
 journal.window.sources.catalog.device.screenshots.desc = 来自你的设备的截图
 

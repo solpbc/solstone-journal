@@ -276,7 +276,7 @@ journal.window.backup.copy.management.pause.caption = फिर शुरू क
 
 journal.window.backup.copy.management.pause.title = बैकअप रोकें
 
-journal.window.backup.copy.management.paused.body = फिर शुरू करने तक कोई बैकअप नहीं लिया जाएगा। आपका बैकअप जैसा है वैसा रहेगा और उससे डेटा अब भी रीस्टोर किया जा सकता है।
+journal.window.backup.copy.management.paused.body = फिर शुरू करने तक कोई बैकअप नहीं लिया जाएगा। आपका बैकअप जैसा है वैसा रहेगा।
 
 journal.window.backup.copy.management.paused.hosted.note = रोकने से सेवा पोर्टल में एन्क्रिप्टेड बैकअप बंद नहीं होता।
 
@@ -294,13 +294,13 @@ journal.window.backup.copy.management.retention.labels.weekly = हर हफ़
 
 journal.window.backup.copy.management.rotate.confirm.action = कुंजी बदलें
 
-journal.window.backup.copy.management.rotate.confirm.body = पुरानी कुंजी तुरंत काम करना बंद कर देती है। यहाँ नई कुंजी बनाने के लिए पुरानी कुंजी की ज़रूरत नहीं है। मौजूदा बैकअप जैसे हैं वैसे रहेंगे। सबका दोबारा बैकअप लिए बिना उन्हें नई कुंजी से खोल सकते हैं। जाने से पहले अगली स्क्रीन पर नई कुंजी सहेजें और उसकी पुष्टि करें।
+journal.window.backup.copy.management.rotate.confirm.body = जाने से पहले अगली स्क्रीन पर नई कुंजी सहेजें और उसकी पुष्टि करें। पुरानी कुंजी बदल जाने के बाद, अगला बैकअप पूरा होने तक दोनों में से कोई भी कुंजी नए कंप्यूटर पर आपका जर्नल रीस्टोर नहीं कर सकती। अगर बैकअप रुका है, तो नया बैकअप लेने के लिए उसे फिर शुरू करें।
 
 journal.window.backup.copy.management.rotate.confirm.cancel = मौजूदा कुंजी रखें
 
 journal.window.backup.copy.management.rotate.confirm.title = अपनी रिकवरी कुंजी बदलें?
 
-journal.window.backup.copy.management.rotate.key.caption = पुरानी कुंजी तुरंत काम करना बंद कर देती है। यहाँ नई कुंजी बनाने के लिए पुरानी कुंजी की ज़रूरत नहीं है। मौजूदा बैकअप जैसे हैं वैसे रहेंगे। सबका दोबारा बैकअप लिए बिना उन्हें नई कुंजी से खोल सकते हैं।
+journal.window.backup.copy.management.rotate.key.caption = कुंजी बदलने के बाद, पुरानी कुंजी से आपका बैकअप रीस्टोर नहीं होगा। यहाँ नई कुंजी बनाने के लिए पुरानी कुंजी की ज़रूरत नहीं है। आपका बैकअप जैसा है वैसा रहेगा, और अगला बैकअप सिर्फ़ नई चीज़ें जोड़ेगा। अगर आपने किसी पहले के स्टोरेज पर कोई बैकअप छोड़ा है, तो उस समय की कुंजी सहेजकर रखें।
 
 journal.window.backup.copy.management.rotate.key.summary = अपनी रिकवरी कुंजी बदलें
 
@@ -5043,7 +5043,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = ग�
 
 journal.window.backup.copy.management.rotate.failed.changing = रिकवरी कुंजी को नई कुंजी से बदलने का काम पूरा नहीं हुआ। "रिकवरी कुंजी देखें" चुनकर नई कुंजी सहेजें, और पुरानी कुंजी भी रखें। उसी नई कुंजी के साथ पूरा करने के लिए कुंजी फिर बदलें। अगर उससे काम न बने, तो मदद लें।
 
-journal.window.backup.copy.management.rotate.failed.replaced = "रिकवरी कुंजी देखें" चुनें और दिखने वाली कुंजी सहेजें। अब यही कुंजी आपका बैकअप खोलती है।
+journal.window.backup.copy.management.rotate.failed.replaced = "रिकवरी कुंजी देखें" चुनें और दिखने वाली कुंजी सहेजें। अब यही आपकी रिकवरी कुंजी है, और इससे बना बैकअप पूरा होने पर यह रीस्टोर कर सकती है।
 
 journal.window.backup.copy.management.rotate.failed.unchanged = आपकी रिकवरी कुंजी नहीं बदली गई। आपने जो सहेजी है, उसे रखें।
 
@@ -5192,3 +5192,29 @@ journal.window.backup.linked.folders = पिछले बैकअप ने �
 journal.window.import.detail.merge.choices.hidden = आर्काइव में आपने जो जगहें या नाम छिपाए थे, वे यहाँ भी छिपे हैं।
 
 journal.window.backup.copy.action.labels.confirm.key = कुंजी की पुष्टि करें
+
+journal.window.backup.copy.management.rotate.confirm.leak = अगर किसी ने आपका बैकअप पहले ही खोल लिया है या उसकी कॉपी बना ली है, तो वह कॉपी की गई सामग्री अब भी पढ़ सकता है। अगर वह उस जगह तक भी पहुँच सकता है जहाँ बैकअप रखा है, तो वह बाकी हिस्सा और हर नया बैकअप भी पढ़ सकता है, और संभव है कि यह सब मिटा भी दे।
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = जो भी व्यक्ति आपके रूप में सेवा पोर्टल में साइन इन कर सकता है, वह उस जगह तक पहुँच सकता है जहाँ आपका बैकअप रखा है। अगर कोई और ऐसा कर सकता है, तो अपनी कुंजी बदलने से पहले वहाँ से उसकी पहुँच बंद करें। पक्का करें कि आपका ईमेल सिर्फ़ आप खोल सकें, क्योंकि साइन-इन कोड वहीं आते हैं। फिर पोर्टल से ऐसे सभी ईमेल पते और पासकी हटाएँ जो आपके न हों, और बाकी सभी डिवाइसों से साइन आउट करें। अगर आप किसी को हटा न पाएँ, तो भी अपनी कुंजी बदलें और मदद लें। अब अपनी कुंजी बदलें, भले ही आपने इन चरणों से पहले ऐसा कर लिया हो। जिस किसी ने आपका बैकअप पहले ही खोल लिया है, वह अगले 3 दिन तक वहाँ पहुँच सकता है जहाँ यह रखा है, और आपके अगले बैकअप में आपकी नई कुंजी पा सकता है। अगर आशंका है कि किसी ने इसे खोला हो, तो 3 दिन बाद अपनी कुंजी एक बार फिर बदलें।
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = उस व्यक्ति को अपने स्टोरेज से बाहर रखने के लिए, पहले कुंजी बदलना पूरा करें और नई कुंजी सहेजें। फिर अपने स्टोरेज प्रदाता के पास नए क्रेडेंशियल बनाएँ, "बैकअप की जगह बदलें" के ज़रिए उन्हें यहाँ दर्ज करें, और वहाँ पुराने क्रेडेंशियल तुरंत मिटा दें।
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = अगर आपकी पुरानी कुंजी किसी और के पास हो सकती है, तो उसे बदलना शायद काफ़ी न हो
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = पहले इसे पूरा करें। पूरा हो जाने पर, किसी व्यक्ति को अपने स्टोरेज से बाहर रखने का तरीका यहाँ पढ़ा जा सकता है।
+
+journal.window.backup.copy.management.rotate.failed.left = आपकी रिकवरी कुंजी बदली नहीं गई, क्योंकि आपके बैकअप का सेटअप बदल गया है या उसकी जाँच नहीं हो सकी। फिर से "रिकवरी कुंजी बदलें" चुनें और पहले वहाँ लिखी जानकारी पढ़ें। अगर ऐसा फिर हो, तो मदद लें।
+
+journal.window.backup.copy.management.rotate.left.at = आपके पहले के स्टोरेज "{ $where }" पर कुंजी बदलने की प्रक्रिया कभी पूरी नहीं हुई।
+
+journal.window.backup.copy.management.rotate.left.body = यहाँ अपनी कुंजी बदली जा सकती है। अगर आपका पहले का बैकअप अब भी मौजूद है, तो इसके बाद आपका जर्नल उसे छोड़ देगा: वह उस बैकअप का फिर से इस्तेमाल नहीं कर पाएगा, आपकी नई कुंजी उसे नहीं खोलेगी, और पुरानी कुंजी वाला कोई व्यक्ति अब भी उसे खोल सकता है। अगर आपको उसकी ज़रूरत पड़ सकती है, तो पहले मदद लें।
+
+journal.window.backup.copy.management.rotate.left.earlier = आपके पहले के स्टोरेज पर कुंजी बदलने की प्रक्रिया कभी पूरी नहीं हुई।
+
+journal.window.backup.copy.management.rotate.left.hosted = sol pbc के संचालन वाले आपके पहले के एन्क्रिप्टेड बैकअप में कुंजी बदलने की प्रक्रिया कभी पूरी नहीं हुई।
+
+journal.window.backup.copy.management.rotate.left.refused = आपका जर्नल इस स्टोरेज में बैकअप नहीं ले सकता, इसलिए कुछ भी सहेजा नहीं गया। हो सकता है यहाँ ऐसा बैकअप हो जिसे पहले की रिकवरी कुंजी चाहिए, या इसकी जाँच नहीं हो सकी। फिर कोशिश करें, या कोई दूसरा बकेट या फ़ोल्डर चुनें। इससे भी काम न बने, तो मदद लें।
+
+journal.window.backup.copy.management.rotate.left.refused.enable = आपका जर्नल इस स्टोरेज में बैकअप नहीं ले सकता। इसमें ऐसा बैकअप है जिसे रिकवरी कुंजी बदलते समय आपके जर्नल ने छोड़ दिया था। कोई दूसरा बकेट या फ़ोल्डर चुनें।
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = आपका जर्नल sol pbc के संचालन वाले आपके पहले के एन्क्रिप्टेड बैकअप पर वापस नहीं जा सकता, या उसकी जाँच नहीं हो सकी। फिर कोशिश करें, और इससे भी काम न बने, तो मदद लें।

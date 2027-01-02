@@ -1924,7 +1924,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS-Berechtigungen für Mikrofon oder Bildschirmaufnahme
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, außer dem, was oben zum Entfernen markiert ist
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- eine übrig gebliebene pip-, uv- oder pipx-Installation von journal
 
@@ -4060,3 +4060,7 @@ journal.cli.think.plan.muted = { $name } wegen stummgeschalteter Facetten übers
 journal.cli.think.plan.no.active = { $name } überspringen, weil keine Facette aktiv ist
 
 journal.cli.transcribe.parakeet.not.installed = die Sprachdateien von Parakeet sind nicht auf diesem Computer vorhanden. lade sie mit { $command } herunter und führe das dann erneut aus.
+
+journal.cli.setup.clean.confirm.label.recognition.files = Dateien für Sprach- und Texterkennung
+
+journal.cli.setup.clean.reason.journal.running = dein Journal läuft noch. beende die Journal-App, oder stoppe dein Journal, falls du es in einem Terminal gestartet hast, und führe diesen Befehl dann erneut aus

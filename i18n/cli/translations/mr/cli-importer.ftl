@@ -2481,7 +2481,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos मायक्रोफोन किंवा स्क्रीन रेकॉर्डिंग परवानग्या
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, काढून टाकण्यासाठी वर दर्शवलेले वगळून
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- उरलेले pip, uv किंवा pipx जर्नल इंस्टॉलेशन
 
@@ -3637,3 +3637,7 @@ journal.cli.think.plan.muted = म्यूट केलेल्या पै�
 journal.cli.think.plan.no.active = कोणताही पैलू सक्रिय नसल्यामुळे { $name } वगळा
 
 journal.cli.doctor.parakeet.not.used = हे जर्नल या कॉम्प्युटरवर Parakeet वापरत नाही
+
+journal.cli.setup.clean.confirm.label.recognition.files = स्पीच रेकग्निशन आणि मजकूर ओळखण्याच्या फाइल
+
+journal.cli.setup.clean.reason.journal.running = तुमचे जर्नल अजून सुरू आहे. journal ॲप बंद करा किंवा टर्मिनलमध्ये सुरू केले असल्यास तुमचे जर्नल थांबवा, मग ही कमांड पुन्हा चालवा

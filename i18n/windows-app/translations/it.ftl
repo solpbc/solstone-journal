@@ -584,3 +584,7 @@ journal.windows.page.failed = non è stato possibile aprire il tuo diario nel br
 journal.windows.page.pending = in attesa che il browser apra la pagina…
 
 journal.windows.status.retrying = non è stato possibile controllare lo stato del tuo diario. questa finestra continuerà a riprovare.
+
+journal.windows.stop.failed = non è stato possibile confermare che il tuo diario si sia fermato. controllane lo stato qui prima di riprovare.
+
+journal.windows.updates.restore.failed = lo stato di esecuzione del tuo diario potrebbe essere cambiato. controlla "stato di esecuzione" prima di riprovare.

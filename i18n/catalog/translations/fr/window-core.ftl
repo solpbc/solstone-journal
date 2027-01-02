@@ -4730,7 +4730,7 @@ journal.window.tiles.add.file.too.large = ce fichier dépasse la limite de 6 M
 
 journal.window.tiles.add.heading = ajouter une tuile
 
-journal.window.tiles.add.intro = les tuiles s’exécutent en lecture seule dans l’app solstone. rien ne s’exécute tant que tu ne l’ouvres pas.
+journal.window.tiles.add.intro = une tuile peut lire ton journal mais ne peut pas le modifier, et ne s’exécute que quand tu l’ouvres dans l’app solstone.
 
 journal.window.tiles.add.pin.checkbox = épingler aussi sur l’accueil dans l’app solstone
 
@@ -4844,7 +4844,7 @@ journal.window.tiles.suggested.heading = suggérées par tes agents
 
 journal.window.tiles.suggested.meta = suggérée par { $agent } · pas encore ajoutée
 
-journal.window.tiles.suggested.note = rien ne s’exécute tant que tu ne l’ajoutes pas et ne l’ouvres pas. les agents ne peuvent pas ajouter ni épingler des tuiles tout seuls.
+journal.window.tiles.suggested.note = une tuile peut lire ton journal mais ne peut pas le modifier, et ne s’exécute que quand tu l’ouvres. les agents ne peuvent pas ajouter ni épingler de tuiles tout seuls.
 
 journal.window.tiles.suggested.receipt.added = ajout de { $name }.
 
@@ -4996,7 +4996,7 @@ journal.window.view.memories.label = souvenirs
 journal.window.view.memories.source = depuis tes appareils et importations
 journal.window.tiles.offers.dismissed = suggestion ignorée.
 journal.window.tiles.offers.heading = tuiles à essayer
-journal.window.tiles.offers.note = choisis une tuile à ajouter à ton journal. elle ne s’exécute que quand tu l’ouvres.
+journal.window.tiles.offers.note = une tuile peut lire ton journal mais ne peut pas le modifier, et ne s’exécute que quand tu l’ouvres.
 journal.window.tiles.offers.public = ton journal télécharge cette tuile publique quand tu l’ajoutes.
 journal.window.tiles.offers.unavailable = impossible de charger les tuiles à essayer.
 
@@ -5634,3 +5634,11 @@ journal.window.home.week.navigation.saved = ouvrir la page enregistrée de la { 
 journal.window.home.week.search.pending = ta modification a été enregistrée, mais la recherche peut encore afficher les anciens résultats. réessaie ou demande de l’aide.
 
 journal.window.home.week.trash.pending = certains souvenirs et citations enregistrés sont masqués jusqu’à ce que ton journal puisse vérifier ce qui a changé dans la corbeille.
+
+journal.window.tiles.offers.action.restore = rétablir
+
+journal.window.tiles.offers.action.restore.named = rétablir { $name }
+
+journal.window.tiles.offers.dismissed.heading = écartées
+
+journal.window.tiles.offers.restored = { $name } est de nouveau sous "tuiles à essayer".

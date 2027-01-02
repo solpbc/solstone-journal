@@ -1965,7 +1965,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- permessi del microfono o della registrazione dello schermo di macos
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, tranne quanto contrassegnato sopra per la rimozione
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- un'installazione residua di journal con pip, uv o pipx
 
@@ -4160,3 +4160,7 @@ journal.cli.think.plan.muted = salta { $name } per le faccette silenziate: { $fa
 journal.cli.think.plan.no.active = salta { $name } perché nessuna faccetta è attiva
 
 journal.cli.transcribe.parakeet.not.installed = i file del parlato di Parakeet non sono su questo computer. scaricali con { $command }, poi esegui di nuovo questo comando.
+
+journal.cli.setup.clean.confirm.label.recognition.files = file di riconoscimento vocale e del testo
+
+journal.cli.setup.clean.reason.journal.running = il tuo diario è ancora in esecuzione. esci dall'app del diario, oppure ferma il tuo diario se lo hai avviato in un terminale, poi esegui di nuovo questo comando

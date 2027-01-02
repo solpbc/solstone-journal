@@ -1512,7 +1512,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = हे चालू
 
 journal.window.agents.visible.text.where.is.this.agent = हा एजंट कुठे आहे?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजंटने कोणताही मार्ग वापरला तरी, तो फक्त तुम्ही पाहू दिलेली माहितीच वाचतो.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजंट फक्त तुम्ही पाहू दिलेली माहितीच वाचतो.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = तुम्ही सेवा पोर्टलमध्ये ते मंजूर करता, मग ते येथे चालू होते.
 
@@ -2019,7 +2019,7 @@ journal.window.backup.copy.management.pause.caption = तुम्ही पु�
 
 journal.window.backup.copy.management.pause.title = बॅकअप पॉज करा
 
-journal.window.backup.copy.management.paused.body = तुम्ही पुन्हा सुरू करेपर्यंत कोणतेही बॅकअप चालत नाहीत. तुमचा बॅकअप जसा होता तसाच राहतो आणि रिस्टोअर अजूनही करता येते.
+journal.window.backup.copy.management.paused.body = तुम्ही पुन्हा सुरू करेपर्यंत कोणतेही बॅकअप चालत नाहीत. तुमचा बॅकअप जसा होता तसाच राहतो.
 
 journal.window.backup.copy.management.paused.hosted.note = पॉज केल्याने सेवा पोर्टलमध्ये एन्क्रिप्टेड बॅकअप बंद होत नाही.
 
@@ -2037,7 +2037,7 @@ journal.window.backup.copy.management.retention.labels.weekly = दर आठव
 
 journal.window.backup.copy.management.rotate.confirm.action = की बदला
 
-journal.window.backup.copy.management.rotate.confirm.body = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप जसेच्या तसे राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात. हे पेज सोडण्यापूर्वी पुढच्या स्क्रीनवर नवीन की सेव्ह करून तिची पुष्टी करा.
+journal.window.backup.copy.management.rotate.confirm.body = हे पेज सोडण्यापूर्वी पुढच्या स्क्रीनवर नवीन की सेव्ह करून तिची पुष्टी करा. जुनी की बदलल्यावर, तुमचा पुढचा बॅकअप पूर्ण होईपर्यंत दोन्हीपैकी कोणत्याही कीने नवीन कॉम्प्युटरवर तुमचे जर्नल रिस्टोअर करता येणार नाही. बॅकअप पॉज केले असल्यास, नवीन बॅकअप घेण्यासाठी तो पुन्हा सुरू करा.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = सध्याची की ठेवा
 
@@ -2045,11 +2045,11 @@ journal.window.backup.copy.management.rotate.confirm.title = तुमची र
 
 journal.window.backup.copy.management.rotate.failed.changing = रिकव्हरी की बदलून नवीन करणे पूर्ण झाले नाही. "रिकव्हरी की पहा" निवडा आणि नवीन की सेव्ह करा, तसेच जुनीही ठेवा. त्याच नवीन कीने पूर्ण करण्यासाठी की पुन्हा बदला. तसे काम झाले नाही तर मदत घ्या.
 
-journal.window.backup.copy.management.rotate.failed.replaced = "रिकव्हरी की पहा" निवडा आणि ती दाखवत असलेली की सेव्ह करा. तीच आता तुमचा बॅकअप उघडते.
+journal.window.backup.copy.management.rotate.failed.replaced = "रिकव्हरी की पहा" निवडा आणि दिसणारी की सेव्ह करा. तीच आता तुमची रिकव्हरी की आहे. त्या कीने बॅकअप पूर्ण झाल्यावरच रिस्टोअर करता येईल.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = तुमची रिकव्हरी की बदललेली नाही. तुम्ही सेव्ह केलेली की ठेवा.
 
-journal.window.backup.copy.management.rotate.key.caption = तुमची जुनी की लगेच काम करणे थांबवते आणि येथे नवीन तयार करण्यासाठी तिची गरज लागत नाही. तुमचे सध्याचे बॅकअप जसेच्या तसे राहतात आणि सर्व काही पुन्हा बॅकअप न घेता नवीन कीने उघडतात.
+journal.window.backup.copy.management.rotate.key.caption = तुम्ही की बदलल्यावर, जुनी की तुमचा बॅकअप रिस्टोअर करणे थांबवते. येथे नवीन की तयार करण्यासाठी तिची गरज लागत नाही. तुमचा बॅकअप जसाच्या तसा राहतो आणि पुढच्या बॅकअपमध्ये फक्त नवीन माहिती जोडली जाते. तुम्ही आधीच्या स्टोरेजवर एखादा बॅकअप ठेवला असल्यास, त्या वेळची की जपून ठेवा.
 
 journal.window.backup.copy.management.rotate.key.summary = तुमची रिकव्हरी की बदला
 
@@ -3686,7 +3686,7 @@ journal.window.talent.story.notes.recorded.app = नोंद: { $date } · { $a
 
 journal.window.talent.story.speech.named = { $name } यांनी म्हटले: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = वक्ता { $speaker } (ज्यांना जर्नलने ओळखले नाही) यांनी म्हटले: "{ $quote }"
+journal.window.talent.story.speech.numbered = वक्ता { $speaker } यांनी म्हटले: "{ $quote }"
 
 journal.window.talent.story.speech.owner = तुम्ही म्हटले: "{ $quote }"
 
@@ -3710,3 +3710,35 @@ journal.window.backup.linked.chronicle = chronicle हे लिंक केल
 journal.window.backup.linked.folders = मागील बॅकअपने या फोल्डरच्या लिंक सेव्ह केल्या, पण त्यांचा कंटेंट वगळला: { $folders }
 
 journal.window.backup.copy.action.labels.confirm.key = कीची पुष्टी करा
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+        [one] { $count } बदल अजून सेव्ह झालेला नाही
+       *[other] { $count } बदल अजून सेव्ह झालेले नाहीत
+    }
+
+journal.window.backup.copy.management.rotate.confirm.leak = ज्यांनी तुमचा बॅकअप आधीच उघडला किंवा कॉपी केला आहे, ते त्यांनी कॉपी केलेली माहिती अजूनही वाचू शकतात. बॅकअप साठवलेल्या ठिकाणीही ते पोहोचू शकत असल्यास, ते उरलेला बॅकअप आणि नंतरचा प्रत्येक नवीन बॅकअप वाचू शकतात आणि कदाचित सर्व काही हटवूही शकतात.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = तुम्ही म्हणून सेवा पोर्टलमध्ये साइन इन करू शकणाऱ्या कोणालाही तुमचा बॅकअप साठवलेल्या ठिकाणी पोहोचता येते. इतर कोणी तसे करू शकत असल्यास, तुमची की बदलण्यापूर्वी त्यांना तिथे साइन इन करण्यापासून रोखा. तुमचा ईमेल फक्त तुम्हीच उघडू शकता याची खात्री करा, कारण साइन-इन कोड तिथे येतात. मग सेवा पोर्टलमध्ये तुमचा नसलेला कोणताही ईमेल किंवा तुमची नसलेली पासकी काढून टाका आणि इतर प्रत्येक डिव्हाइसवरून साइन आउट करा. एखादा ईमेल किंवा एखादी पासकी काढून टाकता येत नसल्यास, तरीही तुमची की बदला आणि मदत घ्या. या पायऱ्या पूर्ण करण्यापूर्वी तुम्ही की बदलली असली, तरी आता ती पुन्हा बदला. ज्यांनी तुमचा बॅकअप आधीच उघडला आहे, ते आणखी जास्तीत जास्त 3 दिवसांपर्यंत तो साठवलेल्या ठिकाणी पोहोचू शकतात आणि त्यांना तुमच्या पुढच्या बॅकअपमध्ये तुमची नवीन की मिळू शकते. कोणी तो उघडला असण्याची शक्यता असल्यास, 3 दिवसांनंतर तुमची की आणखी एकदा बदला.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = त्यांना तुमच्या स्टोरेजपासून दूर ठेवण्यासाठी, आधी तुमची की बदलण्याचे काम पूर्ण करा आणि नवीन की सेव्ह करा. मग तुमच्या स्टोरेज प्रदात्याकडे नवीन क्रेडेंशियल तयार करा, "बॅकअपचे ठिकाण बदला" वापरून ती येथे टाका आणि जुनी क्रेडेंशियल तिथे लगेच हटवा.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = दुसऱ्या कोणाकडे तुमची जुनी की असण्याची शक्यता असल्यास, ती बदलणे पुरेसे नसू शकते
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = आधी हे पूर्ण करा. ते पूर्ण झाल्यावर, इतर कोणाला तुमच्या स्टोरेजपासून दूर कसे ठेवायचे ते तुम्ही येथे वाचू शकाल.
+
+journal.window.backup.copy.management.rotate.failed.left = तुमची रिकव्हरी की बदलली गेली नाही, कारण तुमच्या बॅकअपचा सेटअप बदलला किंवा तपासता आला नाही. पुन्हा "रिकव्हरी की बदला" निवडा आणि आधी तिथे काय लिहिले आहे ते वाचा. असे पुन्हा घडल्यास, मदत घ्या.
+
+journal.window.backup.copy.management.rotate.left.at = तुमच्या आधीच्या स्टोरेजवर, "{ $where }", की बदलण्याचे काम कधीच पूर्ण झाले नाही.
+
+journal.window.backup.copy.management.rotate.left.body = तुम्ही येथे तुमची की बदलू शकता. तुमचा आधीचा बॅकअप अजूनही असल्यास, तुमचे जर्नल तो सोडून देते: ते तो बॅकअप पुन्हा वापरू शकत नाही, तुमची नवीन की तो उघडू शकणार नाही आणि जुनी की असलेल्या कोणालाही तो अजूनही उघडता येऊ शकतो. तुम्हाला त्याची अजून गरज असण्याची शक्यता असल्यास, आधी मदत घ्या.
+
+journal.window.backup.copy.management.rotate.left.earlier = तुमच्या आधीच्या स्टोरेजवर की बदलण्याचे काम कधीच पूर्ण झाले नाही.
+
+journal.window.backup.copy.management.rotate.left.hosted = sol pbc चालवत असलेल्या तुमच्या आधीच्या एन्क्रिप्टेड बॅकअपमध्ये की बदलण्याचे काम कधीच पूर्ण झाले नाही.
+
+journal.window.backup.copy.management.rotate.left.refused = तुमचे जर्नल या स्टोरेजवर बॅकअप घेऊ शकत नाही, त्यामुळे काहीही सेव्ह झाले नाही. कदाचित तिथे आधीची रिकव्हरी की लागणारा बॅकअप असेल किंवा त्याची तपासणी करता आली नसेल. पुन्हा प्रयत्न करा किंवा दुसरे बकेट किंवा फोल्डर निवडा. त्यानेही काम न झाल्यास, मदत घ्या.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = तुमचे जर्नल या स्टोरेजवर बॅकअप घेऊ शकत नाही. तुम्ही रिकव्हरी की बदलली तेव्हा तुमच्या जर्नलने सोडून दिलेला एक बॅकअप तिथे आहे. दुसरे बकेट किंवा फोल्डर निवडा.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = तुमचे जर्नल sol pbc चालवत असलेल्या तुमच्या आधीच्या एन्क्रिप्टेड बॅकअपकडे परत जाऊ शकत नाही किंवा त्याची तपासणी करता आली नाही. पुन्हा प्रयत्न करा आणि त्यानेही काम न झाल्यास, मदत घ्या.

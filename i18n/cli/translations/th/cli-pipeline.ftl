@@ -1883,7 +1883,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- สิทธิ์ใช้ไมโครโฟนหรือบันทึกหน้าจอบน macos
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/ ยกเว้นรายการที่ระบุให้นำออกด้านบน
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- journal ที่ติดตั้งด้วย pip, uv หรือ pipx ที่ยังค้างอยู่
 
@@ -3970,3 +3970,7 @@ journal.cli.think.plan.muted = ข้าม { $name } สำหรับ facet �
 journal.cli.think.plan.no.active = ข้าม { $name } เนื่องจากไม่มี facet ที่ใช้งานอยู่
 
 journal.cli.transcribe.parakeet.not.installed = ไม่มีไฟล์เสียงพูดของ Parakeet บนคอมพิวเตอร์เครื่องนี้ ดาวน์โหลดด้วย { $command } แล้วรันคำสั่งนี้อีกครั้ง
+
+journal.cli.setup.clean.confirm.label.recognition.files = ไฟล์การรู้จำเสียงพูดและข้อความ
+
+journal.cli.setup.clean.reason.journal.running = journal ของคุณยังทำงานอยู่ ให้ออกจากแอป journal หรือหยุด journal หากเริ่มไว้ในเทอร์มินัล แล้วรันคำสั่งนี้อีกครั้ง

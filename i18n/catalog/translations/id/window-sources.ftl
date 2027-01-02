@@ -562,7 +562,7 @@ journal.window.sources.catalog.category.notes = catatan
 
 journal.window.sources.catalog.category.popular = populer
 
-journal.window.sources.catalog.device.audio.desc = audio mikrofon, ditambah suara komputer di windows (disertakan dengan layar di linux)
+journal.window.sources.catalog.device.audio.desc = audio mikrofon, ditambah suara komputer di mac, windows, dan linux
 
 journal.window.sources.catalog.device.browsers.desc = halaman dari situs yang Anda pilih dengan ekstensi solstone
 
@@ -584,7 +584,7 @@ journal.window.sources.catalog.device.safari.desc = halaman dari situs yang Anda
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = gambar layar dan aplikasi aktif di desktop (dengan suara komputer di mac, dan suara di linux); berbagi layar di ponsel
+journal.window.sources.catalog.device.screen.desc = gambar layar dan aplikasi aktif di desktop; berbagi layar di ponsel
 
 journal.window.sources.catalog.device.screenshots.desc = tangkapan layar dari perangkat Anda
 
@@ -3184,7 +3184,7 @@ journal.window.tiles.add.file.too.large = file itu melebihi batas 6 MB. pilih fi
 
 journal.window.tiles.add.heading = tambahkan petak
 
-journal.window.tiles.add.intro = petak berjalan dalam mode hanya baca di aplikasi solstone. tidak ada yang berjalan sampai Anda membukanya.
+journal.window.tiles.add.intro = petak dapat membaca jurnal Anda tetapi tidak dapat mengubahnya, dan hanya berjalan saat Anda membukanya di aplikasi solstone.
 
 journal.window.tiles.add.pin.checkbox = juga sematkan di beranda aplikasi solstone
 
@@ -3293,7 +3293,7 @@ journal.window.tiles.offers.dismissed = saran ditutup.
 
 journal.window.tiles.offers.heading = petak untuk dicoba
 
-journal.window.tiles.offers.note = pilih petak untuk ditambahkan ke jurnal Anda. petak hanya berjalan saat Anda membukanya.
+journal.window.tiles.offers.note = petak dapat membaca jurnal Anda tetapi tidak dapat mengubahnya, dan hanya berjalan saat Anda membukanya.
 
 journal.window.tiles.offers.public = jurnal Anda mengunduh petak publik ini saat Anda menambahkannya.
 
@@ -3370,7 +3370,7 @@ journal.window.tiles.suggested.heading = disarankan oleh agen Anda
 
 journal.window.tiles.suggested.meta = disarankan oleh { $agent } · belum ditambahkan
 
-journal.window.tiles.suggested.note = tidak ada yang berjalan sampai Anda menambahkan dan membukanya. agen tidak dapat dengan sendirinya menambahkan atau menyematkan petak.
+journal.window.tiles.suggested.note = petak dapat membaca jurnal Anda tetapi tidak dapat mengubahnya, dan hanya berjalan saat Anda membukanya. agen tidak dapat dengan sendirinya menambahkan atau menyematkan petak.
 
 journal.window.tiles.suggested.receipt.added = { $name } ditambahkan.
 
@@ -3475,3 +3475,11 @@ journal.window.sources.bluesky.likes.trash = buka tong sampah
 journal.window.sources.bluesky.likes.undo = pulihkan tanda suka ini
 
 journal.window.sources.bluesky.likes.unknown = postingan tidak tersedia
+
+journal.window.tiles.offers.action.restore = kembalikan
+
+journal.window.tiles.offers.action.restore.named = kembalikan { $name }
+
+journal.window.tiles.offers.dismissed.heading = ditutup
+
+journal.window.tiles.offers.restored = { $name } kembali ada di bawah "petak untuk dicoba".

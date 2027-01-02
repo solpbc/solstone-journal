@@ -2365,7 +2365,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- quyền micrô hoặc ghi màn hình trên macos
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, trừ phần đã đánh dấu gỡ ở trên
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- bản cài journal cũ từ pip, uv hoặc pipx
 
@@ -3482,3 +3482,7 @@ journal.cli.think.plan.muted = bỏ qua { $name } vì khía cạnh đã tắt ti
 journal.cli.think.plan.no.active = bỏ qua { $name } vì không có khía cạnh nào đang hoạt động
 
 journal.cli.doctor.parakeet.not.used = nhật ký này không dùng Parakeet trên máy tính này
+
+journal.cli.setup.clean.confirm.label.recognition.files = tệp nhận dạng lời nói và nhận dạng văn bản
+
+journal.cli.setup.clean.reason.journal.running = nhật ký của bạn vẫn đang chạy. thoát ứng dụng journal, hoặc dừng nhật ký nếu bạn đã khởi chạy trong terminal, rồi chạy lại lệnh này

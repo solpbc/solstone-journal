@@ -4760,7 +4760,7 @@ journal.window.sources.catalog.category.notes = Notizen
 
 journal.window.sources.catalog.category.popular = beliebt
 
-journal.window.sources.catalog.device.audio.desc = Mikrofon-Audio plus Computer-Ton unter Windows (unter Linux beim Bildschirm enthalten)
+journal.window.sources.catalog.device.audio.desc = Mikrofon-Audio plus Computerton auf dem Mac, unter Windows und Linux
 
 journal.window.sources.catalog.device.browsers.desc = Seiten von dir gewählter Websites über die solstone-Erweiterung
 
@@ -4780,7 +4780,7 @@ journal.window.sources.catalog.device.safari.desc = Seiten von dir gewählter We
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = Bildschirmbilder und aktive Apps am Computer (mit Computer-Ton auf Mac, Ton unter Linux); Bildschirmfreigabe mobil
+journal.window.sources.catalog.device.screen.desc = Bildschirmbilder und aktive Apps auf dem Desktop; Bildschirmfreigabe mobil
 
 journal.window.sources.catalog.device.screenshots.desc = Bildschirmfotos von deinem Gerät
 

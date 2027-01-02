@@ -2834,7 +2834,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- izin mikrofon atau perekaman layar macos
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, kecuali yang ditandai untuk dihapus di atas
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- instalasi jurnal pip, uv, atau pipx yang tersisa
 
@@ -3993,3 +3993,7 @@ journal.cli.think.plan.muted = dilewati { $name } karena faset dijeda: { $facets
 journal.cli.think.plan.no.active = dilewati { $name } karena tidak ada faset yang aktif
 
 journal.cli.doctor.parakeet.not.used = jurnal ini tidak menggunakan Parakeet di komputer ini
+
+journal.cli.setup.clean.confirm.label.recognition.files = file pengenalan ucapan dan teks
+
+journal.cli.setup.clean.reason.journal.running = jurnal Anda masih berjalan. tutup aplikasi jurnal, atau hentikan jurnal jika Anda memulainya di terminal, lalu jalankan perintah ini lagi

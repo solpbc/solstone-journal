@@ -584,3 +584,7 @@ journal.windows.page.failed = impossible d’ouvrir ton journal dans ton navigat
 journal.windows.page.pending = en attente de l’ouverture de la page dans ton navigateur…
 
 journal.windows.status.retrying = impossible de vérifier l’état de ton journal. cette fenêtre continue d’essayer.
+
+journal.windows.stop.failed = impossible de confirmer que ton journal s’est arrêté. vérifie son état ici avant de réessayer.
+
+journal.windows.updates.restore.failed = l’état d’exécution de ton journal a peut-être changé. vérifie "état d’exécution" avant de réessayer.

@@ -582,3 +582,7 @@ journal.windows.page.failed = เปิด journal ของคุณในเ�
 journal.windows.page.pending = กำลังรอให้เบราว์เซอร์เปิดหน้านี้…
 
 journal.windows.status.retrying = ตรวจสอบสถานะของ journal ไม่ได้ หน้าต่างนี้จะลองต่อไป
+
+journal.windows.stop.failed = ยืนยันไม่ได้ว่า journal ของคุณหยุดแล้ว ตรวจสอบสถานะที่นี่ก่อนลองอีกครั้ง
+
+journal.windows.updates.restore.failed = สถานะการทำงานของ journal อาจเปลี่ยนไป ตรวจสอบ "สถานะการทำงาน" ก่อนลองอีกครั้ง

@@ -1924,7 +1924,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS में माइक्रोफ़ोन या स्क्रीन रिकॉर्डिंग की अनुमतियाँ
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, ऊपर हटाने के लिए चिह्नित चीज़ों को छोड़कर
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- pip, uv या pipx से किया गया बचा हुआ जर्नल इंस्टॉलेशन
 
@@ -4060,3 +4060,7 @@ journal.cli.think.plan.muted = म्यूट किए गए पहलुओ�
 journal.cli.think.plan.no.active = { $name } छोड़ें क्योंकि कोई भी पहलू सक्रिय नहीं है
 
 journal.cli.transcribe.parakeet.not.installed = इस कंप्यूटर पर Parakeet की बोली फ़ाइलें मौजूद नहीं हैं। उन्हें { $command } से डाउनलोड करें, फिर इसे दोबारा चलाएँ।
+
+journal.cli.setup.clean.confirm.label.recognition.files = बोली और टेक्स्ट की पहचान वाली फ़ाइलें
+
+journal.cli.setup.clean.reason.journal.running = आपका जर्नल अभी भी चल रहा है। जर्नल ऐप बंद करें, या अगर आपने इसे टर्मिनल में शुरू किया है तो अपना जर्नल रोकें, और उसके बाद यह कमांड फिर चलाएँ

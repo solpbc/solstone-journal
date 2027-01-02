@@ -1476,7 +1476,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = khi đang bật, t�
 
 journal.window.agents.visible.text.where.is.this.agent = tác nhân này ở đâu?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = dù tác nhân kết nối theo cách nào, tác nhân chỉ đọc được những gì bạn cho phép xem.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = tác nhân chỉ đọc được những gì bạn cho phép xem.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = bạn phê duyệt trong trang quản lý dịch vụ, rồi mục này sẽ bật ở đây.
 
@@ -1968,7 +1968,7 @@ journal.window.backup.copy.management.pause.caption = dừng sao lưu, kiểm tr
 
 journal.window.backup.copy.management.pause.title = tạm dừng sao lưu
 
-journal.window.backup.copy.management.paused.body = không có lần sao lưu nào chạy cho đến khi bạn tiếp tục. bản sao lưu vẫn giữ nguyên, và việc khôi phục vẫn hoạt động.
+journal.window.backup.copy.management.paused.body = không có lần sao lưu nào chạy cho đến khi bạn tiếp tục. bản sao lưu của bạn vẫn giữ nguyên.
 
 journal.window.backup.copy.management.paused.hosted.note = tạm dừng không tắt sao lưu được mã hóa trong trang quản lý dịch vụ.
 
@@ -1986,7 +1986,7 @@ journal.window.backup.copy.management.retention.labels.weekly = hàng tuần
 
 journal.window.backup.copy.management.rotate.confirm.action = thay khóa
 
-journal.window.backup.copy.management.rotate.confirm.body = khóa cũ sẽ ngừng hoạt động ngay, và bạn không cần khóa cũ để tạo khóa mới ở đây. bản sao lưu hiện có vẫn còn nguyên vẹn và mở bằng khóa mới, không cần sao lưu lại toàn bộ. hãy lưu và xác nhận khóa mới ở màn hình tiếp theo trước khi rời đi.
+journal.window.backup.copy.management.rotate.confirm.body = lưu và xác nhận khóa mới ở màn hình tiếp theo trước khi rời đi. sau khi thay khóa cũ, cả khóa cũ lẫn khóa mới đều không thể khôi phục nhật ký của bạn trên máy tính mới cho đến khi lần sao lưu tiếp theo hoàn tất. nếu sao lưu đang tạm dừng, hãy tiếp tục để tạo lần sao lưu mới.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = giữ khóa hiện tại
 
@@ -1994,11 +1994,11 @@ journal.window.backup.copy.management.rotate.confirm.title = thay khóa khôi ph
 
 journal.window.backup.copy.management.rotate.failed.changing = chưa hoàn tất việc đổi sang khóa khôi phục mới. chọn "xem khóa khôi phục" và lưu khóa mới, đồng thời giữ cả khóa cũ. thay khóa lại một lần nữa để hoàn tất với cùng khóa mới đó. nếu vẫn không được, hãy nhờ trợ giúp.
 
-journal.window.backup.copy.management.rotate.failed.replaced = chọn "xem khóa khôi phục" và lưu khóa hiện ra. đó là khóa mở bản sao lưu của bạn hiện tại.
+journal.window.backup.copy.management.rotate.failed.replaced = chọn "xem khóa khôi phục" và lưu khóa hiện ra. đó là khóa khôi phục hiện tại của bạn, có thể khôi phục sau khi lần sao lưu bằng khóa này hoàn tất.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = khóa khôi phục của bạn chưa được thay thế. hãy giữ khóa đã lưu.
 
-journal.window.backup.copy.management.rotate.key.caption = khóa cũ sẽ ngừng hoạt động ngay, và bạn không cần khóa cũ để tạo khóa mới ở đây. bản sao lưu hiện có vẫn còn nguyên vẹn và mở bằng khóa mới, không cần sao lưu lại toàn bộ.
+journal.window.backup.copy.management.rotate.key.caption = sau khi bạn thay khóa, khóa cũ sẽ không còn khôi phục được bản sao lưu của bạn. bạn không cần khóa cũ để tạo khóa mới ở đây. bản sao lưu của bạn vẫn còn nguyên vẹn, và lần sao lưu tiếp theo chỉ thêm phần mới. nếu bạn còn để lại bản sao lưu ở nơi lưu trữ cũ, hãy giữ khóa bạn đã dùng khi đó.
 
 journal.window.backup.copy.management.rotate.key.summary = thay khóa khôi phục của bạn
 
@@ -3619,7 +3619,7 @@ journal.window.talent.story.notes.recorded.app = đã ghi nhận: { $date } · {
 
 journal.window.talent.story.speech.named = { $name } đã nói: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = người nói { $speaker }, chưa được nhật ký nhận diện, đã nói: "{ $quote }"
+journal.window.talent.story.speech.numbered = người nói { $speaker } đã nói: "{ $quote }"
 
 journal.window.talent.story.speech.owner = bạn đã nói: "{ $quote }"
 
@@ -3642,3 +3642,34 @@ journal.window.backup.linked.chronicle = sao lưu đã dừng vì chronicle là 
 journal.window.backup.linked.folders = bản sao lưu gần nhất đã lưu liên kết tới các thư mục này nhưng không đưa nội dung bên trong vào: { $folders }
 
 journal.window.backup.copy.action.labels.confirm.key = xác nhận khóa
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+        *[other] { $count } thay đổi chưa lưu
+    }
+
+journal.window.backup.copy.management.rotate.confirm.leak = người đã mở hoặc sao chép bản sao lưu của bạn vẫn có thể đọc phần đã sao chép. nếu người đó cũng truy cập được nơi lưu trữ bản sao lưu, họ có thể đọc phần còn lại và mọi bản sao lưu mới hơn, và có khả năng xóa tất cả.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = bất kỳ ai đăng nhập được vào trang quản lý dịch vụ với tư cách bạn đều có thể truy cập nơi lưu trữ bản sao lưu của bạn. nếu người khác có thể làm vậy, hãy chặn họ ở đó trước khi thay khóa. bảo đảm chỉ có bạn mới mở được email, vì mã đăng nhập được gửi tới đó. sau đó, gỡ mọi email hoặc passkey không phải của bạn trong trang quản lý dịch vụ, và đăng xuất mọi thiết bị khác. nếu không gỡ được mục nào, vẫn thay khóa và nhờ trợ giúp. bây giờ hãy thay khóa, kể cả khi bạn đã thay trước khi làm các bước này. người đã mở bản sao lưu của bạn vẫn có khả năng truy cập nơi lưu trữ bản sao lưu trong tối đa ba ngày nữa, và có thể tìm thấy khóa mới trong lần sao lưu tiếp theo. nếu có khả năng ai đó đã mở bản sao lưu, hãy thay khóa một lần nữa sau ba ngày.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = để ngăn người đó truy cập nơi lưu trữ của bạn, trước tiên hãy thay xong khóa và lưu khóa mới. sau đó, tạo thông tin xác thực mới tại nhà cung cấp lưu trữ của bạn, nhập vào đây bằng "đổi nơi lưu trữ", rồi xóa ngay thông tin xác thực cũ ở đó.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = nếu người khác có thể đang giữ khóa cũ của bạn, chỉ thay khóa có thể không đủ
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = hoàn tất việc thay khóa này trước. khi xong, bạn có thể xem ngay tại đây cách ngăn người khác truy cập nơi lưu trữ của bạn.
+
+journal.window.backup.copy.management.rotate.failed.left = khóa khôi phục của bạn không được thay, vì thiết lập sao lưu đã thay đổi hoặc không kiểm tra được. chọn lại "thay khóa khôi phục" và đọc nội dung hiện ra trước. nếu tình trạng này lặp lại, hãy nhờ trợ giúp.
+
+journal.window.backup.copy.management.rotate.left.at = một lần thay khóa không hoàn tất ở nơi lưu trữ cũ của bạn, "{ $where }".
+
+journal.window.backup.copy.management.rotate.left.body = bạn có thể thay khóa ở đây. nếu bản sao lưu cũ vẫn còn, nhật ký của bạn sẽ từ bỏ bản đó: không thể dùng lại được nữa, khóa mới sẽ không mở được, và người có khóa cũ vẫn có thể mở. nếu bạn vẫn có thể cần bản sao lưu đó, hãy nhờ trợ giúp trước.
+
+journal.window.backup.copy.management.rotate.left.earlier = một lần thay khóa không hoàn tất ở nơi lưu trữ cũ của bạn.
+
+journal.window.backup.copy.management.rotate.left.hosted = một lần thay khóa không hoàn tất trong bản sao lưu được mã hóa cũ của bạn, do sol pbc vận hành.
+
+journal.window.backup.copy.management.rotate.left.refused = nhật ký của bạn không thể sao lưu vào nơi lưu trữ này nên đã không lưu gì. nơi này có thể đang có bản sao lưu cần khóa khôi phục cũ, hoặc không kiểm tra được. thử lại, hoặc chọn bucket hoặc thư mục khác. nếu vẫn không được, hãy nhờ trợ giúp.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = nhật ký của bạn không thể sao lưu vào nơi lưu trữ này. nơi này có bản sao lưu mà nhật ký đã từ bỏ khi bạn thay khóa khôi phục. chọn bucket hoặc thư mục khác.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = nhật ký của bạn không thể quay lại bản sao lưu được mã hóa cũ của bạn, do sol pbc vận hành, hoặc không kiểm tra được. thử lại, và nếu vẫn không được, hãy nhờ trợ giúp.

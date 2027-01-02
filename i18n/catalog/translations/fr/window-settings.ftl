@@ -4463,7 +4463,7 @@ journal.window.sources.catalog.category.notes = notes
 
 journal.window.sources.catalog.category.popular = populaires
 
-journal.window.sources.catalog.device.audio.desc = audio du micro, plus le son de l’ordinateur sur windows (inclus avec l’écran sur linux)
+journal.window.sources.catalog.device.audio.desc = audio du microphone, plus le son de l’ordinateur sur mac, windows et linux
 
 journal.window.sources.catalog.device.browsers.desc = pages des sites choisis avec l’extension solstone
 
@@ -4483,7 +4483,7 @@ journal.window.sources.catalog.device.safari.desc = pages des sites choisis dans
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = images de l’écran et apps actives sur ordinateur (son de l’ordinateur sur mac, son sur linux) ; partage d’écran mobile
+journal.window.sources.catalog.device.screen.desc = images de l’écran et apps actives sur ordinateur ; partage d’écran sur mobile
 
 journal.window.sources.catalog.device.screenshots.desc = captures d’écran de ton appareil
 

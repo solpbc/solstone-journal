@@ -583,3 +583,7 @@ journal.windows.page.failed = आपका जर्नल आपके ब्�
 journal.windows.page.pending = आपके ब्राउज़र से पेज खुलने की प्रतीक्षा है…
 
 journal.windows.status.retrying = आपके जर्नल की स्थिति की जाँच नहीं हो सकी। यह विंडो कोशिश करती रहेगी।
+
+journal.windows.stop.failed = पुष्टि नहीं हो सकी कि आपका जर्नल रुक गया है। फिर कोशिश करने से पहले यहाँ उसकी स्थिति जाँचें।
+
+journal.windows.updates.restore.failed = आपके जर्नल के चलने की स्थिति बदल गई हो सकती है। फिर कोशिश करने से पहले "चलने की स्थिति" जाँचें।

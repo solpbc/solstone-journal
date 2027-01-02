@@ -1192,7 +1192,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = ဖွင့်ထ�
 
 journal.window.agents.visible.text.where.is.this.agent = ဤအေးဂျင့် မည်သည့်နေရာတွင် ရှိသနည်း။
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = အေးဂျင့်က မည်သည့်လမ်းကြောင်း သုံးသည်ဖြစ်စေ ကြည့်ခွင့်ပေးထားသည့် အရာကိုသာ ဖတ်သည်။
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = အေးဂျင့်သည် သင် ကြည့်ခွင့်ပေးထားသည့် အရာကိုသာ ဖတ်သည်။
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = ဝန်ဆောင်မှုစာမျက်နှာတွင် အတည်ပြုပြီးလျှင် ဤနေရာတွင် ပွင့်လာမည်။
 
@@ -2494,7 +2494,7 @@ journal.window.talent.story.notes.recorded.app = မှတ်တမ်းရက�
 
 journal.window.talent.story.speech.named = { $name } က ပြောခဲ့သည်။ "{ $quote }"
 
-journal.window.talent.story.speech.numbered = ဂျာနယ်က မည်သူဖြစ်ကြောင်း မသတ်မှတ်ရသေးသည့် ပြောသူ { $speaker } က ပြောခဲ့သည်။ "{ $quote }"
+journal.window.talent.story.speech.numbered = ပြောသူ { $speaker } က ပြောခဲ့သည်: "{ $quote }"
 
 journal.window.talent.story.speech.owner = ကိုယ်တိုင် ပြောခဲ့သည်။ "{ $quote }"
 
@@ -4634,3 +4634,8 @@ journal.window.agents.activity.item.activity = { $name } ရှိ လုပ်�
 journal.window.agents.activity.partial = { $quantity ->
    *[other] ဤစုစုပေါင်းများသည် နောက်ဆုံး တောင်းဆိုချက် { $count } ခုအတွက် ဖြစ်သည်။
 }
+
+journal.window.agents.permission.unsaved.count =
+    { $quantity ->
+       *[other] ပြောင်းလဲမှု { $count } ခု မသိမ်းရသေးပါ
+    }

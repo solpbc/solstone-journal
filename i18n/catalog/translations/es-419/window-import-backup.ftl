@@ -119,7 +119,7 @@ journal.window.backup.copy.hosted.open.portal = abrir el portal de servicios
 
 journal.window.backup.copy.management.rotate.confirm.action = reemplazar clave
 
-journal.window.backup.copy.management.rotate.confirm.body = tu clave anterior deja de funcionar de inmediato y no la necesitas para crear una nueva aquí. tus copias de seguridad actuales quedan intactas y se abren con la clave nueva, sin volver a respaldar todo. guarda y confirma la clave nueva en la siguiente pantalla antes de salir.
+journal.window.backup.copy.management.rotate.confirm.body = guarda y confirma la clave nueva en la siguiente pantalla antes de salir. una vez que se reemplace la clave anterior, ninguna de las dos claves podrá restaurar tu diario en una computadora nueva hasta que termine tu siguiente copia de seguridad. si la copia de seguridad está en pausa, reanúdala para hacer una.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = conservar clave actual
 
@@ -1467,7 +1467,7 @@ journal.window.backup.copy.management.pause.caption = detiene las copias de segu
 
 journal.window.backup.copy.management.pause.title = pausar la copia de seguridad
 
-journal.window.backup.copy.management.paused.body = las copias de seguridad quedan en pausa hasta que reanudes. tu copia queda intacta y todavía puedes restaurarla.
+journal.window.backup.copy.management.paused.body = no se ejecuta ninguna copia de seguridad hasta que reanudes. tu copia de seguridad queda como estaba.
 
 journal.window.backup.copy.management.paused.hosted.note = pausar no desactiva la copia de seguridad cifrada en el portal de servicios.
 
@@ -1483,7 +1483,7 @@ journal.window.backup.copy.management.retention.labels.monthly = mensual
 
 journal.window.backup.copy.management.retention.labels.weekly = semanal
 
-journal.window.backup.copy.management.rotate.key.caption = la clave anterior deja de funcionar de inmediato. no la necesitas para crear una nueva aquí. tus copias de seguridad quedan intactas y se abren con la nueva clave, sin volver a hacer una copia de todo.
+journal.window.backup.copy.management.rotate.key.caption = una vez que reemplaces tu clave, la anterior deja de restaurar tu copia de seguridad. no la necesitas para crear una nueva aquí. tu copia de seguridad queda intacta y la siguiente solo agrega lo nuevo. si dejaste una en un almacenamiento anterior, conserva la clave que tenías entonces.
 
 journal.window.backup.copy.management.rotate.key.summary = reemplazar tu clave de recuperación
 
@@ -5499,7 +5499,7 @@ journal.window.backup.copy.destination.reason.labels.credentials.refused = el de
 
 journal.window.backup.copy.management.rotate.failed.changing = no terminó el cambio a una clave de recuperación nueva. elige "ver la clave de recuperación" y guarda la nueva, y conserva también la anterior. vuelve a reemplazar la clave para terminar con esa misma clave nueva. si no funciona, pide ayuda.
 
-journal.window.backup.copy.management.rotate.failed.replaced = elige "ver la clave de recuperación" y guarda la clave que muestra. ahora es la que abre tu copia de seguridad.
+journal.window.backup.copy.management.rotate.failed.replaced = elige "ver la clave de recuperación" y guarda la que muestra. ahora es tu clave y puede restaurar cuando termine una copia hecha con ella.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = no se reemplazó tu clave de recuperación. conserva la que guardaste.
 
@@ -5658,3 +5658,29 @@ journal.window.backup.linked.folders = la última copia de seguridad guardó los
 journal.window.import.detail.merge.choices.hidden = los lugares o nombres que ocultaste en el archivo comprimido también están ocultos aquí.
 
 journal.window.backup.copy.action.labels.confirm.key = confirmar clave
+
+journal.window.backup.copy.management.rotate.confirm.leak = alguien que ya abrió o copió tu copia de seguridad todavía puede leer lo que copió. si esa persona también puede acceder al lugar donde está guardada, puede leer el resto y cada copia de seguridad más reciente, y tal vez pueda eliminar todo.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = cualquiera que pueda iniciar sesión como tú en el portal de servicios puede acceder al lugar donde está guardada tu copia de seguridad. si otra persona pudiera hacerlo, quítale el acceso ahí antes de reemplazar tu clave. asegúrate de que solo tú puedas abrir tu correo electrónico, porque ahí llegan los códigos de inicio de sesión. luego quita cualquier correo electrónico o llave de acceso en el portal de servicios que no te pertenezca y cierra sesión en todos los demás dispositivos. si no puedes quitar alguno, reemplaza tu clave de todos modos y busca ayuda. ahora reemplaza tu clave, incluso si ya la reemplazaste antes de estos pasos. alguien que ya abrió tu copia de seguridad todavía podría acceder al lugar donde está guardada por hasta tres días más, y podría encontrar tu clave nueva en tu siguiente copia de seguridad. si alguien pudo haberla abierto, reemplaza tu clave una vez más después de tres días.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = para mantener a esa persona fuera de tu almacenamiento, primero termina de reemplazar tu clave y guarda la nueva. luego crea credenciales nuevas en tu proveedor de almacenamiento, ingrésalas aquí con "cambiar destino" y elimina de inmediato las anteriores ahí.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = si otra persona pudiera tener tu clave anterior, reemplazarla podría no ser suficiente
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = termina esto primero. cuando esté listo, aquí podrás leer cómo mantener a alguien fuera de tu almacenamiento.
+
+journal.window.backup.copy.management.rotate.failed.left = no se reemplazó tu clave de recuperación porque la configuración de tu copia de seguridad cambió o no se pudo revisar. elige "reemplazar la clave de recuperación" de nuevo y lee primero lo que dice. si esto vuelve a pasar, busca ayuda.
+
+journal.window.backup.copy.management.rotate.left.at = un cambio de clave nunca terminó en tu almacenamiento anterior, "{ $where }".
+
+journal.window.backup.copy.management.rotate.left.body = puedes reemplazar tu clave aquí. si tu copia de seguridad anterior todavía existe, tu diario la abandona: no podrá volver a usarla, tu clave nueva no la abrirá y alguien con una clave anterior todavía podría abrirla. si todavía pudieras necesitarla, busca ayuda primero.
+
+journal.window.backup.copy.management.rotate.left.earlier = un cambio de clave nunca terminó en tu almacenamiento anterior.
+
+journal.window.backup.copy.management.rotate.left.hosted = un cambio de clave nunca terminó en tu copia de seguridad cifrada anterior, operada por sol pbc.
+
+journal.window.backup.copy.management.rotate.left.refused = tu diario no puede hacer copias de seguridad en este almacenamiento, así que no se guardó nada. este almacenamiento puede tener una copia de seguridad que necesita una clave de recuperación anterior, o no se pudo revisar. vuelve a intentarlo o elige otro bucket u otra carpeta. si eso no funciona, busca ayuda.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = tu diario no puede hacer copias de seguridad en este almacenamiento. ahí hay una copia de seguridad que tu diario abandonó cuando reemplazaste tu clave de recuperación. elige otro bucket u otra carpeta.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = tu diario no puede volver a tu copia de seguridad cifrada anterior, operada por sol pbc, o no se pudo revisar. vuelve a intentarlo y, si eso no funciona, busca ayuda.

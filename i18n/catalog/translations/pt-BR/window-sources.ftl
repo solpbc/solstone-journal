@@ -496,7 +496,7 @@ journal.window.sources.catalog.category.notes = notas
 
 journal.window.sources.catalog.category.popular = populares
 
-journal.window.sources.catalog.device.audio.desc = áudio do microfone, mais o som do computador no windows (no linux, vem junto com a tela)
+journal.window.sources.catalog.device.audio.desc = áudio do microfone, mais o som do computador no mac, no windows e no linux
 
 journal.window.sources.catalog.device.browsers.desc = páginas de sites que você escolhe com a extensão solstone
 
@@ -518,7 +518,7 @@ journal.window.sources.catalog.device.safari.desc = páginas de sites que você 
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = imagens da tela e apps ativos no computador (com o som do computador no mac, e o som no linux); compartilhamento da tela no celular
+journal.window.sources.catalog.device.screen.desc = imagens da tela e apps ativos no computador; compartilhamento da tela no celular
 
 journal.window.sources.catalog.device.screenshots.desc = capturas de tela do seu dispositivo
 
@@ -3189,7 +3189,7 @@ journal.window.tiles.add.file.too.large = esse arquivo passa do limite de 6 MB. 
 
 journal.window.tiles.add.heading = adicionar um tile
 
-journal.window.tiles.add.intro = os tiles rodam em modo somente leitura no app solstone. nada é executado até você abrir.
+journal.window.tiles.add.intro = um tile pode ler seu diário, mas não pode alterá-lo, e só é executado quando você o abre no app solstone.
 
 journal.window.tiles.add.pin.checkbox = também fixar no início do app solstone
 
@@ -3297,7 +3297,7 @@ journal.window.tiles.offers.dismissed = sugestão dispensada.
 
 journal.window.tiles.offers.heading = tiles para experimentar
 
-journal.window.tiles.offers.note = escolha um tile para adicionar ao seu diário. ele só é executado quando você o abre.
+journal.window.tiles.offers.note = um tile pode ler seu diário, mas não pode alterá-lo, e só é executado quando você o abre.
 
 journal.window.tiles.offers.public = seu diário baixa este tile público quando você o adiciona.
 
@@ -3375,7 +3375,7 @@ journal.window.tiles.suggested.heading = sugeridos pelos seus agentes
 
 journal.window.tiles.suggested.meta = sugerido por { $agent } · ainda não adicionado
 
-journal.window.tiles.suggested.note = nada é executado até você adicionar e abrir. os agentes não podem adicionar nem fixar tiles por conta própria.
+journal.window.tiles.suggested.note = um tile pode ler seu diário, mas não pode alterá-lo, e só é executado quando você o abre. os agentes não podem adicionar nem fixar tiles por conta própria.
 
 journal.window.tiles.suggested.receipt.added = { $name } adicionado.
 
@@ -3589,3 +3589,11 @@ journal.window.sources.bluesky.likes.trash = abrir lixeira
 journal.window.sources.bluesky.likes.undo = recuperar estas curtidas
 
 journal.window.sources.bluesky.likes.unknown = publicação indisponível
+
+journal.window.tiles.offers.action.restore = trazer de volta
+
+journal.window.tiles.offers.action.restore.named = trazer de volta { $name }
+
+journal.window.tiles.offers.dismissed.heading = dispensados
+
+journal.window.tiles.offers.restored = { $name } voltou para "tiles para experimentar".

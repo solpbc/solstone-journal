@@ -106,7 +106,7 @@ journal.window.tiles.add.file.too.large = ese archivo supera el límite de 6 MB.
 
 journal.window.tiles.add.heading = agregar un mosaico
 
-journal.window.tiles.add.intro = los mosaicos se ejecutan en solo lectura en la app de solstone. no se ejecuta nada hasta que lo abras.
+journal.window.tiles.add.intro = un mosaico puede leer tu diario, pero no puede cambiarlo, y solo se ejecuta cuando lo abres en la app de solstone.
 
 journal.window.tiles.add.pin.checkbox = anclar también en inicio en la app de solstone
 
@@ -220,7 +220,7 @@ journal.window.tiles.suggested.heading = sugeridos por tus agentes
 
 journal.window.tiles.suggested.meta = sugerido por { $agent } · todavía no se agregó
 
-journal.window.tiles.suggested.note = no se ejecuta nada hasta que lo agregues y lo abras. los agentes no pueden agregar ni anclar mosaicos por su cuenta.
+journal.window.tiles.suggested.note = un mosaico puede leer tu diario, pero no puede cambiarlo, y solo se ejecuta cuando lo abres. los agentes no pueden agregar ni anclar mosaicos por su cuenta.
 
 journal.window.tiles.suggested.receipt.added = se agregó { $name }.
 
@@ -257,7 +257,7 @@ journal.window.view.tiles.label = mosaicos
 journal.window.view.tiles.source = se basa en Web Tiles, un estándar abierto
 journal.window.tiles.offers.dismissed = sugerencia descartada.
 journal.window.tiles.offers.heading = mosaicos para probar
-journal.window.tiles.offers.note = elige un mosaico para agregar a tu diario. solo se ejecuta cuando lo abres.
+journal.window.tiles.offers.note = un mosaico puede leer tu diario, pero no puede cambiarlo, y solo se ejecuta cuando lo abres.
 journal.window.tiles.offers.public = tu diario descarga este mosaico público cuando lo agregas.
 journal.window.tiles.offers.unavailable = no se pudieron cargar los mosaicos para probar.
 
@@ -272,3 +272,11 @@ journal.window.tiles.suggested.action.add.named = agregar { $name }
 journal.window.tiles.suggested.action.add.pin.named = agregar y anclar { $name }
 
 journal.window.tiles.suggested.action.dismiss.named = descartar { $name }
+
+journal.window.tiles.offers.action.restore = volver a mostrar
+
+journal.window.tiles.offers.action.restore.named = volver a mostrar { $name }
+
+journal.window.tiles.offers.dismissed.heading = descartados
+
+journal.window.tiles.offers.restored = { $name } está de vuelta en "mosaicos para probar".

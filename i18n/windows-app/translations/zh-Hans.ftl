@@ -564,3 +564,7 @@ journal.windows.page.failed = 无法在浏览器中打开你的 journal。
 journal.windows.page.pending = 正在等待浏览器打开页面…
 
 journal.windows.status.retrying = 无法检查你的 journal 状态。此窗口会继续重试。
+
+journal.windows.stop.failed = 无法确认你的 journal 是否已停止。重试前，先在这里检查其状态。
+
+journal.windows.updates.restore.failed = 你的 journal 运行状态可能已更改。重试前，先检查“运行状态”。

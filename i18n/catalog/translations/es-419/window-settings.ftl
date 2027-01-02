@@ -6886,9 +6886,9 @@ journal.window.sources.catalog.sync.status.available = sin conectar
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.audio.desc = audio del micrófono, más sonido de computadora en windows (incluido con pantalla en linux)
+journal.window.sources.catalog.device.audio.desc = audio del micrófono, más sonido de computadora en mac, windows y linux
 
-journal.window.sources.catalog.device.screen.desc = fotogramas de pantalla y apps activas en computadora (sonido de computadora en mac; sonido en linux); compartir pantalla en móvil
+journal.window.sources.catalog.device.screen.desc = fotogramas de pantalla y apps activas en computadora; compartir pantalla en móvil
 
 journal.window.sources.catalog.device.location.desc = lugares que visitas
 

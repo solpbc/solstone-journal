@@ -3917,7 +3917,7 @@ journal.window.sources.catalog.category.notes = โน้ต
 
 journal.window.sources.catalog.category.popular = ยอดนิยม
 
-journal.window.sources.catalog.device.audio.desc = เสียงไมโครโฟน พร้อมเสียงคอมพิวเตอร์บน windows (รวมกับหน้าจอบน linux)
+journal.window.sources.catalog.device.audio.desc = เสียงไมโครโฟน พร้อมเสียงจากคอมพิวเตอร์บน mac, windows และ linux
 
 journal.window.sources.catalog.device.browsers.desc = หน้าจากเว็บไซต์ที่คุณเลือกด้วยส่วนขยาย solstone
 
@@ -3937,7 +3937,7 @@ journal.window.sources.catalog.device.safari.desc = หน้าจากเว�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = เฟรมภาพหน้าจอและแอปที่ใช้งานบนเดสก์ท็อป (พร้อมเสียงคอมพิวเตอร์บน mac และเสียงบน linux) บนมือถือเป็นการแชร์หน้าจอ
+journal.window.sources.catalog.device.screen.desc = เฟรมภาพหน้าจอและแอปที่ใช้งานบนเดสก์ท็อป บนมือถือเป็นการแชร์หน้าจอ
 
 journal.window.sources.catalog.device.screenshots.desc = ภาพหน้าจอจากอุปกรณ์ของคุณ
 

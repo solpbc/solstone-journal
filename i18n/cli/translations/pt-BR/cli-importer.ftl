@@ -3045,7 +3045,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- permissões de microfone ou de gravação de tela do macos
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, exceto o que está marcado para remoção acima
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- uma instalação restante do diário feita com pip, uv ou pipx
 
@@ -4418,3 +4418,7 @@ journal.cli.think.plan.muted = pular { $name } nas facetas em pausa: { $facets }
 journal.cli.think.plan.no.active = pular { $name } porque nenhuma faceta está ativa
 
 journal.cli.doctor.parakeet.not.used = este diário não usa o Parakeet neste computador
+
+journal.cli.setup.clean.confirm.label.recognition.files = arquivos de reconhecimento de fala e texto
+
+journal.cli.setup.clean.reason.journal.running = seu diário ainda está em execução. encerre o app do diário, ou pare seu diário se você o iniciou em um terminal, depois execute este comando novamente

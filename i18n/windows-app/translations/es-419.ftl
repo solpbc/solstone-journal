@@ -584,3 +584,7 @@ journal.windows.page.failed = no se pudo abrir tu diario en tu navegador.
 journal.windows.page.pending = esperando a que tu navegador abra la página…
 
 journal.windows.status.retrying = no se pudo revisar el estado de tu diario. esta ventana seguirá intentándolo.
+
+journal.windows.stop.failed = no se pudo confirmar si tu diario se detuvo. revisa su estado aquí antes de volver a intentarlo.
+
+journal.windows.updates.restore.failed = el estado de ejecución de tu diario pudo haber cambiado. revisa "estado de ejecución" antes de volver a intentarlo.

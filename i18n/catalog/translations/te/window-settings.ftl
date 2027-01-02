@@ -4774,7 +4774,7 @@ journal.window.sources.catalog.category.notes = నోట్‌లు
 
 journal.window.sources.catalog.category.popular = ప్రసిద్ధమైనవి
 
-journal.window.sources.catalog.device.audio.desc = మైక్రోఫోన్ ఆడియో, windows లో కంప్యూటర్ శబ్దంతో పాటు (linux లో స్క్రీన్‌తో కలిసి వస్తుంది)
+journal.window.sources.catalog.device.audio.desc = మైక్రోఫోన్ ఆడియో, అలాగే mac, windows, linux లో కంప్యూటర్ ధ్వని
 
 journal.window.sources.catalog.device.browsers.desc = solstone ఎక్స్‌టెన్షన్‌తో మీరు ఎంచుకున్న సైట్ల పేజీలు
 
@@ -4794,7 +4794,7 @@ journal.window.sources.catalog.device.safari.desc = Safari లో మీరు �
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = డెస్క్‌టాప్‌లో స్క్రీన్ ఫ్రేమ్‌లు, యాక్టివ్ యాప్‌లు (macలో కంప్యూటర్ సౌండ్, linuxలో సౌండ్); మొబైల్‌లో స్క్రీన్ షేరింగ్
+journal.window.sources.catalog.device.screen.desc = డెస్క్‌టాప్‌లో స్క్రీన్ ఫ్రేమ్‌లు, యాక్టివ్ యాప్‌లు; మొబైల్‌లో స్క్రీన్ షేరింగ్
 
 journal.window.sources.catalog.device.screenshots.desc = మీ పరికరంలోని స్క్రీన్‌షాట్‌లు
 

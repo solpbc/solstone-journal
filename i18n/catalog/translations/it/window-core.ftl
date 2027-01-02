@@ -4911,7 +4911,7 @@ journal.window.tiles.add.file.too.large = quel file supera il limite di 6 MB. sc
 
 journal.window.tiles.add.heading = aggiungi un riquadro
 
-journal.window.tiles.add.intro = i riquadri vengono eseguiti in sola lettura nell'app di solstone. non parte nulla finché non lo apri.
+journal.window.tiles.add.intro = un riquadro può leggere il tuo diario ma non può modificarlo, e viene eseguito solo quando lo apri nell'app di solstone.
 
 journal.window.tiles.add.pin.checkbox = fissa anche nella schermata di inizio dell'app di solstone
 
@@ -5025,7 +5025,7 @@ journal.window.tiles.suggested.heading = suggeriti dai tuoi agenti
 
 journal.window.tiles.suggested.meta = suggerito da { $agent } · non ancora aggiunto
 
-journal.window.tiles.suggested.note = non parte nulla finché non lo aggiungi e lo apri. gli agenti non possono aggiungere o fissare riquadri da soli.
+journal.window.tiles.suggested.note = un riquadro può leggere il tuo diario ma non può modificarlo, e viene eseguito solo quando lo apri. gli agenti non possono aggiungere o fissare riquadri da soli.
 
 journal.window.tiles.suggested.receipt.added = aggiunto { $name }.
 
@@ -5177,7 +5177,7 @@ journal.window.view.memories.label = ricordi
 journal.window.view.memories.source = dai tuoi dispositivi e dalle importazioni
 journal.window.tiles.offers.dismissed = suggerimento ignorato.
 journal.window.tiles.offers.heading = riquadri da provare
-journal.window.tiles.offers.note = scegli un riquadro da aggiungere al tuo diario. viene eseguito solo quando lo apri.
+journal.window.tiles.offers.note = un riquadro può leggere il tuo diario ma non può modificarlo, e viene eseguito solo quando lo apri.
 journal.window.tiles.offers.public = il tuo diario scarica questo riquadro pubblico quando lo aggiungi.
 journal.window.tiles.offers.unavailable = non è stato possibile caricare i riquadri da provare.
 
@@ -5830,3 +5830,11 @@ journal.window.home.week.navigation.saved = apri la pagina salvata per la { $wee
 journal.window.home.week.search.pending = la modifica è stata salvata, ma la ricerca potrebbe ancora mostrare i vecchi risultati. riprova o chiedi aiuto.
 
 journal.window.home.week.trash.pending = alcuni ricordi salvati e alcune citazioni sono nascosti finché il tuo diario non potrà controllare cosa è cambiato nel cestino.
+
+journal.window.tiles.offers.action.restore = mostra di nuovo
+
+journal.window.tiles.offers.action.restore.named = mostra di nuovo { $name }
+
+journal.window.tiles.offers.dismissed.heading = ignorati
+
+journal.window.tiles.offers.restored = { $name } è di nuovo in "riquadri da provare".

@@ -1965,7 +1965,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- autorisations macos pour le microphone ou l’enregistrement de l’écran
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, sauf les éléments à retirer indiqués ci-dessus
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- une installation restante du journal via pip, uv ou pipx
 
@@ -4160,3 +4160,7 @@ journal.cli.think.plan.muted = ignorer { $name } pour les facettes en pause : {
 journal.cli.think.plan.no.active = ignorer { $name }, car aucune facette n’est active
 
 journal.cli.transcribe.parakeet.not.installed = les fichiers vocaux de Parakeet ne sont pas sur cet ordinateur. télécharge-les avec { $command }, puis relance cette commande.
+
+journal.cli.setup.clean.confirm.label.recognition.files = fichiers de reconnaissance vocale et de reconnaissance de texte
+
+journal.cli.setup.clean.reason.journal.running = ton journal est encore en cours d’exécution. quitte l’app journal, ou arrête ton journal si tu l’as lancé dans un terminal, puis exécute de nouveau cette commande

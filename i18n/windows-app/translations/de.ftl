@@ -583,3 +583,7 @@ journal.windows.page.failed = dein Journal konnte nicht in deinem Browser geöff
 journal.windows.page.pending = wartet darauf, dass dein Browser die Seite öffnet…
 
 journal.windows.status.retrying = der Status deines Journals konnte nicht geprüft werden. dieses Fenster versucht es weiter.
+
+journal.windows.stop.failed = es konnte nicht bestätigt werden, dass dein Journal gestoppt wurde. prüfe seinen Status hier, bevor du es noch einmal versuchst.
+
+journal.windows.updates.restore.failed = der Laufzustand deines Journals hat sich möglicherweise geändert. prüfe den Laufzustand, bevor du es noch einmal versuchst.
