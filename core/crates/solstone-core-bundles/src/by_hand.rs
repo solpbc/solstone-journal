@@ -43,12 +43,15 @@ const ALL: &[Bit] = &[
     Say("with.solstone"),
     Heading("without.solstone"),
     Say("get.program"),
+    Say("trust"),
     Say("terminal"),
     Say("windows"),
     Say("names.alike"),
+    Say("parts"),
     Say("how.to.type"),
     Say("version"),
     Type("age --version"),
+    Heading("part.one"),
     Step("go.there"),
     Step("new.folder"),
     Type(
@@ -77,29 +80,61 @@ done"#,
     ),
     InStep("list.worked"),
     InStep("list.open"),
-    Step("pieces"),
+    Step("names"),
+    Type(r#"age -d -o "$out/names.txt" names.age"#),
+    Step("passwords"),
     Type(
-        r#"find pieces -name '[0-9a-f]*.age' | sort | while read -r piece; do
-  age -d -i "$out/keys.txt" -o "$out/piece.tar" "$piece" &&
-    tar -xpf "$out/piece.tar" -C "$out" ||
-    echo "not everything came out of $piece"
+        r#"for password in passwords/*.age; do
+  to="$out/$(basename "$password" .age)"
+  mkdir -p "$to"
+  age -d "$password" | head -n 1 > "$to/password.txt"
 done"#,
     ),
+    InStep("passwords.wrong"),
+    // Whoever does the rest in this window could read the key and the
+    // passphrase there.
+    Step("close"),
+    Heading("part.two"),
+    Step("again.there"),
+    Type(
+        r#"export LC_MESSAGES=C
+out="$HOME/recovered"
+umask 077"#,
+    ),
+    Step("whose"),
+    // A piece says itself whose it is, at its start.
+    Type(
+        r#"find pieces -name '[0-9a-f]*.age' | sort | while read -r piece; do
+  first=$(age -d -i "$out/keys.txt" "$piece" | head -c 65536 |
+    tar -tf - | head -n 1)
+  echo "$piece $first"
+done 2> /dev/null > "$out/pieces.txt""#,
+    ),
+    Step("unpack"),
+    Type(
+        r#"unpack() {
+  while read -r piece rest; do
+    age -d -i "$out/keys.txt" -o "$out/piece.tar" "$piece" &&
+      tar -xpf "$out/piece.tar" -C "$out" ||
+      echo "not everything came out of $piece"
+  done
+}"#,
+    ),
+    Step("lists"),
+    Type(
+        r#"grep '^[^ ]* [0-9a-f]*/list/' "$out/pieces.txt" | unpack
+grep -oH '"name":"[^"]*"' "$out"/*/list/1/bundle.json"#,
+    ),
+    InStep("lists.newer"),
+    Step("pieces"),
+    Type(r#"unpack < "$out/pieces.txt""#),
+    InStep("pieces.one"),
+    Type(r#"grep ' LONG-NAME/' "$out/pieces.txt" | unpack"#),
     InStep("pieces.few"),
     InStep("pieces.full"),
     InStep("pieces.names"),
     InStep("pieces.damaged"),
     InStep("pieces.all"),
-    Step("passwords"),
-    Type(
-        r#"for password in passwords/*.age; do
-  to="$out/$(basename "$password" .age)/password.txt"
-  age -d "$password" | head -n 1 > "$to"
-done"#,
-    ),
-    InStep("passwords.wrong"),
-    Step("names"),
-    Type(r#"age -d -o "$out/names.txt" names.age"#),
     Step("big.files"),
     Type(
         r#"cd "$out"
@@ -111,11 +146,7 @@ done"#,
     ),
     InStep("big.files.size"),
     Step("remove.keys"),
-    Type(
-        r#"rm "$out/keys.txt" "$out/piece.tar"
-unset key"#,
-    ),
-    InStep("close"),
+    Type(r#"rm "$out/keys.txt" "$out/piece.tar" "$out/pieces.txt""#),
     Say("keep"),
     Heading("what.you.get"),
     Say("folders"),

@@ -1,12 +1,12 @@
 {
-  "description": "A text file on a drive, next to somebody's sealed files. It says how to get all of them back by hand, without the app. The end of step 9, after its commands.",
+  "description": "A text file on a drive, next to somebody's sealed files. It says how to get all of them back by hand, without the app. Step 8, the last one of part one. \"others\" means other archives. No command follows.",
   "context": "It is called README.txt and is read years later, maybe by somebody who never used the app and isn't used to a terminal, so every sentence stands alone. The commands between the sentences are the same in every language and aren't part of the messages. Whatever stands between straight double quotes is a file name, a command or what an English program says: keep it exactly as it is, in straight double quotes. Steps are called by their number.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "deefe2f0f0c9fba8a001c3b27e2b33a60f6c687d146063f34e05df0c93c855f2",
+  "source_revision": "4083882000182aa83237b7f9b97d743039fe766b7f36eb2bd394c317a77673fa",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

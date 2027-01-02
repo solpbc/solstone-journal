@@ -1932,12 +1932,42 @@ fn steps_by_hand(text: &str) -> Vec<String> {
         } else if let (Some(command), Some(step)) = (line.strip_prefix("     "), steps.last_mut()) {
             step.push_str(command);
             step.push('\n');
-        } else if steps.len() == 10 && line.starts_with("==") {
+        } else if steps.len() == 15 && line.starts_with("==") {
             break;
         }
     }
-    assert_eq!(steps.len(), 10);
+    assert_eq!(steps.len(), 15);
     steps
+}
+
+/// What a terminal shows when somebody types these into it. The program only
+/// takes a passphrase from one.
+#[cfg(all(target_os = "linux", feature = "full-tests"))]
+fn typed_by_hand(steps: &[String], at: &Path, home: &Path, typed: &str) -> String {
+    use std::io::Write as _;
+    use std::process::{Command, Stdio};
+    let all = home.join("steps.sh");
+    fs::write(&all, steps.concat()).unwrap();
+    let mut terminal = Command::new("python3");
+    terminal
+        .args(["-c", "import pty, sys; pty.spawn(sys.argv[1:])", "bash"])
+        .arg(&all)
+        .current_dir(at)
+        .env_clear()
+        .env(
+            "PATH",
+            format!("{}:/usr/bin:/bin", home.join("programs").display()),
+        )
+        .env("HOME", home)
+        .env("LC_ALL", "C.UTF-8")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped());
+    let mut terminal = terminal.spawn().unwrap();
+    let mut keyboard = terminal.stdin.take().unwrap();
+    write!(keyboard, "{typed}").unwrap();
+    let shown = terminal.wait_with_output().unwrap();
+    drop(keyboard);
+    String::from_utf8_lossy(&shown.stdout).into_owned()
 }
 
 /// With only what's on the drive, the recovery key as somebody would type it,
@@ -2027,7 +2057,6 @@ fn by_hand_with_the_official_program() {
         let programs = home.path().join("programs");
         fs::create_dir(&programs).unwrap();
         symlink(&age, programs.join("age")).unwrap();
-        let path = format!("{}:/usr/bin:/bin", programs.display());
         let typed = match key == KEY {
             true => {
                 "0123 4567 89ab cdef ghjk mnpq rstv wxyz  oi23-4567-89AB-CDEF GHJK MNPQ RSTV WXYZ"
@@ -2052,39 +2081,27 @@ fn by_hand_with_the_official_program() {
             .to_owned();
         assert_eq!(text.contains(&passphrase), key == KEY);
 
-        // The program only takes a passphrase from a terminal.
-        let all = home.path().join("steps.sh");
-        fs::write(&all, steps.concat()).unwrap();
-        let mut terminal = Command::new("python3");
-        terminal
-            .args(["-c", "import pty, sys; pty.spawn(sys.argv[1:])", "bash"])
-            .arg(&all)
-            .current_dir(&ours)
-            .env_clear()
-            .env("PATH", &path)
-            .env("HOME", home.path())
-            .env("LC_ALL", "C.UTF-8")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped());
-        let mut terminal = terminal.spawn().unwrap();
-        let mut keyboard = terminal.stdin.take().unwrap();
         let is_closed = changed && key == KEY;
-        // Once for each list until one opens, for each password, and for the names.
+        // Once for each list until one opens, for the names, and for each password.
         let again = format!("{passphrase}\n").repeat(6);
-        write!(keyboard, "{typed}\n{again}").unwrap();
-        let shown = terminal.wait_with_output().unwrap();
-        drop(keyboard);
-        let shown = String::from_utf8_lossy(&shown.stdout).into_owned();
+        let all = format!("{typed}\n{again}");
+        let first = typed_by_hand(&steps[..8], &ours, home.path(), &all);
+        // In another window, where nobody typed the key.
+        let others = typed_by_hand(&steps[8..], &ours, home.path(), "");
         assert_eq!(
-            shown.contains("not everything came out of"),
+            others.contains("not everything came out of"),
             hurt || is_closed,
-            "{shown}"
+            "{others}"
         );
+        assert!(!others.contains(&passphrase));
+        let shown = first + &others;
         assert!([KEY, new].iter().all(|key| !shown.contains(key)));
         assert!(!shown.contains("AGE-SECRET-KEY"));
 
         let out = home.path().join("recovered");
-        assert!(!out.join("keys.txt").exists() && !out.join("piece.tar").exists());
+        for gone in ["keys.txt", "piece.tar", "pieces.txt"] {
+            assert!(!out.join(gone).exists(), "{gone}");
+        }
         if is_closed {
             let is_empty = |is: &Is| !matches!(is, Is::File(text, ..) if !text.is_empty());
             assert!(tree(&out).values().all(is_empty), "{shown}");

@@ -36850,7 +36850,7 @@ journal.window.archive.by.hand.what = this folder is a solstone archive. it was 
 
 journal.window.archive.by.hand.inside = in it are files that somebody chose to save. the journal itself isn't here.
 
-journal.window.archive.by.hand.needs = the files are sealed. only the recovery key of the solstone journal that saved them opens them. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
+journal.window.archive.by.hand.needs = the files are sealed. to open them, you need the recovery key of the solstone journal that used this drive last. it's 64 letters and numbers, and whoever has that journal was asked to keep it somewhere safe.
 
 journal.window.archive.by.hand.key.only.there = type that key only into solstone, or into the commands in this text. don't run a program that you find on this drive, whatever it's called.
 
@@ -36862,21 +36862,27 @@ journal.window.archive.by.hand.everything.back = getting everything back
 
 journal.window.archive.by.hand.get.solstone = solstone can do it for you. get it from https://solstone.app/install.
 
-journal.window.archive.by.hand.backup.first = if the journal that saved the files has a backup, restore it while you set up solstone. then plug in this drive, and the archive is there again.
+journal.window.archive.by.hand.backup.first = if the journal that used this drive last has a backup, restore it while you set up solstone. then plug in this drive, and the archive is there again.
 
-journal.window.archive.by.hand.with.solstone = without a backup, set up a new journal. then plug in this drive and open the archive view. it asks for the recovery key of the journal that saved the files, not of the new one. everything comes back into a folder that you choose, and nothing on this drive changes.
+journal.window.archive.by.hand.with.solstone = without a backup, set up a new journal. then plug in this drive, pick it in the archive view, and type the recovery key of the journal that used it last. you only do that once. from then on the drive belongs to the new journal and opens with that one's recovery key. if it had none yet, that's the key you typed, so keep it safe. any other journal stops using the drive. the new journal lists the files. they stay on this drive, and you can take out a copy of one of them or of everything.
 
 journal.window.archive.by.hand.without.solstone = without solstone
 
+journal.window.archive.by.hand.trust = only do this with an archive that's yours or from somebody you trust. somebody can make one that changes other files on your computer when you do these steps. solstone checks for that, and the steps don't. if you don't know whose it is, use solstone.
+
 journal.window.archive.by.hand.terminal = these steps are for the terminal, an app that's already on a mac or a linux computer.
 
-journal.window.archive.by.hand.windows = on windows, first copy this folder to the top of the c: disk. then use a linux terminal (WSL), and get age inside it. for step 1, type "cd /mnt/c/solstone-archive". your files end up in the linux home folder, so copy them out when you're done.
+journal.window.archive.by.hand.windows = on windows, first copy this folder to the top of the c: disk. then use a linux terminal (WSL), and get age inside it. for steps 1 and 9, type "cd /mnt/c/solstone-archive". your files end up in the linux home folder, so copy them out when you're done.
 
 journal.window.archive.by.hand.names.alike = if the files came from a linux computer, do all of this on linux. "A.jpg" and "a.jpg" can be two files there. on most macs and on windows they're one, and only the last one stays.
 
-journal.window.archive.by.hand.how.to.type = do the steps in order, all in one window. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5, 6, 7 and 9, nothing happens until you've entered the line "done".
+journal.window.archive.by.hand.parts = there are two parts. in the first one you type the recovery key. do that one yourself, in a window that nobody else and no AI agent uses or sees. the second part doesn't need the recovery key, so somebody else or an agent can do it for you. they can open everything in this archive, and the saved passwords too, but they never see the recovery key.
+
+journal.window.archive.by.hand.how.to.type = do the steps in order. commands start further in than the text around them. type or paste them one line at a time, and press return after each. in steps 5, 7, 10 and 14, nothing happens until you've entered the line that starts with "done".
 
 journal.window.archive.by.hand.version = first, see which age you have. it has to be 1.3 or later.
+
+journal.window.archive.by.hand.part.one = part one: with the recovery key
 
 journal.window.archive.by.hand.go.there = go to this folder. type "cd", a space, and drag the folder itself, "solstone-archive", into the window. then press return.
 
@@ -36894,27 +36900,41 @@ journal.window.archive.by.hand.passphrase.shown = the passphrase is the 64 lette
 
 journal.window.archive.by.hand.list = open the list of keys. it asks for the passphrase from step 4, and doesn't show it either. there are a few copies of the list, and it asks again for each one until one opens.
 
-journal.window.archive.by.hand.list.worked = if the last try gives no error, it worked. if it says "incorrect passphrase" every time, go back to step 3. if it keeps saying that, try any other recovery key from the same journal, older or newer. if none of them works, this archive needs a recovery key you don't have. for any other error, go back to step 1.
+journal.window.archive.by.hand.list.worked = if the last try gives no error, it worked. if it says "incorrect passphrase" every time, go back to step 3. if it keeps saying that, try any other recovery key you have: older, newer, or from another journal. if none of them works, this archive needs a recovery key you don't have. for any other error, go back to step 1.
 
 journal.window.archive.by.hand.list.open = the open keys are now in the new folder, in "keys.txt". if you stop or start over, delete that file first, and empty the trash if it went there.
 
-journal.window.archive.by.hand.pieces = open every piece and unpack it. this can take hours, and shows nothing if all goes well. it's finished when you can type again.
+journal.window.archive.by.hand.part.two = part two: without the recovery key
+
+journal.window.archive.by.hand.again.there = open a new window and go to this folder again, like in step 1. then type these lines. if you changed the second one in step 2, change it here too.
+
+journal.window.archive.by.hand.whose = your files are in sealed pieces, and each piece belongs to a folder with a long name. this finds out which one. it shows nothing, and with very many pieces it can take some minutes.
+
+journal.window.archive.by.hand.unpack = say how a piece is unpacked. this doesn't do anything yet.
+
+journal.window.archive.by.hand.lists = unpack the lists of what was saved. this shows what each folder was called, after its long name. the long name is the 32 letters and numbers right before "/list". if it shows no names, do steps 9 to 12 once more. if there are still none, go on.
+
+journal.window.archive.by.hand.lists.newer = if "names.txt" has another name for a folder, that one is newer. a folder that's missing here can still come out in step 13.
+
+journal.window.archive.by.hand.pieces = open every piece and unpack it. if you only need one folder, skip this line and use the next one. this can take hours, and shows nothing if all goes well. it's finished when you can type again.
+
+journal.window.archive.by.hand.pieces.one = for only one folder, write its long name instead of "LONG-NAME".
 
 journal.window.archive.by.hand.pieces.few = if it says "not everything came out" for a few pieces, look at the error above it.
 
-journal.window.archive.by.hand.pieces.full = "no space left" means that the disk is full. start over from step 2 with another disk.
+journal.window.archive.by.hand.pieces.full = "no space left" means that the disk is full. delete "keys.txt", and start over from step 1 with another disk. that's part one again, in a new window, for the one who has the recovery key.
 
 journal.window.archive.by.hand.pieces.names = an error from "tar" means that this disk can't hold some name or link. the other files in that piece came out. a disk that's made for macs or for linux can hold more of them.
 
 journal.window.archive.by.hand.pieces.damaged = anything else means that the piece is damaged or needs a newer recovery key. what's in the other pieces is fine.
 
-journal.window.archive.by.hand.pieces.all = if it says "not everything came out" for every piece, look at the version of age again. if it's older than 1.3, get a newer one and do this step again. if not, start over from step 1.
+journal.window.archive.by.hand.pieces.all = if it says "not everything came out" for every piece, look at the version of age again. if it's older than 1.3, get a newer one and go on from step 9. if not, start over from step 1. that's part one again, in a new window, for the one who has the recovery key.
 
-journal.window.archive.by.hand.passwords = skip this if "solstone-archive" has no folder called "passwords", or if that folder is empty. some zips were saved with the password that opens them. this writes each password into a "password.txt" of its own, in the folder that its zip came out in. it asks for the passphrase from step 4 once for each password.
+journal.window.archive.by.hand.passwords = skip this if "solstone-archive" has no folder called "passwords", or if that folder is empty. some zips were saved with the password that opens them. this writes each password into a "password.txt" of its own, in the folder that its zip comes out in later. it asks for the passphrase from step 4 once for each password.
 
-journal.window.archive.by.hand.passwords.wrong = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged or needs a newer recovery key, and its "password.txt" is empty. if it says that there's no such file, the password's zip didn't come out in step 6. either way, go on with the next step.
+journal.window.archive.by.hand.passwords.wrong = if it says "incorrect passphrase" even once, let it finish, then do this step again. if it keeps saying that, or "age" gives any other error, that password is damaged or needs a newer recovery key, and its "password.txt" is empty. either way, go on with the next step.
 
-journal.window.archive.by.hand.names = skip this if "solstone-archive" has no file called "names.age". the folders that came out have long names. if some of them were renamed in the journal, this writes those names into "names.txt" in the new folder: one on each line, behind the long name. it asks for the passphrase from step 4. if it gives an error, go on. nothing else needs those names.
+journal.window.archive.by.hand.names = skip this if "solstone-archive" has no file called "names.age". the folders that come out in part two have long names. if some of them were renamed in the journal, this writes those names into "names.txt" in the new folder: one on each line, behind the long name. it asks for the passphrase from step 4. if it gives an error, go on. nothing else needs those names.
 
 journal.window.archive.by.hand.big.files = put the big files together. this can take a while too, and shows nothing.
 
@@ -36922,7 +36942,7 @@ journal.window.archive.by.hand.big.files.size = the number at the end of a part'
 
 journal.window.archive.by.hand.remove.keys = remove the keys. anyone who has them can open this archive, and others from the same journal.
 
-journal.window.archive.by.hand.close = then close the window. the passphrase is still in it.
+journal.window.archive.by.hand.close = close this window. the recovery key and the passphrase are still in it. if you copied one of them, it can still be pasted, so copy any other word now. "keys.txt" in the new folder opens everything in this archive, and in others from the same journal. only give it to somebody who may see all of that.
 
 journal.window.archive.by.hand.keep = keep this archive until you've looked at your files. if the big ones have their full size, you can remove the "parts" folder that's next to "files".
 
@@ -36934,7 +36954,7 @@ journal.window.archive.by.hand.folders.files = your files, with their names, fol
 
 journal.window.archive.by.hand.folders.again = files and folders whose name was already taken. what's in them can be different, so look at these too
 
-journal.window.archive.by.hand.folders.parts = the parts of big files, before step 9 put them together
+journal.window.archive.by.hand.folders.parts = the parts of big files, before step 14 put them together
 
 journal.window.archive.by.hand.folders.list = what was saved, and what couldn't be, as text. words from your files and small copies of photos are here too, but not as separate pictures
 
