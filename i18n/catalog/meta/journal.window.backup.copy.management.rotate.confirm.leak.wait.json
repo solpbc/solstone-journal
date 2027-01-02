@@ -1,6 +1,6 @@
 {
-  "description": "Stands in place of the steps with new storage credentials for as long as a change of the recovery key is unfinished. Right after the line that says it didn't finish and how to finish it: \"this\" and \"it\" are that change. \"here\" is this same part of the page. Only for a backup in storage of the owner's own.",
-  "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, and still there after the key was replaced.",
+  "description": "Stands in place of the steps for keeping someone out of the storage for as long as a change of the recovery key is unfinished. Right after the line that says it didn't finish and how to finish it: \"this\" and \"it\" are that change. \"here\" is this same part of the page. For a backup in storage of the owner's own and for one that sol pbc operates.",
+  "context": "Journal window, backup view, the part where the recovery key is replaced. Above its button, only while a change of the key is unfinished.",
   "bundles": [
     "journal-window"
   ],

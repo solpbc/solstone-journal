@@ -1,6 +1,6 @@
 {
-  "description": "Shown after the reason a recovery key change failed, when the new key is already the one that opens the backup, or when nobody has confirmed that they have the current one.",
-  "context": "Shown after the reason a recovery key change failed, when the new key is already the one that opens the backup, or when nobody has confirmed that they have the current one.",
+  "description": "Shown after the reason a recovery key change failed, when the owner hasn't confirmed that they have the current key. That can be a new one that no finished backup has been made with yet, so don't say it already restores.",
+  "context": "Journal window, backup view, where an action that didn't work is reported. \"view recovery key\" is a button on the page.",
   "bundles": [
     "journal-window"
   ],

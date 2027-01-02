@@ -1,6 +1,6 @@
 {
   "description": "After the owner turned backup on at storage of their own and the journal refused, because they had given the backup there up earlier.",
-  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "context": "Journal window, backup view, where an action that didn't work is reported. Turning backup on at storage of the owner's own.",
   "bundles": [
     "journal-window"
   ],

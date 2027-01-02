@@ -1,6 +1,6 @@
 {
   "description": "After the owner set up the backup that sol pbc operates again and the journal refused. Use the same words for that backup as elsewhere in this view.",
-  "context": "Journal window, backup view, the question right before the recovery key is replaced. Only when an earlier replacement stopped halfway and the journal has moved to other storage since, or keeps no backup now.",
+  "context": "Journal window, backup view, where an action that didn't work is reported. Setting up the backup that sol pbc operates again.",
   "bundles": [
     "journal-window"
   ],
