@@ -127,14 +127,22 @@ impl Ends {
     }
 }
 
-/// Whether there's anything to do. This only reads the journal's own records,
-/// and asks no drive.
-pub fn is_work_left(journal: &Path) -> bool {
+/// Whether there's anything to do. This goes by the journal's own records, and
+/// asks no drive. Once after each start, nobody knows where the drives were.
+pub fn is_work_left(journal: &Path, just_started: bool) -> bool {
     let (room, key) = (JournalDisk(journal.into()), JournalKey(journal.into()));
     let stop = Arc::new(AtomicBool::new(false));
     let workspace =
         Workspace::new(journal, &room, Arc::clone(&stop)).with_places(&ThisComputer, &key);
+    if just_started {
+        // Without that, a drive that came back while the journal was off is only
+        // looked at when it's used, and that's all it costs when it fails.
+        let _ = workspace.forget_looks();
+    }
     if workspace.asks().is_ok_and(|asks| !asks.is_empty()) {
+        return true;
+    }
+    if workspace.has_to_look_for_drives().unwrap_or(false) {
         return true;
     }
     let search = Search::new(journal, &room, &stop);
@@ -209,6 +217,13 @@ impl Work<'_> {
             if let Some(asked) = self.workspace.asks()?.into_iter().next() {
                 self.ask(&asked)?;
                 continue;
+            }
+            match self.workspace.look_for_drives() {
+                Err(WorkError::Busy) => {
+                    std::thread::sleep(BUSY);
+                    continue;
+                }
+                looked => looked?,
             }
             let facts = self.workspace.facts()?;
             let all = self.bundles.todo(&facts, self.search())?;

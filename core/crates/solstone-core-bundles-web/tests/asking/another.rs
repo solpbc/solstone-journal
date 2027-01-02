@@ -30,6 +30,15 @@ fn all_under(folder: &Path, all: &mut Vec<PathBuf>) {
     }
 }
 
+/// Each file in there, as it is.
+fn tree(folder: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let mut all = Vec::new();
+    all_under(folder, &mut all);
+    all.sort();
+    let read = |path: PathBuf| (path.clone(), fs::read(path).unwrap());
+    all.into_iter().map(read).collect()
+}
+
 /// The files in there that have a key, however it's written, or what's worked
 /// out from it.
 fn with_key(folder: &Path, key: &str) -> Vec<PathBuf> {
@@ -397,6 +406,42 @@ async fn pulled_out_before_it_began() {
     new.no(json!({"key": typed(KEY)}), "drive_gone").await;
     fs::rename(&away, &ours).unwrap();
     new.joins(json!({})).await;
+}
+
+/// It was at another computer and comes back. Nobody has to save anything there
+/// or check it for the journal to say whose it is now.
+#[tokio::test]
+async fn back_at_the_computer_it_was_taken_from() {
+    for is_off in [false, true] {
+        let (old, _) = Desk::new().with_a_bundle().await;
+        old.typed_all(1);
+        assert_eq!(old.stands().await.1, 2);
+        let new = Desk::with_key(NEW);
+        new.types_key(NEW, 0);
+        new.takes(&old.blue(), &old);
+        new.joins(json!({"key": typed(KEY)})).await;
+        if !is_off {
+            // It sees that it's gone, and nothing says more than that.
+            old.work();
+            assert_eq!(old.stands().await.1, 2);
+        }
+
+        old.takes(&old.blue(), &new);
+        if is_off {
+            // What's plugged in is what was plugged in when it went off.
+            old.work();
+            assert_eq!(old.stands().await.1, 2);
+            assert!(!old.workspace().has_to_look_for_drives().unwrap());
+            old.workspace().forget_looks().unwrap();
+        }
+        assert!(old.workspace().has_to_look_for_drives().unwrap());
+        let there = tree(&old.blue());
+        old.work();
+        assert_eq!(old.stands().await.1, 0, "{is_off}");
+        assert_eq!(old.stands().await.2, "taken_over");
+        assert!(tree(&old.blue()) == there);
+        assert!(!old.workspace().has_to_look_for_drives().unwrap());
+    }
 }
 
 fn copy(from: &Path, to: &Path) {

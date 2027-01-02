@@ -523,6 +523,7 @@ mod tests {
             index_checks: None,
             last_bundles_look: None,
             bundles_look: None,
+            bundles_were_looked_at: false,
             wedge: WedgeState::default(),
             timing: SupervisorTiming {
                 tick_interval: Duration::from_secs(1),

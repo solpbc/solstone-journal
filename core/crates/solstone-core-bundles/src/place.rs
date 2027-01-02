@@ -137,6 +137,9 @@ const TRYING: &str = "trying.json";
 /// restored journal looks at each of its drives once. What its records say can
 /// be older than the drive.
 const LOOKED_AT: &str = "looked_at.json";
+/// By place, how often something had been mounted when its drive was last looked
+/// for. See [`Workspace::look_for_drives`].
+const LOOKED_FOR: &str = "looked_for.json";
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct Trying {
@@ -1749,6 +1752,83 @@ impl<'a> Workspace<'a> {
             true => self.keep(LOOKED_AT, &all),
             false => Ok(()),
         }
+    }
+
+    /// The places whose drive can have been at another computer since anybody
+    /// looked. No drive is asked for this.
+    fn not_looked_for(&self) -> Done<Vec<Place>> {
+        let (mounts, last) = (self.mounts()?, self.last_looks()?);
+        let mut places = match self.places_on_record() {
+            // Nothing is done with any until that's mended.
+            Err(WorkError::Damaged) => Vec::new(),
+            places => places?,
+        };
+        places.retain(|place| {
+            let is_used = place.ready && !place.off && place.lost.is_none();
+            is_used && place.taking.is_none() && last.get(&place.id) != Some(&mounts)
+        });
+        Ok(places)
+    }
+
+    fn last_looks(&self) -> Done<BTreeMap<String, u64>> {
+        self.kept(LOOKED_FOR)
+    }
+
+    /// Not when nobody could write down that it was done. It would be done over
+    /// and over.
+    pub fn has_to_look_for_drives(&self) -> Done<bool> {
+        Ok(!self.not_looked_for()?.is_empty() && self.can_note_looks().is_ok())
+    }
+
+    fn can_note_looks(&self) -> Done<()> {
+        self.not_through_a_link()?;
+        create_private(&self.folder)?;
+        self.keep(LOOKED_FOR, &self.last_looks()?)
+    }
+
+    /// The journal was off, and nobody knows where its drives were.
+    pub fn forget_looks(&self) -> Done<()> {
+        match self.last_looks()?.is_empty() {
+            true => Ok(()),
+            false => self.keep(LOOKED_FOR, &BTreeMap::<String, u64>::new()),
+        }
+    }
+
+    /// Looks once whose each drive is by now, after each time that something was
+    /// mounted. Another journal can have taken it over, and this one wouldn't
+    /// know before it saves something there or checks it. Nothing on a drive is
+    /// changed.
+    pub fn look_for_drives(&self) -> Done<()> {
+        if self.not_looked_for()?.is_empty() {
+            return Ok(());
+        }
+        let _lease = self.lease()?;
+        if self.can_note_looks().is_err() {
+            return Ok(());
+        }
+        let (mounts, mut last) = (self.mounts()?, self.last_looks()?);
+        // Without one, a drive says nothing. Whoever needs the key finds out why.
+        let secret = self.secret_if_any().unwrap_or_default();
+        for mut place in self.not_looked_for()? {
+            // Before it's looked for, so that one that ends everything isn't
+            // tried again until something else is mounted.
+            last.insert(place.id.clone(), mounts);
+            self.keep(LOOKED_FOR, &last)?;
+            let Some(secret) = &secret else {
+                continue;
+            };
+            match self.find(&mut place, secret) {
+                Ok(_) => self.save_place(&place)?,
+                Err(why @ (WorkError::NewerKey { .. } | WorkError::TakenOver)) => {
+                    self.couldnt_use(&place.id, &why)?;
+                    self.note_look(&place.id)?;
+                }
+                // It isn't there, or another one is where it was. Whoever needs
+                // it finds out more.
+                Err(_) => {}
+            }
+        }
+        Ok(())
     }
 
     /// Its owner did something about why it couldn't be moved on to the recovery

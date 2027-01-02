@@ -389,6 +389,7 @@ pub(crate) async fn run(
             &state.queue,
             &mut state.last_bundles_look,
             &mut state.bundles_look,
+            &mut state.bundles_were_looked_at,
             tick,
         );
         check_activity_settle(
@@ -630,6 +631,7 @@ fn check_bundles(
     queue: &TaskQueue,
     last_look: &mut Option<Instant>,
     look: &mut Option<std::thread::JoinHandle<bool>>,
+    were_looked_at: &mut bool,
     tick: Instant,
 ) {
     if look.as_ref().is_some_and(|look| look.is_finished()) {
@@ -656,12 +658,12 @@ fn check_bundles(
     {
         return;
     }
-    let journal = journal.to_path_buf();
+    let (journal, just_started) = (journal.to_path_buf(), !*were_looked_at);
     let started = std::thread::Builder::new()
         .name("bundles-look".to_owned())
-        .spawn(move || solstone_core_bundles_journal::is_work_left(&journal));
+        .spawn(move || solstone_core_bundles_journal::is_work_left(&journal, just_started));
     match started {
-        Ok(started) => *look = Some(started),
+        Ok(started) => (*look, *were_looked_at) = (Some(started), true),
         Err(error) => {
             log::warn!(target: "solstone::supervisor", "could not look for work on bundles: {error}");
         }
@@ -1746,6 +1748,7 @@ mod tests {
             index_checks: None,
             last_bundles_look: None,
             bundles_look: None,
+            bundles_were_looked_at: false,
             wedge: solstone_core_system::provider_runtime::WedgeState::default(),
             timing: super::super::runtime::SupervisorTiming {
                 tick_interval: Duration::from_secs(1),
@@ -1866,15 +1869,22 @@ mod tests {
             fs::write(journal.path().join("config/journal.json"), config).unwrap();
         };
         let look = || {
-            let (mut last, mut look) = (None, None);
-            let origin = Instant::now();
-            check_bundles(journal.path(), &state.queue, &mut last, &mut look, origin);
+            let (mut last, mut look, mut were) = (None, None, false);
+            let (queue, origin) = (&state.queue, Instant::now());
+            check_bundles(
+                journal.path(),
+                queue,
+                &mut last,
+                &mut look,
+                &mut were,
+                origin,
+            );
             let began = look.is_some();
             while look.as_ref().is_some_and(|look| !look.is_finished()) {
                 std::thread::sleep(Duration::from_millis(5));
             }
             let soon = origin + Duration::from_secs(1);
-            check_bundles(journal.path(), &state.queue, &mut last, &mut look, soon);
+            check_bundles(journal.path(), queue, &mut last, &mut look, &mut were, soon);
             assert!(look.is_none());
             began
         };
@@ -1893,6 +1903,32 @@ mod tests {
         assert!(state.queue.contains_reference(BUNDLES_WORK));
         // It's there, so nobody has to look.
         assert!(!look());
+    }
+
+    /// Nobody knows where a drive was while the journal was off.
+    #[cfg(unix)]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn drives_are_looked_for_again_after_each_start() {
+        let journal = TempDir::new().unwrap();
+        let state = queue_only_state(journal.path()).await;
+        let workspace = journal.path().join("bundles/.workspace");
+        fs::create_dir_all(&workspace).unwrap();
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        let (looked_for, known) = (workspace.join("looked_for.json"), r#"{"a":1}"#);
+        let (mut last, mut look, mut were) = (None, None, false);
+        let (queue, origin) = (&state.queue, Instant::now());
+        for (minute, is_known) in [(0, true), (1, false), (2, true), (3, true)] {
+            // The first time, nobody looks at anything yet.
+            let config = format!(r#"{{"bundles":{{"released":{}}}}}"#, minute > 0);
+            fs::write(journal.path().join("config/journal.json"), config).unwrap();
+            fs::write(&looked_for, known).unwrap();
+            let at = origin + BUNDLES_LOOK_EVERY * minute;
+            check_bundles(journal.path(), queue, &mut last, &mut look, &mut were, at);
+            assert_eq!(look.is_some(), minute > 0);
+            assert!(look.take().is_none_or(|look| !look.join().unwrap()));
+            let now = fs::read_to_string(&looked_for).unwrap();
+            assert_eq!(now == known, is_known, "{minute}: {now}");
+        }
     }
 
     #[cfg(unix)]

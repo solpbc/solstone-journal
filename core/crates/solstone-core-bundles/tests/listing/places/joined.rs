@@ -1387,6 +1387,122 @@ fn a_newer_key_beside_something_that_doesnt_open() {
     }
 }
 
+/// Whose the drive is by now is looked at once after something was mounted, and
+/// nothing on it changes by that.
+#[test]
+fn looked_for_once_after_each_mount() {
+    let mut pair = Pair::new();
+    let has_to = |desk: &Desk, drives: &Drives| {
+        let workspace = desk.workspace(drives);
+        workspace.has_to_look_for_drives().unwrap()
+    };
+    let look = |desk: &Desk, drives: &Drives| {
+        let there = tree(desk.drive.path());
+        desk.workspace(drives).look_for_drives().unwrap();
+        assert!(tree(desk.drive.path()) == there);
+        assert!(!has_to(desk, drives));
+        desk.known(drives).taken_over
+    };
+    pair.one.plugs_in(&pair.drives);
+    assert!(has_to(&pair.one, &pair.drives));
+    assert!(!look(&pair.one, &pair.drives));
+
+    // It goes, and comes back from another journal.
+    pair.drives.volumes.take();
+    assert!(!has_to(&pair.one, &pair.drives));
+    pair.swap();
+    let other = pair.other.joins(&pair.drives, KEY);
+    pair.swap();
+    assert!(!has_to(&pair.one, &pair.drives));
+    pair.one.plugs_in(&pair.drives);
+    assert!(has_to(&pair.one, &pair.drives));
+    assert!(look(&pair.one, &pair.drives));
+
+    // The journal was off, so the drive can have been anywhere.
+    pair.one.workspace(&pair.drives).forget_looks().unwrap();
+    assert!(has_to(&pair.one, &pair.drives));
+    assert!(look(&pair.one, &pair.drives));
+
+    // A drive that isn't there ends the look, and it isn't done over and over.
+    pair.other.workspace(&pair.drives).forget_looks().unwrap();
+    assert!(has_to(&pair.other, &pair.drives));
+    assert!(!look(&pair.other, &pair.drives));
+    // One that's given up, or lost, isn't looked for at all.
+    let workspace = pair.other.workspace(&pair.drives);
+    workspace.forget_looks().unwrap();
+    workspace
+        .lose_place(&other, "2026-12-30T12:00:00Z")
+        .unwrap();
+    assert!(!has_to(&pair.other, &pair.drives));
+    let workspace = pair.one.workspace(&pair.drives);
+    workspace.forget_looks().unwrap();
+    workspace.turn_off().unwrap();
+    assert!(!has_to(&pair.one, &pair.drives));
+}
+
+/// A restored journal looks before it does anything else, and what it found then
+/// isn't forgotten when there's another drive in the same spot.
+#[test]
+fn taken_over_and_then_restored() {
+    let mut pair = Pair::new();
+    let before = tree(&pair.one.journal.folder.path().join("bundles"));
+    pair.swap();
+    pair.other.joins(&pair.drives, KEY);
+    pair.swap();
+    let (one, drives, place) = (&pair.one, &pair.drives, &pair.place);
+    one.is_restored(&before);
+    let plugs_in = || {
+        drives.volumes.take();
+        one.workspace(drives).mounts().unwrap();
+        one.plugs_in(drives);
+        one.workspace(drives).look_for_drives().unwrap();
+    };
+    plugs_in();
+    assert!(one.known(drives).taken_over);
+    let away = one.source.path().with_extension("away");
+    fs::rename(one.drive.path(), &away).unwrap();
+    fs::create_dir_all(one.ours()).unwrap();
+    plugs_in();
+    for todo in one.todo(drives) {
+        let workspace = one.workspace(drives);
+        let _ = match &todo {
+            Todo::Tidy(place) => workspace.tidy_place(place),
+            Todo::Check(place) => workspace.check_place(place).map(drop),
+            _ => continue,
+        };
+    }
+    let known = one.known(drives);
+    assert!(known.taken_over || known.another, "{known:?}");
+    assert_eq!(known.id, *place);
+    fs::remove_dir_all(away).unwrap();
+}
+
+/// That can be the first thing a restored journal writes there, and its folder
+/// is as private as ever. Nothing is written through a link.
+#[cfg(unix)]
+#[test]
+fn a_look_in_a_restored_journal() {
+    let pair = Pair::new();
+    let (one, drives) = (&pair.one, &pair.drives);
+    let bundles = one.journal.folder.path().join("bundles");
+    one.is_restored(&tree(&bundles));
+    let folder = bundles.join(".workspace");
+    assert!(!folder.exists());
+    let has_to = || one.workspace(drives).has_to_look_for_drives().unwrap();
+    assert!(has_to());
+    let mode = fs::metadata(&folder).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o700);
+    assert!(has_to());
+
+    let elsewhere = tempfile::tempdir().unwrap();
+    let moved = elsewhere.path().join("bundles");
+    fs::rename(&bundles, &moved).unwrap();
+    symlink(&moved, &bundles).unwrap();
+    let before = tree(&moved);
+    assert!(!has_to());
+    assert!(tree(&moved) == before);
+}
+
 /// Each try costs a good part of a second, and nobody waits long for a drive to
 /// say something about itself.
 #[test]

@@ -12,9 +12,10 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use solstone_core_bundles::{
-    Ask, Disks, DriveKind, Handed, KEPT_FAILING, Pause, Rest, Step, Todo, Wait, WorkError, new_id,
+    Ask, Disks, DriveKind, Handed, KEPT_FAILING, Pause, Rest, Step, ThisComputer, Todo, Wait,
+    WorkError, Workspace, new_id,
 };
-use solstone_core_bundles_journal::{Bundles, Tools, work};
+use solstone_core_bundles_journal::{Bundles, Tools, is_work_left, work};
 use solstone_core_bundles_search::{Query, Search};
 use solstone_core_import::trash_kinds::with_kinds;
 use solstone_core_journal_io::lease::{LeaseOptions, acquire_file_lease};
@@ -86,6 +87,33 @@ impl Desk {
         let bundle = self.workspace().show(id).unwrap();
         bundle.saving.map_or(bundle.rest, |saving| saving.rest)
     }
+}
+
+/// Nobody knows where a drive was while the journal was off. That's enough for
+/// the work to begin, and once it's done nothing is left.
+#[test]
+fn a_look_at_the_drive_is_work() {
+    let (desk, id) = Desk::with(&[("a.txt", b"a")]);
+    desk.save(&id);
+    desk.work();
+    let journal = desk.journal.path();
+    let look = || {
+        let workspace = Workspace::new(journal, &Plenty, Arc::default());
+        let workspace = workspace.with_places(&ThisComputer, &Another);
+        workspace.look_for_drives().unwrap();
+    };
+    for _ in 0..2 {
+        look();
+        assert!(!is_work_left(journal, false));
+        assert!(is_work_left(journal, true));
+        // It wasn't done yet.
+        assert!(is_work_left(journal, false));
+    }
+    // And not when nobody could write down that it was.
+    let looked_for = journal.join("bundles/.workspace/looked_for.json");
+    fs::remove_file(&looked_for).unwrap();
+    fs::create_dir(&looked_for).unwrap();
+    assert!(!is_work_left(journal, false));
 }
 
 /// From picking a drive to finding a word, and nobody does anything but ask.
