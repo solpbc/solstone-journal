@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when your agent asked for activities over several days, the agents view could leave out the dates. it now shows the date range for new requests.
 - if the link to your encrypted backup was refused, the backup view only said to link it again. on a computer with an old copy of your journal, that could cut off backup for the one you use. it now says to stop an old copy instead of linking it.
 - in the memories view, entries from a computer could show only three stray marks under the time. they now show what was open, such as the app and the window's title, or that the computer was in use.
 - on windows, while speech recognition downloaded, the buttons and choices in setup kept turning grey, and a press could be missed. they now stay usable.

@@ -744,7 +744,9 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             }
         }
         ValidatedTool::Search(request) | ValidatedTool::Find(_, request) => {
-            arguments.insert("query".to_owned(), request.query.clone().into());
+            if matches!(validated, ValidatedTool::Search(_)) {
+                arguments.insert("query".to_owned(), request.query.clone().into());
+            }
             if request.summary {
                 arguments.insert("summary".to_owned(), Value::Bool(true));
             } else {
@@ -987,9 +989,12 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             if request.group_by.is_none() {
                 arguments.insert("limit".to_owned(), request.limit.into());
             }
-            insert_present(&mut arguments, "day", request.day.as_deref());
-            arguments.insert("from".to_owned(), request.from.clone().into());
-            arguments.insert("to".to_owned(), request.to.clone().into());
+            if let Some(day) = request.day.as_deref() {
+                arguments.insert("day".to_owned(), day.into());
+            } else {
+                arguments.insert("day_from".to_owned(), request.from.clone().into());
+                arguments.insert("day_to".to_owned(), request.to.clone().into());
+            }
             insert_present(&mut arguments, "facet", request.facet.as_deref());
             if let Some(entity) = request.entity.as_deref() {
                 if crate::references::is_framed_entity_token(entity) {

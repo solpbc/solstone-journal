@@ -25908,6 +25908,25 @@ fn list_activities_native_activity_type_filtering_and_compact_projection() {
     assert_eq!(rows[1]["kind"], "reading");
     assert_eq!(rows[1]["duration"], 0);
 
+    let entry = recorded_calls(root).remove(0);
+    assert_eq!(entry.tool_name.token(), "list_activities");
+    let args = Value::Object(entry.request.unwrap().arguments);
+    assert_eq!(args["day"], "20260308");
+    let replay = probe(&journal, entry.tool_name.token(), args).unwrap();
+    assert_eq!(replay["activities"].as_array().unwrap().len(), 2);
+    for end in [None, Some("20260309")] {
+        let mut range = json!({"from": "20260308", "compact": true});
+        if let Some(to) = end {
+            range["to"] = json!(to);
+        }
+        probe(&journal, "list_activities", range).unwrap();
+        let args = Value::Object(recorded_calls(root).remove(0).request.unwrap().arguments);
+        assert_eq!(args["day_from"], "20260308");
+        assert_eq!(args["day_to"], end.unwrap_or("20260308"));
+        assert_eq!(args["compact"], true);
+        probe(&journal, "list_activities", args).unwrap();
+    }
+
     // Multi-value activity filter normalizes case and underscores.
     let multi = probe(
         &journal,
@@ -31241,6 +31260,11 @@ fn search_non_summary_truncation_metadata_lookahead_and_privacy() {
         assert_eq!(find_p1["has_more"], true);
         assert_eq!(find_p1["truncated"], true);
         let find_cur = find_p1["next_cursor"].as_str().unwrap().to_owned();
+        let entry = recorded_calls(root).remove(0);
+        assert_eq!(entry.tool_name.token(), "list_transcripts");
+        let mut args = Value::Object(entry.request.unwrap().arguments);
+        assert_eq!(args, json!({"kind": ["transcripts"], "limit": 2}));
+        probe(&journal, entry.tool_name.token(), args.clone()).unwrap();
         let find_p2 = probe(
             &journal,
             "list_transcripts",
@@ -31251,6 +31275,18 @@ fn search_non_summary_truncation_metadata_lookahead_and_privacy() {
         assert_eq!(find_p2["has_more"], false);
         assert!(find_p2["next_cursor"].is_null());
         assert!(find_p2.get("truncated").is_none());
+        args["cursor"] = json!(&format!("{:x}", Sha256::digest(find_cur.as_bytes()))[..16]);
+        let page = recorded_calls(root).remove(0);
+        assert_eq!(Value::Object(page.request.unwrap().arguments), args);
+
+        probe(
+            &journal,
+            "search",
+            json!({"query": "", "kind": ["transcripts"]}),
+        )
+        .unwrap();
+        let search = recorded_calls(root).remove(0);
+        assert_eq!(search.request.unwrap().arguments["query"], "");
     }
 
     // Part 2: Exact limit 10, exact limit 100 (including blank-query browse), and multi-batch limit 100
