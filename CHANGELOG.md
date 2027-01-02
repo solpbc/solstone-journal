@@ -46,9 +46,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the more view, cards moved down as their counts loaded. now each count has its space from the start.
 - uninstalling the journal program used to leave behind the speech and text recognition files it had downloaded outside your journal, often about 1 GB. they now go too when you uninstall it from windows settings. on [mac](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-mac) or [linux](https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#uninstall-on-linux), follow the uninstall steps before removing it, and they go too. your journal itself stays.
 - if the link to your encrypted backup was refused, the backup view only said to link it again. on a computer with an old copy of your journal, that could cut off backup for the one you use. it now says to stop an old copy instead of linking it.
-- in the memories view, entries from a computer could show only "```" under the time. they now show what was open, such as the app and the window's title, or that the computer was in use.
+- in the memories view, entries from a computer could show only three stray marks under the time. they now show what was open, such as the app and the window's title, or that the computer was in use.
 - on windows, while speech recognition downloaded, the buttons and choices in setup kept turning grey, and a press could be missed. they now stay usable.
-- on windows, "continue in the solstone app" could be cut off at the bottom of the journal window right after setup. it's now above the download details. local thinking is listed there only if you chose it.
+- on windows, "continue in the solstone app" could be cut off at the bottom of the journal window right after setup. it's now above the download details. local thinking is now listed there only if you chose it.
 
 ## [2.0.129] - 2027-01-01
 
