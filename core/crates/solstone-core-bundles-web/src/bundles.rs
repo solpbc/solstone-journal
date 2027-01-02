@@ -645,6 +645,9 @@ pub(crate) struct Row {
     problems: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     not_saved: Option<u64>,
+    /// Its drive had no whole list of it, so nobody knows what else there was.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    no_list: bool,
     /// The parts of a numbered export that weren't there.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     without_parts: Vec<String>,
@@ -706,6 +709,7 @@ impl Row {
             years: Years::default(),
             problems: 0,
             not_saved: None,
+            no_list: false,
             without_parts: Vec::new(),
             source: None,
             again: None,
@@ -779,6 +783,7 @@ impl Records {
             bytes: saved.bytes,
             years: saved.years.clone(),
             not_saved: Some(saved.not_saved),
+            no_list: saved.no_list.is_some(),
             without_parts: saved.as_is.clone(),
             source: source.map(|path| last(path)),
             again: again.map(|(new, _)| new.to_owned()),
@@ -959,8 +964,8 @@ pub(crate) async fn all(
             "bundles": rows, "found": found, "counts": counts, "no_record": no_record,
         });
         let unlisted = records
-            .unlisted()
-            .filter(|place| !place.unlisted.is_empty());
+            .still_unlisted()
+            .filter(|place| place.reading.is_some() && !place.unlisted.is_empty());
         let unlisted = unlisted.map(|place| {
             let name = records.owner.place_name(place);
             json!({"place": place.id, "name": name, "count": place.unlisted.len()})
@@ -1226,7 +1231,9 @@ impl Records {
                 Problem::Damaged | Problem::CouldNotRead | Problem::Changed
             )
         };
-        let is_missing = saved.not_saved > 0
+        // Without its list, nobody knows what else there was.
+        let is_missing = saved.no_list.is_some()
+            || saved.not_saved > 0
             || saved.counts.closed > 0
             || saved.counts.problems.keys().any(is_hurt);
         let mut copies = self.copies(&saved.id).peekable();

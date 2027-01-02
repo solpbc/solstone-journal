@@ -73,6 +73,9 @@ pub struct KnownPlace {
     /// Bundles that couldn't come in, with how many pieces there are of each.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub unlisted: BTreeMap<String, u64>,
+    /// How far those are read, in bytes, or why that stopped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reading: Option<Coming>,
     /// How many pieces there no key opens.
     pub unknown_pieces: u64,
     /// Another recovery key still opens something there.
@@ -293,6 +296,7 @@ impl Workspace<'_> {
                 needs_key: place.taking.is_some(),
                 coming: place.coming.clone(),
                 unlisted: unlisted.collect(),
+                reading: place.reading.clone(),
                 unknown_pieces: place.unknown_pieces,
                 other_keys: place.other_keys && is_its_own,
             })

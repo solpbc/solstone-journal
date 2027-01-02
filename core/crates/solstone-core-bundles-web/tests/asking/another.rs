@@ -210,6 +210,44 @@ async fn its_key_is_typed_once_and_everything_is_in() {
     assert_eq!(hits["names"], json!({id: "letters"}));
 }
 
+/// Its drive has nothing any more that says what's in it. That's read from the
+/// files then, and nobody knows what else there was.
+#[tokio::test]
+async fn one_without_its_list() {
+    let (old, id) = Desk::new().with_a_bundle().await;
+    old.typed_all(1);
+    let blue = old.blue();
+    let batch = old.journal().join("bundles").join(&id);
+    let batch = fs::read(batch.join("batches/1/batch.json")).unwrap();
+    let batch: Value = serde_json::from_slice(&batch).unwrap();
+    for piece in batch["lists"].as_array().unwrap() {
+        let name = piece["name"].as_str().unwrap();
+        let folder = blue.join("solstone-archive/pieces").join(&name[..2]);
+        fs::remove_file(folder.join(format!("{name}.age"))).unwrap();
+    }
+    assert!(old.bundle(&id).await.get("no_list").is_none());
+
+    let new = Desk::with_key(NEW);
+    new.types_key(NEW, 0);
+    new.takes(&blue, &old);
+    let place = new.joins(json!({"key": typed(KEY)})).await;
+    let row = new.bundle(&id).await;
+    assert_eq!(
+        (&row["state"], &row["files"], &row["no_list"]),
+        (&json!("in_archive"), &json!(1), &json!(true)),
+        "{row}"
+    );
+    // Nobody knows what else there was, so its original always stays.
+    let original = new.bundle(&id).await["original"].clone();
+    assert_eq!(original, json!({"is": "keep", "why": "files_missing"}));
+    let shown = new.read(&format!("places/{place}")).await;
+    for none in ["coming", "reading", "unlisted", "unknown_pieces"] {
+        assert!(shown.get(none).is_none(), "{shown}");
+    }
+    let hits = new.read("search?q=a.txt").await;
+    assert!(hits["names"].get(&id).is_some(), "{hits}");
+}
+
 /// The journal that had it stops, says why, and can have it back.
 #[tokio::test]
 async fn the_other_journal_stops_and_can_have_it_back() {
@@ -568,6 +606,26 @@ async fn what_stopped_is_tried_again() {
         (&json!("done"), &json!(number))
     );
     assert!(new.read("now").await.get("unread").is_none());
+
+    // The same for bundles without a whole list. Nobody has a page open for it.
+    let mut of: Value = serde_json::from_slice(&fs::read(&record).unwrap()).unwrap();
+    of["reading"] = json!({"rest": wait("place_failing"), "done": 3, "of": 4});
+    of["unlisted"] = json!({"0".repeat(32): 2});
+    fs::write(&record, of.to_string()).unwrap();
+    new.work();
+    assert_eq!(new.read(&about).await["reading"], wants);
+    assert_eq!(new.read("now").await["unlisted"], named);
+    let count = json!([{"place": place, "name": "BLUE", "count": 1}]);
+    assert_eq!(new.read("bundles").await["unlisted"], count);
+    assert!(new.does(&again, json!({})).await.get("try").is_none());
+    new.work();
+    // One that says no name stays like that, and only its drive tells.
+    let shown = new.read(&about).await;
+    assert!(shown.get("reading").is_none() && shown["unlisted"] == 1);
+    for list in ["now", "bundles"] {
+        let list = new.read(list).await;
+        assert!(list.get("unlisted").is_none(), "{list}");
+    }
 
     // All was looked at, and there's no room for it.
     rests(

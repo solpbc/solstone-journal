@@ -589,7 +589,7 @@ impl Workspace<'_> {
         set_up.map_err(|trouble| drive.why(trouble))?;
         // A full drive may have no room for the keys until that's gone.
         self.remove_left(drive, place)?;
-        if place.coming.is_none() {
+        if place.coming.is_none() && place.reading.is_none() {
             // It was cut off right before that.
             self.forget_coming(&place.id)?;
         }
@@ -1147,6 +1147,7 @@ impl Save<'_, '_> {
                 what: item.entry.what,
                 size: 0,
                 at: 0,
+                from: None,
                 sha256: None,
                 changed: None,
                 part: None,
@@ -1267,6 +1268,7 @@ impl Save<'_, '_> {
             what: What::File,
             size: stamp.size,
             at: 0,
+            from: None,
             sha256: None,
             changed: None,
             part: None,
@@ -1479,6 +1481,7 @@ impl Save<'_, '_> {
             name: new_id()?,
             length: file.length,
             sha256: hex(&file.sha256.finalize()),
+            as_found: false,
             list: sealing.list,
             holds: sealing.holds,
         };
@@ -1709,11 +1712,11 @@ impl Read for StopRead<'_> {
 }
 
 /// How far a fingerprint is, in words that [`go_on_from`] understands.
-fn so_far(all: &Sha256) -> String {
+pub(crate) fn so_far(all: &Sha256) -> String {
     hex(&all.serialize())
 }
 
-fn go_on_from(so_far: &str) -> Option<Sha256> {
+pub(crate) fn go_on_from(so_far: &str) -> Option<Sha256> {
     let at = bytes(so_far)?;
     let at: &SerializedState<Sha256> = at.as_slice().try_into().ok()?;
     Sha256::deserialize(at).ok()
@@ -1803,6 +1806,15 @@ impl Drive<'_> {
         let sealed = PastCache::open(&path)?;
         if sealed.len() != piece.length {
             return Err(wrong());
+        }
+        if piece.as_found {
+            // Some of what's in it can have been damaged already.
+            let (mut sealed, mut chunk) = (Hashed::new(sealed), vec![0; CHUNK]);
+            while !stop() && sealed.read(&mut chunk)? > 0 {}
+            return match !stop() && hex(&sealed.sha256.finalize()) == piece.sha256 {
+                true => Ok(()),
+                false => Err(wrong()),
+            };
         }
         let mut sealed = BufReader::with_capacity(CHUNK, Hashed::new(sealed));
         let opened = seal::open_with(keys.iter().copied(), &mut sealed)?;

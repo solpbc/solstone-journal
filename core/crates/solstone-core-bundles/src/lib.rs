@@ -62,7 +62,7 @@ mod zipfile;
 
 pub use age::secrecy::ExposeSecret;
 pub use asks::{Ask, Asked, Ended};
-pub use batch::{Nothing, Saved, SavedBundles, Years};
+pub use batch::{NoList, Nothing, Saved, SavedBundles, Years};
 pub use by_hand::by_hand;
 pub use check::Checked;
 pub use command::{answer, give_way, run_command, stop_when_asked};

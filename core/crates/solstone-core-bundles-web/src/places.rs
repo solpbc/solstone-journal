@@ -107,6 +107,9 @@ impl Records {
             if let Some(coming) = self.coming(place) {
                 out["coming"] = json!(coming);
             }
+            if let Some(reading) = self.reading(place) {
+                out["reading"] = json!(reading);
+            }
             for (name, count) in [
                 ("unlisted", place.unlisted.len() as u64),
                 ("unknown_pieces", place.unknown_pieces),
@@ -157,7 +160,18 @@ impl Records {
     /// How far what's on it has come into the journal, or why it isn't going on.
     /// None when all of it is in, as far as it can be.
     pub(crate) fn coming(&self, place: &KnownPlace) -> Option<Coming> {
-        let far = place.coming.as_ref().filter(|_| !place.taken_over)?;
+        self.far(place, place.coming.as_ref()?)
+    }
+
+    /// The same for the bundles there that have no whole list, in bytes.
+    fn reading(&self, place: &KnownPlace) -> Option<Coming> {
+        self.far(place, place.reading.as_ref()?)
+    }
+
+    fn far(&self, place: &KnownPlace, far: &solstone_core_bundles::Coming) -> Option<Coming> {
+        if place.taken_over {
+            return None;
+        }
         let is_read = far.of > 0 && far.done >= far.of;
         let mut coming = Coming {
             step: if is_read { "adding" } else { "reading" },
@@ -193,6 +207,14 @@ impl Records {
     pub(crate) fn unlisted(&self) -> impl Iterator<Item = &KnownPlace> {
         let places = self.places.iter().filter(|place| !place.taken_over);
         places.filter(|place| !place.unlisted.is_empty() || place.unknown_pieces > 0)
+    }
+
+    /// The same, without the ones that were read to their end and say no name.
+    /// Nothing more comes of those, and only the drive's own page, whoever takes
+    /// all out and whoever gives the drive up hear of them.
+    pub(crate) fn still_unlisted(&self) -> impl Iterator<Item = &KnownPlace> {
+        let all = self.unlisted();
+        all.filter(|place| place.reading.is_some() || place.unknown_pieces > 0)
     }
 
     /// The ones that another journal uses now, also when Archive was turned off
@@ -484,7 +506,10 @@ pub(crate) async fn try_again(
             })?;
             return Ok(json!({"success": true, "try": number}));
         }
-        if place.key.as_ref().is_some_and(|key| key.code.is_some()) && !place.off {
+        let has_stopped = |far: Coming| far.code.is_some() || far.waits.is_some();
+        let is_to_go_on = place.key.as_ref().is_some_and(|key| key.code.is_some())
+            || records.reading(place).is_some_and(has_stopped);
+        if is_to_go_on && !place.off {
             ask()?;
         }
         Ok(done())

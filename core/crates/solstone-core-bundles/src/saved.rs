@@ -15,6 +15,7 @@ use solstone_core_journal_io::atomic::sync_file;
 
 use crate::entry::{Problem, What};
 use crate::meter::{sha256, unhex};
+use crate::workspace::{Done, write_private};
 
 /// A sealed piece, and what's in it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,6 +26,10 @@ pub(crate) struct Piece {
     /// It has a batch's own list, and none of its files.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) list: bool,
+    /// It was there without a list that says what's in it, so all it has to be
+    /// from then on is what it was when it was read.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) as_found: bool,
     pub(crate) holds: Vec<Held>,
 }
 
@@ -40,6 +45,9 @@ pub(crate) struct Held {
     pub(crate) size: u64,
     /// Its first byte's position in the unsealed piece.
     pub(crate) at: u64,
+    /// Where its header begins, when that isn't right after the one before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) from: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) sha256: Option<String>,
     /// Set when it isn't what was listed.
@@ -144,6 +152,8 @@ pub(crate) enum Line {
     Begun(String),
     /// It ended in order: the drive was there, and had taken everything in.
     Rested,
+    /// It began anew, and its split files had numbers up to this before.
+    Numbers(u64),
 }
 
 /// The file itself.
@@ -294,6 +304,41 @@ pub(crate) fn done(path: &Path) -> io::Result<(usize, usize, usize)> {
     }
     runs.end(&mut state);
     Ok((sure.len(), rest.len(), state.looked.len()))
+}
+
+/// More split files than one save has.
+const FAR_PAST: u64 = 1 << 24;
+
+/// Has a save begin from nothing. What it put on a drive before can still be
+/// there, and only the numbers say which parts of a split file belong together.
+/// So none of them is ever used again.
+pub(crate) fn begins_anew(path: &Path) -> Done<()> {
+    let (mut state, mut is_whole) = (State::default(), true);
+    match lines(path) {
+        Ok(lines) => {
+            for line in lines {
+                match line {
+                    Ok(Line::Piece(piece)) => state.count(&piece),
+                    Ok(Line::Numbers(last)) => state.last = state.last.max(last),
+                    Ok(_) => {}
+                    Err(_) => is_whole = false,
+                }
+            }
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error.into()),
+    }
+    if !is_whole {
+        // What can't be read can have had higher ones.
+        state.last += FAR_PAST;
+    }
+    if state.last == 0 {
+        crate::disk::remove(path)?;
+        return Ok(());
+    }
+    let mut line = serde_json::to_vec(&Line::Numbers(state.last)).map_err(io::Error::from)?;
+    line.push(b'\n');
+    write_private(path, &line)
 }
 
 /// The names of the pieces that a save goes on with. An error when that can't
@@ -458,6 +503,9 @@ struct Runs {
 impl Runs {
     /// The next line, before it's gone by.
     fn sees(&mut self, line: &Line, state: &mut State) {
+        if matches!(line, Line::Numbers(_)) {
+            return;
+        }
         match line {
             Line::Begun(_) => self.end(state),
             Line::Rested => self.is_open = false,
@@ -535,6 +583,7 @@ impl State {
                 Line::Piece(piece) if !back.contains(&piece.name) => state.add(&piece),
                 // Its number isn't used again.
                 Line::Piece(piece) => state.count(&piece),
+                Line::Numbers(last) => state.last = state.last.max(last),
                 Line::SoFar { piece, at } => {
                     let mut open = state.open.values_mut();
                     let open = open.find(|open| open.pieces.last() == Some(&piece));
@@ -712,6 +761,7 @@ mod tests {
             what: What::File,
             size: 5,
             at: 0,
+            from: None,
             sha256: None,
             changed: None,
             part: None,
@@ -727,6 +777,7 @@ mod tests {
                 name: name.to_owned(),
                 length: 100,
                 sha256: String::new(),
+                as_found: false,
                 list: false,
                 holds: vec![held(name)],
             };
@@ -741,5 +792,75 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), whole);
         log.add(&Line::Back("two".to_owned())).unwrap();
         assert_eq!(state(&log), ((2, 10), 0));
+    }
+
+    /// Parts from before it began anew can still be on a drive.
+    #[test]
+    fn no_number_is_used_again() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("pieces");
+        let last = |path: &Path| {
+            let log = Log::open(path.to_owned()).unwrap();
+            log.state(&HashSet::new()).unwrap().last
+        };
+        let add = |name: &str, number: Option<u64>| {
+            let held = number.map(|number| Held {
+                path: "files/film.mov".to_owned(),
+                raw_path: None,
+                what: What::File,
+                size: 5,
+                at: 0,
+                from: None,
+                sha256: None,
+                changed: None,
+                part: Some(Part {
+                    number,
+                    start: 0,
+                    of: 50,
+                    modified: None,
+                    whole: None,
+                }),
+            });
+            let piece = Piece {
+                name: name.to_owned(),
+                length: 100,
+                sha256: String::new(),
+                as_found: false,
+                list: false,
+                holds: held.into_iter().collect(),
+            };
+            let mut log = Log::open(path.clone()).unwrap();
+            log.add(&Line::Piece(piece)).unwrap();
+        };
+        begins_anew(&path).unwrap();
+        assert!(!path.exists());
+        add("one", None);
+        begins_anew(&path).unwrap();
+        assert!(!path.exists());
+        add("two", Some(3));
+        add("three", Some(2));
+        // That one didn't even stay.
+        let mut log = Log::open(path.clone()).unwrap();
+        log.add(&Line::Back("two".to_owned())).unwrap();
+        drop(log);
+        for _ in 0..2 {
+            begins_anew(&path).unwrap();
+            assert!(names(&path).unwrap().is_empty() && used(&path).unwrap().is_empty());
+            assert_eq!(done(&path).unwrap(), (0, 0, 0));
+            assert_eq!(last(&path), 3);
+        }
+        let mut log = Log::open(path.clone()).unwrap();
+        let state = log.begin().unwrap();
+        drop(log);
+        assert!(!state.again && state.last == 3);
+        add("four", Some(4));
+        begins_anew(&path).unwrap();
+        assert_eq!(last(&path), 4);
+        // Nobody knows which one this had.
+        add("five", Some(5));
+        let there = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path, there.replace("film.mov", "film.\0mov")).unwrap();
+        begins_anew(&path).unwrap();
+        assert!(last(&path) > 1000);
     }
 }

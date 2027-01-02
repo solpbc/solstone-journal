@@ -4,7 +4,8 @@
 //! Bundles that a drive has and the journal doesn't, because another journal
 //! saved them, or this one after the backup that it was restored from. They come
 //! into the journal like ones that it saved itself, and nothing on the drive
-//! changes for that.
+//! changes for that. Only half a piece, of a save that was cut off, gets the
+//! name that it would have had.
 //!
 //! Every piece there says itself whose it is. What a list says of it isn't
 //! taken for that, because whoever had the bundle's key can have written it.
@@ -18,7 +19,7 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
-use crate::batch::FIRST;
+use crate::batch::{About, FIRST};
 use crate::disk::{self, Step};
 use crate::password;
 use crate::place::{Drive, Hold, Place, Trouble};
@@ -30,15 +31,23 @@ use crate::workspace::{
 
 mod list;
 mod look;
+mod through;
 
 use list::{Listed, Parts};
 pub(crate) use look::is_in;
 use look::{Look, Looked, Seen};
+use through::{Reading, SoFar, Was};
 
 /// The folder in the workspace for what's coming in, by place.
 const JOIN: &str = "join";
+/// In there, what the pieces have of bundles without a whole list.
+const READ: &str = "read";
+const ABOUT: &str = "bundle.json";
 /// What's left free beside what comes in.
 const SPARE: u64 = 64 << 20;
+/// How often a bundle's pieces are gone through in one go, when something has
+/// to be read once more.
+const TRIES: u32 = 4;
 
 /// How far that is, for a place.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -120,7 +129,28 @@ impl Workspace<'_> {
             return Ok(());
         }
         let taken = self.taken_in(&mut place, trashed);
-        let (rest, done) = match taken {
+        self.over_with(id, taken, Self::stops_coming)
+    }
+
+    /// Reads the bundles on a drive that have no whole list, and makes one.
+    pub fn read_rest(&self, id: &str, trashed: &HashSet<String>) -> Done<()> {
+        let _lease = self.lease()?;
+        let mut place = self.used_place(id)?;
+        if place.coming.is_some() || place.reading.is_none() {
+            return Ok(());
+        }
+        let read = self.rest_read(&mut place, trashed);
+        self.over_with(id, read, Self::stops_reading)
+    }
+
+    /// Writes down why that isn't going on, when it isn't over.
+    fn over_with(
+        &self,
+        id: &str,
+        ended: Done<Option<Rest>>,
+        stops: impl Fn(&Self, &str, Rest) -> Done<()>,
+    ) -> Done<()> {
+        let (rest, done) = match ended {
             Ok(None) => return Ok(()),
             Ok(Some(rest)) => (rest, Ok(())),
             Err(why) if why.is_away() => {
@@ -135,8 +165,19 @@ impl Workspace<'_> {
             Err(WorkError::NewKey) => (Rest::Paused(Pause::Stopped), Err(WorkError::NewKey)),
             Err(error) => (Rest::failed(&error), Err(error)),
         };
-        self.stops_coming(id, rest)?;
+        stops(self, id, rest)?;
         done
+    }
+
+    /// The same as [`Self::stops_coming`] for the ones without a whole list.
+    pub(crate) fn stops_reading(&self, id: &str, rest: Rest) -> Done<()> {
+        let mut place = self.place(id)?;
+        let since = self.since();
+        let Some(reading) = &mut place.reading else {
+            return Ok(());
+        };
+        (reading.rest, reading.since) = (rest, since);
+        self.save_place(&place)
     }
 
     /// Writes down why nothing more comes in from a place for now.
@@ -178,8 +219,7 @@ impl Workspace<'_> {
         let secret = self.secret()?;
         let mut drive = self.find(place, &secret)?;
         let keys = self.made_ready(&mut drive, place, &secret, None)?;
-        let all = drive.sized_pieces().or_else(|_| drive.sized_pieces());
-        let mut all = all.map_err(|error| drive.why(Trouble::Drive(error)))?;
+        let mut all = pieces_on(&drive)?;
         // The lists are among the small ones, so nearly everything is there soon.
         all.sort_unstable();
         let folder = self.folder.join(JOIN).join(&place.id);
@@ -231,16 +271,7 @@ impl Workspace<'_> {
                 said = Instant::now();
                 far(place, done)?;
             }
-            let seen = match looked.of(name) {
-                Some(seen) => seen.clone(),
-                None => {
-                    let (seen, is_sure) = look.at(name)?;
-                    if is_sure {
-                        looked.add(name, &seen)?;
-                    }
-                    seen
-                }
-            };
+            let seen = looked.seen(&look, name)?;
             let bundle = match &seen {
                 Seen::Nobody => {
                     unknown += 1;
@@ -286,6 +317,20 @@ impl Workspace<'_> {
             .map_err(|error| drive.why(Trouble::Drive(error)))?;
         let passwords = drive.passwords().or_else(|_| drive.passwords());
         let passwords = passwords.map_err(|error| drive.why(Trouble::Drive(error)))?;
+        // A save was cut off in the middle of these. The ones whose bundle has
+        // its list were written again under another name, or aren't needed.
+        let halves = drive.halves().or_else(|_| drive.halves());
+        for name in halves.map_err(|error| drive.why(Trouble::Drive(error)))? {
+            let (Seen::Files(bundle) | Seen::List(bundle)) = look.half(&name)? else {
+                continue;
+            };
+            if self.has_of(place, trashed, &bundle) == Has::Nothing {
+                let kept = drive.keep_half(&name);
+                if kept.map_err(|error| drive.why(Trouble::Drive(error)))? {
+                    by_bundle.entry(bundle).or_default().push(name);
+                }
+            }
+        }
         place.unlisted.clear();
         for bundle in bundles {
             let pieces = by_bundle.remove(bundle).unwrap_or_default();
@@ -302,7 +347,7 @@ impl Workspace<'_> {
                 continue;
             }
             place.checks.wanted |= !place.holds.contains_key(bundle);
-            holds_unread(place, bundle, None);
+            holds_unread(place, bundle);
             let has_password = passwords.iter().any(|id| id == bundle);
             let own = self.journal.join("bundles").join(bundle);
             if has_password && (has != Has::All || own.join(password::FILE).exists()) {
@@ -318,9 +363,215 @@ impl Workspace<'_> {
         place.unknown_pieces = unknown;
         place.checks.wanted |= is_new;
         place.coming = None;
+        let is_any_left = place.unlisted.values().any(|pieces| *pieces > 0);
+        // What's known of each piece is needed for that.
+        place.reading = is_any_left.then(Coming::default);
+        self.save_place(place)?;
+        if !is_any_left {
+            self.forget_coming(&place.id)?;
+        }
+        Ok(None)
+    }
+
+    /// None when there's nothing left to read.
+    fn rest_read(&self, place: &mut Place, trashed: &HashSet<String>) -> Done<Option<Rest>> {
+        let stopped = || Ok(Some(Rest::Paused(Pause::Stopped)));
+        let is_to_stop = || self.stop.load(Ordering::Relaxed) || self.soon.load(Ordering::Relaxed);
+        let secret = self.secret()?;
+        let mut drive = self.find(place, &secret)?;
+        let keys = self.made_ready(&mut drive, place, &secret, None)?;
+        let folder = self.folder.join(JOIN).join(&place.id);
+        create_private(&folder)?;
+        let mut looked = Looked::open(&folder)?;
+        let look = Look::new(self, &drive, &keys);
+        let mut by_bundle: BTreeMap<String, Vec<(u64, String, bool)>> = BTreeMap::new();
+        for (length, name) in pieces_on(&drive)? {
+            if is_to_stop() {
+                return stopped();
+            }
+            let (bundle, is_list) = match looked.seen(&look, &name)? {
+                Seen::Nobody => continue,
+                Seen::Files(bundle) => (bundle, false),
+                Seen::List(bundle) => (bundle, true),
+            };
+            if place.unlisted.get(&bundle).is_some_and(|all| *all > 0) {
+                let pieces = by_bundle.entry(bundle).or_default();
+                pieces.push((length, name, is_list));
+            }
+        }
+        let is_known = |id: &String| self.has_of(place, trashed, id) != Has::Nothing;
+        if by_bundle.keys().any(is_known) {
+            // It came from somewhere else since, and then this drive has it like
+            // any other.
+            place.coming = Some(Coming::default());
+            self.save_place(place)?;
+            return Ok(None);
+        }
+        let names = self.names_on(&drive, &secret)?;
+        let of = |pieces: &[(u64, String, bool)]| pieces.iter().map(|(length, ..)| length).sum();
+        let mut bundles: Vec<(u64, _, _)> = by_bundle
+            .into_iter()
+            .map(|(id, pieces)| (of(&pieces), id, pieces))
+            .collect();
+        bundles.sort_unstable();
+        // The ones that came in before it was cut off count as done.
+        let left: u64 = bundles.iter().map(|(length, ..)| length).sum();
+        let all = place.reading.as_ref().map_or(left, |far| far.of.max(left));
+        let mut far = Coming {
+            done: all - left,
+            of: all,
+            ..Coming::default()
+        };
+        let say = |place: &mut Place, far: &Coming| {
+            place.reading = Some(far.clone());
+            self.save_place(place)
+        };
+        let mut said = Instant::now();
+        for (length, bundle, pieces) in bundles {
+            let own = folder.join(READ).join(&bundle);
+            create_private(&own)?;
+            let keys = keys.of(&bundle);
+            let reading = Reading {
+                drive: &drive,
+                bundle: &bundle,
+                keys: &keys,
+                stop: &self.stop,
+            };
+            let all: Vec<_> = pieces
+                .iter()
+                .map(|(_, name, _)| Was::new(name, &own))
+                .collect();
+            let (before, done, mut tries) = (far.done, folder.join("done"), 0);
+            let made = loop {
+                let (mut so_far, mut left) = (SoFar::new(), Vec::new());
+                far.done = before;
+                for (at, (was, (length, name, _))) in all.iter().zip(&pieces).enumerate() {
+                    if is_to_stop() {
+                        return stopped();
+                    }
+                    match was.through() {
+                        None => left.push((reading.order(name)?, at)),
+                        Some(read) => {
+                            read.adds_to(&mut so_far);
+                            far.done += length;
+                        }
+                    }
+                }
+                left.sort_unstable();
+                say(place, &far)?;
+                for (_, at) in left {
+                    let (length, name, is_list) = &pieces[at];
+                    if is_to_stop() {
+                        say(place, &far)?;
+                        return stopped();
+                    }
+                    let spare = self.room.spare()?;
+                    if spare < signed(SPARE) {
+                        say(place, &far)?;
+                        return Ok(Some(no_room(spare, SPARE)));
+                    }
+                    let mut about = |there: Vec<u8>| write_private(&own.join(ABOUT), &there);
+                    let read = reading.read(name, *length, *is_list, &so_far, &mut about)?;
+                    let Some(read) = read else {
+                        say(place, &far)?;
+                        return stopped();
+                    };
+                    read.adds_to(&mut so_far);
+                    all[at].write(&read)?;
+                    far.done += length;
+                    if said.elapsed() >= self.every {
+                        said = Instant::now();
+                        say(place, &far)?;
+                    }
+                }
+                far.done = before + length;
+                if fs::symlink_metadata(&done).is_ok() {
+                    self.remove(&done)?;
+                }
+                let batch = done.join("batches").join(FIRST.to_string());
+                create_private(&batch)?;
+                tries += 1;
+                match through::make(&batch, &all, &self.stop)? {
+                    Some(made) => break made,
+                    // Something has to be read once more.
+                    None if is_to_stop() => return stopped(),
+                    None if tries < TRIES => {}
+                    None => return Ok(Some(Rest::Waiting(Wait::PlaceFailing))),
+                }
+            };
+            let name = names.get(&bundle).cloned();
+            let about = fs::read(own.join(ABOUT)).ok();
+            let about = about.and_then(|there| About::listed(&there, &bundle));
+            let about = about.or_else(|| {
+                let top = made.top.or_else(|| name.clone())?;
+                let oldest = made.dates.map(|(oldest, _)| oldest);
+                // A clock can have been ahead.
+                let added =
+                    oldest.map_or_else(|| made.read.clone(), |at| at.min(made.read.clone()));
+                Some(About::found(&bundle, top, added))
+            });
+            let Some(about) = about else {
+                // Nothing says what was in it, and it stays one that has no list.
+                continue;
+            };
+            let hold = Hold {
+                full: made.bad.is_empty(),
+                checked: made.read,
+                bad: made.bad,
+                stale: false,
+            };
+            let about = about.called(name);
+            self.goes_in(&drive, &secret, place, &done, (&bundle, &about), hold)?;
+            if names.contains_key(&bundle) {
+                place.called.insert(bundle.clone());
+            }
+            place.unlisted.remove(&bundle);
+            say(place, &far)?;
+            self.remove(&own)?;
+        }
+        place.reading = None;
         self.save_place(place)?;
         self.forget_coming(&place.id)?;
         Ok(None)
+    }
+
+    /// Its list is laid out in `done`. It gets the rest of what a saved bundle
+    /// has, and goes to the journal's others in one step.
+    fn goes_in(
+        &self,
+        drive: &Drive<'_>,
+        secret: &Secret,
+        place: &mut Place,
+        done: &Path,
+        (bundle, about): (&str, &About),
+        hold: Hold,
+    ) -> Done<()> {
+        write_private_json(&done.join(ABOUT), about)?;
+        let there = drive.password(bundle);
+        let there = match there.or_else(|_| drive.password(bundle)) {
+            Err(error) if !drive.still_there() => {
+                return Err(drive.why(Trouble::Drive(error)));
+            }
+            there => there.ok().flatten(),
+        };
+        if let Some(sealed) = password::renewed(secret, [&there, &None])? {
+            write_private(&done.join(password::FILE), &sealed)?;
+            place.passwords.insert(bundle.to_owned(), false);
+        }
+        let batches = done.join("batches");
+        for folder in [&batches.join(FIRST.to_string()), &batches, done] {
+            disk::sync_folder(folder)?;
+        }
+        place
+            .holds
+            .insert(bundle.to_owned(), BTreeMap::from([(FIRST, hold)]));
+        self.save_place(place)?;
+        self.forget_parts(bundle)?;
+        self.disks.step(Step::Recorded, done)?;
+        let bundles = self.journal.join("bundles");
+        fs::rename(done, bundles.join(bundle))?;
+        disk::sync_folder(&bundles)?;
+        Ok(self.disks.step(Step::Moved, &bundles)?)
     }
 
     /// What the bundles on a drive were called last. Nothing depends on it.
@@ -335,17 +586,25 @@ impl Workspace<'_> {
 }
 
 /// A place has a bundle, and nobody read all of it yet.
-fn holds_unread(place: &mut Place, bundle: &str, saved: Option<&str>) {
+fn holds_unread(place: &mut Place, bundle: &str) {
     let batches = place.holds.entry(bundle.to_owned()).or_default();
-    batches.entry(FIRST).or_insert_with(|| {
-        let now = || jiff::Timestamp::now().to_string();
-        Hold {
-            full: false,
-            checked: saved.map_or_else(now, str::to_owned),
-            bad: Vec::new(),
-            stale: true,
-        }
-    });
+    batches.entry(FIRST).or_insert_with(|| unread(None));
+}
+
+fn unread(saved: Option<&str>) -> Hold {
+    let now = || jiff::Timestamp::now().to_string();
+    Hold {
+        full: false,
+        checked: saved.map_or_else(now, str::to_owned),
+        bad: Vec::new(),
+        stale: true,
+    }
+}
+
+/// Every piece there is, with its length.
+fn pieces_on(drive: &Drive<'_>) -> Done<Vec<(u64, String)>> {
+    let all = drive.sized_pieces().or_else(|_| drive.sized_pieces());
+    all.map_err(|error| drive.why(Trouble::Drive(error)))
 }
 
 /// The bundles that are coming in.
@@ -440,36 +699,19 @@ impl Incoming<'_> {
         let Some(Listed { about, saved }) = listed else {
             return Ok(Went::NoList);
         };
-        let called = self.names.get(bundle).cloned();
-        let about = about.called(called);
-        write_private_json(&done.join("bundle.json"), &about)?;
-        let there = self.drive.password(bundle);
-        let there = match there.or_else(|_| self.drive.password(bundle)) {
-            Err(error) if !self.drive.still_there() => {
-                return Err(self.drive.why(Trouble::Drive(error)));
-            }
-            there => there.ok().flatten(),
-        };
-        if let Some(sealed) = password::renewed(self.secret, [&there, &None])? {
-            write_private(&done.join(password::FILE), &sealed)?;
-            place.passwords.insert(bundle.to_owned(), false);
-        }
-        let batches = done.join("batches");
-        for folder in [&batches.join(FIRST.to_string()), &batches, &done] {
-            disk::sync_folder(folder)?;
-        }
+        let about = about.called(self.names.get(bundle).cloned());
         if self.names.contains_key(bundle) {
             place.called.insert(bundle.to_owned());
         }
-        place.holds.remove(bundle);
-        holds_unread(place, bundle, Some(&saved));
-        workspace.save_place(place)?;
-        workspace.forget_parts(bundle)?;
-        workspace.disks.step(Step::Recorded, &done)?;
-        let bundles = workspace.journal.join("bundles");
-        fs::rename(&done, bundles.join(bundle))?;
-        disk::sync_folder(&bundles)?;
-        workspace.disks.step(Step::Moved, &bundles)?;
+        let hold = unread(Some(&saved));
+        workspace.goes_in(
+            self.drive,
+            self.secret,
+            place,
+            &done,
+            (bundle, &about),
+            hold,
+        )?;
         Ok(Went::In)
     }
 }

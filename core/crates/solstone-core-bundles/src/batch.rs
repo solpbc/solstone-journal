@@ -78,6 +78,16 @@ pub(crate) struct Batch {
     pub(crate) previews: Print,
     /// The pieces that have this list.
     pub(crate) lists: Vec<Piece>,
+    /// It was made from what its pieces had, because the drive had no whole list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    no_list: Option<NoList>,
+}
+
+/// Nobody knows what else such a bundle had.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NoList {
+    /// The pieces that couldn't be gone through to their end.
+    pub broken_pieces: u64,
 }
 
 /// What a bundle's list has of its `batch.json`, while that's put together.
@@ -93,6 +103,21 @@ impl About {
         let is_its = about.version == VERSION && about.id == id;
         let is_dated = about.added.parse::<jiff::Timestamp>().is_ok();
         (is_its && is_dated).then_some(about)
+    }
+
+    /// For one whose list doesn't say it any more.
+    pub(crate) fn found(id: &str, name: String, added: String) -> Self {
+        Self {
+            version: VERSION,
+            id: id.to_owned(),
+            name,
+            added,
+            left_out_journal: false,
+            as_is: Vec::new(),
+            from: Looks::default(),
+            source: Vec::new(),
+            volumes: Vec::new(),
+        }
     }
 
     pub(crate) fn name(&self) -> &str {
@@ -135,7 +160,12 @@ impl Batch {
         listed.insert("lists".to_owned(), Vec::<u64>::new().into());
         let batch: Self = serde_json::from_value(listed.into()).ok()?;
         let is_one = batch.version == VERSION && batch.number == FIRST;
-        is_one.then_some(Self { lists, ..batch })
+        is_one.then_some(Self {
+            lists,
+            // Only the journal that did it says that.
+            no_list: None,
+            ..batch
+        })
     }
 
     pub(crate) fn saved(&self) -> &str {
@@ -261,6 +291,9 @@ pub struct Saved {
     pub volumes: Vec<Option<String>>,
     /// The places that have all of it, as far as anyone knows.
     pub places: Vec<String>,
+    /// It came from a drive that had no whole list of it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub no_list: Option<NoList>,
     /// Its owner wanted to have the zip's password here too.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub has_password: bool,
@@ -322,6 +355,7 @@ impl Workspace<'_> {
                 paths: about.source.iter().map(StoredPath::path).collect(),
                 volumes: about.volumes,
                 places: has_all.map(|place| place.id.clone()).collect(),
+                no_list: batch.no_list,
                 has_password: self.has_a_password(&places, id),
             });
         }
@@ -486,6 +520,7 @@ impl Save<'_, '_> {
             insides: insides.0,
             previews: insides.1,
             lists: Vec::new(),
+            no_list: None,
         };
         let listed = done.join(LISTED);
         write_private_json(&listed, &record.listed()?)?;
@@ -807,6 +842,7 @@ impl Cut {
                 what: What::File,
                 size: self.size,
                 at: 0,
+                from: None,
                 sha256,
                 changed: None,
                 part: None,
@@ -934,6 +970,86 @@ fn without_insides(entry: Entry) -> Entry {
         cut: false,
         ..entry
     }
+}
+
+/// The list of a bundle while it's made from what its pieces have.
+pub(crate) struct Gathered {
+    folder: PathBuf,
+    contents: Printed,
+    pieces: Printed,
+    told: Told,
+    bytes: u64,
+    this_year: i16,
+    next: u64,
+}
+
+impl Gathered {
+    /// In an empty folder, which gets what a save leaves in there.
+    pub(crate) fn begin(folder: &Path) -> io::Result<Self> {
+        let today = jiff::Timestamp::now().to_string();
+        let this_year = today.get(..4).and_then(|year| year.parse().ok());
+        Ok(Self {
+            folder: folder.to_owned(),
+            contents: Printed::create(&folder.join("contents"))?,
+            pieces: Printed::create(&folder.join("pieces"))?,
+            told: Told::default(),
+            bytes: 0,
+            this_year: this_year.unwrap_or(i16::MAX),
+            next: 0,
+        })
+    }
+
+    pub(crate) fn entry(&mut self, entry: Entry, not_saved: bool) -> io::Result<()> {
+        let id = self.next;
+        self.next += 1;
+        let entry = Entry { id, ..entry };
+        self.told.counts.add(&entry);
+        match not_saved {
+            true => self.told.not_saved += 1,
+            false => self.told.years.add(&entry, None, self.this_year),
+        }
+        line(&mut self.contents, &Content { entry, not_saved })
+    }
+
+    /// One more file is whole.
+    pub(crate) fn has_file(&mut self, size: u64) {
+        self.told.saved += 1;
+        self.bytes = self.bytes.saturating_add(size);
+    }
+
+    pub(crate) fn piece(&mut self, piece: &Piece) -> io::Result<()> {
+        line(&mut self.pieces, piece)
+    }
+
+    pub(crate) fn finish(self, saved: String, lists: Vec<Piece>, broken_pieces: u64) -> Done<()> {
+        let empty = |name: &str| Printed::create(&self.folder.join(name))?.finish();
+        let batch = Batch {
+            version: VERSION,
+            number: FIRST,
+            saved,
+            files: self.told.saved,
+            bytes: self.bytes,
+            changed: 0,
+            not_saved: self.told.not_saved,
+            insides: empty("insides")?,
+            previews: empty("previews")?,
+            counts: self.told.counts,
+            nothing: self.told.nothing,
+            years: self.told.years,
+            shown: Vec::new(),
+            contents: self.contents.finish()?,
+            pieces: self.pieces.finish()?,
+            lists,
+            no_list: Some(NoList { broken_pieces }),
+        };
+        write_private_json(&self.folder.join("batch.json"), &batch)
+    }
+}
+
+fn line(to: &mut Printed, of: &impl Serialize) -> io::Result<()> {
+    let mut line = serde_json::to_vec(of)?;
+    line.push(b'\n');
+    to.write_all(&line)
 }
 
 /// Writes a file, and says what it has to be from then on.

@@ -7,7 +7,7 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
 use age::secrecy::ExposeSecret;
@@ -75,11 +75,19 @@ impl Looked {
         Ok(Self { file, all })
     }
 
-    pub(super) fn of(&self, name: &str) -> Option<&Seen> {
-        self.all.get(name)
+    /// What's known of a piece, or what it says itself.
+    pub(super) fn seen(&mut self, look: &Look<'_>, name: &str) -> Done<Seen> {
+        if let Some(seen) = self.all.get(name) {
+            return Ok(seen.clone());
+        }
+        let (seen, is_sure) = look.at(name)?;
+        if is_sure {
+            self.add(name, &seen)?;
+        }
+        Ok(seen)
     }
 
-    pub(super) fn add(&mut self, name: &str, seen: &Seen) -> io::Result<()> {
+    fn add(&mut self, name: &str, seen: &Seen) -> io::Result<()> {
         let line = Line {
             name: name.to_owned(),
             seen: seen.clone(),
@@ -128,8 +136,18 @@ impl<'a> Look<'a> {
     /// Whose a piece is, and whether that's sure. It isn't when the piece can't
     /// be read. An error when the drive is gone.
     pub(super) fn at(&self, name: &str) -> Done<(Seen, bool)> {
+        self.is_of(&|| self.drive.piece(name))
+    }
+
+    /// The same for one that was never written to its end.
+    pub(super) fn half(&self, name: &str) -> Done<Seen> {
+        let path = || Ok(crate::disk::coming(&self.drive.piece(name)?));
+        Ok(self.is_of(&path)?.0)
+    }
+
+    fn is_of(&self, path: &dyn Fn() -> io::Result<PathBuf>) -> Done<(Seen, bool)> {
         for _ in 0..2 {
-            match self.first(name) {
+            match path().and_then(|path| self.first(&path)) {
                 Ok(seen) => return Ok((seen, true)),
                 Err(error) if makes_no_sense(&error) => return Ok((Seen::Nobody, true)),
                 Err(error) if is_for_now(&error) => return Err(error.into()),
@@ -142,13 +160,12 @@ impl<'a> Look<'a> {
         Ok((Seen::Nobody, false))
     }
 
-    fn first(&self, name: &str) -> io::Result<Seen> {
+    fn first(&self, path: &Path) -> io::Result<Seen> {
         if self.keys.is_empty() {
             return Ok(Seen::Nobody);
         }
-        let path = self.drive.piece(name)?;
-        self.workspace.disks.step(Step::Read, &path)?;
-        let sealed = BufReader::with_capacity(START, open(&path)?.0);
+        self.workspace.disks.step(Step::Read, path)?;
+        let sealed = BufReader::with_capacity(START, open(path)?.0);
         let first = self.last.get().min(self.keys.len() - 1);
         let (before, after) = self.keys.split_at(first);
         let tried = Cell::new(0_usize);
@@ -237,6 +254,7 @@ impl<'a> Look<'a> {
                 what: What::File,
                 size: member.size,
                 at,
+                from: None,
                 sha256: Some(print.clone()),
                 changed: None,
                 part: None,
@@ -252,6 +270,7 @@ impl<'a> Look<'a> {
             name: name.to_owned(),
             length,
             sha256: crate::meter::hex(&sealed.sha256.finalize()),
+            as_found: false,
             list: true,
             holds,
         });

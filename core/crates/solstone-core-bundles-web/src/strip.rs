@@ -223,7 +223,7 @@ impl Records {
                     self.taken_over().map(named).collect::<Vec<_>>(),
                 ),
                 ("unread", unread.collect()),
-                ("unlisted", self.unlisted().map(named).collect()),
+                ("unlisted", self.still_unlisted().map(named).collect()),
             ] {
                 if !all.is_empty() {
                     out[name] = all.into();
@@ -739,6 +739,7 @@ pub(crate) mod tests {
             needs_key: false,
             coming: None,
             unlisted: BTreeMap::new(),
+            reading: None,
             unknown_pieces: 0,
             other_keys: false,
         }
@@ -764,6 +765,7 @@ pub(crate) mod tests {
             paths: Vec::new(),
             volumes: Vec::new(),
             places: Vec::new(),
+            no_list: None,
             has_password: false,
         }
     }

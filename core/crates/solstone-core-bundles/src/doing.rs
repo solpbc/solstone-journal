@@ -105,6 +105,12 @@ impl Workspace<'_> {
                 coming.map(|coming| (coming.done, coming.of)).hash(&mut far);
                 place.map(|place| place.holds.len()).hash(&mut far);
             }
+            Todo::ReadRest(id) => {
+                let place = self.place(id).ok();
+                let reading = place.as_ref().and_then(|place| place.reading.as_ref());
+                reading.map(|read| (read.done, read.of)).hash(&mut far);
+                place.map(|place| place.unlisted.len()).hash(&mut far);
+            }
             // With the next recovery key it's another thing to do.
             Todo::Renew(_) => self.prints().ok().and_then(|of| of.now).hash(&mut far),
             Todo::Clear(_)
@@ -287,6 +293,10 @@ impl Workspace<'_> {
                 Todo::TakeIn(place) => {
                     let _lease = self.lease()?;
                     self.stops_coming(place, rest())?;
+                }
+                Todo::ReadRest(place) => {
+                    let _lease = self.lease()?;
+                    self.stops_reading(place, rest())?;
                 }
                 _ => return Ok(false),
             }

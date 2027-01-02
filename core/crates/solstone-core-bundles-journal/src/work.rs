@@ -75,9 +75,12 @@ impl Ends {
             Todo::List(bundle) | Todo::Save { bundle, .. } | Todo::Sort(bundle) => Some(bundle),
             Todo::Import { bundle, .. } | Todo::Index(bundle) => Some(bundle),
             Todo::Out(id) => Some(id),
-            Todo::Clear(_) | Todo::Tidy(_) | Todo::Check(_) | Todo::Renew(_) | Todo::TakeIn(_) => {
-                None
-            }
+            Todo::Clear(_)
+            | Todo::Tidy(_)
+            | Todo::Check(_)
+            | Todo::Renew(_)
+            | Todo::TakeIn(_)
+            | Todo::ReadRest(_) => None,
         };
         *self.on.lock().unwrap_or_else(PoisonError::into_inner) = on.cloned();
         self.now.store(false, Ordering::Relaxed);
@@ -305,6 +308,10 @@ impl Work<'_> {
             Todo::TakeIn(place) => {
                 let trashed = self.bundles.trashed()?;
                 self.workspace.take_in(place, &trashed)?;
+            }
+            Todo::ReadRest(place) => {
+                let trashed = self.bundles.trashed()?;
+                self.workspace.read_rest(place, &trashed)?;
             }
             Todo::Index(bundle) => drop(self.search().prepare(bundle)),
             Todo::Check(place) => drop(self.workspace.check_place(place)?),

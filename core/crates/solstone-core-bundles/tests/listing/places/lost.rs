@@ -3,6 +3,8 @@
 
 //! A drive that's lost or dead, and another one instead of it.
 
+use std::collections::BTreeSet;
+
 use super::*;
 use solstone_core_bundles::{KnownPlace, Todo};
 
@@ -139,6 +141,15 @@ fn back_to_the_first_one() {
     let (desk, drives) = (Desk::new(), Drives::new());
     let (place, _, half) = desk.one_and_a_half(&drives);
     let before = desk.pieces().len();
+    let numbers = |pieces: &[serde_json::Value]| -> BTreeSet<u64> {
+        let held = pieces.iter().filter_map(|piece| piece["holds"].as_array());
+        let parts = held.flatten().map(|held| &held["part"]["number"]);
+        parts.filter_map(serde_json::Value::as_u64).collect()
+    };
+    let log = json_lines(&workspace_file(&desk, &half, "pieces"));
+    let log: Vec<_> = log.into_iter().map(|line| line["piece"].clone()).collect();
+    let used = numbers(&log);
+    assert!(!used.is_empty());
     desk.workspace(&drives).lose_place(&place, DAY).unwrap();
     let other = another();
     desk.pick(&drives, other.path()).unwrap();
@@ -147,6 +158,12 @@ fn back_to_the_first_one() {
     assert!(tree(other.path()).is_empty());
     assert!(desk.pieces().len() < before);
     assert_eq!(desk.save(&drives, &half, &place), None);
+    // A piece that stayed there can't be taken for a part of one of these.
+    let now = numbers(&json_lines(&batch_file(&desk, &half, "pieces")));
+    assert!(
+        !now.is_empty() && now.is_disjoint(&used),
+        "{now:?} {used:?}"
+    );
     let checked = desk.check(&drives, &place);
     assert!(checked.done && checked.bad.is_empty());
     assert_eq!(checked.unknown, 0);

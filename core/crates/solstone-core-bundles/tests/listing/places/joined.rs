@@ -3,6 +3,8 @@
 
 //! A drive that goes from one journal to another, and what's on it comes along.
 
+mod unlisted;
+
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
@@ -88,6 +90,7 @@ impl Desk {
                     Todo::Save { bundle, place } => workspace.save_to(bundle, place).unwrap(),
                     Todo::Renew(place) => workspace.renew_place(place).unwrap(),
                     Todo::TakeIn(place) => workspace.take_in(place, &HashSet::new()).unwrap(),
+                    Todo::ReadRest(place) => workspace.read_rest(place, &HashSet::new()).unwrap(),
                     Todo::Tidy(place) => workspace.tidy_place(place).unwrap(),
                     Todo::Check(place) => assert!(workspace.check_place(place).unwrap().done),
                     _ => continue,
@@ -1026,11 +1029,10 @@ fn what_it_doesnt_know_stays() {
         known.coming.is_none() && known.unknown_pieces == 2,
         "{known:?}"
     );
-    assert_eq!(known.unlisted.keys().collect::<Vec<_>>(), [&pair.named]);
-    assert!(known.unlisted[&pair.named] > 0);
-    let mut rest = pair.ids.clone();
-    rest.remove(&pair.named);
-    assert_eq!(other.has(drives), rest);
+    // Whose bundle that list was is in all of its other pieces.
+    assert!(known.unlisted.is_empty());
+    assert_eq!(other.has(drives), pair.ids);
+    assert!(other.saved(drives, &pair.named).no_list.is_some());
     // Saving and erasing others there changes nothing of it.
     let id = other.saves_one(drives, &place, "more");
     other.erase(drives, &id);
@@ -2110,7 +2112,8 @@ fn on_line(parts: &mut Parts, kind: &str, at: usize, change: &dyn Fn(&mut serde_
     *bytes = lines.collect::<String>().into_bytes();
 }
 
-/// What no save could have written doesn't come in, and the other bundles do.
+/// Nothing of what no save could have written comes in. That bundle does, by
+/// what its pieces have, and the others are as they were.
 #[test]
 fn a_list_that_somebody_made_up() {
     type Lie = dyn Fn(&mut Parts) + Sync;
@@ -2186,7 +2189,7 @@ fn a_list_that_somebody_made_up() {
             }),
         ),
     ];
-    for (what, comes_in, lie) in &lies {
+    for (what, is_true, lie) in &lies {
         let mut pair = Pair::new();
         pair.one.put("b.txt", "b");
         let bundle = pair.one.list(&pair.drives);
@@ -2197,18 +2200,21 @@ fn a_list_that_somebody_made_up() {
         let place = other.joins(drives, KEY);
         other.works(drives);
         let mut wants = pair.ids.clone();
-        if *comes_in {
-            wants.insert(bundle.clone());
-        }
+        wants.insert(bundle.clone());
         assert_eq!(other.has(drives), wants, "{what}");
         let known = other.known(drives);
         assert_eq!((&known.coming, known.unknown_pieces), (&None, 0), "{what}");
-        assert_eq!(known.unlisted.contains_key(&bundle), !comes_in, "{what}");
+        assert!(known.unlisted.is_empty(), "{what}");
+        let no_list = other.saved(drives, &bundle).no_list;
+        assert_eq!(no_list.is_none(), *is_true, "{what}");
+        assert_all(&other.workspace(drives), &bundle);
         let journal = tree(other.journal.folder.path());
-        for path in journal.keys() {
+        for (path, is) in &journal {
             let path = path.to_str().unwrap();
             assert!(!path.contains("out.txt"), "{what}: {path}");
-            assert!(*comes_in || !path.contains(&bundle), "{what}: {path}");
+            let Is::File(bytes, ..) = is else { continue };
+            let text = String::from_utf8_lossy(bytes);
+            assert!(!text.contains("out.txt"), "{what}: {path}");
         }
         let keys = text_of(&other.own_keys(), NEW).unwrap();
         assert!(keys.contains(&bundle), "{what}");

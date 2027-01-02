@@ -29,6 +29,7 @@ use crate::keys::{self, Keys};
 use crate::known::{PlaceKey, Prints};
 use crate::meter::{hex, sha256};
 use crate::next::OnRecord;
+use crate::out::rename_new;
 use crate::password;
 use crate::piece::Reader;
 use crate::saved;
@@ -255,6 +256,10 @@ pub(crate) struct Place {
     /// many pieces there are of each.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub(crate) unlisted: BTreeMap<String, u64>,
+    /// Those are being read piece by piece, to make a list of what they have.
+    /// How far that is counts in bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) reading: Option<Coming>,
     /// How many pieces no key opened when all of it was last looked through.
     #[serde(default, skip_serializing_if = "is_none")]
     pub(crate) unknown_pieces: u64,
@@ -300,6 +305,7 @@ impl Place {
         self.read_with.clear();
         self.to_remove.clear();
         self.unlisted.clear();
+        self.reading = None;
         self.unknown_pieces = 0;
     }
 
@@ -752,6 +758,42 @@ impl<'a> Drive<'a> {
             true => Ok(()),
             false => Err(io::ErrorKind::NotFound.into()),
         }
+    }
+
+    /// The pieces that were never written to their end, by name.
+    pub(crate) fn halves(&self) -> io::Result<Vec<String>> {
+        let mut names = Vec::new();
+        for start in list_of(self.folder(&["pieces"]))? {
+            let folder = start.to_str().map(|start| self.folder(&["pieces", start]));
+            let Some(Ok(folder)) = folder else { continue };
+            for file in list_of(Ok(folder.clone()))? {
+                let name = Path::new(&file).file_stem().and_then(|name| name.to_str());
+                let Some(name) = name.filter(|name| is_id(name)) else {
+                    continue;
+                };
+                let whole = folder.join(name).with_extension("age");
+                let is_half = disk::coming(&whole).file_name() == Some(&file);
+                if is_half && isnt_there(&whole) {
+                    names.push(name.to_owned());
+                }
+            }
+        }
+        names.sort_unstable();
+        Ok(names)
+    }
+
+    /// Gives half a piece the name that it would have got, so that it's read as
+    /// far as it goes. Nobody writes the rest of it any more. False when there's
+    /// a whole one after all, and then both stay as they are.
+    pub(crate) fn keep_half(&self, name: &str) -> io::Result<bool> {
+        let path = self.piece(name)?;
+        self.disks.step(Step::Make, &path)?;
+        match rename_new(&disk::coming(&path), &path) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => return Ok(false),
+            renamed => renamed?,
+        }
+        path.parent().map_or(Ok(()), disk::sync_folder)?;
+        Ok(true)
     }
 
     /// What's there of a piece that was being written once more.
@@ -1366,6 +1408,7 @@ impl<'a> Workspace<'a> {
                     coming: None,
                     called: BTreeSet::new(),
                     unlisted: BTreeMap::new(),
+                    reading: None,
                     other_keys: false,
                     unknown_pieces: 0,
                 }
@@ -1403,6 +1446,7 @@ impl<'a> Workspace<'a> {
             place.opens.clear();
             place.taking.get_or_insert_default();
             place.coming = Some(Coming::default());
+            place.reading = None;
             place.taken_over = None;
             self.nobody_knows(&mut place)?;
             if !drive.has_one_of(&there) {
@@ -1633,7 +1677,7 @@ impl<'a> Workspace<'a> {
     pub(crate) fn begins_anew(&self, id: &str, job: &mut Job) -> Done<()> {
         self.leaves_pieces(id)?;
         self.password_goes(id)?;
-        disk::remove(&self.folder.join(id).join("pieces"))?;
+        saved::begins_anew(&self.folder.join(id).join("pieces"))?;
         job.saving = None;
         self.write(id, "job.json", job)
     }
@@ -1737,6 +1781,7 @@ impl<'a> Workspace<'a> {
             is_behind: now.is_some_and(|now| place.is_behind(now)),
             needs_earlier: PlaceKey::of(place, prints, None).is_some(),
             coming: place.coming.clone(),
+            reading: place.reading.clone(),
         }
     }
 
@@ -1837,10 +1882,14 @@ impl<'a> Workspace<'a> {
         let _lease = self.lease()?;
         let mut place = self.used_place(id)?;
         let was_not_renewed = place.not_renewed.take().is_some();
-        let stopped = place.coming.as_mut().map(|coming| {
-            coming.rest = Rest::Paused(Pause::Stopped);
-        });
-        match was_not_renewed || stopped.is_some() {
+        let mut was_stopped = false;
+        for far in [&mut place.coming, &mut place.reading]
+            .into_iter()
+            .flatten()
+        {
+            (far.rest, was_stopped) = (Rest::Paused(Pause::Stopped), true);
+        }
+        match was_not_renewed || was_stopped {
             true => self.save_place(&place),
             false => Ok(()),
         }

@@ -400,6 +400,8 @@ impl Made {
     fn takes(&mut self, piece: &Piece) -> bool {
         let is_one = is_id(&piece.name)
             && !piece.list
+            // Only a journal says that of a piece, and never on a drive.
+            && !piece.as_found
             && piece.length <= LONGEST_PIECE
             && self.names.insert(piece.name.clone());
         let mut from = 0;
@@ -415,6 +417,9 @@ impl Made {
     }
 
     fn holds(&mut self, held: &Held) -> bool {
+        if held.from.is_some() {
+            return false;
+        }
         let is_ours = match held.what {
             What::File => true,
             What::Folder | What::Link => held.size == 0 && held.part.is_none(),
@@ -498,6 +503,7 @@ mod tests {
             what: What::File,
             size,
             at,
+            from: None,
             sha256: None,
             changed: None,
             part: None,
@@ -509,6 +515,7 @@ mod tests {
             name: name.repeat(32),
             length: 1 << 20,
             sha256: String::new(),
+            as_found: false,
             list: false,
             holds,
         }
@@ -591,6 +598,14 @@ mod tests {
                 list: true,
                 ..piece("1", Vec::new())
             }],
+            vec![Piece {
+                as_found: true,
+                ..piece("1", Vec::new())
+            }],
+            one(Held {
+                from: Some(0),
+                ..held("files/a", 512, 1)
+            }),
             // Two files with one path, or one with two sizes.
             vec![
                 piece("1", vec![held("files/film", 512, 1)]),

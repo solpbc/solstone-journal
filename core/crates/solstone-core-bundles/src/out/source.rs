@@ -24,10 +24,10 @@ const BLOCK: u64 = 64 << 10;
 const NEAR: u64 = 64 << 10;
 /// A drive that's dying takes half a minute for each. After this many, the rest
 /// of the piece counts as damaged.
-const MOST_BAD: u32 = 20;
+pub(crate) const MOST_BAD: u32 = 20;
 
 /// An opened piece.
-struct Open {
+pub(crate) struct Open {
     stream: StreamReader<BufReader<File>>,
     at: u64,
     /// Where the last try to read anything failed.
@@ -37,7 +37,7 @@ struct Open {
 }
 
 impl Open {
-    fn new(drive: &Drive<'_>, name: &str, keys: &[Key]) -> io::Result<Self> {
+    pub(crate) fn new(drive: &Drive<'_>, name: &str, keys: &[Key]) -> io::Result<Self> {
         let path = drive.piece(name)?;
         drive.disks.step(Step::Read, &path)?;
         let (file, _) = walk::open(&path)?;
@@ -53,7 +53,17 @@ impl Open {
         })
     }
 
-    fn go_to(&mut self, at: u64) -> io::Result<()> {
+    /// The last try to read anything failed.
+    pub(crate) fn has_failed(&self) -> bool {
+        self.failed.is_some()
+    }
+
+    /// What went wrong, when that says nothing of the piece.
+    pub(crate) fn take_now(&mut self) -> Option<io::Error> {
+        self.now.take()
+    }
+
+    pub(crate) fn go_to(&mut self, at: u64) -> io::Result<()> {
         let ahead = at.checked_sub(self.at);
         if let Some(ahead) = ahead.filter(|ahead| self.failed.is_none() && *ahead < NEAR) {
             let read = io::copy(&mut Read::take(&mut *self, ahead), &mut io::sink())?;
@@ -148,6 +158,9 @@ impl<'p> Source<'p> {
 
     /// Where the header of one begins.
     fn start(&self, held: usize) -> u64 {
+        if let Some(from) = self.piece.holds[held].from {
+            return from;
+        }
         let before = held.checked_sub(1).map(|before| &self.piece.holds[before]);
         before.map_or(0, |before| before.at + filled(before.size))
     }

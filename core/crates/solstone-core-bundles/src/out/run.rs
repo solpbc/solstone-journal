@@ -1797,7 +1797,7 @@ fn open_again(path: &Path) -> io::Result<File> {
 }
 
 /// Gives something a name that nothing else has.
-fn rename(from: &Path, to: &Path) -> io::Result<()> {
+pub(crate) fn rename(from: &Path, to: &Path) -> io::Result<()> {
     #[cfg(unix)]
     {
         use rustix::fs::{CWD, RenameFlags, renameat_with};

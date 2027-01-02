@@ -100,6 +100,8 @@ pub struct OnRecord {
     /// It has bundles that the journal doesn't. Nothing there is checked before
     /// that's over.
     pub coming: Option<Coming>,
+    /// It has some that no whole list names, and they're read piece by piece.
+    pub reading: Option<Coming>,
 }
 
 /// One thing to do, with the id it's about.
@@ -122,6 +124,8 @@ pub enum Todo {
     Renew(String),
     /// Takes in what's on a place and not in the journal.
     TakeIn(String),
+    /// Reads the bundles there that have no whole list, and makes one.
+    ReadRest(String),
     /// Removes what's left on a place of bundles that are gone, and has it know
     /// what the others are called by now.
     Tidy(String),
@@ -186,6 +190,10 @@ impl Records {
             let coming = place.coming.as_ref();
             coming.is_some_and(|coming| goes_on(&coming.rest, coming.since.as_ref(), facts))
         });
+        let read_rest = usable().filter(|place| {
+            let far = place.reading.as_ref().filter(|_| place.coming.is_none());
+            far.is_some_and(|far| goes_on(&far.rest, far.since.as_ref(), facts))
+        });
         let renew = usable().filter(|place| self.is_typed_in && place.needs_earlier);
         // Nothing is sealed for the recovery key before. The next one brings them.
         let has_new_names = |place: &OnRecord| place.has_new_names && !place.is_behind;
@@ -206,6 +214,8 @@ impl Records {
             .chain(renew.map(|place| Todo::Renew(place.id.clone())))
             .chain(save)
             .chain(out(true))
+            // It can take days too, and nobody's waiting for it.
+            .chain(read_rest.map(|place| Todo::ReadRest(place.id.clone())))
             .chain(tidy.map(|place| Todo::Tidy(place.id.clone())))
             .chain(check.map(|place| Todo::Check(place.id.clone())))
             .collect()
@@ -447,6 +457,37 @@ mod tests {
         found.holds_stale = false;
         found.checks.ended = None;
         assert!(!wants_check(&found, now()));
+    }
+
+    /// Bundles without a whole list wait for the ones that have one, and for
+    /// whatever is saved.
+    #[test]
+    fn what_has_no_list_is_read_last() {
+        let reading = |rest| {
+            Some(Coming {
+                rest,
+                ..Coming::default()
+            })
+        };
+        let mut records = Records {
+            bundles: vec![on_way("b", Rest::Listed)],
+            places: vec![OnRecord {
+                reading: reading(Rest::Paused(Pause::Stopped)),
+                coming: Some(Coming::default()),
+                has_left: true,
+                ..place()
+            }],
+            ..Records::default()
+        };
+        let here = facts(MOUNTS, ROOM);
+        let (take_in, tidy) = (Todo::TakeIn("p".into()), Todo::Tidy("p".into()));
+        let read = Todo::ReadRest("p".into());
+        assert_eq!(records.next(&here), [take_in, save("b"), tidy.clone()]);
+        records.places[0].coming = None;
+        assert_eq!(records.next(&here), [save("b"), read, tidy.clone()]);
+        let code = "kept_failing".to_owned();
+        records.places[0].reading = reading(Rest::Waiting(Wait::Failed { code }));
+        assert_eq!(records.next(&here), [save("b"), tidy]);
     }
 
     fn save(id: &str) -> Todo {
