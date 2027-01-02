@@ -1455,8 +1455,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d61727
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e73756d6d6172792e776974682e74696c6573 = { $read } · { $tiles }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e756e73617665642e636f756e74 = { $i18nCategory ->
-    [one] { $count } change isn't saved yet
-   *[other] { $count } changes aren't saved yet
+   *[other] 아직 저장하지 않은 변경 사항 { $count }개
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e77686f6c652e6a6f75726e616c2e63617465676f72696573 = { $categories }{ " " }(내 저널 전체)
@@ -1907,7 +1906,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768656e2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e77686572652e69732e746869732e6167656e74 = 이 에이전트는 어디에 있습니까?
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = an agent reads only what you let it see.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7768696368657665722e7761792e616e2e6167656e742e757365732e6974 = 에이전트는 볼 수 있게 허용한 것만 읽습니다.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f752e617070726f76652e69742e696e2e7468652e7365727669636573 = 서비스 포털에서 승인하면 여기서 켜집니다.
 
@@ -5498,7 +5497,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e70617573652e7469746c65 = 백업 일시 중지
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = no backups run until you resume. your backup stays as it was.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e626f6479 = 재개할 때까지 백업이 실행되지 않습니다. 백업은 이전 상태 그대로 남습니다.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7061757365642e686f737465642e6e6f7465 = 일시 중지해도 서비스 포털의 암호화 백업은 꺼지지 않습니다.
 
@@ -5516,47 +5515,47 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e616374696f6e = 키 교체
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = save and confirm the new key on the next screen before leaving. once the old key is replaced, neither key can restore your journal on a new computer until your next backup has finished. if backup is paused, resume it to make one.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e626f6479 = 떠나기 전에 다음 화면에서 새 키를 저장하고 확인하세요. 이전 키를 교체하고 나면 다음 백업이 끝날 때까지 어느 키로도 새 컴퓨터에서 내 저널을 복원할 수 없습니다. 백업이 일시 중지되어 있다면 재개해서 백업을 만드세요.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e63616e63656c = 현재 키 유지
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = someone who already opened or copied your backup can still read what they copied. if they can also get to where it's stored, they can read the rest of it and every newer backup, and may be able to delete it all.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b = 이미 백업을 열었거나 복사한 사람은 복사한 내용을 여전히 읽을 수 있습니다. 그 사람이 백업이 저장된 곳에도 접근할 수 있다면 백업의 나머지 부분과 그 이후의 모든 백업을 읽을 수 있고, 모두 삭제할 수도 있습니다.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = where your backup is stored can be reached by anyone who can sign in to the services portal as you. if someone else could, shut them out there before you replace your key. make sure that only you can open your email, because sign-in codes go there. then remove any email or passkey in the portal that isn't yours, and sign out every other device. if you can't remove one, replace your key anyway and get help. now replace your key, even if you already did before these steps. someone who already opened your backup may still get to where it's stored for up to three more days, and could find your new key in your next backup. if someone may have opened it, replace your key once more after three days.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e686f73746564 = 서비스 포털에 나로 로그인할 수 있는 사람은 누구나 백업이 저장된 곳에 접근할 수 있습니다. 다른 사람이 그럴 수 있다면 키를 교체하기 전에 서비스 포털에서 그 사람을 차단하세요. 로그인 코드가 이메일로 가므로 내 이메일은 본인만 열 수 있는지 확인하세요. 그런 다음 서비스 포털에서 내 것이 아닌 이메일이나 패스키를 모두 제거하고, 다른 모든 기기에서 로그아웃하세요. 제거할 수 없는 항목이 있으면 그래도 키를 교체하고 도움을 받으세요. 이 단계 전에 이미 교체했더라도 이제 키를 교체하세요. 이미 백업을 연 사람은 최대 3일 동안 더 백업이 저장된 곳에 접근할 수 있으며, 다음 백업에서 새 키를 찾아낼 수도 있습니다. 누군가 백업을 열었을 수 있다면 3일 뒤에 키를 한 번 더 교체하세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = to keep them out of your storage, first finish replacing your key and save the new one. then make new credentials at your storage provider, enter them here with "change destination", and delete the old ones there right away.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e6f776e = 그 사람이 내 저장소에 접근하지 못하게 하려면, 먼저 키 교체를 끝내고 새 키를 저장하세요. 그런 다음 저장소 제공업체에서 새 자격 증명을 만들고, 여기서 "백업 위치 변경"으로 입력한 뒤, 그곳에서 이전 자격 증명을 바로 삭제하세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = if someone else could have your old key, replacing it may not be enough
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e7469746c65 = 이전 키가 다른 사람에게 있을 수 있다면 키 교체만으로는 충분하지 않을 수 있습니다
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = finish this first. once it's done, you can read here how to keep someone out of your storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e6c65616b2e77616974 = 먼저 키 교체를 끝내세요. 끝나면 다른 사람이 내 저장소에 접근하지 못하게 하는 방법을 여기서 읽을 수 있습니다.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e636f6e6669726d2e7469746c65 = 복구 키를 교체하시겠습니까?
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6368616e67696e67 = 새 복구 키로 변경이 끝나지 않았습니다. "복구 키 보기"를 선택해 새 키를 저장하고, 이전 키도 보관하세요. 같은 새 키로 마치려면 키를 다시 교체하세요. 그래도 안 되면 도움을 받으세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = your recovery key wasn't replaced, because your backup's setup changed or couldn't be checked. choose "replace recovery key" again and read what it says first. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e6c656674 = 백업 설정이 바뀌었거나 그 설정을 확인하지 못해 복구 키가 교체되지 않았습니다. "복구 키 교체"를 다시 선택하고 표시되는 내용을 먼저 읽으세요. 이런 일이 다시 생기면 도움을 받으세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = choose "view recovery key" and save the key it shows. it's your recovery key now, and it can restore once a backup made with it has finished.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e7265706c61636564 = "복구 키 보기"를 선택해 표시되는 키를 저장하세요. 이제 이 키가 복구 키이며, 이 키로 만든 백업이 끝나면 이 키로 복원할 수 있습니다.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6661696c65642e756e6368616e676564 = 복구 키가 교체되지 않았습니다. 저장해 둔 키를 계속 보관하세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = once you replace your key, the old one stops restoring your backup. you don't need it to make a new one here. your backup stays intact, and the next one only adds what's new. if you left one at earlier storage, keep the key you had then.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e63617074696f6e = 키를 교체하면 이전 키로는 더 이상 백업을 복원할 수 없습니다. 여기서 새 키를 만드는 데 이전 키는 필요하지 않습니다. 백업은 온전히 유지되고, 다음 백업에는 새로운 내용만 추가됩니다. 이전 저장소에 백업을 남겨 두었다면 그때 사용한 키를 보관하세요.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6b65792e73756d6d617279 = 복구 키 교체
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = a key change never finished at your earlier storage, "{ $where }".
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6174 = 이전 저장소 "{ $where }"에서 키 변경이 끝나지 않았습니다.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = you can replace your key here. if your earlier backup still exists, your journal then gives it up: it can't use that backup again, your new key won't open it, and someone with an old key still could. if you might still need it, get help first.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e626f6479 = 여기서 키를 교체할 수 있습니다. 이전 백업이 여전히 남아 있다면, 교체할 때 내 저널은 그 백업을 포기합니다. 내 저널은 그 백업을 다시 사용할 수 없고, 새 키로는 그 백업을 열 수 없으며, 이전 키를 가진 사람은 여전히 열 수 있습니다. 그 백업이 아직 필요할 수 있다면 먼저 도움을 받으세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = a key change never finished at your earlier storage.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e6561726c696572 = 이전 저장소에서 키 변경이 끝나지 않았습니다.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = a key change never finished in your earlier encrypted backup, operated by sol pbc.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e686f73746564 = sol pbc가 운영하는 이전 암호화 백업에서 키 변경이 끝나지 않았습니다.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = your journal can't back up to this storage, so nothing was saved. it may have a backup that needs an earlier recovery key, or it couldn't be checked. try again, or choose another bucket or folder. if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e72656675736564 = 내 저널이 이 저장소에 백업할 수 없어 아무것도 저장하지 않았습니다. 이 저장소에 이전 복구 키가 필요한 백업이 있을 수 있습니다. 아니면 저장소를 확인하지 못했습니다. 다시 시도하거나 다른 버킷이나 폴더를 선택하세요. 그래도 안 되면 도움을 받으세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = your journal can't back up to this storage. it has a backup that your journal gave up when you replaced your recovery key. choose another bucket or folder.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e656e61626c65 = 내 저널이 이 저장소에 백업할 수 없습니다. 이 저장소에는 복구 키를 교체할 때 내 저널이 포기한 백업이 있습니다. 다른 버킷이나 폴더를 선택하세요.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = your journal can't go back to your earlier encrypted backup, operated by sol pbc, or it couldn't be checked. try again, and if that doesn't work, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e726f746174652e6c6566742e726566757365642e686f73746564 = 내 저널이 sol pbc가 운영하는 이전 암호화 백업으로 돌아갈 수 없거나, 그 백업을 확인하지 못했습니다. 다시 시도하고, 그래도 안 되면 도움을 받으세요.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e7374617475732e6c6162656c732e6261636b75702e617474656d70742e756e6b6e6f776e = 최근 백업 시도를 알 수 없습니다.
 
@@ -32374,7 +32373,7 @@ m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e6e6f7465732e7265636f726
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e616d6564 = { $name } 님이 한 말: "{ $quote }"
 
-m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = Speaker { $speaker } said: "{ $quote }"
+m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6e756d6265726564 = 화자 { $speaker }의 말: "{ $quote }"
 
 m6a6f75726e616c2e77696e646f772e74616c656e742e73746f72792e7370656563682e6f776e6572 = 내가 한 말: "{ $quote }"
 
@@ -34204,7 +34203,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6164642e66696c652e746f6f2e6c61726765 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e68656164696e67 = 타일 추가
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = a tile can read your journal but can't change it, and runs only when you open it in the solstone app.
+m6a6f75726e616c2e77696e646f772e74696c65732e6164642e696e74726f = 타일은 내 저널을 읽을 수 있지만 변경할 수는 없으며, solstone 앱에서 열 때만 실행됩니다.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6164642e70696e2e636865636b626f78 = solstone 앱의 홈에도 고정
 
@@ -34308,21 +34307,21 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6c6f61642e6572726f722e68656164696e67 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6c6f6164696e67 = 타일 불러오는 중…
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = bring back
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f7265 = 다시 표시
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = bring back { $name }
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e616374696f6e2e726573746f72652e6e616d6564 = { $name } 타일 다시 표시
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d6973736564 = 제안을 닫았습니다.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = dismissed
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6469736d69737365642e68656164696e67 = 닫은 제안
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e68656164696e67 = 사용해 볼 타일
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it.
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e6e6f7465 = 타일은 내 저널을 읽을 수 있지만 변경할 수는 없으며, 열 때만 실행됩니다.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e7075626c6963 = 이 공개 타일은 추가할 때 내 저널이 다운로드합니다.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } is back under "tiles to try".
+m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e726573746f726564 = { $name } 타일이 "사용해 볼 타일"로 돌아왔습니다.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6f66666572732e756e617661696c61626c65 = 사용해 볼 타일을 불러오지 못했습니다.
 
@@ -34402,7 +34401,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e68656164696e67 = 
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6d657461 = 제안한 에이전트: { $agent } · 아직 추가되지 않음
 
-m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = a tile can read your journal but can't change it, and runs only when you open it. agents can't add or pin tiles on their own.
+m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e6e6f7465 = 타일은 내 저널을 읽을 수 있지만 변경할 수는 없으며, 열 때만 실행됩니다. 에이전트가 스스로 타일을 추가하거나 고정할 수는 없습니다.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e7375676765737465642e726563656970742e6164646564 = { $name } 타일을 추가했습니다.
 

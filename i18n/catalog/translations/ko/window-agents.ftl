@@ -1420,6 +1420,10 @@ journal.window.agents.agent.gone = 그 에이전트는 더 이상 연결되어 �
 
 journal.window.agents.activity.filters.waiting = 선택한 내용이 아직 적용되지 않았습니다.
 
+journal.window.agents.permission.unsaved.count = { $quantity ->
+       *[other] 아직 저장하지 않은 변경 사항 { $count }개
+    }
+
 journal.window.agents.visible.text.that.memory.isn.t.in.your = 그 기억은 더 이상 내 저널에 없습니다.
 
 journal.window.agents.visible.text.the.address.and.your.agents.are = 주소와 에이전트는 유지됩니다. 다시 켜면 같은 주소를 사용하며, 지금 있는 인증서가 아직 유효하면 새 인증서를 만들지 않습니다. 공개 인증서 기록은 어느 쪽이든 남습니다.
@@ -1484,7 +1488,7 @@ journal.window.agents.visible.text.when.it.s.on.agents.use = 켜져 있을 때 �
 
 journal.window.agents.visible.text.where.is.this.agent = 이 에이전트는 어디에 있습니까?
 
-journal.window.agents.visible.text.whichever.way.an.agent.uses.it = 에이전트가 어떤 방법을 사용하든, 볼 수 있게 허용한 것만 읽습니다.
+journal.window.agents.visible.text.whichever.way.an.agent.uses.it = 에이전트는 볼 수 있게 허용한 것만 읽습니다.
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = 서비스 포털에서 승인하면 여기서 켜집니다.
 
@@ -1976,7 +1980,7 @@ journal.window.backup.copy.management.pause.caption = 재개할 때까지 백업
 
 journal.window.backup.copy.management.pause.title = 백업 일시 중지
 
-journal.window.backup.copy.management.paused.body = 재개할 때까지 백업이 실행되지 않습니다. 백업은 이전 상태 그대로 남으며, 복원은 계속 할 수 있습니다.
+journal.window.backup.copy.management.paused.body = 재개할 때까지 백업이 실행되지 않습니다. 백업은 이전 상태 그대로 남습니다.
 
 journal.window.backup.copy.management.paused.hosted.note = 일시 중지해도 서비스 포털의 암호화 백업은 꺼지지 않습니다.
 
@@ -1994,7 +1998,7 @@ journal.window.backup.copy.management.retention.labels.weekly = 주별
 
 journal.window.backup.copy.management.rotate.confirm.action = 키 교체
 
-journal.window.backup.copy.management.rotate.confirm.body = 이전 키는 즉시 작동을 멈추며, 여기서 새 키를 만드는 데 이전 키는 필요하지 않습니다. 기존 백업은 온전히 유지되고, 모든 것을 다시 백업하지 않아도 새 키로 열립니다. 떠나기 전에 다음 화면에서 새 키를 저장하고 확인하세요.
+journal.window.backup.copy.management.rotate.confirm.body = 떠나기 전에 다음 화면에서 새 키를 저장하고 확인하세요. 이전 키를 교체하고 나면 다음 백업이 끝날 때까지 어느 키로도 새 컴퓨터에서 내 저널을 복원할 수 없습니다. 백업이 일시 중지되어 있다면 재개해서 백업을 만드세요.
 
 journal.window.backup.copy.management.rotate.confirm.cancel = 현재 키 유지
 
@@ -2002,11 +2006,11 @@ journal.window.backup.copy.management.rotate.confirm.title = 복구 키를 교�
 
 journal.window.backup.copy.management.rotate.failed.changing = 새 복구 키로 변경이 끝나지 않았습니다. "복구 키 보기"를 선택해 새 키를 저장하고, 이전 키도 보관하세요. 같은 새 키로 마치려면 키를 다시 교체하세요. 그래도 안 되면 도움을 받으세요.
 
-journal.window.backup.copy.management.rotate.failed.replaced = "복구 키 보기"를 선택해 표시되는 키를 저장하세요. 지금 백업을 여는 키는 이 키입니다.
+journal.window.backup.copy.management.rotate.failed.replaced = "복구 키 보기"를 선택해 표시되는 키를 저장하세요. 이제 이 키가 복구 키이며, 이 키로 만든 백업이 끝나면 이 키로 복원할 수 있습니다.
 
 journal.window.backup.copy.management.rotate.failed.unchanged = 복구 키가 교체되지 않았습니다. 저장해 둔 키를 계속 보관하세요.
 
-journal.window.backup.copy.management.rotate.key.caption = 이전 키는 즉시 작동을 멈추며, 여기서 새 키를 만드는 데 이전 키는 필요하지 않습니다. 기존 백업은 온전히 유지되고, 모든 것을 다시 백업하지 않아도 새 키로 열립니다.
+journal.window.backup.copy.management.rotate.key.caption = 키를 교체하면 이전 키로는 더 이상 백업을 복원할 수 없습니다. 여기서 새 키를 만드는 데 이전 키는 필요하지 않습니다. 백업은 온전히 유지되고, 다음 백업에는 새로운 내용만 추가됩니다. 이전 저장소에 백업을 남겨 두었다면 그때 사용한 키를 보관하세요.
 
 journal.window.backup.copy.management.rotate.key.summary = 복구 키 교체
 
@@ -3621,7 +3625,7 @@ journal.window.talent.story.notes.recorded.app = 저장됨: { $date } · { $app 
 
 journal.window.talent.story.speech.named = { $name } 님이 한 말: "{ $quote }"
 
-journal.window.talent.story.speech.numbered = 저널이 누구인지 식별하지 못한 화자 { $speaker }의 말: "{ $quote }"
+journal.window.talent.story.speech.numbered = 화자 { $speaker }의 말: "{ $quote }"
 
 journal.window.talent.story.speech.owner = 내가 한 말: "{ $quote }"
 
@@ -3642,3 +3646,29 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 journal.window.items.notice.degraded.days = { $days }의 일부 항목을 읽지 못해, 이 목록이 불완전할 수 있습니다.
 
 journal.window.backup.copy.action.labels.confirm.key = 키 확인
+
+journal.window.backup.copy.management.rotate.confirm.leak = 이미 백업을 열었거나 복사한 사람은 복사한 내용을 여전히 읽을 수 있습니다. 그 사람이 백업이 저장된 곳에도 접근할 수 있다면 백업의 나머지 부분과 그 이후의 모든 백업을 읽을 수 있고, 모두 삭제할 수도 있습니다.
+
+journal.window.backup.copy.management.rotate.confirm.leak.hosted = 서비스 포털에 나로 로그인할 수 있는 사람은 누구나 백업이 저장된 곳에 접근할 수 있습니다. 다른 사람이 그럴 수 있다면 키를 교체하기 전에 서비스 포털에서 그 사람을 차단하세요. 로그인 코드가 이메일로 가므로 내 이메일은 본인만 열 수 있는지 확인하세요. 그런 다음 서비스 포털에서 내 것이 아닌 이메일이나 패스키를 모두 제거하고, 다른 모든 기기에서 로그아웃하세요. 제거할 수 없는 항목이 있으면 그래도 키를 교체하고 도움을 받으세요. 이 단계 전에 이미 교체했더라도 이제 키를 교체하세요. 이미 백업을 연 사람은 최대 3일 동안 더 백업이 저장된 곳에 접근할 수 있으며, 다음 백업에서 새 키를 찾아낼 수도 있습니다. 누군가 백업을 열었을 수 있다면 3일 뒤에 키를 한 번 더 교체하세요.
+
+journal.window.backup.copy.management.rotate.confirm.leak.own = 그 사람이 내 저장소에 접근하지 못하게 하려면, 먼저 키 교체를 끝내고 새 키를 저장하세요. 그런 다음 저장소 제공업체에서 새 자격 증명을 만들고, 여기서 "백업 위치 변경"으로 입력한 뒤, 그곳에서 이전 자격 증명을 바로 삭제하세요.
+
+journal.window.backup.copy.management.rotate.confirm.leak.title = 이전 키가 다른 사람에게 있을 수 있다면 키 교체만으로는 충분하지 않을 수 있습니다
+
+journal.window.backup.copy.management.rotate.confirm.leak.wait = 먼저 키 교체를 끝내세요. 끝나면 다른 사람이 내 저장소에 접근하지 못하게 하는 방법을 여기서 읽을 수 있습니다.
+
+journal.window.backup.copy.management.rotate.failed.left = 백업 설정이 바뀌었거나 그 설정을 확인하지 못해 복구 키가 교체되지 않았습니다. "복구 키 교체"를 다시 선택하고 표시되는 내용을 먼저 읽으세요. 이런 일이 다시 생기면 도움을 받으세요.
+
+journal.window.backup.copy.management.rotate.left.at = 이전 저장소 "{ $where }"에서 키 변경이 끝나지 않았습니다.
+
+journal.window.backup.copy.management.rotate.left.body = 여기서 키를 교체할 수 있습니다. 이전 백업이 여전히 남아 있다면, 교체할 때 내 저널은 그 백업을 포기합니다. 내 저널은 그 백업을 다시 사용할 수 없고, 새 키로는 그 백업을 열 수 없으며, 이전 키를 가진 사람은 여전히 열 수 있습니다. 그 백업이 아직 필요할 수 있다면 먼저 도움을 받으세요.
+
+journal.window.backup.copy.management.rotate.left.earlier = 이전 저장소에서 키 변경이 끝나지 않았습니다.
+
+journal.window.backup.copy.management.rotate.left.hosted = sol pbc가 운영하는 이전 암호화 백업에서 키 변경이 끝나지 않았습니다.
+
+journal.window.backup.copy.management.rotate.left.refused = 내 저널이 이 저장소에 백업할 수 없어 아무것도 저장하지 않았습니다. 이 저장소에 이전 복구 키가 필요한 백업이 있을 수 있습니다. 아니면 저장소를 확인하지 못했습니다. 다시 시도하거나 다른 버킷이나 폴더를 선택하세요. 그래도 안 되면 도움을 받으세요.
+
+journal.window.backup.copy.management.rotate.left.refused.enable = 내 저널이 이 저장소에 백업할 수 없습니다. 이 저장소에는 복구 키를 교체할 때 내 저널이 포기한 백업이 있습니다. 다른 버킷이나 폴더를 선택하세요.
+
+journal.window.backup.copy.management.rotate.left.refused.hosted = 내 저널이 sol pbc가 운영하는 이전 암호화 백업으로 돌아갈 수 없거나, 그 백업을 확인하지 못했습니다. 다시 시도하고, 그래도 안 되면 도움을 받으세요.

@@ -2343,7 +2343,7 @@ journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/sols
 
 journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos 마이크 또는 화면 기록 권한
 
-journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
+journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/, 위에서 제거 예정으로 표시된 항목은 제외
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 남아 있는 pip, uv 또는 pipx 저널 설치
 
@@ -3484,3 +3484,7 @@ journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
 }
 
 journal.cli.doctor.parakeet.not.used = 이 저널은 이 컴퓨터에서 Parakeet 엔진을 사용하지 않습니다
+
+journal.cli.setup.clean.confirm.label.recognition.files = 음성 및 텍스트 인식 파일
+
+journal.cli.setup.clean.reason.journal.running = 내 저널이 아직 실행 중입니다. journal 앱을 종료하거나, 터미널에서 내 저널을 시작했다면 중지한 다음 이 명령을 다시 실행하세요

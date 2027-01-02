@@ -3091,7 +3091,7 @@ journal.window.tiles.add.file.too.large = 그 파일은 제한인 6 MB를 넘습
 
 journal.window.tiles.add.heading = 타일 추가
 
-journal.window.tiles.add.intro = 타일은 solstone 앱에서 읽기 전용으로 실행됩니다. 열기 전에는 아무것도 실행되지 않습니다.
+journal.window.tiles.add.intro = 타일은 내 저널을 읽을 수 있지만 변경할 수는 없으며, solstone 앱에서 열 때만 실행됩니다.
 
 journal.window.tiles.add.pin.checkbox = solstone 앱의 홈에도 고정
 
@@ -3199,7 +3199,7 @@ journal.window.tiles.offers.dismissed = 제안을 닫았습니다.
 
 journal.window.tiles.offers.heading = 사용해 볼 타일
 
-journal.window.tiles.offers.note = 내 저널에 추가할 타일을 선택하세요. 타일은 열 때만 실행됩니다.
+journal.window.tiles.offers.note = 타일은 내 저널을 읽을 수 있지만 변경할 수는 없으며, 열 때만 실행됩니다.
 
 journal.window.tiles.offers.public = 이 공개 타일은 추가할 때 내 저널이 다운로드합니다.
 
@@ -3281,7 +3281,7 @@ journal.window.tiles.suggested.heading = 에이전트가 제안한 타일
 
 journal.window.tiles.suggested.meta = 제안한 에이전트: { $agent } · 아직 추가되지 않음
 
-journal.window.tiles.suggested.note = 추가하고 열기 전에는 아무것도 실행되지 않습니다. 에이전트가 스스로 타일을 추가하거나 고정할 수는 없습니다.
+journal.window.tiles.suggested.note = 타일은 내 저널을 읽을 수 있지만 변경할 수는 없으며, 열 때만 실행됩니다. 에이전트가 스스로 타일을 추가하거나 고정할 수는 없습니다.
 
 journal.window.tiles.suggested.receipt.added = { $name } 타일을 추가했습니다.
 
@@ -3378,3 +3378,11 @@ journal.window.sources.bluesky.likes.trash = 휴지통 열기
 journal.window.sources.bluesky.likes.undo = 이 좋아요 복원
 
 journal.window.sources.bluesky.likes.unknown = 게시물을 사용할 수 없음
+
+journal.window.tiles.offers.action.restore = 다시 표시
+
+journal.window.tiles.offers.action.restore.named = { $name } 타일 다시 표시
+
+journal.window.tiles.offers.dismissed.heading = 닫은 제안
+
+journal.window.tiles.offers.restored = { $name } 타일이 "사용해 볼 타일"로 돌아왔습니다.

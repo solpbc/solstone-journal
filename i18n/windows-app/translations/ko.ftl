@@ -605,3 +605,7 @@ journal.windows.page.failed = 브라우저에서 내 저널을 열지 못했습�
 journal.windows.page.pending = 브라우저에서 페이지가 열리기를 기다리는 중…
 
 journal.windows.status.retrying = 내 저널의 상태를 확인하지 못했습니다. 이 창에서 계속 시도합니다.
+
+journal.windows.stop.failed = 내 저널이 중지되었는지 확인하지 못했습니다. 다시 시도하기 전에 여기서 상태를 확인하세요.
+
+journal.windows.updates.restore.failed = 내 저널의 실행 상태가 바뀌었을 수 있습니다. 다시 시도하기 전에 실행 상태를 확인하세요.
