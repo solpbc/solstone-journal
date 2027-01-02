@@ -1108,9 +1108,9 @@ journal.cli.journal.archive.negative.size = o tamanho do arquivo comum é negati
 journal.cli.journal.archive.offload.degraded = aviso: não foi possível ler todo o registro do que a liberação de espaço de mídia moveu. algumas gravações mais antigas podem estar só no seu backup e não estar neste { $token_zip }. mantenha seu backup e procure ajuda antes de aposentar este diário.
 
 journal.cli.journal.archive.offload.note = { $days ->
-        [one] nota: { $days } dia ({ $size }) de gravações mais antigas foi movido para seu backup e não está neste { $token_zip }. abra backup no seu diário para verificar ou restaurar.
-        [many] nota: { $days } de dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { $token_zip }. abra backup no seu diário para verificar ou restaurar.
-       *[other] nota: { $days } dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { $token_zip }. abra backup no seu diário para verificar ou restaurar.
+        [one] nota: { $days } dia ({ $size }) de gravações mais antigas foi movido para seu backup e não está neste { $token_zip }. abra a página de backup no seu diário para verificar ou restaurar.
+        [many] nota: { $days } de dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { $token_zip }. abra a página de backup no seu diário para verificar ou restaurar.
+       *[other] nota: { $days } dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { $token_zip }. abra a página de backup no seu diário para verificar ou restaurar.
     }
 
 journal.cli.journal.archive.omitted.media = { $files ->

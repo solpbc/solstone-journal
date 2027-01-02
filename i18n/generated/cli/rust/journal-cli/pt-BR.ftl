@@ -7339,9 +7339,9 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e73697
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = aviso: não foi possível ler todo o registro do que a liberação de espaço de mídia moveu. algumas gravações mais antigas podem estar só no seu backup e não estar neste { "ZIP" }. mantenha seu backup e procure ajuda antes de aposentar este diário.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6e6f7465 = { $i18nCategory ->
-    [one] nota: { NUMBER($days, useGrouping: 0) } dia ({ $size }) de gravações mais antigas foi movido para seu backup e não está neste { "ZIP" }. abra backup no seu diário para verificar ou restaurar.
-    [many] nota: { NUMBER($days, useGrouping: 0) } de dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { "ZIP" }. abra backup no seu diário para verificar ou restaurar.
-   *[other] nota: { NUMBER($days, useGrouping: 0) } dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { "ZIP" }. abra backup no seu diário para verificar ou restaurar.
+    [one] nota: { NUMBER($days, useGrouping: 0) } dia ({ $size }) de gravações mais antigas foi movido para seu backup e não está neste { "ZIP" }. abra a página de backup no seu diário para verificar ou restaurar.
+    [many] nota: { NUMBER($days, useGrouping: 0) } de dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { "ZIP" }. abra a página de backup no seu diário para verificar ou restaurar.
+   *[other] nota: { NUMBER($days, useGrouping: 0) } dias ({ $size }) de gravações mais antigas foram movidos para seu backup e não estão neste { "ZIP" }. abra a página de backup no seu diário para verificar ou restaurar.
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f6d69747465642e6d65646961 = { $i18nCategory ->
